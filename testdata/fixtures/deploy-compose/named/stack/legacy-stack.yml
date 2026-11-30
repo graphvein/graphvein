@@ -1,0 +1,3 @@
+services:
+  legacy:
+    image: nginx:1.27

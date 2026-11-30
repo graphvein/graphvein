@@ -49,18 +49,13 @@ type ExactResult struct {
 
 // Exact uses the existing matcher with a resolved base, disabling suffix fallback.
 func (m RouteMatcher) Exact(request ExactRequest) ExactResult {
-	routes := m.routes
-	for _, c := range request.Method {
-		if c >= 'a' && c <= 'z' {
-			// llhttp rejects lowercase method tokens before these frameworks
-			// dispatch, including registrations accepting ANY method.
-			routes = make(matcher, 0, len(m.routes))
-			for _, r := range m.routes {
-				if r.framework != "express" && r.framework != "fastapi" && !nextFramework(r.framework) {
-					routes = append(routes, r)
-				}
-			}
-			break
+	routes := make(matcher, 0, len(m.routes))
+	for _, r := range m.routes {
+		// llhttp rejects lowercase method tokens, and Node's llhttp any
+		// method outside its list, before these frameworks dispatch,
+		// including registrations accepting ANY method (row CP-3).
+		if !parserRejects(request.Method, r.framework) {
+			routes = append(routes, r)
 		}
 	}
 	attrs := map[string]any{

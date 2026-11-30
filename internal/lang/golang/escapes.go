@@ -331,7 +331,7 @@ func (s *escapeScan) may(n *parse.Node, hidden map[string]bool) bool {
 		if op != nil && op.Kind == "identifier" && s.c.names[op.Text] != "" && !s.m.bound[op.Text] {
 			return routerMembers[field]
 		}
-		return (field == "ServeHTTP" || routerMethods[field] || routerOwnMethods[field] || field == "Handler") && s.may(op, hidden)
+		return (field == "ServeHTTP" || s.c.routerMethod(field) || s.c.ownMethod(field) || field == "Handler") && s.may(op, hidden)
 	case "type_conversion_expression":
 		return s.may(n.Fields["operand"], hidden)
 	case "call_expression":
@@ -435,7 +435,7 @@ func (s *escapeScan) value(n *parse.Node, block int, hidden map[string]bool, ctx
 			if field == "ServeHTTP" {
 				return
 			}
-		} else if (routerMethods[field] || routerOwnMethods[field] || field == "Handler") && s.may(op, hidden) {
+		} else if (s.c.routerMethod(field) || s.c.ownMethod(field) || field == "Handler") && s.may(op, hidden) {
 			// A method value of a router (hf := m.HandleFunc): the
 			// router escapes into it.
 			s.record(n, block, escCtx{kind: escAway, form: facts.GoEscapeMethod, detail: field})
@@ -496,13 +496,13 @@ func (s *escapeScan) call(n *parse.Node, block int, hidden map[string]bool, ctx 
 	case callee.Kind == "selector_expression":
 		op := callee.Fields["operand"]
 		field := facts.Text(callee.Fields["field"])
-		own := routerMethods[field] || routerOwnMethods[field]
+		own := s.c.routerMethod(field) || s.c.ownMethod(field)
 		if !own && ctx.kind != escDiscard && op != nil && s.may(op, hidden) && !(op.Kind == "identifier" && s.c.imports[op.Text] && !s.m.bound[op.Text]) {
 			s.record(op, block, escCtx{kind: escAway, form: facts.GoEscapeMethod, detail: field})
 		} else if !own && op != nil && op.Kind != "identifier" {
 			s.value(op, block, hidden, escCtx{kind: escDiscard})
 		}
-		if routerMethods[field] {
+		if s.c.routerMethod(field) {
 			// A router-named call the payload does not keep (row
 			// RC-excluded): its receiver is no proven router, so any
 			// router passed to it goes where no row reads.
@@ -650,7 +650,7 @@ var testServe = map[string]bool{"NewServer": true, "NewTLSServer": true, "NewUns
 // resultReadMethods are the methods whose call on a router keeps it where
 // it is (serving it at its own paths, or registering on it).
 func resultReadMethod(name string) bool {
-	return routerMethods[name] || routerOwnMethods[name]
+	return routerMethods[name] || routerOwnMethods[name] || echoOwnMethods[name] || muxOwnMethods[name] || echoMethods[name] || muxMethods[name]
 }
 
 // resultUses records, for every call of a name outside the captured router

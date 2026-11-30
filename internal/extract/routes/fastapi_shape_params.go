@@ -71,7 +71,7 @@ func markerDefault(call facts.RouteExpr, markerName string) (routeshape.Presence
 	if markerName == "Depends" || markerName == "Security" {
 		return routeshape.Required, true
 	}
-	for _, k := range call.Keywords {
+	for _, k := range call.Keywords() {
 		switch k.Name {
 		case "":
 			return "", false
@@ -223,7 +223,7 @@ func (r *routeBuild) parameter(sf *shapeFunc, p facts.PythonShapeParam, frame ro
 	name := p.Name
 	embed, mediaType := false, ""
 	if marker != nil {
-		for _, k := range marker.expr.Keywords {
+		for _, k := range marker.expr.Keywords() {
 			if constraintKeywords[k.Name] {
 				constrained = true
 			}
@@ -253,7 +253,7 @@ func (r *routeBuild) parameter(sf *shapeFunc, p facts.PythonShapeParam, frame ro
 		}
 		if markerName == "Header" && name == p.Name {
 			convert := true
-			for _, k := range marker.expr.Keywords {
+			for _, k := range marker.expr.Keywords() {
 				if k.Name == "convert_underscores" {
 					convert = k.Value.Kind == "true"
 				}
@@ -539,7 +539,7 @@ func (r *routeBuild) valueCall(sf *shapeFunc, s facts.PythonShapeSite, a facts.P
 		c, _ := r.proven(b, b.Syntax.ClassScope, site, followValue{kind: v.kind, param: "?", dep: v.dep, tainted: v.tainted})
 		return c
 	}
-	if s.Expr.Invalid {
+	if s.Expr.Invalid() {
 		return stop(routeshape.StopUnresolved, "argument unpacking: the parameter is not bound")
 	}
 	param := ""

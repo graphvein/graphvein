@@ -4,6 +4,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { parseNotRead } from "@/api/architecture";
 import type { EndpointsResponse } from "@/api/endpoints";
 import type { SchemaSummary } from "@/api/schema";
 import type { UnreadCounts, UnreadFetcher } from "@/api/unread";
@@ -11,11 +12,12 @@ import type { RequestResult } from "@/hooks/useApiRequest";
 import { LabelProvider } from "@/hooks/useLabels";
 import type { StatusView } from "@/hooks/useStatus";
 import { DEFAULT_SHOW, buildMap } from "@/sections/architecture/model";
-import { OverviewSection, cardLines, hiddenRootLines, linksIntoLibraries, unreadLines } from "@/sections/overview/OverviewSection";
+import { OverviewSection, callsNote, callsTitle, cardLines, componentChips, hiddenRootLines, linksIntoLibraries, unreadLines } from "@/sections/overview/OverviewSection";
 import { endpointsGolden, fakeClient } from "@/test/apiFixtures";
 import { archGolden, bandAnswer, fakeArchClient } from "@/test/architectureFixtures";
 import { goldenStatus } from "@/test/fixtures";
 import { craftedSummary, summaryGolden } from "@/test/schemaFixtures";
+import notReadGolden from "../../../../internal/server/testdata/architecture-frameworks-not-read.golden.json";
 
 afterEach(() => {
   window.localStorage.clear();
@@ -235,5 +237,53 @@ describe("overview helpers", () => {
     t.roots = [{ root: "docs-site", manifest: null, total: 409, by_status: {}, repository_by_status: null }];
     expect(hiddenRootLines(t, archGolden("components"))).toEqual(["409 client calls from docs-site/, hidden on the map (docs)"]);
     expect(hiddenRootLines(t, null)).toEqual([]);
+  });
+
+  it("names the client calls through wrappers in both cards, so the parts add up to the total (T096 B)", () => {
+    // owncast's numbers: 148 + 11 in ./ and 33 + 3 in web/ are the API
+    // page's 195 client calls, 14 of them under Wrapper.
+    const r = archGolden("components");
+    const [server, web] = r.components;
+    if (server === undefined || web === undefined) throw new Error("no components");
+    server.counts = { ...server.counts, client_calls: 148, client_wrapper_calls: 11, wrapper_calls: 11 };
+    web.counts = { ...web.counts, client_calls: 0, client_wrapper_calls: 3, wrapper_calls: 3 };
+    const texts = (c: typeof server) => componentChips(c).map((x) => x.text);
+    expect(texts(server)).toContain("148 client calls");
+    expect(texts(server)).toContain("11 more through wrappers");
+    expect(componentChips(server).find((x) => x.text === "11 more through wrappers")?.title).toContain("159 client calls in all");
+    expect(texts(web)).toContain("3 client calls through wrappers");
+    // IPC calls are not a Parts row's chip, wrapped or not.
+    web.counts = { ...web.counts, ipc_calls: 2, ipc_wrapper_calls: 1 };
+    expect(texts(web).some((x) => x.includes("IPC call"))).toBe(false);
+    const t = endpointsGolden("api-endpoints-production").transports[0];
+    if (t === undefined) throw new Error("no transport");
+    t.calls = { ...t.calls, total: 195, by_status: { generated: 146, linked: 25, dynamic: 7, unmatched: 2, ambiguous: 1, wrapper: 14 } };
+    expect(callsNote(t)).toBe("14 through wrappers");
+    expect(callsTitle(t)).toContain("181 client calls and 14 inside a recognized wrapper");
+    t.calls = { ...t.calls, by_status: { linked: 195 } };
+    expect(callsNote(t)).toBeNull();
+    expect(callsTitle(t)).toBeUndefined();
+  });
+
+  it("names the frameworks found, not read: routes and RPC in Interfaces, ORM in Data (T084)", async () => {
+    const declared = { ...archGolden("components"), frameworks_not_read: parseNotRead(structuredClone(notReadGolden.production), "fnr") };
+    render(
+      <LabelProvider fetcher={() => Promise.resolve({ api_version: 0, labels: null, error: null })}>
+        <OverviewSection status={OK} summary={ok(summaryGolden("fixture"))} client={{ ...fakeClient(), endpoints: () => Promise.resolve(emptyEndpoints()) }} architectureClient={{ ...fakeArchClient("components"), overview: () => Promise.resolve(declared) }} unreadFetcher={unread(COUNTS)} />
+      </LabelProvider>,
+    );
+    const interfaces = await screen.findByTestId("overview-interfaces");
+    const lines = await within(interfaces).findByTestId("not-read-frameworks");
+    expect(lines.textContent).toContain("Hono found in 2 manifests, not read");
+    expect(lines.textContent).not.toContain("Mongoose");
+    expect(within(lines).getByText("Hono found in 2 manifests, not read").getAttribute("title")).toContain("api/package.json, web/package.json");
+    const data = within(screen.getByTestId("overview-data")).getByTestId("not-read-frameworks");
+    expect(data.textContent).toBe("Mongoose found in 1 manifest, not readPeewee found in 1 manifest, not read");
+  });
+
+  it("shows no framework line for a repository that declares none (T084)", async () => {
+    page();
+    await screen.findByTestId("overview-transport-http");
+    expect(screen.queryByTestId("not-read-frameworks")).toBeNull();
   });
 });

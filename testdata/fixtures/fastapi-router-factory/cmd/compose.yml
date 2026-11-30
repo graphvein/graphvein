@@ -1,0 +1,8 @@
+services:
+  api:
+    build: ./svc
+    working_dir: /app
+    volumes:
+      - ./svc:/app
+    # K2: the langflow shape, a bash -c string.
+    command: bash -c "uvicorn --factory cmdapp.main:create_compose --host 0.0.0.0 --reload"

@@ -40,16 +40,16 @@ func identifierNames(e facts.RouteExpr, names map[string]bool) {
 	if e.Object != nil {
 		identifierNames(*e.Object, names)
 	}
-	for _, p := range e.Parts {
+	for _, p := range e.Parts() {
 		identifierNames(p, names)
 	}
 	for _, a := range e.Args {
 		identifierNames(a, names)
 	}
-	for _, p := range e.Properties {
+	for _, p := range e.Properties() {
 		identifierNames(p, names)
 	}
-	for _, k := range e.Keywords {
+	for _, k := range e.Keywords() {
 		identifierNames(k.Value, names)
 	}
 }

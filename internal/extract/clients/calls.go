@@ -5,6 +5,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/lang/facts"
@@ -23,6 +24,10 @@ type request struct {
 	// keeps the transport (fetch or axios) for URL and base rules, and the
 	// client call node reports library swr.
 	swr bool
+	// pageOrigin marks a URL alternative built against the page's own
+	// location (row QM-3 of the client-url-incremental contract): no
+	// axios, hey-api or Angular base applies to it.
+	pageOrigin bool
 }
 
 func defaultMethod() expr { return expr{Kind: "literal", Name: "GET", Text: "GET"} }
@@ -182,30 +187,30 @@ func substituteValue(e expr, values map[string]expr, fetch bool) expr {
 		}
 		return expr{}
 	}
-	e.Parts = append([]expr(nil), e.Parts...)
-	for i := range e.Parts {
-		e.Parts[i] = substituteValue(e.Parts[i], values, fetch)
+	e.SetParts(append([]expr(nil), e.Parts()...))
+	for i := range e.Parts() {
+		e.Parts()[i] = substituteValue(e.Parts()[i], values, fetch)
 	}
-	if e.Properties != nil {
+	if e.Properties() != nil {
 		p := map[string]expr{}
-		for k, v := range e.Properties {
+		for k, v := range e.Properties() {
 			p[k] = substituteValue(v, values, fetch)
 		}
-		e.Properties = p
+		e.SetProperties(p)
 	}
-	e.Keywords = append([]facts.RouteKeyword(nil), e.Keywords...)
-	for i := range e.Keywords {
-		e.Keywords[i].Value = substituteValue(e.Keywords[i].Value, values, fetch)
+	e.SetKeywords(append([]facts.RouteKeyword(nil), e.Keywords()...))
+	for i := range e.Keywords() {
+		e.Keywords()[i].Value = substituteValue(e.Keywords()[i].Value, values, fetch)
 	}
-	if e.Kind == "binary_expression" && len(e.Parts) == 2 && (e.Operator == "??" || e.Operator == "||") {
-		if e.Parts[0].Kind == "literal" {
-			if e.Operator == "||" && e.Parts[0].Name == "" {
-				return e.Parts[1]
+	if e.Kind == "binary_expression" && len(e.Parts()) == 2 && (e.Operator() == "??" || e.Operator() == "||") {
+		if e.Parts()[0].Kind == "literal" {
+			if e.Operator() == "||" && e.Parts()[0].Name == "" {
+				return e.Parts()[1]
 			}
-			return e.Parts[0]
+			return e.Parts()[0]
 		}
-		if e.Parts[0].Kind == "" || e.Parts[0].Kind == "null" {
-			return e.Parts[1]
+		if e.Parts()[0].Kind == "" || e.Parts()[0].Kind == "null" {
+			return e.Parts()[1]
 		}
 	}
 	return e
@@ -234,6 +239,18 @@ func (w wrapper) apply(args []expr, identity string) request {
 	return q
 }
 func (r *resolver) wrapperShape(file string, c facts.ClientCall, q request, params []facts.ClientParameter) bool {
+	// Row PW-C1 (T082): a wrapper forwards its parameters unchanged, so a
+	// request that reads a parameter the wrapper may write is no wrapper.
+	written := map[string]bool{}
+	for _, p := range params {
+		if p.Written {
+			written[p.Name] = true
+		}
+	}
+	if len(written) > 0 && (readsName(q.url, written) || readsName(q.method, written) || readsName(q.config, written)) {
+		typescript.ParameterWriteTag("PW-C1")
+		return false
+	}
 	parameter := func(e expr) bool {
 		if e.Kind == "forwarded_options" && e.Object != nil {
 			e = *e.Object
@@ -250,8 +267,38 @@ func (r *resolver) wrapperShape(file string, c facts.ClientCall, q request, para
 		return false
 	}
 	pieces := r.pieces(file, c.Scope, q.url)
-	if len(pieces) == 0 || !parameter(pieces[len(pieces)-1].expression) {
+	if len(pieces) == 0 {
 		return false
+	}
+	// prefix reports whether the pieces before k are literal or (fetch, at
+	// the start) a base.
+	prefix := func(k int) bool {
+		for i, p := range pieces[:k] {
+			if !p.literal && !(q.library == "fetch" && i == 0 && r.baseShaped(file, c.Scope, p.expression)) {
+				return false
+			}
+		}
+		return true
+	}
+	// at is the URL parameter's piece: the last piece, or (row QM-5) the
+	// first piece when the URL is the parameter followed by literal text
+	// starting with `?` (a parameter after a literal prefix is a resource
+	// path, which stays the request it was).
+	at := len(pieces) - 1
+	if !parameter(pieces[at].expression) || !prefix(at) {
+		if len(pieces) > 1 && !pieces[0].literal && parameter(pieces[0].expression) && pieces[1].literal && strings.HasPrefix(pieces[1].text, "?") {
+			incrementalTag("QM-5")
+			at = 0
+		} else if !parameter(pieces[at].expression) {
+			incrementalTag("QM-D")
+			return false
+		}
+	}
+	for _, p := range pieces {
+		if len(written) > 0 && readsName(p.expression, written) {
+			typescript.ParameterWriteTag("PW-C1")
+			return false
+		}
 	}
 	if q.wrapper != "" && len(pieces) > 1 && pieces[0].expression.Kind == "environment_base" {
 		// For newly admitted environment wrappers, propagate only whole URL
@@ -259,13 +306,13 @@ func (r *resolver) wrapperShape(file string, c facts.ClientCall, q request, para
 		// request intent; treating it as a transport would hide its route edge.
 		forwarded := false
 		for _, argument := range c.Expression.Args {
-			forwarded = forwarded || parameter(argument) && argument.Name == pieces[len(pieces)-1].expression.Name
+			forwarded = forwarded || parameter(argument) && argument.Name == pieces[at].expression.Name
 		}
 		if !forwarded {
 			return false
 		}
 	}
-	for i, p := range pieces[:len(pieces)-1] {
+	for i, p := range pieces[:at] {
 		if !p.literal && !(q.library == "fetch" && i == 0 && r.baseShaped(file, c.Scope, p.expression)) {
 			return false
 		}
@@ -285,10 +332,10 @@ func (r *resolver) wrapperShape(file string, c facts.ClientCall, q request, para
 		if e.Kind == "member_expression" && e.Name == "method" && e.Object != nil && parameter(*e.Object) {
 			return true
 		}
-		return e.Kind == "binary_expression" && len(e.Parts) == 2 && (e.Operator == "??" || e.Operator == "||") && method(e.Parts[0]) && e.Parts[1].Kind == "literal"
+		return e.Kind == "binary_expression" && len(e.Parts()) == 2 && (e.Operator() == "??" || e.Operator() == "||") && method(e.Parts()[0]) && e.Parts()[1].Kind == "literal"
 	}
 	if q.library == "fetch" && q.config.Kind == "object" {
-		for _, entry := range q.config.Keywords {
+		for _, entry := range q.config.Keywords() {
 			if entry.Value.Kind == "spread_element" {
 				// A spread is evaluated per invocation, including unknown
 				// sources. Recognition must not turn that uncertainty into GET
@@ -296,7 +343,7 @@ func (r *resolver) wrapperShape(file string, c facts.ClientCall, q request, para
 				return true
 			}
 		}
-		if q.wrapper != "" && r.fetchMethod(file, c.URLScope, q.config).Kind == "literal" {
+		if q.wrapper != "" && r.fetchInitRead(file, c.URLScope, q.config, false, false).Kind == "literal" {
 			return true
 		}
 		return method(configMethod(q.config))
@@ -323,6 +370,10 @@ type Options struct {
 	// LinkGeneratedOutput links the client calls of committed bundler
 	// output too (ADR 0085's opt-in): by default they are not linked.
 	LinkGeneratedOutput bool
+	// Wrappers are graphvein.yaml's clients.wrappers declarations (ADR
+	// 0097), WrapperProblems its ignored entries.
+	Wrappers        []config.ClientWrapper
+	WrapperProblems []config.WrapperProblem
 }
 
 // LinkWithRoot permits one output-directory stat when scanner visibility alone
@@ -439,6 +490,8 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 			}
 		}
 	}
+	declared, declaredDiagnostics := r.declaredWrappers(options, wrappers)
+	diagnostics = append(diagnostics, declaredDiagnostics...)
 	var nodes []contract.Node
 	var edges []contract.Edge
 	diagnostics = append(diagnostics, r.heyOverrides(requests)...)
@@ -505,16 +558,32 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 			if !ok {
 				q, ok = swrRequests[siteKey(file, c.Span)]
 			}
+			var declaredFrom *declaredWrapper
 			if !ok {
+				if w, found := declared[targets[siteKey(file, c.Span)]]; found && r.invokes(file, c, wrapper{file: w.file}) {
+					q = r.declaredRequest(file, c, w)
+					declaredFrom = &w
+					ok = true
+				}
+			}
+			if !ok {
+				if len(declared) > 0 {
+					udTag("UD-U")
+				}
 				continue
 			}
+			if _, inner := declared[c.Owner]; inner {
+				// Row UD-L2: a declared function's own request keeps its
+				// node and status; the declaration proves nothing about it.
+				udTag("UD-L2")
+			}
 			if q.library == "fetch" {
-				q.method = r.fetchMethod(file, c.URLScope, q.config)
+				q.method = r.fetchMethod(file, c.URLScope, q.config, q.wrapper == "" && !q.swr)
 			}
 			method, static := r.literal(file, c.Scope, q.method, nil)
-			if static {
+			if static && q.library != "fetch" && q.library != declaredLibrary {
 				method = strings.ToUpper(method)
-			} else {
+			} else if !static {
 				method = "DYNAMIC"
 			}
 			urlText := compact(q.url.Text)
@@ -543,6 +612,8 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 			if testscope.Classify(file, rules) == testscope.Test {
 				attrs["scope"] = "test"
 			}
+			// Row VD-1: a call in a versioned documentation copy.
+			versionedDocsAttributes(attrs, file)
 			attrs["url_expression"] = urlText
 			if q.library == "hey-api" {
 				if security, ok := heySecurity(q); ok {
@@ -565,6 +636,9 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 				bundleCalls++
 			default:
 				edges = append(edges, matcher.linkPaths(identity, file, c.Span, attrs, evaluation)...)
+			}
+			if declaredFrom != nil {
+				declaredAttributes(attrs, *declaredFrom)
 			}
 			nodes = append(nodes, contract.Node{Type: "node", Kind: "client_call", Level: 4, Identity: identity, Name: name, QualifiedName: qualified, File: file, Span: &c.Span, ContentHash: c.Hash, Attributes: attrs})
 			edges = append(edges, facts.Edge("contains", c.Owner, identity, file, c.Span))
@@ -600,8 +674,37 @@ func references(e expr, name string) bool {
 	if e.Kind == "identifier" && e.Name == name {
 		return true
 	}
-	for _, p := range e.Parts {
+	for _, p := range e.Parts() {
 		if references(p, name) {
+			return true
+		}
+	}
+	return false
+}
+
+// readsName reports whether e holds an identifier named in names anywhere
+// in its tree (a wrapper's request reads that parameter, row PW-C1).
+func readsName(e expr, names map[string]bool) bool {
+	if e.Kind == "identifier" && names[e.Name] {
+		return true
+	}
+	if e.Object != nil && readsName(*e.Object, names) {
+		return true
+	}
+	for _, list := range [][]expr{e.Args, e.Parts()} {
+		for _, v := range list {
+			if readsName(v, names) {
+				return true
+			}
+		}
+	}
+	for _, k := range e.Keywords() {
+		if readsName(k.Value, names) {
+			return true
+		}
+	}
+	for _, v := range e.Properties() {
+		if readsName(v, names) {
 			return true
 		}
 	}

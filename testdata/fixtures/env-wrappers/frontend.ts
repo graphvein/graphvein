@@ -1,5 +1,5 @@
 import {send, nested, third, fourth, defaultPost, unknownDefault, mixed, opaque, repeated, propertyMethod, noDefault, shadowedDefault, opaqueConstDefault} from './transport';
-const BASE = (process.env.API as string | undefined) || 'https://service.example';
+const BASE = (process.env.API as string | undefined) || 'http://localhost:8080';
 const POST = {method: 'POST'};
 const PLAIN = {headers: {accept: 'application/json'}};
 
@@ -10,7 +10,7 @@ export function run(options: RequestInit) {
   send('/t015b-requests', {method: 'PATCH'});
   send('/t015b-requests', {method: 'DELETE'});
   send('/t015b-requests', options);
-  send('/t015b-requests', POST);
+  send('/t015b-requests', POST_ARG);
   send('/t015b-requests', {...options, method: 'POST'});
   send('/t015b-requests', {method: 'POST', ...options});
   send('/t015b-requests', {...POST});
@@ -32,7 +32,7 @@ export function run(options: RequestInit) {
   opaque('/t015b-requests');
   repeated('/t015b-requests', {method: 'POST'});
   fetch(`${BASE}/t015b-requests`);
-  fetch(`${process.env.API ?? 'https://service.example'}/t015b-requests`);
+  fetch(`${process.env.API ?? 'http://localhost:8080'}/t015b-requests`);
   fetch('/t015b-requests', {...options, method: 'POST'});
   fetch('/t015b-requests', {method: 'POST', ...options});
   fetch('/t015b-requests', {...POST});
@@ -75,3 +75,6 @@ export function defaults() {
   shadowedDefault('/t015b-requests');
   opaqueConstDefault('/t015b-requests');
 }
+// A const passed as a call argument escapes (row CP-1 of
+// docs/extract/clients.md); kept apart from POST, which is only spread.
+const POST_ARG = {method: 'POST'};

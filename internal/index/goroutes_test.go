@@ -164,3 +164,24 @@ func TestGoRouteFormCounts(t *testing.T) {
 		t.Errorf("attribute %v\nmessages %v", got, want)
 	}
 }
+
+// TestGoEchoMuxGoldenAndReplay indexes the go-routes-echomux fixture
+// (T098: echo v4 and gorilla/mux, rows GE-* and GM-*), checks the golden
+// and that a warm run replays every file and emits the same records.
+func TestGoEchoMuxGoldenAndReplay(t *testing.T) {
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS("../../testdata/fixtures/go-routes-echomux")); err != nil {
+		t.Fatal(err)
+	}
+	s, opt := open(t), options(t)
+	data, first, _ := emit(t, root, s, opt)
+	snapshot, err := s.Dump(context.Background(), "fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	golden.Check(t, "../../testdata/fixtures/go-routes-echomux.index.golden.json", goRoutesSnapshot(t, snapshot))
+	again, warm, writes := emit(t, root, s, opt)
+	if string(data) != string(again) || warm.Parsed != 0 || warm.Reused != first.Parsed || writes.Files+writes.Nodes+writes.Edges+writes.Deleted != 0 {
+		t.Fatal("warm replay", warm, writes)
+	}
+}

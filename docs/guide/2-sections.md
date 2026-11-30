@@ -104,3 +104,27 @@ What is missing from the picture? [This page](#/unread) lists the routes
 without a full path, the calls whose target is not known, the route shapes
 with parts not read and the files with no fact stored, each linked to its
 code. A count that is not available says so; it is never shown as zero.
+
+## Found, not read
+
+A line such as "Hono found in 2 manifests, not read" says that a manifest
+(`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod` or
+`Cargo.toml`) declares a framework Graphvein does not read. Its routes,
+procedures or models are not shown, so a route missing there is not proof
+that there is none. The line counts manifests only: a declared package may
+be unused. It appears on the [Overview](#/overview) and the [API](#/api)
+page for routes and procedures, and on the Overview's Data card for models.
+
+## Calls through wrappers
+
+A wrapper is your own function that sends the request, such as a
+`fetchData(url, options)` around `fetch`. When Graphvein can prove that
+from its source, the wrapper's call sites are the client calls, and the
+`fetch` inside the wrapper is a call through a wrapper: the
+[Overview](#/overview) and the map name those apart ("148 client calls",
+"11 more through wrappers"), and the [API](#/api) page counts both in its
+total and lists the second under Wrapper. When Graphvein cannot prove it,
+you can declare the function under `clients.wrappers` in `graphvein.yaml`
+([configuration](../config.md)). Its call sites then link like other
+client calls, each marked "assumes declared wrapper", because they rest on
+your declaration and not on the code.

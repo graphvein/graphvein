@@ -155,9 +155,9 @@ func expression(n *parse.Node) facts.RouteExpr {
 				switch a.Kind {
 				case "comment":
 				case "keyword_argument":
-					e.Keywords = append(e.Keywords, facts.RouteKeyword{Name: facts.Text(a.Fields["name"]), Value: expression(a.Fields["value"])})
+					e.SetKeywords(append(e.Keywords(), facts.RouteKeyword{Name: facts.Text(a.Fields["name"]), Value: expression(a.Fields["value"])}))
 				case "dictionary_splat":
-					e.Keywords = append(e.Keywords, facts.RouteKeyword{Value: expression(a)})
+					e.SetKeywords(append(e.Keywords(), facts.RouteKeyword{Value: expression(a)}))
 				default:
 					e.Args = append(e.Args, expression(a))
 				}
@@ -196,7 +196,7 @@ func bindingExpression(n *parse.Node) facts.RouteExpr {
 	}
 	e := facts.RouteExpr{Kind: "call", Offset: int(n.Start)}
 	span := facts.Span(n)
-	e.Span = &span
+	e.SetSpan(&span)
 	o := bindingExpression(n.Fields["function"])
 	e.Object = &o
 	if args := n.Fields["arguments"]; args != nil {
@@ -223,9 +223,9 @@ func bindingExpression(n *parse.Node) facts.RouteExpr {
 						value = shapeExpr(a.Fields["value"], 0)
 					}
 				}
-				e.Keywords = append(e.Keywords, facts.RouteKeyword{Name: name, Value: value})
+				e.SetKeywords(append(e.Keywords(), facts.RouteKeyword{Name: name, Value: value}))
 			case "dictionary_splat":
-				e.Keywords = append(e.Keywords, facts.RouteKeyword{Value: facts.RouteExpr{Kind: a.Kind, Text: a.Text}})
+				e.SetKeywords(append(e.Keywords(), facts.RouteKeyword{Value: facts.RouteExpr{Kind: a.Kind, Text: a.Text}}))
 			default:
 				arg := facts.RouteExpr{Kind: a.Kind}
 				if len(e.Args) == 0 && strings.HasPrefix(lastSegment(dottedModel(n.Fields["function"])), "OAuth2") {
@@ -247,6 +247,14 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 	// Gate DG (docs/extract/auth.md): only files importing fastapi keep
 	// dependency parameters and Annotated aliases.
 	p.FastAPIDependencies = importsFastAPI(out.Imports)
+	// Gate FSG (docs/extract/routes.md "Application factory starts"):
+	// only files importing fastapi, starlette or uvicorn keep start
+	// signatures and the start calls of function bodies.
+	startGate := importsStartModule(out.Imports)
+	// lazy counts the enclosing parts that may never run when their
+	// statement does (a lambda, a comprehension, an assert, the right
+	// operand of and/or): no call there is a start.
+	lazy := 0
 	newScope := func(parent int, name string, class bool) int {
 		p.Scopes = append(p.Scopes, facts.PythonScope{Parent: parent, Name: name, Class: class, Bindings: map[string]facts.PythonBinding{}})
 		return len(p.Scopes) - 1
@@ -347,6 +355,7 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 			}
 			if class {
 				shape.class(n, child)
+				p.Scopes[child].Conditional = conditional
 			}
 			b := facts.PythonBinding{Identity: id, Stable: !conditional, Guarded: guardedAt(n.Start), ClassScope: child, Value: facts.RouteExpr{Kind: n.Kind, Name: q}}
 			if bases := n.Fields["superclasses"]; bases != nil {
@@ -395,6 +404,19 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 								h.Parameters[i].Blocked = true
 							}
 						}
+					}
+					// Router-factory candidates (T083): parameters bound
+					// twice in the body are rebound as for helpers.
+					if f := factorySyntax(n, id); f != nil {
+						for i := range f.Parameters {
+							if p.Scopes[child].Bindings[f.Parameters[i].Name].Count > 1 {
+								f.Parameters[i].Blocked = true
+							}
+						}
+						p.Scopes[child].Factory = f
+					}
+					if startGate {
+						p.Scopes[child].Start = startSignature(n, id)
 					}
 				}
 			}
@@ -481,8 +503,11 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 			callee := n.Fields["function"]
 			if callee != nil && (callee.Kind == "identifier" || callee.Kind == "attribute") {
 				e := helperCallExpression(n)
-				if len(e.Args)+len(e.Keywords) > 0 {
-					p.HelperCalls = append(p.HelperCalls, facts.PythonHelperCall{Expression: e, Scope: scope, Conditional: conditional, Awaited: awaited[n.Start]})
+				if len(e.Args)+len(e.Keywords()) > 0 {
+					p.HelperCalls = append(p.HelperCalls, facts.PythonHelperCall{Expression: e, Scope: scope, Conditional: conditional || lazy > 0, Awaited: awaited[n.Start]})
+				}
+				if !conditional && lazy == 0 && (scope == 0 || startGate && p.Scopes[scope].Parent == 0 && !p.Scopes[scope].Class) {
+					p.Starts = append(p.Starts, facts.PythonStartCall{Expression: e, Scope: scope})
 				}
 			}
 		case "await":
@@ -511,7 +536,14 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 			if n.Kind == "assignment" && scope == 0 && c == n.Fields["right"] && constants[facts.Span(n)] != "" {
 				child.owner = constants[facts.Span(n)]
 			}
+			deferred := lazyPart(n, c)
+			if deferred {
+				lazy++
+			}
 			walk(c, scope, owner, ownerName, cond, child)
+			if deferred {
+				lazy--
+			}
 		}
 	}
 	walk(root, 0, facts.ID("file", file, file), "", false, modelCtx{owner: facts.ID("file", file, file)})
@@ -527,6 +559,19 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 		b.Stable = false
 		p.Scopes[0].Bindings[name] = b
 	}
+	// A function-body start call is kept only where a start may run the
+	// body (a scope with a Start signature).
+	starts := p.Starts[:0]
+	for _, c := range p.Starts {
+		if c.Scope == 0 || p.Scopes[c.Scope].Start != nil {
+			starts = append(starts, c)
+		}
+	}
+	p.Starts = starts
+	if len(p.Starts) == 0 {
+		p.Starts = nil
+	}
+	p.All, p.Namespace = moduleAll(root)
 	if models != nil {
 		p.Models = models.finish()
 	}
@@ -607,18 +652,18 @@ func recordRoute(p *facts.PythonFacts, file string, source []byte, n *parse.Node
 				continue
 			}
 			// Keyword order equals e.Keywords' order (expression above).
-			for i < len(e.Keywords) && e.Keywords[i].Name == "" {
+			for i < len(e.Keywords()) && e.Keywords()[i].Name == "" {
 				i++
 			}
-			if i < len(e.Keywords) && shapeKeywords[e.Keywords[i].Name] && facts.Text(a.Fields["name"]) == e.Keywords[i].Name {
+			if i < len(e.Keywords()) && shapeKeywords[e.Keywords()[i].Name] && facts.Text(a.Fields["name"]) == e.Keywords()[i].Name {
 				// Response shape keywords keep their reduced value (T029
 				// SH-F): response_model=list[Item], responses={...}.
-				e.Keywords[i].Value = shapeExpr(a.Fields["value"], 0)
+				e.Keywords()[i].Value = shapeExpr(a.Fields["value"], 0)
 			}
-			if i < len(e.Keywords) && facts.Text(a.Fields["name"]) == "dependencies" && e.Keywords[i].Name == "dependencies" {
+			if i < len(e.Keywords()) && facts.Text(a.Fields["name"]) == "dependencies" && e.Keywords()[i].Name == "dependencies" {
 				// Route and include_router dependency lists keep their
 				// Depends calls' spans (T026 AG-B4a).
-				e.Keywords[i].Value = dependencyExpr(a.Fields["value"], 0)
+				e.Keywords()[i].Value = dependencyExpr(a.Fields["value"], 0)
 			}
 			i++
 		}
@@ -626,4 +671,71 @@ func recordRoute(p *facts.PythonFacts, file string, source []byte, n *parse.Node
 	p.Routes = append(p.Routes, facts.PythonRoute{Call: facts.RouteCall{Receiver: expression(callee.Fields["object"]), Method: method, Args: e.Args, Scope: scope, Owner: owner, OwnerName: ownerName, Conditional: conditional, Span: facts.Span(n), Hash: contract.ContentHash(source[n.Start:n.End])}, Handler: handler, Decorator: decorator})
 	// Preserve keyword-only prefix, path, endpoint and methods in a detached call.
 	p.Routes[len(p.Routes)-1].Expression = e
+}
+
+// moduleAll reads the module's `__all__` as a star import does (T096, row
+// FR-2): nil when the file never names `__all__`; Names when its only
+// occurrence is the target of a direct module-level assignment of a list
+// or tuple of string literals (each an NFKC-stable name); Unknown for
+// every other form (a second binding, an append, a read, a computed
+// value), which no star import reading follows. It also reports whether
+// the file mentions the name `globals` or `vars` (T108 B9): such a module
+// may bind any name through its namespace dictionary.
+func moduleAll(root *parse.Node) (*facts.PythonAll, bool) {
+	count := 0
+	namespace := false
+	var visit func(n *parse.Node)
+	visit = func(n *parse.Node) {
+		if n.Kind == "identifier" {
+			switch identifier(n.Text) {
+			case "__all__":
+				count++
+			case "globals", "vars":
+				namespace = true
+			}
+		}
+		for _, c := range n.Children {
+			visit(c)
+		}
+	}
+	visit(root)
+	if count == 0 {
+		return nil, namespace
+	}
+	if count == 1 {
+		for _, stmt := range root.Children {
+			if stmt.Kind != "expression_statement" || len(stmt.Children) != 1 || stmt.Children[0].Kind != "assignment" {
+				continue
+			}
+			a := stmt.Children[0]
+			left, right := a.Fields["left"], a.Fields["right"]
+			if left == nil || left.Kind != "identifier" || identifier(left.Text) != "__all__" || right == nil {
+				continue
+			}
+			for right.Kind == "parenthesized_expression" && len(right.Children) == 1 {
+				right = right.Children[0]
+			}
+			if right.Kind != "list" && right.Kind != "tuple" {
+				break
+			}
+			names := []string{}
+			ok := true
+			for _, c := range right.Children {
+				if c.Kind == "comment" {
+					continue
+				}
+				v, lit := literal(c)
+				if !lit || identifier(v) != v {
+					ok = false
+					break
+				}
+				names = append(names, v)
+			}
+			if ok {
+				return &facts.PythonAll{Names: names}, namespace
+			}
+			break
+		}
+	}
+	return &facts.PythonAll{Unknown: true}, namespace
 }

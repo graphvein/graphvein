@@ -17,6 +17,8 @@ import (
 var goRouteRows = map[string][]string{
 	"RG-chi":          {"Routes"},
 	"RG-gin":          {"Routes"},
+	"RG-echo":         {"Routes"},
+	"RG-mux":          {"Routes"},
 	"RG-http":         {"Routes"},
 	"RG-generated":    {"Routes"},
 	"RG-D":            nil,
@@ -89,6 +91,8 @@ func routeIn(stmts string) string {
 var goRouteSnippets = map[string]string{
 	"RG-chi":          chiImport,
 	"RG-gin":          "package p\n\nimport \"github.com/gin-gonic/gin\"\n",
+	"RG-echo":         "package p\n\nimport \"github.com/labstack/echo/v4\"\n",
+	"RG-mux":          "package p\n\nimport \"github.com/gorilla/mux\"\n",
 	"RG-http":         "package p\n\nimport \"net/http\"\n\nvar m *http.ServeMux\n",
 	"RG-D":            "package p\n\nimport \"net/http\"\n\nfunc h(w http.ResponseWriter, r *http.Request) {}\n",
 	"RF-decl":         chiImport + "func (s *S) Routes(r chi.Router) (chi.Router, error) {\n\tsub := chi.NewRouter()\n\tr.Mount(\"/x\", sub)\n\treturn sub, nil\n}\n",

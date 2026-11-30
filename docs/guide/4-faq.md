@@ -28,6 +28,13 @@ Wrapper: the call is inside a helper function, so the helper's own call sites
 are listed instead. [What Graphvein couldn't read](#/unread) lists these and
 the other gaps in one place.
 
+If your project sends its requests through its own function (a
+`fetchData(url, options)`) and none of its calls show up as client calls,
+Graphvein could not prove from the function's source that it sends a
+request. You can declare it under `clients.wrappers` in `graphvein.yaml`
+([configuration](../config.md)); its calls then link, each marked
+"assumes declared wrapper" so you can see it rests on your declaration.
+
 ## What doesn't Graphvein see yet?
 
 Some code it does not read or model today: languages it reads only in

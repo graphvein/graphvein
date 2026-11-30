@@ -9,6 +9,216 @@ Unreleased.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-30
+
+### Added
+
+- Declared client wrappers: `clients.wrappers` in `graphvein.yaml` names a
+  project's own HTTP function that Graphvein cannot prove a client wrapper
+  from its source (a `fetchData(url, options)`), with the argument that
+  carries the URL and where the method comes from. Each call of it becomes
+  a client call whose URL and method are still read at the call site, and
+  every such call and link says it rests on the declaration ("assumes
+  declared wrapper", naming the function), in the API view, Callers,
+  flows, change impact, MCP answers and project links. A declaration whose
+  function is missing, or whose URL parameter the function writes, is
+  reported and not used; an invalid entry is reported and ignored. The
+  Settings page lists the declarations (ADR 0097).
+- Fetch options constants: `fetch(url, options)` whose `options` is a
+  `const` object literal declared in the module or the calling function,
+  which nothing else writes, exports or passes on, now takes its method
+  from that object, so such calls can link. A `GET` or `HEAD` with a body
+  stays dynamic, since `fetch` throws for it.
+- Query-only URL changes keep the path: a `let` URL that only gets query
+  text appended (`url += '?page=' + n`), a helper that only adds a query
+  string, `new URL(path, window.location.origin)`, a `URL` object changed
+  only through `searchParams`, `search` or `hash`, and a wrapper whose URL
+  is its parameter followed by `?...` now keep the path the request is
+  sent to, so such calls can link.
+- Frameworks found, not read: when a `package.json`, `pyproject.toml`,
+  `requirements*.txt`, `go.mod` or `Cargo.toml` declares a web, API or ORM
+  framework Graphvein does not read (Hono, Fastify, NestJS, tRPC, Flask,
+  Django, fiber, gRPC, Mongoose and others of a closed table), the
+  Overview names it with a count, "Hono found in 2 manifests, not read",
+  so an empty API page is not read as "no API"; the API page shows the
+  same line when other transports have endpoints. It says only that the
+  framework is declared, never that it is used. The architecture answer
+  and the MCP `overview` tool carry the same list (`frameworks_not_read`;
+  ADR 0095). `requirements*.txt` is read the way pip reads it (continued
+  lines, comments, `name @ url`), as are `[tool.uv] dev-dependencies` and
+  Cargo's `dev_dependencies`/`build_dependencies` spellings.
+- FastAPI router factories: `app.include_router(make_router(...))`, where a
+  module-level function builds one `APIRouter`, registers routes on it and
+  returns it, now mounts that router's routes, one instance per include
+  with the prefix passed in. A registration under an `if` on a parameter
+  is kept or left out when the argument is `True`, `False` or `None`, and
+  unknown otherwise. A factory outside the read forms is refused and its
+  include stays unresolved, as before (ADR 0096). A factory's prefix can
+  be a local string constant bound once before `APIRouter(prefix=p)`, and
+  a factory can come from a module's one star import (honouring a literal
+  `__all__`; not when either module mentions `globals` or `vars`).
+- FastAPI application factory starts: a function called unconditionally
+  at module level (or from another started function) with no app or
+  router passed, one named by `uvicorn.run("module:F", factory=True)` or
+  `uvicorn.run(F())`, and one a committed command line starts
+  (`uvicorn --factory module:F`, or gunicorn's `module:F()` with the
+  uvicorn worker, in a Dockerfile, compose file, Procfile, Makefile
+  recipe, `package.json` script, `pyproject.toml` task table or shell
+  script) runs its registrations, includes and mounts unconditionally.
+  The module must resolve to exactly one file; a command with a shell
+  variable, a glob or a `cd` Graphvein cannot follow starts nothing.
+- echo v4 and gorilla/mux routes: Go routes registered with
+  `github.com/labstack/echo/v4` and gorilla/mux, with groups and
+  subrouters, are read and can link to client calls (ADR 0101). A mux
+  path variable with a regexp is shown as `{x}` and the route says the
+  regexp narrows it. Where another route may answer first the path is
+  withheld: a mux route an earlier route (one Graphvein does not read
+  included) can take for one of its methods, an echo route a later
+  registration with a computed pattern or method, or `Static`, may
+  replace; echo `Pre` middleware other than the trailing-slash ones
+  withholds every path of its app, and chi `StripSlashes` or
+  `RedirectSlashes` the paths that end in a slash. echo v4 and
+  gorilla/mux leave the "found, not read" table; echo before v4 stays.
+- Versioned documentation copies: a client call in a Docusaurus
+  `versioned_docs/version-<name>/` folder carries a `versioned_docs`
+  attribute, and its links say they assume the copy describes the
+  current API ("versioned docs"), wherever link assumptions are shown.
+  No link is added or removed and no confidence changes.
+- Compose files of any name are read for the map when a committed shell
+  script or Makefile recipe passes them to `docker compose`,
+  `docker-compose` or `podman compose` with `-f`; a command after a `cd`
+  Graphvein cannot follow names no file.
+- Rust method calls: `x.m()` now links to the method when the type of `x`
+  is known from the source: `self` in a method, a parameter or `let` with
+  a written type (`T`, `&T` or `&mut T`), or a `let` bound once to a
+  struct literal, a call of a project function or method with a declared
+  return type, or a field of a known type. The type must have exactly one
+  inherent method of that name that takes the receiver as written, or, for
+  an owned value calling a `&self` or `&mut self` method, no trait that
+  could supply a by-value method of that name first. Otherwise the call
+  stays unresolved, as do trait methods, chains through external types,
+  `Box`/`Rc`/`Arc` and rebound names. Calls are refused on purpose next to
+  attribute or item macros Graphvein has not reviewed (a reviewed list
+  covers tokio's `test` and `main`, tracing's `instrument`, utoipa's
+  `path` and macros of log, tracing, insta, claims, serde_json and
+  anyhow), near macro-generated items, on impls for one instantiation or
+  under a bound, and where a lockfile, cargo configuration or patch could
+  make cargo compile a macro crate other than the version reviewed.
+  rust-analyzer agrees with every claimed edge on the test fixtures and
+  with every edge it could check on three Rust repositories, and an
+  independent review read 250 claimed edges against the source by hand and
+  found all of them correct. This adds links, never changes an existing
+  one (ADR 0102).
+
+### Changed
+
+- Client call precision: `fetch` keeps a method as written unless it is
+  one of the six standard methods (`patch` is sent as `patch`, which
+  Express, FastAPI and Next.js routes do not serve), and a forbidden or
+  invalid method such as `CONNECT` or `TRACE` is dynamic. An options
+  object spread into `fetch` is read only when nothing else can change
+  it (no export, no other use); a `URL` object is read only when nothing
+  in its block writes it; an environment variable's fallback base is
+  read only when it is empty or a loopback origin; and a `declare const`
+  (or a value exported by a `.d.ts` file) is unknown, no longer read as
+  `undefined`. These corrections can remove a client link, never add one.
+- Environment bases: a base chained over several environment variables
+  ending in an empty or loopback fallback (`A || B || ''`), one with its
+  trailing slash removed (`.replace(/\/$/, '')`), and either bound to a
+  function-local `const` are now read as an environment base, so such
+  calls can link. A path fallback (`process.env.API || '/base'`) is no
+  longer read as a base: with the variable unset the request goes under
+  `/base`, so the call is dynamic, which can remove a link.
+- HTTP client and Tauri `invoke` wrappers: a function that writes one of
+  its parameters anywhere in its body (an assignment, an increment, a
+  `delete`, a destructuring or loop target, a redeclaration; `arguments`,
+  `eval` or `with` count as writing every parameter) is no longer a
+  wrapper when its request reads that parameter, so callers' arguments
+  are not substituted into it; the inner call stays an ordinary request.
+  For HTTP clients this can remove a wrapper-derived link, never add one.
+  Tauri wrappers that the old source check refused only because it could
+  not read them, and that write no parameter, are now read and can link.
+- Precision fixes from an independent review, each of which can remove a
+  client link, never add one: a function parameter, loop variable or
+  `catch` variable (destructured names included) now hides an outer name,
+  so a `fetch` inside such a function no longer takes an outer constant's
+  method or URL; a `URL` object whose query or hash was set and that is
+  then extended with a path is dynamic; a declared wrapper's method
+  follows the `fetch` rule that an exported or passed-on value is
+  unknown, and a value written by an importing module is unknown; a
+  request method Node's HTTP parser rejects (such as `FROB`) never
+  matches an Express or Next.js route; and a helper that writes one of
+  its parameters, is reassigned, or can reach the end of its body without
+  returning is no longer run for its URL.
+- Fetch options the `Request` constructor would reject, or that keep the
+  request from reaching the server, leave the method unknown and the call
+  dynamic: a body on a `GET` or `HEAD` (now also inline and in a
+  wrapper's options), and `window`, `mode`, `credentials`, `redirect`,
+  `referrerPolicy`, `priority`, `cache`, `referrer`, `duplex`, `headers`
+  or a body that may be a stream, unless the value is proven harmless; a
+  `signal` only when proven not to be an `AbortSignal`, `null` or
+  `undefined`. This can remove a client link, never add one.
+- An options or URL object is unknown wherever its value can change
+  unseen: written through an alias of one of its members or a spread
+  copy, passed on or exported and then read in its own file, kept or
+  passed on by a module that imports it, or in a file that uses `eval`,
+  `Function`, `with` or a string `setTimeout`/`setInterval` callback.
+  This can remove a client link, never add one.
+- FastAPI registrations, includes and mounts inside a function body keep
+  an unconditional path only in a router factory, a helper called with
+  the app or router, or a started function; elsewhere (a test function,
+  a function nothing calls) the path is kept and marked conditional. A
+  registration in a branch, loop, `match` case or `except` clause, and a
+  helper call in a lambda, comprehension, conditional expression,
+  `assert` or after `and`/`or`, is conditional. Inside a factory a loop,
+  `try`, `match` or `except` part is unknown and an own `raise` or
+  `assert` refuses the factory; an `APIRouter(...)` or `FastAPI(...)`
+  with a positional argument is no router or app. These can mark a path
+  conditional or leave a factory's include unresolved, never add a link.
+- Rust imports: a `use` whose name has several candidates (an item, a
+  child module, explicit and glob imports) that reach different files
+  claims no import when the candidate Graphvein would pick is not
+  visible to the importer. This can remove an import edge, never add
+  one.
+- Client call counts agree across pages: the Overview, the map and the
+  API page count the same client calls, and calls made through a
+  recognized wrapper are shown as "N more through wrappers" instead of
+  silently making the totals differ. The architecture answer gains
+  `client_wrapper_calls` and `ipc_wrapper_calls` beside `wrapper_calls`.
+  The Help guide explains both.
+- The route and client-call facts held in memory during indexing are
+  about 30% smaller; on a large TypeScript monorepo, vendored folder
+  excluded, indexing at a 7 GiB memory cap took 367 s instead of 497 s,
+  with the same facts.
+- Development dependencies: eslint 10.15.0, which takes minimatch 11.0.8
+  outside the advisory's range.
+- The extractor version is `extractors-65`: the first index after
+  upgrading parses every file again and rebuilds the caches.
+
+### Known limits
+
+- A base read from a `NEXT_PUBLIC_*` variable
+  (`${NEXT_PUBLIC_API_HOST}api/...`) stays unknown, so such calls are
+  dynamic; Graphvein does not read `.env` files.
+- A declared wrapper is an assumption: Graphvein checks that the function
+  exists and does not write its URL parameter, not that it sends the
+  request described. A function that forwards to a declared wrapper is
+  not a wrapper itself.
+- A FastAPI factory started only by a form Graphvein does not read (a CI
+  workflow, a Makefile line with variables, `fastapi run`, uvicorn
+  without `--factory`) is not started, so its routes are conditional.
+- Fetch header values and URL pieces known only at run time are not
+  checked; such a request can still throw for some values.
+- echo `Static` routes and echo before v4 are not read; a gorilla/mux
+  route with a matcher (`Host`, `Headers`, `Queries`, `Schemes`,
+  `MatcherFunc`) or a path variable whose regexp can match `/` is listed
+  without a path.
+- The whole TypeScript monorepo of 0.2.1's known limits, vendored folder
+  included, still does not finish within 12 GiB of memory.
+- Rust method calls next to a macro Graphvein has not reviewed stay
+  unresolved: clap's derive helper attributes (`#[command]`) and
+  googletest's `assert_that!` still refuse their calls, for example.
+
 ## [0.2.1] - 2026-11-28
 
 ### Added
@@ -287,7 +497,8 @@ Unreleased.
   by platform, so they are compared exactly only on the platform they were
   generated on, and as inclusions elsewhere. Indexing is unchanged.
 
-[Unreleased]: https://github.com/graphvein/graphvein/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/graphvein/graphvein/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/graphvein/graphvein/releases/tag/v0.3.0
 [0.2.1]: https://github.com/graphvein/graphvein/releases/tag/v0.2.1
 [0.2.0]: https://github.com/graphvein/graphvein/releases/tag/v0.2.0
 [0.1.2]: https://github.com/graphvein/graphvein/releases/tag/v0.1.2

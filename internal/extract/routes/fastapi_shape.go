@@ -633,7 +633,7 @@ func compactCall(e facts.RouteExpr) string {
 // checkScopes records a Security(..., scopes=...) declaration: the
 // requirement's scopes are not read (row SH-F33's refusal).
 func (r *routeBuild) checkScopes(call facts.RouteExpr) {
-	for _, k := range call.Keywords {
+	for _, k := range call.Keywords() {
 		if k.Name == "scopes" {
 			r.scopes = true
 		}

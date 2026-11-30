@@ -34,7 +34,7 @@ func callReasons(t transport, n contract.Node, hasEdges bool) []reason {
 		return []reason{newReason("status_unknown", fmt.Sprintf("Status %q is not known to this Graphvein version", status), strPtr(status))}
 	}
 	if status == "linked" {
-		return append(originAssumed(n), prefixAssumed(n)...)
+		return append(append(append(originAssumed(n), prefixAssumed(n)...), wrapperAssumed(n)...), versionedDocsAssumed(n)...)
 	}
 	var out []reason
 	if t.Name == httpTransport.Name {
@@ -49,7 +49,35 @@ func callReasons(t transport, n contract.Node, hasEdges bool) []reason {
 	if len(out) == 0 {
 		out = append(out, newReason("status", fmt.Sprintf("Status is %q", status), strPtr(status)))
 	}
+	out = append(out, wrapperAssumed(n)...)
+	if hasEdges {
+		out = append(out, versionedDocsAssumed(n)...)
+	}
 	return out
+}
+
+// wrapperAssumed is the reason of a call through a user-declared wrapper
+// (ADR 0097, row UD-L1): "Assumption: <text naming the declaration>",
+// detail user_declared_wrapper. The call exists only because of the
+// declaration, so it says so whatever its status.
+func wrapperAssumed(n contract.Node) []reason {
+	text := clients.DeclaredWrapperText(n.Attributes)
+	if text == "" {
+		return nil
+	}
+	return []reason{newReason("wrapper_assumed", "Assumption: "+text, strPtr(clients.AssumeUserDeclaredWrapper))}
+}
+
+// versionedDocsAssumed is the reason of a linked call in a versioned
+// documentation copy (T096 D, row VD-L1): "Assumption: <text naming the
+// copy>", detail versioned_docs. It is a link assumption, so it is shown
+// only where a stored link exists.
+func versionedDocsAssumed(n contract.Node) []reason {
+	text := clients.VersionedDocsText(n.Attributes)
+	if text == "" {
+		return nil
+	}
+	return []reason{newReason("versioned_docs_assumed", "Assumption: "+text, strPtr(clients.AssumeVersionedDocs))}
 }
 
 // originAssumed is the one reason a linked call can carry (T034 follow-up):

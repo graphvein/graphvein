@@ -116,7 +116,20 @@ func runStructure(t *testing.T, root string) *structureRun {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	_, edges, diagnostics := Link(run.files, sources)
+	// As internal/index does (T109 Revisions 5 and 6).
+	gitInfo, gitErr := os.Lstat(filepath.Join(root, ".git"))
+	resolver := NewModuleResolver(run.files, sources).WithRepositoryRoot(gitErr == nil && gitInfo.IsDir())
+	for _, dir := range CargoConfigDirs(sources) {
+		for _, name := range []string{"config", "config.toml"} {
+			full := filepath.Join(root, filepath.FromSlash(dir), ".cargo", name)
+			if _, err := os.Lstat(full); err != nil {
+				continue
+			}
+			content, err := os.ReadFile(full)
+			resolver.WithCargoConfig(dir, string(content), err == nil)
+		}
+	}
+	_, edges, diagnostics := LinkWithResolver(run.files, resolver)
 	run.edges = edges
 	run.diagnostics = diagnostics
 	return run

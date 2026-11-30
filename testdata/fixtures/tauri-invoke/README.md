@@ -22,7 +22,7 @@ tauri_* diagnostics) of the `linked`, `registries`, `test-only`, `unsure`,
 | other-app | `app`, `frontend`, `other-app` | a closure invoke handler: registry_unproven |
 | bare-app | `app`, `frontend`, `bare-app` | another app's aliased Builder root, generate_context! and config directory: ambiguous |
 | mock-tests | `app`, `frontend`, `mock-tests` | cfg(test) and mock_builder registries neither prove nor block |
-| unsure | `unsure` | probes q1/q2: the wrapper write check fails closed (only u2 is a wrapper) |
+| unsure | `unsure` | probes q1/q2: callables that write their parameter are no wrappers (u2 and u3 write nothing and are) |
 | pairs | `pairs` | probe e1: `cfg(P)` / `cfg(not(P))` arms cover every build |
 | second-bin | `second-bin` | probes b0-bl: second apps in `src/bin/` sharing the library's context: ambiguous |
 
@@ -60,9 +60,12 @@ tauri_* diagnostics) of the `linked`, `registries`, `test-only`, `unsure`,
   with its own `tauri.conf.json`.
 - `mock-tests`: a registry in a `#[cfg(test)]` module and two
   `tauri::test::mock_builder()` registries in `tests/`.
-- `unsure`: a proven app and callables whose parameter write hides behind a
-  regex after `)` or `}`, a division after `++`, an identifier escape or JSX
-  text (`web/view.tsx`); u2 has an apostrophe inside a template and no write.
+- `unsure`: a proven app and callables whose parameter write hid from the
+  T015c2 lexer behind a regex after `)` or `}`, a division after `++`, an
+  identifier escape or JSX text (`web/view.tsx`); u2 has an apostrophe
+  inside a template and no write; u3 reads, without a semicolon before
+  `[`, as a member write (no write, a wrapper since T082's parse-time
+  record), and u4 is u3 with the semicolon (a write).
 - `pairs`: `#[cfg(feature = "a")] g1, #[cfg(not(feature = "a"))] g2, greet`,
   all named `greet`.
 - `second-bin`: one crate (`probe_app`) whose library re-exports

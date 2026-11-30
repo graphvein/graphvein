@@ -33,6 +33,7 @@ func (m *exprMemo) buildRoute(n *parse.Node) facts.RouteExpr {
 		o := m.route(callee)
 		e.Object = &o
 		if args := n.Fields["arguments"]; args != nil {
+			e.Args = withCapacity(e.Args, args)
 			for _, a := range args.Children {
 				if a.Kind != "comment" {
 					e.Args = append(e.Args, m.route(a))
@@ -47,6 +48,7 @@ func (m *exprMemo) buildRoute(n *parse.Node) facts.RouteExpr {
 			e.Object = &o
 		}
 		if args := n.Fields["arguments"]; args != nil {
+			e.Args = withCapacity(e.Args, args)
 			for _, a := range args.Children {
 				if a.Kind != "comment" {
 					e.Args = append(e.Args, m.route(a))
@@ -68,15 +70,15 @@ func (m *exprMemo) buildRoute(n *parse.Node) facts.RouteExpr {
 			}
 		}
 	case "object":
-		e.Properties = map[string]facts.RouteExpr{}
+		e.SetProperties(map[string]facts.RouteExpr{})
 		for _, c := range n.Children {
 			if c.Kind == "pair" {
 				key := strings.Trim(text(c.Fields["key"]), "\"'")
-				e.Properties[key] = m.route(c.Fields["value"])
+				e.Properties()[key] = m.route(c.Fields["value"])
 			} else if c.Kind == "shorthand_property_identifier" {
-				e.Properties[c.Text] = facts.RouteExpr{Kind: "identifier", Name: c.Text, Text: c.Text}
+				e.Properties()[c.Text] = facts.RouteExpr{Kind: "identifier", Name: c.Text, Text: c.Text}
 			} else if c.Kind == "spread_element" {
-				e.Spread = true
+				e.SetSpread(true)
 			}
 		}
 	case "template_substitution":
@@ -87,15 +89,15 @@ func (m *exprMemo) buildRoute(n *parse.Node) facts.RouteExpr {
 			e.Object = &o
 		}
 	case "binary_expression":
-		e.Operator = text(n.Fields["operator"])
-		if e.Operator == "" {
+		e.SetOperator(text(n.Fields["operator"]))
+		if e.Operator() == "" {
 			for _, token := range n.Tokens {
 				if token == "+" || token == "??" || token == "||" {
-					e.Operator = token
+					e.SetOperator(token)
 				}
 			}
 		}
-		e.Parts = []facts.RouteExpr{m.route(n.Fields["left"]), m.route(n.Fields["right"])}
+		e.SetParts([]facts.RouteExpr{m.route(n.Fields["left"]), m.route(n.Fields["right"])})
 	case "string", "template_string":
 		literal := true
 		for _, c := range n.Children {
@@ -113,18 +115,18 @@ func (m *exprMemo) buildRoute(n *parse.Node) facts.RouteExpr {
 					continue
 				}
 				if c.Start > start {
-					e.Parts = append(e.Parts, facts.RouteExpr{Kind: "literal", Name: n.Text[start-n.Start : c.Start-n.Start]})
+					e.SetParts(append(e.Parts(), facts.RouteExpr{Kind: "literal", Name: n.Text[start-n.Start : c.Start-n.Start]}))
 				}
 				for _, v := range c.Children {
 					if v.Kind != "comment" {
-						e.Parts = append(e.Parts, m.route(v))
+						e.SetParts(append(e.Parts(), m.route(v)))
 						break
 					}
 				}
 				start = c.End
 			}
 			if start < n.End-1 {
-				e.Parts = append(e.Parts, facts.RouteExpr{Kind: "literal", Name: n.Text[start-n.Start : len(n.Text)-1]})
+				e.SetParts(append(e.Parts(), facts.RouteExpr{Kind: "literal", Name: n.Text[start-n.Start : len(n.Text)-1]}))
 			}
 		}
 	}
@@ -151,6 +153,11 @@ func extractRoutes(file string, source []byte, root *parse.Node, out *Facts) {
 func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node, out *Facts) {
 	r := &facts.RouteFacts{Scopes: []facts.RouteScope{{Parent: -1, Bindings: map[string]facts.RouteBinding{}}}, Exports: map[string]string{}, Parameters: map[string][]facts.ClientParameter{}, ParameterScopes: map[string]int{}}
 	declarations := map[int]map[string]int{}
+	// Rows PW-1..PW-10 of the parameter-write contract (T082).
+	// Row QM-1 of the client-url-incremental contract (T087) reads the
+	// same classification's write sites.
+	var sites []pwSite
+	writes := parameterWriteSites(root, func(s pwSite) { sites = append(sites, s) })
 	ambient := map[uint32]bool{}
 	var markAmbient func(*parse.Node, bool)
 	markAmbient = func(n *parse.Node, declared bool) {
@@ -272,7 +279,7 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 						}
 					}
 					b := r.Scopes[scope].Bindings[name]
-					b.Value.Invalid = true
+					b.Value.SetInvalid(true)
 					r.Scopes[scope].Bindings[name] = b
 					if c.Kind == "import_specifier" {
 						return
@@ -291,7 +298,7 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 			}
 			if name != "" {
 				value := staticClass(n, out)
-				value.Invalid = ambient[n.Start]
+				value.SetInvalid(ambient[n.Start])
 				r.Scopes[scope].Bindings[name] = facts.RouteBinding{Value: value}
 			}
 		case "enum_declaration", "function_signature":
@@ -489,6 +496,7 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 						}
 					}
 				}
+				markWritten(parameters, writes[pwKey{n.Start, n.Kind}])
 				r.Parameters[functionOwner] = parameters
 				r.ParameterScopes[functionOwner] = child
 			}
@@ -564,7 +572,7 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 				left = n.Fields["argument"]
 			}
 			if left != nil && (n.Kind != "unary_expression" || strings.HasPrefix(n.Text, "delete")) && (left.Kind == "member_expression" || left.Kind == "subscript_expression") {
-				r.Clients = append(r.Clients, facts.ClientCall{Expression: facts.RouteExpr{Kind: "config_mutation", Parts: []facts.RouteExpr{m.url(left)}}, Scope: scope, Owner: owner, Span: span(n)})
+				r.Clients = append(r.Clients, facts.ClientCall{Expression: facts.RouteExpr{Kind: "config_mutation"}.WithParts([]facts.RouteExpr{m.url(left)}), Scope: scope, Owner: owner, Span: span(n)})
 			}
 			if scope == 0 && !conditional && n.Kind == "assignment_expression" {
 				left := m.route(n.Fields["left"])
@@ -650,18 +658,24 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 	for scope, counts := range declarations {
 		for name, count := range counts {
 			b := r.Scopes[scope].Bindings[name]
-			if b.Value.Kind == "static_class" && (count > 1 || b.Value.Invalid) {
-				b.Value.Properties = nil
+			if b.Value.Kind == "static_class" && (count > 1 || b.Value.Invalid()) {
+				b.Value.SetProperties(nil)
 				r.Scopes[scope].Bindings[name] = b
 			}
 		}
 	}
 	markHeyConfigConditionals(root, r)
 	markGuardedCalls(root, r)
-	cacheURLSyntax(m, root, r, out)
+	cacheURLSyntax(m, root, r, out, writes, sites)
 	cacheAngular(m, root, r, out)
 	cacheGlobalNames(file, root, r)
 	cacheCommonJS(root, r)
+	// The facts are retained until linking: drop the spare capacity
+	// appending left in the largest lists (T095).
+	r.Clients = exactLength(r.Clients)
+	r.Calls = exactLength(r.Calls)
+	r.Scopes = exactLength(r.Scopes)
+	r.URLScopes = exactLength(r.URLScopes)
 	r.SetSource(root.Text, int(root.Start))
 	if r.CommonJS != nil || len(r.Calls) > 0 || len(r.Clients) > 0 || len(r.Scopes[0].Bindings) > 0 || len(r.AmbientStrings) > 0 || len(r.GlobalDefinitions) > 0 || len(r.AutoImports) > 0 {
 		out.Routes = r

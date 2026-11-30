@@ -186,7 +186,7 @@ type ShapeExpr struct {
 // RouteExpr converts e to the route expression form the route resolver
 // reads (Text is the name).
 func (e ShapeExpr) RouteExpr() RouteExpr {
-	out := RouteExpr{Kind: e.Kind, Name: e.Name, Text: e.Name, Spread: e.Open}
+	out := RouteExpr{Kind: e.Kind, Name: e.Name, Text: e.Name}.WithSpread(e.Open)
 	if e.Object != nil {
 		o := e.Object.RouteExpr()
 		out.Object = &o
@@ -198,9 +198,9 @@ func (e ShapeExpr) RouteExpr() RouteExpr {
 		out.Args = append(out.Args, a.RouteExpr())
 	}
 	if e.Props != nil {
-		out.Properties = map[string]RouteExpr{}
+		out.SetProperties(map[string]RouteExpr{})
 		for k, v := range e.Props {
-			out.Properties[k] = v.RouteExpr()
+			out.Properties()[k] = v.RouteExpr()
 		}
 	}
 	return out

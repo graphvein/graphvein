@@ -6185,6 +6185,186 @@
         ]
       }
     },
+    "/s1/api": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "source/cases/slash.go",
+          "framework": "chi",
+          "handler": null,
+          "handler_expression": "tg.T(\"S1/index\")",
+          "line": 23,
+          "not_read": [
+            "query",
+            "header",
+            "cookie",
+            "requestBody",
+            "responses",
+            "operationId",
+            "summary",
+            "tags",
+            "security",
+            "path_parameter_types"
+          ],
+          "resolution": "literal",
+          "route": "route:source/cases/slash.go#GET%20%2F",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "template": "/s1/api"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:source/cases/slash.go#GET%20%2F"
+          }
+        ]
+      }
+    },
+    "/s1/plain": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "source/cases/slash.go",
+          "framework": "chi",
+          "handler": null,
+          "handler_expression": "tg.T(\"S1/plain\")",
+          "line": 21,
+          "not_read": [
+            "query",
+            "header",
+            "cookie",
+            "requestBody",
+            "responses",
+            "operationId",
+            "summary",
+            "tags",
+            "security",
+            "path_parameter_types"
+          ],
+          "resolution": "literal",
+          "route": "route:source/cases/slash.go#GET%20%2Fs1%2Fplain",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "template": "/s1/plain"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:source/cases/slash.go#GET%20%2Fs1%2Fplain"
+          }
+        ]
+      }
+    },
+    "/s2/api/y": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "source/cases/slash.go",
+          "framework": "chi",
+          "handler": null,
+          "handler_expression": "tg.T(\"S2/y\")",
+          "line": 37,
+          "not_read": [
+            "query",
+            "header",
+            "cookie",
+            "requestBody",
+            "responses",
+            "operationId",
+            "summary",
+            "tags",
+            "security",
+            "path_parameter_types"
+          ],
+          "resolution": "literal",
+          "route": "route:source/cases/slash.go#GET%20%2Fy",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "template": "/s2/api/y"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:source/cases/slash.go#GET%20%2Fy"
+          }
+        ]
+      }
+    },
+    "/s2/kept/": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "source/cases/slash.go",
+          "framework": "chi",
+          "handler": null,
+          "handler_expression": "tg.T(\"S2/kept\")",
+          "line": 33,
+          "not_read": [
+            "query",
+            "header",
+            "cookie",
+            "requestBody",
+            "responses",
+            "operationId",
+            "summary",
+            "tags",
+            "security",
+            "path_parameter_types"
+          ],
+          "resolution": "literal",
+          "route": "route:source/cases/slash.go#GET%20%2Fs2%2Fkept%2F",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "template": "/s2/kept"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:source/cases/slash.go#GET%20%2Fs2%2Fkept%2F"
+          }
+        ]
+      }
+    },
     "/srv/assigned": {
       "get": {
         "x-graphvein": {
@@ -9208,14 +9388,14 @@
       "conditional": 9,
       "conflicts": 13,
       "may_be_shadowed": 0,
-      "operations": 108,
-      "path_keys": 107,
-      "production_routes": 267,
-      "routes": 270,
+      "operations": 112,
+      "path_keys": 111,
+      "production_routes": 275,
+      "routes": 278,
       "set_by_you": 0,
       "settings_default": 0,
       "unrepresentable": 40,
-      "unresolved": 93,
+      "unresolved": 97,
       "with_shape": 80
     },
     "excluded_test": {
@@ -10620,6 +10800,74 @@
         "unknown": {
           "part": "mount_or_prefix",
           "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+        }
+      },
+      {
+        "file": "source/cases/slash.go",
+        "keys": [
+          "route:source/cases/slash.go#GET%20%2Fs1%2Fslash%2F"
+        ],
+        "line": 20,
+        "method": "GET",
+        "pattern": "/s1/slash/",
+        "reason": "no_path",
+        "route": "route:source/cases/slash.go#GET%20%2Fs1%2Fslash%2F",
+        "unknown": {
+          "diagnostic": "route_mount_unresolved",
+          "expression": "GET \"/s1/slash/\" (middleware that runs before routing rewrites or redirects this path; no path is claimed through it)",
+          "part": "mount_or_prefix",
+          "text": "the router argument of a mount on the way to this route is not read"
+        }
+      },
+      {
+        "file": "source/cases/slash.go",
+        "keys": [
+          "route:source/cases/slash.go#GET%20%2Fs2%2Fw%2F"
+        ],
+        "line": 39,
+        "method": "GET",
+        "pattern": "/s2/w/",
+        "reason": "no_path",
+        "route": "route:source/cases/slash.go#GET%20%2Fs2%2Fw%2F",
+        "unknown": {
+          "diagnostic": "route_mount_unresolved",
+          "expression": "GET \"/s2/w/\" (middleware that runs before routing rewrites or redirects this path; no path is claimed through it)",
+          "part": "mount_or_prefix",
+          "text": "the router argument of a mount on the way to this route is not read"
+        }
+      },
+      {
+        "file": "source/cases/slash.go",
+        "keys": [
+          "route:source/cases/slash.go#GET%20%2Fx%2F"
+        ],
+        "line": 24,
+        "method": "GET",
+        "pattern": "/x/",
+        "reason": "no_path",
+        "route": "route:source/cases/slash.go#GET%20%2Fx%2F",
+        "unknown": {
+          "diagnostic": "route_mount_unresolved",
+          "expression": "GET \"/x/\" (middleware that runs before routing rewrites or redirects this path; no path is claimed through it)",
+          "part": "mount_or_prefix",
+          "text": "the router argument of a mount on the way to this route is not read"
+        }
+      },
+      {
+        "file": "source/cases/slash.go",
+        "keys": [
+          "route:source/cases/slash.go#GET%20%2Fx%2F%402"
+        ],
+        "line": 36,
+        "method": "GET",
+        "pattern": "/x/",
+        "reason": "no_path",
+        "route": "route:source/cases/slash.go#GET%20%2Fx%2F%402",
+        "unknown": {
+          "diagnostic": "route_mount_unresolved",
+          "expression": "GET \"/x/\" (middleware that runs before routing rewrites or redirects this path; no path is claimed through it)",
+          "part": "mount_or_prefix",
+          "text": "the router argument of a mount on the way to this route is not read"
         }
       },
       {

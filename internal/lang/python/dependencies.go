@@ -52,15 +52,15 @@ func dependencyExpr(n *parse.Node, depth int) facts.RouteExpr {
 		o := dependencyExpr(n.Fields["function"], depth+1)
 		e.Object = &o
 		span := facts.Span(n)
-		e.Span = &span
+		e.SetSpan(&span)
 		if args := n.Fields["arguments"]; args != nil {
 			for _, a := range args.Children {
 				switch a.Kind {
 				case "comment":
 				case "keyword_argument":
-					e.Keywords = append(e.Keywords, facts.RouteKeyword{Name: facts.Text(a.Fields["name"]), Value: dependencyExpr(a.Fields["value"], depth+1)})
+					e.SetKeywords(append(e.Keywords(), facts.RouteKeyword{Name: facts.Text(a.Fields["name"]), Value: dependencyExpr(a.Fields["value"], depth+1)}))
 				case "dictionary_splat":
-					e.Keywords = append(e.Keywords, facts.RouteKeyword{Value: facts.RouteExpr{Kind: a.Kind, Text: compactText(a.Text)}})
+					e.SetKeywords(append(e.Keywords(), facts.RouteKeyword{Value: facts.RouteExpr{Kind: a.Kind, Text: compactText(a.Text)}}))
 				default:
 					e.Args = append(e.Args, dependencyExpr(a, depth+1))
 				}

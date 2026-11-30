@@ -239,6 +239,13 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 			// linked to it (T023 review).
 			continue
 		}
+		if parserRejects(method, r.framework) {
+			// Row CP-3: Node's and the Python servers' HTTP parser
+			// answers a lower-case method, and Node's a method outside its
+			// list, with 400 before any handler.
+			precisionTag("CP-3")
+			continue
+		}
 		methodScore := 1
 		if r.method != method {
 			if r.method != "ANY" && !(method == "HEAD" && r.method == "GET" && headServesGet[r.framework]) {

@@ -7,6 +7,13 @@ type PythonFacts struct {
 	Scopes      []PythonScope
 	Routes      []PythonRoute
 	HelperCalls []PythonHelperCall
+	// Starts are the calls in a start position (T092 Revision 3,
+	// docs/extract/routes.md "Application factory starts"): unconditional
+	// calls of a named callee at module level, and, in files that import
+	// fastapi, starlette or uvicorn, in the own body of a module-level
+	// function that has a Start signature. The linker decides which start
+	// a function.
+	Starts []PythonStartCall `json:",omitempty"`
 	// Models is the SQLModel/SQLAlchemy model syntax of a file that imports
 	// sqlmodel or sqlalchemy (ADR 0053); absent for every other file, so
 	// their cached facts do not change.
@@ -29,15 +36,44 @@ type PythonFacts struct {
 	// absent for files that import none of fastapi, starlette, pydantic
 	// and sqlmodel.
 	Shape *PythonShape `json:",omitempty"`
+	// All is the module's `__all__` as a star import reads it (T096, row
+	// FR-2 of docs/extract/routes.md): absent when the file never names
+	// `__all__`.
+	All *PythonAll `json:",omitempty"`
+	// Namespace reports that the file mentions the name `globals` or `vars`
+	// anywhere (T108 B9, row FR-2): `globals()["F"] = …` binds a name no
+	// statement binds, so a star import is not read through such a module.
+	Namespace bool `json:",omitempty"`
+}
+
+// PythonAll is a module's `__all__`: Names when the file's only
+// occurrence of the name is one unconditional module-level assignment of
+// a literal list or tuple of string literals, else Unknown (an append, an
+// augmented assignment, a read, a non-literal value: not followed).
+type PythonAll struct {
+	Names   []string `json:",omitempty"`
+	Unknown bool     `json:",omitempty"`
 }
 
 // PythonScope preserves function locals independently of conditional blocks.
 type PythonScope struct {
-	Parent     int
-	Name       string
-	Class      bool
-	Bindings   map[string]PythonBinding
-	Helper     *PythonHelper
+	Parent int
+	Name   string
+	Class  bool
+	// Conditional marks a class body whose class statement is in a
+	// conditional context of its body (an if, a loop, a match case, an
+	// except or else clause; T092 Revision 2).
+	Conditional bool `json:",omitempty"`
+	Bindings    map[string]PythonBinding
+	Helper      *PythonHelper
+	// Factory is the router-factory syntax of a module-level, undecorated
+	// function whose last statement returns a name its own body assigns
+	// (T083, docs/extract/routes.md "Router factories"); the linker
+	// decides at link time whether it is one.
+	Factory *PythonFactory `json:",omitempty"`
+	// Start is the signature of a module-level, undecorated function a
+	// start may run (rows FS-1 and FS-2); absent for every other scope.
+	Start      *PythonStart `json:",omitempty"`
 	Parameters []string
 	// Dependencies are the parameters of a function scope whose default or
 	// annotation can declare a FastAPI dependency (a call default, an
@@ -68,7 +104,99 @@ type PythonParameter struct {
 	Default, Blocked bool
 }
 
+// PythonFactory is the reduced syntax of a router-factory candidate (rows
+// FR-1, FR-3 and FR-4): its signature with literal defaults, the returned
+// name, its own returns and `if` statements, and the call arguments and
+// other references of the returned name. Nested functions are not its own
+// body. Offsets are byte offsets in the file.
+type PythonFactory struct {
+	Identity         string
+	Async, Generator bool
+	// Router is the name the final `return` returns.
+	Router     string
+	Parameters []PythonParameter
+	// Defaults holds the default of each parameter whose default is a
+	// string literal, True, False or None (Kind literal, true, false or
+	// none); other defaults are absent.
+	Defaults map[string]RouteExpr `json:",omitempty"`
+	// Returns counts the own return statements, the final one included.
+	Returns int
+	// References names the first reference of Router that no FR-1 form
+	// allows ("" when none): a nested-scope use, an attribute other than
+	// a registration decorator, a store in a container, ...
+	References string `json:",omitempty"`
+	// Uses are the offsets of the calls Router is passed to as an argument.
+	Uses []int `json:",omitempty"`
+	// Raises are the offsets of the own raise statements (T092): each
+	// refuses the factory unless an `if` around it folds false.
+	Raises []int `json:",omitempty"`
+	// Asserts are the offsets of the own assert statements (T092
+	// Revision 1), refused as raises are.
+	Asserts []int             `json:",omitempty"`
+	Ifs     []PythonFactoryIf `json:",omitempty"`
+	// Blocks are the own statement parts that may run zero times or stop
+	// early (T092, row FR-4): loop bodies and their else, match arms, try
+	// bodies, except clauses and a try's else. A registration inside one
+	// is unknown unless an `if` around it folds false.
+	Blocks []PythonFactorySpan `json:",omitempty"`
+	// Locals are the names a direct statement `p = "<literal>"` of the own
+	// body binds, named by no global, nonlocal or del statement in F or
+	// its nested scopes (row FR-3, T096): the literal and the statement's
+	// offset. That the name is bound only once is read from the scope's
+	// bindings at link time.
+	Locals map[string]PythonFactoryLocal `json:",omitempty"`
+}
+
+// PythonFactoryLocal is one local literal of a factory (row FR-3).
+type PythonFactoryLocal struct {
+	Value  string
+	Offset int
+}
+
+// PythonFactorySpan is a byte range [Start, End) of a factory's own body.
+type PythonFactorySpan struct {
+	Start, End int
+}
+
+// PythonFactoryIf is one own `if` statement of a factory: the whole
+// statement, its consequence block, whether an elif/else chain follows and
+// the reduced condition.
+type PythonFactoryIf struct {
+	Start, End, BodyStart, BodyEnd int
+	Chain                          bool `json:",omitempty"`
+	Condition                      PythonFactoryCond
+}
+
+// PythonFactoryCond is a reduced `if` condition (row FR-4). Op is and, or,
+// not, name, true, false, none or other (anything else: a call, a walrus,
+// an attribute, a comparison).
+type PythonFactoryCond struct {
+	Op   string
+	Name string              `json:",omitempty"`
+	Args []PythonFactoryCond `json:",omitempty"`
+}
+
+// PythonStart is the signature of a function a start may run (T092
+// Revision 3): an async or generator function does not run its body when
+// called, so it is never started.
+type PythonStart struct {
+	Identity         string
+	Async, Generator bool              `json:",omitempty"`
+	Parameters       []PythonParameter `json:",omitempty"`
+}
+
+// PythonStartCall is one call in a start position: Expression is the
+// trimmed call (callee in Object, arguments as for helper calls), Scope
+// the module (0) or the function scope whose own body holds it.
+type PythonStartCall struct {
+	Expression RouteExpr
+	Scope      int `json:",omitempty"`
+}
+
 // PythonHelperCall stores trimmed argument syntax for current-inventory binding.
+// Conditional also covers a call in a position that may not run: a lambda,
+// a comprehension, an assert or the right operand of and/or (T092
+// Revision 4).
 type PythonHelperCall struct {
 	Expression           RouteExpr
 	Scope                int

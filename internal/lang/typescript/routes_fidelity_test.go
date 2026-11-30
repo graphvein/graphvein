@@ -56,18 +56,18 @@ async function list(prisma) {
 }
 `)
 	spread := clientCall(t, f, "prisma.user.findMany({ ...criteria").Expression.Args[0]
-	if spread.Kind != "object" || !spread.Spread {
+	if spread.Kind != "object" || !spread.Spread() {
 		t.Fatalf("top-level spread not marked: %+v", spread)
 	}
-	if spread.Properties["include"].Spread {
+	if spread.Properties()["include"].Spread() {
 		t.Fatal("object without a spread marked")
 	}
 	nested := clientCall(t, f, "prisma.user.findMany({ where").Expression.Args[0]
-	if nested.Spread || !nested.Properties["where"].Spread {
+	if nested.Spread() || !nested.Properties()["where"].Spread() {
 		t.Fatalf("nested spread marked at the wrong level: %+v", nested)
 	}
 	plain := clientCall(t, f, "prisma.user.findMany({ include").Expression.Args[0]
-	if plain.Spread || plain.Properties["include"].Spread {
+	if plain.Spread() || plain.Properties()["include"].Spread() {
 		t.Fatalf("plain object marked: %+v", plain)
 	}
 }
@@ -79,13 +79,13 @@ func TestBindingObjectSpread(t *testing.T) {
 const base = { ...criteria, take: 2 };
 `)
 	bindings := f.Routes.Scopes[0].Bindings
-	if !bindings["base"].Value.Spread {
+	if !bindings["base"].Value.Spread() {
 		t.Fatalf("binding spread not marked: %+v", bindings["base"].Value)
 	}
-	if bindings["criteria"].Value.Spread || bindings["criteria"].Value.Properties["where"].Spread {
+	if bindings["criteria"].Value.Spread() || bindings["criteria"].Value.Properties()["where"].Spread() {
 		t.Fatalf("binding without spread marked: %+v", bindings["criteria"].Value)
 	}
-	if _, ok := bindings["base"].Value.Properties["take"]; !ok {
+	if _, ok := bindings["base"].Value.Properties()["take"]; !ok {
 		t.Fatal("pairs next to a spread lost")
 	}
 }
@@ -137,7 +137,7 @@ func TestTaggedTemplateSubstitutions(t *testing.T) {
 	}
 
 	untagged := clientCall(t, f, "fetch(").Expression.Args[0]
-	if untagged.Kind != "template_string" || untagged.Object != nil || len(untagged.Parts) != 2 || untagged.Parts[1].Name != "id" {
+	if untagged.Kind != "template_string" || untagged.Object != nil || len(untagged.Parts()) != 2 || untagged.Parts()[1].Name != "id" {
 		t.Fatalf("untagged template changed: %+v", untagged)
 	}
 }
@@ -169,7 +169,7 @@ func TestSpreadOmittedFromJSON(t *testing.T) {
 	if strings.Contains(string(b), "Spread") {
 		t.Fatalf("Spread serialised when false: %s", b)
 	}
-	b, err = json.Marshal(facts.RouteExpr{Kind: "object", Spread: true})
+	b, err = json.Marshal(facts.RouteExpr{Kind: "object"}.WithSpread(true))
 	if err != nil || !strings.Contains(string(b), `"Spread":true`) {
 		t.Fatalf("Spread missing when true: %s %v", b, err)
 	}

@@ -119,3 +119,33 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 		}
 	}
 }
+
+// TestParseKeyGrammar checks the TOML 1.0 key forms the Rust lockfile rule
+// reads (T109 Revision 7): quoted and literal keys, white space around
+// dots, escapes and a byte order mark.
+func TestParseKeyGrammar(t *testing.T) {
+	src := "\ufeff[ patch . \"crates-io\" ]\n'lo\\g' = { path = \"a\" }\n[\"p\\u0061ths\"]\nx = \"\\U0001F600\\b\\f\"\n"
+	root, err := Parse(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	patch, _ := root["patch"].(Table)
+	cratesIO, _ := patch["crates-io"].(Table)
+	if _, ok := cratesIO[`lo\g`]; !ok {
+		t.Errorf("literal key not read: %v", cratesIO)
+	}
+	paths, _ := root["paths"].(Table)
+	if paths["x"] != "\U0001F600\b\f" {
+		t.Errorf("escapes not read: %q", paths["x"])
+	}
+	if _, err := Parse("a = \"\\uD800\"\n"); err == nil {
+		t.Error("a surrogate escape was read")
+	}
+	// Escapes above the Unicode range are refused, including one whose
+	// value does not fit a rune.
+	for _, esc := range []string{`\U00110000`, `\UFFFFFFFF`} {
+		if _, err := Parse("a = \"" + esc + "\"\n"); err == nil {
+			t.Errorf("escape %s above the Unicode range was read", esc)
+		}
+	}
+}

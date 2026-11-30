@@ -1,0 +1,15 @@
+# A stale lockfile cargo does not read: the workspace root's is used
+# (T109 Revision 4).
+version = 4
+
+[[package]]
+name = "w8app"
+version = "0.1.0"
+dependencies = [
+ "log",
+]
+
+[[package]]
+name = "log"
+version = "0.4.35"
+source = "registry+https://github.com/rust-lang/crates.io-index"

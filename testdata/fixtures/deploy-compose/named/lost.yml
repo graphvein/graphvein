@@ -1,0 +1,3 @@
+services:
+  lost_root:
+    image: nginx:1.27

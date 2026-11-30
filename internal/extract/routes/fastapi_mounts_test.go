@@ -11,12 +11,11 @@ import (
 // registration hash covers every argument (T029 FU-2 review).
 func TestPythonCallText(t *testing.T) {
 	ctor := facts.RouteExpr{Kind: "call", Object: &facts.RouteExpr{Kind: "identifier", Text: "APIRouter"},
-		Args: []facts.RouteExpr{{Text: "x"}},
-		Keywords: []facts.RouteKeyword{
-			{Name: "prefix", Value: facts.RouteExpr{Text: `os.environ["OWN"]`}},
-			{Name: "dependencies", Value: facts.RouteExpr{Text: "[Depends(auth)]"}},
-			{Value: facts.RouteExpr{Text: "opts"}},
-		}}
+		Args: []facts.RouteExpr{{Text: "x"}}}.WithKeywords([]facts.RouteKeyword{
+		{Name: "prefix", Value: facts.RouteExpr{Text: `os.environ["OWN"]`}},
+		{Name: "dependencies", Value: facts.RouteExpr{Text: "[Depends(auth)]"}},
+		{Value: facts.RouteExpr{Text: "opts"}},
+	})
 	want := `APIRouter(x,prefix=os.environ["OWN"],dependencies=[Depends(auth)],**opts)`
 	if got := pythonCallText(ctor); got != want {
 		t.Errorf("pythonCallText = %q, want %q", got, want)

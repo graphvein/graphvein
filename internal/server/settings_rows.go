@@ -55,4 +55,5 @@ var settingsRows = []settingsRow{
 	{"ST-47", "TestProjectStatusSettings"},
 	{"ST-48", "web/src/shell/FreshnessBadge.test.tsx: settings changed"},
 	{"ST-49", "web/src/sections/settings/model.test.ts: precedence ladder"},
+	{"ST-50", "TestSettingsClientWrappers"},
 }

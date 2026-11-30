@@ -1,0 +1,581 @@
+{
+  "client_calls": [
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft096-vd%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t096-vd/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t096-vd/items'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "docs/blog_versioned_docs/version-1.0.0/list.js",
+              "span": {
+                "end_column": 23,
+                "end_line": 1,
+                "start_column": 0,
+                "start_line": 1
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:docs/blog_versioned_docs/version-1.0.0/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+          "target": "route:backend.ts#GET%20%2Ft096-vd%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:docs/blog_versioned_docs/version-1.0.0/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+      "link_assumptions": null
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft096-vd%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t096-vd/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t096-vd/items'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "docs/docs/examples/list.js",
+              "span": {
+                "end_column": 23,
+                "end_line": 1,
+                "start_column": 0,
+                "start_line": 1
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:docs/docs/examples/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+          "target": "route:backend.ts#GET%20%2Ft096-vd%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:docs/docs/examples/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+      "link_assumptions": null
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft096-vd%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t096-vd/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t096-vd/items'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "docs/other/versioned_docs/Version-1.0.0/list.js",
+              "span": {
+                "end_column": 23,
+                "end_line": 1,
+                "start_column": 0,
+                "start_line": 1
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:docs/other/versioned_docs/Version-1.0.0/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+          "target": "route:backend.ts#GET%20%2Ft096-vd%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:docs/other/versioned_docs/Version-1.0.0/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+      "link_assumptions": null
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft096-vd%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t096-vd/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t096-vd/items'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "docs/site/Versioned_Docs/version-1.0.0/list.js",
+              "span": {
+                "end_column": 23,
+                "end_line": 1,
+                "start_column": 0,
+                "start_line": 1
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:docs/site/Versioned_Docs/version-1.0.0/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+          "target": "route:backend.ts#GET%20%2Ft096-vd%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:docs/site/Versioned_Docs/version-1.0.0/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+      "link_assumptions": null
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft096-vd%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t096-vd/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t096-vd/items'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "docs/version-1.0.0/list.js",
+              "span": {
+                "end_column": 23,
+                "end_line": 1,
+                "start_column": 0,
+                "start_line": 1
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:docs/version-1.0.0/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+          "target": "route:backend.ts#GET%20%2Ft096-vd%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:docs/version-1.0.0/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+      "link_assumptions": null
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft096-vd%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t096-vd/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t096-vd/items'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "docs/versioned_docs/list.js",
+              "span": {
+                "end_column": 23,
+                "end_line": 1,
+                "start_column": 0,
+                "start_line": 1
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:docs/versioned_docs/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+          "target": "route:backend.ts#GET%20%2Ft096-vd%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:docs/versioned_docs/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+      "link_assumptions": null
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft096-vd%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t096-vd/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t096-vd/items'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "docs/versioned_docs/version-/list.js",
+              "span": {
+                "end_column": 23,
+                "end_line": 1,
+                "start_column": 0,
+                "start_line": 1
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:docs/versioned_docs/version-/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+          "target": "route:backend.ts#GET%20%2Ft096-vd%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:docs/versioned_docs/version-/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+      "link_assumptions": null
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "unmatched",
+            "template": "/t096-vd/gone"
+          }
+        ],
+        "status": "unmatched",
+        "url_expression": "'/t096-vd/gone'",
+        "versioned_docs": {
+          "folder": "docs/versioned_docs/version-1.0.0",
+          "layout": "docusaurus",
+          "version": "1.0.0"
+        },
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:docs/versioned_docs/version-1.0.0/examples/gone.js#GET%20%27%2Ft096-vd%2Fgone%27",
+      "link_assumptions": null
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft096-vd%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t096-vd/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t096-vd/items'",
+        "versioned_docs": {
+          "folder": "docs/versioned_docs/version-1.0.0",
+          "layout": "docusaurus",
+          "version": "1.0.0"
+        },
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "docs/versioned_docs/version-1.0.0/examples/list.js",
+              "span": {
+                "end_column": 23,
+                "end_line": 1,
+                "start_column": 0,
+                "start_line": 1
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:docs/versioned_docs/version-1.0.0/examples/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+          "target": "route:backend.ts#GET%20%2Ft096-vd%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:docs/versioned_docs/version-1.0.0/examples/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+      "link_assumptions": [
+        {
+          "id": "versioned_docs",
+          "text": "this call is in the documentation copy docs/versioned_docs/version-1.0.0 for version 1.0.0 (Docusaurus versioned docs): it is matched against today's routes, which that version's server may not have had"
+        }
+      ]
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#POST%20%2Ft096-vd%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t096-vd/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t096-vd/items'",
+        "versioned_docs": {
+          "folder": "docs/versioned_docs/version-1.0.0",
+          "layout": "docusaurus",
+          "version": "1.0.0"
+        },
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "docs/versioned_docs/version-1.0.0/examples/list.js",
+              "span": {
+                "end_column": 43,
+                "end_line": 2,
+                "start_column": 0,
+                "start_line": 2
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:docs/versioned_docs/version-1.0.0/examples/list.js#POST%20%27%2Ft096-vd%2Fitems%27",
+          "target": "route:backend.ts#POST%20%2Ft096-vd%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:docs/versioned_docs/version-1.0.0/examples/list.js#POST%20%27%2Ft096-vd%2Fitems%27",
+      "link_assumptions": [
+        {
+          "id": "versioned_docs",
+          "text": "this call is in the documentation copy docs/versioned_docs/version-1.0.0 for version 1.0.0 (Docusaurus versioned docs): it is matched against today's routes, which that version's server may not have had"
+        }
+      ]
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft096-vd%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t096-vd/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t096-vd/items'",
+        "versioned_docs": {
+          "folder": "docs/versioned_docs/version-2.0.0-beta",
+          "layout": "docusaurus",
+          "version": "2.0.0-beta"
+        },
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "docs/versioned_docs/version-2.0.0-beta/list.js",
+              "span": {
+                "end_column": 23,
+                "end_line": 1,
+                "start_column": 0,
+                "start_line": 1
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:docs/versioned_docs/version-2.0.0-beta/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+          "target": "route:backend.ts#GET%20%2Ft096-vd%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:docs/versioned_docs/version-2.0.0-beta/list.js#GET%20%27%2Ft096-vd%2Fitems%27",
+      "link_assumptions": [
+        {
+          "id": "versioned_docs",
+          "text": "this call is in the documentation copy docs/versioned_docs/version-2.0.0-beta for version 2.0.0-beta (Docusaurus versioned docs): it is matched against today's routes, which that version's server may not have had"
+        }
+      ]
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft096-vd%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t096-vd/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t096-vd/items'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "docs/versioned_docs/version-3.0.0.js",
+              "span": {
+                "end_column": 23,
+                "end_line": 1,
+                "start_column": 0,
+                "start_line": 1
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:docs/versioned_docs/version-3.0.0.js#GET%20%27%2Ft096-vd%2Fitems%27",
+          "target": "route:backend.ts#GET%20%2Ft096-vd%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:docs/versioned_docs/version-3.0.0.js#GET%20%27%2Ft096-vd%2Fitems%27",
+      "link_assumptions": null
+    }
+  ]
+}

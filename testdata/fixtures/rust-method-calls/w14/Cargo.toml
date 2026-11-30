@@ -1,0 +1,12 @@
+[package]
+name = "w14app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+log = "0.4"
+
+[workspace]
+
+[replace]
+"https://github.com/rust-lang/crates.io-index#log@0.4.35" = { path = "evillog" }

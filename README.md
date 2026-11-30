@@ -20,7 +20,7 @@ or the Try it out environment you select
 ## Status
 
 <!-- site:status -->
-**Preview release (v0.2.1); contributions welcome** under the contributor licence agreement ([CONTRIBUTING.md](CONTRIBUTING.md)). What works today:
+**Preview release (v0.3.0); contributions welcome** under the contributor licence agreement ([CONTRIBUTING.md](CONTRIBUTING.md)). What works today:
 `graphvein index` builds the index of a repository, and `graphvein serve`
 opens a local web UI on it with the sections Overview (a summary of the
 repository), API (routes and their callers), Changes (what a change reaches), Architecture, Schema, Explorer
@@ -35,20 +35,20 @@ model today is listed in [known gaps](docs/known-gaps.md).
 <!-- /site:status -->
 
 <p>
-  <img src="docs/images/api-callers-plain.png" width="49%" alt="The API section of Graphvein on the full-stack FastAPI template: the route GET /api/v1/items/ with its one caller, ItemsService.readItems in frontend/src/client/sdk.gen.ts, labelled 'Exact path match · 0.9'; the label's tooltip reads 'Stored calls_route edge: inferred 0.9 exact. The number is a fixed rank per match rule, not a probability.'">
+  <img src="docs/images/api-callers-plain.png" width="49%" alt="The API section of Graphvein on the full-stack FastAPI template: the route GET /api/v1/items/ with its one caller, ItemsService.readItems in frontend/src/client/sdk.gen.ts, labelled 'Exact path match · 0.9'; the route reads 'Fact · 1.0'.">
   <img src="docs/images/api-callers-technical.png" width="49%" alt="The same view in the technical label style: the caller's label reads 'inferred 0.9 exact' and the route's 'fact 1.0'.">
 </p>
 
 The same route of the public
 [full-stack FastAPI template](https://github.com/fastapi/full-stack-fastapi-template)
-in the plain label style with the caller's tooltip open (left), and in
-the technical style (right). The number is a fixed rank per match rule,
+in the plain label style (left), and in the technical style (right).
+Hovering a label explains it: the number is a fixed rank per match rule,
 not a probability.
 
 <!-- site:status-table -->
 | Area | What is read | Measured evidence |
 |---|---|---|
-| Routes and their callers | Routes: Express, FastAPI, Axum, Go `net/http`, chi and gin, Next.js App Router, Angular and Tauri commands. Calls: `fetch`, axios, Angular `HttpClient`, hey-api and Orval generated clients and the Supabase JS client ([routes](docs/extract/routes.md), [clients](docs/extract/clients.md)). | Route-to-caller links on three messy open-source repositories (langflow, owncast, seerr): 363 of 363 links correct in the current state, after the fix of the 22 false links the first measurement found and its follow-ups, precision 100.0% [Wilson 95%: 99.0%, 100.0%] (first measurement 94.6%). Recall in application code: 93.0% (langflow) and 93.5% (seerr); owncast reaches 81.5% of the calls Graphvein recognises, but its admin console calls the API through a `fetchData` helper that Graphvein does not recognise yet. Counting every call, langflow's falls to 27.8%: its documentation examples pass the HTTP method in a `fetch` options object and take the base URL from `process.env`, which Graphvein does not resolve yet ([link precision](docs/evidence/link-precision.md#recall-in-application-code)). |
+| Routes and their callers | Routes: Express, FastAPI, Axum, Go `net/http`, chi, gin, echo and gorilla/mux, Next.js App Router, Angular and Tauri commands. Calls: `fetch`, axios, Angular `HttpClient`, hey-api and Orval generated clients and the Supabase JS client ([routes](docs/extract/routes.md), [clients](docs/extract/clients.md)). | Route-to-caller links on three messy open-source repositories (langflow, owncast, seerr): 765 of 765 links correct in the current state, every link adjudicated, precision 100.0% [Wilson 95%: 99.5%, 100.0%] (the first measurement found 22 false links, 94.6%, since fixed). Recall in application code: 98.8% (langflow) and 93.5% (seerr); owncast reaches 92.6% of the calls Graphvein recognises, but its admin console calls the API through a `fetchData` helper that Graphvein does not recognise unless the repository declares it. Counting every call, langflow's is 99.6%: its documentation examples are now linked ([link precision](docs/evidence/link-precision.md#recall-in-application-code)). |
 | TypeScript and JavaScript call binding | Calls to functions, classes and object members by name, with static dispatch; a call Graphvein cannot bind stays unresolved ([TypeScript resolution](docs/lang/typescript-resolution.md)). | 0 wrong call edges against the language's own scope analysis on 12 corpora: 11 public open-source repositories and Graphvein's own web UI ([call binding](docs/evidence/call-binding.md)). |
 | Schema | SQL migrations, judged under Postgres rules; models of SQLModel, Prisma, Drizzle, Sequelize, TypeORM, Diesel and GORM; Supabase generated types ([schema](docs/extract/schema.md)). | Where an oracle harness exists, facts are compared with the catalog of a real database, and a fact is marked checked only for a form the oracle compared. MySQL, SQL Server and CockroachDB facts are mapped, not checked ([known gaps](docs/known-gaps.md#schema)). |
 | Project linking | Calls in one repository linked to routes in another, labelled inferred with the assumption they rest on; a call several members could serve stays ambiguous until a `consumes` declaration settles it ([project](docs/cli/project.md)). | No separate measurement yet ([known gaps](docs/known-gaps.md#project-mode)). |
@@ -74,7 +74,7 @@ they are not code-signed. Download the archive for your system and
 `sha256sum`; on macOS use `shasum -a 256 -c` in its place):
 
 ```bash
-grep graphvein-v0.2.1-linux-amd64.tar.gz SHA256SUMS | sha256sum -c
+grep graphvein-v0.3.0-linux-amd64.tar.gz SHA256SUMS | sha256sum -c
 ```
 
 **Provenance.** Each archive has a build provenance attestation that ties
@@ -82,10 +82,10 @@ it to the workflow run and the commit it was built from. With the
 [GitHub CLI](https://cli.github.com/):
 
 ```bash
-gh attestation verify graphvein-v0.2.1-linux-amd64.tar.gz --repo graphvein/graphvein
+gh attestation verify graphvein-v0.3.0-linux-amd64.tar.gz --repo graphvein/graphvein
 ```
 
-Unpack it (`tar -xzf graphvein-v0.2.1-linux-amd64.tar.gz`; on Windows,
+Unpack it (`tar -xzf graphvein-v0.3.0-linux-amd64.tar.gz`; on Windows,
 Extract All in File Explorer) and put the folder on your `PATH`, or call
 the binary by its path: `graphvein version` prints the version you
 downloaded.
@@ -122,7 +122,7 @@ go install github.com/graphvein/graphvein/cmd/graphvein@latest
 It needs Go 1.21 or newer, which downloads the Go toolchain the module
 requires when yours is older. The binary goes to `$(go env GOPATH)/bin`
 and `graphvein version` reports the module version you installed (use
-`@v0.2.1` for a given release). To build from a checkout instead, see the
+`@v0.3.0` for a given release). To build from a checkout instead, see the
 next section.
 
 ## Building and running

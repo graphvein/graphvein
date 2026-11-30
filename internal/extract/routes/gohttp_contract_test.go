@@ -20,7 +20,7 @@ const (
 )
 
 // goImplemented are the implementation steps whose rows the linker implements.
-var goImplemented = map[string]bool{"GR2": true, "GR3": true, "GR4": true, "GR5": true, "GR6": true, "GR7": true}
+var goImplemented = map[string]bool{"GR2": true, "GR3": true, "GR4": true, "GR5": true, "GR6": true, "GR7": true, "T098": true, "T108": true}
 
 // goTable reads the first Markdown table after heading in path: the row
 // ids in order and each row's line.
@@ -114,8 +114,8 @@ func TestGoRoutesContract(t *testing.T) {
 	if !reflect.DeepEqual(ids, taskIDs) {
 		t.Errorf("code rows %v, task rows %v", ids, taskIDs)
 	}
-	if len(goContract) != 35 || goContract[len(goContract)-1].ID != "D" {
-		t.Errorf("the contract has %d rows, want 34 plus D last", len(goContract))
+	if len(goContract) != 54 || goContract[len(goContract)-1].ID != "D" {
+		t.Errorf("the contract has %d rows, want 53 plus D last", len(goContract))
 	}
 	var forms []string
 	for _, f := range goUnreadForms {
@@ -143,7 +143,7 @@ func TestGoRoutesContract(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, m := range regexp.MustCompile(`l\.tag\("((GR-[A-Z][0-9]+)|D)[/"]`).FindAllStringSubmatch(string(data), -1) {
+		for _, m := range regexp.MustCompile(`l\.tag\("((G[RME]-[A-Z][0-9]+)|D)[/"]`).FindAllStringSubmatch(string(data), -1) {
 			if _, ok := rows[m[1]]; !ok {
 				t.Errorf("%s: tag %s is not a contract row", f, m[1])
 			}
@@ -189,6 +189,8 @@ func goFixtureSources(t *testing.T) map[string]string {
 func TestGoRoutesContractTags(t *testing.T) {
 	tags := map[string]int{}
 	goLink(t, goFixtureSources(t), tags)
+	// The echo v4 and gorilla/mux fixture (task T098).
+	goLink(t, goEchoMuxSources(t), tags)
 	l := &goLinker{tag: func(row string) { tags[row]++ }}
 	for _, c := range goTemplateCases {
 		l.template(c.framework, c.raw)

@@ -384,6 +384,26 @@ describe("Settings page (T039 ST-U)", () => {
     expect(within(screen.getByTestId("settings-other-keys")).getByText("changes.journal_runs")).toBeTruthy();
   });
 
+  it("lists the declared client wrappers read-only in Matching, not under Other keys (ADR 0097)", async () => {
+    // Through parseConfig, as the server sends it.
+    const config = sampleConfig({
+      client_wrappers: [
+        { line: 21, declaration: { module: "web/utils/apis.ts", function: "fetchData", url: { argument: 0 }, method: { argument: { argument: 1, property: "method" }, default: "GET" } }, problem: null },
+        { line: 25, declaration: null, problem: "missing function" },
+      ],
+    });
+    config.other_keys.push({ key: "clients.wrappers", line: 20, edited_by: null });
+    show(fakeConfigClient([config], () => editResult()));
+    await screen.findByTestId("settings-page");
+    const row = within(screen.getByTestId("settings-matching")).getByTestId("settings-client-wrappers");
+    expect(row.textContent).toContain("fetchData");
+    expect(row.textContent).toContain("web/utils/apis.ts");
+    expect(row.textContent).toContain("URL argument 0 · method argument 1 .method, default GET");
+    expect(row.textContent).toContain("graphvein.yaml:21");
+    expect(row.textContent).toContain("ignored: missing function");
+    expect(within(screen.getByTestId("settings-other-keys")).queryByText("clients.wrappers")).toBeNull();
+  });
+
   it.each([
     ["editor", "settings-editor"],
     ["labels", "settings-labels"],

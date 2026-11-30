@@ -1,0 +1,29 @@
+# The lockfile names crates.io's serde_json, tokio and tokio-macros (T109
+# Revision 8).
+version = 4
+
+[[package]]
+name = "serde_json"
+version = "1.0.154"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "tokio"
+version = "1.52.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+dependencies = [
+ "tokio-macros",
+]
+
+[[package]]
+name = "tokio-macros"
+version = "2.7.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "w24app"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "tokio",
+]

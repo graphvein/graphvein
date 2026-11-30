@@ -35,6 +35,16 @@ type resolver struct {
 	// (built on first use; docs/extract/clients.md "Build-time constant
 	// bases").
 	ambient map[string]bool
+	// importerWrites holds the module-level bindings another module
+	// member-writes (row CP-8), keyed by file and local name; a file key
+	// with an empty name marks every binding of a module written through
+	// a namespace import. Built on first use.
+	importerWrites map[[2]string]bool
+	// importerAliases holds the member paths another module may write
+	// through an alias or a member call (row CP-8, T094), keyed as
+	// importerWrites. Built with it.
+	importerAliases map[[2]string][]facts.MemberPath
+	importerEscapes map[[2]string]bool
 }
 
 // ambientConstant reports whether name is a build-time constant: a global
@@ -98,9 +108,9 @@ func (r *resolver) freeze(file string, scope int, e expr) expr {
 	if s, ok := r.literal(file, scope, e, nil); ok {
 		return expr{Kind: "literal", Name: s, Text: e.Text}
 	}
-	e.Parts = append([]expr(nil), e.Parts...)
-	for i := range e.Parts {
-		e.Parts[i] = r.freeze(file, scope, e.Parts[i])
+	e.SetParts(append([]expr(nil), e.Parts()...))
+	for i := range e.Parts() {
+		e.Parts()[i] = r.freeze(file, scope, e.Parts()[i])
 	}
 	return e
 }
@@ -227,7 +237,7 @@ func property(e expr, name string) (expr, bool) {
 	if e.Kind != "object" {
 		return expr{}, false
 	}
-	v, ok := e.Properties[name]
+	v, ok := e.Properties()[name]
 	return v, ok
 }
 
@@ -289,7 +299,24 @@ func envBase(e expr) bool {
 	if envMember(e) {
 		return true
 	}
-	return e.Kind == "binary_expression" && (e.Operator == "??" || e.Operator == "||") && len(e.Parts) == 2 && envMember(e.Parts[0]) && e.Parts[1].Kind == "literal"
+	if e.Kind == "binary_expression" && (e.Operator() == "??" || e.Operator() == "||") && len(e.Parts()) == 2 && envMember(e.Parts()[0]) && e.Parts()[1].Kind == "literal" {
+		if !loopbackOrEmptyFallback(e.Parts()[1].Name) {
+			// Row CP-5: with an external or other fallback the request
+			// may leave for another server.
+			precisionTag("CP-5")
+			return false
+		}
+		return true
+	}
+	if e.Kind == "binary_expression" && (e.Operator() == "??" || e.Operator() == "||") && len(e.Parts()) == 2 {
+		// Row EB-2: a chain of environment members ending in a fallback.
+		return envChain(e)
+	}
+	if e.Kind == "call_expression" {
+		// Row EB-3: a trailing slash removed from such a base.
+		return envReplace(e)
+	}
+	return false
 }
 func (r *resolver) baseShaped(file string, scope int, e expr) bool {
 	if envBase(e) {

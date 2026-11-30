@@ -25,6 +25,9 @@ copy the directory to a temporary repository and restore the real names:
 | `tools/_Dockerfile` | `tools/Dockerfile` | `RUN` before `FROM`: refused |
 | `envset/_env` | `envset/.env` | AG-RF: a `COMPOSE_FILE` line (DC-S1 `dotenv_compose_file`; the value and the other lines are never stored) |
 | `envset/_compose.yml`, `envset/_compose.override.yml` | `envset/compose.yml`, `envset/compose.override.yml` | a default pair whose directory's `.env` sets `COMPOSE_FILE` |
+| `named/_run.sh` | `named/run.sh` | T096 (DC-S1, "Compose file names"): `docker compose -f stack/dev.docker-compose.yml --profile web -f=stack/extra.yaml` and `docker-compose --file stack/legacy-stack.yml` name three files of no standard name (`extra.yaml` has a duplicate key: refused as any compose file); `logs -f`, an unknown global option and an expanded `-f` value name `stack/not-named.yml` nowhere |
+| `named/_Makefile` | `named/Makefile` | T096: `$(DOCKER) compose -f stack/cdk-docker-compose.yml` with `DOCKER=podman` (one plain assignment), `cd stack && docker compose -fpodman-stack.yaml`; `$(DC)` assigned with `?=` names nothing |
+| `named/_lost.sh` | `named/lost.sh` | T108 B8: `(cd stack && docker compose -f lost.yml up -d)` and, after `if true; then cd stack; fi`, `docker compose -f lost.yml ps`: a `cd` the reading does not follow, so neither command names a file (`named/lost.yml` and `named/stack/lost.yml` are read nowhere; before T108 the reading named `named/lost.yml`) |
 
 AG-RF also adds `--providers.docker.exposedbydefault=false` to
 the `compose.yml` proxy (DC-T2) and a `hidden` service with

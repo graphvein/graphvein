@@ -70,6 +70,7 @@ type exprEntry struct {
 	Keys       []string       `json:"y,omitempty"`
 	Invalid    bool           `json:"i,omitempty"`
 	Spread     bool           `json:"s,omitempty"`
+	Query      bool           `json:"q,omitempty"`
 	Span       *contract.Span `json:"r,omitempty"`
 }
 
@@ -147,9 +148,10 @@ func newExprEncoder(source string, at int) *exprEncoder {
 
 // intern returns the table reference of e.
 func (enc *exprEncoder) intern(e RouteExpr) int {
-	w := exprEntry{Kind: e.Kind, Name: e.Name, Offset: e.Offset, Operator: e.Operator, Invalid: e.Invalid, Spread: e.Spread, Span: e.Span}
-	if len(e.Keys) > 0 {
-		w.Keys = e.Keys
+	x := e.extra()
+	w := exprEntry{Kind: e.Kind, Name: e.Name, Offset: e.Offset, Operator: x.Operator, Invalid: x.Invalid, Spread: x.Spread, Query: x.Query, Span: x.Span}
+	if len(x.Keys) > 0 {
+		w.Keys = x.Keys
 	}
 	if e.Text != "" {
 		start := e.Offset - enc.sourceAt
@@ -178,28 +180,28 @@ func (enc *exprEncoder) intern(e RouteExpr) int {
 		w.EmptyArgs = true
 	}
 	w.Args = enc.list(e.Args)
-	w.Parts = enc.list(e.Parts)
-	if len(e.Keywords) > 0 {
-		key := keywordsKey{&e.Keywords[0], len(e.Keywords)}
+	w.Parts = enc.list(x.Parts)
+	if len(x.Keywords) > 0 {
+		key := keywordsKey{&x.Keywords[0], len(x.Keywords)}
 		list, ok := enc.keywords[key]
 		if !ok {
-			list = make([]keywordEntry, len(e.Keywords))
-			for i, k := range e.Keywords {
+			list = make([]keywordEntry, len(x.Keywords))
+			for i, k := range x.Keywords {
 				list[i] = keywordEntry{Name: k.Name, Value: enc.intern(k.Value)}
 			}
 			enc.keywords[key] = list
 		}
 		w.Keywords = list
 	}
-	if len(e.Properties) > 0 {
-		key := reflect.ValueOf(e.Properties).Pointer()
+	if len(x.Properties) > 0 {
+		key := reflect.ValueOf(x.Properties).Pointer()
 		refs, ok := enc.properties[key]
 		if !ok {
-			refs = make(map[string]int, len(e.Properties))
+			refs = make(map[string]int, len(x.Properties))
 			// Sorted, so the table (and the cached bytes) do not depend on
 			// map order.
-			for _, k := range slices.Sorted(maps.Keys(e.Properties)) {
-				refs[k] = enc.intern(e.Properties[k])
+			for _, k := range slices.Sorted(maps.Keys(x.Properties)) {
+				refs[k] = enc.intern(x.Properties[k])
 			}
 			enc.properties[key] = refs
 		}
@@ -243,7 +245,7 @@ func (enc *exprEncoder) replace(v reflect.Value) reflect.Value {
 	t := v.Type()
 	if t == routeExprType {
 		ref := enc.intern(v.Interface().(RouteExpr))
-		return reflect.ValueOf(RouteExpr{Ref: int32(ref)})
+		return reflect.ValueOf(RouteExpr{RouteExprExtra: &RouteExprExtra{Ref: int32(ref)}})
 	}
 	if !holdsExpr(t) {
 		return v
@@ -335,7 +337,8 @@ func decodeExprTable(entries []exprEntry, source string, at int) ([]RouteExpr, e
 			}
 			return out, nil
 		}
-		e := RouteExpr{Kind: w.Kind, Name: w.Name, Offset: w.Offset, Text: w.Text, Operator: w.Operator, Keys: w.Keys, Invalid: w.Invalid, Spread: w.Spread, Span: w.Span}
+		e := RouteExpr{Kind: w.Kind, Name: w.Name, Offset: w.Offset, Text: w.Text}
+		x := RouteExprExtra{Operator: w.Operator, Keys: w.Keys, Invalid: w.Invalid, Spread: w.Spread, Query: w.Query, Span: w.Span}
 		if w.TextLen > 0 {
 			start := w.Offset - at
 			if start < 0 || start+w.TextLen > len(source) {
@@ -356,28 +359,31 @@ func decodeExprTable(entries []exprEntry, source string, at int) ([]RouteExpr, e
 		if w.EmptyArgs {
 			e.Args = []RouteExpr{}
 		}
-		if e.Parts, err = list(w.Parts); err != nil {
+		if x.Parts, err = list(w.Parts); err != nil {
 			return nil, err
 		}
 		if len(w.Keywords) > 0 {
-			e.Keywords = make([]RouteKeyword, len(w.Keywords))
+			x.Keywords = make([]RouteKeyword, len(w.Keywords))
 			for j, k := range w.Keywords {
 				v, err := ref(k.Value)
 				if err != nil {
 					return nil, err
 				}
-				e.Keywords[j] = RouteKeyword{Name: k.Name, Value: v}
+				x.Keywords[j] = RouteKeyword{Name: k.Name, Value: v}
 			}
 		}
 		if len(w.Properties) > 0 {
-			e.Properties = make(map[string]RouteExpr, len(w.Properties))
+			x.Properties = make(map[string]RouteExpr, len(w.Properties))
 			for k, r := range w.Properties {
 				v, err := ref(r)
 				if err != nil {
 					return nil, err
 				}
-				e.Properties[k] = v
+				x.Properties[k] = v
 			}
+		}
+		if !x.empty() {
+			e.RouteExprExtra = &x
 		}
 		table[i] = e
 	}
@@ -389,13 +395,14 @@ func resolveRefs(v reflect.Value, table []RouteExpr) error {
 	t := v.Type()
 	if t == routeExprType {
 		e := v.Addr().Interface().(*RouteExpr)
-		if e.Ref == 0 {
+		ref := e.Ref()
+		if ref == 0 {
 			return nil
 		}
-		if int(e.Ref) > len(table) || e.Ref < 0 {
-			return fmt.Errorf("route facts: reference %d outside the table", e.Ref)
+		if int(ref) > len(table) || ref < 0 {
+			return fmt.Errorf("route facts: reference %d outside the table", ref)
 		}
-		*e = table[e.Ref-1]
+		*e = table[ref-1]
 		return nil
 	}
 	if !holdsExpr(t) {

@@ -412,23 +412,23 @@ packages shadow `@tauri-apps/api`; type-only imports never qualify):
 `@tauri-apps/api` (form `namespace`). `@tauri-apps/api/tauri` (v1) is not
 recognized. A wrapper is an emitted callable whose recognized invoke (or
 wrapper invocation) receives one of its own parameters, unchanged, as the
-command, followed for three levels. Unchanged means that the callable's
-source text (nested functions included) has no write to the parameter: no
-plain, compound or logical assignment, no `++` / `--`, no destructuring
-assignment target or for-in/of head holding it, no function or class
-declaration of the name and no `eval`, `arguments` or `with` (Revision 2, m1;
-a nested function's own binding of the same name also counts). The check
-lexes the source and fails closed (Revision 3, MA1): the callable is not a
-wrapper when the lexer is unsure of its tokens, that is a string reaching a
-line break or the end, a template, regular expression or block comment
-reaching the end, a `/` after `)`, `]`, `}`, `++`, `--` or a keyword
-(regex or division depends on the grammar), a backslash (escaped
-identifiers) or non-ASCII byte outside literals and comments, unbalanced or
-mismatched brackets, a lone `!` after an identifier, `)` or `]` (a
-TypeScript non-null assertion; review 3, MA3), and, in every file but `.ts` /
-`.mts` / `.cts`, a `<` followed by an identifier, `>` or `/` (JSX). No TypeScript cache field
-records update or destructuring writes (rule 32 check), so the source text
-is the only input; wrapper callees resolve through the
+command, followed for three levels. Unchanged means that the callable never writes the parameter: the
+TypeScript extractor's parse-time record (`ClientParameter.Written`, T082,
+rows PW-1..PW-10 and PW-U of the [parameter-write claim
+contract](clients.md#parameter-write-claim-contract)) holds no write to it
+anywhere in the callable's source, nested functions included: no plain,
+compound or logical assignment, no `++` / `--`, no destructuring
+assignment target, for-in/of head or `delete` holding it (through
+parentheses, `!`, `as`, `satisfies` and `<T>` assertions), no declaration
+of the name with an initializer and no function, class, enum or namespace
+declaration of it, no `arguments` of the callable itself and no `eval` or
+`with` (a nested function's own binding of the same name also counts).
+A file tree-sitter recovered, an `ERROR` node, an escaped identifier or a
+raw line break in a quoted string writes every parameter (fail closed).
+Row PW-C2 replaces the T015c2 link-time lexer (ADR 0038 Revision 4), so
+correct wrappers it rejected (a division after `)`, a keyword before a
+regular expression, non-ASCII identifiers, type arguments in `.tsx` /
+`.js` files, `invoke(cmd!)`) are wrappers now; wrapper callees resolve through the
 module resolver or, for local callables, the same-file scope-0 binding and
 the file's node with that name (a nearer declaration leaves the callee
 unresolved). `window.__TAURI__.core.invoke` and
@@ -509,11 +509,10 @@ See ADR 0038: turbofish roots, chains that are not consumed (their binding
 may escape), repository-level single-app scope (no per-crate or
 per-`tauri.conf.json` scoping; any second app, closure handler or test
 builder outside a test scope blocks every match), app sites the payload
-misses (see Known gaps above), the wrapper check's under-claims (any lexer
-uncertainty rejects a wrapper, also in correct code such as `(a) / 2` or
-type arguments in a `.tsx` file; correctness assumes the lexer's tokens are
-the real ones whenever it is not unsure; a non-null assertion such as
-`invoke(cmd!)` also rejects), second apps whose Builder is made only through
+misses (see Known gaps above), the wrapper check's under-claims (the
+parameter-write record is by name, so a write to a nested shadow of the
+same name rejects the wrapper; correctness assumes tree-sitter reads a
+file without a syntax error as TypeScript does), second apps whose Builder is made only through
 a trait impl `Self::default()` on `tauri::Builder`, a generic helper
 `mk::<tauri::Builder<..>>()` or an inferred `let b = Default::default()`
 (not evidence; a wrong edge needs such a second app with no registry of its

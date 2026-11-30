@@ -1,0 +1,13 @@
+[package]
+name = "app2"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+log = "0.4"
+pm = { path = "../pm" }
+pm3 = { path = "../pm3" }
+evil = { path = "../evil" }
+tokio = { version = "1", features = ["macros", "rt"] }
+tracing = "0.1"
+utoipa = "5"

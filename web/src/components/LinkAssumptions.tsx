@@ -32,7 +32,14 @@ export function distinctAssumptions(lists: readonly (readonly LinkAssumptionItem
 
 /** assumptionWord is the short word an assumption is listed under. */
 export function assumptionWord(a: LinkAssumptionItem): string {
-  return a.id === "origin" ? "origin assumed" : a.id;
+  if (a.id === "origin") return "origin assumed";
+  // A call through a function graphvein.yaml declares an HTTP client
+  // wrapper (ADR 0097); the text names the declaration.
+  if (a.id === "user_declared_wrapper") return "declared wrapper";
+  // A call in a versioned documentation copy (T096 D, row VD-L1); the
+  // text names the copy and its version.
+  if (a.id === "versioned_docs") return "versioned docs";
+  return a.id;
 }
 
 /** LinkAssumptions lists a link's assumptions ("assumes UP-V1 · UP-V2"),

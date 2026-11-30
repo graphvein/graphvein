@@ -115,19 +115,19 @@ func fetchSends(r *resolver, n *contract.Node, call facts.ClientCall) *shapediff
 // Without the header, fetch sends text/plain, which a JSON body parser
 // does not read: the body is then not compared.
 func fetchJSONBody(r *resolver, file string, scope int, init facts.RouteExpr) (facts.RouteExpr, bool) {
-	if init.Kind != "object" || init.Invalid || init.Spread {
+	if init.Kind != "object" || init.Invalid() || init.Spread() {
 		return facts.RouteExpr{}, false
 	}
-	headers, ok := init.Properties["headers"]
-	if !ok || headers.Kind != "object" || headers.Invalid || headers.Spread {
+	headers, ok := init.Properties()["headers"]
+	if !ok || headers.Kind != "object" || headers.Invalid() || headers.Spread() {
 		return facts.RouteExpr{}, false
 	}
 	json := 0
-	for _, key := range headers.Keys {
+	for _, key := range headers.Keys() {
 		if !strings.EqualFold(key, "content-type") {
 			continue
 		}
-		v := headers.Properties[key]
+		v := headers.Properties()[key]
 		if v.Kind != "literal" || mediaType(v.Name) != shapediff.JSON {
 			return facts.RouteExpr{}, false
 		}
@@ -136,7 +136,7 @@ func fetchJSONBody(r *resolver, file string, scope int, init facts.RouteExpr) (f
 	if json != 1 {
 		return facts.RouteExpr{}, false
 	}
-	body, ok := init.Properties["body"]
+	body, ok := init.Properties()["body"]
 	if !ok || body.Kind != "call_expression" || body.Object == nil || len(body.Args) != 1 {
 		return facts.RouteExpr{}, false
 	}
@@ -160,10 +160,10 @@ func mediaType(t string) string {
 // last piece is `new URLSearchParams({...})` (or its `.toString()`),
 // right after the template's only `?`.
 func searchParamsQuery(r *resolver, file string, scope int, url facts.RouteExpr) (facts.RouteExpr, bool) {
-	if url.Kind != "template_string" || url.Invalid || len(url.Parts) < 2 {
+	if url.Kind != "template_string" || url.Invalid() || len(url.Parts()) < 2 {
 		return facts.RouteExpr{}, false
 	}
-	last := url.Parts[len(url.Parts)-1]
+	last := url.Parts()[len(url.Parts())-1]
 	if last.Kind == "call_expression" && last.Object != nil && last.Object.Kind == "member_expression" && last.Object.Name == "toString" && len(last.Args) == 0 && last.Object.Object != nil {
 		last = *last.Object.Object
 	}
@@ -171,12 +171,12 @@ func searchParamsQuery(r *resolver, file string, scope int, url facts.RouteExpr)
 		return facts.RouteExpr{}, false
 	}
 	marks := 0
-	for _, p := range url.Parts[:len(url.Parts)-1] {
+	for _, p := range url.Parts()[:len(url.Parts())-1] {
 		if p.Kind == "literal" {
 			marks += strings.Count(p.Name, "?") + strings.Count(p.Name, "#")
 		}
 	}
-	before := url.Parts[len(url.Parts)-2]
+	before := url.Parts()[len(url.Parts())-2]
 	if marks != 1 || before.Kind != "literal" || !strings.HasSuffix(before.Name, "?") {
 		return facts.RouteExpr{}, false
 	}
@@ -198,15 +198,15 @@ func literalPart(file string, line int, obj facts.RouteExpr, json bool, depth in
 }
 
 func literalNested(file string, line int, obj facts.RouteExpr, json bool, depth int) *shapediff.Nested {
-	out := &shapediff.Nested{Complete: !obj.Spread && !obj.Invalid, Fields: []shapediff.Field{}}
-	for _, key := range obj.Keys {
-		v := obj.Properties[key]
+	out := &shapediff.Nested{Complete: !obj.Spread() && !obj.Invalid(), Fields: []shapediff.Field{}}
+	for _, key := range obj.Keys() {
+		v := obj.Properties()[key]
 		if json && (v.Kind == "undefined" || v.Kind == "identifier" && v.Name == "undefined") {
 			continue
 		}
 		at := line
-		if v.Span != nil && v.Span.StartLine > 0 {
-			at = v.Span.StartLine
+		if v.Span() != nil && v.Span().StartLine > 0 {
+			at = v.Span().StartLine
 		}
 		f := shapediff.Field{Name: key, File: file, Line: at}
 		if json && v.Kind == "object" && depth < 7 {
@@ -250,16 +250,16 @@ func heySends(sr *schemaReader, file string, call facts.ClientCall) *shapediff.S
 	}
 	param := ""
 	own := map[string]bool{}
-	for _, entry := range config.Keywords {
+	for _, entry := range config.Keywords() {
 		if entry.Name != "" {
 			own[entry.Name] = true
 			continue
 		}
 		v := entry.Value
-		if v.Kind != "spread_element" || len(v.Parts) != 1 || v.Parts[0].Kind != "identifier" || param != "" && param != v.Parts[0].Name {
+		if v.Kind != "spread_element" || len(v.Parts()) != 1 || v.Parts()[0].Kind != "identifier" || param != "" && param != v.Parts()[0].Name {
 			return nil
 		}
-		param = v.Parts[0].Name
+		param = v.Parts()[0].Name
 	}
 	// Spreads mark the object Invalid; the loop above admitted only own
 	// keyed entries and spreads of one identifier.
@@ -283,7 +283,7 @@ func heySends(sr *schemaReader, file string, call facts.ClientCall) *shapediff.S
 	// The generator writes a JSON operation's own headers as
 	// `{'Content-Type': 'application/json', ...options.headers}`: that
 	// form keeps the body JSON. Any other own headers leave it unread.
-	if own["headers"] && heyJSONHeaders(config.Properties["headers"], param) {
+	if own["headers"] && heyJSONHeaders(config.Properties()["headers"], param) {
 		delete(own, "headers")
 	}
 	if _, _, options, ok := sr.lookupType(file, "Options"); !ok || options.Kind != "other" || !strings.HasPrefix(options.Name, "generic ") {
@@ -326,19 +326,19 @@ func heyJSONHeaders(h facts.RouteExpr, param string) bool {
 		return false
 	}
 	json := 0
-	for _, entry := range h.Keywords {
+	for _, entry := range h.Keywords() {
 		if entry.Name == "" {
 			v := entry.Value
-			if v.Kind != "spread_element" || len(v.Parts) != 1 {
+			if v.Kind != "spread_element" || len(v.Parts()) != 1 {
 				return false
 			}
-			m := v.Parts[0]
+			m := v.Parts()[0]
 			if m.Kind != "member_expression" || m.Name != "headers" || m.Object == nil || m.Object.Kind != "identifier" || m.Object.Name != param {
 				return false
 			}
 			continue
 		}
-		v, ok := h.Properties[entry.Name]
+		v, ok := h.Properties()[entry.Name]
 		if !ok || !strings.EqualFold(entry.Name, "content-type") || v.Kind != "literal" || mediaType(v.Name) != shapediff.JSON {
 			return false
 		}

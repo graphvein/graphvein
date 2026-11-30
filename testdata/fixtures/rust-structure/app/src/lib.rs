@@ -74,3 +74,5 @@ pub mod locals;
 pub mod patattr;
 pub mod patbroken;
 pub mod nul;
+pub mod ns;
+pub mod nsuse;

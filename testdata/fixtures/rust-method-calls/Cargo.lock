@@ -1,0 +1,174 @@
+# Fixture lockfile (T109 Revision 1): the versions the reviewed external
+# macro rule reads. Nothing is downloaded or built.
+version = 4
+
+[[package]]
+name = "app"
+version = "0.1.0"
+dependencies = [
+ "insta",
+ "log 0.4.35",
+ "serde",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
+name = "app10"
+version = "0.1.0"
+dependencies = [
+ "pm",
+]
+
+[[package]]
+name = "app11"
+version = "0.1.0"
+dependencies = [
+ "evil",
+ "log 0.4.35",
+]
+
+[[package]]
+name = "app12"
+version = "0.1.0"
+dependencies = [
+ "pm3",
+]
+
+[[package]]
+name = "app2"
+version = "0.1.0"
+dependencies = [
+ "evil",
+ "log 0.4.35",
+ "pm",
+ "pm3",
+ "tokio",
+ "tracing",
+ "utoipa",
+]
+
+[[package]]
+name = "app3"
+version = "0.1.0"
+
+[[package]]
+name = "app5"
+version = "0.1.0"
+dependencies = [
+ "pm",
+]
+
+[[package]]
+name = "app6"
+version = "0.1.0"
+dependencies = [
+ "insta",
+]
+
+[[package]]
+name = "app7"
+version = "0.1.0"
+dependencies = [
+ "log 0.4.34",
+]
+
+[[package]]
+name = "app8"
+version = "0.1.0"
+dependencies = [
+ "insta",
+ "log 0.4.35",
+]
+
+[[package]]
+name = "app9"
+version = "0.1.0"
+dependencies = [
+ "evil",
+ "log 0.4.35",
+]
+
+[[package]]
+name = "evil"
+version = "0.1.0"
+
+[[package]]
+name = "insta"
+version = "1.48.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "log"
+version = "0.4.34"
+source = "git+https://example.invalid/log#0000000000000000000000000000000000000000"
+
+[[package]]
+name = "log"
+version = "0.4.35"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "pm"
+version = "0.1.0"
+
+[[package]]
+name = "pm3"
+version = "0.1.0"
+
+[[package]]
+name = "serde"
+version = "1.0.229"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+dependencies = [
+ "serde_derive",
+]
+
+[[package]]
+name = "serde_derive"
+version = "1.0.229"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "serde_json"
+version = "1.0.154"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "tracing"
+version = "0.1.44"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+dependencies = [
+ "tracing-attributes",
+]
+
+[[package]]
+name = "tokio"
+version = "1.52.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+dependencies = [
+ "tokio-macros",
+]
+
+[[package]]
+name = "tokio-macros"
+version = "2.7.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "tracing-attributes"
+version = "0.1.31"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "utoipa"
+version = "5.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+dependencies = [
+ "utoipa-gen",
+]
+
+[[package]]
+name = "utoipa-gen"
+version = "6.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -97,12 +97,38 @@ func (l *goLinker) hopText(at goAt, site, short, full string, span contract.Span
 }
 
 // assignHopKeys gives every recorded hop its key.
+//
+// The same hop can be recorded at two sites (one composition evaluated
+// from two uses); such copies share the first copy's key, so the keys do
+// not depend on map order (T108: the echo fixture's unknown-prefix hop
+// was keyed @2 on some runs).
 func (l *goLinker) assignHopKeys() {
-	hops := make([]*mountHop, 0, len(l.hops))
-	for _, h := range l.hops {
+	sites := make([]string, 0, len(l.hops))
+	for site := range l.hops {
+		sites = append(sites, site)
+	}
+	sort.Strings(sites)
+	type hopID struct {
+		file, function, text, full, reason, form string
+		line, col                                int
+	}
+	first := map[hopID]*mountHop{}
+	var hops []*mountHop
+	var copies [][2]*mountHop
+	for _, site := range sites {
+		h := l.hops[site]
+		id := hopID{h.file, h.function, h.text, h.full, h.reason, h.form, h.span.StartLine, h.span.StartColumn}
+		if f := first[id]; f != nil && f != h {
+			copies = append(copies, [2]*mountHop{h, f})
+			continue
+		}
+		first[id] = h
 		hops = append(hops, h)
 	}
 	assignMountKeys(hops)
+	for _, c := range copies {
+		c[0].key = c[1].key
+	}
 }
 
 // goStop is one object where a pathless registration's composition stops,

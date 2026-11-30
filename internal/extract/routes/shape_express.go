@@ -774,7 +774,7 @@ func (b *shapeBuilder) celebrate(file string, scope int, e facts.RouteExpr, opti
 	if d.Kind != "object" {
 		return
 	}
-	for key, value := range d.Properties {
+	for key, value := range d.Properties() {
 		section := ""
 		switch key {
 		case "body", "[Segments.BODY]":
@@ -1534,8 +1534,8 @@ func (b *shapeBuilder) target(ref fnRef, e facts.ShapeEvent) (fnRef, routeshape.
 	}
 	if c.Kind == "member_expression" {
 		// A member of a local object literal const: { create(x) {...} }.
-		if bind.Value.Kind == "object" && !bind.Mutable && !bind.Value.Spread {
-			if v, ok := bind.Value.Properties[c.Name]; ok {
+		if bind.Value.Kind == "object" && !bind.Mutable && !bind.Value.Spread() {
+			if v, ok := bind.Value.Properties()[c.Name]; ok {
 				if v.Kind == "arrow_function" || v.Kind == "function_expression" {
 					return b.offsetTarget(file, v.Offset, rootName+"."+c.Name), "", ""
 				}
@@ -2146,14 +2146,14 @@ func (b *shapeBuilder) pagesBodyParserChanged() bool {
 	if !ok || c.Value.Kind != "object" {
 		return false
 	}
-	api, ok := c.Value.Properties["api"]
+	api, ok := c.Value.Properties()["api"]
 	if !ok {
 		return false
 	}
 	if api.Kind != "object" {
 		return true
 	}
-	v, ok := api.Properties["bodyParser"]
+	v, ok := api.Properties()["bodyParser"]
 	return ok && v.Kind != "true"
 }
 

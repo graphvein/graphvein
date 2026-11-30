@@ -83,6 +83,11 @@ export interface ComponentCounts {
   /** Calls with status wrapper (a wrapper's forwarding call): neither
    * linked nor in the ghost; their requests are the wrapper's call sites. */
   wrapper_calls: number;
+  /** wrapper_calls split by kind (T096 B): the API page counts them in its
+   * client-call and invoke-site totals, so they are named next to the
+   * component's client and IPC calls. 0 from a server without the split. */
+  client_wrapper_calls: number;
+  ipc_wrapper_calls: number;
   tables: number;
 }
 
@@ -281,6 +286,26 @@ export interface ArchProject {
   assumptions: string[];
 }
 
+/** NotReadFramework is one framework the manifests declare and Graphvein
+ * does not read (T084, ADR 0095): counts only, never "used". */
+export interface NotReadFramework {
+  framework: string;
+  /** http_routes, rpc or orm; another value is kept raw. */
+  area: string;
+  packages: string[];
+  manifests: string[];
+  manifest_count: number;
+}
+
+/** FrameworksNotRead is frameworks_not_read: known is false (with a reason)
+ * when the index does not prove the pass ran; an empty list then never
+ * means "none declared". */
+export interface FrameworksNotRead {
+  known: boolean;
+  reason: string | null;
+  frameworks: NotReadFramework[];
+}
+
 /** ArchitectureResponse is GET /api/v0/architecture. */
 export interface ArchitectureResponse {
   repository: string;
@@ -300,6 +325,8 @@ export interface ArchitectureResponse {
   not_drawn: Record<string, number>;
   not_proven: NotProven[];
   libraries: Libraries;
+  /** Absent from an older server: not known. */
+  frameworks_not_read: FrameworksNotRead;
   project: ArchProject | null;
 }
 
@@ -437,6 +464,8 @@ function parseComponent(value: unknown, path: string): Component {
       ipc_commands: numAt(c, "ipc_commands", cp, 0),
       ipc_calls: numAt(c, "ipc_calls", cp, 0),
       wrapper_calls: numAt(c, "wrapper_calls", cp, 0),
+      client_wrapper_calls: numAt(c, "client_wrapper_calls", cp, 0),
+      ipc_wrapper_calls: numAt(c, "ipc_wrapper_calls", cp, 0),
       tables: numAt(c, "tables", cp, 0),
     },
   };
@@ -611,8 +640,29 @@ export function parseArchitecture(value: unknown): ArchitectureResponse {
       links_in: numAt(libs, "links_in", `${p}.libraries`, 0),
       links_out: numAt(libs, "links_out", `${p}.libraries`, 0),
     },
+    frameworks_not_read: parseNotRead(obj.frameworks_not_read, `${p}.frameworks_not_read`),
     project: parseProject(obj.project, `${p}.project`),
   };
+}
+
+/** parseNotRead validates frameworks_not_read; an absent value (an older
+ * server) is not known, never "none declared". */
+export function parseNotRead(value: unknown, path: string): FrameworksNotRead {
+  if (value === undefined || value === null) return { known: false, reason: "not_served", frameworks: [] };
+  const o = object(value, path);
+  if (typeof o.known !== "boolean") throw new ApiFormatError(`${path}.known must be a boolean`);
+  const frameworks = (o.frameworks === undefined || o.frameworks === null ? [] : array(o.frameworks, `${path}.frameworks`)).map((f, i) => {
+    const fp = `${path}.frameworks[${String(i)}]`;
+    const fo = object(f, fp);
+    return {
+      framework: str(fo, "framework", fp),
+      area: str(fo, "area", fp),
+      packages: strList(fo.packages, `${fp}.packages`),
+      manifests: strList(fo.manifests, `${fp}.manifests`),
+      manifest_count: numAt(fo, "manifest_count", fp),
+    };
+  });
+  return { known: o.known, reason: optStr(o, "reason", path), frameworks: o.known ? frameworks : [] };
 }
 
 /** parseComponentDetail validates GET /api/v0/architecture/component. */

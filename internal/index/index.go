@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
 	"sort"
 	"time"
 
@@ -24,6 +26,7 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/models/sqlmodel"
 	"github.com/graphvein/graphvein/internal/extract/models/supabasetypes"
 	"github.com/graphvein/graphvein/internal/extract/models/typeorm"
+	"github.com/graphvein/graphvein/internal/extract/notread"
 	"github.com/graphvein/graphvein/internal/extract/openapi"
 	"github.com/graphvein/graphvein/internal/extract/packages"
 	"github.com/graphvein/graphvein/internal/extract/routes"
@@ -48,7 +51,7 @@ import (
 )
 
 // Version invalidates cached facts when any language or asset semantics change.
-const Version = "extractors-64"
+const Version = "extractors-65"
 
 func supported(language string) bool {
 	return language == "typescript" || language == "tsx" || language == "javascript" || language == "go" || language == "python" || language == "rust" || language == "html" || bestEffort(language)
@@ -374,6 +377,8 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 				if isTypeScript(f.Record.Language) {
 					// Row TS-F2 (O-S3-1 (a)): nothing beyond the file node.
 					extracted = typescript.RefuseSyntaxError(extracted)
+					// Row PW-10: a hidden missing token may hide a write.
+					typescript.RefuseRecoveredParameters(extracted.Routes)
 				}
 				if f.Record.Language == "python" {
 					// Row PS-F2 of docs/lang/python-structure.md.
@@ -556,11 +561,27 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		goDiagnostics = append(goDiagnostics, goRouteDiagnostics...)
 		pythonResolver := python.NewModuleResolver(pyFiles, sources).WithSkipped(unreadPaths).WithDirectories(scanned.Dirs)
 		pyExternal, pyEdges, pyDiagnostics := python.LinkWithResolver(pyFiles, pythonResolver)
-		pyRoutes, pyRouteEdges, pyRouteDiagnostics := routes.LinkFastAPI(pyFiles, pythonResolver, summary.ShapeDepth, cfg.Tests)
+		pyRoutes, pyRouteEdges, pyRouteDiagnostics := routes.LinkFastAPI(pyFiles, sources, pythonResolver, summary.ShapeDepth, cfg.Tests)
 		pyExternal = append(pyExternal, pyRoutes...)
 		pyEdges = append(pyEdges, pyRouteEdges...)
 		pyDiagnostics = append(pyDiagnostics, pyRouteDiagnostics...)
-		rustResolver := rust.NewModuleResolver(rsFiles, sources)
+		// T109 Revisions 5 and 6: a package with no workspace manifest
+		// above it owns its lockfile only when the indexed root is a
+		// repository root (a `.git` directory; a submodule's `.git` file
+		// is not), and cargo configurations are read from disk whatever
+		// the ignore rules (for this check only).
+		gitInfo, gitErr := os.Lstat(filepath.Join(root, ".git"))
+		rustResolver := rust.NewModuleResolver(rsFiles, sources).WithRepositoryRoot(gitErr == nil && gitInfo.IsDir())
+		for _, dir := range rust.CargoConfigDirs(sources) {
+			for _, name := range []string{"config", "config.toml"} {
+				full := filepath.Join(root, filepath.FromSlash(dir), ".cargo", name)
+				if _, err := os.Lstat(full); err != nil {
+					continue
+				}
+				content, err := os.ReadFile(full)
+				rustResolver.WithCargoConfig(dir, string(content), err == nil)
+			}
+		}
 		rsExternal, rsEdges, rsDiagnostics := rust.LinkWithResolver(rsFiles, rustResolver)
 		rsDiagnostics = append(rsDiagnostics, labelUnrooted(scanned.Files, rsFiles, rustResolver)...)
 		rsRoutes, rsRouteEdges, rsRouteDiagnostics := routes.LinkAxumShapes(rsFiles, rustResolver, sources, summary.ShapeDepth, cfg.Tests)
@@ -584,6 +605,10 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// They join the node list after every other linker has read it.
 		packageNodes, packageDiagnostics := packages.Link(packages.Input{Sources: sources, Python: pyFiles, Go: goFiles})
 		linkedDiagnostics = append(linkedDiagnostics, packageDiagnostics...)
+		// Frameworks a manifest declares and no reader reads (T084, ADR
+		// 0095): counts only, stored on the manifest's file node below.
+		notReadDiagnostics, notReadEntries := notread.Link(sources)
+		linkedDiagnostics = append(linkedDiagnostics, notReadDiagnostics...)
 		// Deploy configuration (T026, ADR 0079) is read per file
 		// from the retained sources; like package nodes, its nodes join the
 		// list after every other linker has read it.
@@ -598,7 +623,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		external = append(external, specNodes...)
 		edges = append(edges, specEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, specDiagnostics...)
-		clientNodes, clientEdges, clientDiagnostics := clients.LinkWithRoot(tsFiles, moduleResolver, external, edges, clients.Options{BasePaths: cfg.Clients.BasePaths, LinkGeneratedOutput: cfg.Clients.LinkGeneratedOutput}, sources, root, cfg.Tests)
+		clientNodes, clientEdges, clientDiagnostics := clients.LinkWithRoot(tsFiles, moduleResolver, external, edges, clients.Options{BasePaths: cfg.Clients.BasePaths, LinkGeneratedOutput: cfg.Clients.LinkGeneratedOutput, Wrappers: cfg.Clients.Wrappers, WrapperProblems: cfg.Clients.WrapperProblems}, sources, root, cfg.Tests)
 		linkedDiagnostics = append(linkedDiagnostics, clientDiagnostics...)
 		// What a call provably sends (T029 W4, rows SD-1..SD-5 of
 		// docs/contract/claims/shape-differences.md); the server compares
@@ -768,6 +793,11 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 			// linker result itself (couldn't-read row CR-38).
 			if forms := goRouteForms[f.Record.Path]; len(forms) > 0 {
 				fileNode.Attributes["go_route_forms_outside_contract"] = forms
+			}
+			// The frameworks the manifest declares and no reader reads, the
+			// structured form of its framework_not_read diagnostic (T084).
+			if entries := notReadEntries[f.Record.Path]; len(entries) > 0 {
+				fileNode.Attributes[notread.Attribute] = notread.Value(entries)
 			}
 			fileNodes[f.Record.Path] = fileNode
 			identities[fileNode.Identity] = true

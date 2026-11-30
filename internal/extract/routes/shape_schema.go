@@ -341,11 +341,11 @@ func (sr *schemaReader) joiFactory(file string, scope int, name string, args []f
 // objectFields reads an object literal of field schemas.
 func (sr *schemaReader) objectFields(file string, scope int, e facts.RouteExpr, lib validatorLib, prefs joiPrefs, depth int) routeshape.Schema {
 	f, s, d := sr.r.deref(file, scope, e, 0)
-	if d.Kind != "object" || d.Spread {
+	if d.Kind != "object" || d.Spread() {
 		return exUnknownSchema("object shape not read (not an object literal, or a spread)")
 	}
-	names := make([]string, 0, len(d.Properties))
-	for k := range d.Properties {
+	names := make([]string, 0, len(d.Properties()))
+	for k := range d.Properties() {
 		names = append(names, k)
 	}
 	sort.Strings(names)
@@ -354,7 +354,7 @@ func (sr *schemaReader) objectFields(file string, scope int, e facts.RouteExpr, 
 		if strings.HasPrefix(k, "[") {
 			return exUnknownSchema("computed key in an object shape")
 		}
-		v, gotLib, ok := sr.readValidator(f, s, d.Properties[k], prefs, depth+1)
+		v, gotLib, ok := sr.readValidator(f, s, d.Properties()[k], prefs, depth+1)
 		if !ok || gotLib != lib {
 			v = field{schema: exUnknownSchema("field schema not read"), presence: routeshape.PresenceUnknown}
 		}

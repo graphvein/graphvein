@@ -13,22 +13,209 @@ type RouteExpr struct {
 	Offset           int
 	Object           *RouteExpr
 	Args             []RouteExpr
-	Keywords         []RouteKeyword       `json:",omitempty"`
-	Parts            []RouteExpr          `json:",omitempty"`
-	Properties       map[string]RouteExpr `json:",omitempty"`
-	Operator         string               `json:",omitempty"`
-	Keys             []string             `json:",omitempty"`
-	Invalid          bool                 `json:",omitempty"`
+	// RouteExprExtra holds the fields most expressions leave empty, behind
+	// one pointer (nil when all of them are), so an expression costs 96
+	// bytes instead of 200 (T095). Read them through the methods of the
+	// same names (Keywords, Parts, ...) and write them only through the
+	// Set methods, which copy the shared value first: two copies of an
+	// expression share their RouteExprExtra. Embedded, so the JSON of a
+	// RouteExpr keeps every field at its place.
+	*RouteExprExtra
+}
+
+// RouteExprExtra is the rarely set part of a RouteExpr (see RouteExpr).
+// Every field is omitempty, so a nil RouteExprExtra and a zero one write
+// the same JSON; the Set methods keep it nil when every field is empty.
+type RouteExprExtra struct {
+	Keywords   []RouteKeyword       `json:",omitempty"`
+	Parts      []RouteExpr          `json:",omitempty"`
+	Properties map[string]RouteExpr `json:",omitempty"`
+	Operator   string               `json:",omitempty"`
+	Keys       []string             `json:",omitempty"`
+	Invalid    bool                 `json:",omitempty"`
 	// Spread marks a TypeScript object literal with at least one spread
 	// element ({...criteria, include: ...}), so a reader of Properties knows
 	// the map may be incomplete (T018h, ADR 0060).
 	Spread bool `json:",omitempty"`
+	// Query marks a URL-object proof (Kind url_object) whose object a
+	// query or fragment statement of row QM-4 changes before the use, so
+	// the serialization may end in `?...` or `#...` (T093).
+	Query bool `json:",omitempty"`
 	// Ref is zero except inside the fact cache layout of RouteFacts
 	// (exprtable.go), where an expression is written as a 1-based index
 	// into the file's expression table.
 	Ref  int32          `json:",omitempty"`
 	Span *contract.Span `json:",omitempty"`
 }
+
+// empty reports whether every field of x is its zero value (a nil slice or
+// map; an empty non-nil one is kept).
+func (x *RouteExprExtra) empty() bool {
+	return x.Keywords == nil && x.Parts == nil && x.Properties == nil && x.Operator == "" && x.Keys == nil && !x.Invalid && !x.Spread && !x.Query && x.Ref == 0 && x.Span == nil
+}
+
+// extra returns e's RouteExprExtra, or a zero one when it has none.
+func (e RouteExpr) extra() RouteExprExtra {
+	if e.RouteExprExtra == nil {
+		return RouteExprExtra{}
+	}
+	return *e.RouteExprExtra
+}
+
+// setExtra changes a copy of e's RouteExprExtra (never the shared one) and
+// stores it, or nil when the copy is empty.
+func (e *RouteExpr) setExtra(change func(*RouteExprExtra)) {
+	x := e.extra()
+	change(&x)
+	if x.empty() {
+		e.RouteExprExtra = nil
+		return
+	}
+	e.RouteExprExtra = &x
+}
+
+// Keywords preserves named and unpacked Python call arguments.
+func (e RouteExpr) Keywords() []RouteKeyword {
+	if e.RouteExprExtra == nil {
+		return nil
+	}
+	return e.RouteExprExtra.Keywords
+}
+
+// Parts are the operands of an operator, the pieces of a template or the
+// elements of an array.
+func (e RouteExpr) Parts() []RouteExpr {
+	if e.RouteExprExtra == nil {
+		return nil
+	}
+	return e.RouteExprExtra.Parts
+}
+
+// Properties are an object literal's entries by key.
+func (e RouteExpr) Properties() map[string]RouteExpr {
+	if e.RouteExprExtra == nil {
+		return nil
+	}
+	return e.RouteExprExtra.Properties
+}
+
+// Operator is a binary or unary operator.
+func (e RouteExpr) Operator() string {
+	if e.RouteExprExtra == nil {
+		return ""
+	}
+	return e.RouteExprExtra.Operator
+}
+
+// Keys are an object literal's own keys in source order.
+func (e RouteExpr) Keys() []string {
+	if e.RouteExprExtra == nil {
+		return nil
+	}
+	return e.RouteExprExtra.Keys
+}
+
+// Invalid marks syntax outside the subset its readers evaluate (an object
+// literal with a computed key, a template with an invalid escape).
+func (e RouteExpr) Invalid() bool {
+	if e.RouteExprExtra == nil {
+		return false
+	}
+	return e.RouteExprExtra.Invalid
+}
+
+// Spread: see RouteExprExtra.Spread.
+func (e RouteExpr) Spread() bool {
+	if e.RouteExprExtra == nil {
+		return false
+	}
+	return e.RouteExprExtra.Spread
+}
+
+// Query: see RouteExprExtra.Query.
+func (e RouteExpr) Query() bool {
+	if e.RouteExprExtra == nil {
+		return false
+	}
+	return e.RouteExprExtra.Query
+}
+
+// Ref: see RouteExprExtra.Ref.
+func (e RouteExpr) Ref() int32 {
+	if e.RouteExprExtra == nil {
+		return 0
+	}
+	return e.RouteExprExtra.Ref
+}
+
+// Span is the expression's source location, where a reader recorded it.
+func (e RouteExpr) Span() *contract.Span {
+	if e.RouteExprExtra == nil {
+		return nil
+	}
+	return e.RouteExprExtra.Span
+}
+
+// SetKeywords sets Keywords.
+func (e *RouteExpr) SetKeywords(v []RouteKeyword) {
+	e.setExtra(func(x *RouteExprExtra) { x.Keywords = v })
+}
+
+// SetParts sets Parts.
+func (e *RouteExpr) SetParts(v []RouteExpr) { e.setExtra(func(x *RouteExprExtra) { x.Parts = v }) }
+
+// SetProperties sets Properties.
+func (e *RouteExpr) SetProperties(v map[string]RouteExpr) {
+	e.setExtra(func(x *RouteExprExtra) { x.Properties = v })
+}
+
+// SetOperator sets Operator.
+func (e *RouteExpr) SetOperator(v string) { e.setExtra(func(x *RouteExprExtra) { x.Operator = v }) }
+
+// SetKeys sets Keys.
+func (e *RouteExpr) SetKeys(v []string) { e.setExtra(func(x *RouteExprExtra) { x.Keys = v }) }
+
+// SetInvalid sets Invalid.
+func (e *RouteExpr) SetInvalid(v bool) { e.setExtra(func(x *RouteExprExtra) { x.Invalid = v }) }
+
+// SetSpread sets Spread.
+func (e *RouteExpr) SetSpread(v bool) { e.setExtra(func(x *RouteExprExtra) { x.Spread = v }) }
+
+// SetQuery sets Query.
+func (e *RouteExpr) SetQuery(v bool) { e.setExtra(func(x *RouteExprExtra) { x.Query = v }) }
+
+// SetRef sets Ref.
+func (e *RouteExpr) SetRef(v int32) { e.setExtra(func(x *RouteExprExtra) { x.Ref = v }) }
+
+// SetSpan sets Span.
+func (e *RouteExpr) SetSpan(v *contract.Span) { e.setExtra(func(x *RouteExprExtra) { x.Span = v }) }
+
+// WithKeywords returns e with Keywords set (for composite expressions).
+func (e RouteExpr) WithKeywords(v []RouteKeyword) RouteExpr { e.SetKeywords(v); return e }
+
+// WithParts returns e with Parts set.
+func (e RouteExpr) WithParts(v []RouteExpr) RouteExpr { e.SetParts(v); return e }
+
+// WithProperties returns e with Properties set.
+func (e RouteExpr) WithProperties(v map[string]RouteExpr) RouteExpr { e.SetProperties(v); return e }
+
+// WithOperator returns e with Operator set.
+func (e RouteExpr) WithOperator(v string) RouteExpr { e.SetOperator(v); return e }
+
+// WithKeys returns e with Keys set.
+func (e RouteExpr) WithKeys(v []string) RouteExpr { e.SetKeys(v); return e }
+
+// WithInvalid returns e with Invalid set.
+func (e RouteExpr) WithInvalid(v bool) RouteExpr { e.SetInvalid(v); return e }
+
+// WithSpread returns e with Spread set.
+func (e RouteExpr) WithSpread(v bool) RouteExpr { e.SetSpread(v); return e }
+
+// WithQuery returns e with Query set.
+func (e RouteExpr) WithQuery(v bool) RouteExpr { e.SetQuery(v); return e }
+
+// WithSpan returns e with Span set.
+func (e RouteExpr) WithSpan(v *contract.Span) RouteExpr { e.SetSpan(v); return e }
 
 // RouteKeyword preserves named and unpacked Python call arguments.
 type RouteKeyword struct {
@@ -50,7 +237,23 @@ type RouteBinding struct {
 	Mutable        bool `json:",omitempty"`
 	Async          bool `json:",omitempty"`
 	Module, Export string
-	Evaluation     *URLBinding `json:",omitempty"`
+	// MemberWritten marks an import binding (Module set) of the URL
+	// scopes whose member this module writes, assigns through
+	// Object.assign and the like, updates or deletes (row CP-8 of
+	// docs/extract/clients.md): the exporting module's binding is then
+	// unknown to the client URL and method evaluators.
+	MemberWritten bool `json:",omitempty"`
+	// MemberEscaped marks an import binding this module passes to a call,
+	// stores, aliases or member-calls (row CP-8, T094): link time reads it
+	// as MemberWritten, except in the runtime base check of row UP-40.
+	MemberEscaped bool `json:",omitempty"`
+	// ImportAliased lists the member paths of an import binding whose
+	// object this module may write through an alias or a member call
+	// (row CP-8, T094): link time makes the exporting binding's object at
+	// each path unknown. A namespace import's paths start with the
+	// export's name.
+	ImportAliased []MemberPath `json:",omitempty"`
+	Evaluation    *URLBinding  `json:",omitempty"`
 }
 
 // RouteScope separates anonymous and block bindings without changing identities.
@@ -103,11 +306,60 @@ func FunctionLength(params []RouteParam) int {
 }
 
 // URLBinding retains source proof independently of route factory resolution.
+// Escaped records that some reference to the binding, anywhere in its
+// lexical scope, is not one of the reads that cannot change an object
+// value (row CP-1 of docs/extract/clients.md), or that the binding is
+// exported: the fetch method evaluator then does not read its object
+// value. Mutated stays the module-level member-write flag the URL tables
+// use.
+//
+// Leaked is Escaped without the export forms (row CP-11): an in-file
+// reference may change the object, so the URL evaluator does not read its
+// object value either; importers' writes stay row CP-8. Aliased lists the
+// member paths whose object an alias may write (row CP-9, `const a = O.k;
+// a.m = v`): every evaluator reads the object at such a path as unknown.
 type URLBinding struct {
 	Value                     RouteExpr
 	Constant, Single, Mutated bool
+	Escaped                   bool         `json:",omitempty"`
+	Leaked                    bool         `json:",omitempty"`
+	Aliased                   []MemberPath `json:",omitempty"`
 	Offset                    int
 	Helper                    *URLHelper `json:",omitempty"`
+	// Incremental marks a `let` binding whose every write appends to it
+	// (row QM-1 of docs/extract/clients.md, "Query-only changes keep the
+	// path (T087 QM)"): `u += S`, `u = u + S` or `u = `${u}S...``, outside
+	// loops and nested functions. Writes lists them in source order.
+	Incremental bool       `json:",omitempty"`
+	Writes      []URLWrite `json:",omitempty"`
+}
+
+// URLWrite is one appending write of an Incremental binding (row QM-1):
+// End is the byte offset where the write ends; Query records that the
+// appended text S starts with a literal `?` or `#` (otherwise it starts
+// with another literal, and the binding's value must already hold `?`).
+type URLWrite struct {
+	End   int
+	Query bool `json:",omitempty"`
+}
+
+// URLQueryHelper is the cached proof of row QM-2: the helper returns its
+// plain parameter Parameter (formal position Position) unchanged or with a
+// query suffix, or passes it to the helpers Calls name as their path
+// argument. The parameter's write flag is the helper's T082 `Written`.
+type URLQueryHelper struct {
+	Parameter string
+	Position  int
+	Calls     []URLQueryCall `json:",omitempty"`
+}
+
+// URLQueryCall is a return of a QM-2 helper that calls another helper:
+// Callee is the callee expression, read in URL scope Scope, and Argument
+// the position at which the parameter is passed.
+type URLQueryCall struct {
+	Callee   RouteExpr
+	Scope    int
+	Argument int
 }
 
 // URLHelper is bounded executable syntax, not a resolved cross-file result.
@@ -118,6 +370,9 @@ type URLHelper struct {
 	BoundConst bool
 	Parameters []ClientParameter
 	Body       []URLStatement
+	// Query is the row QM-2 proof (nil when the helper is no query-suffix
+	// helper).
+	Query *URLQueryHelper `json:",omitempty"`
 }
 
 // URLStatement preserves only the statement forms admitted by URL evaluation.
@@ -238,4 +493,23 @@ type ClientDefault struct {
 type ClientParameter struct {
 	Name    string
 	Default RouteExpr
+	// Written marks a named parameter the function may write anywhere in
+	// its source, nested functions included (T082, rows PW-1..PW-10 and
+	// PW-U of docs/extract/clients.md "Parameter-write claim contract"). A
+	// wrapper must forward its parameter unchanged, so the HTTP client and
+	// Tauri wrapper checks refuse a written one (rows PW-C1, PW-C2). Set
+	// on RouteFacts.Parameters and on URLHelper.Parameters, whose query
+	// helper proof (row QM-2) refuses a written path parameter.
+	Written bool `json:",omitempty"`
+}
+
+// MemberPath is a path of member keys below a binding's object value
+// (URLBinding.Aliased): `O.k.j` is [{k} {j}].
+type MemberPath []MemberKey
+
+// MemberKey is one key of a MemberPath: a property name, or Any for a
+// computed key (`O[k]`) or every own property of a spread copy.
+type MemberKey struct {
+	Name string `json:",omitempty"`
+	Any  bool   `json:",omitempty"`
 }

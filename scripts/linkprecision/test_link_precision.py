@@ -54,6 +54,7 @@ class LinkPrecisionTest(unittest.TestCase):
         self.assertEqual(links[0]["call_site"], "web/a.ts:3")
         self.assertEqual(links[0]["route_site"], "srv/r.go:7")
         self.assertEqual(links[0]["tier"], "exact-0.9")
+        self.assertEqual(links[0]["scope"], "production")  # no stored scope attribute means production
         unlinked = list(lp["export_unlinked"](db, "repo"))
         self.assertEqual([u["id"] for u in unlinked], ["c2"])  # linked and test-scope calls excluded
         self.assertEqual(unlinked[0]["area"], "docs")

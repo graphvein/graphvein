@@ -4,9 +4,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 9,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 0,
         "routes": 0,
         "tables": 0,
@@ -33,9 +35,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 3,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 2,
         "tables": 0,
@@ -72,9 +76,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 2,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
         "tables": 0,
@@ -107,9 +113,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 2,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
         "tables": 0,
@@ -142,9 +150,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 5,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 2,
         "routes": 0,
         "tables": 1,
@@ -195,9 +205,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 2,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
         "tables": 0,
@@ -233,9 +245,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 2,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
         "tables": 0,
@@ -271,9 +285,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 2,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
         "tables": 0,
@@ -309,9 +325,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 2,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
         "tables": 0,
@@ -346,9 +364,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 2,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
         "tables": 0,
@@ -384,9 +404,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 2,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
         "tables": 0,
@@ -422,9 +444,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 1,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
         "tables": 0,
@@ -460,9 +484,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 3,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
         "tables": 0,
@@ -497,9 +523,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 2,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
         "tables": 0,
@@ -535,9 +563,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 2,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
         "tables": 0,
@@ -572,9 +602,11 @@
     {
       "counts": {
         "client_calls": 5,
+        "client_wrapper_calls": 0,
         "files": 2,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
         "tables": 0,
@@ -646,6 +678,11 @@
       "target": "api"
     }
   ],
+  "frameworks_not_read": {
+    "frameworks": [],
+    "known": true,
+    "reason": null
+  },
   "ghosts": [
     {
       "by_status": {
@@ -669,7 +706,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-64"
+      "version": "extractors-65"
     }
   },
   "libraries": {

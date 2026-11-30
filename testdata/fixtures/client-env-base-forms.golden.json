@@ -1,0 +1,4252 @@
+{
+  "diagnostics": [
+    {
+      "code": "unresolved_calls",
+      "file": "authority.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "chains.ts",
+      "message": "34 calls could not be resolved without a type checker (external=23, unknown=11)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "locals.ts",
+      "message": "12 calls could not be resolved without a type checker (external=7, unknown=5)",
+      "severity": "info",
+      "type": "diagnostic"
+    }
+  ],
+  "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 15,
+            "end_line": 16,
+            "start_column": 9,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:locals.ts#l2",
+      "target": "function:locals.ts#l2.poll",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 19,
+            "end_line": 26,
+            "start_column": 9,
+            "start_line": 26
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:locals.ts#r2",
+      "target": "function:locals.ts#r2.send",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 91,
+            "end_line": 2,
+            "start_column": 30,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:chains.ts#c1.GET%20%60%24%7Bprocess.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22%22%7D%2Fapi%2Feb%60",
+      "target": "route:backend.ts#GET%20%2Fapi%2Feb",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 112,
+            "end_line": 3,
+            "start_column": 30,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:chains.ts#c2.GET%20%60%24%7Bprocess.env.EB_A%7C%7Cprocess.env.EB_B%7C%7C%22http%3A%2F%2Flocalhost%3A8080%22%7D%2Fapi%2Feb%60",
+      "target": "route:backend.ts#GET%20%2Fapi%2Feb",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 93,
+            "end_line": 4,
+            "start_column": 30,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:chains.ts#c3.GET%20%60%24%7Bprocess.env.EB_A%3F%3F%28process.env.EB_B%3F%3F%22%22%29%7D%2Fapi%2Feb%60",
+      "target": "route:backend.ts#GET%20%2Fapi%2Feb",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 112,
+            "end_line": 5,
+            "start_column": 30,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:chains.ts#c4.GET%20%60%24%7B%28process.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22%22%29.replace%28%2F%5C%2F%24%2F%2C%22%22%29%7D%2Fapi%2Feb%60",
+      "target": "route:backend.ts#GET%20%2Fapi%2Feb",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 94,
+            "end_line": 6,
+            "start_column": 30,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:chains.ts#c5.GET%20%60%24%7B%28process.env.EB_A%3F%3F%22%22%29.replace%28%2F%5C%2F%2B%24%2Fg%2C%22%22%29%7D%2Fapi%2Feb%60",
+      "target": "route:backend.ts#GET%20%2Fapi%2Feb",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 113,
+            "end_line": 7,
+            "start_column": 30,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:chains.ts#c6.GET%20%60%24%7Bimport.meta.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22https%3A%2F%2F%5B%3A%3A1%5D%3A3000%22%7D%2Fapi%2Feb%60",
+      "target": "route:backend.ts#GET%20%2Fapi%2Feb",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 112,
+            "end_line": 8,
+            "start_column": 30,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:chains.ts#c7.GET%20%28process.env.EB_A%7C%7Cprocess.env.EB_B%7C%7C%22%22%29.replace%28%2F%5C%2F%24%2F%2C%22%22%29%2B%22%2Fapi%2Feb%22",
+      "target": "route:backend.ts#GET%20%2Fapi%2Feb",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 38,
+            "end_line": 7,
+            "start_column": 9,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:locals.ts#iife.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%3Fjob%3D1%60",
+      "target": "route:backend.ts#GET%20%2Fapi%2Feb",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 56,
+            "end_line": 6,
+            "start_column": 8,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:locals.ts#iife.POST%20%60%24%7Bbase%7D%2Fapi%2Feb%2Fjobs%60",
+      "target": "route:backend.ts#POST%20%2Fapi%2Feb%2Fjobs",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 32,
+            "end_line": 11,
+            "start_column": 9,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:locals.ts#l1.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%60",
+      "target": "route:backend.ts#GET%20%2Fapi%2Feb",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 44,
+            "end_line": 15,
+            "start_column": 21,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:locals.ts#l2.poll.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%60",
+      "target": "route:backend.ts#GET%20%2Fapi%2Feb",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 60,
+            "end_line": 3,
+            "start_column": 30,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:locals.ts#m1.GET%20%60%24%7BMODULE_BASE%7D%2Fapi%2Feb%60",
+      "target": "route:backend.ts#GET%20%2Fapi%2Feb",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "authority.ts",
+          "span": {
+            "end_column": 81,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:authority.ts#authority.ts",
+      "target": "function:authority.ts#a1",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "authority.ts",
+          "span": {
+            "end_column": 76,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:authority.ts#authority.ts",
+      "target": "function:authority.ts#a2",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "authority.ts",
+          "span": {
+            "end_column": 73,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:authority.ts#authority.ts",
+      "target": "function:authority.ts#a3",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 28,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "function:backend.ts#handler",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 27,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "route:backend.ts#GET%20%2Fapi%2Feb",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 33,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "route:backend.ts#POST%20%2Fapi%2Feb%2Fjobs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 94,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#c1",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 115,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#c2",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 96,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#c3",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 115,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#c4",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 97,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#c5",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 116,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#c6",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 115,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#c7",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 116,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#d1",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 97,
+            "end_line": 19,
+            "start_column": 0,
+            "start_line": 19
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#d10",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 97,
+            "end_line": 20,
+            "start_column": 0,
+            "start_line": 20
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#d11",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 117,
+            "end_line": 21,
+            "start_column": 0,
+            "start_line": 21
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#d12",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 80,
+            "end_line": 22,
+            "start_column": 0,
+            "start_line": 22
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#d13",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 98,
+            "end_line": 23,
+            "start_column": 0,
+            "start_line": 23
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#d14",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 88,
+            "end_line": 24,
+            "start_column": 0,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#d15",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 89,
+            "end_line": 25,
+            "start_column": 0,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#d16",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 99,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#d2",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 96,
+            "end_line": 12,
+            "start_column": 0,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#d3",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 96,
+            "end_line": 13,
+            "start_column": 0,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#d4",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 88,
+            "end_line": 14,
+            "start_column": 0,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#d5",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 93,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#d6",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 95,
+            "end_line": 16,
+            "start_column": 0,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#d7",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 83,
+            "end_line": 17,
+            "start_column": 0,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#d8",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 96,
+            "end_line": 18,
+            "start_column": 0,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:chains.ts#chains.ts",
+      "target": "function:chains.ts#d9",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 12,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:locals.ts#locals.ts",
+      "target": "function:locals.ts#l1",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 17,
+            "start_column": 0,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:locals.ts#locals.ts",
+      "target": "function:locals.ts#l2",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 63,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:locals.ts#locals.ts",
+      "target": "function:locals.ts#m1",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 22,
+            "start_column": 0,
+            "start_line": 19
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:locals.ts#locals.ts",
+      "target": "function:locals.ts#r1",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 27,
+            "start_column": 0,
+            "start_line": 23
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:locals.ts#locals.ts",
+      "target": "function:locals.ts#r2",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 31,
+            "start_column": 0,
+            "start_line": 28
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:locals.ts#locals.ts",
+      "target": "function:locals.ts#r3",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 36,
+            "start_column": 0,
+            "start_line": 32
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:locals.ts#locals.ts",
+      "target": "function:locals.ts#r4",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 4,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:locals.ts#locals.ts",
+      "target": "variable:locals.ts#iife",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "authority.ts",
+          "span": {
+            "end_column": 78,
+            "end_line": 2,
+            "start_column": 30,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:authority.ts#a1",
+      "target": "client_call:authority.ts#a1.GET%20%60http%3A%2F%2F%24%7Bprocess.env.EB_A%3F%3F%22%22%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "authority.ts",
+          "span": {
+            "end_column": 73,
+            "end_line": 3,
+            "start_column": 42,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:authority.ts#a2",
+      "target": "client_call:authority.ts#a2.GET%20%60https%3A%2F%2F%24%7Bhost%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "authority.ts",
+          "span": {
+            "end_column": 70,
+            "end_line": 4,
+            "start_column": 30,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:authority.ts#a3",
+      "target": "client_call:authority.ts#a3.GET%20%60%24%7Bprocess.env.EB_A%7D%3A8080%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 91,
+            "end_line": 2,
+            "start_column": 30,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#c1",
+      "target": "client_call:chains.ts#c1.GET%20%60%24%7Bprocess.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22%22%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 112,
+            "end_line": 3,
+            "start_column": 30,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#c2",
+      "target": "client_call:chains.ts#c2.GET%20%60%24%7Bprocess.env.EB_A%7C%7Cprocess.env.EB_B%7C%7C%22http%3A%2F%2Flocalhost%3A8080%22%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 93,
+            "end_line": 4,
+            "start_column": 30,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#c3",
+      "target": "client_call:chains.ts#c3.GET%20%60%24%7Bprocess.env.EB_A%3F%3F%28process.env.EB_B%3F%3F%22%22%29%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 112,
+            "end_line": 5,
+            "start_column": 30,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#c4",
+      "target": "client_call:chains.ts#c4.GET%20%60%24%7B%28process.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22%22%29.replace%28%2F%5C%2F%24%2F%2C%22%22%29%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 94,
+            "end_line": 6,
+            "start_column": 30,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#c5",
+      "target": "client_call:chains.ts#c5.GET%20%60%24%7B%28process.env.EB_A%3F%3F%22%22%29.replace%28%2F%5C%2F%2B%24%2Fg%2C%22%22%29%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 113,
+            "end_line": 7,
+            "start_column": 30,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#c6",
+      "target": "client_call:chains.ts#c6.GET%20%60%24%7Bimport.meta.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22https%3A%2F%2F%5B%3A%3A1%5D%3A3000%22%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 112,
+            "end_line": 8,
+            "start_column": 30,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#c7",
+      "target": "client_call:chains.ts#c7.GET%20%28process.env.EB_A%7C%7Cprocess.env.EB_B%7C%7C%22%22%29.replace%28%2F%5C%2F%24%2F%2C%22%22%29%2B%22%2Fapi%2Feb%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 113,
+            "end_line": 10,
+            "start_column": 30,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#d1",
+      "target": "client_call:chains.ts#d1.GET%20%60%24%7Bprocess.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22https%3A%2F%2Fapi.github.com%22%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 94,
+            "end_line": 19,
+            "start_column": 31,
+            "start_line": 19
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#d10",
+      "target": "client_call:chains.ts#d10.GET%20%60%24%7B%28process.env.EB_A%3F%3F%22%22%29.replace%28%2F%5C%2F%24%2F%2C%22%2F%22%29%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 94,
+            "end_line": 20,
+            "start_column": 31,
+            "start_line": 20
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#d11",
+      "target": "client_call:chains.ts#d11.GET%20%60%24%7B%28process.env.EB_A%3F%3F%22%22%29.replaceAll%28%22%2F%22%2C%22%22%29%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 114,
+            "end_line": 21,
+            "start_column": 31,
+            "start_line": 21
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#d12",
+      "target": "client_call:chains.ts#d12.GET%20%60%24%7Bprocess.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22http%3A%2F%2Flocalhost%3A8080%2F%22%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 77,
+            "end_line": 22,
+            "start_column": 31,
+            "start_line": 22
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#d13",
+      "target": "client_call:chains.ts#d13.GET%20%60%24%7Bprocess.env.EB_A%7C%7C%22%2Fbase%22%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 95,
+            "end_line": 23,
+            "start_column": 31,
+            "start_line": 23
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#d14",
+      "target": "client_call:chains.ts#d14.GET%20%60%24%7Bprocess.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22api%22%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 85,
+            "end_line": 24,
+            "start_column": 31,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#d15",
+      "target": "client_call:chains.ts#d15.GET%20%60%24%7Bprocess.env.EB_A.replace%28%2F%5C%2F%24%2F%2C%22%22%29%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 86,
+            "end_line": 25,
+            "start_column": 31,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#d16",
+      "target": "client_call:chains.ts#d16.GET%20%60%24%7Bprocess.env.EB_A%3F.replace%28%2F%5C%2F%24%2F%2C%22%22%29%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 96,
+            "end_line": 11,
+            "start_column": 30,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#d2",
+      "target": "client_call:chains.ts#d2.GET%20%60%24%7Bprocess.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22%2Fbase%22%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 93,
+            "end_line": 12,
+            "start_column": 30,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#d3",
+      "target": "client_call:chains.ts#d3.GET%20%60%24%7B%28process.env.EB_A%3F%3Fprocess.env.EB_B%29%7C%7C%22%22%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 93,
+            "end_line": 13,
+            "start_column": 43,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#d4",
+      "target": "client_call:chains.ts#d4.GET%20%60%24%7Bprocess.env.EB_A%3F%3Fother%3F%3F%22%22%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 85,
+            "end_line": 14,
+            "start_column": 30,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#d5",
+      "target": "client_call:chains.ts#d5.GET%20%60%24%7Bprocess.env.EB_A%3F%3Fprocess.env.EB_B%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 90,
+            "end_line": 15,
+            "start_column": 30,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#d6",
+      "target": "client_call:chains.ts#d6.GET%20%60%24%7B%28process.env.EB_A%3F%3F%22%22%29.replace%28%22%2F%22%2C%22%22%29%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 92,
+            "end_line": 16,
+            "start_column": 30,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#d7",
+      "target": "client_call:chains.ts#d7.GET%20%60%24%7B%28process.env.EB_A%3F%3F%22%22%29.replace%28%2F%5C",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 80,
+            "end_line": 17,
+            "start_column": 30,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#d8",
+      "target": "client_call:chains.ts#d8.GET%20%60%24%7B%28process.env.EB_A%3F%3F%22%22%29.trim%28%29%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "chains.ts",
+          "span": {
+            "end_column": 93,
+            "end_line": 18,
+            "start_column": 30,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:chains.ts#d9",
+      "target": "client_call:chains.ts#d9.GET%20%60%24%7B%28process.env.EB_A%3F%3F%22%22%29.replace%28%2F%5C%2F%24%2Fm%2C%22%22%29%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 32,
+            "end_line": 11,
+            "start_column": 9,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:locals.ts#l1",
+      "target": "client_call:locals.ts#l1.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 44,
+            "end_line": 15,
+            "start_column": 8,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:locals.ts#l2",
+      "target": "function:locals.ts#l2.poll",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 44,
+            "end_line": 15,
+            "start_column": 21,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:locals.ts#l2.poll",
+      "target": "client_call:locals.ts#l2.poll.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 60,
+            "end_line": 3,
+            "start_column": 30,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:locals.ts#m1",
+      "target": "client_call:locals.ts#m1.GET%20%60%24%7BMODULE_BASE%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 32,
+            "end_line": 21,
+            "start_column": 9,
+            "start_line": 21
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:locals.ts#r1",
+      "target": "client_call:locals.ts#r1.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 56,
+            "end_line": 24,
+            "start_column": 8,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:locals.ts#r2",
+      "target": "function:locals.ts#r2.send",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 56,
+            "end_line": 24,
+            "start_column": 33,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:locals.ts#r2.send",
+      "target": "client_call:locals.ts#r2.send.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 32,
+            "end_line": 30,
+            "start_column": 9,
+            "start_line": 30
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:locals.ts#r3",
+      "target": "client_call:locals.ts#r3.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 38,
+            "end_line": 33,
+            "start_column": 15,
+            "start_line": 33
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:locals.ts#r4",
+      "target": "client_call:locals.ts#r4.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 38,
+            "end_line": 7,
+            "start_column": 9,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "variable:locals.ts#iife",
+      "target": "client_call:locals.ts#iife.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%3Fjob%3D1%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "locals.ts",
+          "span": {
+            "end_column": 56,
+            "end_line": 6,
+            "start_column": 8,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "variable:locals.ts#iife",
+      "target": "client_call:locals.ts#iife.POST%20%60%24%7Bbase%7D%2Fapi%2Feb%2Fjobs%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 27,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "exposes_route",
+      "provenance": "fact",
+      "source": "function:backend.ts#handler",
+      "target": "route:backend.ts#GET%20%2Fapi%2Feb",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 33,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "exposes_route",
+      "provenance": "fact",
+      "source": "function:backend.ts#handler",
+      "target": "route:backend.ts#POST%20%2Fapi%2Feb%2Fjobs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 30,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "external:.#npm%3Aexpress",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 26,
+            "end_line": 4,
+            "start_column": 19,
+            "start_line": 4
+          }
+        },
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 32,
+            "end_line": 5,
+            "start_column": 25,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "passes_function",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "function:backend.ts#handler",
+      "type": "edge"
+    }
+  ],
+  "files": null,
+  "nodes": [
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`http://${process.env.EB_A??\"\"}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:25002d8768d7ec44144111561633200993ceaa80b7622ba1e0b3d9b83b5d5a5d",
+      "file": "authority.ts",
+      "identity": "client_call:authority.ts#a1.GET%20%60http%3A%2F%2F%24%7Bprocess.env.EB_A%3F%3F%22%22%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `http://${process.env.EB_A??\"\"}/api/eb`",
+      "qualified_name": "a1.GET `http://${process.env.EB_A??\"\"}/api/eb`",
+      "span": {
+        "end_column": 78,
+        "end_line": 2,
+        "start_column": 30,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`https://${host}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:f4040ee3fcebfca8da6f740c91463dac3fdb7d1cedb4260e41d83f9e1461f2eb",
+      "file": "authority.ts",
+      "identity": "client_call:authority.ts#a2.GET%20%60https%3A%2F%2F%24%7Bhost%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `https://${host}/api/eb`",
+      "qualified_name": "a2.GET `https://${host}/api/eb`",
+      "span": {
+        "end_column": 73,
+        "end_line": 3,
+        "start_column": 42,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${process.env.EB_A}:8080/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:6bda326d4e694da5b748bbae9351545e6dc483f0c28a0572cad95a93ecd13a20",
+      "file": "authority.ts",
+      "identity": "client_call:authority.ts#a3.GET%20%60%24%7Bprocess.env.EB_A%7D%3A8080%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.EB_A}:8080/api/eb`",
+      "qualified_name": "a3.GET `${process.env.EB_A}:8080/api/eb`",
+      "span": {
+        "end_column": 70,
+        "end_line": 4,
+        "start_column": 30,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "process.env.EB_A??process.env.EB_B??\"\"",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Feb"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "linked",
+            "template": "/api/eb"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`${process.env.EB_A??process.env.EB_B??\"\"}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:470770bca6142bc5c4230bd4f5f98851c276d8b41c5f44a0482cc113661c77c3",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#c1.GET%20%60%24%7Bprocess.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22%22%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.EB_A??process.env.EB_B??\"\"}/api/eb`",
+      "qualified_name": "c1.GET `${process.env.EB_A??process.env.EB_B??\"\"}/api/eb`",
+      "span": {
+        "end_column": 91,
+        "end_line": 2,
+        "start_column": 30,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "process.env.EB_A||process.env.EB_B||\"http://localhost:8080\"",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Feb"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "linked",
+            "template": "/api/eb"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`${process.env.EB_A||process.env.EB_B||\"http://localhost:8080\"}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:8ee94606ae90a3d6c6026125fdf24c25b9b2cddae28982e8a3d6d41dc153e22c",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#c2.GET%20%60%24%7Bprocess.env.EB_A%7C%7Cprocess.env.EB_B%7C%7C%22http%3A%2F%2Flocalhost%3A8080%22%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.EB_A||process.env.EB_B||\"http://localhost:8080\"}/api/eb`",
+      "qualified_name": "c2.GET `${process.env.EB_A||process.env.EB_B||\"http://localhost:8080\"}/api/eb`",
+      "span": {
+        "end_column": 112,
+        "end_line": 3,
+        "start_column": 30,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "process.env.EB_A??(process.env.EB_B??\"\")",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Feb"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/api/eb"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`${process.env.EB_A??(process.env.EB_B??\"\")}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:27d62f2679deda3f75e57baac8cbada3a8a6650214df57c33f07f9320fa8016f",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#c3.GET%20%60%24%7Bprocess.env.EB_A%3F%3F%28process.env.EB_B%3F%3F%22%22%29%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.EB_A??(process.env.EB_B??\"\")}/api/eb`",
+      "qualified_name": "c3.GET `${process.env.EB_A??(process.env.EB_B??\"\")}/api/eb`",
+      "span": {
+        "end_column": 93,
+        "end_line": 4,
+        "start_column": 30,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "(process.env.EB_A??process.env.EB_B??\"\").replace(/\\/$/,\"\")",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Feb"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/api/eb"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`${(process.env.EB_A??process.env.EB_B??\"\").replace(/\\/$/,\"\")}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:e697367946dae363117c874b17468f319f0158b9bdfa88ffbc66bcb89ca87b88",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#c4.GET%20%60%24%7B%28process.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22%22%29.replace%28%2F%5C%2F%24%2F%2C%22%22%29%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${(process.env.EB_A??process.env.EB_B??\"\").replace(/\\/$/,\"\")}/api/eb`",
+      "qualified_name": "c4.GET `${(process.env.EB_A??process.env.EB_B??\"\").replace(/\\/$/,\"\")}/api/eb`",
+      "span": {
+        "end_column": 112,
+        "end_line": 5,
+        "start_column": 30,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "(process.env.EB_A??\"\").replace(/\\/+$/g,\"\")",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Feb"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/api/eb"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`${(process.env.EB_A??\"\").replace(/\\/+$/g,\"\")}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:471fc7de3cfb20dda0920f2059625b3de15785cebe2aa444996260789b5334f0",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#c5.GET%20%60%24%7B%28process.env.EB_A%3F%3F%22%22%29.replace%28%2F%5C%2F%2B%24%2Fg%2C%22%22%29%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${(process.env.EB_A??\"\").replace(/\\/+$/g,\"\")}/api/eb`",
+      "qualified_name": "c5.GET `${(process.env.EB_A??\"\").replace(/\\/+$/g,\"\")}/api/eb`",
+      "span": {
+        "end_column": 94,
+        "end_line": 6,
+        "start_column": 30,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "import.meta.env.EB_A??process.env.EB_B??\"https://[::1]:3000\"",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Feb"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "linked",
+            "template": "/api/eb"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`${import.meta.env.EB_A??process.env.EB_B??\"https://[::1]:3000\"}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:27a2d24a6f594edbf52051fe9466207bf5c2546fcbb7b8f02c1d1e1ddaef5e44",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#c6.GET%20%60%24%7Bimport.meta.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22https%3A%2F%2F%5B%3A%3A1%5D%3A3000%22%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${import.meta.env.EB_A??process.env.EB_B??\"https://[::1]:3000\"}/api/eb`",
+      "qualified_name": "c6.GET `${import.meta.env.EB_A??process.env.EB_B??\"https://[::1]:3000\"}/api/eb`",
+      "span": {
+        "end_column": 113,
+        "end_line": 7,
+        "start_column": 30,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "(process.env.EB_A||process.env.EB_B||\"\").replace(/\\/$/,\"\")",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Feb"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "linked",
+            "template": "/api/eb"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "(process.env.EB_A||process.env.EB_B||\"\").replace(/\\/$/,\"\")+\"/api/eb\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:b80c021cb970bb7f5ba3dfa2103cd18edfcd06b6012f818954a3f0c55cad7eea",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#c7.GET%20%28process.env.EB_A%7C%7Cprocess.env.EB_B%7C%7C%22%22%29.replace%28%2F%5C%2F%24%2F%2C%22%22%29%2B%22%2Fapi%2Feb%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET (process.env.EB_A||process.env.EB_B||\"\").replace(/\\/$/,\"\")+\"/api/eb\"",
+      "qualified_name": "c7.GET (process.env.EB_A||process.env.EB_B||\"\").replace(/\\/$/,\"\")+\"/api/eb\"",
+      "span": {
+        "end_column": 112,
+        "end_line": 8,
+        "start_column": 30,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${process.env.EB_A??process.env.EB_B??\"https://api.github.com\"}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:99ec0e856d7b64c01183a54fc880c3b39d5c0b1f0ffcbd2d3307a3548ba76d07",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#d1.GET%20%60%24%7Bprocess.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22https%3A%2F%2Fapi.github.com%22%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.EB_A??process.env.EB_B??\"https://api.github.com\"}/api/eb`",
+      "qualified_name": "d1.GET `${process.env.EB_A??process.env.EB_B??\"https://api.github.com\"}/api/eb`",
+      "span": {
+        "end_column": 113,
+        "end_line": 10,
+        "start_column": 30,
+        "start_line": 10
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${(process.env.EB_A??\"\").replace(/\\/$/,\"/\")}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:9e7bb46932106867e8456d27e77615c8ab542b1bdde5fbdeca613cb260280acd",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#d10.GET%20%60%24%7B%28process.env.EB_A%3F%3F%22%22%29.replace%28%2F%5C%2F%24%2F%2C%22%2F%22%29%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${(process.env.EB_A??\"\").replace(/\\/$/,\"/\")}/api/eb`",
+      "qualified_name": "d10.GET `${(process.env.EB_A??\"\").replace(/\\/$/,\"/\")}/api/eb`",
+      "span": {
+        "end_column": 94,
+        "end_line": 19,
+        "start_column": 31,
+        "start_line": 19
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${(process.env.EB_A??\"\").replaceAll(\"/\",\"\")}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:60e1a721bd220bc1ffadf7371bbd8316bf951d80bc9bbec4023a070fe0cc228f",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#d11.GET%20%60%24%7B%28process.env.EB_A%3F%3F%22%22%29.replaceAll%28%22%2F%22%2C%22%22%29%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${(process.env.EB_A??\"\").replaceAll(\"/\",\"\")}/api/eb`",
+      "qualified_name": "d11.GET `${(process.env.EB_A??\"\").replaceAll(\"/\",\"\")}/api/eb`",
+      "span": {
+        "end_column": 94,
+        "end_line": 20,
+        "start_column": 31,
+        "start_line": 20
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${process.env.EB_A??process.env.EB_B??\"http://localhost:8080/\"}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:019bc1c96c500d6c08dbbdac2880b10f1ba70cf7dab8a92904d712a0bcb5ae2e",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#d12.GET%20%60%24%7Bprocess.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22http%3A%2F%2Flocalhost%3A8080%2F%22%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.EB_A??process.env.EB_B??\"http://localhost:8080/\"}/api/eb`",
+      "qualified_name": "d12.GET `${process.env.EB_A??process.env.EB_B??\"http://localhost:8080/\"}/api/eb`",
+      "span": {
+        "end_column": 114,
+        "end_line": 21,
+        "start_column": 31,
+        "start_line": 21
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${process.env.EB_A||\"/base\"}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:70b898a7afa8290709e580afee2f00cb50d0050042111cc5079a911f9a9cf3ca",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#d13.GET%20%60%24%7Bprocess.env.EB_A%7C%7C%22%2Fbase%22%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.EB_A||\"/base\"}/api/eb`",
+      "qualified_name": "d13.GET `${process.env.EB_A||\"/base\"}/api/eb`",
+      "span": {
+        "end_column": 77,
+        "end_line": 22,
+        "start_column": 31,
+        "start_line": 22
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${process.env.EB_A??process.env.EB_B??\"api\"}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:e6771698307b43bdf0c37ce1045dfa9afd3e8bbcd89958387068c4c4787de40e",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#d14.GET%20%60%24%7Bprocess.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22api%22%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.EB_A??process.env.EB_B??\"api\"}/api/eb`",
+      "qualified_name": "d14.GET `${process.env.EB_A??process.env.EB_B??\"api\"}/api/eb`",
+      "span": {
+        "end_column": 95,
+        "end_line": 23,
+        "start_column": 31,
+        "start_line": 23
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${process.env.EB_A.replace(/\\/$/,\"\")}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:3acd73c5da83b15f163f6170b5713d633fc2432117a324b7f7f5f60b927e4849",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#d15.GET%20%60%24%7Bprocess.env.EB_A.replace%28%2F%5C%2F%24%2F%2C%22%22%29%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.EB_A.replace(/\\/$/,\"\")}/api/eb`",
+      "qualified_name": "d15.GET `${process.env.EB_A.replace(/\\/$/,\"\")}/api/eb`",
+      "span": {
+        "end_column": 85,
+        "end_line": 24,
+        "start_column": 31,
+        "start_line": 24
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${process.env.EB_A?.replace(/\\/$/,\"\")}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:83231f9cddf02c696bfb6647d6afa7ba42141432c767ae7e076f873fb5895765",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#d16.GET%20%60%24%7Bprocess.env.EB_A%3F.replace%28%2F%5C%2F%24%2F%2C%22%22%29%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.EB_A?.replace(/\\/$/,\"\")}/api/eb`",
+      "qualified_name": "d16.GET `${process.env.EB_A?.replace(/\\/$/,\"\")}/api/eb`",
+      "span": {
+        "end_column": 86,
+        "end_line": 25,
+        "start_column": 31,
+        "start_line": 25
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${process.env.EB_A??process.env.EB_B??\"/base\"}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:80b27db631e514952a1887b78a20f6644e9fa57829634a0f777914033576374e",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#d2.GET%20%60%24%7Bprocess.env.EB_A%3F%3Fprocess.env.EB_B%3F%3F%22%2Fbase%22%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.EB_A??process.env.EB_B??\"/base\"}/api/eb`",
+      "qualified_name": "d2.GET `${process.env.EB_A??process.env.EB_B??\"/base\"}/api/eb`",
+      "span": {
+        "end_column": 96,
+        "end_line": 11,
+        "start_column": 30,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${(process.env.EB_A??process.env.EB_B)||\"\"}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:e1d8fe2f829e1ae1c1e88011209f33a4560c106b29fa6eeeeaa81346500c2cdc",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#d3.GET%20%60%24%7B%28process.env.EB_A%3F%3Fprocess.env.EB_B%29%7C%7C%22%22%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${(process.env.EB_A??process.env.EB_B)||\"\"}/api/eb`",
+      "qualified_name": "d3.GET `${(process.env.EB_A??process.env.EB_B)||\"\"}/api/eb`",
+      "span": {
+        "end_column": 93,
+        "end_line": 12,
+        "start_column": 30,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${process.env.EB_A??other??\"\"}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:5a37f2c24d0cc3a66cc1a8a9130a50a116b74ea3f66c9b49553b2ee00d9369d3",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#d4.GET%20%60%24%7Bprocess.env.EB_A%3F%3Fother%3F%3F%22%22%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.EB_A??other??\"\"}/api/eb`",
+      "qualified_name": "d4.GET `${process.env.EB_A??other??\"\"}/api/eb`",
+      "span": {
+        "end_column": 93,
+        "end_line": 13,
+        "start_column": 43,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${process.env.EB_A??process.env.EB_B}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:eb19930eafbfe620a168b59d539be23f569172605e53e789a10accfe2315e75e",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#d5.GET%20%60%24%7Bprocess.env.EB_A%3F%3Fprocess.env.EB_B%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.EB_A??process.env.EB_B}/api/eb`",
+      "qualified_name": "d5.GET `${process.env.EB_A??process.env.EB_B}/api/eb`",
+      "span": {
+        "end_column": 85,
+        "end_line": 14,
+        "start_column": 30,
+        "start_line": 14
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${(process.env.EB_A??\"\").replace(\"/\",\"\")}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:c967b0fa14aff7adc029791b2d564e5dacf419402275c033be645a64b20a49c1",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#d6.GET%20%60%24%7B%28process.env.EB_A%3F%3F%22%22%29.replace%28%22%2F%22%2C%22%22%29%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${(process.env.EB_A??\"\").replace(\"/\",\"\")}/api/eb`",
+      "qualified_name": "d6.GET `${(process.env.EB_A??\"\").replace(\"/\",\"\")}/api/eb`",
+      "span": {
+        "end_column": 90,
+        "end_line": 15,
+        "start_column": 30,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${(process.env.EB_A??\"\").replace(/\\",
+        "wrapper": null
+      },
+      "content_hash": "sha256:fdba2f0984cb7ce5d392ea3b95604c64b158cbc5d0f9ede8e0afd9a3851d5c39",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#d7.GET%20%60%24%7B%28process.env.EB_A%3F%3F%22%22%29.replace%28%2F%5C",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${(process.env.EB_A??\"\").replace(/\\",
+      "qualified_name": "d7.GET `${(process.env.EB_A??\"\").replace(/\\",
+      "span": {
+        "end_column": 92,
+        "end_line": 16,
+        "start_column": 30,
+        "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${(process.env.EB_A??\"\").trim()}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:b79c2caa98ef8ee89647ebd03f25089e499b6a71308d7fbb25d7156902c1b718",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#d8.GET%20%60%24%7B%28process.env.EB_A%3F%3F%22%22%29.trim%28%29%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${(process.env.EB_A??\"\").trim()}/api/eb`",
+      "qualified_name": "d8.GET `${(process.env.EB_A??\"\").trim()}/api/eb`",
+      "span": {
+        "end_column": 80,
+        "end_line": 17,
+        "start_column": 30,
+        "start_line": 17
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${(process.env.EB_A??\"\").replace(/\\/$/m,\"\")}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:3cb7c84dfa27c6cf62fc60ae5e41b95b9935ba081300fc1902898cfb58e66d3c",
+      "file": "chains.ts",
+      "identity": "client_call:chains.ts#d9.GET%20%60%24%7B%28process.env.EB_A%3F%3F%22%22%29.replace%28%2F%5C%2F%24%2Fm%2C%22%22%29%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${(process.env.EB_A??\"\").replace(/\\/$/m,\"\")}/api/eb`",
+      "qualified_name": "d9.GET `${(process.env.EB_A??\"\").replace(/\\/$/m,\"\")}/api/eb`",
+      "span": {
+        "end_column": 93,
+        "end_line": 18,
+        "start_column": 30,
+        "start_line": 18
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "base",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Feb"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "linked",
+            "template": "/api/eb"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`${base}/api/eb?job=1`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:ad4195d5c56f8754bd36f9bfbfc23113b8675efb2e89a16ac3e010233af8d82b",
+      "file": "locals.ts",
+      "identity": "client_call:locals.ts#iife.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%3Fjob%3D1%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${base}/api/eb?job=1`",
+      "qualified_name": "iife.GET `${base}/api/eb?job=1`",
+      "span": {
+        "end_column": 38,
+        "end_line": 7,
+        "start_column": 9,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "base",
+        "library": "fetch",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#POST%20%2Fapi%2Feb%2Fjobs"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "linked",
+            "template": "/api/eb/jobs"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`${base}/api/eb/jobs`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:36cefc24ce09cba02f3b12cef6b6c6d6346e37dc10c096dc49dfc449de5fb9f9",
+      "file": "locals.ts",
+      "identity": "client_call:locals.ts#iife.POST%20%60%24%7Bbase%7D%2Fapi%2Feb%2Fjobs%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST `${base}/api/eb/jobs`",
+      "qualified_name": "iife.POST `${base}/api/eb/jobs`",
+      "span": {
+        "end_column": 56,
+        "end_line": 6,
+        "start_column": 8,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "base",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Feb"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "linked",
+            "template": "/api/eb"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`${base}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:0e9732a3aa65ec37534d6bccd9ca32ab09f96b94aab052c53ab7465cea216170",
+      "file": "locals.ts",
+      "identity": "client_call:locals.ts#l1.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${base}/api/eb`",
+      "qualified_name": "l1.GET `${base}/api/eb`",
+      "span": {
+        "end_column": 32,
+        "end_line": 11,
+        "start_column": 9,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "base",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Feb"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "linked",
+            "template": "/api/eb"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`${base}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:0e9732a3aa65ec37534d6bccd9ca32ab09f96b94aab052c53ab7465cea216170",
+      "file": "locals.ts",
+      "identity": "client_call:locals.ts#l2.poll.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${base}/api/eb`",
+      "qualified_name": "l2.poll.GET `${base}/api/eb`",
+      "span": {
+        "end_column": 44,
+        "end_line": 15,
+        "start_column": 21,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "MODULE_BASE",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Feb"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/api/eb"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`${MODULE_BASE}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:20bd6671dda80edd54660710dd028b25481e703aec178e04123c75654d4ce8b6",
+      "file": "locals.ts",
+      "identity": "client_call:locals.ts#m1.GET%20%60%24%7BMODULE_BASE%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${MODULE_BASE}/api/eb`",
+      "qualified_name": "m1.GET `${MODULE_BASE}/api/eb`",
+      "span": {
+        "end_column": 60,
+        "end_line": 3,
+        "start_column": 30,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${base}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:0e9732a3aa65ec37534d6bccd9ca32ab09f96b94aab052c53ab7465cea216170",
+      "file": "locals.ts",
+      "identity": "client_call:locals.ts#r1.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${base}/api/eb`",
+      "qualified_name": "r1.GET `${base}/api/eb`",
+      "span": {
+        "end_column": 32,
+        "end_line": 21,
+        "start_column": 9,
+        "start_line": 21
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${base}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:0e9732a3aa65ec37534d6bccd9ca32ab09f96b94aab052c53ab7465cea216170",
+      "file": "locals.ts",
+      "identity": "client_call:locals.ts#r2.send.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${base}/api/eb`",
+      "qualified_name": "r2.send.GET `${base}/api/eb`",
+      "span": {
+        "end_column": 56,
+        "end_line": 24,
+        "start_column": 33,
+        "start_line": 24
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${base}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:0e9732a3aa65ec37534d6bccd9ca32ab09f96b94aab052c53ab7465cea216170",
+      "file": "locals.ts",
+      "identity": "client_call:locals.ts#r3.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${base}/api/eb`",
+      "qualified_name": "r3.GET `${base}/api/eb`",
+      "span": {
+        "end_column": 32,
+        "end_line": 30,
+        "start_column": 9,
+        "start_line": 30
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${base}/api/eb`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:0e9732a3aa65ec37534d6bccd9ca32ab09f96b94aab052c53ab7465cea216170",
+      "file": "locals.ts",
+      "identity": "client_call:locals.ts#r4.GET%20%60%24%7Bbase%7D%2Fapi%2Feb%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${base}/api/eb`",
+      "qualified_name": "r4.GET `${base}/api/eb`",
+      "span": {
+        "end_column": 38,
+        "end_line": 33,
+        "start_column": 15,
+        "start_line": 33
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "ecosystem": "npm",
+        "name": "express"
+      },
+      "content_hash": "sha256:299aaf2025e1758e1e299eb3a57540c904426ae0b557ed39870875227a95dbcd",
+      "file": ".",
+      "identity": "external:.#npm%3Aexpress",
+      "kind": "external",
+      "level": 1,
+      "name": "express",
+      "qualified_name": "npm:express",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:92ae9f17313f040bb90198ac86b27f3a9c211bfbc41cc878cd82160ca0003257",
+      "file": "README.md",
+      "identity": "file:README.md#README.md",
+      "kind": "file",
+      "level": 3,
+      "name": "README.md",
+      "qualified_name": "README.md",
+      "span": {
+        "end_column": 0,
+        "end_line": 23,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 3,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:dba6142922bee99c4e8fc75b09d67295fa39e554456cb22feb7b44f5489af526",
+      "file": "authority.ts",
+      "identity": "file:authority.ts#authority.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "authority.ts",
+      "qualified_name": "authority.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:1d3bbbc4f00eb9ab14c8a40d79bdc2e79b7cc1c6521aa4007f8e69e101e287b0",
+      "file": "backend.ts",
+      "identity": "file:backend.ts#backend.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "backend.ts",
+      "qualified_name": "backend.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 23,
+        "unresolved_calls_unknown": 11,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:chains.ts#c4",
+            "name": "replace",
+            "span": {
+              "end_column": 102,
+              "end_line": 5,
+              "start_column": 39,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": "function:chains.ts#c5",
+            "name": "replace",
+            "span": {
+              "end_column": 84,
+              "end_line": 6,
+              "start_column": 39,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "function:chains.ts#c7",
+            "name": "replace",
+            "span": {
+              "end_column": 99,
+              "end_line": 8,
+              "start_column": 36,
+              "start_line": 8
+            }
+          },
+          {
+            "caller": "function:chains.ts#d6",
+            "name": "replace",
+            "span": {
+              "end_column": 80,
+              "end_line": 15,
+              "start_column": 39,
+              "start_line": 15
+            }
+          },
+          {
+            "caller": "function:chains.ts#d7",
+            "name": "replace",
+            "span": {
+              "end_column": 82,
+              "end_line": 16,
+              "start_column": 39,
+              "start_line": 16
+            }
+          },
+          {
+            "caller": "function:chains.ts#d8",
+            "name": "trim",
+            "span": {
+              "end_column": 70,
+              "end_line": 17,
+              "start_column": 39,
+              "start_line": 17
+            }
+          },
+          {
+            "caller": "function:chains.ts#d9",
+            "name": "replace",
+            "span": {
+              "end_column": 83,
+              "end_line": 18,
+              "start_column": 39,
+              "start_line": 18
+            }
+          },
+          {
+            "caller": "function:chains.ts#d10",
+            "name": "replace",
+            "span": {
+              "end_column": 84,
+              "end_line": 19,
+              "start_column": 40,
+              "start_line": 19
+            }
+          },
+          {
+            "caller": "function:chains.ts#d11",
+            "name": "replaceAll",
+            "span": {
+              "end_column": 84,
+              "end_line": 20,
+              "start_column": 40,
+              "start_line": 20
+            }
+          },
+          {
+            "caller": "function:chains.ts#d15",
+            "name": "replace",
+            "span": {
+              "end_column": 75,
+              "end_line": 24,
+              "start_column": 40,
+              "start_line": 24
+            }
+          },
+          {
+            "caller": "function:chains.ts#d16",
+            "name": "replace",
+            "span": {
+              "end_column": 76,
+              "end_line": 25,
+              "start_column": 40,
+              "start_line": 25
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:b97c2f6b3e256ac6719e7b968732f020009e63d3ba1d6b44e6d857761d2fba92",
+      "file": "chains.ts",
+      "identity": "file:chains.ts#chains.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "chains.ts",
+      "qualified_name": "chains.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 26,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 7,
+        "unresolved_calls_unknown": 5,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:locals.ts#l2",
+            "name": "replace",
+            "span": {
+              "end_column": 59,
+              "end_line": 14,
+              "start_column": 15,
+              "start_line": 14
+            }
+          },
+          {
+            "caller": "function:locals.ts#r1",
+            "name": "replace",
+            "span": {
+              "end_column": 76,
+              "end_line": 20,
+              "start_column": 13,
+              "start_line": 20
+            }
+          },
+          {
+            "caller": "function:locals.ts#r2",
+            "name": "replace",
+            "span": {
+              "end_column": 78,
+              "end_line": 25,
+              "start_column": 15,
+              "start_line": 25
+            }
+          },
+          {
+            "caller": "function:locals.ts#r3",
+            "name": "replace",
+            "span": {
+              "end_column": 83,
+              "end_line": 29,
+              "start_column": 15,
+              "start_line": 29
+            }
+          },
+          {
+            "caller": "function:locals.ts#r4",
+            "name": "replace",
+            "span": {
+              "end_column": 78,
+              "end_line": 34,
+              "start_column": 15,
+              "start_line": 34
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:8010eaf5e4716b8806196712247c45397bf5e583340c187fa2ef676d9ce89453",
+      "file": "locals.ts",
+      "identity": "file:locals.ts#locals.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "locals.ts",
+      "qualified_name": "locals.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 37,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:3effa424d0e2aa89b4f2457ce69c39e60ed85535cafe5a75b7f2aebf86321ab4",
+      "file": "package.json",
+      "identity": "file:package.json#package.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:656ed4e78820caba239da165b35f00901e683b0b7356096608ddb788d7628aef",
+      "file": "authority.ts",
+      "identity": "function:authority.ts#a1",
+      "kind": "function",
+      "level": 4,
+      "name": "a1",
+      "qualified_name": "a1",
+      "span": {
+        "end_column": 81,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:2f5caa159285561db38aab17f347512b03edb33fb481bbceb5390f534b475765",
+      "file": "authority.ts",
+      "identity": "function:authority.ts#a2",
+      "kind": "function",
+      "level": 4,
+      "name": "a2",
+      "qualified_name": "a2",
+      "span": {
+        "end_column": 76,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:3d1b06da3ea2dbe25e1cbdc8b4e92439b3294e55b7ede2a616f1d62445fb9d61",
+      "file": "authority.ts",
+      "identity": "function:authority.ts#a3",
+      "kind": "function",
+      "level": 4,
+      "name": "a3",
+      "qualified_name": "a3",
+      "span": {
+        "end_column": 73,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:8ea128a4e5ec3377957ad6c92b2dacc12ea81aaae30748e7afe4528d4bc25797",
+      "file": "backend.ts",
+      "identity": "function:backend.ts#handler",
+      "kind": "function",
+      "level": 4,
+      "name": "handler",
+      "qualified_name": "handler",
+      "span": {
+        "end_column": 28,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:41848a0f1aa7077e4dac5734bdc82e879363396717917e4e37639b2678982eb8",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#c1",
+      "kind": "function",
+      "level": 4,
+      "name": "c1",
+      "qualified_name": "c1",
+      "span": {
+        "end_column": 94,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:c7a3e76f2d42475217a63351b538f47d46f30df11417d14a158a2004fdfbff79",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#c2",
+      "kind": "function",
+      "level": 4,
+      "name": "c2",
+      "qualified_name": "c2",
+      "span": {
+        "end_column": 115,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:3a4731ce4c975f8b4f3932d4cc1b5b14097dd0b4704387464c5fc7c02b85ae9f",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#c3",
+      "kind": "function",
+      "level": 4,
+      "name": "c3",
+      "qualified_name": "c3",
+      "span": {
+        "end_column": 96,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:2676b714f5b9b5bbb8ab855d0c5e711d6071da936d4a134b92d8789c3f0df22b",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#c4",
+      "kind": "function",
+      "level": 4,
+      "name": "c4",
+      "qualified_name": "c4",
+      "span": {
+        "end_column": 115,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:9c0c03272824039aea612438e378f30b9bb1f21a471d2e6dea69ca373ddfd300",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#c5",
+      "kind": "function",
+      "level": 4,
+      "name": "c5",
+      "qualified_name": "c5",
+      "span": {
+        "end_column": 97,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:cf1694bda1a5ddcab5a4864c0c5e4cff8a523ed19e74200ee759518e7fc82ab7",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#c6",
+      "kind": "function",
+      "level": 4,
+      "name": "c6",
+      "qualified_name": "c6",
+      "span": {
+        "end_column": 116,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:3fed0dcc16fe802520cd86278ca939ade23e63871ac24a4d95e0fae05938da8f",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#c7",
+      "kind": "function",
+      "level": 4,
+      "name": "c7",
+      "qualified_name": "c7",
+      "span": {
+        "end_column": 115,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:1ae6048695a481e566a6c06d14b58e4aa5b1077045c2055d88091e8b50dcdbf9",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#d1",
+      "kind": "function",
+      "level": 4,
+      "name": "d1",
+      "qualified_name": "d1",
+      "span": {
+        "end_column": 116,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 10
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:e013b83eef9c6550a3ca042114ab0db11a24ddc420590179ae3155cf58232843",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#d10",
+      "kind": "function",
+      "level": 4,
+      "name": "d10",
+      "qualified_name": "d10",
+      "span": {
+        "end_column": 97,
+        "end_line": 19,
+        "start_column": 0,
+        "start_line": 19
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:31a57f97e47d0a4ddb6f26a85afe6a4d7b04ff03b819ba2deda26418043a08f4",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#d11",
+      "kind": "function",
+      "level": 4,
+      "name": "d11",
+      "qualified_name": "d11",
+      "span": {
+        "end_column": 97,
+        "end_line": 20,
+        "start_column": 0,
+        "start_line": 20
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:ada9a76febfc30a54201a19a11d472b836a9fb9db7cba762192a4ce00ebb9979",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#d12",
+      "kind": "function",
+      "level": 4,
+      "name": "d12",
+      "qualified_name": "d12",
+      "span": {
+        "end_column": 117,
+        "end_line": 21,
+        "start_column": 0,
+        "start_line": 21
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:f8dbf741c888c8dc903580a2f3b81a64becdf59c33394f00246625836709dcd4",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#d13",
+      "kind": "function",
+      "level": 4,
+      "name": "d13",
+      "qualified_name": "d13",
+      "span": {
+        "end_column": 80,
+        "end_line": 22,
+        "start_column": 0,
+        "start_line": 22
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:a1c617a4e98fee488e54d0c32b337e60ff4e1879031d9b9dbc0d3155cf0a5b31",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#d14",
+      "kind": "function",
+      "level": 4,
+      "name": "d14",
+      "qualified_name": "d14",
+      "span": {
+        "end_column": 98,
+        "end_line": 23,
+        "start_column": 0,
+        "start_line": 23
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:9c62007e144cc2cfc3a919a21ca1e12dc9f49bb6d2a907f8e684bb6ecdb9694e",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#d15",
+      "kind": "function",
+      "level": 4,
+      "name": "d15",
+      "qualified_name": "d15",
+      "span": {
+        "end_column": 88,
+        "end_line": 24,
+        "start_column": 0,
+        "start_line": 24
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:7be3822517090b0f291874bc06443684e96558c108a071dc80f3f513f02eb25d",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#d16",
+      "kind": "function",
+      "level": 4,
+      "name": "d16",
+      "qualified_name": "d16",
+      "span": {
+        "end_column": 89,
+        "end_line": 25,
+        "start_column": 0,
+        "start_line": 25
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:73dc4f7b82c96c7d6e6f0b4187905178afe76e80f6b17e012d12d7d833e211ff",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#d2",
+      "kind": "function",
+      "level": 4,
+      "name": "d2",
+      "qualified_name": "d2",
+      "span": {
+        "end_column": 99,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:0147d490561203dcb3c4cd79b47dc18fd86c3b444d1d572441cdc8bbc1652100",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#d3",
+      "kind": "function",
+      "level": 4,
+      "name": "d3",
+      "qualified_name": "d3",
+      "span": {
+        "end_column": 96,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:a7ba3c70f37fe79d84aa28bf0ebe3afb6f750467d14ad9e5730aea2448c2f5da",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#d4",
+      "kind": "function",
+      "level": 4,
+      "name": "d4",
+      "qualified_name": "d4",
+      "span": {
+        "end_column": 96,
+        "end_line": 13,
+        "start_column": 0,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:891f8d8fa3460e0af99175d0678ff68586ebb55f85dca0df1f031cf52895a279",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#d5",
+      "kind": "function",
+      "level": 4,
+      "name": "d5",
+      "qualified_name": "d5",
+      "span": {
+        "end_column": 88,
+        "end_line": 14,
+        "start_column": 0,
+        "start_line": 14
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:9b149191eb0f06207521ac0b477f445a87a2d7cd8ae9e40540f1bf12f4006b21",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#d6",
+      "kind": "function",
+      "level": 4,
+      "name": "d6",
+      "qualified_name": "d6",
+      "span": {
+        "end_column": 93,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:161707c666d5907a0181ddd40d99455fa6706081b8f2450504b0f92f95cd2acd",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#d7",
+      "kind": "function",
+      "level": 4,
+      "name": "d7",
+      "qualified_name": "d7",
+      "span": {
+        "end_column": 95,
+        "end_line": 16,
+        "start_column": 0,
+        "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:b67dc8f348483349f50e158874015b409fe2f42289a275d8f2ad68e1cd415384",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#d8",
+      "kind": "function",
+      "level": 4,
+      "name": "d8",
+      "qualified_name": "d8",
+      "span": {
+        "end_column": 83,
+        "end_line": 17,
+        "start_column": 0,
+        "start_line": 17
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:6b57a755fb1c1a8a1377204fb3a36dd44e13ca9fee125f31bcff29c9b7519165",
+      "file": "chains.ts",
+      "identity": "function:chains.ts#d9",
+      "kind": "function",
+      "level": 4,
+      "name": "d9",
+      "qualified_name": "d9",
+      "span": {
+        "end_column": 96,
+        "end_line": 18,
+        "start_column": 0,
+        "start_line": 18
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:b0ed5b2c804c9df2de724e740bdc9092f3469e390b0fcbb587026f031f7d8ce4",
+      "file": "locals.ts",
+      "identity": "function:locals.ts#l1",
+      "kind": "function",
+      "level": 4,
+      "name": "l1",
+      "qualified_name": "l1",
+      "span": {
+        "end_column": 1,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:a7af3afbe2a956f439bdabbd70324eb5fb2ae768919822d6fd9276450defb458",
+      "file": "locals.ts",
+      "identity": "function:locals.ts#l2",
+      "kind": "function",
+      "level": 4,
+      "name": "l2",
+      "qualified_name": "l2",
+      "span": {
+        "end_column": 1,
+        "end_line": 17,
+        "start_column": 0,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:5c6282f4e772704cba0dc0d4b60b034e1b2473db9a5b9cd7e6ede96c25bb37b7",
+      "file": "locals.ts",
+      "identity": "function:locals.ts#l2.poll",
+      "kind": "function",
+      "level": 4,
+      "name": "poll",
+      "qualified_name": "l2.poll",
+      "span": {
+        "end_column": 44,
+        "end_line": 15,
+        "start_column": 8,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:5a2198c59e1f8b838797be5c62f650137925bf7797331336d795e26f79f441c5",
+      "file": "locals.ts",
+      "identity": "function:locals.ts#m1",
+      "kind": "function",
+      "level": 4,
+      "name": "m1",
+      "qualified_name": "m1",
+      "span": {
+        "end_column": 63,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:a2d54aa825623749a3c9539209663def51cc66cb3838ab6edd4d591389d36783",
+      "file": "locals.ts",
+      "identity": "function:locals.ts#r1",
+      "kind": "function",
+      "level": 4,
+      "name": "r1",
+      "qualified_name": "r1",
+      "span": {
+        "end_column": 1,
+        "end_line": 22,
+        "start_column": 0,
+        "start_line": 19
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:887bd521e84e84cda84be6226ffc36ac57df4166ed5f37f6914eff56916c1312",
+      "file": "locals.ts",
+      "identity": "function:locals.ts#r2",
+      "kind": "function",
+      "level": 4,
+      "name": "r2",
+      "qualified_name": "r2",
+      "span": {
+        "end_column": 1,
+        "end_line": 27,
+        "start_column": 0,
+        "start_line": 23
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:a152e22bb97eba2e0a64a39bdef368ec5a64f4c7fd64b7193e5e4f1c41676a61",
+      "file": "locals.ts",
+      "identity": "function:locals.ts#r2.send",
+      "kind": "function",
+      "level": 4,
+      "name": "send",
+      "qualified_name": "r2.send",
+      "span": {
+        "end_column": 56,
+        "end_line": 24,
+        "start_column": 8,
+        "start_line": 24
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:e6b96e099d802a8b2cff4aacef395361b6b01e8889ccfa0ffae02cd32917b79b",
+      "file": "locals.ts",
+      "identity": "function:locals.ts#r3",
+      "kind": "function",
+      "level": 4,
+      "name": "r3",
+      "qualified_name": "r3",
+      "span": {
+        "end_column": 1,
+        "end_line": 31,
+        "start_column": 0,
+        "start_line": 28
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:ed6cada736aeada71cce7822680009e09caaf2f8214850b1f3a27f3e18284886",
+      "file": "locals.ts",
+      "identity": "function:locals.ts#r4",
+      "kind": "function",
+      "level": 4,
+      "name": "r4",
+      "qualified_name": "r4",
+      "span": {
+        "end_column": 1,
+        "end_line": 36,
+        "start_column": 0,
+        "start_line": 32
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "framework": "express",
+        "handler": "function:backend.ts#handler",
+        "handler_inline": false,
+        "method": "GET",
+        "middleware": [],
+        "paths": [
+          {
+            "conditional": false,
+            "resolution": "literal",
+            "template": "/api/eb"
+          }
+        ],
+        "pattern": "/api/eb",
+        "shape": {
+          "body": {
+            "items": [],
+            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+            "state": "not_read"
+          },
+          "cookie": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "follow": {
+            "chains": [],
+            "depth_limit": 6
+          },
+          "header": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "models": [],
+          "path": {
+            "evidence": {
+              "chain": [],
+              "confidence": 1,
+              "file": "backend.ts",
+              "kind": "fact",
+              "line": 4,
+              "rule": "SH-E2"
+            },
+            "items": [],
+            "state": "provably_none"
+          },
+          "query": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "responses": {
+            "items": [],
+            "reason": "the handler does not use a response parameter in a read form",
+            "state": "not_read"
+          },
+          "security": {
+            "items": [],
+            "state": "not_read"
+          },
+          "security_schemes": [],
+          "version": 1
+        }
+      },
+      "content_hash": "sha256:5523d8e2c7eb654851369d81576158df45e9a59f88a0e74f6dcd56b062fb6b95",
+      "file": "backend.ts",
+      "identity": "route:backend.ts#GET%20%2Fapi%2Feb",
+      "kind": "route",
+      "level": 4,
+      "name": "GET /api/eb",
+      "qualified_name": "GET /api/eb",
+      "span": {
+        "end_column": 27,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "framework": "express",
+        "handler": "function:backend.ts#handler",
+        "handler_inline": false,
+        "method": "POST",
+        "middleware": [],
+        "paths": [
+          {
+            "conditional": false,
+            "resolution": "literal",
+            "template": "/api/eb/jobs"
+          }
+        ],
+        "pattern": "/api/eb/jobs",
+        "shape": {
+          "body": {
+            "items": [],
+            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+            "state": "not_read"
+          },
+          "cookie": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "follow": {
+            "chains": [],
+            "depth_limit": 6
+          },
+          "header": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "models": [],
+          "path": {
+            "evidence": {
+              "chain": [],
+              "confidence": 1,
+              "file": "backend.ts",
+              "kind": "fact",
+              "line": 5,
+              "rule": "SH-E2"
+            },
+            "items": [],
+            "state": "provably_none"
+          },
+          "query": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "responses": {
+            "items": [],
+            "reason": "the handler does not use a response parameter in a read form",
+            "state": "not_read"
+          },
+          "security": {
+            "items": [],
+            "state": "not_read"
+          },
+          "security_schemes": [],
+          "version": 1
+        }
+      },
+      "content_hash": "sha256:96095eb78560928f5e54b0e04d51f9ca1ef8a925e69b40c12587ac91fca62d69",
+      "file": "backend.ts",
+      "identity": "route:backend.ts#POST%20%2Fapi%2Feb%2Fjobs",
+      "kind": "route",
+      "level": 4,
+      "name": "POST /api/eb/jobs",
+      "qualified_name": "POST /api/eb/jobs",
+      "span": {
+        "end_column": 33,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:770c78aaa4c4bc12230f43acd35ce68124c547a20fa70f4d4f2ba3498f47aee1",
+      "file": "locals.ts",
+      "identity": "variable:locals.ts#iife",
+      "kind": "variable",
+      "level": 4,
+      "name": "iife",
+      "qualified_name": "iife",
+      "span": {
+        "end_column": 4,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 4
+      },
+      "type": "node"
+    }
+  ]
+}

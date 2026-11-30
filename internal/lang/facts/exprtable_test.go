@@ -6,6 +6,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/graphvein/graphvein/internal/contract"
 )
 
 // fill sets every exported field reachable from v to a distinct non-zero
@@ -119,8 +121,8 @@ func TestRouteFactsLayoutRoundTrip(t *testing.T) {
 	source := "  call(inner(x), {k: inner(x)})"
 	x := RouteExpr{Kind: "identifier", Name: "x", Text: source[14:15], Offset: 14}
 	inner := RouteExpr{Kind: "call_expression", Text: source[8:16], Offset: 8, Object: &RouteExpr{Kind: "identifier", Name: "inner", Text: source[8:13], Offset: 8}, Args: []RouteExpr{x}}
-	outer := RouteExpr{Kind: "call_expression", Text: source[2:], Offset: 2, Args: []RouteExpr{inner, {Kind: "object", Properties: map[string]RouteExpr{"k": inner}, Keys: []string{}}}}
-	empty := RouteExpr{Kind: "call_expression", Args: []RouteExpr{}, Parts: []RouteExpr{}, Keywords: []RouteKeyword{}, Properties: map[string]RouteExpr{}}
+	outer := RouteExpr{Kind: "call_expression", Text: source[2:], Offset: 2, Args: []RouteExpr{inner, RouteExpr{Kind: "object"}.WithProperties(map[string]RouteExpr{"k": inner}).WithKeys([]string{})}}
+	empty := RouteExpr{Kind: "call_expression", Args: []RouteExpr{}}.WithParts([]RouteExpr{}).WithKeywords([]RouteKeyword{}).WithProperties(map[string]RouteExpr{})
 	moved := RouteExpr{Kind: "identifier", Text: "(x)", Offset: 14}
 	r = RouteFacts{
 		Scopes:  []RouteScope{{Parent: -1, Bindings: map[string]RouteBinding{"a": {Value: inner}, "b": {Value: empty}, "c": {Value: moved}}}},
@@ -151,10 +153,19 @@ func TestRouteFactsLayoutRoundTrip(t *testing.T) {
 // exprEntry, intern and decodeExprTable must carry it too.
 func TestRouteExprFieldsAreInTheLayout(t *testing.T) {
 	var names []string
+	// The fields as JSON and the layout see them: RouteExprExtra's fields
+	// in its place (T095).
 	for i := range routeExprType.NumField() {
-		names = append(names, routeExprType.Field(i).Name)
+		f := routeExprType.Field(i)
+		if f.Anonymous {
+			for j := range f.Type.Elem().NumField() {
+				names = append(names, f.Type.Elem().Field(j).Name)
+			}
+			continue
+		}
+		names = append(names, f.Name)
 	}
-	want := "Kind Text Name Offset Object Args Keywords Parts Properties Operator Keys Invalid Spread Ref Span"
+	want := "Kind Text Name Offset Object Args Keywords Parts Properties Operator Keys Invalid Spread Query Ref Span"
 	if got := strings.Join(names, " "); got != want {
 		t.Fatalf("RouteExpr fields are %q, the cache layout covers %q: extend exprEntry", got, want)
 	}
@@ -175,5 +186,69 @@ func TestRouteFactsLayoutRejectsBadRecords(t *testing.T) {
 		if err := json.Unmarshal([]byte(data), &r); err == nil {
 			t.Errorf("%s: decoded without error", data)
 		}
+	}
+}
+
+// TestRouteExprJSONUnchanged: moving the rarely set fields behind
+// RouteExprExtra (T095) keeps the JSON of a RouteExpr byte for byte (the
+// strings are what the layout before T095 wrote), and decoding it back
+// gives the same value, with no RouteExprExtra when none of its fields is
+// present.
+func TestRouteExprJSONUnchanged(t *testing.T) {
+	leaf := RouteExpr{Kind: "identifier", Text: "x", Name: "x", Offset: 3}
+	full := RouteExpr{Kind: "k", Text: "t", Name: "n", Offset: 1, Object: &leaf, Args: []RouteExpr{leaf}}.
+		WithKeywords([]RouteKeyword{{Name: "w", Value: leaf}}).WithParts([]RouteExpr{leaf}).
+		WithProperties(map[string]RouteExpr{"p": leaf}).WithOperator("+").WithKeys([]string{"p"}).
+		WithInvalid(true).WithSpread(true).WithQuery(true).
+		WithSpan(&contract.Span{StartLine: 1, StartColumn: 2, EndLine: 3, EndColumn: 4})
+	full.SetRef(7)
+	var ref RouteExpr
+	ref.SetRef(2)
+	leafJSON := `{"Kind":"identifier","Text":"x","Name":"x","Offset":3,"Object":null,"Args":null}`
+	for _, c := range []struct {
+		e    RouteExpr
+		want string
+	}{
+		{RouteExpr{}, `{"Kind":"","Text":"","Name":"","Offset":0,"Object":null,"Args":null}`},
+		{leaf, leafJSON},
+		{full, `{"Kind":"k","Text":"t","Name":"n","Offset":1,"Object":` + leafJSON + `,"Args":[` + leafJSON + `],"Keywords":[{"Name":"w","Value":` + leafJSON + `}],"Parts":[` + leafJSON + `],"Properties":{"p":` + leafJSON + `},"Operator":"+","Keys":["p"],"Invalid":true,"Spread":true,"Query":true,"Ref":7,"Span":{"start_line":1,"start_column":2,"end_line":3,"end_column":4}}`},
+		{ref, `{"Kind":"","Text":"","Name":"","Offset":0,"Object":null,"Args":null,"Ref":2}`},
+		{RouteExpr{Args: []RouteExpr{}}, `{"Kind":"","Text":"","Name":"","Offset":0,"Object":null,"Args":[]}`},
+	} {
+		data, err := json.Marshal(c.e)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(data) != c.want {
+			t.Errorf("JSON of %+v:\n got %s\nwant %s", c.e, data, c.want)
+		}
+		var back RouteExpr
+		if err := json.Unmarshal(data, &back); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(back, c.e) {
+			t.Errorf("%s decodes to %+v, want %+v", data, back, c.e)
+		}
+	}
+}
+
+// TestRouteExprSettersCopy: a Set method changes its own copy of an
+// expression only, as an assignment to a field did before T095, and
+// clearing the last rarely set field drops the RouteExprExtra.
+func TestRouteExprSettersCopy(t *testing.T) {
+	a := RouteExpr{Kind: "binary_expression"}.WithOperator("+")
+	b := a
+	b.SetOperator("??")
+	b.SetSpread(true)
+	if a.Operator() != "+" || a.Spread() || b.Operator() != "??" || !b.Spread() {
+		t.Fatalf("a = %q %v, b = %q %v", a.Operator(), a.Spread(), b.Operator(), b.Spread())
+	}
+	b.SetOperator("")
+	b.SetSpread(false)
+	if b.RouteExprExtra != nil {
+		t.Errorf("empty RouteExprExtra kept: %+v", *b.RouteExprExtra)
+	}
+	if e := (RouteExpr{}).WithParts([]RouteExpr{}); e.Parts() == nil {
+		t.Error("an empty non-nil Parts became nil")
 	}
 }

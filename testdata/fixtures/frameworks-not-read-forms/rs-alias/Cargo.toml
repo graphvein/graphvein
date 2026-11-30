@@ -1,0 +1,16 @@
+[package]
+name = "rs-alias"
+version = "0.1.0"
+edition = "2021"
+
+[dev_dependencies]
+poem = "3"
+
+[build_dependencies]
+salvo = "0.1"
+
+[build-dependencies]
+sea-orm = "1"
+
+[target.'cfg(unix)'.dev_dependencies]
+warp = "0.3"

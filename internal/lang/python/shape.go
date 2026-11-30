@@ -85,15 +85,15 @@ func shapeExpr(n *parse.Node, depth int) facts.RouteExpr {
 		o := shapeExpr(n.Fields["function"], depth+1)
 		e.Object = &o
 		span := facts.Span(n)
-		e.Span = &span
+		e.SetSpan(&span)
 		if args := n.Fields["arguments"]; args != nil {
 			for _, a := range args.Children {
 				switch a.Kind {
 				case "comment":
 				case "keyword_argument":
-					e.Keywords = append(e.Keywords, facts.RouteKeyword{Name: facts.Text(a.Fields["name"]), Value: shapeExpr(a.Fields["value"], depth+1)})
+					e.SetKeywords(append(e.Keywords(), facts.RouteKeyword{Name: facts.Text(a.Fields["name"]), Value: shapeExpr(a.Fields["value"], depth+1)}))
 				case "dictionary_splat":
-					e.Keywords = append(e.Keywords, facts.RouteKeyword{Value: facts.RouteExpr{Kind: a.Kind, Text: compactText(a.Text)}})
+					e.SetKeywords(append(e.Keywords(), facts.RouteKeyword{Value: facts.RouteExpr{Kind: a.Kind, Text: compactText(a.Text)}}))
 				default:
 					e.Args = append(e.Args, shapeExpr(a, depth+1))
 				}
@@ -167,11 +167,11 @@ func shapeExpr(n *parse.Node, depth int) facts.RouteExpr {
 			switch c.Kind {
 			case "comment":
 			case "pair":
-				e.Parts = append(e.Parts, shapeExpr(c.Fields["key"], depth+1))
+				e.SetParts(append(e.Parts(), shapeExpr(c.Fields["key"], depth+1)))
 				e.Args = append(e.Args, shapeExpr(c.Fields["value"], depth+1))
 			default:
 				// A ** splat: the dictionary may hold more keys.
-				e.Invalid = true
+				e.SetInvalid(true)
 			}
 		}
 		return e
@@ -243,14 +243,14 @@ func (c *shapeCapture) call(n *parse.Node, scope int) {
 			continue
 		}
 		v := shapeExpr(a.Fields["value"], 0)
-		if v.Kind != "dict" || v.Invalid || len(v.Parts) == 0 {
-			if v.Kind != "dict" || v.Invalid {
+		if v.Kind != "dict" || v.Invalid() || len(v.Parts()) == 0 {
+			if v.Kind != "dict" || v.Invalid() {
 				c.out.Handlers = append(c.out.Handlers, facts.PythonShapeHandler{Kind: "exception_handler", Line: line, Scope: scope})
 			}
 			continue
 		}
-		for i := range v.Parts {
-			k := v.Parts[i]
+		for i := range v.Parts() {
+			k := v.Parts()[i]
 			c.out.Handlers = append(c.out.Handlers, facts.PythonShapeHandler{Kind: "exception_handler", Line: line, Scope: scope, Key: &k})
 		}
 	}
@@ -588,7 +588,7 @@ func (b *shapeBody) callSite(n *parse.Node, kind string, try bool) facts.PythonS
 	callee := shapeExpr(n.Fields["function"], 0)
 	expr := facts.RouteExpr{Kind: "call", Object: &callee, Offset: int(n.Start), Text: compactText(n.Text)}
 	span := facts.Span(n)
-	expr.Span = &span
+	expr.SetSpan(&span)
 	site := facts.PythonShapeSite{Kind: kind, Line: int(n.Row) + 1, Try: try, Expr: &expr}
 	index := 0
 	for _, a := range callArgs(n) {
@@ -598,7 +598,7 @@ func (b *shapeBody) callSite(n *parse.Node, kind string, try bool) facts.PythonS
 			value, keyword, i = a.Fields["value"], facts.Text(a.Fields["name"]), -1
 		case "list_splat", "dictionary_splat":
 			// Arguments after a splat cannot be bound by position.
-			expr.Invalid = true
+			expr.SetInvalid(true)
 			continue
 		default:
 			index++

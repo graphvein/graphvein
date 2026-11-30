@@ -1,0 +1,1575 @@
+{
+  "Diagnostics": [
+    "crash_assert.py info route_mount_unresolved: asserts_prefix() at 18:0-18:49",
+    "crash_assert.py info route_prefix_unresolved: prefix on router crash_assert.py:236",
+    "crash_assert.py info route_unmounted: router at 11:5-11:21",
+    "crash_async.py info route_mount_unresolved: async_factory() at 17:0-17:47",
+    "crash_async.py info route_unmounted: router at 9:5-9:21",
+    "crash_empty.py info route_mount_unresolved: empty_factory() at 17:0-17:47",
+    "crash_empty.py info route_prefix_unresolved: prefix on router crash_empty.py:113",
+    "crash_empty.py info route_unmounted: router at 9:5-9:19",
+    "crash_generator.py info route_mount_unresolved: generator_factory() at 18:0-18:55",
+    "crash_generator.py info route_unmounted: router at 9:5-9:21",
+    "crash_local_after.py info route_mount_unresolved: make_after() at 17:0-17:50",
+    "crash_local_after.py info route_prefix_unresolved: p on router crash_local_after.py:144",
+    "crash_local_after.py info route_unmounted: router at 9:5-9:21",
+    "crash_local_del.py info route_mount_unresolved: make_deleted() at 18:0-18:50",
+    "crash_local_del.py info route_prefix_unresolved: p on router crash_local_del.py:168",
+    "crash_local_del.py info route_unmounted: router at 10:5-10:21",
+    "crash_not_router.py info route_mount_unresolved: app_factory() at 12:0-12:50",
+    "crash_positional.py info route_mount_unresolved: positional() at 17:0-17:49",
+    "crash_positional_module.py info route_mount_unresolved: router at 15:0-15:50",
+    "crash_prefix.py info route_mount_unresolved: make_items(prefix=\"items\") at 8:0-8:59",
+    "crash_raise.py info route_mount_unresolved: raises_when_off(enabled=False) at 19:0-19:62",
+    "crash_raise.py info route_unmounted: router at 12:5-12:21",
+    "crash_star_missing.py info route_mount_unresolved: make_missing() at 7:0-7:53",
+    "crash_star_private.py info route_mount_unresolved: _make_private() at 7:0-7:54",
+    "crash_star_unlisted.py info route_mount_unresolved: make_unlisted() at 7:0-7:55",
+    "factories.py info route_prefix_unresolved: prefix on router factories.py:1095",
+    "factories.py info route_prefix_unresolved: prefix on router factories.py:192",
+    "factories.py info route_prefix_unresolved: prefix on router factories.py:672",
+    "factories.py info route_unmounted: router at 61:9-61:31",
+    "factories.py info route_unmounted: router at 79:9-79:33",
+    "factories.py info route_unmounted: router at 91:9-91:30",
+    "local_prefix.py info route_mount_unresolved: make_global() at 107:0-107:39",
+    "local_prefix.py info route_mount_unresolved: make_in_if() at 105:0-105:38",
+    "local_prefix.py info route_mount_unresolved: make_in_with() at 109:0-109:40",
+    "local_prefix.py info route_mount_unresolved: make_nonlocal() at 108:0-108:41",
+    "local_prefix.py info route_mount_unresolved: make_twice() at 106:0-106:38",
+    "local_prefix.py info route_prefix_unresolved: GLOBAL_PREFIX on router local_prefix.py:1244",
+    "local_prefix.py info route_prefix_unresolved: p on router local_prefix.py:1581",
+    "local_prefix.py info route_prefix_unresolved: p on router local_prefix.py:1843",
+    "local_prefix.py info route_prefix_unresolved: p on router local_prefix.py:275",
+    "local_prefix.py info route_prefix_unresolved: p on router local_prefix.py:498",
+    "local_prefix.py info route_prefix_unresolved: p on router local_prefix.py:747",
+    "local_prefix.py info route_prefix_unresolved: p on router local_prefix.py:989",
+    "local_prefix.py info route_unmounted: router at 38:5-38:21",
+    "local_prefix.py info route_unmounted: router at 51:5-51:21",
+    "local_prefix.py info route_unmounted: router at 64:5-64:21",
+    "local_prefix.py info route_unmounted: router at 82:5-82:21",
+    "local_prefix.py info route_unmounted: router at 95:5-95:21",
+    "refused.py info route_mount_unresolved: bound at 9:0-9:33",
+    "refused.py info route_mount_unresolved: create_workflow_router(Host()) at 24:0-24:82",
+    "refused.py info route_mount_unresolved: duplicate() at 131:0-131:39",
+    "refused.py info route_mount_unresolved: interpolated(\"interpolated\") at 177:0-177:56",
+    "refused.py info route_mount_unresolved: literal_default() at 150:0-150:45",
+    "refused.py info route_mount_unresolved: local at 18:4-18:37",
+    "refused.py info route_mount_unresolved: make_items(**{\"prefix\": \"/splat\"}) at 134:0-134:62",
+    "refused.py info route_mount_unresolved: make_items(prefix=\"/helper\") at 182:4-182:55",
+    "refused.py info route_mount_unresolved: passes_router() at 53:0-53:43",
+    "refused.py info route_mount_unresolved: rebinds() at 81:0-81:37",
+    "refused.py info route_mount_unresolved: rebinds_prefix() at 164:0-164:44",
+    "refused.py info route_mount_unresolved: two_returns() at 39:0-39:41",
+    "refused.py info route_mount_unresolved: two_routers() at 95:0-95:41",
+    "refused.py info route_mount_unresolved: unpacks() at 108:0-108:37",
+    "refused.py info route_mount_unresolved: writes_prefix() at 67:0-67:43",
+    "refused.py info route_prefix_unresolved: f\"/{name}\" on router refused.py:3223",
+    "refused.py info route_prefix_unresolved: make_items(prefix=compute_prefix()) on router factories.py:192:fr:refused.py:2669",
+    "refused.py info route_prefix_unresolved: prefix on router refused.py:2778",
+    "refused.py info route_prefix_unresolved: prefix on router refused.py:3024",
+    "refused.py info route_unmounted: router at 101:5-101:21",
+    "refused.py info route_unmounted: router at 114:5-114:21",
+    "refused.py info route_unmounted: router at 124:5-124:21",
+    "refused.py info route_unmounted: router at 143:5-143:21",
+    "refused.py info route_unmounted: router at 157:5-157:21",
+    "refused.py info route_unmounted: router at 170:5-170:21",
+    "refused.py info route_unmounted: router at 30:5-30:21",
+    "refused.py info route_unmounted: router at 45:5-45:21",
+    "refused.py info route_unmounted: router at 60:5-60:21",
+    "refused.py info route_unmounted: router at 74:5-74:21",
+    "refused.py info route_unmounted: router at 88:5-88:21",
+    "review.py info route_mount_unresolved: outer() at 139:0-139:51",
+    "review.py info route_mount_unresolved: subclassed() at 170:0-170:39",
+    "review.py info route_mount_unresolved: via_attribute() at 68:0-68:42",
+    "review.py info route_mount_unresolved: via_attribute() at 69:0-69:59",
+    "review.py info route_mount_unresolved: via_call() at 99:0-99:37",
+    "review.py info route_mount_unresolved: via_conditional_expression() at 152:0-152:55",
+    "review.py info route_mount_unresolved: via_import() at 82:0-82:39",
+    "review.py info route_mount_unresolved: via_module_router() at 115:0-115:46",
+    "review.py info route_mount_unresolved: via_module_router() at 116:0-116:63",
+    "review.py info route_prefix_unresolved: prefix on router review.py:2259",
+    "review.py info route_prefix_unresolved: prefix on router review.py:271",
+    "review.py info route_prefix_unresolved: prefix on router review.py:5220",
+    "review.py info route_prefix_unresolved: prefix on router review.py:534",
+    "review.py info route_unmounted: router at 108:5-108:21",
+    "review.py info route_unmounted: router at 122:5-122:21",
+    "review.py info route_unmounted: router at 264:13-264:29",
+    "review.py info route_unmounted: router at 61:5-61:29",
+    "review.py info route_unmounted: router at 75:5-75:29",
+    "star/appended.py info route_unmounted: router at 10:5-10:21",
+    "star/listed.py info route_unmounted: router at 29:5-29:21",
+    "star/missing.py info route_unmounted: router at 10:5-10:21",
+    "star/namespace.py info route_unmounted: router at 10:5-10:21",
+    "star/namespace.py info route_unmounted: router at 20:5-20:21",
+    "star/other.py info route_unmounted: router at 7:5-7:21",
+    "star/plain.py info route_unmounted: router at 19:5-19:21",
+    "star_alias.py info route_mount_unresolved: make_star() at 10:0-10:64",
+    "star_appended.py info route_mount_unresolved: make_appended() at 7:0-7:49",
+    "star_globals.py info route_mount_unresolved: make_star() at 9:0-9:68",
+    "star_namespace.py info route_mount_unresolved: make_namespace() at 7:0-7:51",
+    "star_plain.py info route_mount_unresolved: make_star() at 12:4-12:74",
+    "star_refused.py info route_mount_unresolved: make_star() at 8:0-8:70"
+  ],
+  "Routes": [
+    {
+      "Identity": "route:app_factory.py#GET%20%2Fhidden-class",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/built/hidden-class"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/helper-built/built/hidden-class"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/setup-built/built/hidden-class"
+        }
+      ],
+      "Pattern": "/hidden-class",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:app_factory.py#GET%20%2Flooped-class",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/built/looped-class"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/helper-built/built/looped-class"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/setup-built/built/looped-class"
+        }
+      ],
+      "Pattern": "/looped-class",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:app_factory.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/built/x"
+        },
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/helper-built/built/x"
+        },
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/setup-built/built/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:app_starts.py#GET%20%2Fs1-local",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/s1-local"
+        }
+      ],
+      "Pattern": "/s1-local",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:app_starts.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/s1/started/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/s2-guarded/started/x"
+        },
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/s2/started/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/s3-if/started/x"
+        },
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/s4/started/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/s5-and/started/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/s5-async/started/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/s5-comprehension/started/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/s5-decorated/started/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/s5-generator/started/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/s5-if/started/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/s5-lambda/started/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/s5-method/started/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/s5-needs-argument/started/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/s5-proven-argument/started/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fcompose",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/cmd/compose"
+        }
+      ],
+      "Pattern": "/cmd/compose",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fdocker",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/cmd/docker"
+        }
+      ],
+      "Pattern": "/cmd/docker",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fgunicorn",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/cmd/gunicorn"
+        }
+      ],
+      "Pattern": "/cmd/gunicorn",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fmake",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/cmd/make"
+        }
+      ],
+      "Pattern": "/cmd/make",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fnamed",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/cmd/named"
+        }
+      ],
+      "Pattern": "/cmd/named",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-abbrev",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-abbrev"
+        }
+      ],
+      "Pattern": "/cmd/neg-abbrev",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-ambiguous",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-ambiguous"
+        }
+      ],
+      "Pattern": "/cmd/neg-ambiguous",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-async",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-async"
+        }
+      ],
+      "Pattern": "/cmd/neg-async",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-attr",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-attr"
+        }
+      ],
+      "Pattern": "/cmd/neg-attr",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-config",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-config"
+        }
+      ],
+      "Pattern": "/cmd/neg-config",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-entry",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-entry"
+        }
+      ],
+      "Pattern": "/cmd/neg-entry",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-env",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-env"
+        }
+      ],
+      "Pattern": "/cmd/neg-env",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-fastapi",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-fastapi"
+        }
+      ],
+      "Pattern": "/cmd/neg-fastapi",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-lost",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-lost"
+        }
+      ],
+      "Pattern": "/cmd/neg-lost",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-module",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-module"
+        }
+      ],
+      "Pattern": "/cmd/neg-module",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-needs",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-needs"
+        }
+      ],
+      "Pattern": "/cmd/neg-needs",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-nofactory",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-nofactory"
+        }
+      ],
+      "Pattern": "/cmd/neg-nofactory",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-option",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-option"
+        }
+      ],
+      "Pattern": "/cmd/neg-option",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-orpos",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-orpos"
+        }
+      ],
+      "Pattern": "/cmd/neg-orpos",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-position",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-position"
+        }
+      ],
+      "Pattern": "/cmd/neg-position",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-subst",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-subst"
+        }
+      ],
+      "Pattern": "/cmd/neg-subst",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fneg-worker",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/cmd/neg-worker"
+        }
+      ],
+      "Pattern": "/cmd/neg-worker",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fnpm",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/cmd/npm"
+        }
+      ],
+      "Pattern": "/cmd/npm",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fpoe",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/cmd/poe"
+        }
+      ],
+      "Pattern": "/cmd/poe",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fprocfile",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/cmd/procfile"
+        }
+      ],
+      "Pattern": "/cmd/procfile",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:cmd/svc/cmdapp/main.py#GET%20%2Fcmd%2Fsh",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/cmd/sh"
+        }
+      ],
+      "Pattern": "/cmd/sh",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:crash_assert.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:crash_async.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:crash_empty.py#GET%20",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:crash_generator.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:crash_local_after.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:crash_local_del.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:crash_raise.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:factories.py#GET%20",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "constant",
+          "template": "/const"
+        },
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/other"
+        },
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/v1/items"
+        }
+      ],
+      "Pattern": "",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:factories.py#GET%20%2F%7Bitem_id%7D",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "constant",
+          "template": "/const/{item_id}"
+        },
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/other/{item_id}"
+        },
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/v1/items/{item_id}"
+        }
+      ],
+      "Pattern": "/{item_id}",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:factories.py#GET%20%2F%7Bname%7D",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/order/{name}"
+        }
+      ],
+      "Pattern": "/{name}",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:factories.py#GET%20%2Fa-true",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/flags/a-true"
+        }
+      ],
+      "Pattern": "/a-true",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:factories.py#GET%20%2Fand-false",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/and-false",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:factories.py#GET%20%2Fb-false",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/b-false",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:factories.py#GET%20%2Fc-none",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/c-none",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:factories.py#GET%20%2Fchain-else",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/flags/chain-else"
+        }
+      ],
+      "Pattern": "/chain-else",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:factories.py#GET%20%2Fchain-if",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/flags/chain-if"
+        }
+      ],
+      "Pattern": "/chain-if",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:factories.py#GET%20%2Fnot-b",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/flags/not-b"
+        }
+      ],
+      "Pattern": "/not-b",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:factories.py#GET%20%2For-true",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/flags/or-true"
+        }
+      ],
+      "Pattern": "/or-true",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:factories.py#GET%20%2Funknown",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/flags/unknown"
+        }
+      ],
+      "Pattern": "/unknown",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:factories.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/reassigned/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:factories.py#POST%20",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/api/v2/workflows"
+        },
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "scope": "test",
+          "template": "/workflows"
+        }
+      ],
+      "Pattern": "",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:function_bodies.py#GET%20%2Fclass-body",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/again/bodies/class-body"
+        },
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/bodies/class-body"
+        }
+      ],
+      "Pattern": "/class-body",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:function_bodies.py#GET%20%2Finstalled",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/again/bodies/installed"
+        },
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/bodies/installed"
+        }
+      ],
+      "Pattern": "/installed",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:function_bodies.py#GET%20%2Flocal-app",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/local-app"
+        }
+      ],
+      "Pattern": "/local-app",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:function_bodies.py#GET%20%2Fnested",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/again/bodies/nested"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/bodies/nested"
+        }
+      ],
+      "Pattern": "/nested",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:function_bodies.py#GET%20%2Fnever",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/again/bodies/never"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/bodies/never"
+        }
+      ],
+      "Pattern": "/never",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:function_bodies.py#GET%20%2Fsetup",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/again/bodies/setup"
+        },
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/bodies/setup"
+        }
+      ],
+      "Pattern": "/setup",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:lazy_helpers.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/lazy/and/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/lazy/assert/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/lazy/comprehension/x"
+        },
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/lazy/direct/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/lazy/lambda/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/lazy/or/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/lazy/ternary-no/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/lazy/ternary-yes/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:local_prefix.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/t096/local/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:local_prefix.py#GET%20%2Fx%402",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/t096/annotated/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:local_prefix.py#GET%20%2Fx%403",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:local_prefix.py#GET%20%2Fx%404",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:local_prefix.py#GET%20%2Fx%405",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:local_prefix.py#GET%20%2Fx%406",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:local_prefix.py#GET%20%2Fx%407",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:main.py#GET%20",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/api/v2/workflows"
+        }
+      ],
+      "Pattern": "",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:main.py#GET%20%2Ffixed",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/order/fixed"
+        }
+      ],
+      "Pattern": "/fixed",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:main.py#POST%20%2Fstop",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/api/v2/workflows/stop"
+        }
+      ],
+      "Pattern": "/stop",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:module_conditional.py#GET%20%2Felse",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/module/else"
+        }
+      ],
+      "Pattern": "/else",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:module_conditional.py#GET%20%2Fexcept",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/module/except"
+        }
+      ],
+      "Pattern": "/except",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:module_conditional.py#GET%20%2Fif",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/module/if"
+        }
+      ],
+      "Pattern": "/if",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:module_conditional.py#GET%20%2Floop",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/module/loop"
+        }
+      ],
+      "Pattern": "/loop",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:module_conditional.py#GET%20%2Fplain",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/module/plain"
+        }
+      ],
+      "Pattern": "/plain",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:module_conditional.py#GET%20%2Ftry",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/module/try"
+        }
+      ],
+      "Pattern": "/try",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:refused.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:refused.py#GET%20%2Fx%4010",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:refused.py#GET%20%2Fx%4011",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:refused.py#GET%20%2Fx%402",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:refused.py#GET%20%2Fx%403",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:refused.py#GET%20%2Fx%404",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:refused.py#GET%20%2Fx%405",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:refused.py#GET%20%2Fx%406",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:refused.py#GET%20%2Fx%407",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:refused.py#GET%20%2Fx%408",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:refused.py#GET%20%2Fx%409",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#GET%20%2Fa",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/match/a"
+        }
+      ],
+      "Pattern": "/a",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#GET%20%2Fattribute",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/attribute",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#GET%20%2Fexcept",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/try-body/except"
+        }
+      ],
+      "Pattern": "/except",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#GET%20%2Fother",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/match/other"
+        }
+      ],
+      "Pattern": "/other",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/namespace/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#GET%20%2Fx%4010",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#GET%20%2Fx%4011",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/assert-guarded/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#GET%20%2Fx%402",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/alias/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#GET%20%2Fx%403",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/raise-guarded/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#GET%20%2Fx%404",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#GET%20%2Fx%405",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#GET%20%2Fx%406",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/empty-loop/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#GET%20%2Fx%407",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/while-false/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#GET%20%2Fx%408",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/loop-once/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#GET%20%2Fx%409",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/try-body/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#GET%20%2Fy",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/false-in-loop/y"
+        }
+      ],
+      "Pattern": "/y",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:review.py#POST%20%2Fimported",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/imported",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:star/appended.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:star/listed.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/t096/listed/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:star/listed.py#GET%20%2Fx%402",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/t096/listed-private/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:star/listed.py#GET%20%2Fx%403",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:star/missing.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:star/namespace.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:star/namespace.py#GET%20%2Fx%402",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:star/other.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:star/plain.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/t096/star/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:star/plain.py#GET%20%2Fx%402",
+      "Mounts": null,
+      "Paths": [],
+      "Pattern": "/x",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:starts_pkg/factory.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/s10-generator/launched/x"
+        },
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/s6/launched/x"
+        },
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/s7/launched/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/s8-no-flag/launched/x"
+        },
+        {
+          "conditional": true,
+          "resolution": "literal",
+          "template": "/s9-needs-argument/launched/x"
+        }
+      ],
+      "Pattern": "/x",
+      "Unknowns": null
+    }
+  ]
+}

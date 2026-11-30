@@ -92,13 +92,13 @@ func (x *expressAuth) inlineCalls() map[inlineKey]bool {
 				if a.Kind != "object" {
 					continue
 				}
-				keys := make([]string, 0, len(a.Properties))
-				for k := range a.Properties {
+				keys := make([]string, 0, len(a.Properties()))
+				for k := range a.Properties() {
 					keys = append(keys, k)
 				}
 				sort.Strings(keys)
 				for _, k := range keys {
-					p := a.Properties[k]
+					p := a.Properties()[k]
 					if p.Kind != "identifier" && p.Kind != "member_expression" {
 						continue
 					}
@@ -107,7 +107,7 @@ func (x *expressAuth) inlineCalls() map[inlineKey]bool {
 						continue
 					}
 					name := ""
-					if !param.Open && !a.Spread {
+					if !param.Open && !a.Spread() {
 						name = param.Props[k]
 					}
 					add(v.key, name)
@@ -275,12 +275,12 @@ func mentions(e facts.RouteExpr, name string) bool {
 // objectMentions reports whether an object or array literal holds name
 // (at any depth).
 func objectMentions(e facts.RouteExpr, name string) bool {
-	for _, p := range e.Properties {
+	for _, p := range e.Properties() {
 		if mentions(p, name) || objectMentions(p, name) {
 			return true
 		}
 	}
-	for _, p := range e.Parts {
+	for _, p := range e.Parts() {
 		if mentions(p, name) || objectMentions(p, name) {
 			return true
 		}

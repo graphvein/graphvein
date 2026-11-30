@@ -101,10 +101,10 @@ func visitExpr(e expr, fn func(expr)) {
 	for _, v := range e.Args {
 		visitExpr(v, fn)
 	}
-	for _, v := range e.Parts {
+	for _, v := range e.Parts() {
 		visitExpr(v, fn)
 	}
-	for _, v := range e.Properties {
+	for _, v := range e.Properties() {
 		visitExpr(v, fn)
 	}
 }
@@ -173,8 +173,8 @@ func (r *resolver) interceptorPrefix(file string, in facts.AngularInterceptor) (
 	if !ok {
 		return expr{}, touches, false
 	}
-	parts := url.Parts
-	if !(url.Kind == "template_string" || url.Kind == "binary_expression" && url.Operator == "+") || len(parts) != 2 {
+	parts := url.Parts()
+	if !(url.Kind == "template_string" || url.Kind == "binary_expression" && url.Operator() == "+") || len(parts) != 2 {
 		return expr{}, true, false
 	}
 	last := parts[1]
@@ -263,8 +263,8 @@ func (r *resolver) setupAngular(sources map[string][]byte, rules testscope.Rules
 								b := r.token(file, reg.Scope, p)
 								r.overrides[b.File+":"+b.Name] = true
 								location := contract.Span{StartLine: 1, EndLine: 1}
-								if p.Span != nil {
-									location = *p.Span
+								if p.Span() != nil {
+									location = *p.Span()
 								} else {
 									for i, c := range sources[file] {
 										if i >= p.Offset {
@@ -283,8 +283,8 @@ func (r *resolver) setupAngular(sources map[string][]byte, rules testscope.Rules
 								r.overrideLocations[b.File+":"+b.Name] = append(r.overrideLocations[b.File+":"+b.Name], contract.Evidence{File: file, Span: location})
 							}
 						}
-						if enabled && r.external(file, reg.Scope, p, "@angular/common/http", "HTTP_INTERCEPTORS") && e.Properties["multi"].Kind == "true" {
-							add(e.Properties["useClass"], reg.Conditional)
+						if enabled && r.external(file, reg.Scope, p, "@angular/common/http", "HTTP_INTERCEPTORS") && e.Properties()["multi"].Kind == "true" {
+							add(e.Properties()["useClass"], reg.Conditional)
 						}
 					}
 				}
@@ -294,7 +294,7 @@ func (r *resolver) setupAngular(sources map[string][]byte, rules testscope.Rules
 							if arg(feature.Args, 0).Kind != "array" {
 								add(arg(feature.Args, 0), true)
 							}
-							for _, token := range arg(feature.Args, 0).Parts {
+							for _, token := range arg(feature.Args, 0).Parts() {
 								add(token, reg.Conditional)
 							}
 						}

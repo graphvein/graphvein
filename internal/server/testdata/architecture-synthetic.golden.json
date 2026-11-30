@@ -4,9 +4,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 10,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 0,
         "routes": 0,
         "tables": 5,
@@ -33,9 +35,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 2,
         "ipc_calls": 0,
         "ipc_commands": 1,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
         "tables": 0,
@@ -79,9 +83,11 @@
     {
       "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
         "files": 6,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 5,
         "tables": 0,
@@ -173,9 +179,11 @@
     {
       "counts": {
         "client_calls": 5,
+        "client_wrapper_calls": 0,
         "files": 2,
         "ipc_calls": 2,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
         "tables": 0,
@@ -377,6 +385,11 @@
       "target": "svc"
     }
   ],
+  "frameworks_not_read": {
+    "frameworks": [],
+    "known": false,
+    "reason": "external_indexer"
+  },
   "ghosts": [
     {
       "by_status": {

@@ -1,0 +1,11 @@
+[package]
+name = "w23app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1"
+log = "0.4"
+serde_json = "1"
+
+[workspace]

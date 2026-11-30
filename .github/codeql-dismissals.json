@@ -132,6 +132,12 @@
     "comment": "Used in tests: fixture input for Graphvein's extractor tests (deliberately varied, sometimes broken, code); never executed by Graphvein"
   },
   {
+    "rule": "js/identity-replacement",
+    "path": "testdata/fixtures/client-env-base-forms/chains.ts",
+    "reason": "used in tests",
+    "comment": "Used in tests: fixture input, never executed; chains.ts:19 replaces a trailing slash with a slash on purpose, to check that such a replace is not read as removing it (row chains.ts:19, EB-D, in TestEBContract, internal/index/env_base_forms_test.go)"
+  },
+  {
     "rule": "js/incomplete-sanitization",
     "path": "web/src/sections/explorer/ExplorerSection.test.tsx",
     "reason": "used in tests",

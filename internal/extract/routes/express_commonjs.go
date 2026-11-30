@@ -111,10 +111,10 @@ func (r *resolver) commonJSModule(target string, depth int, seen map[string]bool
 func (r *resolver) commonJSMember(target, name string, depth int, seen map[string]bool) value {
 	exports := r.files[target].Routes.CommonJS
 	if exports.Module != nil {
-		if exports.Module.Spread {
+		if exports.Module.Spread() {
 			return value{}
 		}
-		if property, ok := exports.Module.Properties[name]; ok {
+		if property, ok := exports.Module.Properties()[name]; ok {
 			return r.resolve(target, 0, property, depth, seen)
 		}
 		return value{}

@@ -25,7 +25,7 @@ func (r *ModuleResolver) Prefix(file string, scope int, e facts.RouteExpr) (stri
 	if call.Kind != "call" || call.Object == nil || len(call.Args) != 0 {
 		return "", "", false
 	}
-	for _, kw := range call.Keywords {
+	for _, kw := range call.Keywords() {
 		if kw.Name == e.Name || kw.Name == "" {
 			return "", "", false
 		}

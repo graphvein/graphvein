@@ -127,6 +127,20 @@ handlers and Pages Router API routes of another member are targets
   assumption text ends "; route path: assumes RO-V2" (the
   matcher rule is "Path assumptions on links" in
   [client calls](clients.md)). The confidence is the row's.
+- A link (any row) from a call through a user-declared wrapper (a
+  `declared_wrapper` call, ADR 0097, row UD-L1 of [client calls](clients.md))
+  stores `user_declared_wrapper` last in `assumes`, and its assumption text
+  ends "; graphvein.yaml declares fetchData (web/utils/apis.ts) an HTTP
+  client wrapper (clients.wrappers): the source does not prove it sends
+  this request", after every other part. The confidence is the row's.
+- A link (any row) from a call in a versioned documentation copy (a
+  `versioned_docs` call, T096 D, row VD-L1 of [client calls](clients.md))
+  stores `versioned_docs` last in `assumes`, and its assumption text ends
+  "; this call is in the documentation copy docs/versioned_docs/version-1.9.0
+  for version 1.9.0 (Docusaurus versioned docs): it is matched against
+  today's routes, which that version's server may not have had", after
+  every other part (a declared wrapper's included). The confidence is the
+  row's.
 - A Next.js application whose routes the member's link scopes divide
   (routes of one `project` in two endpoints) is no target on any endpoint:
   NX-L3 needs all of an application's routes to tell whether one serves a

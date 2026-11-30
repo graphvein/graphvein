@@ -20,6 +20,11 @@ type Import struct {
 	Scope         string
 	ModuleScope   string
 	ExplicitAlias bool
+	// Visibility is a Rust `use` declaration's visibility modifier
+	// without white space (`pub`, `pub(crate)`, ...; empty: private), set
+	// on the imports of RustFacts.Scopes for import resolution (row RS-I1
+	// of docs/lang/rust-structure.md, T097).
+	Visibility string `json:",omitempty"`
 }
 
 // Call retains a callee and lexical scope without caching a cross-file edge.
@@ -266,6 +271,10 @@ type Module struct {
 	Name, Scope             string
 	Inline, UnsupportedPath bool
 	Span                    contract.Span
+	// Visibility is a Rust `mod` item's visibility modifier without white
+	// space (`pub`, `pub(crate)`, ...; empty: private), for import
+	// resolution (row RS-I1 of docs/lang/rust-structure.md, T097).
+	Visibility string `json:",omitempty"`
 }
 
 // Span translates detached parser locations to contract byte columns.

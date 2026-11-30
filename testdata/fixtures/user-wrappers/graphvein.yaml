@@ -1,0 +1,63 @@
+version: 1
+clients:
+  wrappers:
+    - module: web/api.ts
+      function: fetchData
+      url: 0
+      method: {argument: 1, property: method, default: GET}
+    - module: web/api.ts
+      function: request
+      url: 1
+      method: {argument: 0, default: GET}
+    - module: web/api.ts
+      function: postForm
+      url: {argument: 0, property: url}
+      method: POST
+    - module: web/api.ts
+      function: listen
+      url: 0
+      method: unknown
+    - module: web/api.ts
+      function: retrying
+      url: 0
+      method: GET
+    - module: web/api.ts
+      function: shaped
+      url: 0
+      method: GET
+    - module: web/api.ts
+      function: proven
+      url: 0
+      method: GET
+    - module: web/api.ts
+      function: notExported
+      url: 0
+      method: GET
+    - module: web/missing.ts
+      function: fetchData
+      url: 0
+      method: GET
+    - module: web/api.ts
+      function: size
+      url: 0
+      method: GET
+    - module: web/api.ts
+      function: fetchData
+      url: 0
+      metod: GET
+    - module: web/api.ts
+      function: request
+      url: "1"
+      method: GET
+    - module: web/api.ts
+      function: request
+      url: 0
+      method: TRACE
+    - module: web/other.ts
+      function: twice
+      url: 0
+      method: GET
+    - module: web/other.ts
+      function: twice
+      url: 1
+      method: POST

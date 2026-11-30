@@ -19,6 +19,9 @@ type LockedPackage struct {
 	// "name version" or "name version (source)"): the version names the
 	// locked package when the lockfile holds several of that name.
 	DependencyEntries []string
+	// Replace is the entry's `replace` value (a [replace] override in
+	// lockfile format v1), "" when absent.
+	Replace string
 }
 
 // ReadLock reads every [[package]] entry of a Cargo.lock (format v1 to
@@ -50,6 +53,10 @@ func ReadLock(src string) ([]LockedPackage, error) {
 			return nil, fmt.Errorf("Cargo.lock: package %d has no string name and version", i+1)
 		}
 		source, _ := t["source"].(string)
+		replace, _ := t["replace"].(string)
+		if _, present := t["replace"]; present && replace == "" {
+			replace = "?"
+		}
 		var deps, entries []string
 		if raw, present := t["dependencies"]; present {
 			list, ok := raw.([]any)
@@ -66,7 +73,7 @@ func ReadLock(src string) ([]LockedPackage, error) {
 				entries = append(entries, s)
 			}
 		}
-		out = append(out, LockedPackage{Name: name, Version: version, Source: source, Dependencies: deps, DependencyEntries: entries})
+		out = append(out, LockedPackage{Name: name, Version: version, Source: source, Dependencies: deps, DependencyEntries: entries, Replace: replace})
 	}
 	return out, nil
 }

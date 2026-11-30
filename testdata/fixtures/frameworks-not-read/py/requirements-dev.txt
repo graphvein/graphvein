@@ -1,0 +1,4 @@
+# development requirements
+-r requirements-base.txt
+Sanic[ext]>=23.0 ; python_version >= "3.9"
+https://example.com/pkg/flask-1.0.tar.gz

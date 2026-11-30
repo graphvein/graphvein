@@ -690,11 +690,11 @@ func (r *routeBuild) responsesDict(add func(routeshape.Response)) {
 		return
 	}
 	scope := r.in.syntax.Call.Scope
-	if v.Kind != "dict" || v.Invalid {
+	if v.Kind != "dict" || v.Invalid() {
 		r.reason(routeshape.SectionResponses, "responses= is not a dictionary literal")
 		return
 	}
-	for i, key := range v.Parts {
+	for i, key := range v.Parts() {
 		status, known := "", false
 		switch key.Kind {
 		case "literal":
@@ -710,11 +710,11 @@ func (r *routeBuild) responsesDict(add func(routeshape.Response)) {
 		}
 		resp := routeshape.Response{Status: status, Provenance: r.registrationProv(routeshape.Intended, "SH-F28")}
 		value := v.Args[i]
-		if value.Kind != "dict" || value.Invalid {
+		if value.Kind != "dict" || value.Invalid() {
 			r.reason(routeshape.SectionResponses, "a responses= value is not read")
 			continue
 		}
-		for j, k := range value.Parts {
+		for j, k := range value.Parts() {
 			if k.Kind == "literal" && k.Name == "model" {
 				info := r.l.types.resolve(r.in.file, scope, value.Args[j], 0, &r.refs)
 				resp.Schema = &info.schema
@@ -896,7 +896,7 @@ func (l *fastapiShapes) scheme(s securityScheme) (*routeshape.Scheme, string) {
 	default:
 		return nil, name + ": " + s.Class + " is not in the scheme model"
 	}
-	for _, kw := range call.Keywords {
+	for _, kw := range call.Keywords() {
 		if kw.Name == "" {
 			return nil, name + ": keyword unpacking"
 		}
@@ -906,7 +906,7 @@ func (l *fastapiShapes) scheme(s securityScheme) (*routeshape.Scheme, string) {
 }
 
 func keywordOf(e facts.RouteExpr, name string) (facts.RouteExpr, bool) {
-	for _, kw := range e.Keywords {
+	for _, kw := range e.Keywords() {
 		if kw.Name == name {
 			return kw.Value, true
 		}
@@ -918,8 +918,8 @@ func keywordOf(e facts.RouteExpr, name string) (facts.RouteExpr, bool) {
 // else the first line).
 func lineOf(p *facts.PythonFacts, name string) int {
 	b := p.Scopes[0].Bindings[name]
-	if b.Value.Span != nil && b.Value.Span.StartLine > 0 {
-		return b.Value.Span.StartLine
+	if b.Value.Span() != nil && b.Value.Span().StartLine > 0 {
+		return b.Value.Span().StartLine
 	}
 	return 1
 }

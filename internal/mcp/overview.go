@@ -86,6 +86,16 @@ func overviewTool(ctx context.Context, s *Server, in overviewArgs, e *Envelope) 
 					e.unknown("MC-18", "link_pass_stale", "the link pass is stale: project links may differ if linked now", lp["stale_reasons"])
 				}
 			}
+		case "frameworks_not_read":
+			// T084: frameworks a manifest declares and no reader reads,
+			// counts only; nothing from them is in the other fields.
+			summary[k] = val
+			m, _ := val.(map[string]any)
+			if known, _ := m["known"].(bool); !known {
+				e.unknown("MC-28", "frameworks_not_read_unknown", "frameworks declared and not read: not known ("+orDefault(str(m["reason"]), "no reason given")+")", nil)
+			} else if list := listOf(m["frameworks"]); len(list) > 0 {
+				e.unknown("MC-28", "frameworks_not_read", fmt.Sprintf("%d frameworks declared in manifests are not read: their routes, procedures or tables are not in this answer (declared only; this does not say they are used)", len(list)), list)
+			}
 		case "components":
 			for _, c := range listOf(val) {
 				components = append(components, componentOf(e, c))

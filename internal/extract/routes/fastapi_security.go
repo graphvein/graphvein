@@ -124,7 +124,7 @@ type dependencyList struct {
 // readDependencyList reads a dependencies= value (DA-F1) in file/scope.
 func readDependencyList(file string, scope int, e facts.RouteExpr, via string) dependencyList {
 	var out dependencyList
-	for _, kw := range e.Keywords {
+	for _, kw := range e.Keywords() {
 		if kw.Name == "" && kw.Value.Kind == "dictionary_splat" {
 			tagAuth("DAD/splat")
 			out.unknown = append(out.unknown, securityUnknown{Reason: "dependencies may come from keyword unpacking", Expression: kw.Value.Text, Chain: []securityStep{}})
@@ -139,7 +139,7 @@ func readDependencyList(file string, scope int, e facts.RouteExpr, via string) d
 			continue
 		}
 		for _, item := range v.Args {
-			out.refs = append(out.refs, dependencyRef{file: file, scope: scope, expr: item, via: via, span: item.Span})
+			out.refs = append(out.refs, dependencyRef{file: file, scope: scope, expr: item, via: via, span: item.Span()})
 		}
 	}
 	return out
@@ -358,7 +358,7 @@ func (l *securityLinker) follow(ref dependencyRef, chain []securityStep, depth i
 		step.File = ref.site
 	}
 	if step.Span == nil {
-		step.Span = ref.expr.Span
+		step.Span = ref.expr.Span()
 	}
 	row := "DA-F1"
 	if depth > 1 {
@@ -538,7 +538,7 @@ func (l *securityLinker) schemeSettings(call facts.RouteExpr, class, subclass st
 		return "unknown", "unknown"
 	}
 	index, hasPositional := positional[class]
-	for _, kw := range call.Keywords {
+	for _, kw := range call.Keywords() {
 		if kw.Name == "" {
 			// **kwargs may set either.
 			return "unknown", "unknown"
@@ -550,7 +550,7 @@ func (l *securityLinker) schemeSettings(call facts.RouteExpr, class, subclass st
 	if hasPositional && len(call.Args) > index[1] {
 		autoError = "unknown"
 	}
-	for _, kw := range call.Keywords {
+	for _, kw := range call.Keywords() {
 		switch kw.Name {
 		case "scheme_name":
 			switch kw.Value.Kind {
@@ -578,7 +578,7 @@ func (l *securityLinker) schemeSettings(call facts.RouteExpr, class, subclass st
 
 // argumentOf returns a call's argument by keyword or position.
 func argumentOf(e facts.RouteExpr, name string, index int) (facts.RouteExpr, bool) {
-	for _, kw := range e.Keywords {
+	for _, kw := range e.Keywords() {
 		if kw.Name == name {
 			return kw.Value, true
 		}

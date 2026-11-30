@@ -218,7 +218,14 @@ func goChiParams(pattern string) []string {
 func (l *goLinker) template(framework, raw string) (string, bool, bool) {
 	template, trailing, ok := goTemplate(framework, raw)
 	if ok {
-		l.tag("GR-P2")
+		switch framework {
+		case goEcho:
+			l.tag("GE-P1")
+		case goGorilla:
+			l.tag("GM-P1")
+		default:
+			l.tag("GR-P2")
+		}
 	}
 	return template, trailing, ok
 }
@@ -230,6 +237,18 @@ func (l *goLinker) template(framework, raw string) (string, bool, bool) {
 // the shared slash rules (routes.md), a trailing slash elsewhere giving
 // trailingSlash. ok is false for a chi regexp that can match '/'.
 func goTemplate(framework, raw string) (template string, trailingSlash, ok bool) {
+	switch framework {
+	case goEcho:
+		raw, _, ok = goEchoRaw(raw)
+		if !ok {
+			return "", false, false
+		}
+	case goGorilla:
+		raw, _, ok = goMuxRaw(raw)
+		if !ok {
+			return "", false, false
+		}
+	}
 	if framework == goChi {
 		// chi's parameters are brace-delimited and a regexp may hold
 		// '/': rewrite them before splitting into segments.

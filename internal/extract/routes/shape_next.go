@@ -525,10 +525,10 @@ func (b *shapeBuilder) middlewareMatches(file, pattern string) string {
 	if !ok {
 		return "runs before every route (no config.matcher)"
 	}
-	if c.Value.Kind != "object" || c.Value.Spread {
+	if c.Value.Kind != "object" || c.Value.Spread() {
 		return "may run before the route (config not read)"
 	}
-	m, ok := c.Value.Properties["matcher"]
+	m, ok := c.Value.Properties()["matcher"]
 	if !ok {
 		return "runs before every route (no config.matcher)"
 	}

@@ -1,0 +1,4 @@
+services:
+  extra:
+    image: redis:7
+    image: redis:8

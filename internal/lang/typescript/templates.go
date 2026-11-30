@@ -125,7 +125,7 @@ func CaptureTemplates(root *parse.Node, nodes []contract.Node) TemplateSyntax {
 				cs := urlExpr(callee)
 				cs.Text = compact(callee.Text)
 				s := span(callee)
-				cs.Span = &s
+				cs.SetSpan(&s)
 				meta := ClassDecorator{Class: identity, Callee: cs, Span: span(d), Entries: []DecoratorEntry{}}
 				var args []*parse.Node
 				if a := call.Fields["arguments"]; a != nil {
@@ -173,7 +173,7 @@ func CaptureTemplates(root *parse.Node, nodes []contract.Node) TemplateSyntax {
 							entry.Value = urlExpr(value)
 							entry.ValueSpan = span(value)
 							entry.Value.Text = value.Text
-							entry.Value.Span = &entry.ValueSpan
+							entry.Value.SetSpan(&entry.ValueSpan)
 							meta.Entries = append(meta.Entries, entry)
 							if p.Kind == "spread_element" || entry.Kind == "computed" {
 								out.Inline = append(out.Inline, InlineTemplate{Decorator: index, Span: span(p), Reason: "metadata_" + entry.Kind})

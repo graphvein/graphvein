@@ -1,0 +1,191 @@
+// The echo v4 and gorilla/mux oracle of task T098 (ADR 0101). run.sh
+// copies this file as main.go into a scratch module next to the
+// go-routes-echomux fixture apps (their serving calls replaced by Dump
+// hooks) and runs it at one pinned version pair. It lists what the real
+// routers register and serve and compares Graphvein's claimed paths
+// (claims.json, argument 1) with them: every claim must be a registered
+// route that serves a sample request of its path. Fixture code only.
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"regexp"
+	"sort"
+	"strings"
+
+	"github.com/gorilla/mux"
+	"github.com/labstack/echo/v4"
+
+	"echomuxoracle/echoapp"
+	"echomuxoracle/muxapp"
+)
+
+var param = regexp.MustCompile(`\{([A-Za-z0-9_-]+)(:[^}]*)?\}`)
+
+// sample is a request path for a router path: a variable becomes a value
+// its regexp takes, a final * two segments.
+func sample(raw string) string {
+	s := param.ReplaceAllStringFunc(raw, func(m string) string {
+		if strings.Contains(m, "[0-9]") {
+			return "7"
+		}
+		return "s1"
+	})
+	parts := strings.Split(s, "/")
+	for i, p := range parts {
+		if strings.HasPrefix(p, ":") {
+			parts[i] = "s1"
+		} else if p == "*" {
+			parts[i] = "a/b"
+		}
+	}
+	return strings.Join(parts, "/")
+}
+
+// template normalises a router path as Graphvein's templates read it.
+func template(fw, p string, prefix bool) string {
+	if fw == "gorilla/mux" {
+		p = regexp.MustCompile(`\{([A-Za-z0-9_-]+):[^}]*\}`).ReplaceAllString(p, "{$1}")
+		if prefix {
+			p += "{*}"
+		}
+		return p
+	}
+	parts := strings.Split(p, "/")
+	for i, x := range parts {
+		if strings.HasPrefix(x, ":") {
+			parts[i] = "{" + x[1:] + "}"
+		} else if x == "*" && i == len(parts)-1 {
+			parts[i] = "{*}"
+		}
+	}
+	return strings.Join(parts, "/")
+}
+
+type key struct{ fw, method, path string }
+
+func main() {
+	served := map[key]bool{}
+	methods := map[[2]string]map[string]bool{}
+	add := func(fw, m, path string, ok bool) {
+		k := key{fw, m, path}
+		served[k] = served[k] || ok
+		if methods[[2]string{fw, path}] == nil {
+			methods[[2]string{fw, path}] = map[string]bool{}
+		}
+		methods[[2]string{fw, path}][m] = true
+	}
+	echoapp.Dump = func(e *echo.Echo) {
+		// The request goes through e.ServeHTTP, so Pre middleware runs
+		// before routing (GE-C3); a middleware added last records the
+		// route echo picked and answers before any handler.
+		var got string
+		e.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
+			return func(c echo.Context) error {
+				got = c.Request().Method + " " + c.Path()
+				return nil
+			}
+		})
+		for _, r := range e.Routes() {
+			if r.Method == echo.RouteNotFound || r.Method == "" {
+				continue
+			}
+			got = ""
+			req := httptest.NewRequest(http.MethodGet, "http://example.com"+sample(r.Path), nil)
+			req.Method = r.Method
+			e.ServeHTTP(httptest.NewRecorder(), req)
+			add("echo", r.Method, template("echo", r.Path, false), got == r.Method+" "+r.Path)
+		}
+	}
+	echoapp.Start()
+	echoapp.StartMore()
+	muxapp.Dump = func(root *mux.Router) error {
+		return root.Walk(func(rt *mux.Route, _ *mux.Router, _ []*mux.Route) error {
+			tpl, err := rt.GetPathTemplate()
+			if err != nil || rt.GetHandler() == nil {
+				return nil
+			}
+			re, _ := rt.GetPathRegexp()
+			ms, err := rt.GetMethods()
+			if err != nil {
+				ms = []string{"ANY"}
+			}
+			for _, m := range ms {
+				// An ANY route must take every method (an earlier route
+				// of one method takes that method's requests, GM-C2).
+				rms := []string{m}
+				if m == "ANY" {
+					rms = []string{"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}
+				}
+				ok := true
+				path := sample(tpl)
+				if !strings.HasSuffix(re, "$") {
+					// A prefix route serves the paths below its prefix
+					// (GM-R2's {*}); the prefix itself may be another
+					// route's (a StrictSlash form).
+					path += "a/b"
+				}
+				for _, rm := range rms {
+					req := httptest.NewRequest(rm, "http://example.com"+path, nil)
+					var match mux.RouteMatch
+					ok = ok && root.Match(req, &match) && match.Route == rt
+				}
+				add("gorilla/mux", m, template("gorilla/mux", tpl, !strings.HasSuffix(re, "$")), ok)
+			}
+			return nil
+		})
+	}
+	_ = muxapp.Serve()
+	_ = muxapp.ServeMore()
+
+	data, err := os.ReadFile(os.Args[1])
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+	var claims []struct{ Framework, Method, Path, Route string }
+	if err := json.Unmarshal(data, &claims); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+	var bad []string
+	claimed := map[key]bool{}
+	for _, c := range claims {
+		ok := served[key{c.Framework, c.Method, c.Path}]
+		if c.Framework == "echo" && c.Method == "ANY" {
+			// echo's Any registers every method of its list (11 in both
+			// verified versions).
+			ms := methods[[2]string{"echo", c.Path}]
+			ok = len(ms) >= 11
+			for m := range ms {
+				ok = ok && served[key{"echo", m, c.Path}]
+				claimed[key{"echo", m, c.Path}] = true
+			}
+		}
+		claimed[key{c.Framework, c.Method, c.Path}] = true
+		if !ok {
+			bad = append(bad, fmt.Sprintf("%s %s %s (%s)", c.Framework, c.Method, c.Path, c.Route))
+		}
+	}
+	var unclaimed []string
+	for k := range served {
+		if !claimed[k] {
+			unclaimed = append(unclaimed, fmt.Sprintf("%s %s %s", k.fw, k.method, k.path))
+		}
+	}
+	sort.Strings(unclaimed)
+	fmt.Printf("claims %d, router routes %d, disagreements %d\n", len(claims), len(served), len(bad))
+	for _, u := range unclaimed {
+		fmt.Println("not claimed (a stated refusal):", u)
+	}
+	for _, b := range bad {
+		fmt.Println("DISAGREEMENT:", b)
+	}
+	if len(bad) > 0 {
+		os.Exit(1)
+	}
+}

@@ -462,15 +462,15 @@ func (w *relationWalk) object(e facts.RouteExpr, where string) ([]string, bool) 
 	if e.Kind != "object" {
 		return nil, false
 	}
-	if e.Spread {
+	if e.Spread() {
 		w.l.in.tag("CT-R2/Spread")
 		w.partial.add("an object spread in " + where)
-	} else if e.Invalid {
+	} else if e.Invalid() {
 		w.partial.add("an object entry that is not a plain key in " + where)
 	}
-	keys := e.Keys
+	keys := e.Keys()
 	if len(keys) == 0 {
-		for k := range e.Properties {
+		for k := range e.Properties() {
 			keys = append(keys, k)
 		}
 		sort.Strings(keys)
@@ -486,7 +486,7 @@ func (w *relationWalk) args(model string, e facts.RouteExpr, write bool) {
 		return
 	}
 	for _, k := range keys {
-		v := e.Properties[k]
+		v := e.Properties()[k]
 		switch k {
 		case "where":
 			w.where(model, v, k)
@@ -553,7 +553,7 @@ func (w *relationWalk) selection(model string, e facts.RouteExpr, key string) {
 		return
 	}
 	for _, k := range keys {
-		v := e.Properties[k]
+		v := e.Properties()[k]
 		if k == "_count" {
 			w.count(model, v)
 			continue
@@ -578,7 +578,7 @@ func (w *relationWalk) selection(model string, e facts.RouteExpr, key string) {
 func (w *relationWalk) nestedRead(model string, e facts.RouteExpr, where string) {
 	keys, _ := w.object(e, where)
 	for _, k := range keys {
-		v := e.Properties[k]
+		v := e.Properties()[k]
 		switch k {
 		case "where":
 			w.where(model, v, where+".where")
@@ -597,9 +597,9 @@ func (w *relationWalk) count(model string, e facts.RouteExpr) {
 		return
 	}
 	var cands []string
-	if e.Kind == "object" && !e.Spread && !e.Invalid {
-		if sel, ok := e.Properties["select"]; ok && sel.Kind == "object" && !sel.Spread && !sel.Invalid {
-			for k, v := range sel.Properties {
+	if e.Kind == "object" && !e.Spread() && !e.Invalid() {
+		if sel, ok := e.Properties()["select"]; ok && sel.Kind == "object" && !sel.Spread() && !sel.Invalid() {
+			for k, v := range sel.Properties() {
 				if rf, ok := w.relation(model, k); ok && !literalFalse(v) {
 					cands = append(cands, w.related(rf)...)
 				}
@@ -626,7 +626,7 @@ var relationFilters = map[string]bool{"some": true, "every": true, "none": true,
 // and NOT nest filters of the same model.
 func (w *relationWalk) where(model string, e facts.RouteExpr, at string) {
 	if e.Kind == "array" {
-		for _, p := range e.Parts {
+		for _, p := range e.Parts() {
 			w.where(model, p, at)
 		}
 		return
@@ -637,7 +637,7 @@ func (w *relationWalk) where(model string, e facts.RouteExpr, at string) {
 		return
 	}
 	for _, k := range keys {
-		v := e.Properties[k]
+		v := e.Properties()[k]
 		if k == "AND" || k == "OR" || k == "NOT" {
 			w.where(model, v, at+"."+k)
 			continue
@@ -652,7 +652,7 @@ func (w *relationWalk) where(model string, e facts.RouteExpr, at string) {
 			continue
 		}
 		for _, f := range filters {
-			fv := v.Properties[f]
+			fv := v.Properties()[f]
 			if !relationFilters[f] {
 				// A to-one filter without is/isNot: not a listed form.
 				w.partial.add(at+"."+k+" filters the relation without some, every, none, is or isNot", w.related(rf)...)
@@ -675,7 +675,7 @@ func (w *relationWalk) where(model string, e facts.RouteExpr, at string) {
 // the related table, a form the row does not list (partial).
 func (w *relationWalk) orderBy(model string, e facts.RouteExpr) {
 	if e.Kind == "array" {
-		for _, p := range e.Parts {
+		for _, p := range e.Parts() {
 			w.orderBy(model, p)
 		}
 		return
@@ -703,7 +703,7 @@ var nestedWrites = map[string]string{
 // nested writes on the related model.
 func (w *relationWalk) data(model string, e facts.RouteExpr, at string) {
 	if e.Kind == "array" {
-		for _, p := range e.Parts {
+		for _, p := range e.Parts() {
 			w.data(model, p, at)
 		}
 		return
@@ -718,14 +718,14 @@ func (w *relationWalk) data(model string, e facts.RouteExpr, at string) {
 		if !ok {
 			continue
 		}
-		v := e.Properties[k]
+		v := e.Properties()[k]
 		ops, ok := w.object(v, at+"."+k)
 		if !ok {
 			w.partial.add(at + "." + k + " is not an object literal of nested writes")
 			continue
 		}
 		for _, op := range ops {
-			ov := v.Properties[op]
+			ov := v.Properties()[op]
 			switch op {
 			case "connect", "disconnect", "set":
 				// The table holding the key depends on the relation's side
@@ -762,7 +762,7 @@ func (w *relationWalk) data(model string, e facts.RouteExpr, at string) {
 // data it creates or updates, and the filters it selects rows with.
 func (w *relationWalk) nested(model, op string, e facts.RouteExpr, at string) {
 	if e.Kind == "array" {
-		for _, p := range e.Parts {
+		for _, p := range e.Parts() {
 			w.nested(model, op, p, at)
 		}
 		return
@@ -778,26 +778,26 @@ func (w *relationWalk) nested(model, op string, e facts.RouteExpr, at string) {
 	case "create":
 		w.data(model, e, at)
 	case "createMany":
-		if d, ok := e.Properties["data"]; ok {
+		if d, ok := e.Properties()["data"]; ok {
 			w.data(model, d, at+".data")
 		}
 	case "connectOrCreate":
-		if d, ok := e.Properties["create"]; ok {
+		if d, ok := e.Properties()["create"]; ok {
 			w.data(model, d, at+".create")
 		}
 	case "upsert":
 		for _, k := range []string{"create", "update"} {
-			if d, ok := e.Properties[k]; ok {
+			if d, ok := e.Properties()[k]; ok {
 				w.data(model, d, at+"."+k)
 			}
 		}
-		if f, ok := e.Properties["where"]; ok {
+		if f, ok := e.Properties()["where"]; ok {
 			w.where(model, f, at+".where")
 		}
 	case "update", "updateMany":
-		if d, ok := e.Properties["data"]; ok {
+		if d, ok := e.Properties()["data"]; ok {
 			w.data(model, d, at+".data")
-			if f, ok := e.Properties["where"]; ok {
+			if f, ok := e.Properties()["where"]; ok {
 				w.where(model, f, at+".where")
 			}
 			return

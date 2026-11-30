@@ -21,6 +21,18 @@ func compact(s string) string {
 	}, s)
 }
 
+// visibility returns the visibility modifier of an item, `mod` item or
+// `use` declaration without white space (`pub`, `pub(crate)`,
+// `pub(in a::b)` as `pub(ina::b)`), or "" for a private one.
+func visibility(n *parse.Node) string {
+	for _, c := range n.Children {
+		if c.Kind == "visibility_modifier" {
+			return compact(c.Text)
+		}
+	}
+	return ""
+}
+
 // compactType removes the white space of a type's text (docs/lang/identity.md,
 // "Rust"), keeping one space where two words would otherwise run together
 // (`dyn m::Tr`, `*const T`, `&'a u8`), so that no two types share a name.
@@ -203,7 +215,7 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 				visit(body, inner)
 				return
 			}
-			out.Modules = append(out.Modules, facts.Module{Name: name, Scope: module, Inline: body != nil, Span: facts.Span(n)})
+			out.Modules = append(out.Modules, facts.Module{Name: name, Scope: module, Inline: body != nil, Span: facts.Span(n), Visibility: visibility(n)})
 			if body != nil {
 				inner := w
 				inner.module, inner.typ, inner.trait = facts.Join(module, name), "", ""
@@ -501,6 +513,7 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 	}
 	visit(root, walkCtx{caller: facts.ID("file", file, file)})
 	out.Rust = syntax(file, source, root, out)
+	out.Rust.Methods = captureMethods(root, out.Nodes)
 	if len(unread) > 0 {
 		out.Rust.Unread = unread
 	}

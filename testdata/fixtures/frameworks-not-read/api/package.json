@@ -1,0 +1,6 @@
+{
+  "name": "api",
+  "dependencies": { "hono": "^4.6.0", "express": "^5.0.0" },
+  "devDependencies": { "mongoose": "^8.0.0" },
+  "peerDependencies": { "fastify": "^5.0.0" }
+}

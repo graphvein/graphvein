@@ -157,11 +157,11 @@ func (b *shapeBuilder) authSource(file string, scope int, e facts.RouteExpr, lin
 			return facts.RouteExpr{}, true
 		}
 		_, _, o := b.l.r.deref(f, s, call.Args[i], 0)
-		return o, o.Kind == "object" && !o.Spread
+		return o, o.Kind == "object" && !o.Spread()
 	}
 	optional := func(key string) {
 		o, ok := options(0)
-		v, present := o.Properties[key]
+		v, present := o.Properties()[key]
 		switch {
 		case !ok || present && v.Kind != "true" && v.Kind != "false":
 			src.kind = routeshape.Intended
@@ -176,7 +176,7 @@ func (b *shapeBuilder) authSource(file string, scope int, e facts.RouteExpr, lin
 	case "express-jwt":
 		src.rule = "SH-S3"
 		o, ok := options(0)
-		if _, custom := o.Properties["getToken"]; custom || !ok {
+		if _, custom := o.Properties()["getToken"]; custom || !ok {
 			tagShape("SH-S3/getToken")
 			src.alts = one(unknownScheme("express-jwt", src.rule, file, line))
 			if custom {
@@ -411,10 +411,10 @@ func (b *shapeBuilder) strategyForms(reg passportReg, name string, src *secSourc
 			return unknown("options not read")
 		}
 		_, _, o := b.l.r.deref(reg.file, reg.scope, reg.options[0], 0)
-		if o.Kind != "object" || o.Spread {
+		if o.Kind != "object" || o.Spread() {
 			return unknown("options are not a literal object")
 		}
-		from, ok := o.Properties["jwtFromRequest"]
+		from, ok := o.Properties()["jwtFromRequest"]
 		if !ok {
 			return unknown("jwtFromRequest is not read")
 		}

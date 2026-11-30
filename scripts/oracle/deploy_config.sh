@@ -11,8 +11,13 @@
 #   GRAPHVEIN_DEPLOY_ORACLE=<out.json> GRAPHVEIN_DEPLOY_ORACLE_ROOT=<root> \
 #     go test ./internal/extract/deploy -run TestDeployOracle -v
 #
+# T096: --named FILE adds the repository-relative paths FILE lists (the
+# compose files a committed command names with -f, row DC-S1 "Compose file
+# names"; the oracle parses each as a compose file, as `docker compose -f`
+# accepts a file of any name).
+#
 # Usage:
-#   bash scripts/oracle/deploy_config.sh --scratch DIR --root ROOT --out FILE
+#   bash scripts/oracle/deploy_config.sh --scratch DIR --root ROOT --out FILE [--named FILE]
 #
 # Writes only under --scratch and --out. Bash 3.2 compatible.
 set -euo pipefail
@@ -20,12 +25,13 @@ set -euo pipefail
 die() { printf 'deploy_config: %s\n' "$*" >&2; exit 1; }
 
 here=$(cd "$(dirname "$0")" && pwd)
-scratch="" root="" out=""
+scratch="" root="" out="" named=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --scratch) scratch=$2; shift 2 ;;
     --root) root=$2; shift 2 ;;
     --out) out=$2; shift 2 ;;
+    --named) named=$2; shift 2 ;;
     *) die "unknown argument $1" ;;
   esac
 done
@@ -50,6 +56,11 @@ list="$scratch/deploy_files.txt"
     compose.yml|compose.yaml|compose.*.yml|compose.*.yaml|docker-compose*.yml|docker-compose*.yaml) printf '%s\n' "$p" ;;
     Dockerfile|Dockerfile.*|*.Dockerfile) printf '%s\n' "$p" ;;
   esac
-done | sort > "$list"
+done > "$list.tmp"
+if [ -n "$named" ]; then
+  cat "$named" >> "$list.tmp"
+fi
+sort -u "$list.tmp" > "$list"
+rm -f "$list.tmp"
 "$mod/deploy_oracle" "$root" < "$list" > "$out"
 printf 'deploy_config: %s files read into %s\n' "$(wc -l < "$list" | tr -d ' ')" "$out"

@@ -397,13 +397,13 @@ func (x *expressAuth) addEscapes(read map[inlineKey]bool) {
 			for _, a := range e.Args {
 				candidates = append(candidates, a)
 				if a.Kind == "object" {
-					keys := make([]string, 0, len(a.Properties))
-					for k := range a.Properties {
+					keys := make([]string, 0, len(a.Properties()))
+					for k := range a.Properties() {
 						keys = append(keys, k)
 					}
 					sort.Strings(keys)
 					for _, k := range keys {
-						candidates = append(candidates, a.Properties[k])
+						candidates = append(candidates, a.Properties()[k])
 					}
 				}
 			}
@@ -907,8 +907,8 @@ func (r *resolver) deref(file string, scope int, e facts.RouteExpr, depth int) (
 			return file, scope, e
 		}
 		f, s, o := r.deref(file, scope, *e.Object, depth+1)
-		if o.Kind == "object" && !o.Spread {
-			if v, ok := o.Properties[e.Name]; ok {
+		if o.Kind == "object" && !o.Spread() {
+			if v, ok := o.Properties()[e.Name]; ok {
 				return r.deref(f, s, v, depth+1)
 			}
 		}
@@ -951,14 +951,14 @@ func (r *resolver) declares(file string, scope int, e facts.RouteExpr) map[strin
 		out["optional"] = false
 		if len(call.Args) > 0 {
 			_, _, options := r.deref(f, s, call.Args[0], 0)
-			value, present := options.Properties[factory.option]
+			value, present := options.Properties()[factory.option]
 			switch {
 			case options.Kind != "object":
 				out["optional"] = "unknown"
 			case present && value.Kind == "false":
 				out["optional"] = true
 			case present && value.Kind == "true":
-			case present || options.Spread:
+			case present || options.Spread():
 				out["optional"] = "unknown"
 			}
 			if out["optional"] == "unknown" {

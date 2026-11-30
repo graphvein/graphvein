@@ -22,19 +22,20 @@ func (m *exprMemo) buildAngular(n *parse.Node) facts.RouteExpr {
 	// e may share its Parts and Properties with other expressions (exprMemo):
 	// extend copies of them, never the shared ones.
 	if n.Kind == "array" {
-		e.Parts = slices.Clip(e.Parts)
+		parts := slices.Clip(e.Parts())
 		for _, c := range n.Children {
 			if c.Kind != "comment" {
-				e.Parts = append(e.Parts, m.angular(c))
+				parts = append(parts, m.angular(c))
 			}
 		}
+		e.SetParts(parts)
 	}
 	// Provider arrays are syntax, outside the URL evaluator's value subset.
 	if n.Kind == "object" {
-		e.Properties = maps.Clone(e.Properties)
+		e.SetProperties(maps.Clone(e.Properties()))
 		for _, p := range n.Children {
 			if p.Kind == "pair" {
-				e.Properties[strings.Trim(text(p.Fields["key"]), "\"'")] = m.angular(p.Fields["value"])
+				e.Properties()[strings.Trim(text(p.Fields["key"]), "\"'")] = m.angular(p.Fields["value"])
 			}
 		}
 	}
@@ -45,6 +46,7 @@ func (m *exprMemo) buildAngular(n *parse.Node) facts.RouteExpr {
 		}
 		e.Args = nil
 		if args := n.Fields["arguments"]; args != nil {
+			e.Args = withCapacity[facts.RouteExpr](nil, args)
 			for _, c := range args.Children {
 				if c.Kind != "comment" {
 					e.Args = append(e.Args, m.angular(c))
@@ -177,10 +179,10 @@ func cacheAngular(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Facts
 				}
 			}
 			if n.Kind == "object" {
-				if _, ok := e.Properties["providers"]; ok {
+				if _, ok := e.Properties()["providers"]; ok {
 					a.Registrations = append(a.Registrations, facts.AngularRegistration{Expression: e, Scope: scope, Conditional: conditional})
 				}
-				if _, ok := e.Properties["provide"]; ok {
+				if _, ok := e.Properties()["provide"]; ok {
 					a.Registrations = append(a.Registrations, facts.AngularRegistration{Expression: e, Scope: scope, Conditional: conditional})
 				}
 			}

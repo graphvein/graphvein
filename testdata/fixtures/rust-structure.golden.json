@@ -169,6 +169,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "rust_structure_unread",
+      "file": "app/src/nsuse.rs",
+      "message": "2 Rust declarations, modules or import leaves are outside the structural claim contract and claim nothing (namespace_candidates=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "app/src/patattr.rs",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
@@ -1865,6 +1872,82 @@
       "provenance": "fact",
       "source": "file:app/src/notwin.rs#app%2Fsrc%2Fnotwin.rs",
       "target": "function:app/src/notwin.rs#notwin",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/ns/hidden.rs",
+          "span": {
+            "end_column": 28,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/src/ns/hidden.rs#app%2Fsrc%2Fns%2Fhidden.rs",
+      "target": "function:app/src/ns/hidden.rs#in_hidden",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/ns/kinds.rs",
+          "span": {
+            "end_column": 26,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/src/ns/kinds.rs#app%2Fsrc%2Fns%2Fkinds.rs",
+      "target": "function:app/src/ns/kinds.rs#println",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/ns/nodes.rs",
+          "span": {
+            "end_column": 25,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/src/ns/nodes.rs#app%2Fsrc%2Fns%2Fnodes.rs",
+      "target": "function:app/src/ns/nodes.rs#hidden",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/ns/same.rs",
+          "span": {
+            "end_column": 23,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/src/ns/same.rs#app%2Fsrc%2Fns%2Fsame.rs",
+      "target": "function:app/src/ns/same.rs#same",
       "type": "edge"
     },
     {
@@ -3893,6 +3976,44 @@
         {
           "file": "app/src/lib.rs",
           "span": {
+            "end_column": 11,
+            "end_line": 77,
+            "start_column": 0,
+            "start_line": 77
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/lib.rs#app%2Fsrc%2Flib.rs",
+      "target": "file:app/src/ns.rs#app%2Fsrc%2Fns.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/lib.rs",
+          "span": {
+            "end_column": 14,
+            "end_line": 78,
+            "start_column": 0,
+            "start_line": 78
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/lib.rs#app%2Fsrc%2Flib.rs",
+      "target": "file:app/src/nsuse.rs#app%2Fsrc%2Fnsuse.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/lib.rs",
+          "span": {
             "end_column": 12,
             "end_line": 76,
             "start_column": 0,
@@ -4226,6 +4347,185 @@
       "provenance": "fact",
       "source": "file:app/src/nonmod.rs#app%2Fsrc%2Fnonmod.rs",
       "target": "file:app/src/nonmod/inner.rs#app%2Fsrc%2Fnonmod%2Finner.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/ns.rs",
+          "span": {
+            "end_column": 22,
+            "end_line": 10,
+            "start_column": 4,
+            "start_line": 10
+          }
+        },
+        {
+          "file": "app/src/ns.rs",
+          "span": {
+            "end_column": 11,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/ns.rs#app%2Fsrc%2Fns.rs",
+      "target": "file:app/src/ns/hidden.rs#app%2Fsrc%2Fns%2Fhidden.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/ns.rs",
+          "span": {
+            "end_column": 21,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/ns.rs#app%2Fsrc%2Fns.rs",
+      "target": "file:app/src/ns/kinds.rs#app%2Fsrc%2Fns%2Fkinds.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/ns.rs",
+          "span": {
+            "end_column": 29,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 6
+          }
+        },
+        {
+          "file": "app/src/ns.rs",
+          "span": {
+            "end_column": 10,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/ns.rs#app%2Fsrc%2Fns.rs",
+      "target": "file:app/src/ns/nodes.rs#app%2Fsrc%2Fns%2Fnodes.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/ns.rs",
+          "span": {
+            "end_column": 26,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        },
+        {
+          "file": "app/src/ns.rs",
+          "span": {
+            "end_column": 9,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/ns.rs#app%2Fsrc%2Fns.rs",
+      "target": "file:app/src/ns/same.rs#app%2Fsrc%2Fns%2Fsame.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/ns/kinds.rs",
+          "span": {
+            "end_column": 17,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/ns/kinds.rs#app%2Fsrc%2Fns%2Fkinds.rs",
+      "target": "external:.#cargo%3Astd",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/nsuse.rs",
+          "span": {
+            "end_column": 29,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/nsuse.rs#app%2Fsrc%2Fnsuse.rs",
+      "target": "external:.#cargo%3Avend_kit",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/nsuse.rs",
+          "span": {
+            "end_column": 41,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/nsuse.rs#app%2Fsrc%2Fnsuse.rs",
+      "target": "file:app/src/ns/kinds.rs#app%2Fsrc%2Fns%2Fkinds.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/nsuse.rs",
+          "span": {
+            "end_column": 31,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/nsuse.rs#app%2Fsrc%2Fnsuse.rs",
+      "target": "file:app/src/ns/same.rs#app%2Fsrc%2Fns%2Fsame.rs",
       "type": "edge"
     },
     {
@@ -4777,12 +5077,26 @@
     },
     {
       "attributes": {
+        "ecosystem": "cargo",
+        "name": "vend_kit"
+      },
+      "content_hash": "sha256:47c27018d6a6fca0119bf583ed3450517d17b42ce89aeeed192bc9790ca88472",
+      "file": ".",
+      "identity": "external:.#cargo%3Avend_kit",
+      "kind": "external",
+      "level": 1,
+      "name": "vend_kit",
+      "qualified_name": "cargo:vend_kit",
+      "type": "node"
+    },
+    {
+      "attributes": {
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
-      "content_hash": "sha256:037b7b0ce4c19a766aef8f76a6ce901acf7475b616dcd770f9c92e2ce333e66d",
+      "content_hash": "sha256:f88cacb4346ccdf0c535eb01e117f5da2198dcecdeaf8b8c9c165725f58ace28",
       "file": "Cargo.toml",
       "identity": "file:Cargo.toml#Cargo.toml",
       "kind": "file",
@@ -4791,7 +5105,7 @@
       "qualified_name": "Cargo.toml",
       "span": {
         "end_column": 0,
-        "end_line": 10,
+        "end_line": 11,
         "start_column": 0,
         "start_line": 1
       },
@@ -4804,7 +5118,7 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
-      "content_hash": "sha256:f7592b2d1aff268738b6e7cc80ccfec1d9ec71ea6d4979a2cf9ca20ebe71f7d5",
+      "content_hash": "sha256:75e4e0637b39e44d58312e2a1ccbdb968164197351936d1394b70706320a63e6",
       "file": "README.md",
       "identity": "file:README.md#README.md",
       "kind": "file",
@@ -4813,7 +5127,7 @@
       "qualified_name": "README.md",
       "span": {
         "end_column": 0,
-        "end_line": 54,
+        "end_line": 56,
         "start_column": 0,
         "start_line": 1
       },
@@ -4826,7 +5140,7 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
-      "content_hash": "sha256:be2a12e7494af16828d6900117da3728939385c7a0a52d9252c7c78301b4ecbf",
+      "content_hash": "sha256:7ca96825cf5e92961b6db26a78ee27d0eb5a38d52b4d479955920bf9c1cd09c6",
       "file": "app/Cargo.toml",
       "identity": "file:app/Cargo.toml#app%2FCargo.toml",
       "kind": "file",
@@ -4835,7 +5149,7 @@
       "qualified_name": "app/Cargo.toml",
       "span": {
         "end_column": 0,
-        "end_line": 19,
+        "end_line": 20,
         "start_column": 0,
         "start_line": 1
       },
@@ -5463,7 +5777,7 @@
           }
         ]
       },
-      "content_hash": "sha256:0341fe37a626de656fad509b02cecc0834f35886c4c55a3f476f6286ff6746b1",
+      "content_hash": "sha256:905f2356407cc7d0dc992779d45b2568312cdc2c16121d52e65703807fd4b127",
       "file": "app/src/lib.rs",
       "identity": "file:app/src/lib.rs#app%2Fsrc%2Flib.rs",
       "kind": "file",
@@ -5472,7 +5786,7 @@
       "qualified_name": "app/src/lib.rs",
       "span": {
         "end_column": 0,
-        "end_line": 77,
+        "end_line": 79,
         "start_column": 0,
         "start_line": 1
       },
@@ -5724,6 +6038,138 @@
       "span": {
         "end_column": 0,
         "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:4b2480dfe3bfa09f966e3a47f11b61e352a2ef42db79afc9ddd67357abbf9731",
+      "file": "app/src/ns.rs",
+      "identity": "file:app/src/ns.rs#app%2Fsrc%2Fns.rs",
+      "kind": "file",
+      "level": 3,
+      "name": "ns.rs",
+      "qualified_name": "app/src/ns.rs",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:e4a5a1b585c30c88d7e3e2c07a940c2f319acd6711f03161398a5a6582a5d896",
+      "file": "app/src/ns/hidden.rs",
+      "identity": "file:app/src/ns/hidden.rs#app%2Fsrc%2Fns%2Fhidden.rs",
+      "kind": "file",
+      "level": 3,
+      "name": "hidden.rs",
+      "qualified_name": "app/src/ns/hidden.rs",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:c7a220367eb4676465c9fbb4af8bdcbab1219325a917b2e0f58e1e1246b12c86",
+      "file": "app/src/ns/kinds.rs",
+      "identity": "file:app/src/ns/kinds.rs#app%2Fsrc%2Fns%2Fkinds.rs",
+      "kind": "file",
+      "level": 3,
+      "name": "kinds.rs",
+      "qualified_name": "app/src/ns/kinds.rs",
+      "span": {
+        "end_column": 0,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:85369f998d8c88ee5e78b8ae89e8006faeac14a1e1e3507bacbd84fb92aeb78a",
+      "file": "app/src/ns/nodes.rs",
+      "identity": "file:app/src/ns/nodes.rs#app%2Fsrc%2Fns%2Fnodes.rs",
+      "kind": "file",
+      "level": 3,
+      "name": "nodes.rs",
+      "qualified_name": "app/src/ns/nodes.rs",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:c96b29986fb81b87629f51beda2ec164944083b8931122a6efe0f95d0e17c33d",
+      "file": "app/src/ns/same.rs",
+      "identity": "file:app/src/ns/same.rs#app%2Fsrc%2Fns%2Fsame.rs",
+      "kind": "file",
+      "level": 3,
+      "name": "same.rs",
+      "qualified_name": "app/src/ns/same.rs",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:ddf4e20299fa4c094b9ae737b9d3f384044d352a50739ae9a51ea4802bcdca43",
+      "file": "app/src/nsuse.rs",
+      "identity": "file:app/src/nsuse.rs#app%2Fsrc%2Fnsuse.rs",
+      "kind": "file",
+      "level": 3,
+      "name": "nsuse.rs",
+      "qualified_name": "app/src/nsuse.rs",
+      "span": {
+        "end_column": 0,
+        "end_line": 9,
         "start_column": 0,
         "start_line": 1
       },
@@ -7447,6 +7893,82 @@
       "qualified_name": "notwin",
       "span": {
         "end_column": 18,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:394400fec666e5609590e05061aec536cae7300f906d5e16b6d7f8d077e53c57",
+      "file": "app/src/ns/hidden.rs",
+      "identity": "function:app/src/ns/hidden.rs#in_hidden",
+      "kind": "function",
+      "level": 4,
+      "name": "in_hidden",
+      "qualified_name": "in_hidden",
+      "span": {
+        "end_column": 28,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:47e5b8cd485c952063c8f13eb12535dfab64b1bb6f997fb518a0ca04a33d8431",
+      "file": "app/src/ns/kinds.rs",
+      "identity": "function:app/src/ns/kinds.rs#println",
+      "kind": "function",
+      "level": 4,
+      "name": "println",
+      "qualified_name": "println",
+      "span": {
+        "end_column": 26,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:d592240b9730c376e337fd75c3fe72adfa1629b86dfe9af1f304906d7a9b070d",
+      "file": "app/src/ns/nodes.rs",
+      "identity": "function:app/src/ns/nodes.rs#hidden",
+      "kind": "function",
+      "level": 4,
+      "name": "hidden",
+      "qualified_name": "hidden",
+      "span": {
+        "end_column": 25,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:919b1248256d05343a84103c6a9053e74cd9024c74989127355567761f7aba1c",
+      "file": "app/src/ns/same.rs",
+      "identity": "function:app/src/ns/same.rs#same",
+      "kind": "function",
+      "level": 4,
+      "name": "same",
+      "qualified_name": "same",
+      "span": {
+        "end_column": 23,
         "end_line": 1,
         "start_column": 0,
         "start_line": 1

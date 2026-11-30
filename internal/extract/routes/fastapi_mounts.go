@@ -89,10 +89,10 @@ func fastapiCtorHop(sites map[string]*mountHop, p *facts.PythonFacts, o pythonOb
 		full = text
 	}
 	h := &mountHop{file: o.file, function: pythonScopeName(p, o.scope), text: text, full: full, reason: "route_prefix_unresolved", form: upFormOwnPrefix}
-	if o.ctor.Span != nil {
-		h.span = *o.ctor.Span
-	} else if o.prefix.Span != nil {
-		h.span = *o.prefix.Span
+	if o.ctor.Span() != nil {
+		h.span = *o.ctor.Span()
+	} else if o.prefix.Span() != nil {
+		h.span = *o.prefix.Span()
 	}
 	sites[site] = h
 	return h
@@ -112,7 +112,7 @@ func pythonCallText(e facts.RouteExpr) string {
 	for _, a := range e.Args {
 		parts = append(parts, facts.CompactPython(a.Text))
 	}
-	for _, k := range e.Keywords {
+	for _, k := range e.Keywords() {
 		if k.Name == "" {
 			parts = append(parts, "**"+facts.CompactPython(k.Value.Text))
 			continue
@@ -248,13 +248,18 @@ func fastapiHopsAbove(unknown []fastapiUnknownMount, relative []map[string][]pat
 // A route whose raw path below the hop is empty (pattern "" right at the
 // hop) is not stored: its path is the prefix alone, without the trailing
 // slash rule a template carries.
-func fastapiMountEntries(unknown []fastapiUnknownMount, relative []map[string][]pathEntry, above map[*mountHop][]pathEntry, objects []string, pattern string, registrationScope testscope.Scope) []mountEntry {
+func fastapiMountEntries(unknown []fastapiUnknownMount, relative []map[string][]pathEntry, above map[*mountHop][]pathEntry, objects []string, conditional map[string]bool, pattern string, registrationScope testscope.Scope) []mountEntry {
 	byKey := map[string]int{}
 	var out []mountEntry
 	for i, u := range unknown {
 		var bases []pathEntry
 		for _, o := range objects {
-			bases = append(bases, relative[i][o]...)
+			for _, e := range relative[i][o] {
+				// A factory instance whose `if` around the registration
+				// does not fold (row FR-4).
+				e.Conditional = e.Conditional || conditional[o]
+				bases = append(bases, e)
+			}
 		}
 		if len(bases) == 0 {
 			continue

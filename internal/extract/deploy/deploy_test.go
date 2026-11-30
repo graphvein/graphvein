@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"sort"
 	"strings"
 	"sync"
 	"testing"
@@ -45,6 +46,9 @@ var inertNames = map[string]string{
 	"envset/_env":                  "envset/.env",
 	"envset/_compose.yml":          "envset/compose.yml",
 	"envset/_compose.override.yml": "envset/compose.override.yml",
+	"named/_run.sh":                "named/run.sh",
+	"named/_Makefile":              "named/Makefile",
+	"named/_lost.sh":               "named/lost.sh",
 }
 
 // FixtureRoot copies the fixture to a temporary repository and restores
@@ -140,7 +144,7 @@ func TestDeployComposeFixture(t *testing.T) {
 		}
 	}
 	for _, form := range []string{"DC-S1/image", "DC-S1/build", "DC-S1/build-unresolved", "DC-S1/depends_on", "DC-S1/ports", "DC-S1/refused",
-		"DC-S2/other", "DC-T1/interpolated", "DC-T1/enable", "DC-T2/exposedbydefault", "DC-S1/dotenv-compose-file", "DC-F1/stage", "DC-F1/expose", "DC-F1/refused",
+		"DC-S2/other", "DC-T1/interpolated", "DC-T1/enable", "DC-T2/exposedbydefault", "DC-S1/dotenv-compose-file", "DC-S1/named", "DC-F1/stage", "DC-F1/expose", "DC-F1/refused",
 		"DCD/include", "DCD/extends", "DCD/no-services", "DCD/label", "DCD/argument", "DCD/dockerignore"} {
 		if !tags[form] {
 			t.Errorf("form %s is not reached by the fixture", form)
@@ -239,5 +243,72 @@ func TestRefusalIsolation(t *testing.T) {
 	}
 	if want := []string{"a/compose.yml", "c/Dockerfile", "e/compose.yml", "f/compose.yml", "g/compose.yml", "h/Dockerfile.x"}; !reflect.DeepEqual(files, want) {
 		t.Errorf("refused %v, want %v", files, want)
+	}
+}
+
+// TestNamedComposeFiles checks the compose file names a command gives
+// (row DC-S1, T096) on small inputs: the Makefile variable rules and the
+// option reading.
+func TestNamedComposeFiles(t *testing.T) {
+	stack := "services:\n  s:\n    image: x\n"
+	cases := []struct {
+		name    string
+		sources map[string]string
+		want    []string
+	}{
+		{"make variable", map[string]string{"Makefile": "D = docker\nup:\n\t$(D) compose -f a.yml up\n"}, []string{"a.yml"}},
+		{"make variable braces", map[string]string{"Makefile": "D := podman\nup:\n\t${D} compose --file=a.yml up\n"}, []string{"a.yml"}},
+		{"make variable twice", map[string]string{"Makefile": "D = docker\nD = podman\nup:\n\t$(D) compose -f a.yml up\n"}, nil},
+		{"make target-specific", map[string]string{"Makefile": "D = docker\nup: D = echo\nup:\n\t$(D) compose -f a.yml up\n"}, nil},
+		{"make conditional", map[string]string{"Makefile": "ifdef X\nD = docker\nendif\nup:\n\t$(D) compose -f a.yml up\n"}, nil},
+		{"make other value", map[string]string{"Makefile": "D = nerdctl\nup:\n\t$(D) compose -f a.yml up\n"}, nil},
+		{"make include missing", map[string]string{"Makefile": "include other.mk\nD = docker\nup:\n\t$(D) compose -f a.yml up\n"}, nil},
+		{"make optional include missing", map[string]string{"Makefile": "-include other.mk\nD = docker\nup:\n\t$(D) compose -f a.yml up\n"}, []string{"a.yml"}},
+		{"make include reassigns", map[string]string{"Makefile": "include other.mk\nD = docker\nup:\n\t$(D) compose -f a.yml up\n", "other.mk": "D = podman\n"}, nil},
+		{"make literal program", map[string]string{"Makefile": "up:\n\tdocker-compose -p x -f a.yml up\n"}, []string{"a.yml"}},
+		{"script both bases", map[string]string{"sub/run.sh": "docker compose -f a.yml up\n", "sub/a.yml": stack, "a.yml": stack}, nil},
+		{"script repository root", map[string]string{"sub/run.sh": "docker compose -f a.yml up\n"}, []string{"a.yml"}},
+		{"script cd", map[string]string{"run.sh": "cd ops && docker compose -f a.yml up\n", "ops/a.yml": stack}, []string{"ops/a.yml"}},
+		{"script not yaml", map[string]string{"run.sh": "docker compose -f a.json up\n", "a.json": stack}, nil},
+		{"script stdin", map[string]string{"run.sh": "docker compose -f - up\n"}, nil},
+		{"script subcommand -f", map[string]string{"run.sh": "docker compose up -f a.yml\n"}, nil},
+		{"script missing value", map[string]string{"run.sh": "docker compose -f\n"}, nil},
+		{"script other program", map[string]string{"run.sh": "kubectl compose -f a.yml\n"}, nil},
+		// T108 B8: a cd the reading does not follow.
+		{"script subshell cd", map[string]string{"run.sh": "(cd x && docker compose -f a.yml up -d)\n", "x/a.yml": stack}, nil},
+		{"script compound cd", map[string]string{"run.sh": "if true; then cd x; fi\ndocker compose -f a.yml ps\n", "x/a.yml": stack}, nil},
+		{"script probe", map[string]string{"run.sh": "#!/bin/sh\n(cd x && docker compose -f a.yml up -d)\nif true; then cd x; fi\ndocker compose -f a.yml ps\n", "x/a.yml": stack}, nil},
+		{"script after subshell", map[string]string{"run.sh": "(cd x && make)\ndocker compose -f a.yml up\n", "x/a.yml": stack}, []string{"a.yml"}},
+		{"script subshell before cd", map[string]string{"run.sh": "(docker compose -f a.yml up; cd x)\n"}, []string{"a.yml"}},
+		{"script compound command after", map[string]string{"run.sh": "if true; then cd x; docker compose -f a.yml up; fi\n", "x/a.yml": stack}, nil},
+		{"script brace group", map[string]string{"run.sh": "{ cd x; }\ndocker compose -f a.yml up\n"}, nil},
+		{"script if condition cd", map[string]string{"run.sh": "if cd x; then docker compose -f a.yml up; fi\n"}, nil},
+		{"script function body", map[string]string{"run.sh": "f() {\n  cd x\n}\nf\ndocker compose -f a.yml up\n"}, nil},
+		{"script or cd", map[string]string{"run.sh": "test -d y || cd x\ndocker compose -f a.yml up\n"}, nil},
+		{"script redirected cd", map[string]string{"run.sh": "cd x >/dev/null\ndocker compose -f a.yml up\n"}, nil},
+		{"script pushd", map[string]string{"run.sh": "pushd x\ndocker compose -f a.yml up\n"}, nil},
+		{"script builtin cd", map[string]string{"run.sh": "builtin cd x\ndocker compose -f a.yml up\n"}, nil},
+		{"script case cd", map[string]string{"run.sh": "(case $1 in a) cd x;; esac; docker compose -f a.yml up)\n"}, nil},
+		{"script case pattern in subshell", map[string]string{"run.sh": "(cd x; case $1 in a) true;; esac; docker compose -f a.yml up)\n"}, nil},
+		{"script prefixes", map[string]string{"run.sh": "COMPOSE_X=1 exec docker compose --dry-run -f a.yml up\n"}, []string{"a.yml"}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			sources := map[string][]byte{}
+			for p, s := range c.sources {
+				sources[p] = []byte(s)
+			}
+			if _, ok := sources["a.yml"]; !ok && c.name != "script both bases" {
+				sources["a.yml"] = []byte(stack)
+			}
+			var got []string
+			for f := range deploy.NamedComposeFiles(sources) {
+				got = append(got, f)
+			}
+			sort.Strings(got)
+			if !reflect.DeepEqual(got, c.want) {
+				t.Errorf("named %v, want %v", got, c.want)
+			}
+		})
 	}
 }

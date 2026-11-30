@@ -3,13 +3,21 @@
 ADR 0014 specifies inventory-only, best-effort resolution. The
 application still consumes contract v1. Every link pass rereads scanned
 package.json and tsconfig/jsconfig content; cached source facts contain syntax,
-never resolved cross-file links. Aggregate extraction version: extractors-64 (61 from T046: the call
+never resolved cross-file links. Aggregate extraction version: extractors-65 (61 from T046: the call
 binding model's cached call flags and written member names; 62 changes
 no TypeScript/JavaScript fact; 63 from T056: the call site of
 `await f<T>(x)` read through its awaited callee, see "Call binding
 model"; 64 from T069: route and client expression trees shared within a
 file and the fact cache layout of `RouteFacts`, no fact change, see
-docs/extract/routes.md "Cached expression trees").
+docs/extract/routes.md "Cached expression trees"; 65 from T081: the
+`URLBinding.Escaped` reference flag and the whole-scope URL-object
+reference check, see docs/extract/clients.md "Client precision
+corrections (T081)", and from T082: the parameter-write flag of cached
+function parameters, see docs/extract/clients.md "Parameter writes";
+T083 and T084 change no TypeScript/JavaScript fact, T084 reads
+`package.json` dependency names for docs/extract/frameworks-not-read.md;
+from T086: a regex literal's spelling kept in the cached URL syntax, see
+docs/extract/clients.md "Client env-base forms (T086)").
 
 ## Exports and bindings
 

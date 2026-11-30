@@ -1219,6 +1219,14 @@ func (e *Envelope) prefixAssumed(attrs map[string]any, route, row string) map[st
 // route_path_assumptions for a path assumption of the matched route path
 // entry, prefix_assumptions otherwise.
 func assumptionKey(id string) string {
+	if id == clients.AssumeUserDeclaredWrapper {
+		// A user-declared wrapper's call (ADR 0097, row UD-L1).
+		return "wrapper_assumptions"
+	}
+	if id == clients.AssumeVersionedDocs {
+		// A call in a versioned documentation copy (T096 D, row VD-L1).
+		return "versioned_docs_assumptions"
+	}
 	if clients.PathAssumption(id) {
 		return "route_path_assumptions"
 	}

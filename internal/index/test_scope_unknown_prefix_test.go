@@ -38,7 +38,10 @@ func TestTestScopeUnknownPrefix(t *testing.T) {
 		// Only the test-composed /api/about matches; the production
 		// entry …/api/about may serve the call: unmatched.
 		"web/src/api.ts:2": {status: "unmatched"},
-		"web/src/api.ts:6": {status: "unmatched"},
+		// Since T096 the body, a parameter, may be a stream (row FI-11 of
+		// docs/extract/clients.md "Fetch init members"): the method is
+		// unknown, so the call is dynamic.
+		"web/src/api.ts:6": {status: "dynamic"},
 		// A route only a test file registers: test_only stays.
 		"web/src/api.ts:10": {status: "test_only"},
 		// The production path …/admin/stats cannot be /stats: test_only

@@ -161,12 +161,17 @@ func TestTauriInvoke(t *testing.T) {
 	pairs, _, _ := ipcIndex(t, ipcScenario(t, "pairs"))
 	secondBin, _, _ := ipcIndex(t, ipcScenario(t, "second-bin"))
 	golden.Check(t, "../../testdata/fixtures/tauri-invoke.golden.json", map[string]ipcProjection{"linked": linked, "registries": registries, "test-only": testOnly, "unsure": unsure, "pairs": pairs, "second-bin": secondBin})
-	if got := ipcEdges(unsure, "invokes_command"); !reflect.DeepEqual(got, []string{"ipc_call:unsure/web/main.ts#c2.INVOKE%20%27greet%27 -> ipc_command:unsure/app/src/main.rs#main.COMMAND%20greet"}) {
-		t.Errorf("wrapper lexer: only u2 is a wrapper: %v", got)
+	// T082: the parse-time write record; u2 and u3 write nothing.
+	if got := ipcEdges(unsure, "invokes_command"); !reflect.DeepEqual(got, []string{"ipc_call:unsure/web/main.ts#c2.INVOKE%20%27greet%27 -> ipc_command:unsure/app/src/main.rs#main.COMMAND%20greet", "ipc_call:unsure/web/main.ts#c3.INVOKE%20%27greet%27 -> ipc_command:unsure/app/src/main.rs#main.COMMAND%20greet"}) {
+		t.Errorf("parameter writes: only u2 and u3 are wrappers: %v", got)
 	}
 	for site, want := range ipcStatuses(unsure) {
-		if want != "dynamic" && site != "unsure/web/main.ts#c2.INVOKE%20%27greet%27" && site != "unsure/web/main.ts#u2.INVOKE%20cmd" {
-			t.Errorf("wrapper lexer site %s: %s", site, want)
+		switch site {
+		case "unsure/web/main.ts#c2.INVOKE%20%27greet%27", "unsure/web/main.ts#c3.INVOKE%20%27greet%27", "unsure/web/main.ts#u2.INVOKE%20cmd", "unsure/web/main.ts#u3.INVOKE%20cmd":
+			continue
+		}
+		if want != "dynamic" {
+			t.Errorf("parameter-write site %s: %s", site, want)
 		}
 	}
 	if got := ipcEdges(pairs, "invokes_command"); len(got) != 2 || ipcNodes(pairs)["ipc_command:pairs/app/src/main.rs#main.COMMAND%20greet"].Attributes["unreachable"] != true {

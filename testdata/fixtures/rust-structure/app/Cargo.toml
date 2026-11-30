@@ -16,3 +16,4 @@ relay = { git = "https://example.invalid/relay.git" }
 widget = { path = "../widg\x65t" }
 old = { path = '''../old''' }
 ser = { package = "serde", version = "1" }
+vend-kit = { workspace = true }

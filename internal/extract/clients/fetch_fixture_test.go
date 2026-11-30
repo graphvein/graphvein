@@ -58,13 +58,17 @@ func TestEnvironmentWrappersGoldenAndReplay(t *testing.T) {
 		}
 	}
 	// Independent expectations keep golden updates from blessing method loss.
-	methods := map[int]string{7: "GET", 8: "GET", 9: "POST", 10: "PATCH", 11: "DELETE", 14: "POST", 16: "POST", 17: "GET", 18: "GET", 19: "GET", 20: "POST", 21: "GET", 22: "GET", 23: "POST", 24: "PATCH", 25: "DELETE", 27: "POST", 28: "POST", 30: "POST", 31: "PATCH", 36: "POST", 38: "POST", 39: "GET", 40: "GET", 41: "GET", 42: "GET", 43: "PATCH", 44: "POST", 46: "DELETE", 47: "POST"}
+	methods := map[int]string{7: "GET", 8: "GET", 9: "POST", 10: "PATCH", 11: "DELETE", 16: "POST", 17: "GET", 18: "GET", 19: "GET", 20: "POST", 21: "GET", 22: "GET", 23: "POST", 24: "PATCH", 25: "DELETE", 27: "POST", 28: "POST", 30: "POST", 31: "PATCH", 38: "POST", 39: "GET", 40: "GET", 41: "GET", 42: "GET", 43: "PATCH", 44: "POST", 46: "DELETE"}
 	for line, method := range methods {
 		if byLine[line].Attributes["method"] != method {
 			t.Errorf("frontend.ts:%d method=%v, want %s", line, byLine[line].Attributes["method"], method)
 		}
 	}
-	for _, line := range []int{12, 13, 15, 29, 37, 51, 52, 76} {
+	// Lines 14, 36 and 47 spread an unknown options object before their
+	// own method: since T096 it may still supply an init member that makes
+	// the Request constructor throw (row FI-6 of docs/extract/clients.md,
+	// "Fetch init members"), so their method is unknown too.
+	for _, line := range []int{12, 13, 14, 15, 29, 36, 37, 47, 51, 52, 76} {
 		if n, exists := byLine[line]; !exists || n.Attributes["method"] != nil || n.Attributes["status"] != "dynamic" || len(edges[n.Identity]) != 0 {
 			t.Errorf("frontend.ts:%d must have an unknown method and no edge: %+v", line, n)
 		}

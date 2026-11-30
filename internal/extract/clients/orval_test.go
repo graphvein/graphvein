@@ -41,7 +41,7 @@ func TestOrvalOptionsIndexUsesParameterGroups(t *testing.T) {
 	literal := func(s string) expr { return expr{Kind: "literal", Name: s} }
 	sources := map[string][]byte{"package.json": []byte(`{"devDependencies":{"orval":"8"}}`), "api.yaml": nil}
 	r := &resolver{files: map[string]facts.Facts{}}
-	config := expr{Kind: "object", Properties: map[string]expr{"input": literal("api.yaml"), "output": {Kind: "object", Properties: map[string]expr{"client": literal("react-query"), "mode": literal("tags-split"), "target": literal("generated")}}}}
+	config := expr{Kind: "object"}.WithProperties(map[string]expr{"input": literal("api.yaml"), "output": expr{Kind: "object"}.WithProperties(map[string]expr{"client": literal("react-query"), "mode": literal("tags-split"), "target": literal("generated")})})
 	for _, c := range []struct {
 		locations []string
 		content   []string
@@ -73,7 +73,7 @@ func TestOrvalParameterNames(t *testing.T) {
 	scope := facts.RouteScope{Parent: -1, Bindings: bindings}
 	r := &resolver{files: map[string]facts.Facts{"orval.config.ts": {Routes: &facts.RouteFacts{Scopes: []facts.RouteScope{scope}, URLScopes: []facts.RouteScope{scope}}}}}
 	sources := map[string][]byte{"package.json": []byte(`{"devDependencies":{"orval":"8"}}`)}
-	config := expr{Kind: "object", Properties: map[string]expr{"input": literal("api.yaml"), "output": {Kind: "object", Properties: map[string]expr{"client": literal("react-query"), "mode": literal("tags-split"), "target": literal("generated")}}}}
+	config := expr{Kind: "object"}.WithProperties(map[string]expr{"input": literal("api.yaml"), "output": expr{Kind: "object"}.WithProperties(map[string]expr{"client": literal("react-query"), "mode": literal("tags-split"), "target": literal("generated")})})
 	for _, tc := range []struct{ raw, want string }{
 		{"/t012e/articles/{slug}", "/t012e/articles/{slug}"},
 		{"/t012e/{USER_NAME}/{article-id}", "/t012e/{userName}/{articleId}"},

@@ -552,11 +552,11 @@ func templateCalls(f *typeormFile, method string) []int {
 		for i := range e.Args {
 			walk(&e.Args[i])
 		}
-		for i := range e.Parts {
-			walk(&e.Parts[i])
+		for i := range e.Parts() {
+			walk(&e.Parts()[i])
 		}
-		for k := range e.Properties {
-			v := e.Properties[k]
+		for k := range e.Properties() {
+			v := e.Properties()[k]
 			walk(&v)
 		}
 	}

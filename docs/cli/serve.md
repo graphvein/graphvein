@@ -667,8 +667,22 @@ links; routes and calls per transport (a transport with no endpoint and no
 call is "none found in the indexed production files", the API page's
 wording, T065); the schema state (`found`, never "no database"; a model
 source in `refused_sources` is "found, not read" with its reason, under
-the Schema page's title, T070); the unread counts; and links into the sections. In
-project mode it is the selected member's. The one-time label-style
+the Schema page's title, T070); the unread counts; and links into the sections.
+A framework the manifests declare and Graphvein does not read
+(`frameworks_not_read` of the architecture answer, T084) is one quiet line
+per framework, "Hono found in 2 manifests, not read", in the Interfaces
+card (areas HTTP routes and RPC) or the Data card (area ORM); its tooltip
+names the manifests and says that nothing from it is shown and that this
+does not say it is used. The API page shows the same line under its
+"none found" line when no transport has endpoints or calls, and otherwise
+in one quiet row below the transport strips (T096). In
+project mode it is the selected member's. A component row's
+client calls leave out the calls through a wrapper (status `wrapper`),
+which the API page's total counts: the row names them apart ("11 more
+through wrappers", the map's cards and inspector the same), and the
+Interfaces card says how many of its total they are ("14 through
+wrappers" under the client calls), so the rows add up to the total for
+the same set (T096). The one-time label-style
 question is asked there only (no banner on the other sections). The
 sidebar has one width on every section: a collapse button beside the logo
 and the `[` key switch to the 56 px icon rail (an expand button under the
@@ -2210,7 +2224,8 @@ reason. `detail` is the stored spelling the reason refers to, or null. A
 call whose status is exactly `linked` has none, except `origin_assumed`
 (below), one per stored origin assumption, `prefix_assumed` (below),
 one per assumption of an unknown-prefix link, and `path_assumed` (below),
-one per path assumption of the matched route path entry. A status this version does
+one per path assumption of the matched route path entry, and `wrapper_assumed` (below)
+for a call through a user-declared wrapper. A status this version does
 not document for the transport (including `""` and case variants) gets the
 single reason `status_unknown`: "Status "<raw>" is not known to this
 Graphvein version".
@@ -2234,6 +2249,8 @@ client_call, in this order:
 | `generated_unproven` | `library` `orval`, a `generated` entry with null template | Generated client; its transport is not proven | `operation` |
 | `alternative_linked` | the call has stored call edges | A stored link exists although the status is "<raw>" | null |
 | `status` | none of the above | Status is "<raw>" | raw status |
+| `wrapper_assumed` | the call has a `declared_wrapper` (a call through a function `graphvein.yaml` declares an HTTP client wrapper, ADR 0097, row UD-L1 of docs/extract/clients.md), whatever its status, after every other reason (on a `linked` call, after `path_assumed`) | Assumption: graphvein.yaml declares `<function>` (`<module>`) an HTTP client wrapper (clients.wrappers): the source does not prove it sends this request | `user_declared_wrapper` |
+| `versioned_docs_assumed` | the call has a `versioned_docs` attribute (a call in a Docusaurus versioned docs copy, T096 D, row VD-L1 of docs/extract/clients.md) and a stored link (status `linked`, or another status after `alternative_linked`), after every other reason | Assumption: this call is in the documentation copy `<folder>` for version `<version>` (Docusaurus versioned docs): it is matched against today's routes, which that version's server may not have had | `versioned_docs` |
 
 ipc_call, in this order:
 
@@ -3293,7 +3310,12 @@ family. The response:
   and `counts` (files, test files, manifests, and its non-test routes,
   client calls, IPC commands, IPC calls and tables; `wrapper_calls`: client
   and IPC calls with status `wrapper`, a wrapper's forwarding call, which
-  are neither in the call counts nor in the ghost, CE1/CE2). An ingress is
+  are neither in the call counts nor in the ghost, CE1/CE2;
+  `client_wrapper_calls` and `ipc_wrapper_calls` split `wrapper_calls` by
+  kind, T096: `/api/v0/api/endpoints` counts them in `calls.total`, so a
+  component's `client_calls` plus `client_wrapper_calls` are its share of
+  the HTTP total, and the UI names them next to the calls, "148 client
+  calls" and "11 more through wrappers"). An ingress is
   omitted, and listed in `not_proven` as `ingress_ignored`, when Traefik's
   Docker provider ignores the service (`traefik.enable=false`, or
   `exposedbydefault=false` without `traefik.enable=true`).
@@ -3399,6 +3421,17 @@ family. The response:
   `service`, `file` and `reason`, and `database` when AE2 ties the
   service's database image to that card (the service still maps to no
   component); a `may_also_use` entry has `database`, its card.
+- `frameworks_not_read` (T084, ADR 0095, additive; rows FN-S1..FN-S5 of
+  `docs/extract/frameworks-not-read.md`): `known`, `reason` and
+  `frameworks[]`, the web, API and ORM frameworks the manifests declare
+  and no reader reads. `known` is true only for a built-in run of
+  `extractors-65` or later; else `reason` is `not_indexed`,
+  `external_indexer`, `version_unreadable` or `before_pass` and the list is
+  empty, which never means "none declared". Each item: `framework`, `area`
+  (`http_routes`, `rpc`, `orm`), `packages`, `manifests` (paths) and
+  `manifest_count`; under `scope=production` a manifest the test rules
+  classify is left out. Counts only: no item says the framework is used,
+  and nothing else in the answer comes from it.
 
 No string the endpoints derive says protected, secure, authenticated,
 encrypted or enforces.
@@ -4067,7 +4100,14 @@ when the file does not load or the run recorded nothing).
 root key and every key inside a section), in file order; a typed edit
 never changes them. `edited_by` names the guarded edit of
 `explorer.path_values` and `tryit.environments`; the others are edited in
-the YAML view (the `text` form below). `hash` is the base for an edit
+the YAML view (the `text` form below). `client_wrappers` lists the
+`clients.wrappers` entries in file order, read-only (ADR 0097): `line`,
+`declaration` (`module`, `function`, `url` `{argument, property?}`,
+`method` `{fixed}` or `{argument, default}`) for a valid entry and
+`problem` (null otherwise) for an ignored one; `[]` without entries, or
+when the file does not load. They are edited in the YAML view, apply at
+the next index run, and an edit that changes them has `reindex_needed`.
+`hash` is the base for an edit
 (`absent` when there is no file; the first edit creates it with
 `version: 1`). When the file does not load, `config_error` is the strict
 decoder's message with the file and line, every key is `origin: unknown`

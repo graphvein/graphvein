@@ -49,8 +49,9 @@ method replaces the previous value; a spread of a proven object contributes its
 own method, while proven absence or null/undefined contributes nothing. Unknown
 spreads make the method dynamic until a later own method overrides them. Missing
 init/method or an undefined method means GET. Proven spread sources include
-bounded module/local const objects and literal objects recursively; ordinary
-direct nonliteral init arguments remain dynamic. Axios recognizes its external default export
+bounded module/local const objects and literal objects recursively, under the
+reference guard of row CP-1; ordinary direct nonliteral init arguments remain
+dynamic, except a const identifier that row FI-1 or FI-2 admits. Known method values are normalised as row CP-2 states. Axios recognizes its external default export
 (default import, namespace default, require), scanned workspace shadowing,
 instances and one factory-return level. Verbs get/delete/head/options and
 post/put/patch plus Form variants, request(config), obj(config) and obj(url,config)
@@ -92,7 +93,8 @@ Prefixes concatenate, so prefixed absolute URLs are dynamic. Static environment
 imports are followed; fileReplacements remain inventory evidence.
 
 Wrappers have emitted callable identities and forward a URL parameter last
-after literal/const prefixes. Fetch also permits one leading environment-shaped
+after literal/const prefixes, and never write a parameter their request
+reads (row PW-C1 of "Parameter writes", below). Fetch also permits one leading environment-shaped
 base under the direct-call rule below, through transparent assertions. A
 wrapper's leading base spelling is retained from its fetch site. New environment
 wrapper chains forward whole URL parameters; resource helpers composing an ID
@@ -148,7 +150,9 @@ paths require a literal base origin or a subsequent host assignment; hostname
 or port alone cannot establish an unknown host. Unconditional assignments to
 protocol, host, hostname or port preserve the path and yield origin null with
 origin_resolution unresolved. Other prior references, escapes, property writes,
-searchParams and conditional/loop assignments make the use dynamic. Serialize
+searchParams uses other than row QM-4's query statements (T087) and
+conditional/loop assignments make the use dynamic, and row
+CP-4 checks the references after the use and in functions too. Serialize
 with .toString() or .href directly or through one local const. Relative/network
 paths, literal dot/encoded-dot segments, backslashes, whitespace, non-ASCII and
 invalid percent escapes remain dynamic. Literal origins retain existing behavior.
@@ -161,7 +165,7 @@ Split a leading literal origin; truncate
 query/fragment text. Dynamic pieces form parameter segments named after an
 identifier/final member property, or empty braces. Shared literal/dynamic
 segments become parameters. Only leading import.meta.env/process.env members,
-those members with literal ??/|| fallback, or one-level module const bindings
+those members with a literal ??/|| fallback that row CP-5 admits, or one-level module const bindings
 to those shapes, or a build-time constant (row BC-1 below), may be
 unresolved prefixes before a slash. Other leading
 dynamic expressions are dynamic with null templates. Collapse slashes, ensure
@@ -210,7 +214,8 @@ directories. Only excluded output receives its ignore-source name and
 cannot be negated). Info generated_client_unproven identifies generated-header files outside
 proven output directories. See ADR 0025.
 
-Attributes: library; method (uppercase/null); method_expression when dynamic;
+Attributes: library; method (uppercase, a fetch extension method as written
+(row CP-2), or null); method_expression when dynamic;
 url_expression; paths (sorted alternatives);
 base (none/literal/constant/configured/unresolved); base_expression when unresolved
 (the compact leading source spelling at the request site, or wrapper fetch site,
@@ -237,7 +242,8 @@ exclude derived data.
 
 Methods match equal, ANY, or client HEAD via a GET route of Express, Axum or
 Go net/http (T023 decision 8; FastAPI, chi and gin require
-HEAD/ANY). Route parameters match literal/parameter calls; call parameters
+HEAD/ANY). A method with a lower-case letter matches no Express, FastAPI or Next.js
+route (row CP-3). Route parameters match literal/parameter calls; call parameters
 match only route parameters. Final route wildcard consumes one or more
 segments; optional final parameters also permit omission. Empty route paths
 never match. Exact matches cover the whole path. Suffix requires unresolved
@@ -293,12 +299,67 @@ unmatched. Test calls
 ignore scope entirely, preserving their existing ambiguity and links. See
 [test scope](test-scope.md). Scope and config edits relink unchanged cached syntax.
 
-Known gaps: fetch uppercases all verbs rather than its standard six; slash-bounded
+Known gaps: slash-bounded
 dynamics might contain slashes; Express matching is case-sensitive here; axios
 creation order and interceptors are unmodeled. URL objects outside the subset
 above, Request objects,
 XMLHttpRequest, WebSocket, EventSource or other generated clients. Helper evaluation
 is restricted to the statement subset and resource bounds above.
+
+## Client precision corrections (T081)
+
+extractors-65, precision corrections that may remove links and add no
+claim (T050 piece U0; ADR 0018 and ADR 0029 revision notes, Proposed).
+Each row narrows a rule stated above; a form no row names keeps the rule
+above unchanged (row CP-U). CP-1 and CP-4 read a cached flag or proof built
+at parse time (`URLBinding.Escaped`, the URL-object proof); CP-2, CP-3,
+CP-5 and CP-6 are link-time checks over the cached syntax. T093 (review
+fixes, still extractors-65) widens CP-3 to Node's method list and adds
+CP-7 (pattern names bind, parse time) and CP-8 (an importing module's
+member writes, a parse-time flag resolved at link time). T094 (escape
+residuals, still extractors-65) adds CP-9 (writes through an alias of a
+member or a spread copy: the cached alias paths `URLBinding.Aliased`),
+CP-10 (`eval`, the `Function` constructor and `with`: a parse-time
+marking of the whole file) and CP-11 (the URL evaluator reads the in-file
+escape flag `URLBinding.Leaked`), all three fail closed.
+
+| Row | Form | Claim |
+|---|---|---|
+| CP-1 | the fetch method evaluator (a direct fetch's init, a wrapper's options frozen at an invocation or bound from a default, an `options.method` read) reads a binding `O` whose value is an object: a spread source `{...O}` at any nesting of the init, the object of a member read in a method value, a module or function-scope `const`, local or imported | `O`'s value is read as above only when the binding is not exported (`export const O`, `export {O}`, `export default O`) and every reference to it other than its declaration, anywhere in its lexical scope (the whole file for a top-level binding, after the call and inside nested and hoisted functions included; type queries `typeof O` excepted), is (a) the second argument of a direct fetch, (b) a spread source `{...O}` in an object literal, or (c) the object of a member read chain `O.k`, `O[k]`, `O.k.j` whose outermost member is no assignment target, update or `delete` operand and no callee. Any other reference (a member write, update or `delete`; `O` as an argument of any call, `Object.assign` and `Object.defineProperty` included; returned, thrown, yielded, stored in an object, array or another binding, `module.exports` included; a member call `O.k(...)`, which may write `this` through a function-valued property; any other expression): the read value is unknown, so the spread or member read makes the method `dynamic` unless a later own `method` replaces it. Writes from importing modules are excluded by refusing every exported binding |
+| CP-2 | a fetch method value the evaluator knows (a string, or a number, boolean or `null`, read through ECMAScript ToString as the Fetch standard's `ByteString` conversion does) | a value that matches `DELETE`, `GET`, `HEAD`, `OPTIONS`, `POST` or `PUT` ignoring ASCII case is upper-cased (Fetch standard, method normalisation); any other HTTP token is kept exactly as written (`patch` stays `patch`, `Patch` stays `Patch`); a value that is no token (empty, a space or another separator, a non-ASCII character) or a forbidden method (`CONNECT`, `TRACE`, `TRACK`, any case) makes the method `dynamic`: the `Request` constructor throws, so no request is sent. Axios, Angular and hey-api methods keep upper-casing (their libraries upper-case every method at run time) |
+| CP-3 | a call alternative whose method contains a lower-case ASCII letter (only CP-2 keeps one); and (T093) for an Express or Next.js route also an upper-case method that is not in the method list of Node's HTTP parser: llhttp's `METHODS_HTTP` without `PRI` (`ACL`, `BIND`, `CHECKOUT`, `CONNECT`, `COPY`, `DELETE`, `GET`, `HEAD`, `LINK`, `LOCK`, `M-SEARCH`, `MERGE`, `MKACTIVITY`, `MKCALENDAR`, `MKCOL`, `MOVE`, `NOTIFY`, `OPTIONS`, `PATCH`, `POST`, `PROPFIND`, `PROPPATCH`, `PURGE`, `PUT`, `QUERY`, `REBIND`, `REPORT`, `SEARCH`, `SOURCE`, `SUBSCRIBE`, `TRACE`, `UNBIND`, `UNLINK`, `UNLOCK`, `UNSUBSCRIBE`; the same 35 in llhttp 9.2.1, the version of Node 22.0, and 9.4.4, the version of Node 22.23.5 and 24.22.3, equal to their `http.METHODS`) | an Express, FastAPI or Next.js route is no candidate, its `ANY` routes included: their servers' HTTP parser (llhttp: Node, and the httptools parser of the Python servers) answers such a request with 400 before any handler runs, the rule the exact OpenAPI adapter already applies. An upper-case method outside Node's list (`FROB`, `PRI`, the RTSP methods such as `DESCRIBE`) is likewise answered 400 by llhttp (`Invalid method encountered`, or `PRI` outside the HTTP/2 preface) before Express or Next.js runs, their `ANY` routes and the exact OpenAPI adapter included (checked with Node 22.23.5 and 24.22.3: `FROB`, `PRI`, `DESCRIBE`, `FLUSH` answered 400; `QUERY`, `SOURCE`, `M-SEARCH`, `PATCH` reach the handler); FastAPI routes keep the lower-case rule only (their servers' parser is not Node's). Other routes match the method exactly as written: route methods are stored upper-case, so only their `ANY` routes (an Axum `any`, a Go route without a method) can serve it; no case-insensitive match and no HEAD-to-GET rule |
+| CP-4 | a URL object use (`u.href`, `u.toString()`) of a `const u = new URL(...)` binding that the URL-object rule above proves | proven only when, besides the rule above (only authority assignments, as direct statements of the declaring block, before the use), the declaration is not exported and every reference to `u` in its whole declaring block other than the declaration, those assignments and the use is a serialization read (`u.href` that is no assignment target, update or `delete` operand; `u.toString()` with no argument) placed after the use, outside functions; a reference inside a function (a hoisted function declaration included, before or after the declaration), a shorthand property `{u}`, any write or other read after the use (a write in a loop that runs the use again included), and an authority assignment with the use inside a nested function make the use `dynamic` |
+| CP-5 | an environment member with a literal `??` or `\|\|` fallback (`E ?? L`, `E \|\| L`) wherever a base-shaped expression is read: the leading piece of a URL, a module const bound to it, the leading base of a fetch wrapper, the base of a URL object (rows BC-2, BC-3) | base-shaped only when `L` is `""` or a loopback origin: `http://` or `https://`, then `localhost`, `127.0.0.1` or `[::1]`, then an optional `:` and port digits, nothing after. Any other fallback (an external origin such as `https://api.github.com`, a path such as `/base` (T086 Revision 1: with the variable unset the fallback adds a path prefix, so no tier proves the path), a path without a leading slash, a loopback origin with a path or a trailing slash) is no base: the leading dynamic piece leaves the alternative `dynamic` with a null template, as any other leading dynamic expression |
+| CP-6 | a `const` binding without an initializer read as a value by the evaluator (a method, a URL piece, a base, a spread source or an init object; local, module-level or imported): only an ambient declaration has one (`declare const M: string`, one declarator of `declare const A: string, B: string`, an `export declare const` or `export const` of a `.d.ts` file) | unknown (`dynamic`), never `undefined`: the declaration only states a type, and the value is defined elsewhere at run time. A `declare let`/`declare var` binding is mutable and already unknown; a `declare module` or `declare global` member resolves to no binding and is already unknown (S41 integration, T088 follow-up) |
+| CP-7 | (T093) a name declared by a parameter pattern (object or array destructuring, shorthand and renamed properties `{ O }`, `{ a: O }`, nested patterns, the left side of a JavaScript default `O = d`, a rest parameter `...O`), by a pattern in a `for (… in …)`/`for (… of …)` head, or by a `catch` pattern | an opaque binding in the URL scopes: it shadows every outer binding of the name in its function (or loop, or catch clause), and a read of it is unknown in every evaluator reading: the fetch method evaluator and its init identifier (rows FI-1, FI-2), spread sources and member reads (row CP-1), the URL evaluator and the declared wrapper methods (rows UD-M3, UD-M4): the method or URL piece it supplies is `dynamic`. Before T093 only a plain identifier parameter (with or without a TypeScript default), a plain `for` head and a plain `catch` parameter were bound, so a pattern name read an outer binding of the same name |
+| CP-8 | (T093) a value read (URL piece, method, spread source, init object) of a module-level binding `O` that another module member-writes: a member or subscript assignment, compound assignment, update or `delete` whose root is an import binding resolving to `O` (named, default or re-exported; `ns.O.k = v` and `ns.O = v` through a namespace import write every export of that module), or `Object.assign`/`defineProperty`/`defineProperties`/`setPrototypeOf` with such a root as the first argument | unknown (`dynamic`), as an in-file member write already makes `O` (`URLBinding.Mutated`). The writes are found at parse time in each importing file (`RouteBinding.MemberWritten` on the import binding) and resolved at link time. (T094, fail closed) Any other reference of the import binding that row CP-1 does not admit, export forms excepted (row CP-11), makes `O`'s object value unknown (`RouteBinding.MemberEscaped`; a primitive value is read as before, no code can write it): `O` passed to a call (no call is proven free of side effects), stored, aliased (`const a = O`), a member call `O.m(…)`; a namespace `ns` itself passed on does so for every export. A direct call `O(…)`, `new O(…)` and a namespace member call `ns.f(…)` are no such reference. A member of `O` kept beyond its expression (row CP-9's forms: `f(O.k)`, `const a = O.k` with `a` escaping or written, `ns.O` passed on) and the receiver of a member call `O.k….m(…)` are alias paths of the exporting binding (`RouteBinding.ImportAliased`, resolved at link time): the object at that path is unknown to every evaluator, a primitive there is read as before (`axios.get(O.k)` with a string `O.k`, `O.k.replace(…)` keep the exporting module's reads). Known gap: a write through a whole-module `require` (no import binding) or a dynamic `import()` |
+| CP-9 | (T094) a reference of a binding `O` that row CP-1 admits as a member read chain `O.k…` (outermost member `M`) or as a spread source (`{...O}`, `{...O.k…}`), placed where its value is kept beyond the expression: anywhere except (a) an operand of a binary operator other than `&&`, `\|\|` and `??`, or of a unary operator, (b) a template substitution, (c) the condition of an `if`, `while`, `do` or conditional expression, a `switch` or `case` value, or an expression statement, (d) an argument of a direct fetch (fetch unbound), or a property value or spread source of an object literal that is such an argument or (through property values) nested in one. Kept are, for example, `const a = O.k`, `const { x } = O.k`, `f(O.k)`, `return O.k`, `[O.k]`, `{ h: O.k }` outside a fetch init, `O.k \|\| d`, a ternary branch, `for (x of O.k)`, `const c = { ...O }` | the object at `M`'s member path (for a spread, every own property of the spread object) may be written through the alias, so every evaluator (the fetch method evaluator and the URL evaluator) reads it as unknown: a read below it (`O.k.j`, a method `O.k.method`, a spread `{...O.k}`) is `dynamic`; a primitive value at the path (a string, number, boolean, `null`, `undefined`) is read as before, since no alias can write it, and so is every other member of `O`. A computed key (`O[k]` with `k` no literal) stands for every key. A declarator `const`/`let`/`var a = M` or `a = { ...S, … }` (the spread at the top level of `a`'s initializer) counts with `M`'s path when `a` itself escapes (a reference row CP-1 does not admit, its export included), and with `M`'s path followed by each path of `a` that counts (the object at `a.q` is the object at `O.k.q`), to a fixed point, paths cut at 8 keys; `const a = O.k; a.method = …` counts, `const h = O.headers` only passed to a direct fetch does not, and `const a = O.k; f(a.m)` counts only for the value at `O.k.m` (a primitive there stays read). Before T094 none of these was a reference to `O` (CP-1's known gap) |
+| CP-10 | (T094) a file holding a `with` statement, or a reference to an unbound `eval` or `Function`: a direct or indirect `eval(…)` call (`(0, eval)(…)`), `new Function(…)` or `Function(…)`, `eval` or `Function` passed, stored or called through `call`/`apply`/`bind`, or a member `eval`/`Function` of `window`, `globalThis` or `self`. Not such a reference: `typeof eval`, `typeof Function`, `x instanceof Function`, a member read chain `Function.prototype…`. (T094) Also such a file: a call of an unbound `setTimeout` or `setInterval` (or that member of `window`, `globalThis`, `self`) whose first argument is not proven a function: anything but a function or arrow expression, a name bound in the file to a function declaration or a `const` function, or one of the first two parameters (unwritten) of a function given to `new Promise(…)` with `Promise` unbound, the resolving functions (a string, a template, an import, a parameter, a member, a call): a code string runs as global code, as indirect `eval` | every binding of the file's URL scopes is unknown to every evaluator (marked escaped, leaked and mutated: a method, URL piece, base, spread source, init object or helper it supplies is `dynamic`), its exports read by importers included, and every import binding of the file counts as member-written (row CP-8: the exporting binding is unknown). Code a direct `eval` or a `with` body runs may write any object in reach, and in a classic script indirect `eval` and the `Function` constructor reach top-level bindings; a `with` body may read its object's property for any name. Literal values written at the call site itself (an inline URL string or init object) are read as before. Known gaps: another script's global bindings, and a call inside a `with` body whose callee name (`fetch`, `axios`) its object may supply |
+| CP-11 | (T094) an evaluation outside the fetch method evaluator (the URL evaluator: URL pieces, bases, URL-object inputs, declared wrapper URL arguments, helper arguments and parameter defaults) that reads an object value of a binding `O` (local, module-level, imported by name or read through a namespace `ns.O`) with an in-file reference row CP-1 does not admit, other than an export form (`export const O`, `export {O}`, `export {O as P}`, `export default O`, and `module.exports = O`, `module.exports.k = O`, `exports.k = O` or a property value or shorthand `O` of an object literal assigned to `module.exports`): a member write, update or `delete` at any scope (a local object included, which `URLBinding.Mutated` did not mark), an alias `const a = O`, `O` passed to a call (`Object.assign` included), a member call `O.k(…)`, a closure doing one of these | the object value is unknown (`dynamic`), as row CP-1 already makes it for the fetch method evaluator: `fetch(O.u)` after `O.u = v`, `reset(O)` or `const a = O; a.u = v` is `dynamic`. The defining module's references count for importers' reads (the cached flag `URLBinding.Leaked`); an importer's own writes stay row CP-8. Readers (Part A of T094): the identifier read of the bounded evaluator and its namespace member read (`evaluation.expression`), through which URL objects, declared wrappers, helpers and bases read objects; the fetch init identifier (rows FI-1 to FI-3) and the fetch method evaluator already read `URLBinding.Escaped`; the runtime base check of row UP-40 decides as before T094 (it reads the value without this guard, so no call becomes a UP-39 call); `resolver.literal` reads only literals, axios, Angular and hey-api configurations only literal objects at the call |
+| CP-U | anything else | the rules above this section, unchanged |
+
+Each row has calls in `testdata/fixtures/client-precision-u0`
+(`TestClientPrecisionContract` checks the rows here against the code table
+`clients.ClientPrecisionRows`, and the fixture's calls against their rows).
+The fixture's fetch methods and URL objects are checked against Node's
+`new Request(u, init).method` and `new URL` (an oracle on fixture inputs only);
+the CP-6 calls are outside it (type stripping erases ambient declarations,
+whose values are defined elsewhere, so Node has no reading to compare).
+T093 adds `patterns.ts` and `patterns.js` (CP-7; the oracle runs the
+TypeScript file), `ns.ts` and the URL writes of `importer.ts` (CP-8) and
+the `methods.ts` calls with methods outside Node's list (CP-3).
+T094 adds `escape.ts`, `table.ts` (CP-9, CP-11), `evaluated.ts`,
+`constructed.ts` and `sloppy.cjs` (CP-10; the oracle runs all but
+`sloppy.cjs`'s `with`, which only a sloppy-mode script parses, and runs
+that file as CommonJS); T094's follow-up adds `shared.ts` and
+`escape-importer.ts` (CP-8 importer escapes and aliases), `timers.ts`,
+`timers-safe.ts` and `timers-unknown.ts` (CP-10 timers).
+Known gaps: a binding a `var` in a block redeclares is resolved by the
+block scope, which can only refuse more. T081's other gaps (a nested object written through an
+alias of a member, direct `eval`, `with`) are rows CP-9 and CP-10. The path fallback T081's oracle reported (`env.ts:5`,
+`E || '/base'` linked exactly while Node sends `/base/t081-env` with the
+variable unset) is refused since T086 (row CP-5 above; "Client env-base
+forms (T086)").
 
 ## Link precision rules (T034)
 
@@ -656,6 +717,60 @@ assigned, a port of the original origin survives when E's host has no port
 `Object.defineProperty(globalThis, ...)` and other runtime definitions are
 not value definitions here.
 
+## Client env-base forms (T086)
+
+extractors-65, additive (T050 piece U2, section 5.4; ADR 0018 revision
+note, Proposed). The table `client-env-base-forms` widens what is
+base-shaped (row CP-5 and the rules above) by three forms the langflow
+documentation examples use. Each accepted form is an unresolved base
+matched as any other (exact 0.9, suffix 0.6, the unresolved-base guards);
+a form no row names keeps the rules above (row EB-D). EB-2 and EB-3 are
+link-time checks over the cached URL syntax; EB-3 reads the regex literal,
+which the URL syntax now keeps in `Name` (the cached initializer has no
+source text), a parse-time cache change.
+
+| Row | Form | Claim |
+|---|---|---|
+| EB-2 | a chain `A ?? B ?? … ?? L` or `A \|\| B \|\| … \|\| L` of three or more operands (one operator throughout, any association and parentheses), every operand but the last an environment member (`process.env.X`, `import.meta.env.X`), the last a string literal that is `""` or a loopback origin (`http://` or `https://`, then `localhost`, `127.0.0.1` or `[::1]`, an optional `:` and port digits, nothing after) | base-shaped, as row CP-5's two-operand form: `base` `unresolved`, `base_expression` the chain's spelling at the request site |
+| EB-3 | `X.replace(R, "")` where `X` is an environment member with a literal fallback that row CP-5 or EB-2 admits, `R` the regex literal `/\/$/` or `/\/+$/` (no flags or the `g` flag) and the replacement the string literal `""` | base-shaped; `base_expression` the whole spelling at the request site |
+| EB-4 | a function-local `const` (one identifier declarator, before its use unless the use is in a nested function, not shadowed at the use: the local-const rule above) whose initializer is an EB-2 or EB-3 form | base-shaped; `base_expression` the const's name at the request site (row CP-5's two-operand form and a bare member keep the existing evaluation) |
+| EB-R1 | `http://` or `https://` followed directly by a dynamic piece (`` `https://${E}/x` ``, `E` an environment member, base or parameter; the dropped T050 EB-1 form) | none: the template stays null, as today |
+| EB-D | anything else: an operand that is no environment member; a last operand that is no literal; mixed `??` and `\|\|`; any other fallback literal (an external origin, which may send the request to another server; a path, see below; a path without a leading slash; a loopback origin with a path or a trailing slash); `X.replace` with a bare environment member `X` (no literal fallback); any other `replace` pattern (a string `"/"` removes the first slash, the one in `https://` included), flags or replacement; other methods (`replaceAll`, `slice`, `trim`); `let`/`var`, a const declared after its use, a shadowed name | the rules above, unchanged: a leading dynamic piece that is not base-shaped makes the alternative `dynamic` with a null template |
+
+Path fallbacks (T086 Revision 1, from T081's oracle). With
+`process.env.X || '/base'` and X unset the request is `/base/x` on the
+page origin; with X set it is X followed by `/x`, and X may carry its own
+path. The paths of the two readings differ, so no rule proves one path for
+every reading and no exact (or suffix) tier is claimed: a path fallback is
+no base, in row CP-5's two-operand form and in EB-2 chains alike, and the
+call is `dynamic`. This changes the one call of the T081 fixture that had
+it (`client-precision-u0` `env.ts:5`, before linked exactly to
+`/t081-env`, Node sending `/base/t081-env`).
+
+Rule 11 check (Node, ECMAScript and WHATWG URL): a set `process.env`
+value is always a string and an unset one is `undefined`; `??` falls back
+only on `undefined` and `null`, `||` also on `""`; a set but empty
+variable gives `""` under `??`, which leaves the path page-relative and
+the same; `String.prototype.replace` with a regex replaces its matches (one
+for an end-anchored pattern, so `g` changes nothing) and with a string
+pattern only the first occurrence; the `m` flag lets `$` match before a
+line break and is refused. `X.replace` on an unset bare member throws, but
+`X?.replace` gives `undefined` (the request path `undefined/x`, page
+relative) and the cached syntax does not keep the optional chain, so EB-3
+requires a literal fallback. The fixture `testdata/fixtures/client-env-base-forms`
+has calls for every row (`TestEBContract` keeps this table and the code
+table `clients.EnvBaseRows` 1:1, checks every call against its row and
+that every row's branch reports), and `TestEBNodeOracle` runs its own
+functions in Node with every environment variable unset, empty, set to an
+origin and set to an origin with a trailing slash: every linked call's path
+must be the template under every reading, except that a base without
+EB-3's trailing-slash removal assumes no trailing slash (the unresolved-base
+rule; those readings are counted, not hidden). Known gaps: a chain whose
+environment variables hold different kinds of values (one a full URL, one
+a host) is read as any unresolved base; the spelling of row CP-5's
+two-operand form bound to a local const stays empty (`base_expression`
+`""`), as before.
+
 ## What a call sends (T029)
 
 Rows SD-1..SD-5 of the [shape differences claims](../contract/claims/shape-differences.md),
@@ -679,3 +794,266 @@ method or accessor; a typed part never is. The server compares `sends`
 with the linked route's stored shape when it presents the link
 ([serve](../cli/serve.md), `shape_differences`). Every other call form
 records nothing.
+
+## Parameter writes (T082 PW)
+
+extractors-65. A wrapper forwards one of its own parameters to the
+request it sends (an HTTP client wrapper, above, or a Tauri invoke wrapper,
+[Tauri commands](tauri-commands.md#linking)); the wrapper invocation then
+reads the caller's argument in its place. That is true only when the
+wrapper never writes the parameter. The TypeScript/JavaScript extractor
+records, at parse time, which parameters of each emitted function or method
+are written anywhere in its source (parameter list and body, nested
+functions included), as the flag `Written` of the cached
+`ClientParameter` (`RouteFacts.Parameters`, named parameters only: only a
+named parameter can be forwarded). The test is by name, not by binding: a
+write to a nested function's own binding of the same name also counts
+(under-claim, never a hidden write). Targets are read through
+parentheses, non-null assertions (`x!`), `as` and `satisfies` expressions
+and `<T>x` assertions.
+
+### Parameter-write claim contract
+
+| Row | Form | Claim |
+|---|---|---|
+| PW-1 | an assignment `=` whose target is the name | the parameter of that name is written |
+| PW-2 | a compound assignment (`+= -= *= /= %= **= <<= >>= >>>= &= \|= ^= &&= \|\|= ??=`) whose target is the name | written |
+| PW-3 | an update `++` / `--`, prefix or postfix, of the name | written |
+| PW-4 | the name inside a destructuring assignment target: an array or object pattern element, a `key: target` pair value (computed keys included, the key itself only read), the left side of a default (`[x = d]`, `{ x = d }`), a rest element, nested patterns | written |
+| PW-5 | the name in a `for (… in …)`, `for (… of …)` or `for await (… of …)` head, assigned or declared (`var`, `let`, `const`, patterns included) | written |
+| PW-6 | `delete` of the name | written |
+| PW-7 | a declaration of the name in the function: a variable declarator with an initializer (`var`, `let`, `const`, `using`; a destructuring declarator binding the name), a function, generator, class, enum or namespace declaration | written (a `var` or function redeclaration assigns the parameter; a nested shadow counts too) |
+| PW-8 | an `arguments` reference whose nearest enclosing non-arrow function is this function | every parameter of the function is written (`arguments[i] = v` writes a parameter in sloppy mode, and the object can escape) |
+| PW-9 | a direct `eval` reference or a `with` statement in the function | every parameter of the function and of every function enclosing it is written |
+| PW-10 | a file tree-sitter recovered from invalid syntax, an `ERROR` node in the function, an identifier spelled with an escape (`c\u{6D}d`) | every parameter of the file's functions (recovered file), or of the function and every function enclosing it, is written |
+| PW-N | a member or subscript target (`x.y = v`, `x[0] = v`, `delete x.y`), a read, a nested function's or catch clause's parameter of the same name, a declarator without an initializer (`let x;`), the parameter's own default value | no write recorded (a member write changes the object, not the binding the wrapper forwards) |
+| PW-C1 | HTTP client wrapper shape (`wrapperShape`): a written parameter in the URL pieces, the method or the options the request reads | not a wrapper: the inner call stays an ordinary request, and its invocations give no wrapper-derived client calls |
+| PW-C2 | Tauri invoke wrapper (I2): a written command parameter | not a wrapper (replaces the T015c2 link-time lexer) |
+| PW-U | anything else in a write position: a target of any other node kind | every parameter of the function and of every function enclosing it is written (fail closed) |
+
+Every branch reports its row (`TestPWContract` keeps this table and the
+code table `typescript.ParameterWriteRows` 1:1 and checks every row has a
+tagged branch); the fixture `testdata/fixtures/parameter-writes` reaches
+every row.
+
+## Fetch init identifier (T085 FI)
+
+extractors-65, additive (T050 piece U1, section 5.3; ADR 0029 revision
+note, Proposed). A direct fetch whose init argument is a plain identifier
+`O` gets its method from `O`'s object-literal initializer when the rows
+below prove that the object fetch reads is that initializer; any form no
+row admits keeps the method `dynamic` as before. Path, base, tier and
+confidence are unchanged: only the method (and so the candidate routes) of
+an otherwise dynamic-method call changes. The rows read cached syntax only
+(the binding's initializer, its `Constant`/`Single` flags and the reference
+flag `URLBinding.Escaped` of row CP-1); no new cached field.
+
+Real semantics (rule 11, checked against the Fetch standard and Node 22 and
+24, `new Request(u, init)`): the init is converted as a WebIDL dictionary,
+so `method` and `body` are read with `[[Get]]` (through the prototype chain
+and accessors), a member whose value is `undefined` counts as absent, and
+the constructor throws a `TypeError` when the method is `GET` or `HEAD` and
+the body is present and not `null`. Two differences from T050 5.3 follow
+from that and are recorded here: the GET/HEAD refusal reads the body as
+the method is read (own entries and proven spreads, source order) and does
+not refuse a body proven `null` or `undefined`, and a top-level call placed
+before `O`'s declaration outside any function is refused (the reference
+throws before fetch runs).
+
+### Fetch init members (T096 FIP)
+
+extractors-65, a precision correction that may remove client links and
+adds no claim (T096 Part A). Rows FI-5 to FI-14 read the init object the
+fetch method evaluator reads for a direct fetch (an inline object, or the
+initializer rows FI-1 and FI-2 admit) or for an applied HTTP client
+wrapper (its init with the invocation's options frozen into it), once the
+method is known: they refuse the forms for which `new Request(u, init)`
+throws, or the request never reaches the server, checked against the
+Fetch standard's Request constructor steps (as quoted in undici 7, the
+`fetch` of Node 22 and 24) and against Node 22.23.5 and 24.22.3. Each
+member is read as the method is (own entries and CP-1-proven spreads in
+source order); a member whose value is `undefined` is absent (WebIDL
+dictionary conversion), an unknown spread makes every member unknown, and
+a member not proven harmless makes the method `dynamic` (the unknown
+default: never a guessed value). A global name the rows read (`JSON`,
+`String`, `FormData`, `URLSearchParams`, `Blob`, `File`, `Headers`) in a
+wrapper's init is resolved in the file that writes it,
+when the invocation's options are frozen into the init (the cached
+syntax keeps it as a `fetch_global` reference, never a value). A wrapper's recognition (`wrapperShape`)
+does not read these rows. The rows read cached syntax only; no new cached
+field. The string content of run-time values (a header value, a URL
+piece) is never proven: a value that throws only for some run-time text
+is a known gap, as an invalid URL is.
+
+### Fetch init identifier claim contract
+
+| Row | Form | Claim |
+|---|---|---|
+| FI-1 | a direct fetch (bare unbound `fetch`, `window.`/`globalThis.`/`self.fetch`) whose init argument is a plain identifier `O` that resolves to a `const` with one identifier declarator, initialised with an object literal (through parentheses and type assertions), declared at the top level of the call's own file | the method is read from `O`'s initializer as an inline init is read (own `method` entries and CP-1-proven spreads in source order; no `method` or `undefined` means GET; values normalised as row CP-2 states); `method_expression` cleared; path, base and tier unchanged. Refused (method `dynamic` as before): `O` imported; `O` exported (`export const`, `export {O}`, `export default O`, a `module.exports`/`exports.` assignment: such a binding is escaped, row FI-3); `let`/`var`; destructuring; a parameter, function or class binding; several declarators; an initializer that is not an object literal (a conditional, a call, an identifier); a non-computed `__proto__` key (identifier or string); any entry that is a method, getter, setter or computed key, or a property whose value is a function, arrow or class; a call outside any function placed before the declaration; the method resolving to `GET` or `HEAD` while the body, read as the method is, is present and not proven `null` or `undefined` (an unknown body included) |
+| FI-2 | as FI-1, but `O` is a `const` of the call's function or block scope or an enclosing one (not the top level), under the existing local-const rule: declared before the call, or the call inside a function nested in `O`'s scope | as FI-1, with the same refusals | `O` declared after the call outside a nested function, or in a sibling scope (no binding of `O` is visible at the call): method `dynamic`; the binding visible at the call is the one read (a shadowing parameter, a pattern name of row CP-7 included, `let` or other binding refuses, a shadowing `const` is read itself) |
+| FI-3 | the mutation and escape guard of `O` for FI-1 and FI-2 (spread sources and member reads keep row CP-1, the same flag) | `O` is admitted only when every reference other than its declaration, in its whole lexical scope (after the call and inside nested and hoisted functions included; type queries `typeof O` excepted), is (a) the init argument of a direct fetch, (b) a spread source `{...O}` in an object literal, or (c) a member read `O.k`/`O[k]`/`O.k.j` that is no assignment target, update or `delete` operand and no callee. Any other reference (a member write, update or `delete`; `Object.assign`/`defineProperty`/`defineProperties`/`setPrototypeOf` or any other call with `O` as an argument; `O` returned, thrown, yielded, stored in an object, array or another binding; `O.k(...)`; a nested function doing any of these) and any export: method `dynamic` |
+| FI-4 | an HTTP client wrapper applied at an invocation (its options frozen into the wrapper's fetch init), an SWR inline fetcher, and axios or Angular config identifiers | none: wrappers keep `wrapperShape`'s object-literal requirement, because the wrapper's method is evaluated at the invocation in the caller's file and scope (an identifier there would capture the caller's binding of that name); axios and Angular configs keep their own rules |
+| FI-5 | (T096) the init object of a direct fetch written inline at the call (an object literal), or the init an HTTP client wrapper's request builds with an invocation's options frozen into it (row FI-4), whose method resolves to `GET` or `HEAD` | the method is `dynamic` when the body, read as the method is (own `body` entries and CP-1-proven spreads in source order; an unknown spread is an unknown body), is present and not proven `null` or `undefined`: the Request constructor throws (Fetch standard, Request constructor step 34), so no request is sent. An absent body, or one proven `null` or `undefined`, keeps the method. Before T096 only an init identifier was refused this way (row FI-1) |
+| FI-6 | (T096) the init member `window` | harmless only when absent, `undefined` or `null`; any other value (an object, the global `window`, an unknown value) makes the method `dynamic` (step 10 throws) |
+| FI-7 | (T096) the init member `mode` | harmless only when absent, `undefined` or a known string `same-origin`, `cors`, or `no-cors` with the method `GET`, `HEAD` or `POST`; `navigate` (step 17), `no-cors` with any other method (step 31: no CORS-safelisted method), any other value (a string outside the WebIDL enumeration `RequestMode`, `null`, a number) and an unknown value make the method `dynamic` |
+| FI-8 | (T096) the init members `credentials` (`omit`, `same-origin`, `include`), `redirect` (`follow`, `error`, `manual`), `referrerPolicy` (`""`, `no-referrer`, `no-referrer-when-downgrade`, `same-origin`, `origin`, `strict-origin`, `origin-when-cross-origin`, `strict-origin-when-cross-origin`, `unsafe-url`) and `priority` (`high`, `low`, `auto`) | each harmless only when absent, `undefined` or a known string of its enumeration; any other value, an unknown one included, makes the method `dynamic`: WebIDL enumeration conversion throws (Node 22 ignores `priority`; Node 24 throws, as browsers that implement it do) |
+| FI-9 | (T096) the init member `cache` | harmless only when absent, `undefined` or one of `default`, `no-store`, `reload`, `no-cache`, `force-cache`; `only-if-cached` makes the method `dynamic` with any mode (with a mode other than `same-origin` step 21 throws; with `same-origin` the fetch answers from the HTTP cache only and never contacts the server); any other value, an unknown one included, makes the method `dynamic` (enumeration `RequestCache`) |
+| FI-10 | (T096) the init member `referrer` | harmless only when absent, `undefined`, `""` or `about:client`; any other value (a relative URL, which Node cannot parse without a base while a browser resolves it against the page; an absolute URL; `null`, read as the string `null`; an unknown value) makes the method `dynamic`: step 14 throws for a referrer that does not parse, and the rows parse no URL |
+| FI-11 | (T096) the init member `body`, present and not proven `null` or `undefined`, with any method | the body is proven no stream when its value is a string, number or boolean the evaluator knows, a template literal, a `+` expression, an object or array literal, `JSON.stringify(…)` or `String(…)` with `JSON` or `String` bound nowhere in the file, `new FormData(…)`, `new URLSearchParams(…)`, `new Blob(…)` or `new File(…)` with the constructor bound nowhere in the file, a conditional expression whose two branches are proven, or a `const` with one declarator whose initializer is proven (through at most 4 such consts). A body not proven so may be a `ReadableStream` (or a symbol, which throws): it makes the method `dynamic` unless `duplex` is `half`, `keepalive` is absent or proven falsy and `mode` is not `no-cors` (step 38 and body extraction: a stream body without `duplex`, with `keepalive` true or with a mode other than `cors` or `same-origin` throws) |
+| FI-12 | (T096) the init member `duplex` | harmless only when absent, `undefined` or `half`; any other value, an unknown one included, makes the method `dynamic` (enumeration `RequestDuplex`) |
+| FI-13 | (T096) the init member `headers` | harmless when absent or `undefined`; when an object literal (or a `const` bound to one that the evaluator reads, row CP-1's guard) whose entries are data properties and spreads only (no method, accessor or computed key), each name written in it a valid header name (an HTTP token) and each value the evaluator knows a valid header value (no NUL, CR or LF, no code point above U+00FF); and when `new Headers(…)` with `Headers` bound nowhere in the file. Values of run-time content (a template with substitutions, a parameter, a spread source's entries) are read as URL pieces are: their content is not proven (known gap: a header value holding CR or LF at run time throws). Any other value (`null`, an array, a call, a member, an unknown identifier) makes the method `dynamic`: a value that is no object, or a sequence entry that is no name and value pair, throws |
+| FI-14 | (T096 Revision 2) the init member `signal` | refuses the method only when its value is proven to be no `AbortSignal`, `null` or `undefined`: a value the evaluator knows to be a string, number, boolean or object literal, or the syntax of a string, template, number, boolean, object or array literal, a `+` expression, or a function, arrow or class expression; the Request constructor then throws a `TypeError` (step 29) on every run. Any other value (a parameter, `controller.signal`, `AbortSignal.timeout(…)`, a call, a member) keeps the method: an aborted signal only stops the request from being sent, which is conditional execution like any guard around the call, not a different target; and a value of the wrong type at run time is the same unproven run-time type the rows already leave as a known gap for header values (row FI-13). Before Revision 2 every signal but `null`, `undefined` and `AbortSignal.timeout(…)` refused |
+| FI-D | anything else: no init, an inline object init, any other nonliteral init (`undefined`, a call, a member expression); init members rows FI-6 to FI-14 do not name (`integrity`, `keepalive` with a body proven no stream, `method` (row CP-2), names the Fetch standard does not define, such as Node's `dispatcher`, which WebIDL dictionary conversion ignores) | the existing fetch init rules, unchanged |
+
+Every branch reports its row (`TestFIContract` keeps this table and the
+code table `clients.FetchInitIdentifierRows` 1:1, checks every row has a
+tagged branch and every call of `testdata/fixtures/fetch-init-identifier`
+against its row). The fixture's admitted inits are checked against Node's
+`new Request(u, init).method` (`TestFINodeOracle`, an oracle on fixture
+inputs only). T096 adds `inline.ts` (row FI-5) and `members.ts` (rows FI-6
+to FI-14), whose calls the oracle runs too: a call the index claims must
+not throw in Node. Known gaps: a polluted `Object.prototype.method` or
+`body` (global code) is not modelled, as for inline inits; the run-time
+content of header values and of URL pieces (row FI-13), and the run-time
+type and abort state of a `signal` (row FI-14); a
+`same-origin` mode with a cross-origin URL (a network error before any
+request); a call inside `O`'s own initializer (a
+reference in its temporal dead zone) is read as a call after the
+declaration, as for spread sources; FI-4b (wrapper bodies with an options
+identifier) is backlog.
+
+## Query-only changes keep the path (T087 QM)
+
+extractors-65, additive (T050 family QM, pieces U3a and U3b; ADR 0020
+revision note, Proposed). Claim contract `client-url-incremental`. A write
+that only appends after `?` or `#`, or changes only a URL object's query or
+fragment, cannot change the path a call requests; the rows below read such
+writes and keep the path the existing evaluator proves. Each row narrows
+to the forms it names; any other form is evaluated exactly as before (row
+QM-D). Confidence tiers are unchanged; every alternative keeps today's
+query truncation.
+
+Rule-11 check against the WHATWG URL standard (and Node's `URL`): in a URL
+string the path ends at the first `?` or `#`, so text appended after one
+of them lands in the query or the fragment; the `search` and `hash`
+setters set only the query and the fragment, and the `URLSearchParams`
+update steps behind `append`, `set`, `delete` and `sort` set only the
+query (they strip trailing spaces only from an opaque path, which no
+`http:` or `https:` URL has); a path-absolute input `/p` parsed against a
+base keeps the base's scheme and authority and replaces the base's path,
+query and fragment, so `new URL('/p', location.href)` and
+`new URL('/p', location.origin)` request the page's origin with path `/p`
+(a page whose URL is not `http:`/`https:` makes `new URL` throw: no
+request is sent). The fixture's URLs are checked against Node's `URL`
+(oracle on fixture inputs only).
+
+| Row | Form | Claim | Refused (to QM-D) |
+|---|---|---|---|
+| QM-1 | a `let u = I` (one identifier declarator with an initializer, a direct statement of a `{ }` block, not of the top level), read by the call in the same function (not from a nested one), where the initializer evaluates to path alternatives P, `u` is written at least once, and every write to the name `u` anywhere in the declaring block (the parse-time parameter-write classification of T082, rows PW-1 to PW-7, applied to the name) is one of `u += S`, `u = u + S`, `` u = `${u}S…` ``, lies outside loops and functions nested in the block, and ends before the call; S's first piece is a literal starting with `?` or `#`, or S's first piece is another literal and every alternative of P has a literal `?` (writes in `if`/`else`, `try` and `switch` allowed) | the call's alternatives are P (query truncated as today), resolution `evaluated` | S starting with a dynamic piece or empty; S starting with another literal while some alternative of P has no `?` or is no string; any other write (`=` of another value, other compound operators, update, destructuring, `for` heads, `delete`, a redeclaration of the name, `eval`, `with`, a recovered file); a write in a loop, in a nested or hoisted function, or ending after the call; `var`; several declarators; a `let` in a `for` head or at the top level; a `let` never written (unread, as before) |
+| QM-2 | a call of a URL helper H (a named function or a function bound to a `const`, with a node identity, not async or generator) whose path parameter `p` is plain (an identifier, no default, no destructuring, no rest), where H's own body (not nested functions) ends with a `return` (or is a concise arrow body), and every return of H's own body is `p`, `` `${p}` ``, `` `${p}?…` ``, `p + "?…"` (`+` chains whose second operand is a literal starting with `?`), a conditional of such forms, or a call of another QM-2 helper with `p` as that helper's path argument (a module-level or imported helper; at most three helpers in the chain); `p` is not written in H (T082 `ClientParameter.Written`: rows PW-1 to PW-10, which include `arguments` and direct `eval` in H) and no declaration in H's own body binds the name `p` | the call's alternatives are the argument's alternatives for `p` (every one a string; query truncated as today); H and every helper of the chain in `helpers` | a write to `p` in H; `arguments` or `eval` in H; a block-shadowed `p` (`let p`, `catch (p)`, a `for` head or a nested declaration of the name); any other return shape (`p.trim()`, `p + "/x"`, a fall-through end); a spread argument at or before `p`'s position, a missing argument; an argument alternative that is no string; a chain helper that is local to a function, mutated, or not QM-2 |
+| QM-3 | an admitted URL object (row CP-4 and the URL-object rule above) `const u = new URL(I, W)` with no authority assignment, I evaluating to one string whose first piece is a literal starting with exactly one `/` (no `\`, no `%`, no dot segment, no whitespace), and W exactly `window.location.origin`, `window.location.href`, `window.location.toString()`, `location.origin` or `location.href`, where the root name (`window` or `location`) is bound nowhere in the file | base none, origin null, marked page-origin: an axios `baseURL` (config, instance or defaults), a hey-api client base and an Angular prefix do not apply; Next.js rewrites (NX-L3) and the matcher's rules apply as to any relative path | I relative (no leading `/`), protocol-relative (`//`), with a dot segment, `%` or `\`, or with an unresolved environment base; `window` or `location` bound in the file (the URL-object rule above still reads a bound object's literal origin, as before); `globalThis.location`, `self.location`, `document.baseURI` or any other W; an authority assignment to `u` |
+| QM-4 | between the declaration and the serialization (`u.href`, `u.toString()`) of a URL object `u` the URL-object rule above admits (any row: an absolute input, QM-3 or an environment base): expression statements `u.searchParams.append(…)`, `u.searchParams.set(…)`, `u.searchParams.delete(…)`, `u.searchParams.sort(…)` and plain assignments `u.search = …`, `u.hash = …`, in the declaring block or a block nested in it (an `if`, `else`, `try` or loop body), outside functions | the proof stays valid: the path is unchanged; every other reference to `u` in its whole declaring block is checked as row CP-4 states. (T093) After such a statement the serialization may end in a query or a fragment (`?a=1`, `#x`): a piece appended to it (`u.href + S`, `` `${u}S` ``, `` `${u.toString()}S` ``, a QM-3 object with `u.search = q` included) whose first piece is not a literal starting with `?` or `#` makes the call `dynamic` (the text lands in the query or the fragment, not the path); an empty piece keeps the path, and a piece starting with `?` or `#` ends the check | any other reference: a write of `pathname`, `href` or another property (authority writes keep the existing rules), `u.searchParams` read into a binding or passed on, `u.searchParams.<other method>`, a QM-4 statement used as a value, inside a function or after the serialization, `u` passed to a call or captured |
+| QM-5 | an HTTP client wrapper (the wrapper shape above, row PW-C1 included) whose URL is the wrapper's own URL parameter as its first piece, then literal text starting with `?` and any pieces after it | wrapper status at the inner site; each invocation's alternatives are the argument's paths (the suffix is the query, truncated) | any other suffix after the parameter (`` `${url}/events` ``, `` `${url}#x` ``, a dynamic piece right after the parameter); a parameter after a literal or base prefix (`` `/items/${id}?q=…` `` is a resource path and stays a request, as before) |
+| QM-D | anything else | as before this section | - |
+
+Every row has calls in `testdata/fixtures/client-url-incremental`
+(`TestQMContract` keeps this table and the code table
+`clients.IncrementalURLRows` 1:1, the default QM-D last, checks every
+fixture call against its row independent of the golden, and that every
+row's branch reports it; `TestQMNodeOracle` builds each fixture URL with
+Node's WHATWG `URL` and compares the paths). QM-1 and QM-2 read cached
+syntax (`URLBinding.Incremental` with its `Writes`, `URLHelper.Query` and
+the helper parameters' T082 `Written` flags), QM-4 extends the cached
+URL-object proof, QM-3 and QM-5 are link-time checks.
+
+Executable helper reading (T093, a precision correction that may remove
+links). The bounded evaluator's executable reading of a URL helper (the
+rule this section's QM-2 falls back from when its proof does not apply,
+and which QM-2 tries first) is refused, leaving the call `dynamic` unless
+QM-2's own proof gives the path, when: a parameter of the helper is
+written (`ClientParameter.Written`, rows PW-1 to PW-10 and PW-U: a write
+inside a parameter default or a nested function included); the helper's
+binding is reassigned (an assignment, compound assignment, update,
+destructuring target or `for` head naming it, rows PW-1 to PW-6 read for
+the binding's name and resolved to it: `H = ...` of a function
+declaration, a live export reassigned in its own module), which marks the
+binding `Mutated` as a member write does; or its own body can end without
+a `return` (its last statement is neither a `return` nor an `if` whose
+branches both end in one, recursively; a concise arrow body always
+returns). Row CP-1's `Escaped` flag is not the test here: every call
+`H(...)` is a reference CP-1 does not admit, so the flag is set for every
+called helper; a reassignment is what can change the function a call
+runs. Fixture `testdata/fixtures/client-url-incremental` (`exec.ts`).
+
+## User-declared wrappers (T088)
+
+ADR 0097, link time and configuration only (no cached syntax, extractors-65
+unchanged). `clients.wrappers` in `graphvein.yaml` ([config](../config.md#clients))
+declares functions the source cannot prove HTTP client wrappers. A
+declaration replaces only the syntactic wrapper proof above: the
+invocation is resolved by the existing module resolver, the URL and the
+method are evaluated at the call site by the existing bounded evaluator,
+and the parameter-write check (row PW-C1's `Written`) still applies to the
+declared parameters. Every call and link it gives carries the assumption
+`user_declared_wrapper`, whose text names the declaration.
+
+### User-declared wrapper claim contract
+
+| Row | Form | Claim |
+|---|---|---|
+| UD-C1 | `clients.wrappers` absent or `[]` | no declaration; every rule above unchanged, and the index inputs record nothing for the key |
+| UD-C2 | an entry that is not a mapping, has a key other than `module`, `function`, `url`, `method`, lacks one of them, or holds a value of another form: `module` not a valid repository-relative path, `function` not an identifier, `url` not an integer index 0..15 or `{argument, property}`, `method` not an HTTP token, `unknown`, `{argument, default}` or `{argument, property, default}` (`default` a token or `unknown`; a token that is no RFC 9110 token, or `CONNECT`, `TRACE`, `TRACK`, is invalid) | the entry is ignored; warning `client_wrapper_invalid` on `graphvein.yaml` naming the entry's line and the reason; the other entries and keys load |
+| UD-C3 | two or more valid entries with the same `module` and `function` | all of them ignored; `client_wrapper_invalid` naming the lines |
+| UD-R1 | a valid entry whose `module` is no indexed TypeScript/JavaScript file, or whose exported `function` resolves (module resolver `Export`, re-exports followed) to no repository callable with recorded parameters (no such export, type-only, external, ambiguous, a non-callable value) | unused; warning `client_wrapper_not_found` |
+| UD-R2 | the parameter at the URL index, or at the method's argument index, is past the function's parameters, unnamed (a destructuring pattern) or written (`ClientParameter.Written`, rows PW-1..PW-10, PW-U) | unused; warning `client_wrapper_refused` naming the parameter and why |
+| UD-R3 | the declared function is already a wrapper the source proves (rules above) | the proven wrapper's links, without the assumption; the declaration is unused; info `client_wrapper_proven` |
+| UD-I1 | a call whose stored `calls` edge targets an admitted declared function (imports, aliases, re-exports, namespace members; a same-file plain call through the function's own binding, row LF-3), in a file of any scope | a `client_call` node: `library` `declared`, `wrapper` the function identity, `declared_wrapper` `{module, function}`, `assumes` ending with `user_declared_wrapper`; identity, `url_expression` and paths from the call's own URL argument text as for wrapper-derived calls; matched by the ordinary rules (tiers, unknown-prefix tier, `clients.base_paths`, committed bundler output, test scope) at their confidences |
+| UD-I2 | `url: N`: the call's argument N | the URL, evaluated by the bounded evaluator; a value it cannot fix stays `dynamic` (a leading base not followed by `/`, such as owncast's `${NEXT_PUBLIC_API_HOST}api/...`, is dynamic with a null template) |
+| UD-I3 | `url: {argument: N, property: P}`: argument N an object literal with exactly one own `P` and no spread | `P`'s value is the URL, as UD-I2 |
+| UD-I4 | the URL argument missing, a spread argument at or before the URL index, or for UD-I3 an argument that is not such an object literal | the URL is dynamic (null template), the call is still a node |
+| UD-M1 | `method: TOKEN` | the method is TOKEN, normalised as row CP-2 |
+| UD-M2 | `method: unknown` | the method is dynamic |
+| UD-M3 | `method: {argument: N, default: D}` | argument N missing or `undefined`: D; a string (or number, boolean, `null`) the evaluator knows: that value, normalised as row CP-2; anything else dynamic. (T093) The argument is evaluated as the fetch method evaluator reads a method (row CP-1): an object binding that is exported or escapes (`CFG.m` of an `export const CFG`) gives an unknown method, and so does an argument row CP-7 or CP-8 makes unknown |
+| UD-M4 | `method: {argument: N, property: P, default: D}` | argument N missing or `undefined`: D; an object literal without spread: its own `P` read as UD-M3 (with UD-M3's fetch method evaluator, T093), D when it has no own `P`; an object literal with a spread, or any other argument: dynamic |
+| UD-M5 | D (or a call-site value) is `unknown`, a non-token or a forbidden method | dynamic |
+| UD-L1 | a link (calls_route, project link) from a UD-I1 call | it carries `user_declared_wrapper` with the declaration's text: caller reason `wrapper_assumed`, the `assumptions` of flows, architecture chains and change impact steps, MCP `wrapper_assumptions` (the text in the envelope assumptions), a project link's assumption text and `assumes` |
+| UD-L2 | the declared function's own request sites, and a declared invocation inside another function | unchanged: the inner sites keep their node and status (never `wrapper` by the declaration), and a declared invocation is never the request of another wrapper (no chaining) |
+| UD-U | anything else | the rules without declarations |
+
+Every branch reports its row (`TestUDContract` keeps this table and the
+code table `clients.UserWrapperRows` 1:1 and checks every row has a tagged
+branch); the fixture `testdata/fixtures/user-wrappers` reaches every row
+(options method, default method, re-export, alias, written parameter,
+missing function, invalid entries).
+
+## Versioned documentation copies (T096 D)
+
+T050 open question 3, link time only (no cached syntax; part of the
+unreleased extractors-65). A documentation site can keep a copy of its
+pages for each released version. Client calls in such a copy (example
+scripts) are matched against today's routes like any other call, though
+the copy documents an older server whose routes may differ. Such a call
+is never dropped and its links keep their tier and confidence (as a
+user-declared wrapper's, row UD-L1): every link it gives carries the
+note-level assumption `versioned_docs`, whose text names the copy's
+folder and version. The layouts are a closed list; only Docusaurus's
+default docs plugin occurs in a pinned corpus (langflow
+`docs/versioned_docs/version-1.9.0` to `version-1.12.0`), so it is the
+only one read.
+
+### Versioned documentation claim contract
+
+| Row | Form | Claim |
+|---|---|---|
+| VD-1 | a `client_call` (any library and status, Orval calls included) whose repository-relative path has a segment exactly `versioned_docs` followed directly by a directory segment `version-<name>` (`<name>` not empty; the first such pair in the path): Docusaurus's versioned docs folder of its default docs plugin | attribute `versioned_docs` `{layout: "docusaurus", folder: "<path up to and including version-<name>>", version: "<name>"}` on the call; nothing else about the call changes |
+| VD-L1 | a link (calls_route, project link) from a VD-1 call | it carries the assumption `versioned_docs`, text "this call is in the documentation copy `<folder>` for version `<name>` (Docusaurus versioned docs): it is matched against today's routes, which that version's server may not have had"; tier, match and confidence unchanged. Shown as the caller reason `versioned_docs_assumed`, in the `assumptions` of flows, architecture chains and change impact steps, as MCP `versioned_docs_assumptions` (the text in the envelope assumptions), and in a project link's assumption text and `assumes` |
+| VD-U | anything else: another documentation layout, a Docusaurus plugin instance's `<id>_versioned_docs`, `version-<name>` without a `versioned_docs` parent, `versioned_docs` with no `version-` directory segment after it, a case variant (`Versioned_Docs`, `Version-1.0`), the file directly named `version-<name>` | no attribute, no assumption |
+
+Every branch reports its row (`TestVDContract` keeps this table and the
+code table `clients.VersionedDocsRows` 1:1 and checks every row has a
+tagged branch); the fixture `testdata/fixtures/versioned-docs` reaches
+every row. Known gaps: a folder that only looks like Docusaurus's (the
+name is the whole proof; `versions.json` is not read), other generators'
+versioned copies (MkDocs `mike` deploys to a branch, not the tree; none
+in the pinned corpora), and calls inside `.mdx` code blocks, which are
+not indexed.

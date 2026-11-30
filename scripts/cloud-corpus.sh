@@ -7,7 +7,7 @@
 # Usage:
 #   bash scripts/cloud-corpus.sh [NAME...]
 #
-# Clones each corpus (all thirty-four by default) into spike/parsing/.corpus/<name>
+# Clones each corpus (all thirty-six by default) into spike/parsing/.corpus/<name>
 # at its pin, then checks HEAD and that `git status --porcelain --ignored` is
 # empty. A checkout already at its pin and clean is skipped, so running this
 # again is a no-op. A checkout at another commit or with changes is reported
@@ -22,7 +22,9 @@ set -u
 # T021's four pins (Java, C# and Dart, plus commons-lang as a second Java
 # oracle corpus, the T021 task record (internal)) follow localsend; then
 # T024's Next.js and Supabase pins (the T024 task record (internal)) and T023's
-# Go HTTP router pins dozzle, miniflux and owncast (the T023 task record (internal)).
+# Go HTTP router pins dozzle, miniflux and owncast (the T023 task record (internal)),
+# then T098's echo v4 (pgbackweb) and gorilla/mux (gophish) pins (the T098
+# task record (internal)).
 PINS="
 express|kenyipp/realworld-nodejs-example-app|94a864e4e458a5e0ae2b07d3cf762791769e8690
 fastapi|fastapi/full-stack-fastapi-template|1762adac607a1b29cfc4da129557780beea71616
@@ -58,6 +60,8 @@ supabase-stripe|KolbySisk/next-supabase-stripe-starter|9839fd47d282b1b41a80fb82e
 dozzle|amir20/dozzle|748840bf99fced531aad9ab05497a63f38f79f61
 miniflux|miniflux/v2|b31f7867f4a1ad9b4abfcebd376c94cecf5f1942
 owncast|owncast/owncast|b2c4e69553f87884c856a1a71147fe8138d21cc3
+pgbackweb|eduardolat/pgbackweb|083b70e791911b1f8e7223ad5895b1ae5c437a50
+gophish|gophish/gophish|95618469799295e2c0fec980805a2dfbb818816b
 "
 
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)

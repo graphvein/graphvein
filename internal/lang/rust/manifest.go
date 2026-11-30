@@ -38,6 +38,14 @@ type manifest struct {
 	// [workspace.dependencies] entries.
 	workspace        bool
 	workspaceEdition string
+	// workspaceExclude holds the [workspace] exclude paths, and
+	// workspaceExcludeUnread an exclude value this reader does not read
+	// (T109 Revision 3: an excluded package keeps its own lockfile).
+	workspaceExclude       []string
+	workspaceExcludeUnread bool
+	// packageWorkspace reports a [package] workspace key (T109 Revision
+	// 4: an explicit workspace root, not read).
+	packageWorkspace bool
 	workspaceDeps    map[string]dependency
 	// deps are the entries of every dependency table ([dependencies],
 	// [dev-dependencies], [build-dependencies] and their [target.*] forms),
@@ -695,6 +703,20 @@ func readManifest(source string) (manifest, error) {
 			// A dotted form of a key read above: not read, so the
 			// manifest is refused rather than misread.
 			return out, fmt.Errorf("Cargo.toml line %d: %s is not read", st.line, key)
+		case table == "package" && st.key[0] == "workspace":
+			out.packageWorkspace = true
+		case table == "workspace" && st.key[0] == "exclude":
+			if key != "exclude" || !readable || value.kind != 'a' {
+				out.workspaceExcludeUnread = true
+				break
+			}
+			for _, e := range value.array {
+				if e.kind != 's' {
+					out.workspaceExcludeUnread = true
+					continue
+				}
+				out.workspaceExclude = append(out.workspaceExclude, e.text)
+			}
 		case table == "workspace.package" && key == "edition":
 			if readable && value.kind == 's' {
 				out.workspaceEdition = value.text

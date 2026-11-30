@@ -905,6 +905,10 @@ func plan() {
 		manifests = append(manifests, m)
 	}
 	sort.Strings(manifests)
+	scanned := map[string]bool{}
+	for _, f := range rustFiles {
+		scanned[f] = true
+	}
 	byPath := map[string]*cargoPackage{}
 	for _, m := range manifests {
 		byPath[filepath.Dir(packages[m].ManifestPath)] = packages[m]
@@ -1003,7 +1007,17 @@ func plan() {
 						if dp := byPath[*d.Path]; dp != nil {
 							if l := libTarget(dp); l != nil {
 								name = crateIdent(l.Name)
-								wsRoot = rel(l.SrcPath)
+								// A path dependency whose library the
+								// scan does not read (a directory the
+								// scanner skips, such as vendor/) is an
+								// external crate for Graphvein (rows
+								// RS-I2, RS-I3, T097): rustc's
+								// resolution into it is compared as
+								// that external crate, never as its
+								// unscanned files.
+								if scanned[rel(l.SrcPath)] {
+									wsRoot = rel(l.SrcPath)
+								}
 							}
 						}
 					}

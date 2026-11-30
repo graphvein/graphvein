@@ -53,6 +53,9 @@ type sourceRoute struct {
 		Template      string `json:"template"`
 		TrailingSlash bool   `json:"trailing_slash"`
 	} `json:"paths"`
+	// StripSlashes: chi's StripSlashes runs before the route (T108), so
+	// the slash form of its path reaches it too (not claimed, not wrong).
+	StripSlashes bool `json:"strip_slashes"`
 }
 
 // sourceCases builds every case's real handler. R11 serves through
@@ -74,6 +77,7 @@ func sourceCases() map[string]func() http.Handler {
 		"PW1": cases.PW1, "PW2": cases.PW2, "PW3": cases.PW3, "PW4": cases.PW4, "PW5": cases.PW5,
 		"PW7": cases.PW7, "PW8": cases.PW8, "PC1": cases.PC1,
 		"R13": cases.R13, "R14": cases.R14, "H14": cases.H14,
+		"S1": cases.S1, "S2": cases.S2,
 		"V1": cases.V1, "V2": cases.V2, "V3": cases.V3, "V4": cases.V4, "V5": cases.V5, "V6": cases.V6, "V7": cases.V7, "V8": cases.V8, "V9": cases.V9,
 		"U1": func() http.Handler { return cases.U1().(http.Handler) },
 		"U2": func() http.Handler { return cases.U2().(*http.Server).Handler },
@@ -215,7 +219,7 @@ func TestGoRoutesSourceOracle(t *testing.T) {
 			// does not claim must not reach it (gin redirects, chi and
 			// net/http answer 404 or another route). Root and catch-all
 			// templates have no other form.
-			if p.Template == "/" || strings.Contains(p.Template, "{*") || claimed[fmt.Sprintf("%s|%v", p.Template, !p.TrailingSlash)] {
+			if r.StripSlashes || p.Template == "/" || strings.Contains(p.Template, "{*") || claimed[fmt.Sprintf("%s|%v", p.Template, !p.TrailingSlash)] {
 				continue
 			}
 			slashChecks++

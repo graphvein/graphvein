@@ -669,22 +669,20 @@
     "helpers": null,
     "library": "fetch",
     "line": 16,
-    "method": "PATCH",
+    "method": "patch",
     "paths": [
       {
         "candidate_count": 0,
-        "candidates": [
-          "route:backend.ts#PATCH%20%2Fapi%2Fitems"
-        ],
+        "candidates": [],
         "conditional": false,
-        "match": "exact",
+        "match": null,
         "origin": null,
         "resolution": "literal",
-        "status": "linked",
+        "status": "unmatched",
         "template": "/api/items"
       }
     ],
-    "status": "linked",
+    "status": "unmatched",
     "wrapper": null
   },
   {
@@ -1507,22 +1505,20 @@
     "helpers": null,
     "library": "fetch",
     "line": 51,
-    "method": "TRACE",
+    "method": null,
     "paths": [
       {
         "candidate_count": 0,
-        "candidates": [
-          "route:backend.ts#ANY%20%2Fapi%2Fany"
-        ],
+        "candidates": [],
         "conditional": false,
-        "match": "exact",
+        "match": null,
         "origin": null,
         "resolution": "literal",
-        "status": "linked",
+        "status": "dynamic",
         "template": "/api/any"
       }
     ],
-    "status": "linked",
+    "status": "dynamic",
     "wrapper": null
   },
   {
@@ -1657,18 +1653,16 @@
     "paths": [
       {
         "candidate_count": 0,
-        "candidates": [
-          "route:backend.ts#GET%20%2Fapi%2Fitems"
-        ],
+        "candidates": [],
         "conditional": false,
-        "match": "suffix",
+        "match": null,
         "origin": null,
-        "resolution": "literal",
-        "status": "linked",
-        "template": "/items"
+        "resolution": "evaluated",
+        "status": "dynamic",
+        "template": null
       }
     ],
-    "status": "linked",
+    "status": "dynamic",
     "wrapper": null
   },
   {

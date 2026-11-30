@@ -115,3 +115,86 @@ calls, resource attributes/CSS and axios spread semantics are outside this chang
 - Timing against main, three interleaved pairs (medians): fresh index -0.65%,
   warm index -3.07%, ingest within +0.12%. Revision 1 is link-time only and
   changed no cached syntax.
+
+## Revision note (T081, Proposed)
+
+**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+
+Proven spread sources and other object values the fetch method evaluator
+reads (a spread `{...O}`, `options.method`, a member read in a method
+value, options frozen at a wrapper invocation or bound from a default) are
+read only when the binding is not exported and every reference to it in
+its whole lexical scope is a direct fetch init argument, a spread source in
+an object literal or an unwritten, uncalled member read (row CP-1 of
+`docs/extract/clients.md`, cached flag `URLBinding.Escaped`,
+extractors-65). Before, only module-level member writes disqualified a
+source: a local or aliased object written after its declaration, a
+`this` write through a function-valued property and an importer's write of
+an exported object were read as their initializer (linked GET or the
+initializer's method against a different runtime method).
+
+## Revision note (T085, Proposed)
+
+**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+
+A direct fetch whose init argument is a plain identifier now reads its
+method from the identifier's object-literal initializer when the binding
+is a non-exported, unescaped single-declarator `const` of the call's file
+(top level, row FI-1) or of an enclosing function or block declared before
+the call (row FI-2), under the same reference guard as spread sources
+(row FI-3, the cached `URLBinding.Escaped` flag of row CP-1);
+`docs/extract/clients.md`, "Fetch init identifier (T085 FI)",
+extractors-65. The initializer is read as an inline init is (own entries
+and proven spreads, source order). Following the Fetch standard, a
+`__proto__` key, a method, accessor or computed key, a function-, arrow-
+or class-valued property, a top-level call before the declaration, and a
+GET or HEAD method with a body that may be present and non-null (the
+`Request` constructor throws) keep the method dynamic. Wrappers keep this
+ADR's object-literal options rule (row FI-4): their method is evaluated at
+the invocation, in the caller's scope, where an identifier would capture
+the caller's binding. Before, every direct nonliteral init was dynamic.
+
+## Revision note (T093, Proposed)
+
+**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+
+The init identifier rows (FI-1, FI-2) and the spread and member reads of
+row CP-1 see the names parameter, for-head and catch patterns declare
+(row CP-7 of `docs/extract/clients.md`): a destructured parameter `{ O }`
+shadows an outer `const O`, so the method stays dynamic. User-declared
+wrapper methods (ADR 0097, rows UD-M3 and UD-M4) are now evaluated with
+this ADR's reference guard: an exported or escaping object read there
+gives an unknown method. extractors-65, precision corrections.
+
+## Revision note (T094, Proposed)
+
+**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+
+The spread sources, member reads and init identifiers this ADR reads under
+row CP-1's reference guard also see the T094 rows of
+`docs/extract/clients.md`: an alias of a member (`const a = O.inner;
+a.method = ...`) or a written spread copy makes the object at that path
+unknown (row CP-9), so `{...O.inner}` and `O.inner.method` are dynamic,
+while `O.method` stays read; a file with `with`, `eval`, the `Function`
+constructor or a timer given a possible code string reads no binding
+(row CP-10); and an importer's calls, aliases and member calls of an
+imported object are member writes or alias paths of it (row CP-8). The
+runtime base check of row UP-40 decides as before T094. extractors-65,
+precision corrections.
+
+## Revision note (T096, Proposed)
+
+**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+
+The fetch method this ADR reads from an init (inline at a direct fetch,
+an init identifier's initializer, or a wrapper's init with an
+invocation's options frozen into it) is now refused when the `Request`
+constructor would throw for that init or the request would never reach
+the server (rows FI-5 to FI-14 of `docs/extract/clients.md`, "Fetch init
+members (T096 FIP)"): a GET or HEAD method with a body not proven `null`
+or `undefined` (before, only init identifiers), and the members `window`,
+`mode`, `credentials`, `redirect`, `referrerPolicy`, `priority`, `cache`,
+`referrer`, `duplex`, a body not proven no stream and `headers` unless
+proven harmless, and a `signal` proven to be no `AbortSignal`, `null` or
+`undefined` (Revision 2). A wrapper's recognition does not read these rows.
+extractors-65, a precision correction that may remove client links.
