@@ -98,3 +98,10 @@ updates:
       interval: weekly
     ignore:
       - dependency-name: "*"
+
+  - package-ecosystem: gomod
+    directory: /scripts/oracle/go_echomux
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "*"

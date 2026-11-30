@@ -18,5 +18,10 @@
     "directory": "scripts/oracle/axum_shape/axum03",
     "ecosystem": "cargo",
     "reason": "Dev-only oracle tooling, never shipped. axum stays at exactly 0.3.4 (with its lockfile), because the oracle checks the route semantics claimed for a fixture written for axum 0.3; a newer axum would test another version."
+  },
+  {
+    "directory": "scripts/oracle/go_echomux",
+    "ecosystem": "gomod",
+    "reason": "Dev-only oracle tooling, never shipped. echo stays at v4.12.0 (with gorilla/mux v1.7.3), the versions locked by the pgbackweb and gophish test corpora that the oracle mirrors; the oracle builds fixture apps and asks their routers for routes in-process, never serving user input. go.b.mod checks echo v4.16.6 and mux v1.8.1 the same way."
   }
 ]
