@@ -5,7 +5,9 @@
 # 1. Graphvein's TestGoEchoMuxClaimsExport links the go-routes-echomux
 #    fixture and writes the full paths it claims to OUT/claims.json.
 # 2. For each pinned pair (go.mod: echo v4.12.0, mux v1.7.3; go.b.mod:
-#    echo v4.16.6, mux v1.8.1; go.sum and go.b.sum pin the modules), the
+#    echo v4.16.6, mux v1.8.1; go.sum and go.b.sum pin the modules; only echo and
+#    mux are pinned, their golang.org/x/* dependencies are kept current,
+#    so go.mod's go directive follows them), the
 #    fixture apps (main.go and more.go of echoapp and muxapp; muxapp's
 #    unrun.go holds what mux panics on and is not copied) are copied into
 #    a scratch module under OUT with their serving calls replaced by Dump

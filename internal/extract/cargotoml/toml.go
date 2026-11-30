@@ -376,7 +376,9 @@ func unescape(raw string, p *parser) (string, error) {
 				return "", p.errorf("unsupported string escape")
 			}
 			code, err := strconv.ParseUint(raw[i+1:i+1+n], 16, 32)
-			if err != nil || !utf8.ValidRune(rune(code)) {
+			// Bound the value before converting it, so the rune
+			// conversion is always in range (\UFFFFFFFF parses).
+			if err != nil || code > utf8.MaxRune || !utf8.ValidRune(rune(code)) {
 				return "", p.errorf("unsupported string escape")
 			}
 			b.WriteRune(rune(code))

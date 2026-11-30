@@ -22,6 +22,6 @@
   {
     "directory": "scripts/oracle/go_echomux",
     "ecosystem": "gomod",
-    "reason": "Dev-only oracle tooling, never shipped. echo stays at v4.12.0 (with gorilla/mux v1.7.3), the versions locked by the pgbackweb and gophish test corpora that the oracle mirrors; the oracle builds fixture apps and asks their routers for routes in-process, never serving user input. go.b.mod checks echo v4.16.6 and mux v1.8.1 the same way."
+    "reason": "Dev-only oracle tooling, never shipped. echo stays at v4.12.0 (with gorilla/mux v1.7.3), the versions locked by the pgbackweb and gophish test corpora that the oracle mirrors; the oracle builds fixture apps and asks their routers for routes in-process, never serving user input. Only echo and mux are pinned: their golang.org/x dependencies are kept current. go.b.mod checks echo v4.16.6 and mux v1.8.1 the same way."
   }
 ]

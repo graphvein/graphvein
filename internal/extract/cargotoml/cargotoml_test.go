@@ -141,4 +141,11 @@ func TestParseKeyGrammar(t *testing.T) {
 	if _, err := Parse("a = \"\\uD800\"\n"); err == nil {
 		t.Error("a surrogate escape was read")
 	}
+	// Escapes above the Unicode range are refused, including one whose
+	// value does not fit a rune.
+	for _, esc := range []string{`\U00110000`, `\UFFFFFFFF`} {
+		if _, err := Parse("a = \"" + esc + "\"\n"); err == nil {
+			t.Errorf("escape %s above the Unicode range was read", esc)
+		}
+	}
 }
