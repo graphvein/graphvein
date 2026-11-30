@@ -24,8 +24,9 @@ jobs:
       - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
-          # Advisories of echo v4.12.0, required only by the dev-only oracle in
-          # scripts/oracle/go_echomux (pinned on purpose to the test corpora's
+          # Advisories of echo v4.12.0 and of golang-jwt/jwt v3.2.2 (which echo
+          # v4.12.0 requires; the v3 line has no fixed release), required only
+          # by the dev-only oracle in scripts/oracle/go_echomux (pinned on purpose to the test corpora's
           # version; reason in .github/dependabot-pinned.json). Nothing shipped
           # depends on echo; govulncheck checks the shipped module (ADR 0086).
-          allow-ghsas: GHSA-cxf3-9h37-7rr8, GHSA-vfp3-v2gw-7wfq, GHSA-f48p-c9v4-h7xv, GHSA-h7wr-284f-5qvc, GHSA-375p-5qhx-8wq4
+          allow-ghsas: GHSA-cxf3-9h37-7rr8, GHSA-vfp3-v2gw-7wfq, GHSA-f48p-c9v4-h7xv, GHSA-h7wr-284f-5qvc, GHSA-375p-5qhx-8wq4, GHSA-mh63-6h87-95cp
