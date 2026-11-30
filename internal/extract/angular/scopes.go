@@ -53,8 +53,8 @@ func (l *linker) prepareConstants() {
 func (l *linker) mutationTarget(file string, scope int, e facts.RouteExpr) typescript.ExportBinding {
 	if e.Kind == "subscript_expression" && e.Object != nil {
 		base := l.mutationTarget(file, scope, *e.Object)
-		if base.Namespace && len(e.Parts) == 1 && e.Parts[0].Kind == "literal" {
-			return l.modules.Member(base, e.Parts[0].Name)
+		if base.Namespace && len(e.Parts()) == 1 && e.Parts()[0].Kind == "literal" {
+			return l.modules.Member(base, e.Parts()[0].Name)
 		}
 		return base
 	}

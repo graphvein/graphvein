@@ -80,7 +80,8 @@
     "attributes": {
       "base": "none",
       "library": "fetch",
-      "method": "POST",
+      "method": null,
+      "method_expression": "\"POST\"",
       "paths": [
         {
           "candidate_count": 0,
@@ -89,22 +90,22 @@
           "match": null,
           "origin": null,
           "resolution": "literal",
-          "status": "unmatched",
+          "status": "dynamic",
           "template": "/api/token",
           "trailing_slash": true
         }
       ],
-      "status": "unmatched",
+      "status": "dynamic",
       "url_expression": "\"/api/token/\"",
       "wrapper": null
     },
     "content_hash": "sha256:cc4ff73b22921a855c052caa9df0f972735459bfbbb0db86500c2583f9871d91",
     "file": "web/src/api.ts",
-    "identity": "client_call:web/src/api.ts#createToken.POST%20%22%2Fapi%2Ftoken%2F%22",
+    "identity": "client_call:web/src/api.ts#createToken.DYNAMIC%20%22%2Fapi%2Ftoken%2F%22",
     "kind": "client_call",
     "level": 4,
-    "name": "POST \"/api/token/\"",
-    "qualified_name": "createToken.POST \"/api/token/\"",
+    "name": "DYNAMIC \"/api/token/\"",
+    "qualified_name": "createToken.DYNAMIC \"/api/token/\"",
     "span": {
       "end_column": 55,
       "end_line": 6,

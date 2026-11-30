@@ -65,6 +65,31 @@ export interface OtherKey {
   edited_by: string | null;
 }
 
+/** WrapperArgument is a call argument by index, or a property of an
+ * object-literal argument (ADR 0097). */
+export interface WrapperArgument {
+  argument: number;
+  property?: string;
+}
+
+/** ClientWrapper is one valid clients.wrappers declaration (ADR 0097):
+ * the method is fixed ("unknown" for a dynamic one) or read from an
+ * argument with a default. */
+export interface ClientWrapper {
+  module: string;
+  function: string;
+  url: WrapperArgument;
+  method: { fixed?: string; argument?: WrapperArgument; default?: string };
+}
+
+/** ConfigWrapper is one clients.wrappers entry: the declaration, or
+ * (null) an ignored entry with the reason. */
+export interface ConfigWrapper {
+  line: number;
+  declaration: ClientWrapper | null;
+  problem: string | null;
+}
+
 export interface ProjectEnvironment {
   name: string;
   label: string;
@@ -93,6 +118,9 @@ export interface Config {
   config_error: string | null;
   keys: ConfigKey[];
   other_keys: OtherKey[];
+  /** The clients.wrappers declarations, read-only (absent from a server
+   * before ADR 0097). */
+  client_wrappers?: ConfigWrapper[];
   reindex: { path: string; scope: string };
   index_settings: IndexSettings | null;
   ignore: { file: string; exists: boolean | null; text: string | null; editable: boolean };
@@ -233,6 +261,36 @@ function parseProjectPart(value: unknown, path: string): ConfigProject | null {
   };
 }
 
+function parseWrapperArgument(value: unknown, path: string): WrapperArgument {
+  const o = object(value, path);
+  const argument = intOrNullAt(o, "argument", path);
+  if (argument === null) throw new ApiFormatError(`${path}.argument: an argument index expected`);
+  return o.property === undefined ? { argument } : { argument, property: str(o, "property", path) };
+}
+
+/** parseWrappers checks client_wrappers (ADR 0097); absent from a server
+ * before it, which reads as none. */
+function parseWrappers(value: unknown, path: string): ConfigWrapper[] {
+  if (value === undefined || value === null) return [];
+  return array(value, path).map((w, i) => {
+    const p = `${path}[${String(i)}]`;
+    const wo = object(w, p);
+    const line = intOrNullAt(wo, "line", p) ?? 0;
+    if (wo.declaration === null || wo.declaration === undefined) return { line, declaration: null, problem: strOrNull(wo, "problem", p) };
+    const d = object(wo.declaration, `${p}.declaration`);
+    const m = object(d.method, `${p}.declaration.method`);
+    const method: ClientWrapper["method"] = {};
+    if (m.fixed !== undefined) method.fixed = str(m, "fixed", `${p}.declaration.method`);
+    if (m.argument !== undefined) method.argument = parseWrapperArgument(m.argument, `${p}.declaration.method.argument`);
+    if (m.default !== undefined) method.default = str(m, "default", `${p}.declaration.method`);
+    return {
+      line,
+      declaration: { module: str(d, "module", p), function: str(d, "function", p), url: parseWrapperArgument(d.url, `${p}.declaration.url`), method },
+      problem: null,
+    };
+  });
+}
+
 /** parseConfig checks a GET /api/v0/config body. */
 export function parseConfig(value: unknown): Config {
   const p = "config";
@@ -255,6 +313,7 @@ export function parseConfig(value: unknown): Config {
       const ko = object(k, `${p}.other_keys[${String(i)}]`);
       return { key: str(ko, "key", p), line: intOrNullAt(ko, "line", p) ?? 0, edited_by: strOrNull(ko, "edited_by", p) };
     }),
+    client_wrappers: parseWrappers(o.client_wrappers, `${p}.client_wrappers`),
     reindex: { path: str(reindex, "path", `${p}.reindex`), scope: str(reindex, "scope", `${p}.reindex`) },
     index_settings: o.index_settings === null || o.index_settings === undefined ? null : readIndexSettings(o.index_settings, `${p}.index_settings`, (m) => new ApiFormatError(m)),
     ignore: {

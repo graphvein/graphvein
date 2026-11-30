@@ -34,13 +34,13 @@ func TestFrozenFetchMethodKeepsUndefinedScope(t *testing.T) {
 		{Parent: 0, Bindings: map[string]facts.RouteBinding{"undefined": {Value: expr{Kind: "parameter"}}}},
 	}}
 	r := &resolver{files: map[string]facts.Facts{"a.ts": {Routes: d}}}
-	config := expr{Kind: "object", Keywords: []facts.RouteKeyword{{Name: "method", Value: expr{Kind: "undefined", Name: "undefined", Text: "undefined"}}}}
+	config := expr{Kind: "object"}.WithKeywords([]facts.RouteKeyword{{Name: "method", Value: expr{Kind: "undefined", Name: "undefined", Text: "undefined"}}})
 	frozen := r.freezeFetchConfig("a.ts", 0, config, nil)
-	if method := r.fetchMethod("a.ts", 1, frozen); method.Kind != "literal" || method.Name != "GET" {
+	if method := r.fetchMethod("a.ts", 1, frozen, false); method.Kind != "literal" || method.Name != "GET" {
 		t.Fatal("caller captured proven undefined", method)
 	}
 	frozen = r.freezeFetchConfig("a.ts", 1, config, nil)
-	if method := r.fetchMethod("a.ts", 0, frozen); method.Kind != "dynamic" {
+	if method := r.fetchMethod("a.ts", 0, frozen, false); method.Kind != "dynamic" {
 		t.Fatal("unknown source binding became global undefined", method)
 	}
 }
@@ -64,13 +64,13 @@ func TestWrapperUndefinedDefaultIsFetchOnly(t *testing.T) {
 }
 
 func TestFetchDefaultBinding(t *testing.T) {
-	post := expr{Kind: "object", Keys: []string{"method"}, Properties: map[string]expr{"method": {Kind: "literal", Name: "POST"}}}
+	post := expr{Kind: "object"}.WithKeys([]string{"method"}).WithProperties(map[string]expr{"method": {Kind: "literal", Name: "POST"}})
 	d := &facts.RouteFacts{URLScopes: []facts.RouteScope{{Parent: -1, Bindings: map[string]facts.RouteBinding{
 		"POST":   {Evaluation: &facts.URLBinding{Constant: true, Single: true, Value: post}},
 		"OPAQUE": {Evaluation: &facts.URLBinding{Constant: true, Single: true, Value: expr{Kind: "call_expression"}}},
 		"NIL":    {Evaluation: &facts.URLBinding{Constant: true, Single: true, Value: expr{Kind: "null"}}},
 		"VOID":   {Evaluation: &facts.URLBinding{Constant: true, Single: true, Value: expr{Kind: "undefined", Name: "undefined"}}},
-		"CHOICE": {Evaluation: &facts.URLBinding{Constant: true, Single: true, Value: expr{Kind: "ternary_expression", Parts: []expr{{Kind: "identifier", Name: "condition"}, post, {Kind: "null"}}}}},
+		"CHOICE": {Evaluation: &facts.URLBinding{Constant: true, Single: true, Value: expr{Kind: "ternary_expression"}.WithParts([]expr{{Kind: "identifier", Name: "condition"}, post, {Kind: "null"}})}},
 	}}}}
 	r := &resolver{files: map[string]facts.Facts{"a.ts": {Routes: d}}}
 	c := evaluationContext{file: "a.ts", env: &environment{values: map[string]localValue{
@@ -98,11 +98,11 @@ func TestFetchDefaultBinding(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			frozen := r.freezeFetchDefault(c, tc.value)
 			options := expr{Kind: "identifier", Name: "options"}
-			spread := facts.RouteKeyword{Value: expr{Kind: "spread_element", Parts: []expr{options}}}
+			spread := facts.RouteKeyword{Value: expr{Kind: "spread_element"}.WithParts([]expr{options})}
 			for _, supplied := range [][]expr{nil, {{Kind: "undefined"}}} {
-				w := wrapper{request: request{library: "fetch", config: expr{Kind: "object", Keywords: []facts.RouteKeyword{spread}}}, params: []facts.ClientParameter{{Name: "options", Default: frozen}}}
+				w := wrapper{request: request{library: "fetch", config: expr{Kind: "object"}.WithKeywords([]facts.RouteKeyword{spread})}, params: []facts.ClientParameter{{Name: "options", Default: frozen}}}
 				q := w.apply(supplied, "inner")
-				method := r.fetchMethod("a.ts", 0, q.config)
+				method := r.fetchMethod("a.ts", 0, q.config, false)
 				if method.Name != tc.want || tc.want == "" && method.Kind != "dynamic" {
 					t.Fatalf("default method: %+v, want %q", method, tc.want)
 				}
@@ -111,21 +111,26 @@ func TestFetchDefaultBinding(t *testing.T) {
 				forwarded := w.apply([]expr{{Kind: "identifier", Name: "options"}}, "inner")
 				w.request.config = forwarded.config
 				q = w.apply(nil, "outer")
-				if got := r.fetchMethod("a.ts", 0, q.config); got.Name != method.Name || got.Kind != method.Kind {
+				if got := r.fetchMethod("a.ts", 0, q.config, false); got.Name != method.Name || got.Kind != method.Kind {
 					t.Fatal("forwarding changed default", got, method)
 				}
 				if tc.want == "" {
 					member := expr{Kind: "member_expression", Object: &options, Name: "method"}
-					w.request.config = expr{Kind: "object", Keys: []string{"method"}, Properties: map[string]expr{"method": {Kind: "binary_expression", Operator: "??", Parts: []expr{member, defaultMethod()}}}}
+					w.request.config = expr{Kind: "object"}.WithKeys([]string{"method"}).WithProperties(map[string]expr{"method": expr{Kind: "binary_expression"}.WithOperator("??").WithParts([]expr{member, defaultMethod()})})
 					q = w.apply(supplied, "property")
-					if got := r.fetchMethod("a.ts", 0, q.config); got.Kind != "dynamic" {
+					if got := r.fetchMethod("a.ts", 0, q.config, false); got.Kind != "dynamic" {
 						t.Fatal("options.method default became known", got)
 					}
 				}
-				w.request.config = expr{Kind: "object", Keywords: []facts.RouteKeyword{spread, {Name: "method", Value: expr{Kind: "literal", Name: "PATCH"}}}}
+				w.request.config = expr{Kind: "object"}.WithKeywords([]facts.RouteKeyword{spread, {Name: "method", Value: expr{Kind: "literal", Name: "PATCH"}}})
 				q = w.apply(supplied, "override")
-				if got := r.fetchMethod("a.ts", 0, q.config); got.Name != "PATCH" {
+				if got := r.fetchInitRead("a.ts", 0, q.config, false, false); got.Name != "PATCH" {
 					t.Fatal("later own method did not override default", got)
+				}
+				// Rows FI-6 to FI-14 (T096): an unknown default may still
+				// supply a member that makes the Request constructor throw.
+				if got := r.fetchMethod("a.ts", 0, q.config, false); tc.want == "" && got.Kind != "dynamic" || tc.want != "" && got.Name != "PATCH" {
+					t.Fatal("init members of an unknown default", got)
 				}
 			}
 		})
@@ -181,7 +186,7 @@ func TestBudgetAndRecursionStayDynamic(t *testing.T) {
 func TestOpaquePrefixCannotBecomeParameter(t *testing.T) {
 	r := &resolver{files: map[string]facts.Facts{}}
 	ev := newEvaluation(r)
-	e := expr{Kind: "template_string", Parts: []expr{{Kind: "identifier", Name: "url"}, {Kind: "literal", Name: "/items"}}}
+	e := expr{Kind: "template_string"}.WithParts([]expr{{Kind: "identifier", Name: "url"}, {Kind: "literal", Name: "/items"}})
 	v := ev.expression(evaluationContext{}, e)[0]
 	a := r.attributes("a.ts", 0, request{library: "fetch", url: valueExpr(v, e)}, "GET", true, map[string]string{".": "/api"})
 	if a["path_template"] != nil || a["base"] != "unresolved" {
@@ -222,7 +227,7 @@ func TestObjectConversionHooksStayUnknown(t *testing.T) {
 
 func TestLoopObjectBuiltinShadowedByLocal(t *testing.T) {
 	c := evaluationContext{env: &environment{values: map[string]localValue{"Object": {values: valueSet{stringValue("shadow")}}}}}
-	keys := expr{Kind: "call_expression", Object: &expr{Kind: "member_expression", Name: "keys", Object: &expr{Kind: "identifier", Name: "Object"}}, Args: []expr{{Kind: "object", Properties: map[string]expr{}}}}
+	keys := expr{Kind: "call_expression", Object: &expr{Kind: "member_expression", Name: "keys", Object: &expr{Kind: "identifier", Name: "Object"}}, Args: []expr{expr{Kind: "object"}.WithProperties(map[string]expr{})}}
 	_, _, valid := newEvaluation(&resolver{}).statements(c, []facts.URLStatement{{Kind: "for_in_statement", Operator: "of", Expression: keys}})
 	if valid {
 		t.Fatal("shadowed Object.keys was evaluated as the builtin")

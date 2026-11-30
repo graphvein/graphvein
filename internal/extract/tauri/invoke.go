@@ -2,13 +2,13 @@ package tauri
 
 import (
 	"fmt"
-	"path"
 	"sort"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
 	"github.com/graphvein/graphvein/internal/lang/facts"
+	"github.com/graphvein/graphvein/internal/lang/typescript"
 )
 
 // site is one recognized invoke call: a direct or namespace call of
@@ -173,7 +173,7 @@ func (l *linker) direct(file string, c facts.ClientCall, imported bool) string {
 		}
 		return ""
 	}
-	if !imported || b.Module == "" || b.Value.Invalid {
+	if !imported || b.Module == "" || b.Value.Invalid() {
 		return ""
 	}
 	e := l.in.Modules.ImportBinding(file, b.Module, b.Export, path)
@@ -232,39 +232,16 @@ func (l *linker) forwards(s *site) (int, bool) {
 			if !bound || b.Value.Kind != "parameter" || at != d.ParameterScopes[s.call.Owner] {
 				return i, false
 			}
-			source, ok := l.ownerSource(s.file, s.call.Owner)
-			return i, ok && !writesParameter(source, arg.Name, mayHoldJSX(s.file))
+			// Row PW-C2 (T082): the parse-time write record replaces the
+			// T015c2 link-time lexer (ADR 0038 Revision 4).
+			if p.Written {
+				typescript.ParameterWriteTag("PW-C2")
+				return i, false
+			}
+			return i, true
 		}
 	}
 	return 0, false
-}
-
-// ownerSource returns the source text of a callable node, for the m1 write
-// check. A callable without a node span is not a wrapper.
-func (l *linker) ownerSource(file, owner string) ([]byte, bool) {
-	for _, n := range l.in.TypeScript[file].Nodes {
-		if n.Identity != owner || n.Span == nil {
-			continue
-		}
-		start, ok := l.offset(file, n.Span.StartLine, n.Span.StartColumn)
-		end, ok2 := l.offset(file, n.Span.EndLine, n.Span.EndColumn)
-		if !ok || !ok2 || end < start {
-			return nil, false
-		}
-		return l.in.Sources[file][start:end], true
-	}
-	return nil, false
-}
-
-// mayHoldJSX reports whether a file may contain JSX: every TypeScript or
-// JavaScript extension except .ts, .mts and .cts (a .js file may hold JSX
-// too, so the write check treats it like .jsx).
-func mayHoldJSX(file string) bool {
-	switch path.Ext(file) {
-	case ".ts", ".mts", ".cts":
-		return false
-	}
-	return true
 }
 
 func argument(args []facts.RouteExpr, i int) facts.RouteExpr {
@@ -287,7 +264,7 @@ func (l *linker) wrapperCallee(file string, c facts.ClientCall) string {
 		return ""
 	}
 	b, at, bound := clients.Binding(l.in.TypeScript, file, c.Scope, root)
-	if !bound || b.Value.Invalid {
+	if !bound || b.Value.Invalid() {
 		return ""
 	}
 	if b.Module != "" {

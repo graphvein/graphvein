@@ -31,3 +31,8 @@ type UnknownPrefixRow = upRow
 var UnknownPrefixRows = unknownPrefixContract
 
 var UnknownPrefixWebDefaultForms = upWebDefaultForms
+
+// SetFactoryTag installs the router-factory claim hook (T083, rows FR-1
+// to FR-4) and the factory-start claim hook (T092 Revision 3, rows FS-1
+// and FS-2) for the external tests.
+func SetFactoryTag(f func(tag string)) { frTagHook, fsTagHook = f, f }

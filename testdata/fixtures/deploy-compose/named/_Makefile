@@ -1,0 +1,10 @@
+DOCKER=podman
+DC ?= docker
+
+up:
+	$(DOCKER) compose -f stack/cdk-docker-compose.yml up
+	cd stack && docker compose -fpodman-stack.yaml up
+	# Not named: a variable assigned with ?= (the environment may set it).
+	$(DC) compose -f stack/not-named.yml up
+
+.PHONY: up

@@ -138,7 +138,7 @@ func TestAngularTemplateSyntax(t *testing.T) {
 		}
 	}
 	for _, d := range ts.Decorators {
-		if d.Class == "" || d.Callee.Span == nil {
+		if d.Class == "" || d.Callee.Span() == nil {
 			t.Fatal("metadata lost class or callee location", d)
 		}
 	}

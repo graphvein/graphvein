@@ -25,14 +25,20 @@ const (
 	goNetHTTP = "net/http"
 	goChi     = "chi"
 	goGin     = "gin"
+	// goEcho and goGorilla are echo v4 and gorilla/mux (task T098, rows
+	// GE-* and GM-*).
+	goEcho    = "echo"
+	goGorilla = "gorilla/mux"
 )
 
 // goRouterImports are the import paths whose package a GR-K1 file reads,
 // with the package name an unaliased import binds.
 var goRouterImports = map[string]struct{ framework, name string }{
-	"net/http":                 {goNetHTTP, "http"},
-	"github.com/go-chi/chi/v5": {goChi, "chi"},
-	"github.com/gin-gonic/gin": {goGin, "gin"},
+	"net/http":                    {goNetHTTP, "http"},
+	"github.com/go-chi/chi/v5":    {goChi, "chi"},
+	"github.com/gin-gonic/gin":    {goGin, "gin"},
+	"github.com/labstack/echo/v4": {goEcho, "echo"},
+	"github.com/gorilla/mux":      {goGorilla, "mux"},
 }
 
 // goImport is one name a file's imports bind.
@@ -75,10 +81,13 @@ type goModuleInfo struct {
 var goVerified = map[string][]string{
 	goChi: {"v5.2.4", "v5.5.0"},
 	goGin: {"v1.10.0", "v1.12.0"},
+	// T098: the echo and mux rows were checked against these sources.
+	goEcho:    {"v4.12.0", "v4.16.6"},
+	goGorilla: {"v1.7.3", "v1.8.1"},
 }
 
 // goModulePaths are the module paths of GR-V1's frameworks in go.mod.
-var goModulePaths = map[string]string{goChi: "github.com/go-chi/chi/v5", goGin: "github.com/gin-gonic/gin"}
+var goModulePaths = map[string]string{goChi: "github.com/go-chi/chi/v5", goGin: "github.com/gin-gonic/gin", goEcho: "github.com/labstack/echo/v4", goGorilla: "github.com/gorilla/mux"}
 
 // goObject is one router object (rows GR-K2, GR-K4, GR-O1-GR-O6): a
 // constructor site, the DefaultServeMux, a router-typed parameter or a
@@ -151,6 +160,8 @@ type goRegistration struct {
 	// registration and prefers a static route to a mounted one, so this
 	// registration may not serve the path.
 	sharedPath bool
+	// prefixRoute is set on a gorilla/mux PathPrefix route (GM-R2).
+	prefixRoute bool
 }
 
 // goLinker links the Go route payload of one index run.
@@ -273,6 +284,18 @@ type goLinker struct {
 	shapeDepth int
 	shapeIndex map[string]*goShapeRef
 	nodeIndex  map[string]goNodeRef
+	// opaques are the echo and mux routes the contract claims nothing
+	// for that GE-C2 and GM-C2 still count (T108); opaqueSeen keeps the
+	// ones read from evaluated syntax once.
+	opaques    []goOpaque
+	opaqueSeen map[string]bool
+	// echoPres are the echo Pre calls on proven echo objects (GE-C3);
+	// pathMW are the path middleware modes of each route they affect.
+	echoPres []goEchoPre
+	pathMW   map[string][]string
+	// precedenceRefused are the echo and mux routes GE-C2 or GM-C2 took
+	// every path of, unknown-prefix entries included.
+	precedenceRefused map[string]bool
 }
 
 // LinkGo emits the route nodes of Go's net/http ServeMux, chi v5 and gin
@@ -340,7 +363,7 @@ func runGoDepth(files map[string]facts.Facts, sources map[string][]byte, rules t
 		own: map[string][]string{}, names: map[string]goName{},
 		unread: map[string]map[string]int{}, counted: map[string]bool{},
 		wrappedAt: map[string]string{}, handlers: map[string]bool{}, mountRefused: map[string]bool{}, composed: map[*facts.GoExpr]bool{}, refused: map[int]bool{},
-		served: map[string][]goServe{}, servedKeys: map[string]bool{}, serveBlocked: map[string]bool{}, muxOpaque: map[string]bool{}, muxExtra: map[string][]goMuxExtra{}, muxOpaqueAt: map[string][]goAt{}, gates: map[string]*goGate{}, gateRefused: map[string]bool{}, gatePassed: map[string]bool{}, refusedWhy: map[string]string{}, hops: map[string]*mountHop{}, handleHops: map[*mountHop]goHandleHop{}, trees: map[string]map[string]bool{}, direct: map[string]bool{},
+		served: map[string][]goServe{}, servedKeys: map[string]bool{}, serveBlocked: map[string]bool{}, muxOpaque: map[string]bool{}, muxExtra: map[string][]goMuxExtra{}, muxOpaqueAt: map[string][]goAt{}, gates: map[string]*goGate{}, gateRefused: map[string]bool{}, gatePassed: map[string]bool{}, refusedWhy: map[string]string{}, precedenceRefused: map[string]bool{}, opaqueSeen: map[string]bool{}, pathMW: map[string][]string{}, hops: map[string]*mountHop{}, handleHops: map[*mountHop]goHandleHop{}, trees: map[string]map[string]bool{}, direct: map[string]bool{},
 		plainImports: map[string]map[string]goImport{}, shapeDepth: shapeDepth,
 	}
 	var recognized []string
@@ -543,6 +566,8 @@ func (l *goLinker) recognize(file string) bool {
 			router = false
 		}
 		older := imp.Module == "github.com/go-chi/chi" || strings.HasPrefix(imp.Module, "github.com/go-chi/chi/") && goMajor(strings.TrimPrefix(imp.Module, "github.com/go-chi/chi/")) && imp.Module != "github.com/go-chi/chi/v5"
+		// GE-K1: echo before v4 and other majors are not read.
+		older = older || !l.shadowed(imp.Module) && (imp.Module == "github.com/labstack/echo" || strings.HasPrefix(imp.Module, "github.com/labstack/echo/") && goMajor(strings.TrimPrefix(imp.Module, "github.com/labstack/echo/")) && imp.Module != "github.com/labstack/echo/v4")
 		for alias := range imp.Bindings {
 			if alias == "." {
 				if router {
@@ -576,6 +601,14 @@ func (l *goLinker) recognize(file string) bool {
 	}
 	l.imports[file] = out
 	l.tag("GR-K1")
+	for _, b := range out {
+		switch b.framework {
+		case goEcho:
+			l.tag("GE-K1")
+		case goGorilla:
+			l.tag("GM-K1")
+		}
+	}
 	return true
 }
 

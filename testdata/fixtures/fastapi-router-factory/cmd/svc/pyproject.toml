@@ -1,0 +1,11 @@
+# A package root for cmd/svc (the shared resolver's roots stand for the
+# installed packages a command line imports from).
+[project]
+name = "cmdsvc"
+version = "0.1.0"
+
+[tool.poe.tasks]
+# K7
+api = { cmd = "uvicorn --factory cmdapp.main:create_poe --port 8007" }
+# N7: an assignment to PYTHONPATH changes the search path.
+env = "PYTHONPATH=elsewhere uvicorn --factory cmdapp.main:neg_env"

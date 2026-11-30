@@ -20,6 +20,7 @@
 import { ChevronRight, CircleAlert, TriangleAlert, X } from "lucide-react";
 import { Suspense, lazy, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { httpArchitectureClient, type ArchitectureClient } from "@/api/architecture";
 import { ApiError } from "@/api/client";
 import { TRANSPORT_LABEL, endpointNoun, gapStatuses } from "@/api/categories";
 import {
@@ -37,8 +38,10 @@ import {
 import { httpFlowClient, type FlowClient } from "@/api/flow";
 import { httpSourceClient, type SourceClient } from "@/api/source";
 import { CodePeek } from "@/components/CodePeek";
+import { API_AREAS, NotReadLines, notReadFrameworks } from "@/components/NotReadLine";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MIN_TOP, VerticalSplit } from "@/components/VerticalSplit";
+import { useApiRequest } from "@/hooks/useApiRequest";
 import { useCalls } from "@/hooks/useCalls";
 import { useEndpointDetail } from "@/hooks/useEndpointDetail";
 import { useEndpoints } from "@/hooks/useEndpoints";
@@ -253,6 +256,9 @@ export interface ApiSectionProps {
   sourceClient?: SourceClient | undefined;
   /** Replaces the Flow tab's client in tests. */
   flowClient?: FlowClient | undefined;
+  /** Replaces the architecture client (the frameworks found, not read
+   * under the "none found" line, T084) in tests. */
+  architectureClient?: ArchitectureClient | undefined;
 }
 
 /** PEEK_HEIGHT_KEY is the localStorage key of the code peek height. */
@@ -303,7 +309,7 @@ function findPeekRow(box: HTMLElement | null, id: string): HTMLElement | null {
 }
 
 /** ApiSection renders the API section of the shell. */
-export function ApiSection({ status, client = httpClient, sourceClient = httpSourceClient, flowClient = httpFlowClient }: ApiSectionProps) {
+export function ApiSection({ status, client = httpClient, sourceClient = httpSourceClient, flowClient = httpFlowClient, architectureClient = httpArchitectureClient }: ApiSectionProps) {
   const hash = useHash();
   const params = useMemo(() => parseApiParams(hash), [hash]);
   const update = (patch: Partial<ApiParams>) => {
@@ -398,6 +404,14 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
   const flowMismatch = dataRun !== null && flowRun !== null && compareRuns(flowRun, dataRun) !== 0;
 
   const shown = data === null ? [] : data.transports.filter((t) => params.transport === "all" || t.transport === params.transport);
+  // T084, T096 B: the frameworks the manifests declare and Graphvein does
+  // not read, under the "none found" line when every shown transport has
+  // none, else in one quiet line below the strips (memos: gRPC beside its
+  // net/http routes). Asked once per index run.
+  const indexed = data !== null && data.index !== null && shown.length > 0;
+  const allNone = indexed && shown.every(noneFound);
+  const notReadRequest = useApiRequest(indexed ? JSON.stringify(["api-not-read", data.index?.finished_at ?? ""]) : null, (signal) => architectureClient.overview("production", { signal }));
+  const notRead = notReadRequest.state.kind === "ok" ? notReadFrameworks(notReadRequest.state.data.frameworks_not_read, API_AREAS) : [];
   const actions: CoverageActions = {
     openGap: (transport: Transport, category: GapCategory, root?: string | null) => {
       update({ gap: { transport, category }, ...(root !== undefined ? { root } : {}) });
@@ -728,7 +742,11 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
                   shown.map((t) => t.transport),
                   data.scope,
                 )}
+                <NotReadLines frameworks={notRead} className="mt-1" testId="api-not-read-frameworks" />
               </div>
+            )}
+            {!allNone && notRead.length > 0 && (
+              <NotReadLines frameworks={notRead} className="flex flex-none flex-wrap gap-x-5 gap-y-0.5 px-1 text-[12.5px]" testId="api-not-read-frameworks" />
             )}
           </>
         )}

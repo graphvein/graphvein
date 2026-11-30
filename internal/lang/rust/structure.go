@@ -74,10 +74,11 @@ const (
 	unreadMacroName       = "macro_name"
 	unreadUnrootedCrate   = "unrooted_crate_path"
 	unreadCfgModule       = "cfg_module_alternatives"
+	unreadNamespaces      = "namespace_candidates"
 )
 
 // unreadForms lists every default-branch form, for the contract test.
-var unreadForms = []string{unreadSyntaxError, unreadLoneCR, unreadLocalItem, unreadBlockModule, unreadImplAssoc, unreadEdition2015, unreadEditionUnknown, unreadExternalGlob, unreadUndeclaredCrate, unreadUndecidedCrate, unreadExternAlias, unreadMacroName, unreadUnrootedCrate, unreadCfgModule}
+var unreadForms = []string{unreadSyntaxError, unreadLoneCR, unreadLocalItem, unreadBlockModule, unreadImplAssoc, unreadEdition2015, unreadEditionUnknown, unreadExternalGlob, unreadUndeclaredCrate, unreadUndecidedCrate, unreadExternAlias, unreadMacroName, unreadUnrootedCrate, unreadCfgModule, unreadNamespaces}
 
 // structureTagHook is a test-only hook: every branch of the contract reports
 // its row id. It is nil in production.

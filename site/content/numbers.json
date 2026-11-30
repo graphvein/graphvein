@@ -1,15 +1,15 @@
 [
   {
     "id": "links-correct",
-    "show": "363 of 363",
+    "show": "765 of 765",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, current state | 363 | 363 | 0 | 100.0% [99.0%, 100.0%] | 0.0% [0.0%, 1.0%] |"
+    "quote": "| all three, extractors-65 | 765 | 765 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
   },
   {
     "id": "links-total",
-    "show": "363",
+    "show": "765",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, current state | 363 | 363 | 0 | 100.0% [99.0%, 100.0%] | 0.0% [0.0%, 1.0%] |"
+    "quote": "| all three, extractors-65 | 765 | 765 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
   },
   {
     "id": "false-links",
@@ -21,13 +21,13 @@
     "id": "precision",
     "show": "100.0%",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, current state | 363 | 363 | 0 | 100.0% [99.0%, 100.0%] | 0.0% [0.0%, 1.0%] |"
+    "quote": "| all three, extractors-65 | 765 | 765 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
   },
   {
     "id": "precision-low",
-    "show": "99.0%",
+    "show": "99.5%",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, current state | 363 | 363 | 0 | 100.0% [99.0%, 100.0%] | 0.0% [0.0%, 1.0%] |"
+    "quote": "| all three, extractors-65 | 765 | 765 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
   },
   {
     "id": "precision-first",
@@ -43,33 +43,33 @@
   },
   {
     "id": "recall-langflow",
-    "show": "27.8%",
+    "show": "99.6%",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| langflow | 167 | 167 | 100.0% [97.8%, 100.0%] | 160 | 416 | 27.8% |"
+    "quote": "| langflow | 558 | 2 | 99.6% [99.6%, 99.6%] |"
   },
   {
     "id": "recall-owncast",
-    "show": "81.5%",
+    "show": "92.6%",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| owncast | 22 | 22 | 100.0% [85.1%, 100.0%] | 22 | 5 | 81.5% (all adjudicated) |"
+    "quote": "| owncast | 25 | 2 | 92.6% [92.6%, 92.6%] |"
   },
   {
     "id": "recall-seerr",
     "show": "93.5%",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| seerr | 174 | 174 | 100.0% [97.8%, 100.0%] | 172 | 12 | 93.5% |"
+    "quote": "| seerr | 172 | 12 | 93.5% [93.5%, 93.5%] |"
   },
   {
     "id": "recall-app-langflow",
-    "show": "93.0%",
+    "show": "98.8%",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| langflow | `src/` | 160 | 12 | 93.0% (all adjudicated) |"
+    "quote": "| langflow | `src/` | 170 | 2 | 98.8% (all adjudicated) |"
   },
   {
     "id": "recall-app-owncast",
-    "show": "81.5%",
+    "show": "92.6%",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| owncast | `web/` | 22 | 5 | 81.5% (all adjudicated) |"
+    "quote": "| owncast | `web/` | 25 | 2 | 92.6% (all adjudicated) |"
   },
   {
     "id": "recall-app-seerr",
@@ -193,9 +193,9 @@
   },
   {
     "id": "release-version",
-    "show": "v0.2.1",
+    "show": "v0.3.0",
     "file": "README.md",
-    "quote": "**Preview release (v0.2.1); contributions welcome**"
+    "quote": "**Preview release (v0.3.0); contributions welcome**"
   },
   {
     "id": "go-version",

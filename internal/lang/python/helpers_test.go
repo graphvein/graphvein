@@ -43,20 +43,20 @@ func TestHelperArgumentBinding(t *testing.T) {
 		valid      bool
 		bound      int
 	}{
-		{"mixed", signature, facts.RouteExpr{Args: []facts.RouteExpr{arg}, Keywords: []facts.RouteKeyword{kw("c")}}, true, 2},
-		{"keywords", signature, facts.RouteExpr{Args: []facts.RouteExpr{arg}, Keywords: []facts.RouteKeyword{kw("b"), kw("c")}}, true, 3},
-		{"posonly keyword", signature, facts.RouteExpr{Keywords: []facts.RouteKeyword{kw("a"), kw("c")}}, false, 0},
+		{"mixed", signature, facts.RouteExpr{Args: []facts.RouteExpr{arg}}.WithKeywords([]facts.RouteKeyword{kw("c")}), true, 2},
+		{"keywords", signature, facts.RouteExpr{Args: []facts.RouteExpr{arg}}.WithKeywords([]facts.RouteKeyword{kw("b"), kw("c")}), true, 3},
+		{"posonly keyword", signature, facts.RouteExpr{}.WithKeywords([]facts.RouteKeyword{kw("a"), kw("c")}), false, 0},
 		{"missing kwonly", signature, facts.RouteExpr{Args: []facts.RouteExpr{arg}}, false, 0},
-		{"too many", signature, facts.RouteExpr{Args: []facts.RouteExpr{arg, arg, arg}, Keywords: []facts.RouteKeyword{kw("c")}}, false, 0},
-		{"unknown keyword", signature, facts.RouteExpr{Args: []facts.RouteExpr{arg}, Keywords: []facts.RouteKeyword{kw("c"), kw("d")}}, false, 0},
-		{"duplicate positional keyword", signature, facts.RouteExpr{Args: []facts.RouteExpr{arg, arg}, Keywords: []facts.RouteKeyword{kw("b"), kw("c")}}, false, 0},
-		{"duplicate keyword", signature, facts.RouteExpr{Args: []facts.RouteExpr{arg}, Keywords: []facts.RouteKeyword{kw("c"), kw("c")}}, false, 0},
-		{"star args", signature, facts.RouteExpr{Args: []facts.RouteExpr{{Kind: "list_splat"}}, Keywords: []facts.RouteKeyword{kw("c")}}, false, 0},
-		{"star kwargs", signature, facts.RouteExpr{Args: []facts.RouteExpr{arg}, Keywords: []facts.RouteKeyword{{Value: facts.RouteExpr{Kind: "dictionary_splat"}}}}, false, 0},
+		{"too many", signature, facts.RouteExpr{Args: []facts.RouteExpr{arg, arg, arg}}.WithKeywords([]facts.RouteKeyword{kw("c")}), false, 0},
+		{"unknown keyword", signature, facts.RouteExpr{Args: []facts.RouteExpr{arg}}.WithKeywords([]facts.RouteKeyword{kw("c"), kw("d")}), false, 0},
+		{"duplicate positional keyword", signature, facts.RouteExpr{Args: []facts.RouteExpr{arg, arg}}.WithKeywords([]facts.RouteKeyword{kw("b"), kw("c")}), false, 0},
+		{"duplicate keyword", signature, facts.RouteExpr{Args: []facts.RouteExpr{arg}}.WithKeywords([]facts.RouteKeyword{kw("c"), kw("c")}), false, 0},
+		{"star args", signature, facts.RouteExpr{Args: []facts.RouteExpr{{Kind: "list_splat"}}}.WithKeywords([]facts.RouteKeyword{kw("c")}), false, 0},
+		{"star kwargs", signature, facts.RouteExpr{Args: []facts.RouteExpr{arg}}.WithKeywords([]facts.RouteKeyword{{Value: facts.RouteExpr{Kind: "dictionary_splat"}}}), false, 0},
 		{"default omitted", []facts.PythonParameter{param("a", "positional", true, false)}, facts.RouteExpr{}, true, 0},
 		{"rebound", []facts.PythonParameter{param("a", "positional", false, true)}, facts.RouteExpr{Args: []facts.RouteExpr{arg}}, true, 0},
-		{"variadics", []facts.PythonParameter{param("a", "posonly", false, false), param("args", "varargs", false, false), param("kwargs", "kwargs", false, false)}, facts.RouteExpr{Args: []facts.RouteExpr{arg, arg}, Keywords: []facts.RouteKeyword{kw("a"), kw("unknown")}}, true, 1},
-		{"posonly missing despite kwargs", []facts.PythonParameter{param("a", "posonly", false, false), param("kwargs", "kwargs", false, false)}, facts.RouteExpr{Keywords: []facts.RouteKeyword{kw("a")}}, false, 0},
+		{"variadics", []facts.PythonParameter{param("a", "posonly", false, false), param("args", "varargs", false, false), param("kwargs", "kwargs", false, false)}, facts.RouteExpr{Args: []facts.RouteExpr{arg, arg}}.WithKeywords([]facts.RouteKeyword{kw("a"), kw("unknown")}), true, 1},
+		{"posonly missing despite kwargs", []facts.PythonParameter{param("a", "posonly", false, false), param("kwargs", "kwargs", false, false)}, facts.RouteExpr{}.WithKeywords([]facts.RouteKeyword{kw("a")}), false, 0},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			bound, valid := BindHelperArguments(test.parameters, test.call)

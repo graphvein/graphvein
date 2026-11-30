@@ -625,7 +625,7 @@
       "base_expression": "BASE",
       "library": "fetch",
       "method": null,
-      "method_expression": "POST",
+      "method_expression": "POST_ARG",
       "paths": [
         {
           "candidate_count": 0,
@@ -653,7 +653,7 @@
       "base_expression": "BASE",
       "library": "fetch",
       "method": null,
-      "method_expression": "options",
+      "method_expression": "'POST'",
       "paths": [
         {
           "candidate_count": 0,
@@ -673,6 +673,34 @@
     "edges": null,
     "file": "frontend.ts",
     "identity": "client_call:frontend.ts#run.DYNAMIC%20%27%2Ft015b-requests%27%403",
+    "line": 14
+  },
+  {
+    "attributes": {
+      "base": "unresolved",
+      "base_expression": "BASE",
+      "library": "fetch",
+      "method": null,
+      "method_expression": "options",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "dynamic",
+          "template": "/t015b-requests"
+        }
+      ],
+      "status": "dynamic",
+      "url_expression": "'/t015b-requests'",
+      "wrapper": "function:transport.ts#send"
+    },
+    "edges": null,
+    "file": "frontend.ts",
+    "identity": "client_call:frontend.ts#run.DYNAMIC%20%27%2Ft015b-requests%27%404",
     "line": 15
   },
   {
@@ -700,8 +728,35 @@
     },
     "edges": null,
     "file": "frontend.ts",
-    "identity": "client_call:frontend.ts#run.DYNAMIC%20%27%2Ft015b-requests%27%404",
+    "identity": "client_call:frontend.ts#run.DYNAMIC%20%27%2Ft015b-requests%27%405",
     "line": 29
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": null,
+      "method_expression": "'POST'",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "dynamic",
+          "template": "/t015b-requests"
+        }
+      ],
+      "status": "dynamic",
+      "url_expression": "'/t015b-requests'",
+      "wrapper": null
+    },
+    "edges": null,
+    "file": "frontend.ts",
+    "identity": "client_call:frontend.ts#run.DYNAMIC%20%27%2Ft015b-requests%27%406",
+    "line": 36
   },
   {
     "attributes": {
@@ -727,8 +782,35 @@
     },
     "edges": null,
     "file": "frontend.ts",
-    "identity": "client_call:frontend.ts#run.DYNAMIC%20%27%2Ft015b-requests%27%405",
+    "identity": "client_call:frontend.ts#run.DYNAMIC%20%27%2Ft015b-requests%27%407",
     "line": 37
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": null,
+      "method_expression": "POST",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "dynamic",
+          "template": "/t015b-requests"
+        }
+      ],
+      "status": "dynamic",
+      "url_expression": "'/t015b-requests'",
+      "wrapper": null
+    },
+    "edges": null,
+    "file": "frontend.ts",
+    "identity": "client_call:frontend.ts#run.DYNAMIC%20%27%2Ft015b-requests%27%408",
+    "line": 47
   },
   {
     "attributes": {
@@ -1317,7 +1399,7 @@
   {
     "attributes": {
       "base": "unresolved",
-      "base_expression": "process.env.API??'https://service.example'",
+      "base_expression": "process.env.API??'http://localhost:8080'",
       "library": "fetch",
       "method": "GET",
       "paths": [
@@ -1335,7 +1417,7 @@
         }
       ],
       "status": "linked",
-      "url_expression": "`${process.env.API??'https://service.example'}/t015b-requests`",
+      "url_expression": "`${process.env.API??'http://localhost:8080'}/t015b-requests`",
       "wrapper": null
     },
     "edges": [
@@ -1345,7 +1427,7 @@
           {
             "file": "frontend.ts",
             "span": {
-              "end_column": 73,
+              "end_column": 71,
               "end_line": 35,
               "start_column": 2,
               "start_line": 35
@@ -1354,13 +1436,13 @@
         ],
         "kind": "calls_route",
         "provenance": "inferred",
-        "source": "client_call:frontend.ts#run.GET%20%60%24%7Bprocess.env.API%3F%3F%27https%3A%2F%2Fservice.example%27%7D%2Ft015b-requests%60",
+        "source": "client_call:frontend.ts#run.GET%20%60%24%7Bprocess.env.API%3F%3F%27http%3A%2F%2Flocalhost%3A8080%27%7D%2Ft015b-requests%60",
         "target": "route:backend.ts#GET%20%2Ft015b-requests",
         "type": "edge"
       }
     ],
     "file": "frontend.ts",
-    "identity": "client_call:frontend.ts#run.GET%20%60%24%7Bprocess.env.API%3F%3F%27https%3A%2F%2Fservice.example%27%7D%2Ft015b-requests%60",
+    "identity": "client_call:frontend.ts#run.GET%20%60%24%7Bprocess.env.API%3F%3F%27http%3A%2F%2Flocalhost%3A8080%27%7D%2Ft015b-requests%60",
     "line": 35
   },
   {
@@ -1609,151 +1691,6 @@
   },
   {
     "attributes": {
-      "base": "none",
-      "library": "fetch",
-      "method": "POST",
-      "paths": [
-        {
-          "candidate_count": 0,
-          "candidates": [
-            "route:backend.ts#POST%20%2Ft015b-requests"
-          ],
-          "conditional": false,
-          "match": "exact",
-          "origin": null,
-          "resolution": "literal",
-          "status": "linked",
-          "template": "/t015b-requests"
-        }
-      ],
-      "status": "linked",
-      "url_expression": "'/t015b-requests'",
-      "wrapper": null
-    },
-    "edges": [
-      {
-        "confidence": 0.9,
-        "evidence": [
-          {
-            "file": "frontend.ts",
-            "span": {
-              "end_column": 64,
-              "end_line": 44,
-              "start_column": 2,
-              "start_line": 44
-            }
-          }
-        ],
-        "kind": "calls_route",
-        "provenance": "inferred",
-        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%4010",
-        "target": "route:backend.ts#POST%20%2Ft015b-requests",
-        "type": "edge"
-      }
-    ],
-    "file": "frontend.ts",
-    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%4010",
-    "line": 44
-  },
-  {
-    "attributes": {
-      "base": "none",
-      "library": "fetch",
-      "method": "POST",
-      "paths": [
-        {
-          "candidate_count": 0,
-          "candidates": [
-            "route:backend.ts#POST%20%2Ft015b-requests"
-          ],
-          "conditional": false,
-          "match": "exact",
-          "origin": null,
-          "resolution": "literal",
-          "status": "linked",
-          "template": "/t015b-requests"
-        }
-      ],
-      "status": "linked",
-      "url_expression": "'/t015b-requests'",
-      "wrapper": null
-    },
-    "edges": [
-      {
-        "confidence": 0.9,
-        "evidence": [
-          {
-            "file": "frontend.ts",
-            "span": {
-              "end_column": 54,
-              "end_line": 47,
-              "start_column": 2,
-              "start_line": 47
-            }
-          }
-        ],
-        "kind": "calls_route",
-        "provenance": "inferred",
-        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%4011",
-        "target": "route:backend.ts#POST%20%2Ft015b-requests",
-        "type": "edge"
-      }
-    ],
-    "file": "frontend.ts",
-    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%4011",
-    "line": 47
-  },
-  {
-    "attributes": {
-      "base": "unresolved",
-      "base_expression": "BASE",
-      "library": "fetch",
-      "method": "POST",
-      "paths": [
-        {
-          "candidate_count": 0,
-          "candidates": [
-            "route:backend.ts#POST%20%2Ft015b-requests"
-          ],
-          "conditional": false,
-          "match": "exact",
-          "origin": null,
-          "resolution": "literal",
-          "status": "linked",
-          "template": "/t015b-requests"
-        }
-      ],
-      "status": "linked",
-      "url_expression": "'/t015b-requests'",
-      "wrapper": "function:transport.ts#send"
-    },
-    "edges": [
-      {
-        "confidence": 0.9,
-        "evidence": [
-          {
-            "file": "frontend.ts",
-            "span": {
-              "end_column": 55,
-              "end_line": 14,
-              "start_column": 2,
-              "start_line": 14
-            }
-          }
-        ],
-        "kind": "calls_route",
-        "provenance": "inferred",
-        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%402",
-        "target": "route:backend.ts#POST%20%2Ft015b-requests",
-        "type": "edge"
-      }
-    ],
-    "file": "frontend.ts",
-    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%402",
-    "line": 14
-  },
-  {
-    "attributes": {
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
@@ -1792,13 +1729,13 @@
         ],
         "kind": "calls_route",
         "provenance": "inferred",
-        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%403",
+        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%402",
         "target": "route:backend.ts#POST%20%2Ft015b-requests",
         "type": "edge"
       }
     ],
     "file": "frontend.ts",
-    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%403",
+    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%402",
     "line": 16
   },
   {
@@ -1841,13 +1778,13 @@
         ],
         "kind": "calls_route",
         "provenance": "inferred",
-        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%404",
+        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%403",
         "target": "route:backend.ts#POST%20%2Ft015b-requests",
         "type": "edge"
       }
     ],
     "file": "frontend.ts",
-    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%404",
+    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%403",
     "line": 20
   },
   {
@@ -1890,13 +1827,13 @@
         ],
         "kind": "calls_route",
         "provenance": "inferred",
-        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%405",
+        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%404",
         "target": "route:backend.ts#POST%20%2Ft015b-requests",
         "type": "edge"
       }
     ],
     "file": "frontend.ts",
-    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%405",
+    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%404",
     "line": 27
   },
   {
@@ -1939,13 +1876,13 @@
         ],
         "kind": "calls_route",
         "provenance": "inferred",
-        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%406",
+        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%405",
         "target": "route:backend.ts#POST%20%2Ft015b-requests",
         "type": "edge"
       }
     ],
     "file": "frontend.ts",
-    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%406",
+    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%405",
     "line": 28
   },
   {
@@ -1988,62 +1925,14 @@
         ],
         "kind": "calls_route",
         "provenance": "inferred",
-        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%407",
+        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%406",
         "target": "route:backend.ts#POST%20%2Ft015b-requests",
         "type": "edge"
       }
     ],
     "file": "frontend.ts",
-    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%407",
+    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%406",
     "line": 30
-  },
-  {
-    "attributes": {
-      "base": "none",
-      "library": "fetch",
-      "method": "POST",
-      "paths": [
-        {
-          "candidate_count": 0,
-          "candidates": [
-            "route:backend.ts#POST%20%2Ft015b-requests"
-          ],
-          "conditional": false,
-          "match": "exact",
-          "origin": null,
-          "resolution": "literal",
-          "status": "linked",
-          "template": "/t015b-requests"
-        }
-      ],
-      "status": "linked",
-      "url_expression": "'/t015b-requests'",
-      "wrapper": null
-    },
-    "edges": [
-      {
-        "confidence": 0.9,
-        "evidence": [
-          {
-            "file": "frontend.ts",
-            "span": {
-              "end_column": 56,
-              "end_line": 36,
-              "start_column": 2,
-              "start_line": 36
-            }
-          }
-        ],
-        "kind": "calls_route",
-        "provenance": "inferred",
-        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%408",
-        "target": "route:backend.ts#POST%20%2Ft015b-requests",
-        "type": "edge"
-      }
-    ],
-    "file": "frontend.ts",
-    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%408",
-    "line": 36
   },
   {
     "attributes": {
@@ -2084,14 +1973,62 @@
         ],
         "kind": "calls_route",
         "provenance": "inferred",
-        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%409",
+        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%407",
         "target": "route:backend.ts#POST%20%2Ft015b-requests",
         "type": "edge"
       }
     ],
     "file": "frontend.ts",
-    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%409",
+    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%407",
     "line": 38
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "POST",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [
+            "route:backend.ts#POST%20%2Ft015b-requests"
+          ],
+          "conditional": false,
+          "match": "exact",
+          "origin": null,
+          "resolution": "literal",
+          "status": "linked",
+          "template": "/t015b-requests"
+        }
+      ],
+      "status": "linked",
+      "url_expression": "'/t015b-requests'",
+      "wrapper": null
+    },
+    "edges": [
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "frontend.ts",
+            "span": {
+              "end_column": 64,
+              "end_line": 44,
+              "start_column": 2,
+              "start_line": 44
+            }
+          }
+        ],
+        "kind": "calls_route",
+        "provenance": "inferred",
+        "source": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%408",
+        "target": "route:backend.ts#POST%20%2Ft015b-requests",
+        "type": "edge"
+      }
+    ],
+    "file": "frontend.ts",
+    "identity": "client_call:frontend.ts#run.POST%20%27%2Ft015b-requests%27%408",
+    "line": 44
   },
   {
     "attributes": {

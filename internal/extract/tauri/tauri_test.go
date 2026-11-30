@@ -74,13 +74,18 @@ func link(t *testing.T, files map[string]string) linked {
 		ts[p] = facts.Facts{Exports: map[string]string{}}
 	}
 	for i, p := range parsed {
-		if results[i].Err != nil || results[i].SyntaxError {
+		if results[i].Err != nil || results[i].SyntaxError && strings.HasSuffix(p, ".rs") {
 			t.Fatal(p, results[i].Err)
 		}
 		if strings.HasSuffix(p, ".rs") {
 			rs[p] = rust.Extract(p, sources[p], results[i].Root)
 		} else {
 			ts[p] = typescript.Extract(p, sources[p], results[i].Root)
+			if results[i].SyntaxError {
+				// As the index does (rows TS-F2 and PW-10).
+				ts[p] = typescript.RefuseSyntaxError(ts[p])
+				typescript.RefuseRecoveredParameters(ts[p].Routes)
+			}
 		}
 	}
 	nodes, edges, diagnostics := Link(Input{Rust: rs, Resolver: rust.NewModuleResolver(rs, sources), TypeScript: ts, Modules: typescript.NewModuleResolver(ts, sources), Sources: sources})
@@ -351,7 +356,10 @@ fn main() {
 	}
 }
 
-// m1: a callable that writes its parameter is not a wrapper.
+// m1: a callable that writes its parameter is not a wrapper. Since T082
+// the check reads the parse-time write record (rows PW-1..PW-10, PW-C2)
+// instead of the T015c2 lexer; every case of the lexer's tests is kept
+// here, through the real parse, extraction and link.
 func TestWrapperWrites(t *testing.T) {
 	for source, wrapper := range map[string]bool{
 		"export function w(cmd: string) { return invoke(cmd) }":                                     true,
@@ -366,6 +374,10 @@ func TestWrapperWrites(t *testing.T) {
 		"export function w(cmd: string) { const f = () => { cmd = 'o' }; f(); return invoke(cmd) }": false,
 		"export function w(cmd: string) { for (cmd of list) {} return invoke(cmd) }":                false,
 		"export function w(cmd: string) { arguments[0] = 'o'; return invoke(cmd) }":                 false,
+		// The lexer's own unit cases: strings and comments are not writes,
+		// a template substitution is code.
+		"export function w(cmd: string) { const s = '[cmd] = 1'; /* cmd++ */ return invoke(cmd) }": true,
+		"export function w(cmd: string) { const s = `${cmd = 'o'}`; return invoke(cmd) }":          false,
 	} {
 		files := app(proven)
 		files["web/main.ts"] = "import { invoke } from '@tauri-apps/api/core'\ndeclare const list: string[]\ndeclare const x: any\ndeclare function log(...a: any[]): void\n" + source + "\nexport const a = () => w('greet')\n"
@@ -375,69 +387,86 @@ func TestWrapperWrites(t *testing.T) {
 			t.Errorf("%s: wrapper %v, want %v", source, recognized, wrapper)
 		}
 	}
-	if writesParameter([]byte("function w(cmd) { const s = '[cmd] = 1'; /* cmd++ */ return f(cmd) }"), "cmd", false) {
-		t.Error("strings and comments are not writes")
-	}
-	if !writesParameter([]byte("function w(cmd) { const s = `${cmd = 'o'}`; return f(cmd) }"), "cmd", false) {
-		t.Error("a template substitution is code")
-	}
 }
 
-// Revision 3, MA1 (review 2 probes q1 and q2): the write check fails
-// closed. Every construct the lexer may read differently from JavaScript
-// rejects the wrapper, so none of these links its caller (Tauri would
-// receive 'other' where a write is hidden). The controls keep linking.
+// Revision 3, MA1 and review 3, MA3 (review probes q1-q4): the T015c2
+// lexer failed closed on every construct it might misread. The parse-time
+// record reads the real tree, so each probe that writes the parameter is
+// still no wrapper, and each that does not (an under-claim of the lexer,
+// marked "no write") is one now (ADR 0038 Revision 4). The controls keep
+// linking.
 func TestWrapperLexerFailsClosed(t *testing.T) {
-	prelude := "import { invoke } from '@tauri-apps/api/core'\ndeclare const ok: boolean\ndeclare const s: string\ndeclare let n: number | undefined\n"
+	prelude := "import { invoke } from '@tauri-apps/api/core'\ndeclare const ok: boolean\ndeclare const s: string\ndeclare let n: number | undefined\ndeclare const list: string[]\ndeclare function f(...a: any[]): any\ndeclare function g(...a: any[]): any\n"
 	for _, c := range []struct {
 		file, source string
 		wrapper      bool
 	}{
-		// q1 v1, v2: a regular expression after `)` was read as division,
-		// its quote then opened a string that hid the write.
+		// q1 v1, v2: a regular expression after `)` hid the write.
 		{"web/main.ts", "export function w(cmd: string) { if (ok) /'/.test(s); [cmd] = ['other']; return invoke(cmd) }", false},
 		{"web/main.ts", "export function w(cmd: string) { if (ok) /\"/.test(s); ({ cmd } = { cmd: 'other' }); return invoke(cmd) }", false},
-		// q1 v3: a plain destructuring write (found before as well).
+		// q1 v3: a plain destructuring write.
 		{"web/main.ts", "export function w(cmd: string) { [cmd] = ['other']; return invoke(cmd) }", false},
-		// q1 v4: a division after `++` was read as a regular expression.
+		// q1 v4: a division after `++`.
 		{"web/main.ts", "export function w(cmd: string) { let n = 1; n++ / 2, [cmd] = ['other'], n / 1; return invoke(cmd) }", false},
-		// q1 v5: a backtick in a misread regular expression opened a template.
+		// q1 v5: a backtick in a regular expression.
 		{"web/main.ts", "export function w(cmd: string) { while (ok) /`/.test(s), [cmd] = ['other']; return invoke(cmd) }", false},
-		// q1 v6: an identifier escape (c\u{6D}d is cmd).
+		// q1 v6: an identifier escape (c\u{6D}d is cmd): row PW-10.
 		{"web/main.ts", "export function w(cmd: string) { c\\u{6D}d++; return invoke(cmd) }", false},
 		// q1 V7: an apostrophe in JSX text.
 		{"web/view.tsx", "export function w(cmd: string) { const el = <p>Don't {([cmd] = ['other'])}</p>; return invoke(cmd) }", false},
 		// q2 u1: a regular expression after `}`.
 		{"web/main.ts", "export function w(cmd: string) { if (ok) {} /'/.test(s) && ([cmd] = ['other']); return invoke(cmd) }", false},
-		// q2 u3: the same across a line break.
-		{"web/main.ts", "export function w(cmd: string) { if (ok) /'/.test(s)\n  [cmd] = ['other']; return invoke(cmd) }", false},
-		// Review 3 MA3 (probes q3, q4): a TypeScript non-null assertion
-		// hid the write from both layers (a6, a7, d1, d2, d4) or made the
-		// next `/` read as a regular expression that swallowed it (a5).
+		// q2 u3 across a line break: without automatic semicolon
+		// insertion before `[`, this is `/'/.test(s)[cmd] = ['other']`, a
+		// member write (no write to cmd).
+		{"web/main.ts", "export function w(cmd: string) { if (ok) /'/.test(s)\n  [cmd] = ['other']; return invoke(cmd) }", true},
+		// The same with a semicolon writes cmd.
+		{"web/main.ts", "export function w(cmd: string) { if (ok) /'/.test(s);\n  [cmd] = ['other']; return invoke(cmd) }", false},
+		// Review 3 MA3 (probes q3, q4): non-null assertions.
 		{"web/main.ts", "export function w(cmd: string) { const x = (n! / 2, [cmd] = ['other'], n! / 1); return invoke(cmd) }", false},
 		{"web/main.ts", "export function w(cmd: string) { cmd! = 'other'; return invoke(cmd) }", false},
 		{"web/main.ts", "export function w(cmd: string) { cmd! += 'x'; return invoke(cmd) }", false},
 		{"web/main.ts", "export function w(cmd: string) { (cmd)! = 'other'; return invoke(cmd) }", false},
 		{"web/main.ts", "export function w(cmd?: string) { cmd!++; return invoke(cmd!) }", false},
 		{"web/main.ts", "export function w(cmd?: string) { if (!cmd) cmd! ??= 'other'; return invoke(cmd!) }", false},
-		{"web/main.ts", "export function w(cmd: string) { const v = [s][0]!; return invoke(cmd) }", false},
-		// Controls: `!==`, `!=` and the prefix `!` keep the wrapper.
+		// No write.
+		{"web/main.ts", "export function w(cmd: string) { const v = [s][0]!; return invoke(cmd) }", true},
+		// Controls: `!==`, `!=` and the prefix `!`.
 		{"web/main.ts", "export function w(cmd: string) { if (cmd !== s && cmd!=s && !ok && (!cmd)) return; return invoke(cmd) }", true},
 		{"web/main.ts", "export function w(cmd: string) { if (ok) return !ok; return invoke(cmd) }", true},
-		// Other unsure input: an unterminated string, template or comment,
-		// a non-ASCII identifier, a keyword before `/`, unbalanced brackets.
+		// An unterminated string (a syntax error: row PW-10).
 		{"web/main.ts", "export function w(cmd: string) { const t = 'a\n'; return invoke(cmd) }", false},
-		{"web/main.ts", "export function w(cmd: string) { const v = typeof /x/; return invoke(cmd) }", false},
-		{"web/main.ts", "export function w(cmd: string) { const \u00e9 = 1; return invoke(cmd) }", false},
-		{"web/main.ts", "export function w(cmd: string) { const r = (1) / 2; return invoke(cmd) }", false},
-		// Controls: q2 u2 (an apostrophe inside a template), a regular
-		// expression after `(` and a division after an identifier.
+		// No write: a keyword before a regular expression, a non-ASCII
+		// identifier (never the ASCII name: JavaScript does not normalise
+		// identifiers), a division after `)`.
+		{"web/main.ts", "export function w(cmd: string) { const v = typeof /x/; return invoke(cmd) }", true},
+		{"web/main.ts", "export function w(cmd: string) { const \u00e9 = 1; return invoke(cmd) }", true},
+		{"web/main.ts", "export function w(cmd: string) { const r = (1) / 2; return invoke(cmd) }", true},
+		// Controls: q2 u2, a regular expression after `(`, a division after
+		// an identifier, type arguments.
 		{"web/main.ts", "export function w(cmd: string) { const o = { k: `'` }; return invoke(cmd) }", true},
 		{"web/main.ts", "export function w(cmd: string) { const m = s.match(/'/); const h = s.length / 2; return invoke(cmd) }", true},
 		{"web/main.ts", "export function w(cmd: string) { const t: Array<string> = []; return invoke<string>(cmd) }", true},
-		// In a JSX file any `<` before an identifier rejects the wrapper.
-		{"web/view.tsx", "export function w(cmd: string) { return invoke<string>(cmd) }", false},
+		// Type arguments in a JSX file (no write).
+		{"web/view.tsx", "export function w(cmd: string) { return invoke<string>(cmd) }", true},
 		{"web/view.tsx", "export function w(cmd: string) { return invoke(cmd) }", true},
+		// The lexer's own unit cases as wrapper bodies: unterminated
+		// comment, template and regular expression, an unbalanced bracket
+		// (syntax errors, row PW-10); a template, a division and a regular
+		// expression, a regular expression after a line comment (no write).
+		{"web/main.ts", "export function w(cmd: string) { f(cmd) /* open\n return invoke(cmd) }", false},
+		{"web/main.ts", "export function w(cmd: string) { const t = `a${s}\n return invoke(cmd) }", false},
+		{"web/main.ts", "export function w(cmd: string) { const x = /abc\n return invoke(cmd) }", false},
+		{"web/main.ts", "export function w(cmd: string) { f(cmd) ) g(cmd); return invoke(cmd) }", false},
+		{"web/main.ts", "export function w(cmd: string) { g(cmd, 'x', `y${s}`); return invoke(cmd) }", true},
+		{"web/main.ts", "export function w(cmd: string) { const o = { b: 4 }; let d; const c = 2; o.b / c, d = /e/g; return invoke(cmd) }", true},
+		{"web/main.ts", "export function w(cmd: string) { let n = 1 // c\n/x/.test(s); return invoke(cmd) }", false},
+		{"web/main.ts", "export function w(cmd: string) { let n = 1; // c\n/x/.test(s); return invoke(cmd) }", true},
+		// The lexer's non-null cases: a write through `!`, the rest reads.
+		{"web/main.ts", "export function w(cmd: string) { cmd! = s; return invoke(cmd) }", false},
+		{"web/main.ts", "export function w(cmd: string) { f(cmd)!.b; return invoke(cmd!) }", true},
+		{"web/main.ts", "export function w(cmd: string) { list[0]!; return invoke(cmd) }", true},
+		{"web/main.ts", "export function w(cmd: string) { if (cmd !== s || !ok) return !cmd; return invoke(cmd) }", true},
 	} {
 		files := app(proven)
 		delete(files, "web/main.ts")
@@ -457,27 +486,6 @@ func TestWrapperLexerFailsClosed(t *testing.T) {
 		}
 		if recognized != c.wrapper || c.wrapper != (len(edges) == 1) {
 			t.Errorf("%s %s: wrapper %v (edges %v), want %v", c.file, c.source, recognized, edges, c.wrapper)
-		}
-	}
-	for source, unsure := range map[string]bool{
-		"f(cmd) /* open":         true,
-		"`a${b}":                 true,
-		"x = /abc":               true,
-		"a ) b":                  true,
-		"g(cmd, 'x', `y${z}`)":   false,
-		"a.b / c, d = /e/g":      false,
-		"n = 1 // c\n/x/.t(s)":   false,
-		"a! = b":                 true,
-		"f(a)!.b":                true,
-		"a[0]!":                  true,
-		"a !== b, !c, return !d": false,
-	} {
-		_, got := lexJS([]byte(source), false)
-		if strings.HasPrefix(source, "a )") {
-			got = writesParameter([]byte(source), "cmd", false)
-		}
-		if got != unsure {
-			t.Errorf("%q: unsure %v, want %v", source, got, unsure)
 		}
 	}
 }

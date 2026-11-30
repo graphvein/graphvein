@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/cargotoml"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 )
 
@@ -94,6 +95,12 @@ type Binding struct {
 	// only by import resolution, which resolves the rest of the path in
 	// each.
 	alternatives []string
+	// namespaces are the modules (crate root file "#" qualified name) in
+	// which import resolution found the binding's last segment among
+	// candidates of several sources that reach different targets (row
+	// RS-I1, namespace_candidates); set only by import resolution, which
+	// refuses the leaf for an importer outside any of them.
+	namespaces []string
 }
 
 // ModuleResolver resolves only current scanned inventory; no Cargo execution is used.
@@ -117,6 +124,72 @@ type ModuleResolver struct {
 	aliases map[string]map[string]bool
 	// roots are the crate roots read from manifests, in manifest order.
 	roots []crateRoot
+	// locks holds, per directory, the packages of its Cargo.lock; a nil
+	// entry is a lockfile that could not be read (T109 Revision 1: the
+	// reviewed external macros are exempt only at the versions read).
+	locks map[string][]cargotoml.LockedPackage
+	// manifests are the read manifests by directory (T109 Revision 3: the
+	// workspace root that owns the lockfile), unreadManifests the
+	// directories whose manifest could not be read (Revision 4).
+	manifests       map[string]manifest
+	unreadManifests map[string]bool
+	// cargoConfigs marks the directories holding a cargo configuration
+	// file that may change what cargo compiles (T109 Revision 5), and
+	// repositoryRoot reports that the indexed root holds `.git`.
+	cargoConfigs   map[string]bool
+	repositoryRoot bool
+	// tomlManifests are the manifests read whole with the TOML reader by
+	// directory, nil for one it does not read; cargoEnv marks the
+	// directories whose cargo configuration sets `[env]` (T109 Revision 7,
+	// rows CA-28 and CA-9).
+	tomlManifests map[string]cargotoml.Table
+	cargoEnv      map[string][]string
+}
+
+// CargoConfigDirs returns the directories whose `.cargo/config` and
+// `.cargo/config.toml` the lockfile rule reads (T109 Revision 6, row
+// CA-22): every directory from a manifest's up to the indexed root. The
+// caller reads them from disk, whatever the ignore rules, and passes them
+// to WithCargoConfig.
+func CargoConfigDirs(sources map[string][]byte) []string {
+	seen := map[string]bool{}
+	var out []string
+	for file := range sources {
+		if path.Base(file) != "Cargo.toml" {
+			continue
+		}
+		for d := path.Dir(file); ; d = path.Dir(d) {
+			if !seen[d] {
+				seen[d] = true
+				out = append(out, d)
+			}
+			if d == "." || d == "" || d == "/" {
+				break
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// WithCargoConfig records a cargo configuration file read from disk in
+// dir (T109 Revision 6); readable is false for one that could not be read.
+func (r *ModuleResolver) WithCargoConfig(dir, content string, readable bool) *ModuleResolver {
+	changes, env := cargoConfigEffects(content)
+	if !readable || changes {
+		r.cargoConfigs[dir] = true
+	}
+	r.cargoEnv[dir] = append(r.cargoEnv[dir], env...)
+	return r
+}
+
+// WithRepositoryRoot records whether the indexed root is a repository
+// root (it holds `.git`; T109 Revision 5): only then does a package with
+// no workspace manifest above it inside the indexed folder own its
+// lockfile.
+func (r *ModuleResolver) WithRepositoryRoot(root bool) *ModuleResolver {
+	r.repositoryRoot = root
+	return r
 }
 
 func (r *ModuleResolver) diagnostic(file, code, message string) {
@@ -127,14 +200,35 @@ func (r *ModuleResolver) diagnostic(file, code, message string) {
 func NewModuleResolver(files map[string]facts.Facts, sources map[string][]byte) *ModuleResolver {
 	r := &ModuleResolver{files: files, libraries: map[string][]*rustCrate{}, members: map[string][]*rustCrate{}, memo: map[string]Binding{}, seen: map[string]bool{}, strictMemo: map[string]Binding{}, packages: map[string]*cargoPackage{}, aliases: map[string]map[string]bool{}}
 	var manifests []string
+	r.locks = map[string][]cargotoml.LockedPackage{}
+	r.cargoConfigs = map[string]bool{}
+	r.cargoEnv = map[string][]string{}
+	r.tomlManifests = map[string]cargotoml.Table{}
 	for file := range sources {
+		if dir := path.Dir(file); path.Base(dir) == ".cargo" && (path.Base(file) == "config" || path.Base(file) == "config.toml") {
+			r.WithCargoConfig(path.Dir(dir), string(sources[file]), true)
+		}
 		if path.Base(file) == "Cargo.toml" {
 			manifests = append(manifests, file)
+			t, err := cargotoml.Parse(string(sources[file]))
+			if err != nil {
+				t = nil
+			}
+			r.tomlManifests[path.Dir(file)] = t
+		}
+		if path.Base(file) == "Cargo.lock" {
+			packages, err := cargotoml.ReadLock(string(sources[file]))
+			if err != nil {
+				packages = nil
+			}
+			r.locks[path.Dir(file)] = packages
 		}
 	}
 	sort.Strings(manifests)
 	read := map[string]manifest{}
+	r.manifests = read
 	unread := map[string]bool{}
+	r.unreadManifests = unread
 	for _, file := range manifests {
 		m, err := readManifest(string(sources[file]))
 		if err != nil {
@@ -622,7 +716,23 @@ func agree(a, b Binding) Binding {
 		return Binding{Ambiguous: true, cycle: a.cycle || b.cycle}
 	}
 	a.cycle = a.cycle || b.cycle
+	a.namespaces = mergeNamespaces(a.namespaces, b.namespaces)
 	return a
+}
+
+// mergeNamespaces returns the union of two namespaces lists.
+func mergeNamespaces(a, b []string) []string {
+	out := append([]string(nil), a...)
+	for _, m := range b {
+		found := false
+		for _, n := range out {
+			found = found || n == m
+		}
+		if !found {
+			out = append(out, m)
+		}
+	}
+	return out
 }
 
 func (r *ModuleResolver) library(name string) Binding {
@@ -726,6 +836,9 @@ func (r *ModuleResolver) ResolveImport(file string, scope int, text string) Bind
 				continue
 			}
 			b := r.path(c, q, scope, file, text)
+			if b.refused == "" && !visibleCandidates(c, q, b.namespaces) {
+				b = Binding{refused: unreadNamespaces}
+			}
 			if b.refused != "" {
 				refused = b.refused
 				continue
@@ -737,6 +850,41 @@ func (r *ModuleResolver) ResolveImport(file string, scope int, text string) Bind
 		return Binding{refused: refused}
 	}
 	return result
+}
+
+// visibleCandidates reports whether an importer in module q of crate c may
+// see every candidate of the modules in which import resolution found the
+// leaf's last segment in several sources (row RS-I1, T097). A `use` leaf
+// imports the name in each of Rust's namespaces (type, value, macro) where
+// it is visible from the importer; rustc ignores a candidate the importer
+// cannot see. Graphvein does not read visibility, so it proves visibility
+// only for the module itself and its descendants, which see its private
+// items too.
+func visibleCandidates(c *rustCrate, q string, namespaces []string) bool {
+	for _, m := range namespaces {
+		root, mod, _ := strings.Cut(m, "#")
+		if root != c.root || mod != "" && q != mod && !strings.HasPrefix(q, mod+".") {
+			return false
+		}
+	}
+	return true
+}
+
+// candidateTarget is the target an import edge would name for a candidate
+// binding of a name: "" when the source supplies nothing, "?" when it
+// supplies something Graphvein cannot place (an ambiguous name).
+func candidateTarget(b Binding) string {
+	switch {
+	case b.Ambiguous:
+		return "?"
+	case b.External != "":
+		return "external:" + b.External
+	case b.File != "":
+		return "file:" + b.File
+	case b.refused != "":
+		return "?"
+	}
+	return ""
 }
 
 func (r *ModuleResolver) lookup(c *rustCrate, q, name string) Binding {
@@ -788,7 +936,11 @@ func (r *ModuleResolver) scopeName(file string, scope int, c *rustCrate, q, name
 			return Binding{Ambiguous: true}, true
 		}
 		v := items[0]
-		return Binding{File: file, Scope: scope, Identity: v.Identity, Name: name, Constant: v.Constant, Value: v.Value, crate: c, module: q}, true
+		b := Binding{File: file, Scope: scope, Identity: v.Identity, Name: name, Constant: v.Constant, Value: v.Value, crate: c, module: q}
+		if r.strict && !local {
+			r.markNamespaces(&b, file, scope, c, q, name, fromItem)
+		}
+		return b, true
 	}
 	if !local {
 		child := facts.Join(q, name)
@@ -797,6 +949,9 @@ func (r *ModuleResolver) scopeName(file string, scope int, c *rustCrate, q, name
 				// Several `mod` items with this name (cfg alternatives):
 				// import resolution continues in each.
 				m.alternatives = alts
+			}
+			if r.strict {
+				r.markNamespaces(&m, file, scope, c, q, name, fromModule)
 			}
 			return m, true
 		}
@@ -813,25 +968,168 @@ func (r *ModuleResolver) scopeName(file string, scope int, c *rustCrate, q, name
 		// unknown-edition crate claims nothing.
 		follow = editionRefusal(c)
 	}
+	if follow != "" {
+		for _, imp := range s.Imports {
+			if _, ok := imp.Bindings[name]; ok && name != "_" && name != "*" {
+				return Binding{refused: follow}, true
+			}
+		}
+	}
+	if explicit, found := r.explicitImport(file, scope, c, q, name, false); found {
+		if r.strict && !local {
+			r.markNamespaces(&explicit, file, scope, c, q, name, fromExplicit)
+		}
+		return explicit, true
+	}
+	return r.globImport(file, scope, c, q, name, follow)
+}
+
+// explicitImport resolves name through the explicit (non-glob) `use`
+// bindings of a scope. An import whose path starts with the name it binds
+// (`use same::same`) cannot provide its own first segment: the resolver
+// reads that segment from the extern prelude, or, with child set (the scope
+// has a child module of that name, which Rust's paths reach first), as that
+// module.
+func (r *ModuleResolver) explicitImport(file string, scope int, c *rustCrate, q, name string, child bool) (Binding, bool) {
+	s := r.files[file].Rust.Scopes[scope]
 	var explicit Binding
 	found := false
 	for _, imp := range s.Imports {
 		if target, ok := imp.Bindings[name]; ok && name != "_" && name != "*" {
-			if follow != "" {
-				return Binding{refused: follow}, true
-			}
 			// The import currently being defined cannot provide its own first
 			// segment (notably the macro import async_trait::async_trait).
-			if target == name || strings.HasPrefix(target, name+"::") {
+			switch {
+			case child && strings.HasPrefix(target, name+"::"):
+				target = "self::" + target
+			case target == name || strings.HasPrefix(target, name+"::"):
 				target = "::" + target
 			}
 			explicit = agree(explicit, r.path(c, q, scope, file, target))
 			found = true
 		}
 	}
-	if found {
-		return explicit, true
+	return explicit, found
+}
+
+// Sources of a name in a module scope, in the order the resolver reads
+// them (markNamespaces).
+const (
+	fromItem = iota
+	fromModule
+	fromExplicit
+)
+
+// markNamespaces records, for import resolution (row RS-I1, T097), that
+// name has candidates in several sources of module q that reach different
+// targets. Rust keeps a module's names in three namespaces (type, value,
+// macro): an item, a child module, explicit imports and glob imports of one
+// name may coexist when they fill different namespaces, and a `use` leaf
+// imports each one the importer can see. b is the candidate the resolver
+// picks (an item, a child module, or the explicit imports); the sources
+// after it in that order are the others. Cycles add no candidate (a glob
+// cycle brings back the same names).
+func (r *ModuleResolver) markNamespaces(b *Binding, file string, scope int, c *rustCrate, q, name string, from int) {
+	targets := map[string]bool{}
+	if t := candidateTarget(*b); t != "" {
+		targets[t] = true
 	}
+	add := func(v Binding) {
+		if v.cycle && bindingKey(v) == "" {
+			return
+		}
+		if t := candidateTarget(v); t != "" {
+			targets[t] = true
+		}
+	}
+	if from == fromItem {
+		add(r.moduleBinding(c, facts.Join(q, name)))
+	}
+	if from == fromItem || from == fromModule {
+		if v, found := r.explicitImport(file, scope, c, q, name, from == fromModule); found {
+			add(v)
+		}
+	}
+	if v, found := r.globImport(file, scope, c, q, name, editionRefusal(c)); found {
+		add(v)
+	}
+	if len(targets) < 2 {
+		return
+	}
+	// The importer sees the picked candidate where its visibility reaches:
+	// the least visible of the declarations behind it.
+	sc := r.files[file].Rust.Scopes[scope]
+	var mods []string
+	switch from {
+	case fromItem:
+		for _, it := range sc.Items[name] {
+			mods = append(mods, it.Visibility)
+		}
+	case fromModule:
+		for _, d := range r.files[file].Modules {
+			if d.Scope == sc.Module && fileName(d.Name) == fileName(name) {
+				mods = append(mods, d.Visibility)
+			}
+		}
+	case fromExplicit:
+		for _, imp := range sc.Imports {
+			if _, ok := imp.Bindings[name]; ok {
+				mods = append(mods, imp.Visibility)
+			}
+		}
+	}
+	within, everywhere := "", len(mods) > 0
+	if len(mods) == 0 {
+		within = q
+	}
+	for _, v := range mods {
+		m, all := visibleWithin(v, q)
+		if !all {
+			if everywhere || len(m) > len(within) {
+				within = m
+			}
+			everywhere = false
+		}
+	}
+	if !everywhere {
+		b.namespaces = mergeNamespaces(b.namespaces, []string{c.root + "#" + within})
+	}
+}
+
+// visibleWithin returns the module (qualified name in the crate) whose
+// descendants a declaration of module q with visibility modifier vis (as
+// facts store it, without white space) is visible to, or everywhere for
+// `pub`. `pub(in path)` is read only for a `crate::` path; any other form
+// counts as private (visible within q), which no declaration is less than.
+func visibleWithin(vis, q string) (string, bool) {
+	switch {
+	case vis == "pub":
+		return "", true
+	case vis == "pub(crate)" || vis == "crate":
+		return "", false
+	case vis == "pub(super)":
+		if i := strings.LastIndex(q, "."); i >= 0 {
+			return q[:i], false
+		}
+		return "", false
+	case strings.HasPrefix(vis, "pub(incrate") && strings.HasSuffix(vis, ")"):
+		path := strings.TrimSuffix(strings.TrimPrefix(vis, "pub(incrate"), ")")
+		if path == "" {
+			return "", false
+		}
+		if strings.HasPrefix(path, "::") {
+			m := strings.ReplaceAll(strings.TrimPrefix(path, "::"), "::", ".")
+			if q == m || strings.HasPrefix(q, m+".") {
+				return m, false
+			}
+		}
+	}
+	return q, false
+}
+
+// globImport resolves name through the glob `use` declarations of a scope.
+// follow is the edition refusal of following them (row RS-I4).
+func (r *ModuleResolver) globImport(file string, scope int, c *rustCrate, q, name, follow string) (Binding, bool) {
+	s := r.files[file].Rust.Scopes[scope]
 	var glob Binding
 	opaque := ""
 	for _, imp := range s.Imports {
@@ -956,6 +1254,8 @@ func (r *ModuleResolver) follow(b Binding, parts []string) Binding {
 		if b.Ambiguous || b.cycle || b.refused != "" {
 			return b
 		}
+		// Only the last segment's candidates count (row RS-I1).
+		b.namespaces = nil
 		if b.External != "" {
 			b.Name = strings.TrimPrefix(b.Name+"::"+name, "::")
 			continue
@@ -1088,6 +1388,7 @@ func LinkWithResolver(files map[string]facts.Facts, r *ModuleResolver) ([]contra
 	nodes := map[string]contract.Node{}
 	var edges []contract.Edge
 	diagnostics := append([]contract.Diagnostic{}, r.diagnostics...)
+	methods := newMethodResolver(r)
 	for _, file := range facts.Paths(files) {
 		f := files[file]
 		f.UnknownSites = nil
@@ -1169,7 +1470,10 @@ func LinkWithResolver(files map[string]facts.Facts, r *ModuleResolver) ([]contra
 			}
 			kind, _, _, _ := contract.ParseIdentity(b.Identity)
 			if (kind == "function" || kind == "method") && !b.Ambiguous {
+				methodTag(existingCallRow(call))
 				edges = append(edges, facts.Edge("calls", call.Source, b.Identity, file, call.Span))
+			} else if id := methods.resolve(file, call); id != "" {
+				edges = append(edges, facts.Edge("calls", call.Source, id, file, call.Span))
 			} else if b.External != "" && (b.External != call.Name || strings.Contains(call.Name, "::")) || (!call.Shadowed && facts.Builtin(strings.Split(call.Name, "::")[0], "std core alloc drop size_of size_of_val align_of align_of_val Some Ok Err Vec String Box Option Result")) {
 				ext++
 			} else {

@@ -60,7 +60,7 @@ func (r *resolver) setupHeyAPI(sources map[string][]byte, rules testscope.Rules,
 			continue
 		}
 		config := e.Args[0]
-		if config.Kind != "object" || config.Invalid {
+		if config.Kind != "object" || config.Invalid() {
 			continue
 		}
 		out, ok := property(config, "output")
@@ -79,8 +79,8 @@ func (r *resolver) setupHeyAPI(sources map[string][]byte, rules testscope.Rules,
 			continue
 		}
 		axios := false
-		for _, plugin := range plugins.Parts {
-			if plugin.Kind == "object" && !plugin.Invalid {
+		for _, plugin := range plugins.Parts() {
+			if plugin.Kind == "object" && !plugin.Invalid() {
 				plugin, _ = property(plugin, "name")
 			}
 			if plugin.Kind == "literal" && plugin.Name == "@hey-api/client-axios" {
@@ -141,7 +141,7 @@ func (r *resolver) setupHeyAPI(sources map[string][]byte, rules testscope.Rules,
 			}
 		}
 		if initial.Kind != "" {
-			if initial.Kind != "object" || initial.Invalid {
+			if initial.Kind != "object" || initial.Invalid() {
 				client.base = baseAssignment{kind: "unresolved", expression: "initializer config"}
 			} else if v, ok := property(initial, "baseURL"); ok {
 				client.base = r.heyBase(clientFile, 0, v)
@@ -166,13 +166,13 @@ func (r *resolver) setupHeyAPI(sources map[string][]byte, rules testscope.Rules,
 					continue
 				}
 				config := arg(call.Args, 0)
-				if call.Scope != 0 || call.Conditional || testscope.Classify(file, rules) == testscope.Test || len(call.Args) != 1 || config.Kind != "object" || config.Invalid {
+				if call.Scope != 0 || call.Conditional || testscope.Classify(file, rules) == testscope.Test || len(call.Args) != 1 || config.Kind != "object" || config.Invalid() {
 					unresolved = true
 					continue
 				}
 				if base, ok := property(config, "baseURL"); ok {
 					ownBases := 0
-					for _, entry := range config.Keywords {
+					for _, entry := range config.Keywords() {
 						if entry.Name == "baseURL" {
 							ownBases++
 						}
@@ -187,8 +187,8 @@ func (r *resolver) setupHeyAPI(sources map[string][]byte, rules testscope.Rules,
 			for _, call := range d.Clients {
 				e := call.Expression
 				var receiver expr
-				if e.Kind == "config_mutation" && len(e.Parts) > 0 {
-					receiver = e.Parts[0]
+				if e.Kind == "config_mutation" && len(e.Parts()) > 0 {
+					receiver = e.Parts()[0]
 					for receiver.Object != nil {
 						receiver = *receiver.Object
 					}
@@ -240,8 +240,8 @@ func (r *resolver) heyRequest(file string, c facts.ClientCall) (request, bool) {
 	}
 	f := *e.Object
 	receiver := *f.Object
-	if receiver.Kind == "binary_expression" && receiver.Operator == "??" && len(receiver.Parts) == 2 {
-		p := receiver.Parts[0]
+	if receiver.Kind == "binary_expression" && receiver.Operator() == "??" && len(receiver.Parts()) == 2 {
+		p := receiver.Parts()[0]
 		if p.Kind != "member_expression" || p.Name != "client" || p.Object == nil || p.Object.Kind != "identifier" {
 			return request{}, false
 		}
@@ -249,7 +249,7 @@ func (r *resolver) heyRequest(file string, c facts.ClientCall) (request, bool) {
 		if !ok || b.Value.Kind != "parameter" || at != r.heyFunctionScope(file, c.Scope) {
 			return request{}, false
 		}
-		receiver = receiver.Parts[1]
+		receiver = receiver.Parts()[1]
 	}
 	v := r.resolve(file, c.Scope, receiver, 0, nil)
 	if v.kind != "hey-api" {
@@ -271,7 +271,7 @@ func (r *resolver) heyRequest(file string, c facts.ClientCall) (request, bool) {
 		q.url.Text = url.Text
 	}
 	count, invalid := 0, false
-	for _, entry := range q.config.Keywords {
+	for _, entry := range q.config.Keywords() {
 		if entry.Name == "url" {
 			count++
 		}
@@ -279,7 +279,7 @@ func (r *resolver) heyRequest(file string, c facts.ClientCall) (request, bool) {
 			spread := entry.Value
 			// A1 proves the generated Options type excludes URL. Only that
 			// immediate parameter spread is admitted; arbitrary spreads are gaps.
-			if spread.Kind != "spread_element" || len(spread.Parts) != 1 {
+			if spread.Kind != "spread_element" || len(spread.Parts()) != 1 {
 				invalid = true
 				continue
 			}
@@ -288,7 +288,7 @@ func (r *resolver) heyRequest(file string, c facts.ClientCall) (request, bool) {
 			if count == 0 {
 				continue
 			}
-			p := spread.Parts[0]
+			p := spread.Parts()[0]
 			b, at, ok := r.binding(file, c.Scope, p.Name)
 			if p.Kind != "identifier" || !ok || b.Value.Kind != "parameter" || at != r.heyFunctionScope(file, c.Scope) {
 				invalid = true
@@ -437,19 +437,19 @@ func heySecurity(q request) (any, bool) {
 		tagAuth("DAD/absent")
 		return nil, false
 	}
-	if q.config.Invalid && !onlySpreads(q.config) || v.Kind != "array" {
+	if q.config.Invalid() && !onlySpreads(q.config) || v.Kind != "array" {
 		tagAuth("DA-H1/unknown")
 		return "unknown", true
 	}
 	out := []map[string]string{}
-	for _, entry := range v.Parts {
-		if entry.Kind != "object" || entry.Invalid || entry.Spread {
+	for _, entry := range v.Parts() {
+		if entry.Kind != "object" || entry.Invalid() || entry.Spread() {
 			tagAuth("DA-H1/unknown")
 			return "unknown", true
 		}
 		m := map[string]string{}
-		for _, key := range entry.Keys {
-			value := entry.Properties[key]
+		for _, key := range entry.Keys() {
+			value := entry.Properties()[key]
 			known := false
 			for _, k := range heySecurityKeys {
 				known = known || k == key
@@ -470,7 +470,7 @@ func heySecurity(q request) (any, bool) {
 // keyed properties and spreads only (the generated options object spreads
 // the caller's options): the property map is then exact for its keys.
 func onlySpreads(e expr) bool {
-	for _, entry := range e.Keywords {
+	for _, entry := range e.Keywords() {
 		if entry.Name == "__proto__" || entry.Name == "" && entry.Value.Kind != "spread_element" {
 			return false
 		}

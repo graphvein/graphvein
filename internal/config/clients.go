@@ -15,6 +15,11 @@ type Clients struct {
 	// LinkGeneratedOutput (clients.link_generated_output) links the client
 	// calls of committed bundler output, which are not linked by default.
 	LinkGeneratedOutput bool
+	// Wrappers are the valid clients.wrappers declarations (ADR 0097), in
+	// file order; WrapperProblems the entries that are ignored, which the
+	// index reports as client_wrapper_invalid diagnostics.
+	Wrappers        []ClientWrapper
+	WrapperProblems []WrapperProblem
 }
 
 func decodeClients(n *yaml.Node) (Clients, error) {
@@ -25,13 +30,20 @@ func decodeClients(n *yaml.Node) (Clients, error) {
 	seen := map[string]bool{}
 	for i := 0; i < len(n.Content); i += 2 {
 		k, v := n.Content[i], n.Content[i+1]
-		if k.Kind != yaml.ScalarNode || k.Tag != "!!str" || k.Value != "base_paths" && k.Value != "link_generated_output" {
+		if k.Kind != yaml.ScalarNode || k.Tag != "!!str" || k.Value != "base_paths" && k.Value != "link_generated_output" && k.Value != "wrappers" {
 			return c, fmt.Errorf("unknown clients key %s", k.Value)
 		}
 		if seen[k.Value] {
 			return c, fmt.Errorf("duplicate clients key %s", k.Value)
 		}
 		seen[k.Value] = true
+		if k.Value == "wrappers" {
+			var err error
+			if c.Wrappers, c.WrapperProblems, err = decodeWrappers(v); err != nil {
+				return c, err
+			}
+			continue
+		}
 		if k.Value == "link_generated_output" {
 			if v.Kind != yaml.ScalarNode || v.Tag != "!!bool" || v.Decode(&c.LinkGeneratedOutput) != nil {
 				return c, fmt.Errorf("clients.link_generated_output must be true or false")

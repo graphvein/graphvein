@@ -1,7 +1,7 @@
 # HTTP route extraction
 
 ADRs 0013–0016 define the shared model. Express, FastAPI and Axum use cached syntax
-candidates and composition on every run (extractors-64, contract v1). Go routers
+candidates and composition on every run (extractors-65, contract v1). Go routers
 (net/http, chi, gin; ADR 0076) have their own section below. Next.js
 route handlers and Pages Router API files (ADR 0077) are at the end.
 
@@ -245,7 +245,11 @@ emit no handler edge.
 ## FastAPI (ADR 0015)
 
 Recognize external imports only: FastAPI/APIRouter from fastapi, FastAPI from
-fastapi.applications, and APIRouter from fastapi.routing. Aliases and namespace
+fastapi.applications, and APIRouter from fastapi.routing. An `APIRouter(...)`
+call with a positional argument (a `*` unpack aside) is no router, and a
+`FastAPI(...)` call with one is no app: both `__init__`s are keyword-only,
+so the call raises `TypeError` (FastAPI 0.161.1; T092), and registrations on
+it give no route. Aliases and namespace
 imports work; scanned modules shadow installed packages. Use the shared
 [Python resolver](../lang/python-resolution.md) for bindings, handlers and
 prefixes. Local apps/routers count within their binding function's body.
@@ -369,7 +373,33 @@ strongest resolution and become unconditional if any chain is unconditional.
 
 Includes/mounts in if/elif/else, match cases, loop bodies/else, except/try-else,
 or conditional expressions set conditional=true. Try bodies, finally, with and
-the object's binding function body are unconditional. Cycles terminate per
+the object's binding function body are unconditional. A registration (an HTTP
+decorator, `api_route`, `add_api_route`) in the same contexts of its module or
+function body (under an `if`, in a loop, a match case, an except clause or an
+else) marks every path of that route node conditional (T092; paths and
+templates unchanged); a registration in a router factory follows FR-4 for the
+factory's instances instead. A registration inside a function body (a
+method or nested function included) runs only when that function runs: its
+paths are unconditional only through a router-factory instance (FR-2),
+when the function is an ADR 0019 helper with at least one unconditional
+bound call (a call whose arguments bind a proven app or router), or when
+the function is started (rows FS-1 to FS-4 below, T092 Revisions 3 and 4);
+otherwise (a function never called, or called in a way no row models)
+every path of the route node is conditional, never removed (T092
+Revision 1). The same holds for an include or mount (an `include_router`,
+`mount` or Starlette `Mount` list) inside a function body: its chain is
+unconditional relative to the body, as above, only when the function is
+such a called helper (its helper-context chains carry the call's
+condition) or a started function; otherwise the chain is conditional and
+its paths stay (T092 Revision 2). In a started function, registrations,
+includes and mounts keep the conditionality of their own statement
+context in its body. An app built in
+`def create_app(): ...; app.include_router(...)` that no row starts (for
+example one started only by a command line row FS-4 does not read) is such a
+case: every path through those includes is kept, conditional. A class body counts as the body that contains the
+class, under the class statement's own context: a class under an `if`, in
+a loop, a match case, an except clause or an else makes the registrations,
+includes and mounts in its body conditional (T092 Revision 2). Cycles terminate per
 chain. Unavailable prefixes/mounts and unreachable routers reuse the shared
 route_prefix_unresolved, route_mount_unresolved and route_unmounted diagnostics.
 
@@ -388,11 +418,17 @@ explicit await; creating a coroutine alone does not execute the body.
 Resolve supplied arguments at the call site using the shared Python resolver.
 Proven apps/routers can replace include_router/mount receivers and included
 router/app arguments; annotations do not prove objects. No parameter prefixes,
-default expressions or enclosing-helper parameters are followed. Each call gets
+default expressions or enclosing-helper parameters are followed (router
+factories below are the one exception, FR-3 and FR-4). Each call gets
 its own local object context. Function-local imports already resolve under the
 shared rules. Uncalled helpers add no parameter-derived chain. Registrations
 on parameter receivers are outside this task. Body and call-site conditions
-combine with OR using the existing conditional-context list.
+combine with OR using the existing conditional-context list. A helper call
+inside a lambda, a comprehension or generator expression, a conditional
+expression, an `assert` or the right operand of `and`/`or` may not run:
+it counts as a call in a conditional context (its helper-context chains
+are conditional, paths kept, never removed; T092 Revision 4). Such a call
+is no start either (rows FS-1 to FS-3).
 
 For FastAPI only, concatenate the full raw root/prefix/mount/registration path
 before normalization. Emit trailing_slash: true only if it ends with slash and
@@ -400,6 +436,230 @@ the normalized template is not root; otherwise omit the key. Entries with the
 same template and different slash flags are distinct. Merge condition and proof
 strength only within the same template/flag pair; sort template then false before
 true. Express and Axum never receive this flag. Client matching remains unchanged.
+
+### Router factories (T083, ADR 0096)
+
+A module-level function that builds one `APIRouter`, registers routes on
+it and returns it is a router factory; every `include_router` of a direct
+call of it is one instance of that router (claim table
+`fastapi-router-factories`; `TestFRContract` keeps this table and the
+code table in `fastapi_factory_contract.go` 1:1). This is the one place
+where a factory's parameters are followed (ADR 0019 changes accordingly):
+only a parameter passed as the router's `prefix=` (FR-3) and parameters in
+`if` conditions (FR-4), never an object through a parameter.
+
+| id | modelled form | facts claimed | refusal (to D) / diagnostic |
+|---|---|---|---|
+| FR-1 | a module-level, undecorated, non-async, non-generator `def F(...)` whose own body (nested functions excluded) binds exactly one name `r`, once, to a call whose callee resolves to `fastapi.APIRouter`, with no positional argument; registers on `r` through decorators `@r.<verb>(…)`/`@r.api_route(…)` that resolve lexically to F's local `r`; passes `r` to a call only inside an `if` (FR-4) folded false for the instance; has no own `raise` or `assert` outside an `if` folded false for the instance; and whose only own `return` is the final `return r` | F is a router factory; each FR-2 call is one instance of `r` | `r` bound to anything but such a call (an attribute such as `shared.router`, an imported or module-level router, the result of another call, a conditional expression): not a router; a positional argument of `APIRouter(...)` (its `__init__` is keyword-only: the call raises); an own `raise` or `assert` outside a false-folded `if`; `r` rebound; two routers; an attribute write on `r` (`r.prefix =`), `r.routes` manipulation; `r.add_api_route` or `r.include_router` (not modelled); `r` passed to a call outside a false-folded `if`; another or conditional own `return`; nested, method, decorated, async or generator F; `*args`/`**kwargs` reaching `APIRouter(...)` |
+| FR-2 | `X.include_router(F(args), …)` with X a proven app or router, the first argument a call of F resolved uniquely by the shared Python resolver (T096: a bare name F that the calling module binds nowhere, called at module level after the module's one unconditional `from m import *`, is m's own binding of F when m's `__all__` is absent and F does not start with `_`, or when `__all__` is m's one module-level assignment of a literal list or tuple of strings that names F and every name of which m binds; T108: neither the calling module nor m mentions the name `globals` or `vars` anywhere), arguments bound by ADR 0019's rules (whole call valid, no unpacking), not in a helper context | the instance's routes compose through this include as a module-level router (include prefix + router prefix + pattern), conditional as the include is; one path chain per instance, merged on the registration's route node (identity unchanged) | F's result bound to a name first (including `serve_app.py`'s if/else and `serve_durable.py`); a helper context; an ambiguous F; argument unpacking; an instance whose FR-1 call-argument fold is unknown or true: no path for that use; a star-imported F (T096) called in a function body or before the import, with two star imports or one under a condition or in a `try` body, from a module that does not bind F itself, whose `__all__` is not such a literal (any other use of the name `__all__` in it) or names a name it does not bind, or with a private F and no `__all__`; (T108) a calling module or an m that mentions `globals` or `vars` (`globals()["F"] = …` rebinds F, `vars()` is the same namespace): unresolved, as today |
+| FR-3 | `APIRouter(prefix=p)` with `p` a parameter of F; or (T096) `p` a local name of F bound once to a string literal by an assignment statement of F's own body (a direct statement of the body, in no `if`, loop, `with`, `try` or `match`) before the `APIRouter(...)` call | `p`'s value at the instance: the bound argument when it is a literal or stable module literal, otherwise `p`'s default when it is a string literal; a local `p` its literal; resolution `literal` (or `constant`) | an unresolvable supplied argument (a hop in `unresolved_mounts`; UP-6 applies); a non-literal default; `p` rebound in F; a local `p` bound more than once, in a block or after the call, or named by a `global`, `nonlocal` or `del` statement in F or its nested scopes: as any other prefix (FR-D) |
+| FR-4 | `if C:` around registrations or the `r` call argument in F, where C combines parameters bound to literal booleans or `None` (supplied or default) with `and`, `or`, `not`, any other operand unknown | C folded by Python truthiness: a known-false `and` operand gives false; a known-true `or` operand gives true; false means no path for this instance; true unconditional; unknown `conditional: true` | a condition parameter reassigned in F: unknown; `elif`/`else` chains, walrus or calls in C: unknown, never false; a registration or `r` call argument inside a loop body or the loop's `else`, a `match` arm, a `try` body, an `except` clause or a `try`'s `else` in F (the statement may run zero times, or stop before it): unknown, unless an `if` around it folds false |
+| FR-5 | registration patterns inside F | literal patterns, as today | a pattern from a parameter: no route node |
+| FR-D | anything else | as today (`route_unmounted`, no path) | - |
+
+The table is T050 section 5.6's. Checked against FastAPI 0.161.1 /
+Starlette 1.10.0 (`fastapi/routing.py`: `APIRouter.__init__`,
+`include_router`, `add_api_route`; the version the path oracle pins), with
+these readings of the rows (real semantics followed, no row added):
+
+- `APIRouter`'s `prefix` is keyword-only, and `add_api_route` (which every
+  decorator calls) stores `self.prefix + path` when the route is
+  registered: a later `r.prefix =` changes only later registrations (FR-1
+  refuses it). `include_router` stores a lazy included router (0.137.0
+  and later; older versions copy the routes at the include); FR-1 makes
+  every registration precede `return r`, so both give the same paths.
+- `APIRouter(prefix=...)` and `include_router(prefix=...)` assert that a
+  non-empty prefix starts with `/` and does not end with `/`, and an
+  `include_router` whose prefix is empty raises `FastAPIError` when a route's
+  router prefix plus pattern is empty. An instance whose FR-3 value, or
+  whose include, fails these checks raises at the call: no path for the
+  instance (FR-3's and FR-2's refusals).
+- A constructor `prefix=` that is not a bare parameter is read as any
+  router's prefix (a literal or stable module literal in F's module);
+  one that reads a parameter in another form (an f-string over a
+  parameter) is not FR-3 and goes to FR-D: the instance is not composed
+  (ADR 0019: no other parameter prefix is followed).
+- A local literal prefix (FR-3, T096): `p = "/x"` as a direct statement
+  of F's own body runs before every later statement of that body, so
+  `APIRouter(prefix=p)` after it reads `"/x"`; one bound in a block may be
+  skipped (an `UnboundLocalError` at the call), one bound after the call
+  raises, and `global`, `nonlocal` (a nested function may rebind it before
+  the call) or `del` make the value unknown: those go to FR-D, the instance
+  is not composed.
+- A star-imported factory (FR-2, T096): `from m import *` binds, when the
+  statement runs, every name of m's `__all__` (each must exist: a missing
+  one raises `AttributeError`), or without `__all__` every name of m's
+  namespace that does not start with `_`. The calling module must bind F
+  nowhere (any binding, even a later one or a `global F` in a function,
+  refuses), hold exactly one star import, unconditional and outside a
+  `try` body, and call F at module level on a line after it (a call in a
+  function body may run before the import line). m's own `F` must be one
+  stable module-level binding (a re-exported import of it follows the
+  shared resolver), and `__all__` is read only as m's one module-level
+  assignment of a literal list or tuple of string literals with no other
+  occurrence of the name `__all__` anywhere in m (an `append`, `+=` or
+  read is not followed). Any mention of the name `globals` or `vars`
+  in the calling module or in m (a call, an alias, a read; T108 B9)
+  refuses: `globals()["F"] = …` or `vars()["F"] = …` binds F where no
+  statement does, before or after the star import. Another consumer of the shared resolver (calls,
+  models, starts) does not read star imports (unchanged).
+- FR-4 folds only `True`, `False` and `None` operands (supplied as such or
+  defaulted); a string argument, an identifier or an attribute is an
+  unknown operand, though Python would test its truthiness.
+- FR-1 reads `r`'s one binding itself: it must be the `APIRouter(...)` call.
+  A binding that only reaches a router (`r = shared.router`, an imported or
+  module-level router, `r = other_factory()`) is not an instance of F: every
+  include of F would share that one router, which keeps its own prefix and
+  routes (T092).
+- An own `raise` or `assert` (nested functions excluded) refuses the
+  factory unless an `if` around it folds false for the instance, the same
+  rule as `r`'s call uses: the call may raise, so no path for the instance
+  (T092; `assert` in Revision 1, whatever its condition, since `python -O`
+  is not known).
+- FR-1's "registers on `r` only through decorators": any other reference
+  to `r` in F (including inside nested functions, a `websocket`
+  decorator, an attribute read such as `r.routes`, or `r` stored in a
+  container) is a refusal; `r` as a positional or keyword argument of a
+  call in F's own body is the FR-4-governed call use.
+
+Starlette dispatches an app's routes in the order they were added;
+Graphvein ranks matches by specificity. An instance whose parameter route
+is included before a literal route of another router keeps both paths
+(route order between two routes is not modelled, as above; fixture case
+`order`).
+
+### Application factory starts (T092 Revisions 3 and 4)
+
+A start runs a module-level function's own body once, with no proven app
+or router passed in: the function builds its app (or calls other
+functions that do) itself. Its registrations, includes and mounts then
+count as module-level ones relative to its body (claim table
+`fastapi-factory-starts`; `TestFSContract` keeps this table and the code
+table in `fastapi_starts.go` 1:1). A start position is a call at module
+level, or in the own body of a started function (nested functions,
+methods and class bodies excluded), that is unconditional there: not
+under an `if`, in a loop body or its `else`, a match case, an except
+clause, a `try`'s `else` or a conditional expression, and not inside a
+lambda, a comprehension or generator expression, an `assert` or the right
+operand of `and`/`or`. Calls in a function body are read only in files
+that import `fastapi`, `starlette` or `uvicorn` (module-level calls in
+every file), the same gate as a startable function's. Starts are followed transitively, one resolver step
+at a time; a function is started once (cycle-safe). Row FS-4 (T092 Revision 4) adds
+starts read from committed command lines: they start F as a module-level
+start call does.
+
+| id | modelled form | facts claimed | refusal (to D) / diagnostic |
+|---|---|---|---|
+| FS-1 | a call `F(args)` in a start position, F resolved by the shared Python resolver to one stable module-level binding of a startable function (a module-level, undecorated, non-async, non-generator `def F(...)` of a scanned file that imports `fastapi`, `starlette` or `uvicorn`), the whole call valid by ADR 0019's rules (every parameter without a default supplied, no argument unpacking) and no argument a proven app or router | F is started: its own body runs once; registrations, includes and mounts in it keep the conditionality of their own statement context | an argument that is a proven app or router (an ADR 0019 helper call, which has its own rule); a call that is not valid for F's signature (it raises); a method, nested, decorated, async or generator F, a class, or a name bound twice or conditionally; a call in no start position |
+| FS-2 | `uvicorn.run("<module>:<F>", …, factory=True)` in a start position, the callee resolving to `uvicorn.run`, the app argument (first positional or `app=`) a string literal of a dotted module of identifiers, `:` and one identifier, `factory=True` a literal keyword, no `**` unpacking; `<module>` resolved by the shared Python resolver from the calling file to one scanned module whose module-level F is a startable function (FS-1) that needs no argument | F is started | a string without `factory=True` (named as an app object, though uvicorn calls a callable target: not read); a non-literal or malformed string, an attribute path (`m:obj.attr`), a relative, external, ambiguous or unresolved module; F needing an argument (uvicorn exits); `**` unpacking; `uvicorn.Config(...)` with `Server`; the uvicorn command line in a script, Procfile, Dockerfile, Makefile or compose file is row FS-4 |
+| FS-3 | `uvicorn.run(F(), …)` or `app = F()` in a start position | F is started through the inner call, which is an FS-1 call | as FS-1 |
+| FS-4 | a command line read from a committed file (the command sources below: Dockerfile `CMD`/`ENTRYPOINT`/`RUN`, compose `command:`/`entrypoint:`, Procfile, Makefile recipe line, `package.json` script, `pyproject.toml` `[tool.*.scripts]`/`[tool.*.tasks]` entry, `*.sh` script) in a command position, whose program (after the closed prefixes) is `uvicorn` or `python -m uvicorn` with the `--factory` flag and one positional `module:F`, or `gunicorn` (or `python -m gunicorn`) with `-k`/`--worker-class` `uvicorn.workers.UvicornWorker` and one positional `module:F()`; every option one the program's own parser defines, spelled in full; no shell expansion, glob or substitution in the program, its options or the app; `module` resolved under the candidate roots below to exactly one scanned module whose module-level F is a startable function (FS-1) that needs no argument | F is started | no `--factory` (uvicorn; an app object, though uvicorn calls a callable target: not read) or no call form (gunicorn); `fastapi run`/`fastapi dev` (no factory form); an option the parser does not define, an abbreviation, a bundled short option, a flag given a value, a missing value, `--help`/`--version`, a second positional, the app from an environment variable; gunicorn `-c`/`--config`, `--paste`, `--print-config`, `--check-config`, `--pythonpath` or a `gunicorn.conf.py` in a candidate directory; a worker class other than `uvicorn.workers.UvicornWorker`; a `$`, backtick, glob character or leading `~` in those words; an assignment to `PYTHONPATH`, `PYTHONHOME`, `UVICORN_*` or `GUNICORN_CMD_ARGS`; a malformed import string, an attribute path, call arguments; a module that resolves to no scanned module or to more than one distinct one; F not startable or needing an argument; a line in no command position |
+| FS-D | anything else | not started: registrations, includes and mounts in the function body are conditional (T092 Revisions 1 and 2), never removed | - |
+
+Checked against uvicorn 0.54.0 (`uvicorn/config.py` `Config.load`,
+`uvicorn/importer.py` `import_from_string`; the version the path oracle
+pins), with these readings (real semantics followed, no row added):
+
+- `import_from_string` splits the string at the first `:`, imports the
+  module with `importlib.import_module` (absolute names, from the
+  process's search path) and follows each dotted attribute; FS-2 reads one
+  identifier and resolves the module from the calling file, the way the
+  shared resolver resolves an import there.
+- `Config.load` calls the loaded target with no arguments whatever
+  `factory` says: with `factory=True` a `TypeError` (an argument F needs)
+  exits the process, so no path is served; without it a `TypeError` keeps
+  the target itself as the app, and a target that accepts the call is used
+  as a factory with a warning. FS-2 counts only `factory=True`, so a
+  factory started without the flag (`uvicorn.run("m:create_app")`, or
+  `uvicorn.run(create_app)`) is not started (an under-claim, never a
+  wrong path).
+- An async F returns a coroutine and a generator F a generator without
+  running the body: neither is startable. A decorated F runs whatever the
+  decorator returns: not startable.
+- A raise or an early `return` in a started body may stop it before a
+  later registration; as at module level (where an earlier failure stops
+  the import), statements after it are read as unconditional unless their
+  own context is conditional.
+
+Command lines (row FS-4, T092 Revision 4), read at link time from the
+retained sources (no cache change), checked against uvicorn 0.54.0
+(`uvicorn/main.py`, the click command), gunicorn 27.0.1
+(`gunicorn/config.py` argparse parser, `gunicorn/app/wsgiapp.py`,
+`gunicorn/util.py` `import_app`) and fastapi-cli 0.0.34 (`fastapi_cli/cli.py`):
+
+- Command sources: a Dockerfile (the names the deploy reader uses):
+  `CMD`, `ENTRYPOINT` and `RUN`, the exec form (a JSON array of strings,
+  no shell) and the shell form (read as `/bin/sh -c` would); a `CMD` in a
+  stage that sets an `ENTRYPOINT` is no command position (its words are
+  the entrypoint's arguments), and a `RUN` with flags or a heredoc is not
+  read. A compose file (the deploy reader's names, T096 including a file a command names with `-f`, `docs/extract/deploy.md`): a service's
+  `entrypoint:` followed by its `command:`, each a list (exec) or a string
+  split into words without a shell. A `Procfile` (or `Procfile.<name>`):
+  the command after `name:`. A Makefile (`Makefile`, `makefile`,
+  `GNUmakefile`, `*.mk`): each tab-indented recipe line (continuations
+  joined, leading `@`, `-`, `+` removed) outside `ifdef`/`ifndef`/`ifeq`/
+  `ifneq` blocks; a `$` anywhere in the line (a make or shell
+  substitution) makes it no start. `package.json`: each string of the
+  top-level `scripts` object. `pyproject.toml`: each string value, or the
+  string `cmd` or `shell` key of a table value, of a `[tool.<name>.scripts]`
+  or `[tool.<name>.tasks]` table. A `*.sh` file: every line outside an
+  `if`/`case`/`for`/`while`/`until`/`select` block, a function body or a
+  brace group, up to the first heredoc.
+- Shell reading: comments, quotes and backslash escapes as the shell
+  reads them; a line is split into simple commands at `;`, `&&`, `||`,
+  `|` and `&`; a command preceded by `||`, `|` or `&`, or followed by
+  `|`, is in no command position, nor is one with a redirection or
+  subshell parenthesis. A `cd D` command (D literal, relative) before the
+  start command in the same script (at top level) or line moves the
+  candidate bases to D below each base; an absolute or non-literal `cd`
+  makes later commands no start. T108 B8: so does a `cd` the reading does
+  not follow (one in a subshell, a compound command, a function body or a
+  brace group, after `||` or `&`, in a pipeline, with a redirection,
+  after `command`, `builtin`, `!` or an assignment, and any `pushd` or
+  `popd`): in a subshell the commands after it up to the closing
+  parenthesis, otherwise every later command of the script. A `)` that
+  ends a `case` pattern closes no subshell. `sh -c S`/`bash -c S` (one literal
+  script, no further arguments) reads S as a shell line.
+- Closed prefixes before the program: `VAR=value` assignments, `exec`,
+  `env` followed by assignments only, `uv run`, `poetry run`, `pipenv
+  run`, `pdm run` and `rye run` without options of their own. A program
+  is matched by its name or a literal path ending in it (`.venv/bin/uvicorn`);
+  `python`, `python3` and `python3.N` take `-m uvicorn` or `-m gunicorn`
+  with no interpreter option before `-m`.
+- uvicorn's click command (0.54.0): options and flags exactly as its
+  parameters define them (the full table is in
+  `internal/extract/routes/fastapi_cmdline.go`), `--opt=value` or `--opt
+  value`, no abbreviation, no short options, `--` ends the options, one
+  positional `APP`; `--factory` is a flag; the `UVICORN_` environment
+  prefix may also set options (an assignment to one is refused). Without
+  `--app-dir` uvicorn puts the working directory first on `sys.path`;
+  `--app-dir A` puts A there instead. `import_from_string` reads the app as
+  in FS-2.
+- gunicorn's argparse parser (27.0.1): exact option names (argparse
+  accepts unique prefixes; an abbreviation is refused), `--opt=value` or a
+  separate value, short options only as a separate word. The positional
+  `APP_MODULE` is split at the first `:`; `F()` is parsed as a call of a
+  name with literal arguments and called once per worker (no arguments
+  read). A default `gunicorn.conf.py` in the working directory, a config
+  file, `GUNICORN_CMD_ARGS` or `--paste` can change the app or the worker,
+  so each refuses. `--chdir D` moves the candidate bases as `cd D` does
+  (gunicorn changes directory and puts D first on `sys.path`).
+- `fastapi run`/`fastapi dev` (fastapi-cli 0.0.34) pass an import string
+  to `uvicorn.run` without `factory=True` and have no factory option: never
+  an FS-4 start.
+- Candidate roots: the bases (the command file's directory and the
+  repository root; for a Dockerfile also the repository directory a
+  literal `COPY <dir> <dest>` maps the current `WORKDIR` to, with the
+  build context the Dockerfile's directory or the repository root; for a
+  compose service also the directory a literal `./<dir>:<dest>` bind
+  volume maps its `working_dir` to), each moved by `cd`, `--chdir` and
+  `--app-dir` as above, and the package roots the shared Python resolver
+  uses (installed-package directories stand for site-packages). Each root
+  is searched alone with the resolver's PathFinder reading; a shadowed
+  entry, a standard-library, built-in or meta-path module name refuses,
+  and namespace portions name no module. Environment the command line
+  does not show (an image's `ENTRYPOINT` or `WORKDIR` from another file, a
+  `PYTHONPATH` set elsewhere) is not read: a known gap.
 
 ## Axum (ADR 0016)
 
@@ -466,7 +726,7 @@ arms, loop bodies or cfg-bearing syntax marks paths conditional. The owning
 function body is unconditional. Duplicate templates keep strongest resolution
 and become unconditional if any chain is unconditional.
 
-## Go: net/http ServeMux, chi v5, gin v1 (ADR 0076)
+## Go: net/http ServeMux, chi v5, gin v1 (ADR 0076), echo v4 and gorilla/mux (ADR 0101)
 
 Task T023. The Go route linker (`internal/extract/routes/gohttp*.go`) reads
 the cached Go router payload of gated files ([go-routes](../lang/go-routes.md))
@@ -517,13 +777,13 @@ against the real `ServeMux`.
 
 | Attribute (Go) | Meaning |
 |---|---|
-| framework | `net/http`, `chi` or `gin` |
+| framework | `net/http`, `chi`, `gin`, `echo` or `gorilla/mux` |
 | method | the pattern's method (net/http), the verb, the constant of `Method`/`Handle`/`Match`; `ANY` for a method-less net/http or chi registration and gin `Any`; GET and HEAD for the gin static forms |
 | pattern | the constant pattern as written (net/http: with its method and host) |
 | handler, handler_inline, handler_expression | GR-H1-GR-H5; a gin static route's expression is the method name; a gin registration without handler arguments has neither |
 | middleware | gin arguments before the handler; chi `With` arguments of the receiver (accumulated over chained `With`); a function literal is `func(...){...}` |
 | host | the host of a net/http host pattern |
-| assumptions | `GR-V2` on net/http routes; `GR-V1` on chi and gin routes of a module whose `go.mod` requires another version than the verified ones (or none) |
+| assumptions | `GR-V2` on net/http routes; `GR-V1` on chi, gin, echo and gorilla/mux routes of a module whose `go.mod` requires another version than the verified ones (or none); `GR-V6` on a gorilla/mux route whose template holds a regexp variable |
 | paths | the entries composed from every root (GR-C1-GR-C6); `trailing_slash` as ADR 0019; `assumptions` (`["GR-V5"]`) and `served_through` on an entry reached only through a wrapper at a serving position that GR-O7 does not prove path-preserving |
 | scope | test for a test-scope file |
 
@@ -700,6 +960,73 @@ refuses only a sibling that takes every request of the path; step GR8,
 review confirmation pass). The client matcher's method check then may
 link a call of a method the sibling answers.
 
+### echo v4 and gorilla/mux (T098, ADR 0101)
+
+Task T098 adds two frameworks to the same payload, objects and
+composition: echo v4 (`framework: echo`, rows GE-*) and gorilla/mux
+(`framework: gorilla/mux`, rows GM-*). Every shared row applies to them
+as written: bindings (GR-K3), factories (GR-O5, GR-O9), handlers
+(GR-H1-GR-H5), constant patterns (GR-P1), roots and escapes (GR-C4),
+conditions (GR-C5) and serving positions (GR-C6). The rows were checked
+against the router source at the verified versions (echo v4.12.0 and
+v4.16.6, mux v1.7.3 and v1.8.1, from the Go module proxy); GR-V1 states
+any other required version.
+
+echo composes like gin with one difference: a group prefix is
+concatenated, not joined (`Group("/api")` + `GET("users")` registers
+`/apiusers`), and the router then adds a missing leading `/`. Middleware
+at a registration follows the handler. Group middleware makes echo
+register `RouteNotFound` routes on the group (`""` and `/*`); those are
+not API routes and are not claimed. echo's router prefers static
+segments to parameters and parameters to `*` whatever the order, so only
+a replaced route (GE-C2) loses its path.
+
+mux keeps every route's whole template: a subrouter's routes start with
+its prefix whichever handler serves the router, and a router matches its
+routes in registration order, so a route an earlier one fully covers is
+never served (GM-C2). Matchers other than the path and the method
+(`Host`, `Headers`, `Queries`, `Schemes`, `MatcherFunc`) make a route
+conditional on the request; such a route keeps its node without a path
+(`matcher_condition`). A variable with a regexp is read as `{x}` and the
+route states GR-V6, unless the regexp can match `/` (`regexp_param`).
+`StrictSlash(true)` redirects the other slash form to the template; only
+the template is claimed. A mux router passed as the handler of another
+router's route (`PathPrefix("/api/").Handler(api)`) is no route and is
+not composed (`route_unmounted`), as a router used as a chi or net/http
+handler.
+
+Not modelled for echo and mux (no claim, not counted): echo `Use`,
+`Start*`, `Routes`, `Reverse`, `Router`, `Routers`; mux `Use`, `Walk`,
+`Get`, `GetRoute`.
+
+Precision fixes of the T098 review (T108): mux's first match (GM-C2)
+counts every earlier route that may take a request, also the ones it
+claims nothing for (an unknown path or method, a chain without a handler
+or bound to a name, a router as a route's handler, a matcher route or
+subrouter, a subrouter's `NotFoundHandler` or `MethodNotAllowedHandler`),
+and an overlapping method is enough (an earlier GET route takes the GET
+requests of a later ANY route). echo's replaced routes (GE-C2) count a
+later registration with an unknown pattern or method, or `Static`. echo
+`Pre` middleware runs before routing (GE-C3): the trailing-slash
+middleware make one slash form unreachable, any other `Pre` argument
+refuses the root's routes. chi's `middleware.StripSlashes` and
+`RedirectSlashes` do the same to chi templates with a trailing slash
+(GR-P2). A registration in a loop is ordered against one outside every
+loop of the same function (the whole loop runs at its position).
+Generated echo servers (oapi-codegen) are not read (GR-G1 names
+chi, gin and net/http only).
+
+Oracle (opt-in, needs the Go module proxy; never run by CI):
+`bash scripts/oracle/go_echomux/run.sh OUT` exports the paths Graphvein
+claims for the `go-routes-echomux` fixture (`TestGoEchoMuxClaimsExport`,
+skipped unless `GRAPHVEIN_GO_ECHOMUX_OUT` is set), builds the fixture
+apps in scratch modules under `OUT` at both pinned pairs (echo v4.12.0
+with mux v1.7.3, echo v4.16.6 with mux v1.8.1), lists the real routers'
+routes (`e.Routes()`, `mux.Walk`), dispatches one sample request per
+route (`Router().Find`, `Router.Match`) and fails on any claim the router
+does not serve. Every router route Graphvein does not claim is listed;
+each is one of the refusals above.
+
 ### Go claim contract
 
 Copied from `docs/contract/claims/go-http-routers.md`; `TestGoRoutesContract`
@@ -726,7 +1053,7 @@ keeps this table, the task's table and the code table
 | GR-R3 | gin `GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS(p, h...)`; `Any(p, h...)` (ANY); `Handle(m, p, h...)` with constant `m`; `Match(ms, p, h...)` with `ms` a slice literal of string constants or `http.Method*` | one route per distinct method (`Any`: one ANY route) | a non-constant method or methods list (`dynamic_method`) |
 | GR-R4 | gin `Static(p, dir)`, `StaticFS(p, fs)`, `StaticFile(p, file)`, `StaticFileFS(p, file, fs)` | GET and HEAD routes; path `p/{*filepath}` for `Static`/`StaticFS`, `p` for the file forms (PS-GR-2); handler null, `handler_expression` the call's method name | - |
 | GR-P1 | a pattern or prefix that is a string literal, a constant (local `const`, a package-level `const` of the module's packages, imported), or a `+` of those (Go constant evaluation) | the pattern text; path `resolution`: `literal` for literals, `constant` otherwise | any other expression (`dynamic_pattern`: warning `route_dynamic_pattern`, no route; for a prefix `route_prefix_unresolved`, no path) |
-| GR-P2 | template normalization of a composed path (shared slash rules of routes.md) | gin `:x` -> `{x}`, `*x` -> `{*x}`; chi `{x}` kept, `{x:re}` -> `{x}` (as FastAPI's convertors), `*` -> `{*}`; net/http `{x}` kept, `{x...}` -> `{*x}`, a trailing `{$}` -> exact path with `trailing_slash: true`, a subtree pattern `/a/` -> `/a/{*}`; a trailing `/` elsewhere -> `trailing_slash: true` (ADR 0019's flag, now for all three frameworks) | a chi regexp that can match `/` (`regexp_param`: the route keeps its node, no path) |
+| GR-P2 | template normalization of a composed path (shared slash rules of routes.md) | gin `:x` -> `{x}`, `*x` -> `{*x}`; chi `{x}` kept, `{x:re}` -> `{x}` (as FastAPI's convertors), `*` -> `{*}`; net/http `{x}` kept, `{x...}` -> `{*x}`, a trailing `{$}` -> exact path with `trailing_slash: true`, a subtree pattern `/a/` -> `/a/{*}`; a trailing `/` elsewhere -> `trailing_slash: true` (ADR 0019's flag, now for all three frameworks) | a chi regexp that can match `/` (`regexp_param`: the route keeps its node, no path); T108: a chi template with `trailing_slash` other than `/` on a route that `middleware.StripSlashes` or `middleware.RedirectSlashes` (`github.com/go-chi/chi/v5/middleware`) may run before, as router middleware (proven or unknown, SH-S18) or a `With` argument (chi routes the stripped path or redirects; `path_middleware`: that template gets no path) |
 | GR-C1 | chi `r.Mount(p, x)` with `x` a proven chi router object (GR-K2, GR-O5); `Route` (GR-O1) composes the same way | the child's paths are `TrimSuffix(prefix, "/") + child path` (`Route("/nested/")` + `/` = `/api/nested/`, oracle); a child's `/` route gets the prefix's template with `trailing_slash` (it answers `prefix/`; `Mount("/api", x)` also answers the bare `/api`, so the route also gets the bare prefix's entry without `trailing_slash` (Mount's stub registration, TOP-1 of 2026-11-18; checked against the parent tree as any composed path), while a prefix written with a trailing slash, `Mount("/api/", x)` or `Route("/c/", ...)`, does not: chi v5 `Mount`) | `x` not a proven chi router, a router of another framework included (`mount_unproven_handler`, `route_mount_unresolved`); a prefix chi rejects (not starting with `/`: `invalid_pattern`) or with a regexp that can match `/` (`regexp_param`): no path through it; a registration of the same method (or ANY) in a parent tree (the router mounted on, its Group and With children and bound parameters) that matches every request of the composed path relative to that tree, segment by segment (a static segment equal, a parameter, a regexp parameter matching a static segment; step GR8): no path through the mount for that route (chi tries static and parameter nodes before the mount's catch-all) |
 | GR-C2 | gin group prefixes | `joinPaths` (gin `utils.go`): `path.Join(base, p)`, keeping a trailing slash of `p`; the engine's base is `/` (PS-GR-1); an empty pattern is the group's path | - |
 | GR-C3 | net/http `m.Handle(outer, http.StripPrefix(prefix, x))` and `m.Handle(outer, x)` / `m.HandleFunc(outer, x.ServeHTTP)` with `x` a proven ServeMux (a chi router at `/`: GR-C7) | the child's paths are `prefix + child path` (`""` without `StripPrefix`), claimed through this chain only when `outer` (method, host and path) matches every request of the child route (PS-GR-3) | a prefix or outer pattern that is not constant, or a prefix holding `{` or `}` (`route_prefix_unresolved`); an outer pattern that conflicts with an earlier pattern on its mux (`invalid_pattern`); a handler that may also hold an unproven value (`route_mount_unresolved`; a binding of `http.HandlerFunc(func(...){...})` whose literal uses no router object is no unproven value: the chain holds through the router's bindings, conditional per GR-C5): no path through it; a sibling pattern on the hop's parent mux more specific than `outer` that matches every request of the composed pattern (the path is never dispatched to the route; a partial overlap stays the matcher's precedence), the bare path of a sibling subtree pattern that does when `outer` ends in a wildcard (a redirect), or a parent mux with a Handle call of unknown pattern or that escapes, a sibling in the other branch of an `if` than the composition excepted: no path through the hop for that route |
@@ -741,7 +1068,26 @@ keeps this table, the task's table and the code table
 | GR-H5 | any other handler expression (a call result such as `mw.RequireAdminAuth(h.Index)`, an interface method value, a local value, a field) | `handler: null`, `handler_expression` (whitespace-free), no edge | - |
 | GR-H6 | registration attributes | `framework` (`net/http`, `chi`, `gin`); `method`; `pattern` (literal as written, method and host included for net/http); qualified name `METHOD <pattern without its method prefix>`, `@2`, `@3` for repeats in a file; `middleware`: gin arguments before the handler, chi `With(...)` arguments of the receiver chain (registration-site middleware only: `Use` and group middleware are not listed); `host` (net/http); `assumptions` (GR-V1, GR-V2 when they apply) | - |
 | GR-G1 | oapi-codegen generated servers (developer decision GO2): a file whose payload carries the generated-server record (`docs/lang/go-routes.md`, row RO-server: the header `// Code generated by github.com/oapi-codegen/oapi-codegen/v2 version vX.Y.Z DO NOT EDIT.` of v2.8.0, v2.8.1 or v2.8.2 and the server declarations of the chi server, gin server or net/http server output equal to those versions' templates token for token, every registered `wrapper.N` calling `siw.Handler.N` once); its instances are the resolved calls of its entry functions outside the template's own functions: `Handler(si)`, `HandlerFromMux(si, r)` (and `HandlerFromMuxWithBaseURL(si, r, u)`), `HandlerWithOptions(si, o)`, gin `RegisterHandlers(router, si)` and `RegisterHandlersWithOptions(router, si, o)` | the router local of `HandlerWithOptions` holds every instance's router: a new router (the template's constructor) for `Handler` and for an options literal without `BaseRouter`, else the proven routers of the `BaseRouter` name; the entry call's value is its instance's router; gin's `router` parameter binds as GR-O4; each registration's pattern is the server's BaseURL (`""` for `Handler`, `HandlerFromMux` and `RegisterHandlers`, else the constant `u` or the options literal's `BaseURL` element, GR-P1, `""` when absent) followed by the template's path (net/http: after the method), when every instance gives the same BaseURL; the handler `wrapper.N` is method `N` of the module struct type every instance states for `si` (typed as GR-H2 types a receiver, or a composite literal or call result; implementing method), with the `exposes_route` edge | an instance whose BaseURL is not constant or differs from another instance's (`route_prefix_unresolved` at the instance: every route of the server keeps its node, no path); a `BaseRouter` that is not a name holding proven routers of the server's framework, or options that are no composite literal (`receiver_unproven`); no visible instance: no path (`route_unmounted`); a `si` type that is not one module struct type: `handler: null`, `handler_expression` `ServerInterface.N`; a file failing the header or shape check is read by the other rows (its registrations are `receiver_unproven`) |
-| GR-V | assumptions GR-V1-GR-V5 (Environment) | stated on the routes | - |
+| GE-K1 | echo v4 (T098): a Go file of a scanned module importing `github.com/labstack/echo/v4`, by plain or aliased import (resolved as GR-K1) | recognition: the file's echo calls can be read; framework `echo`; GR-V1 against echo v4.12.0 and v4.16.6 | dot import (`dot_import`); `github.com/labstack/echo` (v3 and earlier) or `/v5` (`unsupported_module`) |
+| GE-K2 | the constructor `echo.New()` | a router object (echo, creation site) | - |
+| GE-O1 | `g.Group(p, mw...)` on an echo object (an `*echo.Echo` or a group) | a child group with prefix `p`; registrations on it register on the root's router (echo v4 `Group.Add`: `g.echo.add(g.host, method, g.prefix+path, ...)`) | `e.Host(name, mw...)`: a host router (`host_router`; no object, its registrations are not read) |
+| GE-O2 | an echo object passed as an argument at a call resolved as GR-O4, to a parameter declared `*echo.Echo` or `*echo.Group` | the parameter holds that object in that call's context, as GR-O4 | as GR-O4 (`param_rebound`, `route_unmounted`) |
+| GE-R1 | echo `GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS/CONNECT/TRACE(p, h, mw...)`; `Any(p, h, mw...)` (ANY); `Add(m, p, h, mw...)` with `m` a string constant or `http.Method*`; `Match(ms, p, h, mw...)` with `ms` a slice literal of those | one route per distinct method (`Any`: one ANY route); handler the argument after the pattern; `middleware` the arguments after the handler | a non-constant method or methods list (`dynamic_method`); `RouteNotFound(p, h)` (`not_found_route`, no route) |
+| GE-R2 | echo `File(p, file, mw...)` and `FileFS(p, file, fs, mw...)` | one GET route at `p` (echo v4: `GET(path, ...)` in both verified versions); handler null, `handler_expression` the call's method name | `Static(p, dir)` and `StaticFS(p, fs)` (`static_unread`, no route: the registered paths differ between v4.12.0, `p+"*"`, and v4.16.6, `staticWildcardPath` plus a bare-prefix route) |
+| GE-P1 | echo templates: the raw path is the group prefixes and the pattern concatenated (GE-C1), then echo's `normalizePathSlash` (empty -> `/`, a missing leading `/` added) | a segment `:x` -> `{x}`, a final segment `*` -> `{*}`; then the shared slash rules (`trailing_slash` as ADR 0019: echo routes `/x` and `/x/` apart) | a `:` or `*` inside a segment, `\:`, or `*` before the last segment (`param_in_segment`), a raw path holding `//` (`unclean_path`): the route keeps its node, no path |
+| GE-C1 | echo group prefixes | the route's raw path is `prefix_1 + ... + prefix_n + p` as written (string concatenation, no join), composed through GE-O1 children and GE-O2 bindings | a prefix that is not constant (GR-P1: `route_prefix_unresolved`, or an unknown-prefix entry where ADR 0084 applies) |
+| GE-C2 | echo replaces a route: two registrations on one echo router with an overlapping method (ANY overlaps every method) and the same template once parameter names are dropped (echo `Router.insert` keeps one handler per method and node) | the later one keeps its path | the earlier one gets no path (`route_replaced`); both when their order is not known (different functions, or both inside loops); T108: also a route that a later or unordered registration of the same echo router with an overlapping method may replace although it claims nothing: a non-constant pattern (any template), a non-constant method (ANY, at its template), `Static`/`StaticFS` at `p` (GET, any template starting with `p`) |
+| GE-C3 | echo `Pre(mw...)` on an echo root, read wherever it is called (T108; echo runs `Pre` middleware before routing, for every route of the root) | `middleware.RemoveTrailingSlash()` or `RemoveTrailingSlashWithConfig(c)` (`github.com/labstack/echo/v4/middleware`): a template with `trailing_slash` other than `/` is never routed; `AddTrailingSlash()` or `AddTrailingSlashWithConfig(c)`: a template without a trailing slash other than `/` and a final `{*}` is never routed; the other templates keep their path | those templates get no path (`path_middleware`); any other `Pre` argument (`Rewrite*`, `MethodOverride`, a module function, ...): every route of the root gets no path (`path_middleware`) |
+| GM-K1 | gorilla/mux (T098): a Go file of a scanned module importing `github.com/gorilla/mux`, by plain or aliased import (resolved as GR-K1) | recognition: the file's mux calls can be read; framework `gorilla/mux`; GR-V1 against mux v1.7.3 and v1.8.1 | dot import (`dot_import`) |
+| GM-K2 | the constructor `mux.NewRouter()`; `r.StrictSlash(b)`, `r.UseEncodedPath()` and `r.SkipClean(b)` of a mux object as values | a router object (gorilla/mux, creation site); the three methods return the same object (mux v1.7.3 and v1.8.1: `return r`) | - |
+| GM-O1 | `r.PathPrefix(p).Subrouter()` on a mux object | a child router with prefix `p`; its routes' templates start with the prefix (mux `addRegexpMatcher`: `strings.TrimRight(parent template, "/") + tpl`) | a `Subrouter()` of a route with any other call in its chain (`Methods`, `Host`, `Headers`, `Queries`, `Schemes`, `MatcherFunc`, `Path`, ...): `matcher_condition`: no child, its routes are not read (T108: an opaque earlier route of GM-C2) |
+| GM-O2 | a mux object passed as an argument at a call resolved as GR-O4, to a parameter declared `*mux.Router` | the parameter holds that object in that call's context, as GR-O4 | as GR-O4 |
+| GM-R1 | a route chain on a mux object: `r.HandleFunc(p, f)`, `r.Handle(p, h)`, `r.Path(p)` followed by `.Handler(h)` or `.HandlerFunc(f)`, with `.Methods(ms...)` (string constants or `http.Method*`, upper-cased as mux does) and `.Name(n)` anywhere in the chain | one route per distinct method, ANY without `Methods`; handler the `Handle`/`HandleFunc`/`Handler`/`HandlerFunc` argument | a non-constant method (`dynamic_method`); a chain with `Host`, `Headers`, `HeadersRegexp`, `Queries`, `Schemes`, `MatcherFunc` or `BuildVarsFunc` (`matcher_condition`: the route keeps its node, no path); a chain with two path calls or none (`invalid_pattern`); a handler that holds a router object (no route, as GR-C4's handler rule); T108: a chain without a handler (no route, not counted), and a chain whose value is bound to a name, returned or passed on, since later calls may add matchers or replace its handler (`route_bound`: no route); each of these is an opaque earlier route of GM-C2 |
+| GM-R2 | a prefix route: `r.PathPrefix(p)` followed by `.Handler(h)` or `.HandlerFunc(f)` (with `Methods` as GM-R1), `p` ending in `/` | one route per method at `p{*}` (mux matches the prefix as a string, so a prefix ending in `/` serves its subtree) | a prefix not ending in `/` (`prefix_partial`: the route keeps its node, no path); matchers as GM-R1 |
+| GM-P1 | mux templates: the composed template (GM-C1) | `{x}` kept, `{x:re}` -> `{x}` with assumption GR-V6 on the route (the regexp narrows the parameter; the template does not carry it); then the shared slash rules (`trailing_slash` as ADR 0019) | a regexp that can match `/` (`regexp_param`), a variable inside a segment (`param_in_segment`), a path not starting with `/` (`invalid_pattern`), a path holding `//`, `/./` or `/../` (`unclean_path`: mux cleans request paths): the route keeps its node, no path; a variable regexp that does not compile or has a capture group (`invalid_pattern`, T108: mux never matches the route, or panics: `NumSubexp() > 0`) |
+| GM-C1 | mux subrouter prefixes | the route's template is `TrimRight(prefix, "/") + p`, applied from the root down (nested subrouters in order), composed through GM-O1 children and GM-O2 bindings; a route on a router object that is a root has its own template | a prefix that is not constant (`route_prefix_unresolved`) |
+| GM-C2 | mux first match: a router tries its routes in registration order (mux `Router.Match`; a subrouter's routes at the subrouter's position) | a route keeps its path unless an earlier route of the same root tree with an overlapping method (ANY overlaps every method) may match every path of it | a route whose every path an earlier route (a prefix route included) with an overlapping method may match, or whose order against such a route is not known (different functions, or both inside loops) or whose cover cannot be decided (a regexp variable against a parameter): no path (`route_shadowed`). T108: opaque earlier routes count too, with their constant methods (ANY otherwise), at the paths they may match: a chain with a non-constant or invalid path or a non-constant method (its constant path, else any path), a `matcher_condition` route (its path), a chain without a handler or whose value is bound (its path), a router as a route's handler (`Handle(p, sub)`: `p`; `PathPrefix(p).Handler(sub)`: `p` and below), a `matcher_condition` subrouter (its `PathPrefix`, else any path), a subrouter whose `NotFoundHandler` or `MethodNotAllowedHandler` is set (its whole prefix, any method; not its own routes), and a template GM-P1 refuses that mux still serves (`{*}`, `param_in_segment`, `unclean_path`, `regexp_param`: its path) |
+| GR-V | assumptions GR-V1-GR-V6 (Environment; GR-V6, T098: a mux regexp variable narrowed to `{x}`) | stated on the routes | - |
 | D | anything else | nothing; counted per file in one info diagnostic `go_routes_unread` with `(form=n, ...)`, plus the shared route diagnostic where one applies | - |
 
 D forms (counted in one info diagnostic `go_routes_unread` per file,
@@ -749,7 +1095,7 @@ D forms (counted in one info diagnostic `go_routes_unread` per file,
 `legacy_mux_patterns`, `receiver_unproven`, `callback_unread`,
 `param_rebound`, `factory_method_chain`, `invalid_pattern`,
 `dynamic_method`, `dynamic_pattern`, `regexp_param`,
-`mount_unproven_handler`, `wrapped_router`, `escaped_router`. A refused
+`mount_unproven_handler`, `wrapped_router`, `escaped_router`, and for echo and gorilla/mux (T098) `host_router`, `not_found_route`, `static_unread`, `param_in_segment`, `unclean_path`, `route_replaced`, `matcher_condition`, `prefix_partial`, `route_shadowed`, and for T108 `route_bound`, `path_middleware`. A refused
 receiver counts only with evidence that it is a router (a router-typed
 declaration or field, a reaching proven object, or for
 `factory_method_chain` a module method of that name declaring a router
@@ -1132,3 +1478,10 @@ stored as its length, with the source text covering them stored once
 (`internal/lang/facts/exprtable.go`). A warm run decodes each entry once
 and shares it. The decoded facts equal those of the plain JSON layout
 (extractors-63 and earlier), so no fact changes (extractors-64).
+
+In memory a `RouteExpr` keeps its rarely set fields (keywords, parts,
+properties, operator, keys, the invalid, spread and query flags, the cache
+reference and the span) behind one shared pointer, nil when all are empty,
+so an expression is 96 bytes instead of 200 (T095). Readers use the methods
+of the same names, writers the `Set` methods, which copy the shared part
+first. The JSON of an expression and the cache layout are unchanged.

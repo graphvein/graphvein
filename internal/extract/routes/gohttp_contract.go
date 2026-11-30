@@ -33,12 +33,14 @@ type goRow struct {
 	Forms []string
 }
 
-// goContract is the claim contract in the docs' order: 34 rows plus D
+// goContract is the claim contract in the docs' order: 53 rows plus D
 // (GR-K4, the zero-value ServeMux, was added by step GR2, GR-C6, the
 // serving positions, by step GR4, GR-O7, path-preserving wrappers, by
 // step GR5, GR-G1, oapi-codegen generated servers, by step GR6, and GR-O8,
 // GR-O9 and GR-C7, forwarding closures, methods of a call result and the
-// ServeMux -> chi hop, by step GR7, as reported contract changes).
+// ServeMux -> chi hop, by step GR7, as reported contract changes; the
+// GE-* and GM-* rows, echo v4 and gorilla/mux, by task T098, ADR 0101, and
+// GE-C3, echo Pre middleware, by task T108).
 var goContract = []goRow{
 	{ID: "GR-K1", Side: goSideClaim, Unit: "GR2"},
 	{ID: "GR-K2", Side: goSideClaim, Unit: "GR2", Forms: []string{"`http.NewServeMux()`", "`chi.NewRouter()`", "`chi.NewMux()`", "`gin.New()`", "`gin.Default()`", "`http.Handle`", "`http.HandleFunc`", "`http.DefaultServeMux`"}},
@@ -73,6 +75,25 @@ var goContract = []goRow{
 	{ID: "GR-H5", Side: goSideClaim, Unit: "GR2"},
 	{ID: "GR-H6", Side: goSideClaim, Unit: "GR2"},
 	{ID: "GR-G1", Side: goSideClaim, Unit: "GR6", Forms: []string{"chi server", "gin server", "net/http server", "`Handler(si)`", "`HandlerFromMux(si, r)`", "`HandlerWithOptions(si, o)`", "implementing method"}},
+	{ID: "GE-K1", Side: goSideClaim, Unit: "T098"},
+	{ID: "GE-K2", Side: goSideClaim, Unit: "T098"},
+	{ID: "GE-O1", Side: goSideClaim, Unit: "T098"},
+	{ID: "GE-O2", Side: goSideClaim, Unit: "T098"},
+	{ID: "GE-R1", Side: goSideClaim, Unit: "T098", Forms: []string{"`GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS/CONNECT/TRACE(p, h, mw...)`", "`Any(p, h, mw...)`", "`Add(m, p, h, mw...)`", "`Match(ms, p, h, mw...)`"}},
+	{ID: "GE-R2", Side: goSideClaim, Unit: "T098", Forms: []string{"`File(p, file, mw...)`", "`FileFS(p, file, fs, mw...)`"}},
+	{ID: "GE-P1", Side: goSideClaim, Unit: "T098"},
+	{ID: "GE-C1", Side: goSideClaim, Unit: "T098"},
+	{ID: "GE-C2", Side: goSideClaim, Unit: "T098"},
+	{ID: "GE-C3", Side: goSideClaim, Unit: "T108"},
+	{ID: "GM-K1", Side: goSideClaim, Unit: "T098"},
+	{ID: "GM-K2", Side: goSideClaim, Unit: "T098", Forms: []string{"`mux.NewRouter()`", "`r.StrictSlash(b)`", "`r.UseEncodedPath()`", "`r.SkipClean(b)`"}},
+	{ID: "GM-O1", Side: goSideClaim, Unit: "T098"},
+	{ID: "GM-O2", Side: goSideClaim, Unit: "T098"},
+	{ID: "GM-R1", Side: goSideClaim, Unit: "T098", Forms: []string{"`r.HandleFunc(p, f)`", "`r.Handle(p, h)`", "`r.Path(p)`", "`.Methods(ms...)`"}},
+	{ID: "GM-R2", Side: goSideClaim, Unit: "T098"},
+	{ID: "GM-P1", Side: goSideClaim, Unit: "T098"},
+	{ID: "GM-C1", Side: goSideClaim, Unit: "T098"},
+	{ID: "GM-C2", Side: goSideClaim, Unit: "T098"},
 	{ID: "GR-V", Side: goSideNone},
 	{ID: "D", Side: goSideDefault, Unit: "GR2"},
 }
@@ -94,6 +115,18 @@ var goUnreadForms = []struct{ Form, Unit string }{
 	{"mount_unproven_handler", "GR3"},
 	{"wrapped_router", "GR2"},
 	{"escaped_router", "GR2"},
+	{"host_router", "T098"},
+	{"not_found_route", "T098"},
+	{"static_unread", "T098"},
+	{"param_in_segment", "T098"},
+	{"unclean_path", "T098"},
+	{"route_replaced", "T098"},
+	{"matcher_condition", "T098"},
+	{"prefix_partial", "T098"},
+	{"route_shadowed", "T098"},
+	// Precision fixes of the T098 review (task T108).
+	{"route_bound", "T108"},
+	{"path_middleware", "T108"},
 }
 
 // Go route D forms (goUnreadForms).
@@ -112,4 +145,17 @@ const (
 	goMountUnproven      = "mount_unproven_handler"
 	goEscapedRouter      = "escaped_router"
 	goWrappedRouter      = "wrapped_router"
+	// echo and gorilla/mux (task T098).
+	goHostRouter       = "host_router"
+	goNotFoundRoute    = "not_found_route"
+	goStaticUnread     = "static_unread"
+	goParamInSegment   = "param_in_segment"
+	goUncleanPath      = "unclean_path"
+	goRouteReplaced    = "route_replaced"
+	goMatcherCondition = "matcher_condition"
+	goPrefixPartial    = "prefix_partial"
+	goRouteShadowed    = "route_shadowed"
+	// Precision fixes (task T108).
+	goRouteBound     = "route_bound"
+	goPathMiddleware = "path_middleware"
 )

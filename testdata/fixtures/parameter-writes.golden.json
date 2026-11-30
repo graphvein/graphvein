@@ -1,0 +1,825 @@
+[
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "POST",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [
+            "route:backend.ts#POST%20%2Ft082-writes%2Fitem"
+          ],
+          "conditional": false,
+          "match": "exact",
+          "origin": null,
+          "resolution": "literal",
+          "status": "linked",
+          "template": "/t082-writes/item"
+        }
+      ],
+      "status": "linked",
+      "url_expression": "'/item'",
+      "wrapper": "function:wrappers.ts#control"
+    },
+    "edges": [
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "calls.ts",
+            "span": {
+              "end_column": 60,
+              "end_line": 2,
+              "start_column": 24,
+              "start_line": 2
+            }
+          }
+        ],
+        "kind": "calls_route",
+        "provenance": "inferred",
+        "source": "client_call:calls.ts#c0.POST%20%27%2Fitem%27",
+        "target": "route:backend.ts#POST%20%2Ft082-writes%2Fitem",
+        "type": "edge"
+      }
+    ],
+    "identity": "client_call:calls.ts#c0.POST%20%27%2Fitem%27"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [
+            "route:backend.ts#GET%20%2Ft082-writes%2Fitem"
+          ],
+          "conditional": false,
+          "match": "exact",
+          "origin": null,
+          "resolution": "literal",
+          "status": "linked",
+          "template": "/t082-writes/item"
+        }
+      ],
+      "status": "linked",
+      "url_expression": "'/item'",
+      "wrapper": "function:wrappers.ts#reads"
+    },
+    "edges": [
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "calls.ts",
+            "span": {
+              "end_column": 38,
+              "end_line": 3,
+              "start_column": 24,
+              "start_line": 3
+            }
+          }
+        ],
+        "kind": "calls_route",
+        "provenance": "inferred",
+        "source": "client_call:calls.ts#c1.GET%20%27%2Fitem%27",
+        "target": "route:backend.ts#GET%20%2Ft082-writes%2Fitem",
+        "type": "edge"
+      }
+    ],
+    "identity": "client_call:calls.ts#c1.GET%20%27%2Fitem%27"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:recovered.ts#recovered.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "dynamic",
+          "template": "/{path}"
+        }
+      ],
+      "status": "wrapper",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:sloppy.js#own.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:sloppy.js#pw10.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:sloppy.js#pw6.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:sloppy.js#pw7f.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:sloppy.js#pw7v.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:sloppy.js#pw8.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:sloppy.js#pw8a.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:sloppy.js#pw9.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:sloppy.js#pw9w.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:sloppy.js#pwU.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": null,
+      "method_expression": "options",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "dynamic",
+          "template": "/{path}"
+        }
+      ],
+      "status": "wrapper",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:wrappers.ts#control.DYNAMIC%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": null,
+      "method_expression": "verb",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "dynamic",
+          "template": "/{path}"
+        }
+      ],
+      "status": "dynamic",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:wrappers.ts#method.DYNAMIC%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:wrappers.ts#pw1.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:wrappers.ts#pw2.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:wrappers.ts#pw3.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:wrappers.ts#pw3b.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:wrappers.ts#pw4.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:wrappers.ts#pw4b.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:wrappers.ts#pw4c.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:wrappers.ts#pw4d.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:wrappers.ts#pw5.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:wrappers.ts#pw5b.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/{path}"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:wrappers.ts#pw7.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "dynamic",
+          "template": "/{path}"
+        }
+      ],
+      "status": "wrapper",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:wrappers.ts#reads.GET%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": null,
+      "method_expression": "options",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "dynamic",
+          "template": "/{path}"
+        }
+      ],
+      "status": "dynamic",
+      "url_expression": "`/t082-writes${path}`",
+      "wrapper": null
+    },
+    "edges": null,
+    "identity": "client_call:wrappers.ts#spread.DYNAMIC%20%60%2Ft082-writes%24%7Bpath%7D%60"
+  },
+  {
+    "attributes": {
+      "command": null,
+      "conditional": false,
+      "form": "direct",
+      "framework": "tauri",
+      "status": "wrapper",
+      "transport": "tauri_ipc",
+      "wrapper": true
+    },
+    "edges": null,
+    "identity": "ipc_call:web/ipc.ts#asserted.INVOKE%20cmd"
+  },
+  {
+    "attributes": {
+      "command": null,
+      "conditional": false,
+      "form": "direct",
+      "framework": "tauri",
+      "status": "wrapper",
+      "transport": "tauri_ipc",
+      "wrapper": true
+    },
+    "edges": null,
+    "identity": "ipc_call:web/ipc.ts#call.INVOKE%20cmd"
+  },
+  {
+    "attributes": {
+      "command": "greet",
+      "conditional": false,
+      "form": "wrapper",
+      "framework": "tauri",
+      "status": "linked",
+      "transport": "tauri_ipc",
+      "wrapper_identity": "function:web/ipc.ts#call"
+    },
+    "edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "web/ipc.ts",
+            "span": {
+              "end_column": 37,
+              "end_line": 6,
+              "start_column": 24,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:web/ipc.ts#i1.INVOKE%20%27greet%27",
+        "target": "ipc_command:app/src/main.rs#main.COMMAND%20greet",
+        "type": "edge"
+      }
+    ],
+    "identity": "ipc_call:web/ipc.ts#i1.INVOKE%20%27greet%27"
+  },
+  {
+    "attributes": {
+      "command": "greet",
+      "conditional": false,
+      "form": "wrapper",
+      "framework": "tauri",
+      "status": "linked",
+      "transport": "tauri_ipc",
+      "wrapper_identity": "function:web/ipc.ts#asserted"
+    },
+    "edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "web/ipc.ts",
+            "span": {
+              "end_column": 41,
+              "end_line": 8,
+              "start_column": 24,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:web/ipc.ts#i3.INVOKE%20%27greet%27",
+        "target": "ipc_command:app/src/main.rs#main.COMMAND%20greet",
+        "type": "edge"
+      }
+    ],
+    "identity": "ipc_call:web/ipc.ts#i3.INVOKE%20%27greet%27"
+  },
+  {
+    "attributes": {
+      "command": null,
+      "conditional": false,
+      "form": "direct",
+      "framework": "tauri",
+      "status": "dynamic",
+      "transport": "tauri_ipc"
+    },
+    "edges": null,
+    "identity": "ipc_call:web/ipc.ts#written.INVOKE%20cmd"
+  }
+]

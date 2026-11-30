@@ -1,4 +1,4 @@
-const BASE = (import.meta.env.API as string | undefined) ?? 'https://service.example';
+const BASE = (import.meta.env.API as string | undefined) ?? 'http://localhost:8080';
 const POST = {method: 'POST'};
 const HEADERS = {headers: {accept: 'application/json'}};
 

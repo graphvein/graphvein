@@ -122,7 +122,13 @@ type archCounts struct {
 	// wrapper's call sites (counted above); neither linked nor in the
 	// ghost (review fix).
 	WrapperCalls int `json:"wrapper_calls"`
-	Tables       int `json:"tables"`
+	// ClientWrapperCalls and IPCWrapperCalls split WrapperCalls by kind
+	// (T096 B): /api/endpoints counts a transport's wrapper calls in its
+	// calls.total, so the UI names them next to the client or IPC calls
+	// of the same component and the two pages add up.
+	ClientWrapperCalls int `json:"client_wrapper_calls"`
+	IPCWrapperCalls    int `json:"ipc_wrapper_calls"`
+	Tables             int `json:"tables"`
 }
 
 // archComponent is one L1 component.
@@ -382,6 +388,11 @@ func (m *archModel) kinds(c *archComponent, hashes map[string]string) {
 					switch {
 					case statusOf(n) == "wrapper":
 						c.Counts.WrapperCalls++
+						if kind == "client_call" {
+							c.Counts.ClientWrapperCalls++
+						} else {
+							c.Counts.IPCWrapperCalls++
+						}
 					case kind == "client_call":
 						c.Counts.ClientCalls++
 					default:
@@ -613,6 +624,9 @@ type architectureResponse struct {
 	NotDrawn    map[string]int    `json:"not_drawn"`
 	NotProven   []archNotProven   `json:"not_proven"`
 	Libraries   archLibrariesCard `json:"libraries"`
+	// FrameworksNotRead are the frameworks the manifests declare and no
+	// reader reads, counts only (T084, ADR 0095, rows FN-S1..FN-S5).
+	FrameworksNotRead archNotRead `json:"frameworks_not_read"`
 	// Project is the link pass's view in project mode (serve --project,
 	// row CE8); absent on a single-repository server.
 	Project *archProjectDoc `json:"project,omitempty"`
@@ -689,6 +703,9 @@ func computeArchitecture(h *apiHandler, q url.Values) (readFunc, error) {
 		out := architectureResponse{Repository: h.opt.Repository, Index: indexOf(runs), Scope: scope, Manifests: m.manifests, Notice: m.notice,
 			Components: []*archComponent{}, Links: g.links, Databases: g.databases, Stubs: g.stubs, Ghosts: g.ghosts, Documents: g.documents,
 			Hidden: archHidden{TestEdges: g.testEdges}, NotDrawn: g.notDrawn, NotProven: []archNotProven{}, Libraries: archLibrariesCard{Components: []string{}}}
+		if out.FrameworksNotRead, err = readNotRead(rd, out.Index, cfg.Tests, scope); err != nil {
+			return nil, err
+		}
 		for _, dir := range m.order {
 			c := m.components[dir]
 			if c.Counts.Files == 0 {

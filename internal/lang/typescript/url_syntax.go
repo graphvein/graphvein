@@ -22,18 +22,14 @@ func (m *exprMemo) buildURL(n *parse.Node) facts.RouteExpr {
 	}
 	e := facts.RouteExpr{Kind: n.Kind, Text: n.Text, Offset: int(n.Start)}
 	switch n.Kind {
-	case "spread_element":
+	case "spread_element", "array":
+		parts := withCapacity[facts.RouteExpr](nil, n)
 		for _, c := range n.Children {
 			if c.Kind != "comment" {
-				e.Parts = append(e.Parts, m.url(c))
+				parts = append(parts, m.url(c))
 			}
 		}
-	case "array":
-		for _, c := range n.Children {
-			if c.Kind != "comment" {
-				e.Parts = append(e.Parts, m.url(c))
-			}
-		}
+		e.SetParts(parts)
 	case "identifier", "property_identifier":
 		e.Name = n.Text
 	case "parenthesized_expression", "as_expression", "satisfies_expression", "non_null_expression", "type_assertion":
@@ -44,10 +40,15 @@ func (m *exprMemo) buildURL(n *parse.Node) facts.RouteExpr {
 		}
 	case "number", "true", "false", "null", "undefined":
 		e.Name = n.Text
+	case "regex":
+		// The literal's spelling (pattern and flags), which the cached
+		// initializer keeps only here: compaction clears Text (row EB-3 of
+		// docs/extract/clients.md reads a trailing-slash pattern).
+		e.Name = n.Text
 	case "unary_expression":
 		if strings.HasPrefix(n.Text, "-") || strings.HasPrefix(n.Text, "+") {
-			e.Operator = n.Text[:1]
-			e.Parts = []facts.RouteExpr{m.url(n.Fields["argument"])}
+			e.SetOperator(n.Text[:1])
+			e.SetParts([]facts.RouteExpr{m.url(n.Fields["argument"])})
 		}
 	case "string":
 		e.Kind = "literal"
@@ -70,10 +71,10 @@ func (m *exprMemo) buildURL(n *parse.Node) facts.RouteExpr {
 		v := m.url(n.Fields[field])
 		e.Object = &v
 		if n.Kind == "subscript_expression" {
-			e.Parts = []facts.RouteExpr{m.url(n.Fields["index"])}
+			e.SetParts([]facts.RouteExpr{m.url(n.Fields["index"])})
 		}
 		if args := n.Fields["arguments"]; args != nil {
-			e.Args = nil
+			e.Args = withCapacity[facts.RouteExpr](nil, args)
 			for _, a := range args.Children {
 				if a.Kind != "comment" {
 					e.Args = append(e.Args, m.url(a))
@@ -81,31 +82,32 @@ func (m *exprMemo) buildURL(n *parse.Node) facts.RouteExpr {
 			}
 		}
 	case "binary_expression":
-		e.Operator = text(n.Fields["operator"])
-		if e.Operator == "" {
+		e.SetOperator(text(n.Fields["operator"]))
+		if e.Operator() == "" {
 			for _, token := range n.Tokens {
 				if token == "+" || token == "??" || token == "||" {
-					e.Operator = token
+					e.SetOperator(token)
 				}
 			}
 		}
-		e.Parts = []facts.RouteExpr{m.url(n.Fields["left"]), m.url(n.Fields["right"])}
+		e.SetParts([]facts.RouteExpr{m.url(n.Fields["left"]), m.url(n.Fields["right"])})
 		// Keep nested URL-piece spelling even when assertions are transparent.
 		// The enclosing request expression (and therefore its identity) is unchanged.
 		for i, field := range []string{"left", "right"} {
 			if part := n.Fields[field]; part != nil {
-				e.Parts[i].Text = part.Text
+				e.Parts()[i].Text = part.Text
 			}
 		}
 	case "ternary_expression":
-		e.Parts = []facts.RouteExpr{m.url(n.Fields["condition"]), m.url(n.Fields["consequence"]), m.url(n.Fields["alternative"])}
+		e.SetParts([]facts.RouteExpr{m.url(n.Fields["condition"]), m.url(n.Fields["consequence"]), m.url(n.Fields["alternative"])})
 	case "object":
-		e.Properties = map[string]facts.RouteExpr{}
+		e.SetProperties(map[string]facts.RouteExpr{})
 		hasSpread := false
 		for _, property := range n.Children {
 			hasSpread = hasSpread || property.Kind == "spread_element"
 		}
-		e.Spread = hasSpread
+		e.SetSpread(hasSpread)
+		keywords := withCapacity[facts.RouteKeyword](nil, n)
 		for _, p := range n.Children {
 			if p.Kind == "comment" {
 				continue
@@ -131,16 +133,16 @@ func (m *exprMemo) buildURL(n *parse.Node) facts.RouteExpr {
 			} else {
 				entry.Value = m.url(p)
 			}
-			e.Keywords = append(e.Keywords, entry)
+			keywords = append(keywords, entry)
 			if p.Kind == "shorthand_property_identifier" {
 				name := p.Text
-				if _, exists := e.Properties[name]; !exists {
-					e.Keys = append(e.Keys, name)
+				if _, exists := e.Properties()[name]; !exists {
+					e.SetKeys(append(e.Keys(), name))
 				}
 				v := facts.RouteExpr{Kind: "identifier", Name: name, Text: name, Offset: int(p.Start)}
 				s := span(p)
-				v.Span = &s
-				e.Properties[name] = v
+				v.SetSpan(&s)
+				e.Properties()[name] = v
 				continue
 			}
 			key := p.Fields["key"]
@@ -168,9 +170,9 @@ func (m *exprMemo) buildURL(n *parse.Node) facts.RouteExpr {
 					if p.Kind == "pair" {
 						value = m.url(p.Fields["value"])
 					}
-					e.Properties[name] = value
+					e.Properties()[name] = value
 				}
-				e.Invalid = true
+				e.SetInvalid(true)
 				continue
 			}
 			name := key.Text
@@ -178,29 +180,30 @@ func (m *exprMemo) buildURL(n *parse.Node) facts.RouteExpr {
 				var ok bool
 				name, ok = jsString(name)
 				if !ok {
-					e.Invalid = true
+					e.SetInvalid(true)
 				}
 			}
 			if key.Kind == "number" {
 				var ok bool
 				name, ok = numericPropertyKey(name)
 				if !ok {
-					e.Invalid = true
+					e.SetInvalid(true)
 				}
 			}
 			// A colon-form __proto__ property is a prototype setter, not an own
 			// data property. Such objects are outside the plain-object subset.
 			if name == "__proto__" {
-				e.Invalid = true
+				e.SetInvalid(true)
 			}
-			if _, exists := e.Properties[name]; !exists {
-				e.Keys = append(e.Keys, name)
+			if _, exists := e.Properties()[name]; !exists {
+				e.SetKeys(append(e.Keys(), name))
 			}
 			v := m.url(p.Fields["value"])
 			s := span(p)
-			v.Span = &s
-			e.Properties[name] = v
+			v.SetSpan(&s)
+			e.Properties()[name] = v
 		}
+		e.SetKeywords(keywords)
 	case "template_substitution":
 		// Reached through a tagged template's arguments (sql`...${t}...`).
 		if v := substitutionValue(n); v != nil {
@@ -223,7 +226,7 @@ func (m *exprMemo) buildURL(n *parse.Node) facts.RouteExpr {
 			}
 			break
 		}
-		e.Parts = nil
+		e.SetParts(nil)
 		start := n.Start + 1
 		for _, c := range n.Children {
 			if c.Kind != "template_substitution" {
@@ -233,15 +236,15 @@ func (m *exprMemo) buildURL(n *parse.Node) facts.RouteExpr {
 				raw := n.Text[start-n.Start : c.Start-n.Start]
 				v, ok := jsString("`" + raw + "`")
 				if !ok {
-					e.Invalid = true
+					e.SetInvalid(true)
 				}
-				e.Parts = append(e.Parts, facts.RouteExpr{Kind: "literal", Name: v})
+				e.SetParts(append(e.Parts(), facts.RouteExpr{Kind: "literal", Name: v}))
 			}
 			for _, v := range c.Children {
 				if v.Kind != "comment" {
 					part := m.url(v)
 					part.Text = v.Text
-					e.Parts = append(e.Parts, part)
+					e.SetParts(append(e.Parts(), part))
 					break
 				}
 			}
@@ -250,9 +253,9 @@ func (m *exprMemo) buildURL(n *parse.Node) facts.RouteExpr {
 		if start < n.End-1 {
 			v, ok := jsString("`" + n.Text[start-n.Start:len(n.Text)-1] + "`")
 			if !ok {
-				e.Invalid = true
+				e.SetInvalid(true)
 			}
-			e.Parts = append(e.Parts, facts.RouteExpr{Kind: "literal", Name: v})
+			e.SetParts(append(e.Parts(), facts.RouteExpr{Kind: "literal", Name: v}))
 		}
 	}
 	return e

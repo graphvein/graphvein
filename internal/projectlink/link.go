@@ -897,6 +897,18 @@ func (p *pass) link(s source, consumerName string, winner matched, id string) {
 	if origin != "" {
 		assumption += "; " + clients.OriginAssumption(origin, winner.provider.member.Repository)
 	}
+	// A call through a user-declared wrapper (ADR 0097, row UD-L1) rests
+	// on graphvein.yaml's declaration.
+	if text := clients.DeclaredWrapperText(s.node.Attributes); text != "" {
+		assumption += "; " + text
+		assumes = append(append([]string(nil), assumes...), clients.AssumeUserDeclaredWrapper)
+	}
+	// A call in a versioned documentation copy (T096 D, row VD-L1) is
+	// matched against the provider's routes of today.
+	if text := clients.VersionedDocsText(s.node.Attributes); text != "" {
+		assumption += "; " + text
+		assumes = append(append([]string(nil), assumes...), clients.AssumeVersionedDocs)
+	}
 	target := winner.provider.routes[winner.result.Candidates[0]]
 	o := p.record(s.kind, m, s.node, s.template, id)
 	o.Target = &Endpoint{Repository: winner.provider.member.Repository, Identity: target.Identity}

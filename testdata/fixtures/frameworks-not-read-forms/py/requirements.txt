@@ -1,0 +1,12 @@
+falcon==4.0 \
+    --hash=sha256:0000000000000000000000000000000000000000000000000000000000000000
+--index-url https://example.invalid/simple \
+tornado
+bottle @ https://example.invalid/bottle-0.13.tar.gz
+https://example.invalid/pyramid-2.0.zip#egg=pyramid
+litestar # pinned below \
+peewee
+qua\
+rt
+  # an indented comment line ends no join \
+tortoise-orm

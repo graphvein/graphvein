@@ -115,13 +115,13 @@ func compactedURL(e facts.RouteExpr) facts.RouteExpr {
 		e.Object = &o
 	}
 	e.Args = compactedURLs(e.Args)
-	e.Parts = compactedURLs(e.Parts)
-	if e.Properties != nil {
-		properties := make(map[string]facts.RouteExpr, len(e.Properties))
-		for k, v := range e.Properties {
+	e.SetParts(compactedURLs(e.Parts()))
+	if e.Properties() != nil {
+		properties := make(map[string]facts.RouteExpr, len(e.Properties()))
+		for k, v := range e.Properties() {
 			properties[k] = compactedURL(v)
 		}
-		e.Properties = properties
+		e.SetProperties(properties)
 	}
 	return e
 }
@@ -135,4 +135,33 @@ func compactedURLs(list []facts.RouteExpr) []facts.RouteExpr {
 		out[i] = compactedURL(v)
 	}
 	return out
+}
+
+// withCapacity returns list (nil or empty) with room for one element per
+// child of n that is not a comment, so a builder appending them fills it
+// without spare capacity (T095); with no such child it returns list
+// unchanged, so a builder that appends nothing keeps nil.
+func withCapacity[T any](list []T, n *parse.Node) []T {
+	count := 0
+	for _, c := range n.Children {
+		if c.Kind != "comment" {
+			count++
+		}
+	}
+	if count == 0 {
+		return list
+	}
+	return make([]T, 0, count)
+}
+
+// exactLength returns list, or a copy of it without spare capacity when it
+// has some. Nil stays nil and an empty list stays empty and non-nil.
+func exactLength[T any](list []T) []T {
+	if cap(list) == len(list) {
+		return list
+	}
+	if len(list) == 0 {
+		return []T{}
+	}
+	return append(make([]T, 0, len(list)), list...)
 }

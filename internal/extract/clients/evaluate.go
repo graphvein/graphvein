@@ -25,6 +25,13 @@ type urlValue struct {
 	// (urlObjectBase), empty when no single base-shaped expression
 	// supplies it.
 	originBase string
+	// pageOrigin marks a URL object built against the page's own location
+	// (row QM-3): no client base applies to its path.
+	pageOrigin bool
+	// queried marks the serialization of a URL object a QM-4 statement
+	// changed (T093): it may end in a query or a fragment, so text
+	// appended to it that does not start with `?` or `#` is no path.
+	queried bool
 }
 type valueSet []urlValue
 type localValue struct {
@@ -50,10 +57,22 @@ type evaluation struct {
 	steps, depth                   int
 	urlAliases                     int
 	evaluated, constant, exhausted bool
-	active                         map[string]bool
-	helpers                        map[string]bool
-	evidence                       map[string]contract.Evidence
-	bases                          map[string]string
+	// fetchGuard is set while the fetch method evaluator runs: a binding
+	// whose object value an escaping reference may change is unknown
+	// (row CP-1).
+	fetchGuard bool
+	// preT094 is set while the runtime base check of row UP-40 reads a
+	// value: it decides as before rows CP-9 and CP-11, so their guards
+	// never turn a read value into a UP-39 base.
+	preT094 bool
+	// paths is set for the evaluation of a request's URL alternatives
+	// (pathAttributesEnv): only it reads the rows of the
+	// client-url-incremental contract (QM-1 to QM-3).
+	paths    bool
+	active   map[string]bool
+	helpers  map[string]bool
+	evidence map[string]contract.Evidence
+	bases    map[string]string
 }
 type evaluationContext struct {
 	file  string
@@ -124,8 +143,33 @@ func (v urlValue) stringify() []piece {
 	return []piece{{expression: expr{Kind: "unknown"}}}
 }
 func concatenate(a, b urlValue) urlValue {
-	ps := append(append([]piece(nil), a.stringify()...), b.stringify()...)
-	v := urlValue{kind: "string", pieces: ps, conditional: a.conditional || b.conditional}
+	if b.pageOrigin && !(a.kind == "string" && allLiteral(a.pieces) && a.text == "") {
+		// A page-origin URL (row QM-3) serializes with its origin: after
+		// other text it is an unknown piece, as before row QM-3.
+		b = urlValue{kind: "dynamic", pieces: []piece{{expression: expr{Kind: "unknown"}}}}
+	}
+	appended := b.stringify()
+	queried := b.queried
+	if a.queried {
+		empty := true
+		for _, p := range appended {
+			if !p.literal || p.text != "" {
+				empty = false
+				break
+			}
+		}
+		switch {
+		case empty:
+			queried = true
+		case !appended[0].literal || !strings.HasPrefix(appended[0].text, "?") && !strings.HasPrefix(appended[0].text, "#"):
+			// Row QM-4 (T093): the text may land in the query or the
+			// fragment of the serialized URL.
+			incrementalTag("QM-4")
+			return urlValue{kind: "dynamic", pieces: []piece{{expression: expr{Kind: "unknown"}}}, conditional: a.conditional || b.conditional}
+		}
+	}
+	ps := append(append([]piece(nil), a.stringify()...), appended...)
+	v := urlValue{kind: "string", pieces: ps, conditional: a.conditional || b.conditional, pageOrigin: a.pageOrigin || b.pageOrigin, queried: queried}
 	if allLiteral(ps) {
 		for _, p := range ps {
 			v.text += p.text
@@ -223,6 +267,7 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 			}
 			return dynamic()
 		}
+		local := e.Name
 		if b.Module != "" {
 			target := ev.r.modules.ImportBinding(c.file, b.Module, b.Export, "")
 			var valid bool
@@ -231,9 +276,25 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 				return dynamic()
 			}
 			at = 0
+			local = target.Name
 		}
 		v := b.Evaluation
-		if v == nil || !v.Constant || at != 0 && !v.Single || v.Mutated || v.Helper != nil || (at != 0 && v.Offset >= e.Offset && !nested) {
+		if v != nil && at == 0 && ev.r.writtenByImporter(c.file, local) {
+			// Row CP-8: another module writes a member of this binding.
+			return dynamic()
+		}
+		if v != nil && v.Constant && v.Helper == nil && v.Value.Kind == "" {
+			// Row CP-6: a const without an initializer is an ambient
+			// declaration (`declare const`, a .d.ts export, a `declare
+			// module` member); its value is defined elsewhere at run time,
+			// so it is unknown, never undefined.
+			precisionTag("CP-6")
+			return dynamic()
+		}
+		// Row QM-1: a `let` whose every write appends to it, read in its
+		// own function after the last write.
+		incremental := v != nil && !v.Constant && ev.paths && !ev.fetchGuard && incrementalRead(v, at, nested, e)
+		if v == nil || !v.Constant && !incremental || at != 0 && !v.Single || v.Mutated || v.Helper != nil || (at != 0 && v.Offset >= e.Offset && !nested) {
 			return dynamic()
 		}
 		key := fmt.Sprintf("binding:%s:%d:%s", c.file, at, e.Name)
@@ -252,6 +313,15 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 			// initializer, whose source text is intentionally absent in caches.
 			return valueSet{unknownValue(e)}
 		}
+		if at != 0 && newEnvForm(v.Value) {
+			// Row EB-4: a function-local const bound to an EB-2 or EB-3
+			// base, spelled by its name at the request site (the cached
+			// initializer has no source text).
+			envBaseTag("EB-4")
+			value := v.Value
+			value.Text = e.Text
+			return valueSet{unknownValue(value)}
+		}
 		c.scope = at
 		aliasCost := 1
 		if at == 0 {
@@ -263,13 +333,22 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 			c.env = nil
 			c.table = v.Value.Kind == "object"
 		}
-		return ev.expression(c, v.Value)
+		if incremental {
+			return incrementalValues(v, ev.expression(c, v.Value), e)
+		}
+		var importers []facts.MemberPath
+		escaped := false
+		if at == 0 && !ev.preT094 {
+			importers = ev.r.aliasedByImporter(c.file, local)
+			escaped = ev.r.escapedByImporter(c.file, local)
+		}
+		return ev.guarded(v, importers, escaped, ev.expression(c, v.Value), e)
 	case "unary_expression":
 		ev.evaluated = true
-		if len(e.Parts) != 1 || (e.Operator != "-" && e.Operator != "+") {
+		if len(e.Parts()) != 1 || (e.Operator() != "-" && e.Operator() != "+") {
 			return dynamic()
 		}
-		values := ev.expression(c, e.Parts[0])
+		values := ev.expression(c, e.Parts()[0])
 		for i := range values {
 			if values[i].kind != "integer" {
 				return dynamic()
@@ -278,31 +357,31 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 			if err != nil {
 				return dynamic()
 			}
-			if e.Operator == "-" {
+			if e.Operator() == "-" {
 				n = -n
 			}
 			values[i].text = numberString(n)
 		}
 		return values
 	case "template_string":
-		if e.Invalid {
+		if e.Invalid() {
 			return dynamic()
 		}
 		out := valueSet{stringValue("")}
-		for _, p := range e.Parts {
+		for _, p := range e.Parts() {
 			out = ev.combine(out, ev.expression(c, p), concatenate)
 		}
 		return out
 	case "binary_expression":
-		if len(e.Parts) != 2 {
+		if len(e.Parts()) != 2 {
 			return dynamic()
 		}
-		left := ev.expression(c, e.Parts[0])
+		left := ev.expression(c, e.Parts()[0])
 		var out valueSet
 		for _, a := range left {
-			switch e.Operator {
+			switch e.Operator() {
 			case "+":
-				for _, b := range ev.expression(c, e.Parts[1]) {
+				for _, b := range ev.expression(c, e.Parts()[1]) {
 					if !ev.step() {
 						return dynamic()
 					}
@@ -323,9 +402,9 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 					out = append(out, unknownValue(e))
 					continue
 				}
-				fall := e.Operator == "||" && !a.truth() || e.Operator == "??" && (a.kind == "null" || a.kind == "undefined")
+				fall := e.Operator() == "||" && !a.truth() || e.Operator() == "??" && (a.kind == "null" || a.kind == "undefined")
 				if fall {
-					out = append(out, ev.expression(c, e.Parts[1])...)
+					out = append(out, ev.expression(c, e.Parts()[1])...)
 				} else {
 					out = append(out, a)
 				}
@@ -336,23 +415,23 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 		return out
 	case "ternary_expression":
 		ev.evaluated = true
-		if len(e.Parts) != 3 {
+		if len(e.Parts()) != 3 {
 			return dynamic()
 		}
 		var out valueSet
-		for _, cond := range ev.expression(c, e.Parts[0]) {
+		for _, cond := range ev.expression(c, e.Parts()[0]) {
 			if cond.known() {
 				at := 2
 				if cond.truth() {
 					at = 1
 				}
-				values := ev.expression(c, e.Parts[at])
+				values := ev.expression(c, e.Parts()[at])
 				for i := range values {
 					values[i].conditional = values[i].conditional || cond.conditional
 				}
 				out = append(out, values...)
 			} else {
-				for _, branch := range e.Parts[1:] {
+				for _, branch := range e.Parts()[1:] {
 					values := ev.expression(c, branch)
 					for i := range values {
 						values[i].conditional = true
@@ -364,12 +443,12 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 		return out
 	case "object":
 		ev.evaluated = true
-		if e.Invalid {
+		if e.Invalid() {
 			return dynamic()
 		}
-		out := valueSet{{kind: "object", properties: map[string]urlValue{}, keys: append([]string(nil), e.Keys...), literalObject: true}}
-		for _, key := range e.Keys {
-			p := e.Properties[key]
+		out := valueSet{{kind: "object", properties: map[string]urlValue{}, keys: append([]string(nil), e.Keys()...), literalObject: true}}
+		for _, key := range e.Keys() {
+			p := e.Properties()[key]
 			values := ev.expression(c, p)
 			var next valueSet
 			for _, o := range out {
@@ -381,8 +460,8 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 					for k, val := range o.properties {
 						props[k] = val
 					}
-					if c.table && p.Span != nil {
-						v.source = &contract.Evidence{File: c.file, Span: *p.Span}
+					if c.table && p.Span() != nil {
+						v.source = &contract.Evidence{File: c.file, Span: *p.Span()}
 					}
 					props[key] = v
 					o2 := o
@@ -407,9 +486,15 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 				target := ev.r.modules.ImportBinding(c.file, b.Module, b.Export, e.Name)
 				if at, b, valid := ev.imported(target); valid {
 					v := b.Evaluation
-					if v != nil && v.Constant && !v.Mutated {
+					if v != nil && v.Constant && !v.Mutated && !ev.r.writtenByImporter(target.File, target.Name) {
 						ev.evaluated = true
-						return ev.expression(at, v.Value)
+						var importers []facts.MemberPath
+						escaped := false
+						if !ev.preT094 {
+							importers = ev.r.aliasedByImporter(target.File, target.Name)
+							escaped = ev.r.escapedByImporter(target.File, target.Name)
+						}
+						return ev.guarded(v, importers, escaped, ev.expression(at, v.Value), e)
 					}
 				}
 			}
@@ -417,10 +502,10 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 		objects := ev.expression(c, *e.Object)
 		keys := valueSet{stringValue(e.Name)}
 		if e.Kind == "subscript_expression" {
-			if len(e.Parts) != 1 {
+			if len(e.Parts()) != 1 {
 				return dynamic()
 			}
-			keys = ev.expression(c, e.Parts[0])
+			keys = ev.expression(c, e.Parts()[0])
 		}
 		var out valueSet
 		for _, o := range objects {
@@ -444,6 +529,85 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 		return ev.helper(c, e)
 	}
 	return dynamic()
+}
+
+// guarded applies rows CP-1, CP-9 and CP-11 to the values of binding v
+// read at e: an object value of a binding an in-file reference may change
+// is unknown (CP-11; while the fetch method evaluator runs, also of an
+// exported one, CP-1), and so is every object at a member path an alias
+// may write (CP-9).
+//
+// importers are the paths importing modules may write and escaped marks
+// a binding an importer passes on, stores or member-calls (row CP-8,
+// T094): its object value is unknown, a primitive is read as before.
+func (ev *evaluation) guarded(v *facts.URLBinding, importers []facts.MemberPath, escaped bool, values valueSet, e expr) valueSet {
+	fetch := ev.fetchGuard && v.Escaped
+	if fetch || (v.Leaked || escaped) && !ev.preT094 {
+		for _, value := range values {
+			if value.kind == "object" {
+				if fetch {
+					precisionTag("CP-1")
+				} else if escaped && !v.Leaked {
+					precisionTag("CP-8")
+				} else {
+					precisionTag("CP-11")
+				}
+				return valueSet{unknownValue(e)}
+			}
+		}
+	}
+	if len(v.Aliased) == 0 && len(importers) == 0 || ev.preT094 {
+		return values
+	}
+	out := make(valueSet, len(values))
+	for i, value := range values {
+		for _, p := range v.Aliased {
+			value, _ = aliasedUnknown(value, p)
+		}
+		for _, p := range importers {
+			var changed bool
+			if value, changed = aliasedUnknown(value, p); changed {
+				precisionTag("CP-8")
+			}
+		}
+		out[i] = value
+	}
+	return out
+}
+
+// aliasedUnknown returns v with every object at path p unknown (row
+// CP-9): an alias may write it. Primitive values are kept: no alias can
+// write a string or a number. It reports whether it changed v.
+func aliasedUnknown(v urlValue, p facts.MemberPath) (urlValue, bool) {
+	if v.kind != "object" {
+		return v, false
+	}
+	if len(p) == 0 {
+		precisionTag("CP-9")
+		return urlValue{kind: "dynamic", pieces: []piece{{expression: expr{Kind: "unknown"}}}, conditional: v.conditional}, true
+	}
+	var properties map[string]urlValue
+	for k, value := range v.properties {
+		if !p[0].Any && k != p[0].Name {
+			continue
+		}
+		next, changed := aliasedUnknown(value, p[1:])
+		if !changed {
+			continue
+		}
+		if properties == nil {
+			properties = make(map[string]urlValue, len(v.properties))
+			for k2, v2 := range v.properties {
+				properties[k2] = v2
+			}
+		}
+		properties[k] = next
+	}
+	if properties == nil {
+		return v, false
+	}
+	v.properties = properties
+	return v, true
 }
 func numberString(v float64) string {
 	if v == 0 {
@@ -509,12 +673,18 @@ func (ev *evaluation) helper(c evaluationContext, e expr) valueSet {
 			c, b, ok = ev.imported(ev.r.modules.ImportBinding(c.file, binding.Module, binding.Export, callee.Name))
 		}
 	}
-	if !ok || b.Evaluation == nil || b.Evaluation.Mutated || b.Evaluation.Helper == nil || !b.Evaluation.Helper.Eligible {
+	// Row QM-2: a query-suffix helper is read even when its body is no
+	// executable helper.
+	query := ok && b.Evaluation != nil && !b.Evaluation.Mutated && b.Evaluation.Helper != nil && b.Evaluation.Helper.Query != nil && ev.paths && !autoImported
+	if !ok || b.Evaluation == nil || b.Evaluation.Mutated || b.Evaluation.Helper == nil || !b.Evaluation.Helper.Eligible && !query {
 		return dynamic()
 	}
 	h := b.Evaluation.Helper
 	if ev.active[h.Identity] || len(ev.r.files[c.file].Repeated[h.Identity]) > 1 {
 		return dynamic()
+	}
+	if !h.Eligible {
+		return ev.queryHelper(caller, c, e, h)
 	}
 	if autoImported {
 		upCallTag("UP-41")
@@ -527,9 +697,65 @@ func (ev *evaluation) helper(c evaluationContext, e expr) valueSet {
 		// reading of the helper stays as before (the name is unbound).
 		return dynamic()
 	}
+	if !executable(h) {
+		// T093: the executable reading needs unwritten parameters and a
+		// body that ends in a return on every path; QM-2's proof may
+		// still give the path.
+		if query {
+			return ev.queryHelper(caller, c, e, h)
+		}
+		return dynamic()
+	}
 	ev.evaluated = true
 	// Evaluate arguments in the caller, before entering the helper's lexical scope.
-	return ev.invoke(caller, c, e, h)
+	values := ev.invoke(caller, c, e, h)
+	if query && unknown(values) {
+		// Row QM-2: the executable reading gave nothing; the query
+		// proof may still give the path.
+		return ev.queryHelper(caller, c, e, h)
+	}
+	return values
+}
+
+// executable reports whether the executable reading may run helper h
+// (T093, docs/extract/clients.md "Executable helper reading"): no
+// parameter is written (ClientParameter.Written: a write in a parameter
+// default or a nested function included) and every path of the body ends
+// in a return. A reassigned helper binding is Mutated and never reaches
+// here.
+func executable(h *facts.URLHelper) bool {
+	for _, p := range h.Parameters {
+		if p.Written {
+			return false
+		}
+	}
+	return endsInReturn(h.Body)
+}
+
+// endsInReturn reports whether the statements end in a return on every
+// path: the last one is a return, or an if whose branches both end in one.
+func endsInReturn(body []facts.URLStatement) bool {
+	if len(body) == 0 {
+		return false
+	}
+	last := body[len(body)-1]
+	switch last.Kind {
+	case "return_statement":
+		return true
+	case "if_statement":
+		return endsInReturn(last.Body) && endsInReturn(last.Else)
+	}
+	return false
+}
+
+// unknown reports whether no value of values is known in any piece.
+func unknown(values valueSet) bool {
+	for _, v := range values {
+		if v.kind != "dynamic" {
+			return false
+		}
+	}
+	return true
 }
 
 func (ev *evaluation) invoke(caller, target evaluationContext, e expr, h *facts.URLHelper) valueSet {
@@ -656,7 +882,9 @@ func valueKey(v urlValue) string {
 		Pieces, Keys         []string
 		Object               map[string]string
 		Literal, Conditional bool
-	}{v.kind, v.text, pieceKeys(v.pieces), v.keys, props, v.literalObject, v.conditional})
+		PageOrigin           bool `json:",omitempty"`
+		Queried              bool `json:",omitempty"`
+	}{v.kind, v.text, pieceKeys(v.pieces), v.keys, props, v.literalObject, v.conditional, v.pageOrigin, v.queried})
 	return string(data)
 }
 func pieceKeys(ps []piece) []string {

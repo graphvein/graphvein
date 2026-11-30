@@ -1,0 +1,10 @@
+[package]
+name = "rs"
+version = "0.1.0"
+
+[dependencies]
+web = { package = "actix-web", version = "4" }
+axum = "0.8"
+
+[target.'cfg(unix)'.dependencies]
+tonic = "0.12"

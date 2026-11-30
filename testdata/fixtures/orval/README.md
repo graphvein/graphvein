@@ -19,5 +19,7 @@ url-objects.ts covers assignment-derived and literal origins, unknown bases,
 pathname/searchParams writes, dot and encoded-dot segments, relative and network
 paths, one and two serialization aliases, host/hostname/port assignments,
 conditional writes, escapes, shadowed URL, invalid percent escapes, whitespace
-and a module-level URL binding. Five of twenty URL-object calls link; fifteen
-remain dynamic. Every call and target is visible in orval.golden.json.
+and a module-level URL binding. Five of twenty URL-object calls link; fourteen
+remain dynamic; `searchParams()` keeps its proof since T087 (row QM-4 of
+docs/extract/clients.md: a `searchParams.set` statement changes only the
+query) and is unmatched, as the fixture has no route for its path. Every call and target is visible in orval.golden.json.

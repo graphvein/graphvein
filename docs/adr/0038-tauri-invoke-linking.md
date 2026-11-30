@@ -343,3 +343,60 @@ Known gaps added by review 3:
   complementary cfg arms.
 - Gaps: see Known gaps above and the gap lists added by Revision 2,
   Revision 3 and Review 3.
+
+## Revision 4 (T082, parameter-write record)
+
+**Status:** Proposed (this revision; the decisions above are unchanged).
+
+The wrapper write check (I2, Revision 2 m1, Revision 3 MA1, review 3 MA3)
+read the wrapper's source with a link-time lexer because no TypeScript
+cache field recorded update, destructuring or for-head writes. T082 adds
+that field: the TypeScript extractor records, per emitted function or
+method, which named parameters its source may write
+(`ClientParameter.Written`, rows PW-1..PW-10 and PW-U of the
+parameter-write claim contract in docs/extract/clients.md), from the
+parse tree, by name, nested functions included, failing closed on a
+recovered file, an `ERROR` node, an escaped identifier, a raw line break in
+a quoted string and any other write-target form. The Tauri check reads it
+(row PW-C2) and the lexer is retired.
+
+- Every write form of the lexer is a row: assignment of any kind, `++` /
+  `--`, destructuring targets, for-in/of heads, function and class
+  declarations of the name, `eval`, `arguments` and `with`; also `delete`,
+  declarations with an initializer, enum and namespace declarations, and
+  targets through parentheses, `!`, `as`, `satisfies` and `<T>`.
+  Differences: `arguments` counts only for the function it belongs to (a
+  nested regular function's own `arguments` is not the wrapper's); a
+  nested function's parameter of the same name and the parameter's own
+  default value are no writes.
+- Every T015c2 lexer test case is kept as a link-level case
+  (`TestWrapperWrites`, `TestWrapperLexerFailsClosed`, the `unsure`
+  fixture) and passes with the answer the parse tree gives: each probe that
+  writes the parameter is still no wrapper; the probes that write nothing
+  and that the lexer rejected only because it was unsure (a division after
+  `)`, `typeof /x/`, a non-ASCII identifier, `[s][0]!`, type arguments in
+  a `.tsx` file, q2 u3, which without a semicolon before `[` is a member
+  write) are wrappers now. Probe u4 (u3 with the semicolon) is added and is
+  no wrapper.
+- The guarantee changes from "the lexer's token stream is the real one"
+  to "tree-sitter reads a file without a syntax error as TypeScript does";
+  a recovered file writes every parameter.
+- Payload: `RouteFacts.Parameters` gains the flag (omitted when false);
+  extractors-65, shared with T081.
+
+Consequences: kftray is unchanged (115 ipc_command, 105 ipc_call: linked
+101, wrapper 2, dynamic 2; 103 invokes_command), both wrappers recognized
+from the record. No client_call or ipc_call record changes on the pinned
+corpora and the explore set other than owncast's committed bundle output
+(7 minified fetch wrappers lost to a nested `let` shadow of the
+parameter, no edge; see the T082 task record). Langflow fresh store
++0.00%, warm replay 0 parsed. Fixture oracle (TypeScript checker): 0
+disagreements.
+
+Known gaps added by Revision 4:
+
+- The record is by name: a write to a nested shadow of the forwarded name
+  (`{ const cmd = 'x' }`) rejects the wrapper (under-claim).
+- tree-sitter's acceptance of invalid input other than a raw line break in
+  a quoted string is not checked; such a file does not run, so a link from
+  it describes code that cannot execute.

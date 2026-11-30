@@ -6,7 +6,9 @@ completed lookup memo tables every link pass. Aggregate version: extractors-49.
 Import edges follow the Rust structural claim contract
 ([rust-structure.md](rust-structure.md), ADR 0071) through the resolver's import
 mode (`ResolveImport`); calls and the route, Tauri, sqlx and Diesel consumers use
-the mode described here.
+the mode described here. Method calls `recv.m(..)` that this mode leaves
+unresolved are bound by receiver type under the claim contract
+[rust-method-calls.md](rust-method-calls.md) (T099, ADR 0102, extractors-65).
 
 ## Crates and roots
 

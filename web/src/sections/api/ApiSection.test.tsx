@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { parseNotRead } from "@/api/architecture";
 import { NO_LINKED_CALLER_HINT } from "@/api/categories";
 import { ApiError } from "@/api/client";
 import type { ApiClient, EndpointsParams } from "@/api/endpoints";
@@ -8,7 +9,9 @@ import type { StatusView } from "@/hooks/useStatus";
 import { ApiSection } from "@/sections/api/ApiSection";
 import { COVERAGE_OPEN_KEY } from "@/sections/api/SummaryStrip";
 import { endpointsGolden, fakeClient, type Request } from "@/test/apiFixtures";
+import { archGolden, fakeArchClient } from "@/test/architectureFixtures";
 import { goldenStatus } from "@/test/fixtures";
+import notReadGolden from "../../../../internal/server/testdata/architecture-frameworks-not-read.golden.json";
 
 function setHash(hash: string) {
   window.history.replaceState(null, "", hash);
@@ -483,5 +486,50 @@ describe("ApiSection strips (T065)", () => {
     expect(screen.getByText("No routes or commands found in the indexed production files")).toBeTruthy();
     expect(screen.queryByTestId("summary-strip")).toBeNull();
     expect(document.body.textContent).not.toMatch(/in this repository/);
+  });
+
+  it("names the frameworks found, not read under the none-found line, or below the strips when routes were found (T084, T096 B)", async () => {
+    const base = httpOnly();
+    const empty: ApiClient = {
+      ...base,
+      endpoints: async (p, o) => {
+        const r = await base.endpoints(p, o);
+        for (const t of r.transports) {
+          t.endpoint_count = 0;
+          t.endpoints = [];
+          t.never_called = 0;
+          t.calls = { ...t.calls, total: 0, by_status: {} };
+          t.roots = [];
+        }
+        return r;
+      },
+    };
+    const asked: string[] = [];
+    const declared = { ...archGolden("components"), frameworks_not_read: parseNotRead(structuredClone(notReadGolden.production), "fnr") };
+    const arch = { ...fakeArchClient("components"), overview: () => { asked.push("overview"); return Promise.resolve(declared); } };
+    const { unmount } = render(<ApiSection status={ok()} client={empty} architectureClient={arch} />);
+    const lines = await screen.findByTestId("api-not-read-frameworks");
+    expect(within(screen.getByTestId("none-found")).getByTestId("api-not-read-frameworks")).toBe(lines);
+    expect(lines.textContent).toContain("Hono found in 2 manifests, not read");
+    expect(lines.textContent).toContain("gRPC found in 1 manifest, not read");
+    // ORM frameworks belong to the Data card, not the API page.
+    expect(lines.textContent).not.toContain("Mongoose");
+    unmount();
+    // T096 B: a repository with routes shows the lines too, below the
+    // strips and outside any "none found" line (memos: gRPC beside its
+    // net/http routes).
+    asked.length = 0;
+    const withRoutes = render(<ApiSection status={ok()} client={fakeClient()} architectureClient={arch} />);
+    await screen.findByTestId("strip-http");
+    const below = await screen.findByTestId("api-not-read-frameworks");
+    expect(asked).toEqual(["overview"]);
+    expect(below.textContent).toContain("Hono found in 2 manifests, not read");
+    expect(below.textContent).not.toContain("Mongoose");
+    expect(screen.queryByTestId("none-found")).toBeNull();
+    withRoutes.unmount();
+    // No framework declared: no line.
+    render(<ApiSection status={ok()} client={fakeClient()} architectureClient={fakeArchClient("components")} />);
+    await screen.findByTestId("strip-http");
+    expect(screen.queryByTestId("api-not-read-frameworks")).toBeNull();
   });
 });

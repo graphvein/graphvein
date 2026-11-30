@@ -1,0 +1,213 @@
+{
+  "Diagnostics": [
+    {
+      "code": "framework_not_read",
+      "file": "api/package.json",
+      "message": "api/package.json declares hono (Hono, HTTP routes), mongoose (Mongoose, ORM); Graphvein does not read these frameworks, so nothing from them is shown (this does not say they are used)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "py/pyproject.toml",
+      "message": "py/pyproject.toml declares djangorestframework (Django REST framework, HTTP routes), flask (Flask, HTTP routes), peewee (Peewee, ORM); Graphvein does not read these frameworks, so nothing from them is shown (this does not say they are used)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "py/requirements-dev.txt",
+      "message": "py/requirements-dev.txt declares sanic (Sanic, HTTP routes); Graphvein does not read this framework, so nothing from it is shown (this does not say it is used)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "rs/Cargo.toml",
+      "message": "rs/Cargo.toml declares actix-web (Actix Web, HTTP routes), tonic (tonic, RPC); Graphvein does not read these frameworks, so nothing from them is shown (this does not say they are used)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "svc/go.mod",
+      "message": "svc/go.mod declares github.com/gofiber/fiber (Fiber, HTTP routes), google.golang.org/grpc (gRPC, RPC); Graphvein does not read these frameworks, so nothing from them is shown (this does not say they are used)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "tests/fixture/package.json",
+      "message": "tests/fixture/package.json declares koa (Koa, HTTP routes); Graphvein does not read this framework, so nothing from it is shown (this does not say it is used)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "web/package.json",
+      "message": "web/package.json declares hono (Hono, HTTP routes); Graphvein does not read this framework, so nothing from it is shown (this does not say it is used)",
+      "severity": "info",
+      "type": "diagnostic"
+    }
+  ],
+  "Nodes": [
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "framework": "Hono",
+            "package": "hono"
+          },
+          {
+            "area": "orm",
+            "framework": "Mongoose",
+            "package": "mongoose"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "api/package.json",
+      "identity": "file:api/package.json#api%2Fpackage.json",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "framework": "Django REST framework",
+            "package": "djangorestframework"
+          },
+          {
+            "area": "http_routes",
+            "framework": "Flask",
+            "package": "flask"
+          },
+          {
+            "area": "orm",
+            "framework": "Peewee",
+            "package": "peewee"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "py/pyproject.toml",
+      "identity": "file:py/pyproject.toml#py%2Fpyproject.toml",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "framework": "Sanic",
+            "package": "sanic"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "py/requirements-dev.txt",
+      "identity": "file:py/requirements-dev.txt#py%2Frequirements-dev.txt",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "framework": "Actix Web",
+            "package": "actix-web"
+          },
+          {
+            "area": "rpc",
+            "framework": "tonic",
+            "package": "tonic"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "rs/Cargo.toml",
+      "identity": "file:rs/Cargo.toml#rs%2FCargo.toml",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "framework": "Fiber",
+            "package": "github.com/gofiber/fiber"
+          },
+          {
+            "area": "rpc",
+            "framework": "gRPC",
+            "package": "google.golang.org/grpc"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "svc/go.mod",
+      "identity": "file:svc/go.mod#svc%2Fgo.mod",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "framework": "Koa",
+            "package": "koa"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "tests/fixture/package.json",
+      "identity": "file:tests/fixture/package.json#tests%2Ffixture%2Fpackage.json",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "framework": "Hono",
+            "package": "hono"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "web/package.json",
+      "identity": "file:web/package.json#web%2Fpackage.json",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    }
+  ]
+}

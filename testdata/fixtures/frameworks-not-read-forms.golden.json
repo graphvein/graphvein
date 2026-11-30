@@ -1,0 +1,119 @@
+{
+  "Diagnostics": [
+    {
+      "code": "framework_not_read",
+      "file": "py/requirements.txt",
+      "message": "py/requirements.txt declares bottle (Bottle, HTTP routes), falcon (Falcon, HTTP routes), litestar (Litestar, HTTP routes), quart (Quart, HTTP routes), tortoise-orm (Tortoise ORM, ORM); Graphvein does not read these frameworks, so nothing from them is shown (this does not say they are used)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "rs-alias/Cargo.toml",
+      "message": "rs-alias/Cargo.toml declares poem (Poem, HTTP routes), sea-orm (SeaORM, ORM), warp (warp, HTTP routes); Graphvein does not read these frameworks, so nothing from them is shown (this does not say they are used)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "uv/pyproject.toml",
+      "message": "uv/pyproject.toml declares grpcio (gRPC, RPC), mongoengine (MongoEngine, ORM); Graphvein does not read these frameworks, so nothing from them is shown (this does not say they are used)",
+      "severity": "info",
+      "type": "diagnostic"
+    }
+  ],
+  "Nodes": [
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "framework": "Bottle",
+            "package": "bottle"
+          },
+          {
+            "area": "http_routes",
+            "framework": "Falcon",
+            "package": "falcon"
+          },
+          {
+            "area": "http_routes",
+            "framework": "Litestar",
+            "package": "litestar"
+          },
+          {
+            "area": "http_routes",
+            "framework": "Quart",
+            "package": "quart"
+          },
+          {
+            "area": "orm",
+            "framework": "Tortoise ORM",
+            "package": "tortoise-orm"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "py/requirements.txt",
+      "identity": "file:py/requirements.txt#py%2Frequirements.txt",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "framework": "Poem",
+            "package": "poem"
+          },
+          {
+            "area": "orm",
+            "framework": "SeaORM",
+            "package": "sea-orm"
+          },
+          {
+            "area": "http_routes",
+            "framework": "warp",
+            "package": "warp"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "rs-alias/Cargo.toml",
+      "identity": "file:rs-alias/Cargo.toml#rs-alias%2FCargo.toml",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "rpc",
+            "framework": "gRPC",
+            "package": "grpcio"
+          },
+          {
+            "area": "orm",
+            "framework": "MongoEngine",
+            "package": "mongoengine"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "uv/pyproject.toml",
+      "identity": "file:uv/pyproject.toml#uv%2Fpyproject.toml",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    }
+  ]
+}

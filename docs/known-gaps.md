@@ -54,24 +54,48 @@ Each item links to the decision record (ADR) that describes it in full.
 ## Routes and calls
 
 - **Only the listed frameworks give routes.** Express, FastAPI, Axum,
-  Go `net/http`, chi and gin, Next.js, Angular and Tauri are read. For
+  Go `net/http`, chi, gin, echo v4 and gorilla/mux, Next.js, Angular and
+  Tauri are read. A gorilla/mux route with a `Host`, `Headers`,
+  `Queries`, `Schemes` or `MatcherFunc` matcher, or a path variable whose
+  regexp can match `/`, is listed without a path; a mux route an earlier
+  route may take for one of its methods (also one Graphvein does not read,
+  such as a route with a computed path) is "path withheld"; echo `Static`
+  routes and echo before v4 are not read
+  ([ADR 0101](adr/0101-go-echo-and-gorilla-mux.md)). echo `Pre`
+  middleware other than the trailing-slash ones withholds every path of
+  its app, and a chi `StripSlashes` or `RedirectSlashes` middleware the
+  paths that end in a slash (also on a `With` chain or inline group, where
+  `StripSlashes` would not change routing). For
   Next.js, App Router route handlers (`route.ts`, one route per exported
   HTTP method) and Pages Router API routes (a default export in a file
   under `pages/api/` or `src/pages/api/`) are read; a Pages Router API
   route is one route for every method (`ANY`), with one shape that merges
   the reads of all its `req.method` branches. Pages Router pages, Next.js
-  middleware files and interception routes are not modelled, nor are
-  gorilla/mux, echo, fiber and httprouter; they show nothing
-  ([ADR 0076](adr/0076-go-http-routers.md),
+  middleware files and interception routes are not modelled; they show
+  nothing ([ADR 0076](adr/0076-go-http-routers.md),
   [ADR 0077](adr/0077-nextjs-and-supabase.md)).
+- **Other frameworks are found, not read.** fiber, httprouter, Hono, Fastify, NestJS, Koa, tRPC, gRPC, Flask, Django and the
+  other frameworks of a closed table give no route, procedure or table.
+  When a manifest (`package.json`, `pyproject.toml`, `requirements*.txt`,
+  `go.mod`, `Cargo.toml`) declares one, the Overview names it with a
+  count, "Hono found in 2 manifests, not read"; this says only that it is
+  declared, never that it is used. A framework outside the table, or one
+  declared only elsewhere (peer dependencies, `setup.py`, Maven, Gradle),
+  still shows nothing; Spring is not detected
+  ([ADR 0095](adr/0095-frameworks-found-not-read.md)).
 - **Some route paths are not known.** A router mounted through a form
   Graphvein cannot follow (a variable prefix, a wrapper function, an app
-  started from the command line or a Dockerfile) keeps its route without a
-  full path. The route is listed with "path not known" (or "path withheld"
+  started from a command line Graphvein does not read) keeps its route
+  without a full path. The route is listed with "path not known" (or "path withheld"
   when, in Go, another pattern or route could answer the same path) or
   under unknown-prefix paths ([ADR 0084](adr/0084-unknown-prefix-paths.md),
   [ADR 0089](adr/0089-search-and-couldnt-read-endpoints.md)). For a router
-  that nothing mounts, nothing shows whether it is served at all.
+  that nothing mounts, nothing shows whether it is served at all. A
+  FastAPI route registered or included inside a function that nothing is
+  proven to start (a test function, or an app factory started only from
+  a CI workflow, a Makefile line with variables or `fastapi run`) keeps
+  its path, marked conditional
+  ([ADR 0096](adr/0096-fastapi-router-factories.md)).
 - **Route order is not modelled.** When two routes can answer the same
   request, both are shown as candidates; which one the framework picks
   first is not decided ([ADR 0081](adr/0081-openapi-explorer-try-it.md),

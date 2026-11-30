@@ -7079,7 +7079,7 @@
     },
     {
       "attributes": {
-        "base": "unresolved",
+        "base": "none",
         "library": "fetch",
         "method": "GET",
         "paths": [
@@ -7088,13 +7088,13 @@
             "candidates": [],
             "conditional": false,
             "match": null,
-            "origin": null,
-            "resolution": "literal",
-            "status": "dynamic",
-            "template": null
+            "origin": "https://fixture",
+            "resolution": "evaluated",
+            "status": "unmatched",
+            "template": "/t012e/url/search"
           }
         ],
-        "status": "dynamic",
+        "status": "unmatched",
         "url_expression": "url.toString()",
         "wrapper": null
       },
@@ -7343,7 +7343,7 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
-      "content_hash": "sha256:86f1cb635a9c394c9dedf1f0bddbf54adce7c95bf6ba7d996c922083aa8762f4",
+      "content_hash": "sha256:bdd05d47240939c49d73efffed5e15cf87e05469bb4dc8ad88c0c03ae2288a94",
       "file": "README.md",
       "identity": "file:README.md#README.md",
       "kind": "file",
@@ -7352,7 +7352,7 @@
       "qualified_name": "README.md",
       "span": {
         "end_column": 0,
-        "end_line": 24,
+        "end_line": 26,
         "start_column": 0,
         "start_line": 1
       },

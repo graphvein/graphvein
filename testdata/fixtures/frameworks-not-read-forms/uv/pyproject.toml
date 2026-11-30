@@ -1,0 +1,7 @@
+[project]
+name = "uvproj"
+version = "0.1.0"
+dependencies = []
+
+[tool.uv]
+dev-dependencies = ["grpcio>=1.60", "MongoEngine"]

@@ -1,0 +1,16 @@
+import { control, reads, pw1, pw2, pw3, pw3b, pw4, pw4b, pw4c, pw4d, pw5, pw5b, pw7, spread, method } from './wrappers';
+export const c0 = () => control('/item', { method: 'POST' });
+export const c1 = () => reads('/item');
+export const c2 = () => pw1('/item');
+export const c3 = () => pw2('/item');
+export const c4 = () => pw3('/item');
+export const c5 = () => pw3b('/item');
+export const c6 = () => pw4('/item');
+export const c7 = () => pw4b('/item');
+export const c8 = () => pw4c('/item');
+export const c9 = () => pw4d('/item');
+export const c10 = () => pw5('/item');
+export const c11 = () => pw5b('/item');
+export const c12 = () => pw7('/item');
+export const c13 = () => spread('/item');
+export const c14 = () => method('/item', 'POST');

@@ -43,7 +43,7 @@ loads ([serve](cli/serve.md#get-and-post-apiv0config),
 lines of the edited key, keeping comments, blank lines, indentation and
 every other key; when it cannot, the preview says the file will be
 re-indented with two spaces. Keys read by the index run
-(`index.shape_depth`, `clients`, `tests`, `openapi`) apply at the next
+(`index.shape_depth`, `clients` including `clients.wrappers`, `tests`, `openapi`) apply at the next
 index run; `ui`, `ide` and `architecture` apply at once. Each index run
 records the values of the keys it read, so `graphvein status`, the
 status API and the Settings page say when they changed since the index
@@ -435,6 +435,61 @@ version: 1
 clients:
   link_generated_output: true
 ```
+
+Optional `clients.wrappers` declares functions of the repository that send
+HTTP requests but that Graphvein cannot prove client wrappers from their
+source (a project's own `fetchData` or `apiFetch`;
+[ADR 0097](adr/0097-user-declared-client-wrappers.md)). Each call of a
+declared function becomes a client call whose URL and method are read at
+the call site, and every such call and link says it rests on the
+declaration (the assumption `user_declared_wrapper`, naming the function).
+A function the source already proves a wrapper needs no declaration.
+
+```yaml
+version: 1
+clients:
+  wrappers:
+    - module: web/utils/apis.ts   # the file that exports the function
+      function: fetchData         # the name it exports the function under
+      url: 0                      # the argument that carries the URL
+      method: {argument: 1, property: method, default: GET}
+    - module: src/http.ts
+      function: send
+      url: {argument: 0, property: url}   # an options property
+      method: POST                        # always POST
+```
+
+Each entry has exactly these four keys:
+
+- `module`: a repository-relative TypeScript or JavaScript file; the
+  function is looked up as that file exports it (re-exports followed).
+- `function`: the exported name.
+- `url`: the zero-based index of the argument that carries the URL, or
+  `{argument: N, property: P}` when it is property `P` of an object
+  literal passed as argument `N`.
+- `method`: an HTTP method (`GET`, `POST`, ...), `unknown`, or
+  `{argument: N, default: D}` (argument `N` is the method) or
+  `{argument: N, property: P, default: D}` (property `P` of the object
+  literal passed as argument `N`); `D`, a method or `unknown`, applies when
+  the call leaves the argument or property out. `CONNECT`, `TRACE` and
+  `TRACK` are refused.
+
+The URL must still evaluate at the call site: a URL Graphvein cannot read
+(a variable, a leading base not followed by `/`) stays dynamic, and a
+method argument that is no object literal makes the method dynamic. The
+key must hold a list (otherwise the file does not load). An entry that is
+not valid (an unknown or missing key, a value of another form, the same
+function declared twice) is ignored with the diagnostic
+`client_wrapper_invalid`, naming its line; the rest of the file loads. At
+the index run, a declaration whose function is not found is reported as
+`client_wrapper_not_found`, one whose URL or method parameter is
+destructured, missing or written in the function (so the argument is not
+what it sends) as `client_wrapper_refused`, and one for a function the
+source already proves a wrapper as `client_wrapper_proven`; none of them
+is used. Calls that a declared function makes inside another function do
+not make that function a wrapper: declare it too. The declarations apply
+at the next index run; the Settings page lists them read-only (Matching),
+and the YAML view edits them. See [client extraction](extract/clients.md#user-declared-wrappers-t088).
 
 ## Tests
 

@@ -4810,6 +4810,25 @@
           {
             "file": "unsure/web/main.ts",
             "span": {
+              "end_column": 35,
+              "end_line": 26,
+              "start_column": 24,
+              "start_line": 26
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:unsure/web/main.ts#c3",
+        "target": "ipc_call:unsure/web/main.ts#c3.INVOKE%20%27greet%27",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "unsure/web/main.ts",
+            "span": {
               "end_column": 99,
               "end_line": 20,
               "start_column": 88,
@@ -4859,6 +4878,25 @@
         "provenance": "fact",
         "source": "function:unsure/web/main.ts#u3",
         "target": "ipc_call:unsure/web/main.ts#u3.INVOKE%20cmd",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "unsure/web/main.ts",
+            "span": {
+              "end_column": 39,
+              "end_line": 29,
+              "start_column": 28,
+              "start_line": 29
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:unsure/web/main.ts#u4",
+        "target": "ipc_call:unsure/web/main.ts#u4.INVOKE%20cmd",
         "type": "edge"
       },
       {
@@ -5050,6 +5088,25 @@
         "source": "ipc_call:unsure/web/main.ts#c2.INVOKE%20%27greet%27",
         "target": "ipc_command:unsure/app/src/main.rs#main.COMMAND%20greet",
         "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "unsure/web/main.ts",
+            "span": {
+              "end_column": 35,
+              "end_line": 26,
+              "start_column": 24,
+              "start_line": 26
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:unsure/web/main.ts#c3.INVOKE%20%27greet%27",
+        "target": "ipc_command:unsure/app/src/main.rs#main.COMMAND%20greet",
+        "type": "edge"
       }
     ],
     "Nodes": [
@@ -5075,6 +5132,31 @@
           "end_line": 25,
           "start_column": 24,
           "start_line": 25
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "greet",
+          "conditional": false,
+          "form": "wrapper",
+          "framework": "tauri",
+          "status": "linked",
+          "transport": "tauri_ipc",
+          "wrapper_identity": "function:unsure/web/main.ts#u3"
+        },
+        "content_hash": "sha256:d5af827892c1ac3794a8e5d0e7ac5eca83f261ed05008f9505960a76cc289234",
+        "file": "unsure/web/main.ts",
+        "identity": "ipc_call:unsure/web/main.ts#c3.INVOKE%20%27greet%27",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE 'greet'",
+        "qualified_name": "c3.INVOKE 'greet'",
+        "span": {
+          "end_column": 35,
+          "end_line": 26,
+          "start_column": 24,
+          "start_line": 26
         },
         "type": "node"
       },
@@ -5133,8 +5215,9 @@
           "conditional": false,
           "form": "direct",
           "framework": "tauri",
-          "status": "dynamic",
-          "transport": "tauri_ipc"
+          "status": "wrapper",
+          "transport": "tauri_ipc",
+          "wrapper": true
         },
         "content_hash": "sha256:c79b20f662304a7fea9b9c0365dd351ef8050cf6d0a2bd256789af312897a4f7",
         "file": "unsure/web/main.ts",
@@ -5148,6 +5231,30 @@
           "end_line": 23,
           "start_column": 28,
           "start_line": 23
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": null,
+          "conditional": false,
+          "form": "direct",
+          "framework": "tauri",
+          "status": "dynamic",
+          "transport": "tauri_ipc"
+        },
+        "content_hash": "sha256:c79b20f662304a7fea9b9c0365dd351ef8050cf6d0a2bd256789af312897a4f7",
+        "file": "unsure/web/main.ts",
+        "identity": "ipc_call:unsure/web/main.ts#u4.INVOKE%20cmd",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE cmd",
+        "qualified_name": "u4.INVOKE cmd",
+        "span": {
+          "end_column": 39,
+          "end_line": 29,
+          "start_column": 28,
+          "start_line": 29
         },
         "type": "node"
       },

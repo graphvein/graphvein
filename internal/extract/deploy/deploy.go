@@ -91,10 +91,11 @@ func Link(sources map[string][]byte) ([]contract.Node, []contract.Diagnostic) {
 	sort.Strings(files)
 	var nodes []contract.Node
 	var diags []contract.Diagnostic
+	named := NamedComposeFiles(sources)
 	for _, file := range files {
 		source := sources[file]
 		switch {
-		case ComposeFile(file):
+		case ComposeFile(file) || named[file]:
 			found, err := readCompose(file, source)
 			if err != nil {
 				tag("DC-S1/refused")

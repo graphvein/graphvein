@@ -1,0 +1,10 @@
+[project]
+name = "py"
+version = "0.1.0"
+dependencies = ["flask>=3.0", "fastapi"]
+
+[project.optional-dependencies]
+api = ["DjangoRestFramework==3.15"]
+
+[tool.poetry.group.db.dependencies]
+peewee = "^3.17"

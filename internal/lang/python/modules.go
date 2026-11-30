@@ -360,3 +360,59 @@ func (r *ModuleResolver) Callable(file string, scope int, name string) Binding {
 	r.callables[key] = b
 	return b
 }
+
+// StarImport resolves a bare name through the one star import of a module
+// (row FR-2 of docs/extract/routes.md, T096), for a call on line of the
+// module's own top level: the module binds name nowhere and holds exactly
+// one `from m import *`, unconditional, outside a try body and ending
+// before line; m binds name itself once, unconditionally; and the star
+// import binds it: m has no `__all__` and name does not start with `_`,
+// or m's `__all__` is a literal list naming it and every listed name is
+// bound in m (a missing one raises AttributeError); neither module
+// mentions `globals` or `vars` (T108 B9). Any other case is the
+// zero Binding. The other resolver consumers do not read star imports.
+func (r *ModuleResolver) StarImport(file, name string, line int) Binding {
+	p := r.files[file].Python
+	if p == nil || p.Rejected || p.Namespace || len(p.Scopes) == 0 {
+		return Binding{}
+	}
+	if _, bound := p.Scopes[0].Bindings[name]; bound {
+		return Binding{}
+	}
+	star, ok := p.Scopes[0].Bindings["*"]
+	if !ok || star.Count != 1 || !star.Stable || star.Guarded || star.Import == nil || !star.Import.From || star.Import.Span.EndLine >= line {
+		return Binding{}
+	}
+	m := r.Resolve(file, star.Import.Module)
+	if m.File == "" || m.External || len(m.Ambiguous) > 0 {
+		return Binding{}
+	}
+	mp := r.files[m.File].Python
+	if mp == nil || mp.Rejected || mp.Namespace || len(mp.Scopes) == 0 {
+		return Binding{}
+	}
+	own, ok := mp.Scopes[0].Bindings[name]
+	if !ok || own.Count != 1 || !own.Stable || own.Guarded {
+		return Binding{}
+	}
+	switch {
+	case mp.All == nil:
+		if strings.HasPrefix(name, "_") {
+			return Binding{}
+		}
+	case mp.All.Unknown:
+		return Binding{}
+	default:
+		listed := false
+		for _, n := range mp.All.Names {
+			listed = listed || n == name
+			if b, ok := mp.Scopes[0].Bindings[n]; !ok || b.Count < 1 || b.Guarded {
+				return Binding{}
+			}
+		}
+		if !listed {
+			return Binding{}
+		}
+	}
+	return r.lookup(m.File, 0, name, map[string]bool{})
+}

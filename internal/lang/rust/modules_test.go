@@ -290,3 +290,32 @@ func TestPackageRoots(t *testing.T) {
 		}
 	}
 }
+
+// TestVisibleWithin checks the modules a declaration's visibility reaches
+// (row RS-I1, namespace_candidates, T097).
+func TestVisibleWithin(t *testing.T) {
+	for _, tc := range []struct {
+		vis, q, want string
+		all          bool
+	}{
+		{"pub", "a.b", "", true},
+		{"pub(crate)", "a.b", "", false},
+		{"crate", "a.b", "", false},
+		{"pub(super)", "a.b", "a", false},
+		{"pub(super)", "a", "", false},
+		{"pub(self)", "a.b", "a.b", false},
+		{"", "a.b", "a.b", false},
+		{"pub(incrate::a)", "a.b", "a", false},
+		{"pub(incrate::x)", "a.b", "a.b", false},
+		{"pub(insuper)", "a.b", "a.b", false},
+	} {
+		got, all := visibleWithin(tc.vis, tc.q)
+		if got != tc.want || all != tc.all {
+			t.Errorf("visibleWithin(%q, %q) = %q, %v; want %q, %v", tc.vis, tc.q, got, all, tc.want, tc.all)
+		}
+	}
+	c := &rustCrate{root: "src/lib.rs"}
+	if !visibleCandidates(c, "a.b", []string{"src/lib.rs#a"}) || visibleCandidates(c, "x", []string{"src/lib.rs#a"}) || visibleCandidates(c, "a", []string{"other/lib.rs#"}) {
+		t.Error("visibleCandidates")
+	}
+}

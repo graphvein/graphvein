@@ -16,9 +16,9 @@ func helperCallExpression(n *parse.Node) facts.RouteExpr {
 			switch a.Kind {
 			case "comment":
 			case "keyword_argument":
-				e.Keywords = append(e.Keywords, facts.RouteKeyword{Name: facts.Text(a.Fields["name"]), Value: bindingExpression(a.Fields["value"])})
+				e.SetKeywords(append(e.Keywords(), facts.RouteKeyword{Name: facts.Text(a.Fields["name"]), Value: bindingExpression(a.Fields["value"])}))
 			case "dictionary_splat":
-				e.Keywords = append(e.Keywords, facts.RouteKeyword{Value: facts.RouteExpr{Kind: a.Kind}})
+				e.SetKeywords(append(e.Keywords(), facts.RouteKeyword{Value: facts.RouteExpr{Kind: a.Kind}}))
 			default:
 				e.Args = append(e.Args, bindingExpression(a))
 			}
@@ -28,10 +28,22 @@ func helperCallExpression(n *parse.Node) facts.RouteExpr {
 }
 
 func helperSignature(n *parse.Node, identity string) *facts.PythonHelper {
+	h, relevant := signature(n, identity)
+	if !relevant {
+		return nil
+	}
+	return h
+}
+
+// signature reads a function's parameters and marks the ones its body
+// rebinds; relevant reports an include_router or mount call on or of a
+// parameter (the ADR 0019 helper gate). nil when the function has no
+// parameter list.
+func signature(n *parse.Node, identity string) (*facts.PythonHelper, bool) {
 	h := &facts.PythonHelper{Identity: identity, Async: strings.HasPrefix(strings.TrimSpace(n.Text), "async ")}
 	params := n.Fields["parameters"]
 	if params == nil {
-		return nil
+		return nil, false
 	}
 	kind := "positional"
 	for _, c := range params.Children {
@@ -123,7 +135,7 @@ func helperSignature(n *parse.Node, identity string) *facts.PythonHelper {
 						}
 					}
 				}
-				for _, k := range e.Keywords {
+				for _, k := range e.Keywords() {
 					if k.Value.Kind == "identifier" {
 						if _, ok := parameter[k.Value.Name]; ok {
 							relevant = true
@@ -155,10 +167,7 @@ func helperSignature(n *parse.Node, identity string) *facts.PythonHelper {
 		}
 	}
 	walk(n.Fields["body"])
-	if !relevant {
-		return nil
-	}
-	return h
+	return h, relevant
 }
 
 func helperTargetNames(n *parse.Node) []string {
@@ -202,7 +211,7 @@ func BindHelperArguments(parameters []facts.PythonParameter, call facts.RouteExp
 		bound[positional[i].Name] = a
 	}
 	seenKeywords := map[string]bool{}
-	for _, k := range call.Keywords {
+	for _, k := range call.Keywords() {
 		if k.Name == "" || seenKeywords[k.Name] {
 			return nil, false
 		}

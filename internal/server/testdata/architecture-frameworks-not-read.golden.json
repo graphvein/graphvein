@@ -1,0 +1,247 @@
+{
+  "all": {
+    "frameworks": [
+      {
+        "area": "http_routes",
+        "framework": "Actix Web",
+        "manifest_count": 1,
+        "manifests": [
+          "rs/Cargo.toml"
+        ],
+        "packages": [
+          "actix-web"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Django REST framework",
+        "manifest_count": 1,
+        "manifests": [
+          "py/pyproject.toml"
+        ],
+        "packages": [
+          "djangorestframework"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Fiber",
+        "manifest_count": 1,
+        "manifests": [
+          "svc/go.mod"
+        ],
+        "packages": [
+          "github.com/gofiber/fiber"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Flask",
+        "manifest_count": 1,
+        "manifests": [
+          "py/pyproject.toml"
+        ],
+        "packages": [
+          "flask"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Hono",
+        "manifest_count": 2,
+        "manifests": [
+          "api/package.json",
+          "web/package.json"
+        ],
+        "packages": [
+          "hono"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Koa",
+        "manifest_count": 1,
+        "manifests": [
+          "tests/fixture/package.json"
+        ],
+        "packages": [
+          "koa"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Sanic",
+        "manifest_count": 1,
+        "manifests": [
+          "py/requirements-dev.txt"
+        ],
+        "packages": [
+          "sanic"
+        ]
+      },
+      {
+        "area": "rpc",
+        "framework": "gRPC",
+        "manifest_count": 1,
+        "manifests": [
+          "svc/go.mod"
+        ],
+        "packages": [
+          "google.golang.org/grpc"
+        ]
+      },
+      {
+        "area": "rpc",
+        "framework": "tonic",
+        "manifest_count": 1,
+        "manifests": [
+          "rs/Cargo.toml"
+        ],
+        "packages": [
+          "tonic"
+        ]
+      },
+      {
+        "area": "orm",
+        "framework": "Mongoose",
+        "manifest_count": 1,
+        "manifests": [
+          "api/package.json"
+        ],
+        "packages": [
+          "mongoose"
+        ]
+      },
+      {
+        "area": "orm",
+        "framework": "Peewee",
+        "manifest_count": 1,
+        "manifests": [
+          "py/pyproject.toml"
+        ],
+        "packages": [
+          "peewee"
+        ]
+      }
+    ],
+    "known": true,
+    "reason": null
+  },
+  "production": {
+    "frameworks": [
+      {
+        "area": "http_routes",
+        "framework": "Actix Web",
+        "manifest_count": 1,
+        "manifests": [
+          "rs/Cargo.toml"
+        ],
+        "packages": [
+          "actix-web"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Django REST framework",
+        "manifest_count": 1,
+        "manifests": [
+          "py/pyproject.toml"
+        ],
+        "packages": [
+          "djangorestframework"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Fiber",
+        "manifest_count": 1,
+        "manifests": [
+          "svc/go.mod"
+        ],
+        "packages": [
+          "github.com/gofiber/fiber"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Flask",
+        "manifest_count": 1,
+        "manifests": [
+          "py/pyproject.toml"
+        ],
+        "packages": [
+          "flask"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Hono",
+        "manifest_count": 2,
+        "manifests": [
+          "api/package.json",
+          "web/package.json"
+        ],
+        "packages": [
+          "hono"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Sanic",
+        "manifest_count": 1,
+        "manifests": [
+          "py/requirements-dev.txt"
+        ],
+        "packages": [
+          "sanic"
+        ]
+      },
+      {
+        "area": "rpc",
+        "framework": "gRPC",
+        "manifest_count": 1,
+        "manifests": [
+          "svc/go.mod"
+        ],
+        "packages": [
+          "google.golang.org/grpc"
+        ]
+      },
+      {
+        "area": "rpc",
+        "framework": "tonic",
+        "manifest_count": 1,
+        "manifests": [
+          "rs/Cargo.toml"
+        ],
+        "packages": [
+          "tonic"
+        ]
+      },
+      {
+        "area": "orm",
+        "framework": "Mongoose",
+        "manifest_count": 1,
+        "manifests": [
+          "api/package.json"
+        ],
+        "packages": [
+          "mongoose"
+        ]
+      },
+      {
+        "area": "orm",
+        "framework": "Peewee",
+        "manifest_count": 1,
+        "manifests": [
+          "py/pyproject.toml"
+        ],
+        "packages": [
+          "peewee"
+        ]
+      }
+    ],
+    "known": true,
+    "reason": null
+  }
+}

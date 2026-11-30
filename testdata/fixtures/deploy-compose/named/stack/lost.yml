@@ -1,0 +1,3 @@
+services:
+  lost_stack:
+    image: nginx:1.27

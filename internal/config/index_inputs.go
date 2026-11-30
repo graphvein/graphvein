@@ -73,7 +73,40 @@ func IndexInputsOf(data []byte) (IndexInputs, error) {
 		}
 		in.values[v.Key.Key] = canonicalInput(v.Key, v.Value)
 	}
+	if len(data) > 0 {
+		c, err := Parse(File, data)
+		if err != nil {
+			return IndexInputs{}, err
+		}
+		if wrappers := canonicalWrappers(c.Clients.Wrappers); len(wrappers) > 0 {
+			in.values[WrappersInputKey] = wrappers
+		}
+	}
 	return in, nil
+}
+
+// WrappersInputKey is the index input of the clients.wrappers declarations
+// (ADR 0097). It is outside the Settings form (a list of mappings), and it
+// is recorded only when the file declares a wrapper: a version that did
+// not know the key refused a file that set it, so a record without it
+// proves the run had no declaration, and the inputs of a repository
+// without declarations stay what they were.
+const WrappersInputKey = "clients.wrappers"
+
+// canonicalWrappers is the order-free form of the valid declarations
+// (lines left out: moving an entry changes nothing the index produces).
+func canonicalWrappers(list []ClientWrapper) []ClientWrapper {
+	out := append([]ClientWrapper(nil), list...)
+	for i := range out {
+		out[i].Line = 0
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Module != out[j].Module {
+			return out[i].Module < out[j].Module
+		}
+		return out[i].Function < out[j].Function
+	})
+	return out
 }
 
 // canonicalInput is the order-free form of one effective value.
@@ -219,6 +252,16 @@ func CompareIndexInputs(record string, current IndexInputs) IndexSettings {
 			out.ChangedKeys = append(out.ChangedKeys, key)
 		}
 	}
+	// clients.wrappers: absent on both sides is no declaration on both.
+	stored, recorded := r.Values[WrappersInputKey]
+	now, declared := current.values[WrappersInputKey]
+	if recorded || declared {
+		data, _ := json.Marshal(now)
+		var compact bytes.Buffer
+		if !recorded || !declared || json.Compact(&compact, stored) != nil || !bytes.Equal(compact.Bytes(), data) {
+			out.ChangedKeys = append(out.ChangedKeys, WrappersInputKey)
+		}
+	}
 	switch {
 	case len(out.ChangedKeys) > 0:
 		out.State = IndexSettingsChanged
@@ -261,4 +304,19 @@ func UnknownIndexSettings(record, reason string) IndexSettings {
 	out := CompareIndexInputs(record, IndexInputs{})
 	out.State, out.ChangedKeys, out.UnknownKeys, out.Reason = IndexSettingsUnknown, nil, nil, reason
 	return out
+}
+
+// WrappersChanged reports whether two graphvein.yaml texts, both of which
+// load, differ in their clients.wrappers index input (ADR 0097): an edit
+// that changes the declarations needs a re-index although it changes no
+// form key.
+func WrappersChanged(before, after []byte) bool {
+	a, errA := IndexInputsOf(before)
+	b, errB := IndexInputsOf(after)
+	if errA != nil || errB != nil {
+		return true
+	}
+	x, _ := json.Marshal(a.values[WrappersInputKey])
+	y, _ := json.Marshal(b.values[WrappersInputKey])
+	return !bytes.Equal(x, y)
 }

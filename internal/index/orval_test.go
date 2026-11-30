@@ -136,6 +136,12 @@ func checkOrvalTransport(t *testing.T, snapshot store.Snapshot) {
 				} else if path["origin"] != "https://fixture" {
 					t.Fatal("literal URL origin lost", n)
 				}
+			} else if owner == "searchParams" {
+				// Row QM-4 (T087): a searchParams update keeps the proof;
+				// the fixture has no route for the path.
+				if n.Attributes["status"] != "unmatched" || path["template"] != "/t012e/url/search" || path["origin"] != "https://fixture" || len(links[n.Identity]) != 0 {
+					t.Fatal("URL object with a query update", n)
+				}
 			} else if n.Attributes["status"] != "dynamic" || path["template"] != nil || len(links[n.Identity]) != 0 {
 				t.Fatal("unsupported URL object linked", n)
 			}

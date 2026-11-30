@@ -1,0 +1,14 @@
+# The lockfile of a package the workspace excludes (T109 Revision 3).
+version = 4
+
+[[package]]
+name = "insta"
+version = "1.49.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "outside"
+version = "0.1.0"
+dependencies = [
+ "insta",
+]

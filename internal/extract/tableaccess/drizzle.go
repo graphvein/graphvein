@@ -294,7 +294,7 @@ func (l *drizzleLinker) resolve(file string, scope int, e facts.RouteExpr, depth
 		case base.object != nil:
 			// A property of a const object literal (kaneo's
 			// `export const schema = { userTable, ... }`): its value.
-			if v, ok := base.object.Properties[e.Name]; ok && !base.object.Spread && !base.object.Invalid {
+			if v, ok := base.object.Properties()[e.Name]; ok && !base.object.Spread() && !base.object.Invalid() {
 				return l.resolve(base.objectFile, base.objectScope, v, depth+1)
 			}
 		}
@@ -306,8 +306,8 @@ func (l *drizzleLinker) resolve(file string, scope int, e facts.RouteExpr, depth
 		// template as (sql < T) > `...`; the template is not read (known
 		// gap), but it is SQL.
 		left := e
-		for left.Kind == "binary_expression" && len(left.Parts) > 0 {
-			left = left.Parts[0]
+		for left.Kind == "binary_expression" && len(left.Parts()) > 0 {
+			left = left.Parts()[0]
 		}
 		if left.Kind == "identifier" && left.Offset == e.Offset {
 			if b, _, ok := l.binding(file, scope, left.Name); ok && b.Module == "drizzle-orm" && b.Export == "sql" {
@@ -882,11 +882,11 @@ func (d drizzleFile) queryConfig(s *site, t *drizzleTable, cfg facts.RouteExpr, 
 		partial.add(at + " is not an object literal")
 		return
 	}
-	if cfg.Spread {
+	if cfg.Spread() {
 		d.l.in.tag("CT-Z3/spread")
 		partial.add("an object spread in " + at)
 	}
-	with, ok := cfg.Properties["with"]
+	with, ok := cfg.Properties()["with"]
 	if !ok || literalFalse(with) {
 		return
 	}
@@ -894,19 +894,19 @@ func (d drizzleFile) queryConfig(s *site, t *drizzleTable, cfg facts.RouteExpr, 
 		partial.add(at + ".with is not an object literal")
 		return
 	}
-	if with.Spread {
+	if with.Spread() {
 		d.l.in.tag("CT-Z3/spread")
 		partial.add("an object spread in " + at + ".with")
 	}
-	keys := with.Keys
+	keys := with.Keys()
 	if len(keys) == 0 {
-		for k := range with.Properties {
+		for k := range with.Properties() {
 			keys = append(keys, k)
 		}
 		sort.Strings(keys)
 	}
 	for _, k := range keys {
-		v := with.Properties[k]
+		v := with.Properties()[k]
 		if literalFalse(v) {
 			continue
 		}

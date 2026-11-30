@@ -1,0 +1,15 @@
+# The package's own lockfile; a workspace above the indexed folder may own
+# the package and patch log (T109 Revision 5).
+version = 4
+
+[[package]]
+name = "log"
+version = "0.4.35"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "subapp"
+version = "0.1.0"
+dependencies = [
+ "log",
+]

@@ -4,7 +4,8 @@ Status: contract of the T020 implementation (2026-11-17, `extractors-42`), ADR
 0071, revised by the review fixes of step S4F (the T020 task record (internal),
 ADR 0071 "Review fixes") and the coverage recovery of step S4X (rows RS-D9,
 RS-D10 claim, RS-D12 added, raw-identifier `mod` names in RS-M2; ADR 0071
-"Coverage recovery") and by task T054 (row RS-F4, ADR 0092, extractors-63), from the investigation draft (the T020 task record (internal), read at
+"Coverage recovery") and by task T054 (row RS-F4, ADR 0092, extractors-63) and by task T097 (RS-I1
+refusal `namespace_candidates`, extractors-65), from the investigation draft (the T020 task record (internal), read at
 `5b48ad4`, `extractors-39`). The rows are kept 1:1 with `structureRows` in
 `internal/lang/rust/structure.go` by `TestRustStructureContract`, which also
 checks that the fixture `testdata/fixtures/rust-structure` reaches every row
@@ -144,7 +145,9 @@ declared dependency (extern name: the key of a renamed dependency, the
 library name of the package a path dependency names, else the key; `-` as
 `_`): a path dependency whose directory holds a scanned package with a
 scanned library resolves into that library (RS-I2), any other source
-(registry, git, a path outside the scan) is an external crate (RS-I3),
+(registry, git, a path outside the scan, including a directory inside the
+repository that the scanner skips, such as a path dependency under
+`vendor/`: T097) is an external crate (RS-I3),
 never a scanned library of the same name (PS-S4-6); a dependency value
 Graphvein does not read, or one name declared with different sources, is
 an external crate unless a scanned library has that name (then
@@ -154,7 +157,7 @@ above it, never that package's own library.
 
 | row | form | facts claimed | refusal (to D) | status |
 |---|---|---|---|---|
-| RS-I1 | a leaf of an edition 2018, 2021 or 2024 crate whose path resolves (through `crate::`, `self::`, `super::`, lexical names, explicit and glob re-exports) to a declaration or module of the same crate; through a module name with several cfg alternatives (RS-M2), the rest of the path resolves in each, and the leaf claims only when every alternative reaches the same file | `imports` edge file → the file holding the terminal declaration (a module: its file) | ambiguous resolution (several globs naming different items, repeated names), cycles: `unresolved_import` warning, no edge (RS-I5); a name only the glob of an unscanned crate could supply (`external_glob_name`, PS-S4-4); `crate::` in a file no root reaches (`unrooted_crate_path`); cfg alternatives reaching different files (`cfg_module_alternatives`) | oracle (cfg) |
+| RS-I1 | a leaf of an edition 2018, 2021 or 2024 crate whose path resolves (through `crate::`, `self::`, `super::`, lexical names, explicit and glob re-exports) to a declaration or module of the same crate; through a module name with several cfg alternatives (RS-M2), the rest of the path resolves in each, and the leaf claims only when every alternative reaches the same file | `imports` edge file → the file holding the terminal declaration (a module: its file) | ambiguous resolution (several globs naming different items, repeated names), cycles: `unresolved_import` warning, no edge (RS-I5); a name only the glob of an unscanned crate could supply (`external_glob_name`, PS-S4-4); `crate::` in a file no root reaches (`unrooted_crate_path`); cfg alternatives reaching different files (`cfg_module_alternatives`); (T097) a leaf whose last segment names, in the module it is looked up in, candidates of more than one source (an item of the module, a child module, explicit imports, glob imports: Rust's type, value and macro namespaces, each imported only where it is visible) that reach different targets, when the candidate the resolver picks (in that order: the item, else the child module, else the explicit imports) is not proven visible to the importer: its visibility modifier (the least visible of its declarations: `pub` everywhere; `pub(crate)` and `crate` in its crate; `pub(super)` in the parent module; `pub(in crate::m)` in `m`; private, `pub(self)` and any other `pub(in ...)` only in that module) does not reach the importer's module, so rustc may resolve the leaf to another namespace's candidate only (`namespace_candidates`; also when a re-export chain passes through such a lookup); a picked candidate the importer can see keeps its edge, which may omit the other candidates' files | oracle (cfg) |
 | RS-I2 | a leaf whose first segment names, through the extern prelude, the library of another scanned package declared as a path dependency, or the package's own library | as RS-I1, resolved in that crate | duplicate library names (`duplicate_crate_name`, no edge); refusals of the extern prelude | oracle (cfg; finished by the oracle's table walk) |
 | RS-I3 | a leaf whose first segment names, through the extern prelude, a sysroot crate or a declared dependency that is no scanned path library | `imports` edge to `external:.#cargo:<crate>`, `<crate>` the dependency's package name (the `package` key of a renamed dependency, else its key; `-` as `_`), so `ser = { package = "serde" }` gives `cargo:serde`; a dependency value Graphvein does not read, or one extern name with different sources, gives the extern name: the file imports from that crate, nothing about which version or source | refusals of the extern prelude | oracle (cfg; crate name only) |
 | RS-I4 | a leaf in a crate of edition 2015 (`edition = "2015"` or no edition key), of an edition Graphvein cannot read, or in a file under no read package; a leaf of any crate whose resolution follows a `use` declaration (explicit or glob) of such a crate | none: D, counted (`edition_2015_path`, or `edition_unknown_path`) until 2015 paths are modelled (open point O-S4-3 (a)) | - | oracle (no edge) |
@@ -188,6 +191,9 @@ count per form, sorted: `(form=n, form=n)`. Forms:
 - `unrooted_crate_path`: `crate::` leaves in a file no root reaches.
 - `cfg_module_alternatives`: `use` leaves through a module name with
   several cfg alternatives that reach different files (RS-I1).
+- `namespace_candidates`: `use` leaves whose last segment has candidates
+  in several namespaces with different targets, where the visibility of
+  the candidate Graphvein picks does not reach the importer (RS-I1, T097).
 
 The extractor's counts are stored in `facts.RustFacts.Unread` (cached with
 the file's facts); the linker adds its own and emits the diagnostic.

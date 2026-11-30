@@ -187,8 +187,10 @@ func syntax(file string, source []byte, root *parse.Node, emitted facts.Facts) *
 		module, function := s.Module, s.Function
 		if n.Kind == "use_declaration" {
 			imports := usePaths(n.Fields["argument"], "", function, facts.Span(n))
+			vis := visibility(n)
 			for i := range imports {
 				imports[i].ModuleScope = module
+				imports[i].Visibility = vis
 			}
 			out.Scopes[scope].Imports = append(out.Scopes[scope].Imports, imports...)
 			return nil
@@ -217,7 +219,7 @@ func syntax(file string, source []byte, root *parse.Node, emitted facts.Facts) *
 		}
 		if n.Fields["name"] != nil && strings.HasSuffix(n.Kind, "_item") && n.Kind != "impl_item" {
 			name := facts.Text(n.Fields["name"])
-			item := facts.RustItem{Identity: identity(n)}
+			item := facts.RustItem{Identity: identity(n), Visibility: visibility(n)}
 			if n.Kind == "const_item" || n.Kind == "static_item" {
 				item.Value = expr(n.Fields["value"], scope, conditional)
 				typ := compact(facts.Text(n.Fields["type"]))

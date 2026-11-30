@@ -8,6 +8,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "framework_not_read",
+      "file": "plain/package.json",
+      "message": "plain/package.json declares knex (Knex, ORM); Graphvein does not read this framework, so nothing from it is shown (this does not say it is used)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "plain/query.ts",
       "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
@@ -5517,6 +5524,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "orm",
+            "framework": "Knex",
+            "package": "knex"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,

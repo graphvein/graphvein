@@ -42,6 +42,9 @@ type pythonObject struct {
 	// applies an object's default_response_class to the routes registered
 	// on it and to the routes of every router included into it.
 	responseClass, responseStatus string
+	// factory is set on a router-factory instance (T083, row FR-2): the
+	// router's copy for one include_router(F(args)).
+	factory *frInstance
 }
 
 // fastapiInclude is one include_router call as the response defaults see
@@ -55,6 +58,7 @@ type fastapiInclude struct {
 
 type fastapiResolver struct {
 	modules     *python.ModuleResolver
+	files       map[string]facts.Facts
 	objects     map[string]pythonObject
 	bindings    map[string]pythonObject
 	helperFile  string
@@ -70,6 +74,8 @@ type fastapiResolver struct {
 	unpackedApps []string
 	// peek resolves an object without registering it.
 	peek bool
+	// started holds the started functions by helperKey (T092 Revision 3).
+	started map[string]bool
 }
 
 // responseDefaults reads a default_response_class keyword, or keyword
@@ -78,7 +84,7 @@ type fastapiResolver struct {
 // status is not read (a class whose default is not 200, one not read, or
 // unpacking).
 func (r *fastapiResolver) responseDefaults(file string, scope int, e facts.RouteExpr, line int, what string) (contentType, status string) {
-	for _, kw := range e.Keywords {
+	for _, kw := range e.Keywords() {
 		switch kw.Name {
 		case "default_response_class":
 			tagShape("SH-F24/default_response_class")
@@ -121,70 +127,128 @@ func (r *fastapiResolver) object(file string, scope int, e facts.RouteExpr, seen
 		}
 	}
 	if e.Kind == "call" && e.Object != nil {
-		b := r.modules.Expression(file, scope, *e.Object)
-		if b.External {
-			module, name := b.File, b.Name
-			if at := strings.LastIndex(name, "."); at >= 0 {
-				module += "." + name[:at]
-				name = name[at+1:]
+		kind := r.constructorKind(file, scope, e)
+		if kind != "" && positionalArgument(e) {
+			// APIRouter.__init__ and FastAPI.__init__ are keyword-only:
+			// the call raises (T092).
+			return pythonObject{}
+		}
+		if kind != "" {
+			o := pythonObject{key: fmt.Sprintf("%s:%d", file, e.Offset), kind: kind, file: file, scope: scope}
+			o.scopeLabel = testscope.Classify(file, r.rules)
+			if r.context != "" && file == r.helperFile && scope == r.helperScope {
+				o.baseKey = o.key
+				o.key += ":" + r.context
+				o.scopeLabel = chainScope(o.scopeLabel, r.helperTest)
 			}
-			kind := pythonFactories[module][name]
-			if kind != "" {
-				o := pythonObject{key: fmt.Sprintf("%s:%d", file, e.Offset), kind: kind, file: file, scope: scope}
-				o.scopeLabel = testscope.Classify(file, r.rules)
-				if r.context != "" && file == r.helperFile && scope == r.helperScope {
-					o.baseKey = o.key
-					o.key += ":" + r.context
-					o.scopeLabel = chainScope(o.scopeLabel, r.helperTest)
-				}
-				if kind == "router" {
-					o.prefix, o.hasPrefix = keyword(e, "prefix")
-					o.ctor = e
-				}
-				o.deps = readDependencyList(file, scope, e, kind+" dependencies")
-				constructor := "FastAPI"
-				if kind == "router" {
-					constructor = "APIRouter"
-				}
-				o.responseClass, o.responseStatus = r.responseDefaults(file, scope, e, spanLine(e), constructor)
-				for _, kw := range e.Keywords {
-					switch {
-					case kw.Name == "route_class" && kind == "router":
-						// FastAPI takes no route_class (row SH-F38).
-						if b := r.modules.Expression(file, scope, kw.Value); !b.External || fullName(b) != "fastapi.routing.APIRoute" {
-							o.routeClass = fmt.Sprintf("route_class %s (%s:%d)", describe(kw.Value), file, spanLine(e))
-						}
-					case kw.Name == "" && kind == "router":
-						tagShape("SH-F38/**options")
-						o.routeClass = fmt.Sprintf("keyword unpacking may set route_class (%s:%d)", file, spanLine(e))
-					case kw.Name == "" && kind == "app":
-						where := fmt.Sprintf("%s:%d", file, spanLine(e))
-						if !slices.Contains(r.unpackedApps, where) {
-							r.unpackedApps = append(r.unpackedApps, where)
-						}
+			if kind == "router" {
+				o.prefix, o.hasPrefix = keyword(e, "prefix")
+				o.ctor = e
+			}
+			o.deps = readDependencyList(file, scope, e, kind+" dependencies")
+			constructor := "FastAPI"
+			if kind == "router" {
+				constructor = "APIRouter"
+			}
+			o.responseClass, o.responseStatus = r.responseDefaults(file, scope, e, spanLine(e), constructor)
+			for _, kw := range e.Keywords() {
+				switch {
+				case kw.Name == "route_class" && kind == "router":
+					// FastAPI takes no route_class (row SH-F38).
+					if b := r.modules.Expression(file, scope, kw.Value); !b.External || fullName(b) != "fastapi.routing.APIRoute" {
+						o.routeClass = fmt.Sprintf("route_class %s (%s:%d)", describe(kw.Value), file, spanLine(e))
+					}
+				case kw.Name == "" && kind == "router":
+					tagShape("SH-F38/**options")
+					o.routeClass = fmt.Sprintf("keyword unpacking may set route_class (%s:%d)", file, spanLine(e))
+				case kw.Name == "" && kind == "app":
+					where := fmt.Sprintf("%s:%d", file, spanLine(e))
+					if !slices.Contains(r.unpackedApps, where) {
+						r.unpackedApps = append(r.unpackedApps, where)
 					}
 				}
-				if !r.peek {
-					r.objects[o.key] = o
-				}
-				return o
 			}
+			if !r.peek {
+				r.objects[o.key] = o
+			}
+			return o
 		}
 	}
 	return pythonObject{}
 }
 
+// bodyConditional reports that a statement of scope may not run when its
+// module or enclosing helper runs (T092 Revisions 1 to 3): scope is, or
+// lies in, a function body that is neither an ADR 0019 helper with an
+// unconditional bound call nor a started function (rows FS-1 to FS-3), or
+// a class body whose class statement is conditional. A class body counts
+// as the body that contains the class.
+func (r *fastapiResolver) bodyConditional(p *facts.PythonFacts, file string, scope int, instances map[string][]helperInstance) bool {
+	for scope > 0 && scope < len(p.Scopes) {
+		s := p.Scopes[scope]
+		if !s.Class {
+			key := helperKey(file, scope)
+			return !calledHelper(instances[key]) && !r.started[key]
+		}
+		if s.Conditional {
+			return true
+		}
+		scope = s.Parent
+	}
+	return false
+}
+
+// calledHelper reports an unconditional bound call among a helper's
+// instances (ADR 0019).
+func calledHelper(instances []helperInstance) bool {
+	for _, in := range instances {
+		if !in.conditional {
+			return true
+		}
+	}
+	return false
+}
+
+// constructorKind is "app" or "router" when call e's callee resolves to
+// FastAPI's FastAPI or APIRouter, "" otherwise.
+func (r *fastapiResolver) constructorKind(file string, scope int, e facts.RouteExpr) string {
+	if e.Kind != "call" || e.Object == nil {
+		return ""
+	}
+	b := r.modules.Expression(file, scope, *e.Object)
+	if !b.External {
+		return ""
+	}
+	module, name := b.File, b.Name
+	if at := strings.LastIndex(name, "."); at >= 0 {
+		module += "." + name[:at]
+		name = name[at+1:]
+	}
+	return pythonFactories[module][name]
+}
+
+// positionalArgument reports a positional argument of call e other than a
+// `*` unpack (which may be empty).
+func positionalArgument(e facts.RouteExpr) bool {
+	for _, a := range e.Args {
+		if a.Kind != "list_splat" {
+			return true
+		}
+	}
+	return false
+}
+
 // spanLine is an expression's first line (0 when it has no span).
 func spanLine(e facts.RouteExpr) int {
-	if e.Span == nil {
+	if e.Span() == nil {
 		return 0
 	}
-	return e.Span.StartLine
+	return e.Span().StartLine
 }
 
 func keyword(e facts.RouteExpr, name string) (facts.RouteExpr, bool) {
 	var unpack *facts.RouteExpr
-	for _, kw := range e.Keywords {
+	for _, kw := range e.Keywords() {
 		if kw.Name == name {
 			return kw.Value, true
 		}
@@ -267,13 +331,15 @@ var finalPath = regexp.MustCompile(`^\{[A-Za-z_][A-Za-z0-9_]*:path\}$`)
 // It preserves source identity independently of router/include/mount prefixes.
 //
 // shapeDepth is the call-following depth limit of the route shapes
-// (routeshape row SM-21); 0 means routeshape.DefaultDepth.
-func LinkFastAPI(files map[string]facts.Facts, modules *python.ModuleResolver, shapeDepth int, scopeRules ...testscope.Rules) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
+// (routeshape row SM-21); 0 means routeshape.DefaultDepth. sources are the
+// retained sources of every scanned file: row FS-4 reads command lines in
+// them (T092 Revision 4).
+func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, modules *python.ModuleResolver, shapeDepth int, scopeRules ...testscope.Rules) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 	if shapeDepth == 0 {
 		shapeDepth = routeshape.DefaultDepth
 	}
 	rules := selectedRules(scopeRules)
-	r := fastapiResolver{modules: modules, objects: map[string]pythonObject{}, rules: rules}
+	r := fastapiResolver{modules: modules, files: files, objects: map[string]pythonObject{}, rules: rules}
 	var nodes []contract.Node
 	var edges []contract.Edge
 	var diagnostics []contract.Diagnostic
@@ -308,6 +374,7 @@ func LinkFastAPI(files map[string]facts.Facts, modules *python.ModuleResolver, s
 	// a mount takes every request below its prefix.
 	shadows := map[string][]fastapiShadow{}
 	instances := r.helperInstances(files)
+	r.started = r.startedFunctions(files, sources)
 	for _, file := range facts.Paths(files) {
 		r.bindings, r.helperFile, r.context = nil, "", ""
 		r.helperTest = ""
@@ -343,7 +410,10 @@ func LinkFastAPI(files map[string]facts.Facts, modules *python.ModuleResolver, s
 				r.bindings, r.helperFile, r.helperScope, r.context = instance.bindings, instance.file, instance.scope, instance.context
 				r.helperTest = instance.scopeLabel
 				c := syntax.Call
-				c.Conditional = c.Conditional || instance.conditional
+				// An include or mount in a function body that is no
+				// called helper, or in a conditional class body, is
+				// conditional (T092 Revision 2).
+				c.Conditional = c.Conditional || instance.conditional || r.bodyConditional(p, file, c.Scope, instances)
 				if c.Method == "Mount" {
 					r.listShadow(file, syntax, shadows)
 					owner, target, prefix, ok := r.starletteMount(file, syntax, instance, consume, diagnostic)
@@ -427,7 +497,14 @@ func LinkFastAPI(files map[string]facts.Facts, modules *python.ModuleResolver, s
 				if !ok {
 					continue
 				}
-				target := r.object(file, c.Scope, targetExpr, map[string]bool{})
+				var target pythonObject
+				if c.Method == "include_router" && targetExpr.Kind == "call" {
+					// A router factory's instance (T083, row FR-2).
+					target = r.factoryInstance(file, p, c, targetExpr, prefix, instance.context != "")
+				}
+				if target.kind == "" {
+					target = r.object(file, c.Scope, targetExpr, map[string]bool{})
+				}
 				if c.Method == "mount" && target.kind != "app" {
 					continue
 				}
@@ -500,8 +577,15 @@ func LinkFastAPI(files map[string]facts.Facts, modules *python.ModuleResolver, s
 		if o.hasPrefix {
 			v.text, v.resolution, v.valid = modules.Prefix(o.file, o.scope, o.prefix)
 		}
+		if o.factory != nil {
+			// A factory instance's prefix is read at its include (row FR-3).
+			v = o.factory.prefix
+		}
 		prefixes[key] = v
-		if !v.valid {
+		if !v.valid && o.factory != nil {
+			diagnostics = append(diagnostics, contract.Diagnostic{Type: "diagnostic", File: o.factory.callFile, Severity: "info", Code: "route_prefix_unresolved", Message: o.factory.text + " on router " + key})
+			unknownMounts = append(unknownMounts, fastapiUnknownMount{hop: factoryHop(hopSites, o), to: key, own: true, scope: o.scopeLabel})
+		} else if !v.valid {
 			// Constructor locations are kept in the expression for accurate evidence.
 			diagnostics = append(diagnostics, contract.Diagnostic{Type: "diagnostic", File: o.file, Severity: "info", Code: "route_prefix_unresolved", Message: o.prefix.Text + " on router " + key})
 			if included[key] && o.kind == "router" {
@@ -568,10 +652,33 @@ func LinkFastAPI(files map[string]facts.Facts, modules *python.ModuleResolver, s
 		// The object's chains from every root (helper contexts included),
 		// or its own list when no chain reaches it.
 		chains := append([][]dependencyList(nil), dependencyChains[reg.object.key]...)
+		// The object's copies: helper contexts and factory instances; an
+		// instance whose `if` folds false for the registration has no
+		// path for it (row FR-4), an unknown fold a conditional one.
+		// conditional holds, per object, whether the registration is
+		// conditional for it: a registration under an `if`, in a loop,
+		// match case, except or else clause of its module or function
+		// body (T092), or a factory instance's FR-4 fold instead.
+		// A registration in a function body runs only when the function
+		// does: unconditional only for an ADR 0019 helper with an
+		// unconditional bound call (T092 Revision 1); factory instances
+		// and helper-context copies exist only through such calls.
+		unread := r.bodyConditional(files[file].Python, file, c.Scope, instances)
+		var copies []string
+		conditional := map[string]bool{reg.object.key: c.Conditional || unread}
 		for _, key := range keys {
-			if r.objects[key].baseKey == reg.object.key {
-				chains = append(chains, dependencyChains[key]...)
+			if r.objects[key].baseKey != reg.object.key {
+				continue
 			}
+			state, isFactory := r.factoryFold(key, syntax)
+			if state == frFalse {
+				continue
+			}
+			conditional[key] = state == frUnknown || !isFactory && c.Conditional
+			copies = append(copies, key)
+		}
+		for _, key := range copies {
+			chains = append(chains, dependencyChains[key]...)
 		}
 		if len(chains) == 0 {
 			chains = [][]dependencyList{{reg.object.deps}}
@@ -658,10 +765,11 @@ func LinkFastAPI(files map[string]facts.Facts, modules *python.ModuleResolver, s
 			}
 			var rawTemplates []string
 			unique := map[fastapiPathKey]fastapiPathEntry{}
-			registrationPaths := append([]pathEntry(nil), paths[reg.object.key]...)
-			for _, key := range keys {
-				if r.objects[key].baseKey == reg.object.key {
-					registrationPaths = append(registrationPaths, paths[key]...)
+			var registrationPaths []pathEntry
+			for _, key := range append([]string{reg.object.key}, copies...) {
+				for _, e := range paths[key] {
+					e.Conditional = e.Conditional || conditional[key]
+					registrationPaths = append(registrationPaths, e)
 				}
 			}
 			regSite := entrySite{file: file, domain: c.Scope, line: c.Span.StartLine, column: c.Span.StartColumn}
@@ -747,18 +855,14 @@ func LinkFastAPI(files map[string]facts.Facts, modules *python.ModuleResolver, s
 			if !production {
 				var objects []string
 				objects = append(objects, reg.object.key)
-				for _, key := range keys {
-					if r.objects[key].baseKey == reg.object.key {
-						objects = append(objects, key)
-					}
-				}
+				objects = append(objects, copies...)
 				upState.belowHop = belowAnyHop(relative, objects...)
 				// A route whose every path an earlier route takes first
 				// (route_shadowed) is not unmounted and stores no
 				// unresolved mount, so nothing below a hop is projected
 				// for it (D, not_stored).
 				if len(shadowed) == 0 {
-					list := fastapiMountEntries(unknownMounts, relative, mountsAbove, objects, pattern.Name, registrationScope)
+					list := fastapiMountEntries(unknownMounts, relative, mountsAbove, objects, conditional, pattern.Name, registrationScope)
 					switch {
 					case len(list) > 0:
 						upState.mounts = list

@@ -105,23 +105,6 @@ func (l *linker) position(file string, offset uint32) (int, int, bool) {
 	return line + 1, int(offset) - starts[line], true
 }
 
-// offset converts a contract position (1-based line, byte column) back to a
-// byte offset in a scanned file.
-func (l *linker) offset(file string, line, column int) (int, bool) {
-	if _, _, ok := l.position(file, 0); !ok {
-		return 0, false
-	}
-	starts := l.lines[file]
-	if line < 1 || line > len(starts) {
-		return 0, false
-	}
-	at := starts[line-1] + column
-	if at > len(l.in.Sources[file]) {
-		return 0, false
-	}
-	return at, true
-}
-
 // contains reports whether span holds the byte offset (start inclusive, end
 // exclusive).
 func (l *linker) contains(file string, span contract.Span, offset uint32) bool {

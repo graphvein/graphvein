@@ -112,6 +112,12 @@ func (l *goLinker) escapeWalk(rec *goRecord) {
 			// own paths (GR-C6).
 			continue
 		}
+		if x.Form == facts.GoEscapeMethod && x.Value.Kind == facts.GoSelector {
+			// A mux router's not-found handlers (GM-C2, T108).
+			if l.muxNotFound(at, &x.Value, fmt.Sprintf("%s/xe%d", rec.key, k)) {
+				continue
+			}
+		}
 		l.walkEsc(at, x.Span, &x.Value, goEscCtx{kind: goEscAway, form: x.Form, detail: x.Detail}, fmt.Sprintf("%s/xe%d", rec.key, k))
 	}
 }
@@ -466,7 +472,12 @@ func (l *goLinker) routerMethodEsc(at goAt, span contract.Span, e *facts.GoExpr,
 	switch {
 	case goRegisters(fw, name), fw == goChi && name == "Mount",
 		fw == goChi && (name == "Route" || name == "Group" || name == "With"),
-		fw == goGin && (name == "Group" || name == "Use"):
+		fw == goGin && (name == "Group" || name == "Use"),
+		fw == goEcho && (name == "Group" || name == "Host"),
+		fw == goGorilla && (name == "StrictSlash" || name == "SkipClean" || name == "UseEncodedPath"):
+		return
+	case fw == goEcho && goEchoOwnMethods[name], fw == goGorilla && goMuxOwnMethods[name]:
+		l.argsEsc(at, span, e, goEscCtx{kind: goEscAway, form: facts.GoEscapeArgument, detail: goExprText(e.Callee)}, site)
 		return
 	case goRouterOwnMethods[name]:
 		l.argsEsc(at, span, e, goEscCtx{kind: goEscAway, form: facts.GoEscapeArgument, detail: goExprText(e.Callee)}, site)
@@ -477,6 +488,16 @@ func (l *goLinker) routerMethodEsc(at goAt, span contract.Span, e *facts.GoExpr,
 	}
 	l.argsEsc(at, span, e, goEscCtx{kind: goEscAway, form: facts.GoEscapeArgument, detail: goExprText(e.Callee)}, site)
 }
+
+// goEchoOwnMethods and goMuxOwnMethods are the echo and mux methods
+// whose call keeps the router where it is (the capture's echoOwnMethods
+// and muxOwnMethods; Use reads middleware).
+var goEchoOwnMethods = map[string]bool{
+	"Use": true, "Pre": true, "Start": true, "StartTLS": true, "StartAutoTLS": true, "StartServer": true, "StartH2CServer": true,
+	"Shutdown": true, "Close": true, "Reverse": true, "URI": true, "URL": true, "Router": true, "Routers": true, "Routes": true, "ServeHTTP": true,
+}
+
+var goMuxOwnMethods = map[string]bool{"Use": true, "Walk": true, "Get": true, "GetRoute": true, "Match": true, "ServeHTTP": true}
 
 // goRouterOwnMethods are the router methods whose call keeps the router
 // where it is (the capture's routerOwnMethods).

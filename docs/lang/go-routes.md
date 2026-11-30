@@ -1,4 +1,4 @@
-# Go router syntax (net/http ServeMux, chi, gin)
+# Go router syntax (net/http ServeMux, chi, gin, echo, gorilla/mux)
 
 ADR 0076; task T023 (step GR1 captures the syntax; units
 GR2-GR6 recognise, compose and check it). Aggregate extractor version:
@@ -153,6 +153,20 @@ cheapest syntactic tests that keep every site the claim contract reads:
 8. **Package-level vars** (rows RV-*): var specs of the gated file whose
    value or type mentions router syntax, or whose names a captured record
    uses.
+
+**echo v4 and gorilla/mux (T098, Go payload version 12).** A file that
+imports `github.com/labstack/echo` (any major) or `github.com/gorilla/mux`
+passes the file gate (rows RG-echo, RG-mux); their router types (`Echo`,
+`Group`, mux's `Router`) are router types of rule 2. In such a file only,
+the router calls of rule 3 also include echo's `CONNECT`, `TRACE`, `Add`,
+`File`, `FileFS`, `Host` and `RouteNotFound` and mux's route chain
+(`NewRoute`, `Path`, `PathPrefix`, `Subrouter`, `Methods`, `Name`,
+`Handler`, `HandlerFunc`, `StrictSlash`, `UseEncodedPath`, `SkipClean`
+and the matchers `Host`, `Headers`, `HeadersRegexp`, `Queries`,
+`Schemes`, `MatcherFunc`, `BuildVarsFunc`), and echo's and mux's own
+methods (`Start*`, `Pre`, `Shutdown`, `Walk`, `Get`, ...) keep the router
+where it is (rule 6 and the escape records): those selectors are common
+in other files, which therefore keep exactly their earlier payload.
 
 Signatures (rows RS-*) and `//go:debug` lines (row RD-debug) are not
 gated: a handler's receiver type may come from a constructor in any file
@@ -495,6 +509,8 @@ and that the snippets together emit exactly the rows of the table.
 |---|---|---|
 | RG-chi | a file importing `github.com/go-chi/chi/v5`, `github.com/go-chi/chi` or another `github.com/go-chi/chi/vN` | routes: Routes |
 | RG-gin | a file importing `github.com/gin-gonic/gin` (and no chi path) | routes: Routes |
+| RG-echo | a file importing `github.com/labstack/echo/v4`, `github.com/labstack/echo` or another `/vN` (and no chi path; T098) | routes: Routes |
+| RG-mux | a file importing `github.com/gorilla/mux` (and no chi path; T098) | routes: Routes |
 | RG-http | a file importing `net/http` (and neither chi nor gin) that mentions `ServeMux`, `NewServeMux`, `DefaultServeMux`, `Handle` or `HandleFunc` as a selector or qualified type of its `net/http` name | routes: Routes |
 | RG-generated | a file passing none of the gates above that calls a generated server's entry function (`Handler`, `HandlerFromMux`, `HandlerFromMuxWithBaseURL`, `HandlerWithOptions`, `RegisterHandlers` or `RegisterHandlersWithOptions`) with at least one argument, as `F(...)` or `pkg.F(...)` with `pkg` an import that is neither a standard-library nor a router package (contract row GR-G1) | routes: Routes |
 | RG-D | every other file | nothing |
@@ -578,6 +594,28 @@ that only serve a router (`StripPrefix`, `ListenAndServe`, `Serve`,
 `Server`: gotify 50 to 51, miniflux 5 to 8 gated files). The unlisted
 router calls fell from 40 to 30 (dozzle) and 5 to 4 (gotify) against
 step GR1's table, after the filter forms of payload versions 4 and 5.
+
+## Census (T098: echo v4 and gorilla/mux)
+
+Route registration forms on the two T098 corpora at their pins
+(`scripts/cloud-corpus.sh`), counted by hand from the source before any
+code (aggregates only). The seven earlier Go corpora (dozzle, miniflux,
+owncast, gotify, realworld-gin, and the explore-set new-api and memos)
+import neither framework, so their counts and routes must not change.
+
+| form | pgbackweb (echo v4.12.0) | gophish (mux v1.7.3) |
+|---|---|---|
+| Go files / files importing the router | 245 / 70 (most for `echo.Context`) | 86 / 11 |
+| constructors | `echo.New()` 1 | `mux.NewRouter()` 3 |
+| children | `Group(p, mw...)` 18 (one prefix a call: `pathutil.GetPathPrefix()`) | `PathPrefix(p).Subrouter()` 1 |
+| router-typed parameters | `*echo.Group` 13 functions, `*echo.Echo` 1 | none |
+| registrations | `GET` 26, `POST` 22, `DELETE` 5; `StaticFS` 1 | `HandleFunc(p, f)` 48, `PathPrefix(p).Handler(h)` 3, no `Methods` |
+| path parameters | `:x` in 20 patterns, no `*` | `{id:[0-9]+}` 13, `{path:.*}` 3 (can match `/`) |
+| same-object methods | - | `root = root.StrictSlash(true)` 1 |
+| handlers | method values; 1 function literal; 2 call results | method values; 19 `mid.Use(...)` call results |
+| middleware | `Use` 1, group middleware 4, registration-site 2 | `Use` 2 on the API subrouter |
+| absent | `Any`, `Match`, `Add`, `File*`, `Static`, `Host`, `RouteNotFound` | `Methods`, `Host`, `Headers`, `Queries`, `Schemes`, `MatcherFunc`, `Path` chains |
+| serving | `app.Start` style method on the root | routers stored in a struct field (`as.handler = router`) or passed to wrapper calls whose result is assigned to `s.server.Handler` |
 
 ## Known gaps
 

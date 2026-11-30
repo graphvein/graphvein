@@ -11,7 +11,7 @@ import (
 // the emitted identity and Properties contains only proven own static methods.
 // This is cache syntax, not public node attributes or resolved cross-file data.
 func staticClass(n *parse.Node, out *Facts) facts.RouteExpr {
-	e := facts.RouteExpr{Kind: "static_class", Properties: map[string]facts.RouteExpr{}}
+	e := facts.RouteExpr{Kind: "static_class"}.WithProperties(map[string]facts.RouteExpr{})
 	if n.Kind != "class_declaration" && n.Kind != "abstract_class_declaration" {
 		return e
 	}
@@ -107,19 +107,19 @@ func staticClass(n *parse.Node, out *Facts) facts.RouteExpr {
 		}
 		for _, symbol := range out.Nodes {
 			if symbol.Kind == "method" && symbol.Span != nil && symbol.Span.EndLine == span(m).EndLine && symbol.Span.EndColumn == span(m).EndColumn {
-				if _, exists := e.Properties[member]; exists || len(out.Repeated[symbol.Identity]) > 1 {
+				if _, exists := e.Properties()[member]; exists || len(out.Repeated[symbol.Identity]) > 1 {
 					blocked[member] = true
 				}
-				e.Properties[member] = facts.RouteExpr{Kind: "static_method", Name: symbol.Identity}
+				e.Properties()[member] = facts.RouteExpr{Kind: "static_method", Name: symbol.Identity}
 				break
 			}
 		}
 	}
 	for name := range blocked {
-		delete(e.Properties, name)
+		delete(e.Properties(), name)
 	}
 	if dynamicStatic {
-		e.Properties = nil
+		e.SetProperties(nil)
 	}
 	return e
 }
@@ -134,7 +134,7 @@ func (r *ModuleResolver) StaticCall(file string, scope int, callee facts.RouteEx
 	if b.Identity == "" || b.Ambiguous {
 		return ""
 	}
-	method := r.staticClasses[b.Identity].Properties[callee.Name].Name
+	method := r.staticClasses[b.Identity].Properties()[callee.Name].Name
 	if method == "" || r.staticMutations[b.Identity+"\x00"+callee.Name] || r.staticMutations[b.Identity+"\x00*"] {
 		return ""
 	}
@@ -158,7 +158,7 @@ func (r *ModuleResolver) classBinding(file string, scope int, e facts.RouteExpr)
 	}
 	for at := scope; at >= 0 && at < len(d.Scopes); at = d.Scopes[at].Parent {
 		if b, exists := d.Scopes[at].Bindings[e.Name]; exists {
-			if b.Value.Invalid {
+			if b.Value.Invalid() {
 				return ExportBinding{}
 			}
 			if b.Module != "" {
@@ -198,8 +198,8 @@ func (r *ModuleResolver) prepareStaticCalls() {
 			e := c.Expression
 			var receiver facts.RouteExpr
 			name := "*"
-			if e.Kind == "config_mutation" && len(e.Parts) == 1 {
-				left := e.Parts[0]
+			if e.Kind == "config_mutation" && len(e.Parts()) == 1 {
+				left := e.Parts()[0]
 				if left.Object == nil {
 					continue
 				}

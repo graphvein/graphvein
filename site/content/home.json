@@ -12,9 +12,9 @@
       "source_label": "How we measured"
     },
     {
-      "number": "recall-app-langflow",
-      "number_to": "recall-app-seerr",
-      "label": "of client calls linked in application code (langflow, seerr)",
+      "number": "recall-app-seerr",
+      "number_to": "recall-app-langflow",
+      "label": "of client calls linked in application code (seerr, langflow)",
       "text": "",
       "source": "docs/evidence/link-precision.md",
       "source_anchor": "recall-in-application-code",
@@ -53,7 +53,7 @@
       },
       {
         "name": "Go",
-        "detail": "net/http, chi, gin, GORM"
+        "detail": "net/http, chi, gin, echo, gorilla/mux, GORM"
       },
       {
         "name": "Rust",

@@ -15,6 +15,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "deploy_compose_unread",
+      "file": "named/stack/extra.yaml",
+      "message": "named/stack/extra.yaml: service \"extra\": duplicate key \"image\" on line 4; no deploy facts from this file (row DC-S1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "deploy_dockerfile_unread",
       "file": "tools/Dockerfile",
       "message": "tools/Dockerfile: line 2: RUN before the first FROM; no Dockerfile facts from this file (row DC-F1)",
@@ -481,6 +488,138 @@
       "qualified_name": "app",
       "span": {
         "end_column": 12,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "build_context_as_written": null,
+        "build_dockerfile_as_written": null,
+        "depends_on": [],
+        "dotenv_compose_file": null,
+        "environment_urls": [],
+        "image": "nginx:1.27",
+        "image_digest": null,
+        "image_name": "nginx",
+        "image_tag": "1.27",
+        "interpolated": [],
+        "ports": [],
+        "service": "backend",
+        "traefik_enable": null,
+        "traefik_enabled": null,
+        "traefik_routers": []
+      },
+      "content_hash": "sha256:72bbde00022eb5e01b35ff14da6a1d12d6440c215bbfa9c649291ce73b9d1bed",
+      "file": "named/stack/cdk-docker-compose.yml",
+      "identity": "deploy_service:named/stack/cdk-docker-compose.yml#backend",
+      "kind": "deploy_service",
+      "level": 2,
+      "name": "backend",
+      "qualified_name": "backend",
+      "span": {
+        "end_column": 21,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "build_context_as_written": null,
+        "build_dockerfile_as_written": null,
+        "depends_on": [],
+        "dotenv_compose_file": null,
+        "environment_urls": [],
+        "image": "nginx:1.27",
+        "image_digest": null,
+        "image_name": "nginx",
+        "image_tag": "1.27",
+        "interpolated": [],
+        "ports": [],
+        "service": "web",
+        "traefik_enable": null,
+        "traefik_enabled": null,
+        "traefik_routers": []
+      },
+      "content_hash": "sha256:e7839a0840e0cf6201a718bc93efe01347a9a2a4b5d3bb38563494ca9092713d",
+      "file": "named/stack/dev.docker-compose.yml",
+      "identity": "deploy_service:named/stack/dev.docker-compose.yml#web",
+      "kind": "deploy_service",
+      "level": 2,
+      "name": "web",
+      "qualified_name": "web",
+      "span": {
+        "end_column": 21,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "build_context_as_written": null,
+        "build_dockerfile_as_written": null,
+        "depends_on": [],
+        "dotenv_compose_file": null,
+        "environment_urls": [],
+        "image": "nginx:1.27",
+        "image_digest": null,
+        "image_name": "nginx",
+        "image_tag": "1.27",
+        "interpolated": [],
+        "ports": [],
+        "service": "legacy",
+        "traefik_enable": null,
+        "traefik_enabled": null,
+        "traefik_routers": []
+      },
+      "content_hash": "sha256:786cdc3feb1a54b1890757a5434b54ee0f7f3ccd1d0d38d154475b6d6b82de2b",
+      "file": "named/stack/legacy-stack.yml",
+      "identity": "deploy_service:named/stack/legacy-stack.yml#legacy",
+      "kind": "deploy_service",
+      "level": 2,
+      "name": "legacy",
+      "qualified_name": "legacy",
+      "span": {
+        "end_column": 21,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "build_context_as_written": null,
+        "build_dockerfile_as_written": null,
+        "depends_on": [],
+        "dotenv_compose_file": null,
+        "environment_urls": [],
+        "image": "nginx:1.27",
+        "image_digest": null,
+        "image_name": "nginx",
+        "image_tag": "1.27",
+        "interpolated": [],
+        "ports": [],
+        "service": "pod",
+        "traefik_enable": null,
+        "traefik_enabled": null,
+        "traefik_routers": []
+      },
+      "content_hash": "sha256:a73748b867dba00e90e19c4da0e1bea251aab865034b3ecd1fdffedef846d706",
+      "file": "named/stack/podman-stack.yaml",
+      "identity": "deploy_service:named/stack/podman-stack.yaml#pod",
+      "kind": "deploy_service",
+      "level": 2,
+      "name": "pod",
+      "qualified_name": "pod",
+      "span": {
+        "end_column": 21,
         "end_line": 3,
         "start_column": 0,
         "start_line": 2

@@ -1,0 +1,7 @@
+{
+  "name": "cmd-fixture",
+  "private": true,
+  "scripts": {
+    "api": "cd svc && uvicorn --factory --app-dir . cmdapp.main:create_npm --port 8006"
+  }
+}

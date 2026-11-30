@@ -18,6 +18,7 @@ import { TRANSPORT_LABEL, callNoun, endpointNoun, linkedCount, linkedPercent, ne
 import { httpClient, type ApiClient, type EndpointsResponse, type TransportSummary } from "@/api/endpoints";
 import type { SchemaSummary } from "@/api/schema";
 import { fetchUnread, type UnreadCounts, type UnreadFetcher } from "@/api/unread";
+import { API_AREAS, DATA_AREAS, NotReadLines, notReadFrameworks } from "@/components/NotReadLine";
 import { ParseFailedNotice } from "@/components/ParseFailedNotice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApiRequest, type RequestResult, type RequestState } from "@/hooks/useApiRequest";
@@ -28,6 +29,7 @@ import { label } from "@/lib/labels";
 import { formatShortTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { helpHash } from "@/router";
+import { callChips, type CountChip } from "@/sections/architecture/countWords";
 import { KindTextPlain, mainKind } from "@/sections/architecture/kindText";
 import { DEFAULT_SHOW, buildMap, endpointName, placement } from "@/sections/architecture/model";
 import { filesWhere, isEmptyTransport, noneFoundSentence } from "@/sections/api/coverage";
@@ -72,8 +74,12 @@ function More({ href, children, testId }: { href: string; children: ReactNode; t
   );
 }
 
-function Chip({ children }: { children: ReactNode }) {
-  return <span className="inline-flex h-6 items-center rounded-md border px-2 text-xs whitespace-nowrap text-muted-foreground tabular-nums">{children}</span>;
+function Chip({ children, title }: { children: ReactNode; title?: string | undefined }) {
+  return (
+    <span title={title} className="inline-flex h-6 items-center rounded-md border px-2 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+      {children}
+    </span>
+  );
 }
 
 /** Pending is a part's state other than an answer: a skeleton while it is
@@ -97,14 +103,16 @@ function dirText(c: Component): string {
 }
 
 /** componentChips are a component row's counts; zero counts other than
- * files are left out (a zero is served, but says nothing about the part). */
-function componentChips(c: Component): string[] {
-  const out: string[] = [];
-  if (c.counts.routes > 0) out.push(plural(c.counts.routes, "route", "routes"));
-  if (c.counts.ipc_commands > 0) out.push(plural(c.counts.ipc_commands, "IPC command", "IPC commands"));
-  if (c.counts.client_calls > 0) out.push(plural(c.counts.client_calls, "client call", "client calls"));
-  if (c.counts.tables > 0) out.push(plural(c.counts.tables, "table", "tables"));
-  out.push(plural(c.counts.files, "file", "files"));
+ * files are left out (a zero is served, but says nothing about the part).
+ * The client calls through wrappers follow the client calls, so the rows
+ * add up to the Interfaces card's client calls (T096 B). */
+export function componentChips(c: Component): CountChip[] {
+  const out: CountChip[] = [];
+  if (c.counts.routes > 0) out.push({ text: plural(c.counts.routes, "route", "routes") });
+  if (c.counts.ipc_commands > 0) out.push({ text: plural(c.counts.ipc_commands, "IPC command", "IPC commands") });
+  out.push(...callChips(c.counts, false));
+  if (c.counts.tables > 0) out.push({ text: plural(c.counts.tables, "table", "tables") });
+  out.push({ text: plural(c.counts.files, "file", "files") });
   return out;
 }
 
@@ -116,7 +124,8 @@ function ComponentRow({ c }: { c: Component }) {
       <span className="grid size-8 flex-none place-items-center rounded-md bg-brand-soft text-brand-text">
         <Icon aria-hidden="true" className="size-4" />
       </span>
-      <div className="min-w-0 flex-1">
+      {/* The name keeps room for a package path; the chips wrap first (T096 B: a wrapper chip at 1280 px). */}
+      <div className="min-w-[min(14rem,40%)] flex-1">
         <div className="flex flex-wrap items-baseline gap-x-2">
           <b className="font-semibold break-all">{c.name}</b>
           <KindTextPlain c={c} kind={kind} className="text-xs text-muted-foreground" />
@@ -125,7 +134,9 @@ function ComponentRow({ c }: { c: Component }) {
       </div>
       <div className="flex flex-wrap justify-end gap-1.5">
         {componentChips(c).map((t) => (
-          <Chip key={t}>{t}</Chip>
+          <Chip key={t.text} title={t.title}>
+            {t.text}
+          </Chip>
         ))}
       </div>
     </li>
@@ -301,13 +312,29 @@ export function PartsCard({ request }: { request: RequestResult<ArchitectureResp
 }
 
 
-function Big({ value, text, tone }: { value: string; text: string; tone?: "linked" }) {
+function Big({ value, text, tone, title, note }: { value: string; text: string; tone?: "linked"; title?: string | undefined; note?: string | null }) {
   return (
-    <div className="grid min-w-0 gap-0.5">
+    <div className="grid min-w-0 content-start gap-0.5" title={title}>
       <b className={cn("text-[24px] leading-none font-semibold tabular-nums", tone === "linked" && "text-fresh")}>{value}</b>
       <span className="text-muted-foreground">{text}</span>
+      {note !== undefined && note !== null && <span className="text-xs text-muted-foreground">{note}</span>}
     </div>
   );
+}
+
+/** callsNote is the line under a transport's call total that says how
+ * many of them are inside a recognized wrapper ("14 through wrappers"),
+ * which the Parts rows name apart (T096 B); null when none is. */
+export function callsNote(t: TransportSummary): string | null {
+  const wrapped = t.calls.by_status.wrapper ?? 0;
+  return wrapped > 0 ? `${formatCount(wrapped)} through wrappers` : null;
+}
+
+/** callsTitle explains the wrapper part of the total, or nothing. */
+export function callsTitle(t: TransportSummary): string | undefined {
+  const wrapped = t.calls.by_status.wrapper ?? 0;
+  if (wrapped === 0) return undefined;
+  return `${formatCount(t.calls.total)} ${callNoun(t.transport, t.calls.total)} in all, as on the API page: ${formatCount(t.calls.total - wrapped)} ${callNoun(t.transport, t.calls.total - wrapped)} and ${formatCount(wrapped)} inside a recognized wrapper that forward its parameter (their requests are the wrapper's call sites). The Parts rows name the two apart.`;
 }
 
 function TransportNumbers({ t, scope }: { t: TransportSummary; scope: string }) {
@@ -318,7 +345,7 @@ function TransportNumbers({ t, scope }: { t: TransportSummary; scope: string }) 
   return (
     <div className="flex flex-wrap gap-x-8 gap-y-3" data-testid={`overview-transport-${t.transport}`}>
       <Big value={formatCount(t.endpoint_count)} text={`${TRANSPORT_LABEL[t.transport]} ${endpointNoun(t.transport, t.endpoint_count)}${frameworks}`} />
-      <Big value={formatCount(t.calls.total)} text={callNoun(t.transport, t.calls.total)} />
+      <Big value={formatCount(t.calls.total)} text={callNoun(t.transport, t.calls.total)} note={callsNote(t)} title={callsTitle(t)} />
       <Big value={formatCount(linked)} text={`linked to ${endpointNoun(t.transport, 1) === "route" ? "a route" : `an ${endpointNoun(t.transport, 1)}`}${pct === null ? "" : ` (${String(pct)} %)`}`} tone="linked" />
       <Big value={formatCount(never.count)} text={`${endpointNoun(t.transport, never.count)} with ${neverCalledLabel(scope, undefined, never.project).toLowerCase()}`} />
     </div>
@@ -365,6 +392,7 @@ export function InterfacesCard({ request, arch }: { request: RequestResult<Endpo
   const inCode: string[] = [];
   if ((notDrawn.calls ?? 0) > 0) inCode.push(plural(notDrawn.calls ?? 0, "call", "calls"));
   if ((notDrawn.imports ?? 0) > 0) inCode.push(plural(notDrawn.imports ?? 0, "import", "imports"));
+  const notRead = notReadFrameworks(arch?.frameworks_not_read, API_AREAS);
   return (
     <Card title="Interfaces" testId="overview-interfaces">
       {full.length === 0 ? (
@@ -376,6 +404,7 @@ export function InterfacesCard({ request, arch }: { request: RequestResult<Endpo
               false,
             )}
           </p>
+          <NotReadLines frameworks={notRead} />
           {inCode.length > 0 && <p className="m-0 text-muted-foreground">In-code calls are counted, not drawn: {inCode.join(" and ")} inside components.</p>}
           <More href="#/architecture">Open the map</More>
         </>
@@ -391,6 +420,7 @@ export function InterfacesCard({ request, arch }: { request: RequestResult<Endpo
               ))}
             </div>
           ))}
+          <NotReadLines frameworks={notRead} />
           <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-2.5 text-muted-foreground">
             <span data-testid="overview-none-found">{empty.length > 0 ? `${empty.map((t) => TRANSPORT_LABEL[t.transport]).join(", ")}: none found ${filesWhere(r.scope)}` : ""}</span>
             <More href="#/api">Open the API</More>
@@ -404,11 +434,13 @@ export function InterfacesCard({ request, arch }: { request: RequestResult<Endpo
 /** DataCard is the schema state (the shell's /schema/summary answer):
  * sets and model groups, or "none found" with what that does not mean, or
  * why it is not known. */
-export function DataCard({ summary }: { summary: RequestResult<SchemaSummary> }) {
+export function DataCard({ summary, arch = null }: { summary: RequestResult<SchemaSummary>; arch?: ArchitectureResponse | null }) {
+  const notRead = notReadFrameworks(arch?.frameworks_not_read, DATA_AREAS);
   if (summary.state.kind !== "ok") {
     return (
       <Card title="Data" testId="overview-data">
         <Pending request={summary} what="The schema summary" />
+        <NotReadLines frameworks={notRead} />
       </Card>
     );
   }
@@ -473,6 +505,7 @@ export function DataCard({ summary }: { summary: RequestResult<SchemaSummary> })
   return (
     <Card title="Data" testId="overview-data">
       {body}
+      <NotReadLines frameworks={notRead} />
       <More href="#/schema">Schema</More>
     </Card>
   );
@@ -590,7 +623,7 @@ export function OverviewSection({ status, summary, client = httpClient, architec
         <div className="grid min-w-0 gap-3.5">
           <PartsCard request={arch} />
           <InterfacesCard request={endpoints} arch={archData} />
-          <DataCard summary={summary} />
+          <DataCard summary={summary} arch={archData} />
         </div>
         <div className="grid min-w-0 gap-3.5">
           <LabelBanner />

@@ -53,7 +53,9 @@ written) and `interpolated`.
 ## Rows
 
 - **DC-S1** `compose.yml`, `compose.yaml`, `docker-compose*.yml`/`.yaml`,
-  `compose.*.yml`/`.yaml` with a `services` mapping: one node per service.
+  `compose.*.yml`/`.yaml`, and (T096) a `.yml`/`.yaml` file a committed
+  compose command names with `-f`/`--file` (below), with a `services`
+  mapping: one node per service.
   YAML anchors and merge keys (`<<`) are resolved. Refused, with one
   `deploy_compose_unread` info diagnostic and no node from the file: YAML
   syntax errors, an unknown anchor, several documents, duplicate keys, a
@@ -96,8 +98,64 @@ written) and `interpolated`.
 - **DCD** (the unknown branch) everything else: nginx, CDK, Kubernetes,
   Helm, Traefik static configuration files, `.env` (beyond DC-S1's
   `COMPOSE_FILE` line) and `env_file`,
-  `extends`, `include`, compose files under other names
+  `extends`, `include`, compose files under other names that no command names
   (`dev.docker-compose.yml`, `podman-compose.yml`), merges across files.
+
+## Compose file names (T096)
+
+Docker Compose (compose-go v2.16.2 `cli/options.go`, Docker Compose
+v5.7.1) discovers a project's files by itself only under the standard
+names `DefaultFileNames` (`compose.yaml`, `compose.yml`,
+`docker-compose.yml`, `docker-compose.yaml`) and `DefaultOverrideFileNames`
+(`compose.override.y(a)ml`, `docker-compose.override.y(a)ml`), in the
+working directory and then its parents; `COMPOSE_FILE` or `-f`/`--file`
+replace that discovery and accept a file of any name. DC-S1 keeps every
+name it read before T096 (the standard names and the wider
+`docker-compose*` and `compose.*` patterns, which Compose reads only when
+named; narrowing them would remove nodes), and adds a file of any other
+name only where a committed command names it:
+
+- Command sources: a `*.sh` file and Makefile recipe lines (`Makefile`,
+  `makefile`, `GNUmakefile`, `*.mk`), read with the shell reading of row
+  FS-4 (`docs/extract/routes.md`, "Command lines": quotes, comments,
+  `;`/`&&`/`||`/`|`/`&` splitting, a literal relative `cd D`, `sh -c`
+  not followed here). A command in a conditional or after `||` names its
+  file too: the claim is that the file is a compose file, not that the
+  command runs.
+- Program: `docker compose`, `docker-compose`, `podman compose` or
+  `podman-compose` (by name, after `VAR=value` assignments, `exec` and
+  `env` with assignments only); in a Makefile recipe also a variable
+  reference `$(V)` or `${V}` as the program word when V has exactly one
+  assignment (`=`, `:=` or `::=`, not `?=` or `+=`, outside conditionals,
+  `override` and `define`) across the Makefile and the files it includes
+  by literal name, whose value is the one word `docker`, `podman`,
+  `docker-compose` or `podman-compose`; an include whose name expands or
+  that the sources do not hold makes V unknown.
+- Options: Compose's global options before the subcommand, as its
+  pflag parser reads them (`-f X`, `-fX`, `-f=X`, `--file X`,
+  `--file=X`; value options `--ansi`, `--env-file`, `--parallel`,
+  `--profile`, `--progress`, `--project-directory`, `-p`,
+  `--project-name`; flags `--all-resources`, `--compatibility`,
+  `--dry-run`); an option outside this list makes the command name
+  nothing (pflag refuses an unknown flag); options after the subcommand
+  (`logs -f`, `rm -f`) are the subcommand's and name no file.
+- The file word: no expansion, glob or `~`, not `-` (standard input),
+  relative, ending in `.yml` or `.yaml`; resolved against the command's
+  working directory: for a Makefile recipe its directory, for a `*.sh`
+  file the script's directory or the repository root, each moved by a
+  `cd D` before it; it names a file when exactly one of these resolves to
+  a retained source. A `cd` the reading does not follow (T108 B8: in a
+  subshell, a compound command, a function body or a brace group, after
+  `||` or `&`, in a pipeline, with a redirection, after `command`,
+  `builtin`, `!` or an assignment, any `pushd` or `popd`, and an
+  absolute, `-` or non-literal directory) leaves the working directory
+  unknown: the commands after it name no file, up to the closing
+  parenthesis for one in a subshell and to the end of the script
+  otherwise (a compound body runs in the script's own shell).
+- A named file is read exactly as any DC-S1 file (the same refusals and
+  diagnostics), and it is a compose command source of row FS-4 too. A file
+  named nowhere keeps its old reading: DCD (`docker/cdk-docker-compose.yml`
+  on langflow).
 
 ## Oracle
 

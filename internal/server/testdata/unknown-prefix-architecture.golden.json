@@ -4,9 +4,11 @@
     {
       "counts": {
         "client_calls": 24,
+        "client_wrapper_calls": 0,
         "files": 5,
         "ipc_calls": 0,
         "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 15,
         "tables": 0,
@@ -44,6 +46,11 @@
   ],
   "databases": [],
   "documents": [],
+  "frameworks_not_read": {
+    "frameworks": [],
+    "known": true,
+    "reason": null
+  },
   "ghosts": [
     {
       "by_status": {
@@ -68,7 +75,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-64"
+      "version": "extractors-65"
     }
   },
   "libraries": {

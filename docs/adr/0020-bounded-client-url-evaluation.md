@@ -82,3 +82,46 @@ multi-segment dynamic-piece limits remain outside the stated rules.
 - Timing against post-T011f main: fresh +0.92%, warm +4.35%.
 - Gaps: URL/Request objects, call-site let/var flow, multi-segment
   dynamic pieces, nonliteral loop objects, async helpers.
+
+## Revision note (T087, Proposed)
+
+**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+
+Query-only changes keep the path (T050 family QM, pieces U3a and U3b;
+claim contract `client-url-incremental`, rows QM-1 to QM-5 and the default
+QM-D of `docs/extract/clients.md`; extractors-65, additive). The bounded
+evaluator stays syntax-only and adds no execution: a call-site `let`
+binding whose every write in its block appends text starting with a
+literal `?` or `#` (or another literal when the value already holds `?`),
+outside loops and nested functions and before the call, reads as its
+initializer (QM-1; the write positions are T082's parameter-write
+classification, read for the name, so there is one write walker); a
+helper whose every own return is its unwritten plain parameter, the
+parameter with a `?` suffix, a conditional of those, or a call passing it
+to another such helper (at most three) reads as its argument (QM-2,
+cached as `URLHelper.Query`; the T082 `Written` flag covers writes,
+`arguments` and `eval`); a URL object built from an absolute path against
+`window.location`/`location` is page-origin, so no client base applies
+(QM-3); `searchParams` updates and `search`/`hash` assignments keep a URL
+object's proof (QM-4); and a wrapper whose URL is its parameter followed
+by a `?` query stays a wrapper (QM-5). This narrows the known gap
+"call-site let/var flow" to the appending form; `var`, other writes and
+URL objects passed on stay unread. Node's WHATWG `URL` agrees with every
+fixture path (TestQMNodeOracle).
+
+## Revision note (T093, Proposed)
+
+**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+
+Review fixes (extractors-65, precision corrections that may remove
+links). After a QM-4 query or fragment statement a URL object's
+serialization may end in `?...` or `#...`, so a piece appended to it that
+does not start with a literal `?` or `#` makes the call dynamic (the
+cached proof carries `RouteExpr.Query`). The executable helper reading
+this ADR introduced (the reading QM-2 falls back from) is refused when a
+helper parameter is written (T082 `ClientParameter.Written`, a write in a
+parameter default included), when the helper's binding is reassigned (a
+write site of T082's classification resolved to it, marking it
+`Mutated`), or when its body can end without a return.
+`docs/extract/clients.md`, "Executable helper reading (T093)"; Node's
+`URL` agrees with every fixture path (TestQMNodeOracle).

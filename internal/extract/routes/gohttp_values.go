@@ -357,6 +357,12 @@ func (l *goLinker) routerType(file string, t *facts.GoExpr) (framework string, v
 		return goChi, false
 	case imp.framework == goGin && (pointer && (t.Name == "Engine" || t.Name == "RouterGroup") || !pointer && (t.Name == "IRouter" || t.Name == "IRoutes")):
 		return goGin, false
+	case imp.framework == goEcho && pointer && (t.Name == "Echo" || t.Name == "Group"):
+		l.tag("GE-O2")
+		return goEcho, false
+	case imp.framework == goGorilla && pointer && t.Name == "Router":
+		l.tag("GM-O2")
+		return goGorilla, false
 	}
 	return "", false
 }
@@ -542,7 +548,9 @@ func (l *goLinker) constructor(at goAt, e *facts.GoExpr) string {
 	switch {
 	case imp.framework == goNetHTTP && c.Name == "NewServeMux",
 		imp.framework == goChi && (c.Name == "NewRouter" || c.Name == "NewMux"),
-		imp.framework == goGin && (c.Name == "New" || c.Name == "Default"):
+		imp.framework == goGin && (c.Name == "New" || c.Name == "Default"),
+		imp.framework == goEcho && c.Name == "New",
+		imp.framework == goGorilla && c.Name == "NewRouter":
 		return imp.framework
 	}
 	return ""
@@ -683,9 +691,17 @@ func (l *goLinker) callValue(at goAt, e *facts.GoExpr, site string) goValue {
 			l.tag("GR-K4/`new(http.ServeMux)`")
 			return goObjects(l.object(goObject{id: site, framework: goNetHTTP, kind: "zero", file: at.rec.file}))
 		}
-		l.tag("GR-K2")
-		l.tag("GR-K2/`" + goCtorText(fw, e.Callee.Name) + "`")
-		l.recordCtor(site, fw, at, e)
+		switch fw {
+		case goEcho:
+			l.tag("GE-K2")
+		case goGorilla:
+			l.tag("GM-K2")
+			l.tag("GM-K2/`mux.NewRouter()`")
+		default:
+			l.tag("GR-K2")
+			l.tag("GR-K2/`" + goCtorText(fw, e.Callee.Name) + "`")
+			l.recordCtor(site, fw, at, e)
+		}
 		return goObjects(l.object(goObject{id: site, framework: fw, kind: "ctor", file: at.rec.file}))
 	}
 	c := e.Callee
@@ -724,6 +740,9 @@ func (l *goLinker) callValue(at goAt, e *facts.GoExpr, site string) goValue {
 				return l.factory(at, e, l.funcRecord(imp.files, c.Name), 0, 1, site)
 			}
 			return goUnproven()
+		}
+		if v, ok := l.muxSubrouter(at, e, site); ok {
+			return v
 		}
 		recv := l.eval(at, c.Object, site+"/o")
 		if recv.proven() {
@@ -984,6 +1003,25 @@ func (l *goLinker) child(at goAt, e *facts.GoExpr, recv goValue, site string) go
 		v := recv
 		v.zero = false
 		return v
+	case fw == goEcho && name == "Group" && len(e.Args) >= 1:
+		kind, prefix = "echoGroup", &e.Args[0]
+	case fw == goEcho && name == "Host":
+		// GE-O1's refusal: a host router's routes are served for
+		// one host only; its registrations keep no path.
+		sp := l.callSpan(at, e)
+		l.count(at.rec.file, fmt.Sprintf("%s@%d:%d", at.rec.file, sp.StartLine, sp.StartColumn), goHostRouter)
+		return goUnproven()
+	case fw == goGorilla && (name == "StrictSlash" && len(e.Args) == 1 || name == "SkipClean" && len(e.Args) == 1 || name == "UseEncodedPath" && len(e.Args) == 0):
+		// GM-K2: these return the router itself (mux v1.7.3, v1.8.1).
+		l.tag("GM-K2")
+		l.tag("GM-K2/`" + map[string]string{"StrictSlash": "r.StrictSlash(b)", "SkipClean": "r.SkipClean(b)", "UseEncodedPath": "r.UseEncodedPath()"}[name] + "`")
+		v := recv
+		v.zero = false
+		return v
+	case fw == goEcho && name == "Pre":
+		// GE-C3: echo runs Pre middleware before routing.
+		l.recordPre(at, e, recv)
+		return goUnproven()
 	case fw == goChi && name == "Use":
 		// chi's Use returns nothing; its middleware is read
 		// separately (gohttp_middleware.go).
@@ -1020,6 +1058,10 @@ func (l *goLinker) child(at goAt, e *facts.GoExpr, recv goValue, site string) go
 	case "ginGroup":
 		l.tag("GR-O3")
 		l.tag("GR-O3/`g.Group(p, mw...)`")
+	case "echoGroup":
+		l.tag("GE-O1")
+	case "muxSub":
+		l.tag("GM-O1")
 	}
 	if callback >= 0 {
 		l.callback(at, &e.Args[callback], out, site)

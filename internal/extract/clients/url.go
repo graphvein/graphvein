@@ -15,9 +15,9 @@ func (r *resolver) pieces(file string, scope int, e expr) []piece {
 	if text, ok := r.literal(file, scope, e, nil); ok {
 		return []piece{{literal: true, text: text, expression: e}}
 	}
-	if e.Kind == "template_string" || e.Kind == "binary_expression" && e.Operator == "+" {
+	if e.Kind == "template_string" || e.Kind == "binary_expression" && e.Operator() == "+" {
 		var out []piece
-		for _, p := range e.Parts {
+		for _, p := range e.Parts() {
 			out = append(out, r.pieces(file, scope, p)...)
 		}
 		return out
@@ -82,6 +82,10 @@ func (r *resolver) template(file string, scope int, pieces []piece) urlResult {
 		// No path delimiter before the next dynamic piece means that piece
 		// belongs to the authority, including a host following the scheme's //.
 		if end == len(text) && len(parts) > 1 {
+			if t := strings.ToLower(text); t == "http://" || t == "https://" {
+				// Row EB-R1: the dropped T050 EB-1 form stays unclaimed.
+				envBaseTag("EB-R1")
+			}
 			u.valid = false
 			u.base = "unresolved"
 			return u
@@ -179,7 +183,7 @@ func (r *resolver) attributes(file string, scope int, q request, method string, 
 		pieces[0].text = "/" + pieces[0].text
 	}
 	u := r.template(file, scope, pieces)
-	if q.library == "angular" && q.angular.kind != "" {
+	if q.library == "angular" && q.angular.kind != "" && !q.pageOrigin {
 		if q.angular.opaque {
 			// An opaque rewrite can replace resource segments as well as the base.
 			u = urlResult{base: "unresolved"}
@@ -196,7 +200,7 @@ func (r *resolver) attributes(file string, scope int, q request, method string, 
 	}
 	slash := u.slash
 	baseText, baseKind, baseExpression := "", "none", ""
-	if q.library == "hey-api" {
+	if q.library == "hey-api" && !q.pageOrigin {
 		base := r.heyClients[q.object.key].base
 		if b, ok := property(q.config, "baseURL"); ok {
 			base = r.heyBase(file, scope, b)
@@ -221,7 +225,7 @@ func (r *resolver) attributes(file string, scope int, q request, method string, 
 			}
 		}
 	}
-	if q.library == "axios" {
+	if q.library == "axios" && !q.pageOrigin {
 		if b, ok := property(q.config, "baseURL"); ok {
 			baseText, ok = r.literal(file, scope, b, nil)
 			baseExpression = compact(b.Text)

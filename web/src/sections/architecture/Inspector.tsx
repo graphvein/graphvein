@@ -28,6 +28,7 @@ import { presentIde } from "@/lib/ide";
 import { shownRoutePath } from "@/lib/routePath";
 import { label } from "@/lib/labels";
 import { cn } from "@/lib/utils";
+import { wrapperTitle } from "@/sections/architecture/countWords";
 import { KindTextPlain, mainKind } from "@/sections/architecture/kindText";
 import { CellLine, FAMILY_TEXT, Glyph, Strip } from "@/sections/architecture/Glyph";
 import { databaseTitle, endpointName, type MapEdge, type MapModel, type MapNode, type ShowOptions } from "@/sections/architecture/model";
@@ -374,9 +375,14 @@ function ComponentView({ data, c, model, detail, expanded, onSelectEdge, onExpan
         {k.client_calls > 0 && <Kv k="Client calls">{formatCount(k.client_calls)}</Kv>}
         {k.ipc_commands > 0 && <Kv k="IPC commands">{formatCount(k.ipc_commands)}</Kv>}
         {k.ipc_calls > 0 && <Kv k="IPC calls">{formatCount(k.ipc_calls)}</Kv>}
-        {k.wrapper_calls > 0 && (
-          <Kv k="Wrapper forwarding calls">
-            <span title="calls inside a recognized wrapper that forward its parameter: their requests are the wrapper's call sites, counted above; neither linked nor in Calls not linked">{formatCount(k.wrapper_calls)}</span>
+        {k.client_wrapper_calls > 0 && (
+          <Kv k="Client calls through wrappers">
+            <span title={wrapperTitle(k.client_wrapper_calls, k.client_calls, "client call", "client calls", "client call", "client calls")}>{formatCount(k.client_wrapper_calls)}</span>
+          </Kv>
+        )}
+        {k.ipc_wrapper_calls > 0 && (
+          <Kv k="IPC calls through wrappers">
+            <span title={wrapperTitle(k.ipc_wrapper_calls, k.ipc_calls, "IPC call", "IPC calls", "invoke site", "invoke sites")}>{formatCount(k.ipc_wrapper_calls)}</span>
           </Kv>
         )}
         {k.tables > 0 && <Kv k="Tables">{formatCount(k.tables)}</Kv>}

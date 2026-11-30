@@ -17,7 +17,7 @@ import { ArrowLeft, CircleAlert, Code2, Info, Lock, RefreshCw, TriangleAlert } f
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { ApiError } from "@/api/client";
-import { httpConfigClient, type Config, type ConfigClient, type ConfigKey, type EditRequest, type EditResult, type SettingValue } from "@/api/config";
+import { httpConfigClient, type Config, type ConfigClient, type ClientWrapper, type ConfigKey, type EditRequest, type EditResult, type SettingValue, type WrapperArgument } from "@/api/config";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { editorName, useEditor } from "@/hooks/useEditor";
@@ -398,7 +398,7 @@ function shownSections(config: Config, filter: Filter, draft: Draft, browser: Re
     if (filter !== "all") return false;
     if (id === "explorer" || id === "tryit") return true;
     if (id === "indexing") return true; // .graphveinignore
-    if (id === "other") return config.other_keys.some((o) => o.edited_by === null && o.key !== LINK_TEMPLATE) || config.project !== null;
+    if (id === "other") return config.other_keys.some((o) => o.edited_by === null && o.key !== LINK_TEMPLATE && o.key !== WRAPPERS_KEY) || config.project !== null;
     return false;
   });
 }
@@ -451,6 +451,7 @@ function Form({
               ))}
               {id === "editor" && filter === "all" && <LinkTemplateRow config={config} />}
               {id === "indexing" && filter === "all" && <IgnoreRow config={config} />}
+              {id === "matching" && filter === "all" && <WrappersRow config={config} />}
               {id === "explorer" && <ElsewhereRow config={config} keyName="explorer.path_values" editor="the Explorer's path values" href={explorerEditHash("path-values")} />}
               {id === "tryit" && <ElsewhereRow config={config} keyName="tryit.environments" editor="the Explorer's try it environments" href={explorerEditHash("environments")} />}
               {id === "other" && <OtherKeys config={config} />}
@@ -667,6 +668,66 @@ function LinesEditor({ k, value, label, onChange }: { k: ConfigKey; value: Setti
   );
 }
 
+/** WRAPPERS_KEY is the key of the declared client wrappers, shown in
+ * Matching instead of the other keys. */
+const WRAPPERS_KEY = "clients.wrappers";
+
+/** argumentText describes a declared argument: "argument 0" or
+ * "argument 1 .method". */
+function argumentText(a: WrapperArgument): string {
+  return a.property === undefined ? `argument ${String(a.argument)}` : `argument ${String(a.argument)} .${a.property}`;
+}
+
+/** methodText describes a declaration's method rule. */
+function methodText(m: ClientWrapper["method"]): string {
+  if (m.argument === undefined) return m.fixed ?? "unknown";
+  return `${argumentText(m.argument)}, default ${m.default ?? "unknown"}`;
+}
+
+/** WrappersRow lists the clients.wrappers declarations read-only (ADR
+ * 0097): each valid one with its rule, each ignored one with the reason. */
+function WrappersRow({ config }: { config: Config }) {
+  const list = config.client_wrappers ?? [];
+  return (
+    <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-x-6 gap-y-2 py-3.5 max-[1100px]:grid-cols-1" data-testid="settings-client-wrappers">
+      <div className="grid content-start gap-0.5">
+        <span className="text-[14px] font-medium">Declared client wrappers</span>
+        <code className="text-[12px] text-muted-foreground">{WRAPPERS_KEY}</code>
+        <span className="text-[12.5px] text-muted-foreground">
+          Functions this repository declares HTTP client wrappers. Each call through one is a client call that assumes the declaration, and every link from it says so. Applies at the next index run; edit in the YAML view.
+        </span>
+      </div>
+      <div className="min-w-0 text-[13px]">
+        {list.length === 0 ? (
+          <span className="text-muted-foreground">none declared</span>
+        ) : (
+          <ul className="grid gap-1.5">
+            {list.map((w) => (
+              <li key={w.line} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <Chip tone="repository">
+                  {config.file}:{String(w.line)}
+                </Chip>
+                {w.declaration !== null ? (
+                  <>
+                    <code className="text-[12.5px] font-medium">{w.declaration.function}</code>
+                    <span className="text-muted-foreground">in</span>
+                    <code className="text-[12px]">{w.declaration.module}</code>
+                    <span className="text-muted-foreground">
+                      URL {argumentText(w.declaration.url)} · method {methodText(w.declaration.method)}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-stale">ignored: {w.problem}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function IgnoreRow({ config }: { config: Config }) {
   const { ignore } = config;
   return (
@@ -731,7 +792,7 @@ function LinkTemplateRow({ config }: { config: Config }) {
 
 function OtherKeys({ config }: { config: Config }) {
   // ide.link_template shows in the Editor section instead.
-  const plain = config.other_keys.filter((o) => o.edited_by === null && o.key !== LINK_TEMPLATE);
+  const plain = config.other_keys.filter((o) => o.edited_by === null && o.key !== LINK_TEMPLATE && o.key !== WRAPPERS_KEY);
   return (
     <div className="grid gap-3 py-3.5 text-[13px]" data-testid="settings-other-keys">
       {plain.length > 0 && (

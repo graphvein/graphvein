@@ -55,6 +55,10 @@ var goRegistrationMethods = map[string]string{
 	goNetHTTP: " Handle HandleFunc ",
 	goChi:     " Get Post Put Patch Delete Head Options Connect Trace Handle HandleFunc Method MethodFunc ",
 	goGin:     " GET POST PUT PATCH DELETE HEAD OPTIONS Any Handle Match Static StaticFS StaticFile StaticFileFS ",
+	goEcho:    " GET POST PUT PATCH DELETE HEAD OPTIONS CONNECT TRACE Any Add Match File FileFS Static StaticFS RouteNotFound ",
+	// gorilla/mux route chains are read by muxRoute (gohttp_echomux.go);
+	// these names make a chain on a mux object read, not escaped.
+	goGorilla: " Handle HandleFunc NewRoute Path PathPrefix Methods Name Host Headers HeadersRegexp Queries Schemes MatcherFunc BuildVarsFunc Handler HandlerFunc ",
 }
 
 func goRegisters(framework, name string) bool {
@@ -65,6 +69,11 @@ func goRegisters(framework, name string) bool {
 // refused receiver counts only for those).
 func goRegistersAny(name string) bool {
 	for fw := range goRegistrationMethods {
+		if fw == goEcho || fw == goGorilla {
+			// Their names are common elsewhere (Path, Handler, Add);
+			// muxRoute and register count their own refusals.
+			continue
+		}
 		if goRegisters(fw, name) {
 			return true
 		}
@@ -79,6 +88,9 @@ func (l *goLinker) routerCall(at goAt, c *facts.GoRouteCall, site string) {
 	e := &c.Call
 	callee := e.Callee
 	if callee == nil || callee.Kind != facts.GoSelector || callee.Object == nil {
+		return
+	}
+	if l.muxRoute(at, c, site) {
 		return
 	}
 	var recv goValue
@@ -263,6 +275,11 @@ func (l *goLinker) register(at goAt, c *facts.GoRouteCall, site, fw string, recv
 		} else if len(args) < 2 {
 			return
 		}
+	case goEcho:
+		var ok bool
+		if methods, patternArg, handlerArg, ok = l.echoMethods(at, c, site, &reg); !ok {
+			return
+		}
 	}
 	if len(args) <= patternArg {
 		return
@@ -289,6 +306,10 @@ func (l *goLinker) register(at goAt, c *facts.GoRouteCall, site, fw string, recv
 		if !ok {
 			l.count(file, site, goDynamicPattern)
 			l.diagnostic(file, "route_dynamic_pattern", goArgText(args[patternArg]), c.Span)
+			if fw == goEcho {
+				// GE-C2 (T108): it may replace any route of its methods.
+				l.echoOpaque(at, reg, nil, methods, false)
+			}
 			return
 		}
 		l.tag("GR-P1")
@@ -309,7 +330,7 @@ func (l *goLinker) register(at goAt, c *facts.GoRouteCall, site, fw string, recv
 		reg.pattern, reg.name = pattern, pattern
 	}
 	pattern := reg.pattern
-	if handlerArg > patternArg {
+	if handlerArg > patternArg && handlerArg < len(args) {
 		reg.handler = &args[handlerArg]
 	}
 	switch fw {
@@ -362,6 +383,8 @@ func (l *goLinker) register(at goAt, c *facts.GoRouteCall, site, fw string, recv
 		default:
 			l.tag("GR-R2/`Get/Post/Put/Patch/Delete/Head/Options/Connect/Trace(p, h)`")
 		}
+	case goEcho:
+		l.echoPattern(file, site, &reg, name)
 	case goGin:
 		if reg.static != "" {
 			if strings.ContainsAny(pattern, ":*") {
@@ -747,6 +770,8 @@ func (l *goLinker) emit() ([]contract.Node, []contract.Edge) {
 		allPaths[i] = l.safePaths(g, *reg)
 	}
 	l.sharedChiPaths(g, allPaths)
+	l.pathMiddleware(g, allPaths)
+	l.precedence(g, allPaths)
 	for i := range l.registrations {
 		reg := &l.registrations[i]
 		if reg.noPath == goInvalidPattern {
@@ -785,7 +810,7 @@ func (l *goLinker) emit() ([]contract.Node, []contract.Edge) {
 				attrs[MountAttribute] = mounts
 			}
 		}
-		if entries := l.safeUnknownPrefixPaths(*reg, paths, mounts, unmounted); len(entries) > 0 {
+		if entries := goKeepRouted(l.pathMW[identity], l.safeUnknownPrefixPaths(*reg, paths, mounts, unmounted)); len(entries) > 0 && !l.precedenceRefused[identity] {
 			attrs[UnknownPrefixAttribute] = entries
 		}
 		if testscope.Classify(reg.file, l.rules) == testscope.Test {
@@ -799,6 +824,11 @@ func (l *goLinker) emit() ([]contract.Node, []contract.Edge) {
 			// A path through a ServeMux -> chi hop (GR-C7) reads the
 			// mux's Go 1.22 pattern semantics.
 			a = append([]string{"GR-V2"}, a...)
+			sort.Strings(a)
+		}
+		if reg.framework == goGorilla && len(paths) > 0 && l.muxNarrowed(g, *reg) {
+			// GR-V6: a regexp narrows a variable the template reads as {x}.
+			a = append(a, "GR-V6")
 			sort.Strings(a)
 		}
 		if len(a) > 0 {

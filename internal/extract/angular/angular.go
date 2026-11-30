@@ -180,7 +180,7 @@ func (l *linker) target(file string, scope int, e facts.RouteExpr) typescript.Ex
 		}
 	}
 	b, at, ok := l.binding(file, scope, e.Name)
-	if !ok || b.Value.Invalid {
+	if !ok || b.Value.Invalid() {
 		return typescript.ExportBinding{}
 	}
 	if b.Module != "" {
@@ -230,7 +230,7 @@ func (l *linker) capture(file string, syntax typescript.TemplateSyntax, raw type
 				break
 			}
 		}
-		direct := ok && b.Module == "@angular/core" && !b.Value.Invalid && (cached.Callee.Kind == "identifier" || cached.Callee.Kind == "member_expression" && head.Kind == "identifier" && b.Export == "*")
+		direct := ok && b.Module == "@angular/core" && !b.Value.Invalid() && (cached.Callee.Kind == "identifier" || cached.Callee.Kind == "member_expression" && head.Kind == "identifier" && b.Export == "*")
 		proven := direct && resolved.External && resolved.File == "@angular/core" && resolved.Name == name && roles[name] != ""
 		if !classProven {
 			l.diagnostic(d, "decorator", "angular_decorator_unproven", "info", "class identity is unavailable")
@@ -384,16 +384,16 @@ func evaluationExpr(e expression) facts.RouteExpr {
 		e = e.Parts[0]
 	}
 	if e.Kind == "object" {
-		value := facts.RouteExpr{Kind: "object", Properties: map[string]facts.RouteExpr{}, Span: &e.Span}
+		value := facts.RouteExpr{Kind: "object"}.WithProperties(map[string]facts.RouteExpr{}).WithSpan(&e.Span)
 		for _, entry := range e.Entries {
 			if entry.Kind != "pair" && entry.Kind != "shorthand_property_identifier" {
-				value.Invalid = true
+				value.SetInvalid(true)
 				continue
 			}
-			if _, exists := value.Properties[entry.Key]; !exists {
-				value.Keys = append(value.Keys, entry.Key)
+			if _, exists := value.Properties()[entry.Key]; !exists {
+				value.SetKeys(append(value.Keys(), entry.Key))
 			}
-			value.Properties[entry.Key] = evaluationExpr(entry.Value)
+			value.Properties()[entry.Key] = evaluationExpr(entry.Value)
 		}
 		return value
 	}

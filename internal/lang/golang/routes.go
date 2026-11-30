@@ -49,9 +49,43 @@ var routerMethods = map[string]bool{
 	"Any": true, "Match": true, "Static": true, "StaticFS": true, "StaticFile": true, "StaticFileFS": true,
 }
 
+// echoMethods and muxMethods are the router-named selectors of echo v4
+// and gorilla/mux (task T098, rows GE-* and GM-*), router call candidates
+// only in a file that imports that router (the selectors Path, Name,
+// Handler or Methods are common elsewhere).
+var echoMethods = map[string]bool{
+	"CONNECT": true, "TRACE": true, "Add": true, "File": true, "FileFS": true, "Host": true, "RouteNotFound": true,
+}
+
+var muxMethods = map[string]bool{
+	"NewRoute": true, "Path": true, "PathPrefix": true, "Subrouter": true, "Methods": true, "Name": true,
+	"Handler": true, "HandlerFunc": true, "StrictSlash": true, "UseEncodedPath": true, "SkipClean": true,
+	"Host": true, "Headers": true, "HeadersRegexp": true, "Queries": true, "Schemes": true, "MatcherFunc": true, "BuildVarsFunc": true,
+}
+
+// echoOwnMethods and muxOwnMethods are the echo and mux methods whose call
+// keeps the router where it is (serving it or reading it).
+var echoOwnMethods = map[string]bool{
+	"Pre": true, "Start": true, "StartTLS": true, "StartAutoTLS": true, "StartServer": true, "StartH2CServer": true,
+	"Shutdown": true, "Close": true, "Reverse": true, "URI": true, "URL": true, "Router": true, "Routers": true,
+}
+
+var muxOwnMethods = map[string]bool{"Walk": true, "Get": true, "GetRoute": true, "Match": true}
+
+// routerMethod reports a router-named selector for this file (routerMethods
+// and, in a file importing echo or mux, their methods).
+func (c *routeCapture) routerMethod(name string) bool {
+	return routerMethods[name] || c.echo && echoMethods[name] || c.mux && muxMethods[name]
+}
+
+// ownMethod reports a router's own method for this file.
+func (c *routeCapture) ownMethod(name string) bool {
+	return routerOwnMethods[name] || c.echo && echoOwnMethods[name] || c.mux && muxOwnMethods[name]
+}
+
 // routerTypes are the router type names a parameter may declare (contract
 // row GR-O4), qualified by a router import.
-var routerTypes = map[string]bool{"ServeMux": true, "Router": true, "Mux": true, "Engine": true, "RouterGroup": true, "IRouter": true, "IRoutes": true}
+var routerTypes = map[string]bool{"ServeMux": true, "Router": true, "Mux": true, "Engine": true, "RouterGroup": true, "IRouter": true, "IRoutes": true, "Echo": true, "Group": true}
 
 // routerMembers are the router package members whose mention makes a
 // function a router function: constructors and the DefaultServeMux API
@@ -86,6 +120,13 @@ func routerPackage(module string) (name, row string) {
 		return "http", "RG-http"
 	case module == "github.com/gin-gonic/gin":
 		return "gin", "RG-gin"
+	case module == "github.com/gorilla/mux":
+		return "mux", "RG-mux"
+	case module == "github.com/labstack/echo" || strings.HasPrefix(module, "github.com/labstack/echo/v"):
+		// echo v4 and other majors (GE-K1 refuses those at link time).
+		if module == "github.com/labstack/echo" || goMajorElem(strings.TrimPrefix(module, "github.com/labstack/echo/")) {
+			return "echo", "RG-echo"
+		}
 	case module == "github.com/go-chi/chi":
 		return "chi", "RG-chi"
 	case strings.HasPrefix(module, "github.com/go-chi/chi/v"):
@@ -120,6 +161,14 @@ type routeCapture struct {
 	maybe         *maybeRouter
 	// http is the file's local name of net/http ("" without one).
 	http string
+	// echo and mux report imports of echo and gorilla/mux (T098).
+	echo, mux bool
+}
+
+// goMajorElem reports a major version path element (v2, v4, ...).
+func goMajorElem(elem string) bool {
+	_, err := strconv.Atoi(strings.TrimPrefix(elem, "v"))
+	return strings.HasPrefix(elem, "v") && err == nil
 }
 
 // captureRouteSyntax adds the router syntax of one file to its Go payload:
@@ -247,7 +296,9 @@ func captureRoutes(source []byte, root *parse.Node, imports []facts.Import, test
 				}
 			}
 		}
-		if row == "RG-chi" || row == "RG-gin" && gate == "" {
+		c.echo = c.echo || pkg == "echo"
+		c.mux = c.mux || pkg == "mux"
+		if row == "RG-chi" || (row == "RG-gin" || row == "RG-echo" || row == "RG-mux") && gate == "" {
 			gate = row
 		}
 	}
@@ -410,6 +461,13 @@ func (c *routeCapture) routerType(t *parse.Node) bool {
 // Route, Group and With, gin Group and Use: contract rows GR-O1-GR-O3).
 var routerChildren = map[string]bool{"Route": true, "Group": true, "With": true, "Use": true}
 
+// muxChildren are the gorilla/mux methods whose result may be a router
+// (GM-O1, GM-K2; PathPrefix's route is followed by Subrouter).
+var muxChildren = map[string]bool{"PathPrefix": true, "Subrouter": true, "StrictSlash": true, "UseEncodedPath": true, "SkipClean": true,
+	// Any route call before Subrouter (GM-O1 refuses those, counted).
+	"Path": true, "Methods": true, "Name": true, "NewRoute": true, "Host": true, "Headers": true, "HeadersRegexp": true,
+	"Queries": true, "Schemes": true, "MatcherFunc": true, "BuildVarsFunc": true}
+
 // serveMuxType reports X.ServeMux with X the file's net/http name, as a
 // type or as a selector (the argument of new(http.ServeMux) may parse as
 // either).
@@ -534,7 +592,7 @@ func (c *routeCapture) trigger(n *parse.Node) bool {
 			return true
 		}
 	case "call_expression":
-		if callee := n.Fields["function"]; callee != nil && callee.Kind == "selector_expression" && routerMethods[facts.Text(callee.Fields["field"])] {
+		if callee := n.Fields["function"]; callee != nil && callee.Kind == "selector_expression" && c.routerMethod(facts.Text(callee.Fields["field"])) {
 			return true
 		}
 	}
@@ -669,7 +727,7 @@ func (c *routeCapture) routerCall(n *parse.Node, fr *frame) bool {
 // method.
 func (c *routeCapture) routerNamed(n *parse.Node) bool {
 	callee := n.Fields["function"]
-	return callee != nil && callee.Kind == "selector_expression" && routerMethods[facts.Text(callee.Fields["field"])]
+	return callee != nil && callee.Kind == "selector_expression" && c.routerMethod(facts.Text(callee.Fields["field"]))
 }
 
 // scope collects a function's parameters, the names its body binds and the
@@ -1361,7 +1419,7 @@ func (m *maybeRouter) value(n *parse.Node) bool {
 		}
 		if callee.Kind == "selector_expression" {
 			op := callee.Fields["operand"]
-			if op != nil && op.Kind == "call_expression" && routerChildren[facts.Text(callee.Fields["field"])] {
+			if op != nil && op.Kind == "call_expression" && (routerChildren[facts.Text(callee.Fields["field"])] || m.c.mux && muxChildren[facts.Text(callee.Fields["field"])]) {
 				// A router child of a call result (r.With(a).With(b),
 				// g.Group("/a").Use(m)): a router when the inner call
 				// may hold one (GR-O1-GR-O3).
@@ -1673,7 +1731,7 @@ func (c *routeCapture) funcLiteral(n *parse.Node) facts.GoExpr {
 func (c *routeCapture) argTexts(n *parse.Node, e *facts.GoExpr) {
 	callee := n.Fields["function"]
 	args := n.Fields["arguments"]
-	if callee == nil || callee.Kind != "selector_expression" || !routerMethods[facts.Text(callee.Fields["field"])] || args == nil {
+	if callee == nil || callee.Kind != "selector_expression" || !c.routerMethod(facts.Text(callee.Fields["field"])) || args == nil {
 		return
 	}
 	for i, a := range kids(args) {

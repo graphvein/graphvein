@@ -5,10 +5,245 @@ site linked to the HTTP route that serves it) are right, on three messy
 open-source repositories. It also measures how many client calls that have
 a serving route were left without a link. It gives the method, the corpus
 pins, the results and the limitations. Every adjudicated link and every
-sampled unlinked call is in the data files under [`data/`](data/), with its
-evidence, so each verdict can be checked again.
+adjudicated unlinked call is in the data files under [`data/`](data/), with
+its evidence, so each verdict can be checked again.
 
 ## Headline
+
+Current state: extractor version `extractors-65`, the same three corpora at
+the same pins (see "Re-measurement at extractors-65" below for the method).
+Every link and every unlinked production client call was adjudicated; no
+figure on this page for this state is sampled.
+
+| corpus | links | correct | wrong | precision [Wilson 95%] | false-link rate [Wilson 95%] |
+|---|---|---|---|---|---|
+| langflow | 566 | 566 | 0 | 100.0% [99.3%, 100.0%] | 0.0% [0.0%, 0.7%] |
+| owncast | 25 | 25 | 0 | 100.0% [86.7%, 100.0%] | 0.0% [0.0%, 13.3%] |
+| seerr | 174 | 174 | 0 | 100.0% [97.8%, 100.0%] | 0.0% [0.0%, 2.2%] |
+| all three, extractors-65 | 765 | 765 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |
+
+All 765 links are in the `exact-0.9` tier. Since the previous state (363
+links, below) 404 links were added (langflow 401, owncast 3), every new
+link was adjudicated correct, and none of the 363 was removed or changed.
+The `fetch` init member rows FI-5 to FI-14 of [client matching](../extract/clients.md)
+then removed 2 of the new langflow links, both correct: their call
+(`src/frontend/src/utils/buildUtils.ts:431`) is now `dynamic` and counted
+as a missed call below (see "Re-measurement at extractors-65").
+
+### Recall in application code
+
+Application code is the source each repository ships as its application,
+by top-level directory: langflow `src/` (its backend and frontend);
+owncast `web/` (the frontend source; `static/` holds the build output
+that `build/web/build.sh` writes from `web/`, plus service-worker
+libraries); seerr `src/` (frontend), `server/` (backend) and `public/`
+(its service worker `sw.js`). Left out are documentation (langflow
+`docs/`, seerr `gen-docs/`), tooling scripts (seerr `bin/`) and committed
+build output. Current state, from the `-extractors-65` data files, every
+call adjudicated:
+
+| corpus | areas | production calls with a correct link | estimated missed calls | recall estimate [conservative 95%] |
+|---|---|---|---|---|
+| langflow | `src/` | 170 | 2 | 98.8% (all adjudicated) |
+| owncast | `web/` | 25 | 2 | 92.6% (all adjudicated) |
+| seerr | `src/`, `server/`, `public/` | 172 | 12 | 93.5% (all adjudicated) |
+
+Each figure is for its own repository; the page gives no pooled recall,
+because the three populations differ too much in what they hide (next
+paragraphs).
+
+Recall is measured over the calls Graphvein recognises as client calls
+(`fetch`, axios and the other clients of [client matching](../extract/clients.md)).
+A call through a helper Graphvein does not recognise is no client call and
+no recall figure counts it. These hidden calls were counted in the same
+stores, from the stored call graph (the `hidden_invocations` field of
+each data file's summary):
+
+| corpus | helper not recognised | production invocation sites | application-code recall if every hidden call were a miss |
+|---|---|---|---|
+| langflow | `performStreamingRequest` (`src/frontend/src/controllers/API/api.tsx`, a wrapper with a destructured object parameter) | 2 | 170 of 174 = 97.7% |
+| owncast | `fetchData` 57, `fetchText` 1, `getUnauthedData` 2 (`web/utils/apis.ts`); `removeServer` 1 (`web/hooks/useFederatedServers.tsx`, used only as a value) | 61 | 25 of 88 = 28.4% |
+| seerr | none found | 0 | 93.5% |
+
+Both langflow sites send requests a repository route serves (the flow
+build and its event stream). owncast's helpers carry essentially its whole
+admin console (`/api/admin/*`), so its 92.6% is an upper bound for its
+application code.
+
+**owncast with a user declaration (opt-in).** A repository can declare
+its own client wrappers in `graphvein.yaml` (`clients.wrappers`, see
+[client matching](../extract/clients.md)). The rows above use no
+declaration. Indexed from a scratch copy of the pinned tree whose
+`graphvein.yaml` declares `fetchData` (URL argument 0, method from
+argument 1's `method` property, default `GET`; never committed to the
+corpus), owncast has 57 more client calls and 3 more links (28, all
+adjudicated correct; every link of the run without the file is
+unchanged):
+
+| corpus | areas | production calls with a correct link | estimated missed calls | recall estimate [conservative 95%] |
+|---|---|---|---|---|
+| owncast, with the `fetchData` declaration | `web/` | 28 | 53 | 34.6% (all adjudicated) |
+
+The declaration makes 51 hidden misses visible rather than linking them:
+38 build their URL as `${NEXT_PUBLIC_API_HOST}api/admin/...`, a base that
+only the committed `web/.env.production` (`NEXT_PUBLIC_API_HOST=/`) fixes
+and that Graphvein does not read, and 13 are `ambiguous` between the two
+registrations of the plugin routes (`webserver/router/router.go` and
+`pluginhost/pluginhost.go`). Three more are generic helpers whose URL is a
+parameter (correctly unlinked). Four hidden calls remain (`fetchText`,
+`getUnauthedData`, `removeServer`), so the application-code recall with
+the declaration lies between 28 of 85 (32.9%) and 34.6%.
+
+**All production calls.** Over every production call, including
+documentation and tooling, the same estimator gives (every stratum
+adjudicated in full, so each interval is its point):
+
+| corpus | production calls with a correct link | estimated missed calls | recall estimate [conservative 95%] |
+|---|---|---|---|
+| langflow | 558 | 2 | 99.6% [99.6%, 99.6%] |
+| owncast | 25 | 2 | 92.6% [92.6%, 92.6%] |
+| seerr | 172 | 12 | 93.5% [93.5%, 93.5%] |
+
+langflow's documentation examples were the gap before (27.8% over all
+production calls at extractors-58). All 388 documentation call sites that
+send a request a repository route serves are now linked: 81 in the current
+docs (`docs/docs`) and 307 in the four versioned copies
+(`docs/versioned_docs/version-1.9.0` to `1.12.0`); counted as distinct
+examples (relative file and line), 85 of 85. The 21 documentation calls
+left unlinked are correctly unlinked: one static file download and 20
+broken requests (the URL is `http://${process.env.LANGFLOW_SERVER_URL}/api/v1/responses`
+while the documentation sets `LANGFLOW_SERVER_URL` to a full origin such as
+`http://localhost:7860`, so the request goes to `http://http://...` and
+reaches no server). The earlier measurement sampled 4 of those 20 and
+counted them as missed; this one re-adjudicates all 20 as correctly
+unlinked, with that note in the data file. The versioned copies are linked
+to the routes of the pinned server, though they document older releases;
+no route they call differs at the pin.
+
+The printout:
+
+```bash
+python3 scripts/linkprecision/link_precision.py stats \
+  docs/evidence/data/link-precision-{langflow,owncast,seerr}-extractors-65.jsonl \
+  --areas langflow=src --areas owncast=web --areas seerr=src,server,public
+python3 scripts/linkprecision/link_precision.py stats \
+  docs/evidence/data/link-precision-owncast-extractors-65-declared.jsonl --areas owncast=web
+```
+
+The pooled row of the first table takes both intervals from the same
+script's Wilson function:
+`python3 -c 'import sys; sys.path.insert(0, "scripts/linkprecision"); import link_precision as lp; print(lp.interval(765, 765), lp.interval(0, 765))'`.
+The hidden-call bounds are 170 / (172 + 2), 25 / (27 + 61) and
+28 / (81 + 4).
+
+## Re-measurement at extractors-65
+
+Method. The three corpora were indexed at their pins the same way as
+before (`GRAPHVEIN_SQLITE_PATH=<scratch>/<corpus>.db graphvein index
+--repository <corpus> .` from the corpus root, fresh store, no
+`graphvein.yaml`), with extractor version `extractors-65`, built from
+Graphvein commit `419c7906514efeff46ba1b16c21d314de0e3ea9d`. Index exit 0
+for all three; `git status --porcelain --ignored` of each corpus checkout
+was empty after the runs; no corpus code was executed. Every stored
+`calls_route` edge and every unlinked production client call was exported
+with `link_precision.py export` and `unlinked`.
+
+What changed in the product since the extractors-58 state: client calls
+whose `fetch` init is a local `const` options object (rows FI-1 to FI-4 of
+[client matching](../extract/clients.md)), environment base chains such as
+`(process.env.A ?? process.env.B ?? "").replace(/\/$/, "")` (rows EB-2 to
+EB-4), URLs whose query is appended after the path is fixed (rows QM-1 to
+QM-5), FastAPI routers built by a factory function
+([routes](../extract/routes.md), [ADR 0096](../adr/0096-fastapi-router-factories.md)),
+and the precision corrections CP-1 to CP-6.
+
+Adjudication:
+
+- A link whose call, route and tier are unchanged keeps its verdict from
+  the extractors-58 data file (363 links; field `adjudication`).
+- The 404 new links (langflow 401: 373 documentation examples through the
+  options object, 15 through environment base chains, 12 application-code
+  links through query appends, 1 to the factory router; owncast 3: one
+  options object, two page-origin URL objects with `searchParams` and an
+  options object) were read against source and route, except 280
+  versioned documentation copies whose file text up to the call line is
+  identical to the current-docs file at the same relative path and whose
+  link has the same target: those take that link's verdict, which was
+  read. 124 new links were read directly. A seeded sample of 30 new links
+  (seed 89) was read again: all correct.
+- Trailing slashes: 69 new links go to routes registered with a trailing
+  slash (for example `@router.post("/")` under the `/flows` router), and
+  every one of their calls sends that same slash (`.../api/v1/flows/`). No
+  link relies on FastAPI's trailing-slash redirect.
+- Unlinked calls: every unlinked production call was adjudicated (langflow
+  29, owncast 10, seerr 44; langflow 30 after the re-run below), so the
+  recall strata are all censuses. A call
+  adjudicated before keeps its verdict (4 langflow calls by call site,
+  because their stored identity changed), except the 20 broken
+  documentation requests above. Every call the earlier measurement had
+  sampled as missed and that is no longer unlinked is now linked, except
+  langflow's `custom-poll-build-events.ts:27`, which is now a wrapper whose
+  invocation is linked. No call adjudicated as correctly unlinked became
+  linked.
+- The hidden helper invocations were counted from the stored `calls`
+  edges to each helper and checked against the source text (owncast's two
+  `fetchData` calls in `web/tests/` are test scope and not counted).
+
+Re-run with the release build. The three corpora were indexed again the
+same way with the `extractors-65` build of Graphvein commit
+`60d5ef28b2ee50f9186ca85301a84e043371655b`, which adds the `fetch` init
+member rows FI-5 to FI-14 of [client matching](../extract/clients.md)
+(index exit 0 for all three, corpus checkouts clean after the runs). Every
+verdict was carried over by link and by call site. The exports differ from
+the first run in exactly two calls:
+
+- langflow `src/frontend/src/utils/buildUtils.ts:431` (`GET eventsUrl`,
+  through the wrappers `pollBuildEvents` and `customPollBuildEvents`)
+  changed from `linked` to `dynamic`: the wrapper's `fetch` init sets
+  `credentials: getFetchCredentials()`, a helper call that is not
+  evaluated there, so the method is unknown. Its 2 links (to
+  `GET /api/v1/build/{job_id}/events` and
+  `GET /api/v1/build_public_tmp/{job_id}/events`, both adjudicated correct)
+  are gone, and the call is a new unlinked call in `src/`, adjudicated
+  `missed`. langflow: 566 links, `src/` recall 170 of 172.
+- owncast `web/pages/admin/plugins.tsx:166` (`POST` upload to
+  `/api/admin/plugins`) changed from `ambiguous` to `dynamic` (its init,
+  with a `headers` object and a `FormData` body, is not proven harmless by
+  those rows). It was a missed call before and still is; no
+  figure changes.
+
+The same change of the owncast call shows in the run with the `fetchData`
+declaration (its data file updated the same way). seerr's data file is
+identical, byte for byte. No other link, call or
+status changed.
+
+Status counts (`extractors-65`, release build):
+
+| corpus | client calls | linked | dynamic | unmatched | ambiguous | wrapper | test_only | generated |
+|---|---|---|---|---|---|---|---|---|
+| langflow | 596 | 563 | 26 | 5 | 0 | 2 | 0 | 0 |
+| owncast | 198 | 25 | 10 | 2 | 0 | 15 | 0 | 146 |
+| seerr | 220 | 172 | 20 | 22 | 3 | 3 | 0 | 0 |
+| owncast, with the `fetchData` declaration | 255 | 28 | 51 | 2 | 13 | 15 | 0 | 146 |
+
+Script fix. Stores of this version no longer write a `scope` attribute
+for production calls (only `test` is written), and `link_precision.py
+export` copied the missing attribute as `null`, which `stats` did not
+count as production, so every recall numerator printed 0. The export now
+writes `production` when the attribute is absent (with a test); the
+earlier data files are unaffected (their links carry `production`).
+
+Data files: [langflow](data/link-precision-langflow-extractors-65.jsonl),
+[owncast](data/link-precision-owncast-extractors-65.jsonl),
+[seerr](data/link-precision-seerr-extractors-65.jsonl), and owncast with
+the user declaration
+([owncast, declared](data/link-precision-owncast-extractors-65-declared.jsonl)).
+Each holds the summary (status counts and the hidden invocations), the
+strata (one per top-level directory, each a census), every link with its
+verdict, note and `adjudication`, and every unlinked production call with
+its verdict, in the format of "Data files" below.
+
+## First measurement and the fix (extractors-57, extractors-58)
 
 Two measurements of the same three corpora at the same pins. The first
 (extractors-57) is the published measurement. The second re-measures
@@ -34,7 +269,7 @@ link: owncast 22 links, 22 correct (100.0% [85.1%, 100.0%]); langflow and
 seerr are unchanged. The `-t034` data files hold this state; the owncast
 table rows of the re-measurement section give the state before it.
 
-**Current state** (after the follow-ups; measured on `extractors-58`, the
+**State after the follow-ups** (measured on `extractors-58`, the
 follow-up build), from the `-t034` data files. The website's screenshots
 come from a later build, whose per-category counts can differ by a few
 calls:
@@ -44,9 +279,9 @@ calls:
 | langflow | 167 | 167 | 0 | 100.0% [97.8%, 100.0%] | 0.0% [0.0%, 2.2%] |
 | owncast | 22 | 22 | 0 | 100.0% [85.1%, 100.0%] | 0.0% [0.0%, 14.9%] |
 | seerr | 174 | 174 | 0 | 100.0% [97.8%, 100.0%] | 0.0% [0.0%, 2.2%] |
-| all three, current state | 363 | 363 | 0 | 100.0% [99.0%, 100.0%] | 0.0% [0.0%, 1.0%] |
+| all three, extractors-58 state | 363 | 363 | 0 | 100.0% [99.0%, 100.0%] | 0.0% [0.0%, 1.0%] |
 
-### Recall in application code
+### Recall in application code at extractors-58
 
 Application code is the source each repository ships as its application,
 by top-level directory: langflow `src/` (its backend and frontend);
@@ -55,7 +290,7 @@ that `build/web/build.sh` writes from `web/`, plus service-worker
 libraries); seerr `src/` (frontend), `server/` (backend) and `public/`
 (its service worker `sw.js`). Left out are documentation (langflow
 `docs/`, seerr `gen-docs/`), tooling scripts (seerr `bin/`) and committed
-build output. Current state, from the `-t034` data files:
+build output. State after the follow-ups, from the `-t034` data files:
 
 | corpus | areas | production calls with a correct link | estimated missed calls | recall estimate [conservative 95%] |
 |---|---|---|---|---|
@@ -168,7 +403,8 @@ such as kftray was considered and left out: its links are IPC commands
    A link is judged on the request it sends. A route that is mounted only
    under a feature flag, or a test whose browser mock answers the request,
    still counts as `correct`, with a note. A FastAPI trailing-slash
-   redirect would also have counted as served, but no link needed it.
+   redirect would also have counted as served, but no link needed it, in
+   this measurement or at extractors-65 (see that section).
 4. **Recall side.** Production client calls without a link (status
    `dynamic`, `unmatched` or `ambiguous`; test-scope calls left out) were
    exported with `link_precision.py unlinked` and stratified by their
@@ -278,6 +514,12 @@ One JSON object per line, sorted keys:
   `verdict` and `note`;
 - `record: "unlinked"`: one per sampled unlinked call, with `stratum`,
   `status`, `templates`, `verdict` and `note`.
+
+The `-extractors-65` files also carry `adjudication` on every link and
+unlinked call (how its verdict was reached) and `hidden_invocations` in
+the summary (helpers that are no client calls: function, file, production
+and test invocation sites, note); there every unlinked production call is
+a record, with the call's top-level directory as its stratum.
 
 Files of the extractors-57 measurement: [langflow](data/link-precision-langflow.jsonl),
 [owncast](data/link-precision-owncast.jsonl),
@@ -389,12 +631,15 @@ included) and every adjudicated unlinked call, in the format above; a
 
 ## Limitations
 
-- Three corpora, about 400 links. The intervals are wide for the 0.7 tier
-  and for owncast. No corpus produced a suffix-tier link, so the
+- Three corpora: about 400 links in the first measurement, 765 at
+  extractors-65. The intervals are wide for the 0.7 tier (first
+  measurement only) and for owncast. No corpus produced a suffix-tier link, so the
   `suffix-0.6` tier is not measured here.
 - One adjudicator, reading the source. No program was run, so runtime
   facts that the source does not fix (deployment proxies, environment
-  overrides of base URLs) were judged from the code as committed.
+  overrides of base URLs) were judged from the code as committed. At
+  extractors-65, 280 versioned documentation links take the verdict of a
+  text-identical current-docs link instead of being read one by one.
 - A link counts as correct when the linked route serves the request the
   call sends. Whether the handler then succeeds (authentication, feature
   flags, validation) is not judged.
@@ -403,6 +648,10 @@ included) and every adjudicated unlinked call, in the format above; a
   unlinked calls. langflow's total is dominated by documentation examples,
   so the recall in application code is given first ("Recall in
   application code" above).
+- Recall counts only recognised client calls. Calls through helpers
+  Graphvein does not recognise are counted separately (owncast 61,
+  langflow 2 at extractors-65) and bound the application-code figures
+  from below; they are not in any recall row.
 - Owncast's committed build output repeats the same frontend modules in
   several chunks. Its links and misses are counted once per chunk, as
   stored.

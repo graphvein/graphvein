@@ -125,18 +125,17 @@ func TestNestedCallFactsAreLinear(t *testing.T) {
 		b.WriteString("0);\n")
 		return b.String()
 	}
-	measure := func(depth int) (retained uint64, cached int) {
+	// measure returns the heap the extracted facts retain: the live heap
+	// after a GC with the facts reachable minus the live heap after a GC
+	// once they are dropped. Nothing allocates between the two reads, so
+	// garbage elsewhere in the process does not enter the difference.
+	measure := func(depth int) (retained int64, cached int) {
 		source := []byte(nested(depth))
 		results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
 		if err != nil || results[0].Err != nil {
 			t.Fatal(results, err)
 		}
-		var before, after runtime.MemStats
-		runtime.GC()
-		runtime.ReadMemStats(&before)
 		f := Extract("a.ts", source, results[0].Root)
-		runtime.GC()
-		runtime.ReadMemStats(&after)
 		if f.Routes == nil || len(f.Routes.Clients) < 2*depth {
 			t.Fatalf("depth %d: %d client calls", depth, len(f.Routes.Clients))
 		}
@@ -144,8 +143,19 @@ func TestNestedCallFactsAreLinear(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		var with, without runtime.MemStats
+		runtime.GC()
+		runtime.ReadMemStats(&with)
+		runtime.KeepAlive(f)
+		f = Facts{}
+		runtime.GC()
+		runtime.ReadMemStats(&without)
 		runtime.KeepAlive(results)
-		return after.HeapAlloc - before.HeapAlloc, len(data)
+		retained = int64(with.HeapAlloc) - int64(without.HeapAlloc)
+		if retained <= 0 {
+			t.Fatalf("depth %d: facts retain %d bytes", depth, retained)
+		}
+		return retained, len(data)
 	}
 	smallAlloc, smallCache := measure(150)
 	largeAlloc, largeCache := measure(300)

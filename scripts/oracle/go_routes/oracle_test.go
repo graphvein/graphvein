@@ -88,6 +88,10 @@ type registration struct {
 		TrailingSlash bool   `json:"trailing_slash"`
 	} `json:"paths"`
 	Chains []chain `json:"chains"`
+	// PathMiddleware: chi's slash middleware runs before the route
+	// (T108); the rebuilt router has no middleware, so the other slash
+	// form is not checked.
+	PathMiddleware bool `json:"path_middleware"`
 }
 
 type chain struct {
@@ -369,7 +373,7 @@ func checkDispatch(res *result, framework string, r registration, roots map[stri
 		// The other slash form (TOP-1 of 2026-11-18): unless the route
 		// claims it too, it must not reach the route (gin redirects,
 		// chi and net/http answer 404 or another route).
-		if c.Template == "/" || strings.Contains(c.Template, "{*") || templates[fmt.Sprintf("%s|%v", c.Template, !c.TrailingSlash)] {
+		if r.PathMiddleware || c.Template == "/" || strings.Contains(c.Template, "{*") || templates[fmt.Sprintf("%s|%v", c.Template, !c.TrailingSlash)] {
 			continue
 		}
 		other := path + "/"

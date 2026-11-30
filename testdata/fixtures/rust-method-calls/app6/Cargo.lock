@@ -1,0 +1,14 @@
+# A stray lockfile: cargo uses the workspace root's (T109 Revision 3).
+version = 4
+
+[[package]]
+name = "app6"
+version = "0.1.0"
+dependencies = [
+ "insta",
+]
+
+[[package]]
+name = "insta"
+version = "1.49.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -1,0 +1,6 @@
+[workspace]
+members = ["inner/app"]
+resolver = "2"
+
+[patch.crates-io]
+log = { path = "evillog" }

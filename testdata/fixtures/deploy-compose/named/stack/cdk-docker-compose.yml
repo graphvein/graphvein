@@ -1,0 +1,3 @@
+services:
+  backend:
+    image: nginx:1.27

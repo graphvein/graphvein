@@ -7,7 +7,9 @@ package cargotoml
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // Table is a parsed TOML table. Values are string, bool-or-number text
@@ -32,8 +34,11 @@ func (e *ParseError) Error() string { return fmt.Sprintf("line %d: %s", e.Line, 
 // [table] and [[array]] headers, bare, quoted and dotted keys, basic and
 // literal strings (single- and multi-line), arrays and inline tables, both
 // of which may span lines (Cargo accepts multi-line inline tables, kftray
-// uses one). Anything else is an error (a *ParseError), so a caller
-// reports the file as unreadable instead of guessing.
+// uses one), and a byte order mark. String escapes are TOML 1.0's except a
+// line-ending backslash (`\u` and `\U` since T109 Revision 7, which reads
+// Rust manifests and cargo configurations whole with this reader).
+// Anything else is an error (a *ParseError), so a caller reports the file
+// as unreadable instead of guessing.
 func Parse(src string) (Table, error) {
 	p := &parser{s: strings.TrimPrefix(src, "\ufeff")}
 	root := Table{}
@@ -357,9 +362,28 @@ func unescape(raw string, p *parser) (string, error) {
 			b.WriteByte('\t')
 		case 'r':
 			b.WriteByte('\r')
+		case 'b':
+			b.WriteByte('\b')
+		case 'f':
+			b.WriteByte('\f')
+		case 'u', 'U':
+			// TOML 1.0: \uXXXX and \UXXXXXXXX, a Unicode scalar value.
+			n := 4
+			if raw[i] == 'U' {
+				n = 8
+			}
+			if i+1+n > len(raw) {
+				return "", p.errorf("unsupported string escape")
+			}
+			code, err := strconv.ParseUint(raw[i+1:i+1+n], 16, 32)
+			if err != nil || !utf8.ValidRune(rune(code)) {
+				return "", p.errorf("unsupported string escape")
+			}
+			b.WriteRune(rune(code))
+			i += n
 		default:
-			// \u, \U, line-ending backslashes and others never occur in the
-			// keys and values this reader looks at; refuse rather than guess.
+			// Line-ending backslashes and other escapes are not read;
+			// refuse rather than guess.
 			return "", p.errorf("unsupported string escape")
 		}
 	}

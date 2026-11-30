@@ -1,0 +1,32 @@
+import { fetchData, request, postForm, listen, retrying, shaped, proven } from './api';
+import { apiFetch } from './index';
+import { fetchData as fd } from './api';
+import * as api from './api';
+declare const extra: object;
+declare const args: [string];
+declare const someMethod: string;
+declare const opts: { url: string; body: unknown };
+const BASE = '/t088-ud';
+export async function load(id: string) {
+  await fetchData('/t088-ud/items');
+  await fetchData('/t088-ud/items', { method: 'POST', data: {} });
+  await fetchData(`/t088-ud/items/${id}`, { method: 'delete' });
+  await fetchData('/t088-ud/items', { ...extra });
+  await fetchData(`${BASE}/items`, { data: 1 });
+  await fetchData(process.env.NEXT_PUBLIC_API_HOST + 't088-ud/items');
+  await fetchData(...args);
+  await fetchData();
+  await fetchData('/t088-ud/items', { method: 'GET POST' });
+  await apiFetch('/t088-ud/items');
+  await fd('/t088-ud/items', { method: 'PUT' });
+  await api.fetchData('/t088-ud/items', undefined);
+  await request('POST', '/t088-ud/items');
+  await request(undefined, '/t088-ud/items');
+  await request(someMethod, '/t088-ud/items');
+  await postForm({ url: '/t088-ud/upload', body: null });
+  await postForm(opts);
+  listen('/t088-ud/events');
+  await retrying('/t088-ud/items');
+  await shaped({ url: '/t088-ud/items' });
+  await proven('/items');
+}

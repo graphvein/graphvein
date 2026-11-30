@@ -103,7 +103,7 @@ func constraintMetadata(name string, call facts.RouteExpr) bool {
 	case strings.HasPrefix(name, "annotated_types."):
 		return true
 	case name == "pydantic.StringConstraints" || name == "pydantic.types.StringConstraints":
-		for _, k := range call.Keywords {
+		for _, k := range call.Keywords() {
 			switch k.Name {
 			case "min_length", "max_length", "pattern":
 				return true

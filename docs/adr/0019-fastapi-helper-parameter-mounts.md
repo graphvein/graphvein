@@ -95,3 +95,17 @@ runtime launch configuration analysis are outside this bounded task.
 - Open: defaults, forwarding, unpacking, registrations on parameter receivers;
   the Axum equivalent (ADR 0016 note); six **config api_route decorators
   (nine runtime method twins) still have no identities (ADR 0015 note).
+
+## Revision 1 (T083, 2026-11-28)
+
+**Status:** Proposed
+
+Router factories (ADR 0096, rows FR-1 to FR-5 of `docs/extract/routes.md`)
+follow a factory's parameters in exactly two places: a bare parameter
+passed as the router's `prefix=` (FR-3: the bound literal or module
+literal at the include, else a string default) and `if` conditions over
+parameters bound to `True`, `False` or `None` (FR-4). The rule above ("no
+parameter prefixes, default expressions or enclosing-helper parameters are
+followed") is otherwise unchanged; no object is proven through a parameter
+by ADR 0096, and an include inside a helper context composes no factory
+instance.

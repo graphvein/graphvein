@@ -204,3 +204,111 @@ cases found no wrong link. Gates: corpus snapshots identical on all ten,
 self-index only the listed record, cross-binary warm replay equal to cold,
 Langflow interleaved timing fresh -0.5% and warm +0.3% (within noise), store
 size unchanged (935,981,056 bytes). Known gaps as listed above.
+
+## Revision note (T081, Proposed)
+
+**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+
+Precision corrections that may remove links and add no claim (T050 piece
+U0; rows CP-1 to CP-5 of `docs/extract/clients.md`, "Client precision
+corrections (T081)"; extractors-65). Fetch methods follow the Fetch
+standard: only DELETE, GET, HEAD, OPTIONS, POST and PUT are upper-cased,
+any other token is kept as written, forbidden or invalid methods are
+unknown (CP-2), and a method with a lower-case letter matches no Express,
+FastAPI or Next.js route, ANY included (CP-3: their llhttp parser answers
+it with 400, as the exact OpenAPI adapter already models). This closes
+the known gap "Fetch method normalization uppercases custom verbs too".
+URL-object proofs read every reference of the declaring block, after the
+use and inside functions too, and refuse an exported object (CP-4). An
+environment base's literal `??`/`||` fallback must be `""`, a path or a
+loopback origin (CP-5). Object values the fetch method evaluator reads
+follow a whole-scope reference guard (CP-1, see the ADR 0029 note). Known
+gap kept: a path fallback (`E || '/base'`) still links exactly although
+the fallback adds a path prefix when the variable is unset (Node oracle on
+the fixture; T081 summary).
+
+## Revision note (T086, Proposed)
+
+**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+
+R9's environment bases gain three forms (T050 piece U2; table "Client
+env-base forms (T086)" in `docs/extract/clients.md`, rows EB-2 to EB-4,
+EB-R1 and the default EB-D; extractors-65): a `??` or `||` chain of
+environment members ending in `""` or a loopback origin (EB-2), such a
+base with a trailing slash removed by `.replace(/\/$/, "")` or
+`.replace(/\/+$/, "")` (EB-3, the regex literal kept in the cached URL
+syntax), and a function-local const bound to either (EB-4). All are
+unresolved bases in the existing tiers. The dropped EB-1 form
+(`http://${E}/x`) stays unclaimed (EB-R1). A path fallback
+(`E || '/base'`) is no longer a base (T086 Revision 1, closing the gap the
+T081 note kept): with the variable unset it prefixes the request path and
+with the variable set it does not, so no tier proves one path. This
+removes the T081 fixture's exact link (`env.ts:5`) and the clients
+fixture's suffix link (`frontend.ts:57`, `${process.env.API ?? '/api'}/items`
+to `GET /api/items`, right only with the variable unset or a base carrying
+`/api`). Node oracle on the fixture under every reading (unset, empty,
+origin, origin with a trailing slash): no disagreement.
+
+## Revision note (T093, Proposed)
+
+**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+
+Fixes from the independent review of the client-call changes
+(extractors-65, precision corrections that may remove links; rows CP-3,
+CP-7 and CP-8 of `docs/extract/clients.md`). CP-3 also refuses an Express
+or Next.js candidate for an upper-case method outside Node's llhttp method
+list (llhttp `METHODS_HTTP` without `PRI`, the 35 methods of
+`http.METHODS` in Node 22.0 to 22.23.5 and 24.22.3; checked by sending
+raw request lines to a Node server: `FROB`, `PRI`, `DESCRIBE` get 400
+before the handler). CP-7: every name a parameter pattern, a for-in/of
+head pattern or a catch pattern declares is an opaque binding in the URL
+scopes, so it shadows outer names for every evaluator reading (before,
+such names read the outer binding of the same name: `({ O }) =>
+fetch(u, O)` took the module's `O`). CP-8: a module-level binding another
+module member-writes through an import binding is unknown to the URL and
+method evaluators, as an in-file member write already makes it. Known
+gap: an importer passing the binding to a call, a whole-module `require`
+and dynamic `import()` are not seen.
+
+## Revision note (T094, Proposed)
+
+**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+
+The CP-1 escape residuals (extractors-65, precision corrections that may
+remove links and add no claim; rows CP-8 to CP-11 of
+`docs/extract/clients.md`). CP-9: a member read chain or spread source
+whose value is kept (`const a = O.inner; a.u = v`, `f(O.inner)`, a spread
+copy written below) makes the object at that member path unknown to the
+URL and method evaluators (cached `URLBinding.Aliased`); a primitive at
+the path, and every other member, is read as before. CP-10: a file with
+`with`, an unbound `eval` or `Function` reference, or a `setTimeout`/
+`setInterval` call whose first argument is not proven a function makes
+every binding of the file unknown. CP-11: the URL evaluator reads the
+in-file escape flag `URLBinding.Leaked` (CP-1's references other than
+export forms), so a URL table the module writes through a call, an alias
+or a member call is unknown. CP-8 widened: an importer that passes an
+imported binding to a call, stores, aliases or member-calls it makes its
+object value unknown (`RouteBinding.MemberEscaped`; a primitive is read
+as before), and a member it keeps or member-calls
+gives an alias path of the exporting binding (`RouteBinding.ImportAliased`):
+`axios.get(API.users)` with a string member keeps the link. This closes
+the T093 known gap of an importer passing the binding to a call; a
+whole-module `require` and dynamic `import()` remain unseen. Measured on
+34 projects: no `calls_route` edge changed.
+
+## Note (T082, parameter writes)
+
+**Status:** Proposed (this note).
+
+A wrapper's invocation substitutes the caller's arguments for the
+wrapper's parameters, which is true only when the wrapper never writes
+them. Before T082 the wrapper shape saw only a plain or compound
+assignment to a URL parameter (the routes syntax drops that binding), and
+never a write to a parameter read through an options spread. T082 records
+parameter writes at parse time (docs/extract/clients.md "Parameter
+writes", rows PW-1..PW-10 and PW-U) and the wrapper shape refuses a
+request whose URL pieces, method or options read a written parameter (row
+PW-C1): the inner call stays an ordinary request and its invocations give
+no wrapper-derived calls (a precision correction; it may remove wrapper
+links, listed in the T082 task record). ADR 0029's environment-base
+wrappers and spread methods are covered by the same check.

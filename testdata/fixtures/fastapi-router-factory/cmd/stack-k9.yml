@@ -1,0 +1,8 @@
+services:
+  api:
+    build: ./svc
+    working_dir: /app
+    volumes:
+      - ./svc:/app
+    # K9: a compose file of no standard name, named by the Makefile's -f.
+    command: bash -c "uvicorn --factory cmdapp.main:create_named --host 0.0.0.0"

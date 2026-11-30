@@ -109,7 +109,9 @@ def export_links(db, repository):
             "linked_template": alt.get("template"),
             "match": alt.get("match"),
             "origin": alt.get("origin"),
-            "scope": cattr.get("scope"),
+            # A production call has no stored scope attribute (only "test" is
+            # written); stats counts only production calls in the recall numerator.
+            "scope": cattr.get("scope") or "production",
             "route_site": line_of(route),
             "route_framework": rattr.get("framework"),
             "route_method": rattr.get("method"),

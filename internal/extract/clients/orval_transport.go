@@ -12,17 +12,17 @@ func generatedURL(text string) expr {
 	for {
 		start := strings.Index(text, "${")
 		if start < 0 {
-			e.Parts = append(e.Parts, expr{Kind: "literal", Name: text})
+			e.SetParts(append(e.Parts(), expr{Kind: "literal", Name: text}))
 			break
 		}
-		e.Parts = append(e.Parts, expr{Kind: "literal", Name: text[:start]})
+		e.SetParts(append(e.Parts(), expr{Kind: "literal", Name: text[:start]}))
 		end := strings.IndexByte(text[start:], '}')
 		if end < 0 {
 			return expr{Kind: "unknown"}
 		}
 		// This is a parameter of the predicted generated function, never a
 		// binding in the config or mutator's lexical scope.
-		e.Parts = append(e.Parts, expr{Kind: "orval_parameter", Name: text[start+2 : start+end]})
+		e.SetParts(append(e.Parts(), expr{Kind: "orval_parameter", Name: text[start+2 : start+end]}))
 		text = text[start+end+1:]
 	}
 	return e
@@ -32,11 +32,11 @@ func forwardsOptions(e expr, name string) bool {
 	if e.Kind == "identifier" && e.Name == name {
 		return true
 	}
-	if e.Kind != "object" || len(e.Keywords) == 0 {
+	if e.Kind != "object" || len(e.Keywords()) == 0 {
 		return false
 	}
 	spreads := 0
-	for i, entry := range e.Keywords {
+	for i, entry := range e.Keywords() {
 		if entry.Name == "method" {
 			return false
 		}
@@ -44,7 +44,7 @@ func forwardsOptions(e expr, name string) bool {
 			continue
 		}
 		v := entry.Value
-		if v.Kind != "spread_element" || i != 0 || len(v.Parts) != 1 || v.Parts[0].Kind != "identifier" || v.Parts[0].Name != name {
+		if v.Kind != "spread_element" || i != 0 || len(v.Parts()) != 1 || v.Parts()[0].Kind != "identifier" || v.Parts()[0].Name != name {
 			return false
 		}
 		spreads++
@@ -64,20 +64,20 @@ func (r *resolver) orvalTransport(p orvalProject, op orvalOperation) (map[string
 		}
 		b, _, ok, _ := newEvaluation(r).binding(evaluationContext{file: mf}, name)
 		proof := b.Value
-		if !ok || proof.Kind != "orval_transport" || proof.Invalid || proof.Span == nil {
+		if !ok || proof.Kind != "orval_transport" || proof.Invalid() || proof.Span() == nil {
 			reason := proof.Text
 			if reason == "" {
 				reason = "no bounded top-level fetch prefix"
 			}
 			return nil, nil, nil, reason
 		}
-		if len(proof.Args) < 2 || !forwardsOptions(proof.Args[1], proof.Operator) {
+		if len(proof.Args) < 2 || !forwardsOptions(proof.Args[1], proof.Operator()) {
 			return nil, nil, nil, "fetch init does not preserve the generated method"
 		}
 		var send facts.ClientCall
 		found := false
 		for _, c := range r.files[mf].Routes.Clients {
-			if c.Span == *proof.Span {
+			if c.Span == *proof.Span() {
 				send = c
 				found = true
 				break
@@ -95,7 +95,7 @@ func (r *resolver) orvalTransport(p orvalProject, op orvalOperation) (map[string
 		scope = send.Scope
 		urlScope = send.URLScope
 		env = &environment{values: map[string]localValue{proof.Name: {values: newEvaluation(r).expression(evaluationContext{file: p.config}, generatedURL(op.url))}}}
-		evidence = &contract.Evidence{File: mf, Span: *proof.Span}
+		evidence = &contract.Evidence{File: mf, Span: *proof.Span()}
 	}
 	attrs, ev := r.pathAttributesEnv(file, scope, urlScope, q, op.method, true, nil, env)
 	paths := attrs["paths"].([]map[string]any)

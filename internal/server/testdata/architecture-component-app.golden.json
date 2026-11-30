@@ -5,9 +5,11 @@
   "component": {
     "counts": {
       "client_calls": 0,
+      "client_wrapper_calls": 0,
       "files": 5,
       "ipc_calls": 0,
       "ipc_commands": 0,
+      "ipc_wrapper_calls": 0,
       "manifests": 2,
       "routes": 0,
       "tables": 1,
@@ -83,7 +85,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-64"
+      "version": "extractors-65"
     }
   },
   "repository": "fixture",

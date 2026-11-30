@@ -591,13 +591,18 @@ func (l *goLinker) graphEdges() []goEdge {
 				prefixDiag(o.file, goArgText(*o.prefix), span, site)
 				e.hop = l.hopAt(o.at, site, o.expr, span, "route_prefix_unresolved")
 				e.hop.form = upFormRoute
-				if o.framework == goGin {
+				if o.framework == goGin || o.framework == goEcho {
 					e.hop.form = upFormGroup
 				}
 				e.unknownPrefix = true
 			case o.framework == goChi:
 				e.kind, e.prefix = "chi", text
 				e.blocked = l.chiPrefix(o.file, site, text, goArgText(*o.prefix), span)
+			case o.framework == goEcho:
+				e.kind, e.prefix = "echo", text
+			case o.framework == goGorilla:
+				e.kind, e.prefix = "gmux", text
+				e.blocked = l.muxPrefix(o.file, site, text)
 			default:
 				e.kind, e.prefix = "gin", text
 			}
@@ -894,6 +899,17 @@ func (l *goLinker) step(g *goGraph, c goChain, e goEdge) (goChain, bool) {
 		next.raw = goJoinPaths(c.raw, e.prefix)
 		next.bare = false
 		l.tag("GR-C2")
+	case "echo":
+		// GE-C1: echo concatenates group prefixes (Group.Add:
+		// g.prefix+path).
+		next.raw = c.raw + e.prefix
+		next.bare = false
+		l.tag("GE-C1")
+	case "gmux":
+		// GM-C1: mux addRegexpMatcher, TrimRight(parent, "/") + tpl.
+		next.raw = strings.TrimRight(c.raw, "/") + e.prefix
+		next.bare = false
+		l.tag("GM-C1")
 	case "mux":
 		next.hops = append(append([]goHop(nil), c.hops...), goHop{outer: e.outer, prefix: e.prefix, gate: l.gate(g, c.owner), at: e.at})
 		next.owner = e.child
@@ -1014,6 +1030,7 @@ func (l *goLinker) paths(g *goGraph, reg goRegistration) []goPathEntry {
 				}
 				template, trailing, ok := l.template(reg.framework, raw)
 				if !ok {
+					l.echoMuxTemplateRefusal(reg, raw)
 					continue
 				}
 				p := goPathEntry{fastapiPathEntry: fastapiPathEntry{pathEntry: pathEntry{Template: template, Conditional: c.conditional || reg.conditional || carried, Resolution: weaker(c.resolution, reg.resolution), Scope: chainScope(c.scope, regScope)}, TrailingSlash: trailing}}
@@ -1131,6 +1148,18 @@ func (l *goLinker) innerPath(reg goRegistration, c goChain, bare bool) (string, 
 			p = path.Join(p, "/*filepath")
 		}
 		return goJoinPaths(c.raw, p), true
+	case goEcho:
+		return c.raw + reg.pattern, true
+	case goGorilla:
+		p := reg.pattern
+		if c.raw != "" {
+			p = strings.TrimRight(c.raw, "/") + p
+		}
+		if reg.prefixRoute {
+			// GM-R2: the prefix route serves its subtree.
+			p += "{*}"
+		}
+		return p, true
 	}
 	if len(c.hops) == 0 {
 		return reg.name[strings.IndexByte(reg.name, '/'):], true
@@ -1250,6 +1279,10 @@ type goGraphRegistration struct {
 	Objects   []string       `json:"objects"`
 	Paths     []goPathEntry  `json:"paths"`
 	Chains    []goGraphChain `json:"chains"`
+	// PathMiddleware: path middleware runs before the route (T108); its
+	// chains are those that middleware lets through, and the rebuilt
+	// router (no middleware) answers the other slash form.
+	PathMiddleware bool `json:"path_middleware,omitempty"`
 }
 
 // routeGraph is the composition graph of a finished link.
@@ -1287,7 +1320,7 @@ func (l *goLinker) routeGraph() goRouteGraph {
 		if reg.identity == "" {
 			continue
 		}
-		gr := goGraphRegistration{Identity: reg.identity, File: reg.file, Line: reg.call.Span.StartLine, Framework: reg.framework, Method: reg.method, Pattern: reg.pattern, Static: reg.static, Objects: reg.objects, Paths: paths[reg.identity], Chains: []goGraphChain{}}
+		gr := goGraphRegistration{Identity: reg.identity, File: reg.file, Line: reg.call.Span.StartLine, Framework: reg.framework, Method: reg.method, Pattern: reg.pattern, Static: reg.static, Objects: reg.objects, Paths: paths[reg.identity], Chains: []goGraphChain{}, PathMiddleware: len(l.pathMW[reg.identity]) > 0}
 		if reg.noPath == "" {
 			seen := map[goGraphChain]bool{}
 			for _, id := range reg.objects {
@@ -1308,6 +1341,10 @@ func (l *goLinker) routeGraph() goRouteGraph {
 						}
 						template, trailing, ok := goTemplate(reg.framework, raw)
 						if !ok {
+							continue
+						}
+						if goSlashDropsAny(l.pathMW[reg.identity], template, trailing) {
+							// Path middleware never routes this template.
 							continue
 						}
 						ch := goGraphChain{Root: c.root, Strip: c.strip, Raw: inner, Template: template, TrailingSlash: trailing, Bare: bare}

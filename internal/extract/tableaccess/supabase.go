@@ -303,7 +303,7 @@ func (l *supabaseLinker) supabaseClient(file string, scope int, e facts.RouteExp
 				return supabaseClient{detail: e.Name + " names no const of " + x.File}
 			}
 			v, ok := r.Scopes[0].Bindings[x.Name]
-			if !ok || v.Module != "" || !v.ModuleConst || v.Mutable || v.Value.Kind == "" || v.Value.Invalid {
+			if !ok || v.Module != "" || !v.ModuleConst || v.Mutable || v.Value.Kind == "" || v.Value.Invalid() {
 				return supabaseClient{detail: e.Name + " names no module const of " + x.File}
 			}
 			c := l.supabaseClient(x.File, 0, v.Value, depth+1, wrapper)
@@ -433,28 +433,28 @@ func (l *supabaseLinker) factory(module, form string, e facts.RouteExpr) supabas
 		options = options[2:]
 	}
 	for _, a := range options {
-		if a.Kind != "object" || a.Spread || a.Invalid {
+		if a.Kind != "object" || a.Spread() || a.Invalid() {
 			return supabaseClient{detail: "a " + form + " options argument the caches do not read (" + firstLine(a.Text) + ")"}
 		}
-		db, ok := a.Properties["db"]
+		db, ok := a.Properties()["db"]
 		if module == "@supabase/auth-helpers-nextjs" {
-			o, has := a.Properties["options"]
+			o, has := a.Properties()["options"]
 			if !has {
 				continue
 			}
-			if o.Kind != "object" || o.Spread || o.Invalid {
+			if o.Kind != "object" || o.Spread() || o.Invalid() {
 				return supabaseClient{detail: "a " + form + " options value the caches do not read"}
 			}
-			db, ok = o.Properties["db"]
+			db, ok = o.Properties()["db"]
 		}
 		if !ok {
 			continue
 		}
 		l.in.tag("SB-K1/db.schema")
-		if db.Kind != "object" || db.Spread || db.Invalid {
+		if db.Kind != "object" || db.Spread() || db.Invalid() {
 			return supabaseClient{detail: "a db option the caches do not read"}
 		}
-		s, has := db.Properties["schema"]
+		s, has := db.Properties()["schema"]
 		if !has {
 			continue
 		}
@@ -576,7 +576,7 @@ func (d supabaseFile) constBuilder(c facts.ClientCall, recv facts.RouteExpr, lin
 	b, at, ok := d.l.binding(d.file, c.Scope, recv.Name)
 	// As SB-K1's const binding: a let or var is Mutable, and a binding a
 	// reassignment cleared has no value.
-	if !ok || b.Mutable || b.Module != "" || b.Value.Kind != "call_expression" || b.Value.Invalid || at == 0 && !b.ModuleConst {
+	if !ok || b.Mutable || b.Module != "" || b.Value.Kind != "call_expression" || b.Value.Invalid() || at == 0 && !b.ModuleConst {
 		return facts.RouteExpr{}, nil, facts.RouteExpr{}, false
 	}
 	scopes := d.l.in.TypeScript[d.file].Routes.Scopes

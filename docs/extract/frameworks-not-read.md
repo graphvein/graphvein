@@ -1,0 +1,180 @@
+# Frameworks found, not read
+
+T084, ADR 0095, widened by T096; extractors-65; contract v1 unchanged (a new info
+diagnostic code and an open `file` node attribute, both additive). The code
+tables are `Forms`, `Frameworks` and `Read` in `internal/extract/notread`
+(`TestNotReadContract` keeps them equal to the tables below, and checks
+that no package of the framework table is in the read list) and
+`notReadRows` in `internal/server/notread.go` (`TestNotReadServerContract`).
+
+When a manifest declares a web, API or ORM framework that Graphvein does not
+read, the user sees a quiet notice with counts only, so an empty or thin API
+page is not read as "this repository has no API". The notice states what a
+manifest declares and nothing else: no route, no node, no edge, no guess.
+It never says the framework is used: a declared dependency may be unused,
+used only by tests, or used for something other than routes.
+
+## What the indexer stores
+
+The pass runs at link time over the retained sources; it runs no manifest
+code and reads no source file other than the manifests below. For every
+manifest that declares at least one package of the framework table:
+
+- one `framework_not_read` info diagnostic on the manifest, with a
+  message naming each declared package, its framework and its area
+  (the message is for people; the server never parses it);
+- the attribute `frameworks_not_read` on the manifest's `file` node: a
+  list of `{package, framework, area}` in package order, one entry per
+  declared package of the table (the structured form the server reads).
+
+A manifest that declares none gets neither. A manifest the pass cannot
+read (row FN-U) gets neither, and no diagnostic of this class: the
+component pass already reports an unreadable `package.json`, `Cargo.toml`,
+`pyproject.toml` or `go.mod` (`component_manifest_unread`).
+
+## Manifest forms
+
+| Row | Manifest | Declared names read |
+|---|---|---|
+| FN-M1 | `package.json` (a JSON object) | the keys of the `dependencies` and `devDependencies` objects |
+| FN-M2 | `pyproject.toml` | the PEP 508 names of `[project].dependencies`, of every list of `[project.optional-dependencies]` and of every list of `[dependency-groups]`, and the keys of `[tool.poetry.dependencies]`, `[tool.poetry.dev-dependencies]` and every `[tool.poetry.group.<name>.dependencies]` (but `python`); T096: the PEP 508 names of the `[tool.uv]` `dev-dependencies` list |
+| FN-M3 | a file named `requirements*.txt` | the PEP 508 name at the start of each logical line (T096: physical lines ending in `\` joined as pip's `join_lines` does), after removing a comment as pip's `ignore_comments` does (a `#` at the start or after whitespace); a `name @ url` line (T096) by its name; lines starting with `-` (options, `-r` and `-c` includes, which are not followed), and other lines naming a URL or a path (containing `://`, or starting with `.` or `/`) are skipped |
+| FN-M4 | `go.mod` | the module path of each `require` directive (single-line or block) without an `// indirect` comment |
+| FN-M5 | `Cargo.toml` | the names of every dependency table (top level and `[target.*]`, `dependencies`, `dev-dependencies`, `build-dependencies`), a renamed entry by its `package`; T096: the aliases `dev_dependencies` and `build_dependencies` at the same levels, only in a manifest with a `[package]` table whose `edition` is absent or the string `2015`, `2018` or `2021` (edition 2024 refuses them), and only where the hyphenated table of the same level is absent (Cargo then ignores the alias) |
+| FN-U | (unknown, default) | every other form claims nothing: invalid JSON or TOML, a non-object `dependencies`, `peerDependencies` and `optionalDependencies` (declared by libraries for their users), `setup.py` and `setup.cfg` (`install_requires` is code or configuration the pass does not read), `Pipfile`, `environment.yml`, Maven `pom.xml` and Gradle builds (no reader reads them), workspace catalogs, and anything else |
+
+Readings (T096), checked against pip 26.1.2 (`pip/_internal/req/req_file.py`
+`preprocess`: `join_lines`, then `ignore_comments`) and Cargo 1.97.0
+(`cargo metadata --no-deps` on fixture manifests):
+
+- pip joins a line ending in `\` with the next one (the backslashes at
+  both ends of the continued line removed), unless the line is a comment
+  line (a `#` at its start or after leading whitespace); a joined line
+  whose first part is an option (`--index-url x \` then `flask`) is an
+  option line, so its later part is no requirement. A `#` inside a word
+  (`a#b`) starts no comment.
+- A `name @ url` line (PEP 508 URL requirement, extras allowed before
+  `@`) declares `name`; a bare URL or path line names no distribution
+  the pass reads (`#egg=` fragments are not read).
+- `[tool.uv] dev-dependencies` (uv's older spelling of the `dev` group) is
+  a list of PEP 508 strings, read like `[dependency-groups]`.
+- Cargo reads `[dev_dependencies]` and `[build_dependencies]` (and the
+  same under `[target.<cfg>]`) as the hyphenated tables before edition
+  2024, ignores the alias when both spellings are present, and refuses
+  the manifest from edition 2024; an edition the pass cannot read (a
+  workspace-inherited `edition.workspace = true`) leaves the aliases
+  unread.
+
+Name matching: npm and Cargo names exactly as written; Python names after
+PEP 503 normalisation (lower case, runs of `-`, `_` and `.` as one `-`);
+a Go module path when it equals the table's path or the path followed by a
+major-version suffix `/vN` (N an integer of at least 2). A declared path
+that is itself on the read list is never matched (T108: `github.com/labstack/echo/v4`
+is read, so FN-F28 matches only the other echo module paths).
+
+## Framework table
+
+Every package Graphvein's readers read is excluded (the read list below).
+Area is one of `http_routes` (HTTP routes), `rpc` (RPC procedures) and
+`orm` (ORM or query builder models and tables).
+
+| Row | Ecosystem | Package | Framework | Area |
+|---|---|---|---|---|
+| FN-F1 | npm | `hono` | Hono | http_routes |
+| FN-F2 | npm | `fastify` | Fastify | http_routes |
+| FN-F3 | npm | `@nestjs/core` | NestJS | http_routes |
+| FN-F4 | npm | `koa` | Koa | http_routes |
+| FN-F5 | npm | `@hapi/hapi` | hapi | http_routes |
+| FN-F6 | npm | `elysia` | Elysia | http_routes |
+| FN-F7 | npm | `@trpc/server` | tRPC | rpc |
+| FN-F8 | npm | `@grpc/grpc-js` | gRPC | rpc |
+| FN-F9 | npm | `mongoose` | Mongoose | orm |
+| FN-F10 | npm | `kysely` | Kysely | orm |
+| FN-F11 | npm | `knex` | Knex | orm |
+| FN-F12 | npm | `@mikro-orm/core` | MikroORM | orm |
+| FN-F13 | npm | `objection` | Objection.js | orm |
+| FN-F14 | python | `flask` | Flask | http_routes |
+| FN-F15 | python | `django` | Django | http_routes |
+| FN-F16 | python | `djangorestframework` | Django REST framework | http_routes |
+| FN-F17 | python | `sanic` | Sanic | http_routes |
+| FN-F18 | python | `tornado` | Tornado | http_routes |
+| FN-F19 | python | `falcon` | Falcon | http_routes |
+| FN-F20 | python | `quart` | Quart | http_routes |
+| FN-F21 | python | `litestar` | Litestar | http_routes |
+| FN-F22 | python | `bottle` | Bottle | http_routes |
+| FN-F23 | python | `pyramid` | Pyramid | http_routes |
+| FN-F24 | python | `grpcio` | gRPC | rpc |
+| FN-F25 | python | `peewee` | Peewee | orm |
+| FN-F26 | python | `tortoise-orm` | Tortoise ORM | orm |
+| FN-F27 | python | `mongoengine` | MongoEngine | orm |
+| FN-F28 | go | `github.com/labstack/echo` | Echo | http_routes |
+| FN-F30 | go | `github.com/gofiber/fiber` | Fiber | http_routes |
+| FN-F31 | go | `github.com/julienschmidt/httprouter` | httprouter | http_routes |
+| FN-F32 | go | `github.com/beego/beego` | Beego | http_routes |
+| FN-F33 | go | `github.com/grpc-ecosystem/grpc-gateway` | gRPC-Gateway | http_routes |
+| FN-F34 | go | `google.golang.org/grpc` | gRPC | rpc |
+| FN-F35 | go | `connectrpc.com/connect` | Connect | rpc |
+| FN-F36 | go | `entgo.io/ent` | Ent | orm |
+| FN-F37 | go | `github.com/uptrace/bun` | Bun | orm |
+| FN-F38 | go | `xorm.io/xorm` | xorm | orm |
+| FN-F39 | cargo | `actix-web` | Actix Web | http_routes |
+| FN-F40 | cargo | `rocket` | Rocket | http_routes |
+| FN-F41 | cargo | `warp` | warp | http_routes |
+| FN-F42 | cargo | `poem` | Poem | http_routes |
+| FN-F43 | cargo | `salvo` | Salvo | http_routes |
+| FN-F44 | cargo | `tonic` | tonic | rpc |
+| FN-F45 | cargo | `sea-orm` | SeaORM | orm |
+
+One package is one row. Two packages may share a framework label (gRPC in
+three ecosystems); the server groups them by label and area.
+
+## Read list (excluded)
+
+Packages whose framework a Graphvein reader reads, in whole or in part,
+from `docs/extract/routes.md`, `clients.md`, `schema*.md`,
+`table-access.md`, `server-actions.md`, `tauri-commands.md`,
+`angular-*.md` and `docs/known-gaps.md`. A partly read framework is here
+too: it has its own "not read" labels where it applies (SQLAlchemy,
+Alembic, GORM v1), and a second notice would contradict what is read.
+
+| Ecosystem | Packages |
+|---|---|
+| npm | `express`, `express-promise-router`, `next`, `@angular/core`, `@angular/router`, `@angular/common`, `@tauri-apps/api`, `axios`, `swr`, `@hey-api/client-fetch`, `orval`, `@supabase/supabase-js`, `prisma`, `@prisma/client`, `drizzle-orm`, `drizzle-kit`, `sequelize`, `typeorm`, `@nestjs/typeorm` |
+| python | `fastapi`, `starlette`, `sqlmodel`, `sqlalchemy`, `alembic`, `pydantic` |
+| go | `github.com/go-chi/chi`, `github.com/gin-gonic/gin`, `github.com/labstack/echo/v4`, `github.com/gorilla/mux`, `gorm.io/gorm`, `github.com/jinzhu/gorm` |
+| cargo | `axum`, `tauri`, `diesel`, `sqlx` |
+
+gorilla/mux left the framework table in T098 (row FN-F29 is retired, not
+reused): mux routes are read. echo v4 (`github.com/labstack/echo/v4`) is
+read and on the read list; FN-F28 keeps every other echo module path
+(`github.com/labstack/echo` before v4, `+incompatible` versions included,
+and `/v5`), whose routes are not read (T108; an import of one is also
+counted in `go_routes_unread`, `unsupported_module`).
+
+`@nestjs/typeorm` is listed because TypeORM models declared through Nest
+are read; NestJS controllers are not (row FN-F3 is `@nestjs/core`).
+
+## Server rows
+
+`GET /api/v0/architecture` (and the MCP `overview` tool, which reads it)
+answers `frameworks_not_read`:
+
+| Row | Rule |
+|---|---|
+| FN-S1 | `known` is true only when the latest run is a built-in run whose version is `extractors-65` or later (the pass is proven to have run); else `known: false` with `reason` `not_indexed`, `external_indexer`, `version_unreadable` or `before_pass`, and `frameworks: []`. An empty list with `known: false` never means "none declared". |
+| FN-S2 | Items come from the `frameworks_not_read` attribute of the `file` node of each file with a stored `framework_not_read` diagnostic; the message is never parsed. An entry whose `package`, `framework` or `area` is not a nonempty string, or whose area is not one of the three, is left out (default). |
+| FN-S3 | Under `scope=production` (the default) a manifest the test rules of `graphvein.yaml` classify as test is left out; `scope=all` keeps it. |
+| FN-S4 | One item per framework and area: `framework`, `area`, `packages` (sorted, distinct), `manifests` (sorted paths) and `manifest_count` (their number). Items are ordered by area (`http_routes`, `rpc`, `orm`), then framework. |
+| FN-S5 | No item counts source files or imports, and no item says the framework is used. |
+| FN-SD | Every other stored form is not shown and claims nothing. |
+
+## Where it renders
+
+One line per framework, plain words and the number, "Hono found in 2
+manifests, not read", with a tooltip naming the packages and manifests,
+what is not shown and that a declared package may be unused: in the
+Overview's Interfaces card (areas `http_routes` and `rpc`) and Data card
+(`orm`), and on the API page (`http_routes` and `rpc`): under its "none
+found" line when every shown transport has no endpoint and no call, else
+in one row below the transport strips (T096 B). Nothing
+renders when `known` is false or the list is empty.

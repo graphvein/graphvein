@@ -11,6 +11,7 @@ import (
 	"mime"
 	"net/http"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/config"
@@ -66,7 +67,12 @@ type configResponse struct {
 	ConfigError *string          `json:"config_error"`
 	Keys        []configKeyDoc   `json:"keys"`
 	OtherKeys   []configOtherDoc `json:"other_keys"`
-	Reindex     configReindexDoc `json:"reindex"`
+	// ClientWrappers lists the clients.wrappers declarations read-only
+	// (ADR 0097): valid ones with their rule, ignored ones with the
+	// reason; the YAML view edits them, and they apply at the next index
+	// run.
+	ClientWrappers []configWrapperDoc `json:"client_wrappers"`
+	Reindex        configReindexDoc   `json:"reindex"`
 	// IndexSettings compares the settings the last index run read with
 	// the file shown here (rows ST-43..ST-46).
 	IndexSettings *settingsStatus `json:"index_settings"`
@@ -114,6 +120,29 @@ type configOtherDoc struct {
 	// EditedBy is the guarded edit that edits it; null when only the
 	// whole-text edit does.
 	EditedBy *string `json:"edited_by"`
+}
+
+// configWrapperDoc is one clients.wrappers entry (ADR 0097): Declaration
+// is the valid entry (null for an ignored one, whose Problem says why).
+type configWrapperDoc struct {
+	Line        int                   `json:"line"`
+	Declaration *config.ClientWrapper `json:"declaration"`
+	Problem     *string               `json:"problem"`
+}
+
+// wrapperDocs lists a loaded file's declarations in file order.
+func wrapperDocs(c config.Clients) []configWrapperDoc {
+	out := []configWrapperDoc{}
+	for i := range c.Wrappers {
+		w := c.Wrappers[i]
+		out = append(out, configWrapperDoc{Line: w.Line, Declaration: &w})
+	}
+	for _, p := range c.WrapperProblems {
+		msg := p.Message
+		out = append(out, configWrapperDoc{Line: p.Line, Problem: &msg})
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Line < out[j].Line })
+	return out
 }
 
 // configReindexDoc is what applies a next_index_run key (row ST-18).
@@ -184,7 +213,7 @@ func (h configHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func (h configHandler) configFile() string { return filepath.Join(h.opt.Root, config.File) }
 
 func (h configHandler) get(w http.ResponseWriter, r *http.Request) error {
-	out := configResponse{Repository: h.opt.Repository, File: config.File, Token: h.token, Keys: []configKeyDoc{}, OtherKeys: []configOtherDoc{},
+	out := configResponse{Repository: h.opt.Repository, File: config.File, Token: h.token, Keys: []configKeyDoc{}, OtherKeys: []configOtherDoc{}, ClientWrappers: []configWrapperDoc{},
 		Reindex: configReindexDoc{Path: indexRunPath, Scope: "repository"}, Ignore: configIgnoreDoc{File: ignoreFile}}
 	if h.opt.project != nil {
 		out.Reindex.Scope = "project"
@@ -217,7 +246,8 @@ func (h configHandler) get(w http.ResponseWriter, r *http.Request) error {
 	ignoreExists := ignore != nil
 	ignoreText := string(ignore)
 	out.Ignore.Exists, out.Ignore.Text = &ignoreExists, &ignoreText
-	if _, perr := config.Parse(config.File, data); data != nil && perr != nil {
+	parsed, perr := config.Parse(config.File, data)
+	if data != nil && perr != nil {
 		msg := perr.Error()
 		out.ConfigError = &msg
 		out.IndexSettings = settingsStatusFor(runs, func(record string) config.IndexSettings {
@@ -233,6 +263,9 @@ func (h configHandler) get(w http.ResponseWriter, r *http.Request) error {
 	values, other, err := config.SettingValues(data)
 	if err != nil {
 		return err
+	}
+	if data != nil {
+		out.ClientWrappers = wrapperDocs(parsed.Clients)
 	}
 	inputs, err := config.IndexInputsOf(data)
 	if err != nil {
@@ -450,6 +483,9 @@ func (h configHandler) post(w http.ResponseWriter, r *http.Request) error {
 			out.ReindexNeeded = out.ReindexNeeded || k.Applies == config.AppliesNextIndexRun
 		}
 		out.OtherKeysChanged = other
+		// clients.wrappers is read by the index run but is no form key
+		// (ADR 0097).
+		out.ReindexNeeded = out.ReindexNeeded || config.WrappersChanged(data, next)
 	} else if out.Valid {
 		// The base did not load, so no key had an effective value: every
 		// form key is listed as changed (whatever the result sets, a

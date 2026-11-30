@@ -1,6 +1,6 @@
-// Probes q1 and q2 (T015c2 Revision 3): each callable writes
-// its parameter where the wrapper lexer would misread the source, except
-// u2 (an apostrophe inside a template, no write). Only c2 may link.
+// Probes q1 and q2 (T015c2 Revision 3): each callable writes its parameter
+// where the old wrapper lexer would misread the source, except u2 (an
+// apostrophe in a template) and u3 (a member write, T082). c2, c3 link.
 import { invoke } from '@tauri-apps/api/core'
 declare const ok: boolean
 declare const s: string
@@ -24,3 +24,7 @@ export function u3(cmd: string) { if (ok) /'/.test(s)
 export const c1 = () => u1('greet')
 export const c2 = () => u2('greet')
 export const c3 = () => u3('greet')
+// T082: u3 with a semicolon writes cmd (not a wrapper).
+export function u4(cmd: string) { if (ok) /'/.test(s);
+  [cmd] = ['other']; return invoke(cmd) }
+export const c4 = () => u4('greet')

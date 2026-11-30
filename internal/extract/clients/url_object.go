@@ -4,14 +4,16 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+
+	"github.com/graphvein/graphvein/internal/lang/facts"
 )
 
 func (ev *evaluation) urlObject(c evaluationContext, e expr) valueSet {
 	dynamic := func() valueSet { return valueSet{unknownValue(e)} }
-	if e.Invalid || ev.urlAliases > 1 || ev.depth > 0 || len(e.Args) < 1 || len(e.Args) > 2 {
+	if e.Invalid() || ev.urlAliases > 1 || ev.depth > 0 || len(e.Args) < 1 || len(e.Args) > 2 {
 		return dynamic()
 	}
-	at, err := strconv.Atoi(e.Operator)
+	at, err := strconv.Atoi(e.Operator())
 	if err != nil {
 		return dynamic()
 	}
@@ -59,7 +61,15 @@ func (ev *evaluation) urlObject(c evaluationContext, e expr) valueSet {
 			}
 		}
 		base = ev.urlObjectBase(c, e, origin != "")
-		if origin == "" && !strings.Contains(e.Name, "host ") && base == "" {
+		if origin == "" && e.Name == "" && base == "" && len(e.Args) == 2 && ev.paths {
+			// Row QM-3: an absolute path against the page's own origin.
+			if !ev.pageOriginBase(c, e.Args[1]) || encodedPath(v.pieces) {
+				incrementalTag("QM-D")
+				return dynamic()
+			}
+			v.pageOrigin = true
+		}
+		if origin == "" && !strings.Contains(e.Name, "host ") && base == "" && !v.pageOrigin {
 			return dynamic()
 		}
 		if origin != "" {
@@ -67,7 +77,13 @@ func (ev *evaluation) urlObject(c evaluationContext, e expr) valueSet {
 		}
 	}
 	if !urlObjectPath(v.pieces) {
+		if v.pageOrigin {
+			incrementalTag("QM-D")
+		}
 		return dynamic()
+	}
+	if v.pageOrigin {
+		incrementalTag("QM-3")
 	}
 	if allLiteral(v.pieces) {
 		v.text = ""
@@ -82,6 +98,7 @@ func (ev *evaluation) urlObject(c evaluationContext, e expr) valueSet {
 		v.originResolution = "unresolved"
 		v.originBase = base
 	}
+	v.queried = e.Query()
 	ev.evaluated = true
 	return valueSet{v}
 }
@@ -98,7 +115,7 @@ func (ev *evaluation) urlObject(c evaluationContext, e expr) valueSet {
 func (ev *evaluation) urlObjectBase(c evaluationContext, e expr, literal bool) string {
 	assigned := map[string]bool{}
 	var sources []string
-	for _, k := range e.Keywords {
+	for _, k := range e.Keywords() {
 		assigned[k.Name] = true
 		sources = append(sources, ev.baseSpelling(c, k.Value))
 	}
@@ -212,4 +229,55 @@ func urlObjectPath(pieces []piece) bool {
 }
 func hexByte(c byte) bool {
 	return c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F'
+}
+
+// pageOriginBase reports whether w is the page's own location as row
+// QM-3 admits it: window.location.origin, window.location.href,
+// window.location.toString(), location.origin or location.href, with the
+// root name bound nowhere in the file.
+func (ev *evaluation) pageOriginBase(c evaluationContext, w expr) bool {
+	location := func(e expr) bool {
+		switch {
+		case e.Kind == "identifier" && e.Name == "location":
+			return ev.unboundInFile(c.file, "location")
+		case e.Kind == "member_expression" && e.Name == "location" && e.Object != nil && e.Object.Kind == "identifier" && e.Object.Name == "window":
+			return ev.unboundInFile(c.file, "window")
+		}
+		return false
+	}
+	switch {
+	case w.Kind == "member_expression" && (w.Name == "origin" || w.Name == "href") && w.Object != nil:
+		return location(*w.Object)
+	case w.Kind == "call_expression" && len(w.Args) == 0 && w.Object != nil && w.Object.Kind == "member_expression" && w.Object.Name == "toString" && w.Object.Object != nil:
+		inner := *w.Object.Object
+		return inner.Kind == "member_expression" && inner.Name == "location" && location(inner)
+	}
+	return false
+}
+
+// unboundInFile reports whether no scope of file binds name.
+func (ev *evaluation) unboundInFile(file, name string) bool {
+	d := ev.r.files[file].Routes
+	if d == nil {
+		return false
+	}
+	for _, scopes := range [][]facts.RouteScope{d.URLScopes, d.Scopes} {
+		for _, s := range scopes {
+			if _, bound := s.Bindings[name]; bound {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// encodedPath reports a `%` or `\` in a literal piece of a URL object's
+// input, which row QM-3 refuses.
+func encodedPath(pieces []piece) bool {
+	for _, p := range pieces {
+		if p.literal && strings.ContainsAny(p.text, `%\`) {
+			return true
+		}
+	}
+	return false
 }

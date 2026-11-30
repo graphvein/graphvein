@@ -79,15 +79,15 @@ func ascii(s string) bool {
 	return true
 }
 func orvalKeys(e expr, allowed, prefix string) string {
-	if e.Kind != "object" || e.Invalid {
+	if e.Kind != "object" || e.Invalid() {
 		return prefix + " must be an object with own literal keys"
 	}
-	for _, entry := range e.Keywords {
+	for _, entry := range e.Keywords() {
 		if entry.Name == "" {
 			return prefix + " has a spread or opaque key"
 		}
 	}
-	for _, key := range e.Keys {
+	for _, key := range e.Keys() {
 		if !strings.Contains(" "+allowed+" ", " "+key+" ") {
 			return prefix + "." + key
 		}
@@ -394,7 +394,7 @@ func (r *resolver) urlExternal(c evaluationContext, e expr, pkg, name string) bo
 		return false
 	}
 	b, _, ok, _ := newEvaluation(r).binding(c, e.Name)
-	if !ok || b.Module == "" || b.Value.Invalid {
+	if !ok || b.Module == "" || b.Value.Invalid() {
 		return false
 	}
 	t := r.modules.ImportBinding(c.file, b.Module, b.Export, member)
@@ -463,7 +463,7 @@ func (r *resolver) orvalImport(file string, call facts.ClientCall) (string, stri
 		return "", "", false
 	}
 	b, _, ok := r.binding(file, call.Scope, e.Name)
-	if !ok || b.Module == "" || b.Value.Invalid {
+	if !ok || b.Module == "" || b.Value.Invalid() {
 		return "", "", false
 	}
 	export := b.Export
@@ -505,12 +505,12 @@ func LinkOrval(files map[string]facts.Facts, modules *typescript.ModuleResolver,
 		}
 		b, _, ok := r.binding(file, 0, d.Exports["default"])
 		e := b.Value
-		if !ok || e.Kind != "call_expression" || e.Object == nil || !r.urlExternal(evaluationContext{file: file}, *e.Object, "orval", "defineConfig") || len(e.Args) != 1 || e.Args[0].Kind != "object" || e.Args[0].Invalid {
+		if !ok || e.Kind != "call_expression" || e.Object == nil || !r.urlExternal(evaluationContext{file: file}, *e.Object, "orval", "defineConfig") || len(e.Args) != 1 || e.Args[0].Kind != "object" || e.Args[0].Invalid() {
 			diagnostics = append(diagnostics, orvalDiagnostic(file, "<default>", "generated_client_model_unproven", "default export must call external orval defineConfig with one object"))
 			continue
 		}
-		for _, name := range e.Args[0].Keys {
-			p, reason, ds := r.orvalModel(file, name, e.Args[0].Properties[name], sources, specs)
+		for _, name := range e.Args[0].Keys() {
+			p, reason, ds := r.orvalModel(file, name, e.Args[0].Properties()[name], sources, specs)
 			diagnostics = append(diagnostics, ds...)
 			if reason != "" {
 				diagnostics = append(diagnostics, orvalDiagnostic(file, name, "generated_client_model_unproven", reason))
@@ -594,6 +594,8 @@ func LinkOrval(files map[string]facts.Facts, modules *typescript.ModuleResolver,
 					if testscope.Classify(file, rules) == testscope.Test {
 						attrs["scope"] = "test"
 					}
+					// Row VD-1: a call in a versioned documentation copy.
+					versionedDocsAttributes(attrs, file)
 					if !predictedFile(candidate, op.file) {
 						attrs["wrapper"] = nil
 						attrs["operation"] = nil

@@ -24,6 +24,9 @@ type goSourceRoute struct {
 	Handler           string        `json:"handler,omitempty"`
 	HandlerExpression string        `json:"handler_expression,omitempty"`
 	Paths             []goPathEntry `json:"paths"`
+	// StripSlashes: chi's middleware.StripSlashes runs before the route
+	// (T108): it also answers the slash form of a path without one.
+	StripSlashes bool `json:"strip_slashes,omitempty"`
 }
 
 // goSourceRoutes links the go-routes fixture and returns the routes of its
@@ -52,6 +55,13 @@ func goSourceRoutes(t *testing.T) []goSourceRoute {
 		}
 		if r.Paths == nil {
 			r.Paths = []goPathEntry{}
+		}
+		if gm, ok := n.Attributes["group_middleware"].([]map[string]any); ok {
+			for _, m := range gm {
+				if name, _ := m["name"].(string); strings.HasSuffix(name, "StripSlashes") {
+					r.StripSlashes = true
+				}
+			}
 		}
 		out = append(out, r)
 	}

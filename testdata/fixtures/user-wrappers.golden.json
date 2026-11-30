@@ -1,0 +1,1228 @@
+{
+  "client_calls": [
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "init",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:web/api.ts#fetchData.DYNAMIC%20url"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:web/api.ts#notExported.GET%20url"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "init",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "opts.url",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:web/api.ts#postForm.DYNAMIC%20opts.url"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": "/{path}"
+          }
+        ],
+        "status": "wrapper",
+        "url_expression": "`/t088-ud${path}`",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:web/api.ts#proven.GET%20%60%2Ft088-ud%24%7Bpath%7D%60"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "init",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:web/api.ts#request.DYNAMIC%20url"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:web/api.ts#retrying.GET%20url"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:web/api.ts#shaped.GET%20url"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "fetchData",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": "DELETE",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#DELETE%20%2Ft088-ud%2Fitems%2F%3Aid"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t088-ud/items/{id}"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`/t088-ud/items/${id}`",
+        "wrapper": "function:web/api.ts#fetchData"
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "web/calls.ts",
+              "span": {
+                "end_column": 63,
+                "end_line": 13,
+                "start_column": 8,
+                "start_line": 13
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:web/calls.ts#load.DELETE%20%60%2Ft088-ud%2Fitems%2F%24%7Bid%7D%60",
+          "target": "route:backend.ts#DELETE%20%2Ft088-ud%2Fitems%2F%3Aid",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:web/calls.ts#load.DELETE%20%60%2Ft088-ud%2Fitems%2F%24%7Bid%7D%60"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "listen",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": null,
+        "method_expression": "unknown",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": "/t088-ud/events"
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "'/t088-ud/events'",
+        "wrapper": "function:web/api.ts#listen"
+      },
+      "edges": null,
+      "identity": "client_call:web/calls.ts#load.DYNAMIC%20%27%2Ft088-ud%2Fevents%27"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "fetchData",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": null,
+        "method_expression": "{...extra}",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "'/t088-ud/items'",
+        "wrapper": "function:web/api.ts#fetchData"
+      },
+      "edges": null,
+      "identity": "client_call:web/calls.ts#load.DYNAMIC%20%27%2Ft088-ud%2Fitems%27"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "fetchData",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": null,
+        "method_expression": "'GET POST'",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "'/t088-ud/items'",
+        "wrapper": "function:web/api.ts#fetchData"
+      },
+      "edges": null,
+      "identity": "client_call:web/calls.ts#load.DYNAMIC%20%27%2Ft088-ud%2Fitems%27%402"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "request",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": null,
+        "method_expression": "someMethod",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "'/t088-ud/items'",
+        "wrapper": "function:web/api.ts#request"
+      },
+      "edges": null,
+      "identity": "client_call:web/calls.ts#load.DYNAMIC%20%27%2Ft088-ud%2Fitems%27%403"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "unresolved",
+        "declared_wrapper": {
+          "function": "fetchData",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": null,
+        "method_expression": "...args",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "...args",
+        "wrapper": "function:web/api.ts#fetchData"
+      },
+      "edges": null,
+      "identity": "client_call:web/calls.ts#load.DYNAMIC%20...args"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "unresolved",
+        "declared_wrapper": {
+          "function": "fetchData",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "",
+        "wrapper": "function:web/api.ts#fetchData"
+      },
+      "edges": null,
+      "identity": "client_call:web/calls.ts#load.GET%20"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft088-ud%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/items'",
+        "wrapper": "function:web/api.ts#proven"
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "web/calls.ts",
+              "span": {
+                "end_column": 24,
+                "end_line": 31,
+                "start_column": 8,
+                "start_line": 31
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:web/calls.ts#load.GET%20%27%2Fitems%27",
+          "target": "route:backend.ts#GET%20%2Ft088-ud%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:web/calls.ts#load.GET%20%27%2Fitems%27"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "fetchData",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft088-ud%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t088-ud/items'",
+        "wrapper": "function:web/api.ts#fetchData"
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "web/calls.ts",
+              "span": {
+                "end_column": 35,
+                "end_line": 11,
+                "start_column": 8,
+                "start_line": 11
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:web/calls.ts#load.GET%20%27%2Ft088-ud%2Fitems%27",
+          "target": "route:backend.ts#GET%20%2Ft088-ud%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:web/calls.ts#load.GET%20%27%2Ft088-ud%2Fitems%27"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "fetchData",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft088-ud%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t088-ud/items'",
+        "wrapper": "function:web/api.ts#fetchData"
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "web/calls.ts",
+              "span": {
+                "end_column": 34,
+                "end_line": 20,
+                "start_column": 8,
+                "start_line": 20
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:web/calls.ts#load.GET%20%27%2Ft088-ud%2Fitems%27%402",
+          "target": "route:backend.ts#GET%20%2Ft088-ud%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:web/calls.ts#load.GET%20%27%2Ft088-ud%2Fitems%27%402"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "fetchData",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft088-ud%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t088-ud/items'",
+        "wrapper": "function:web/api.ts#fetchData"
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "web/calls.ts",
+              "span": {
+                "end_column": 50,
+                "end_line": 22,
+                "start_column": 8,
+                "start_line": 22
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:web/calls.ts#load.GET%20%27%2Ft088-ud%2Fitems%27%403",
+          "target": "route:backend.ts#GET%20%2Ft088-ud%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:web/calls.ts#load.GET%20%27%2Ft088-ud%2Fitems%27%403"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "request",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft088-ud%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t088-ud/items'",
+        "wrapper": "function:web/api.ts#request"
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "web/calls.ts",
+              "span": {
+                "end_column": 44,
+                "end_line": 24,
+                "start_column": 8,
+                "start_line": 24
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:web/calls.ts#load.GET%20%27%2Ft088-ud%2Fitems%27%404",
+          "target": "route:backend.ts#GET%20%2Ft088-ud%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:web/calls.ts#load.GET%20%27%2Ft088-ud%2Fitems%27%404"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "fetchData",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft088-ud%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`${BASE}/items`",
+        "wrapper": "function:web/api.ts#fetchData"
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "web/calls.ts",
+              "span": {
+                "end_column": 47,
+                "end_line": 15,
+                "start_column": 8,
+                "start_line": 15
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:web/calls.ts#load.GET%20%60%24%7BBASE%7D%2Fitems%60",
+          "target": "route:backend.ts#GET%20%2Ft088-ud%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:web/calls.ts#load.GET%20%60%24%7BBASE%7D%2Fitems%60"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "unresolved",
+        "declared_wrapper": {
+          "function": "fetchData",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "process.env.NEXT_PUBLIC_API_HOST+'t088-ud/items'",
+        "wrapper": "function:web/api.ts#fetchData"
+      },
+      "edges": null,
+      "identity": "client_call:web/calls.ts#load.GET%20process.env.NEXT_PUBLIC_API_HOST%2B%27t088-ud%2Fitems%27"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "fetchData",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#POST%20%2Ft088-ud%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t088-ud/items'",
+        "wrapper": "function:web/api.ts#fetchData"
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "web/calls.ts",
+              "span": {
+                "end_column": 65,
+                "end_line": 12,
+                "start_column": 8,
+                "start_line": 12
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:web/calls.ts#load.POST%20%27%2Ft088-ud%2Fitems%27",
+          "target": "route:backend.ts#POST%20%2Ft088-ud%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:web/calls.ts#load.POST%20%27%2Ft088-ud%2Fitems%27"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "request",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#POST%20%2Ft088-ud%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t088-ud/items'",
+        "wrapper": "function:web/api.ts#request"
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "web/calls.ts",
+              "span": {
+                "end_column": 41,
+                "end_line": 23,
+                "start_column": 8,
+                "start_line": 23
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:web/calls.ts#load.POST%20%27%2Ft088-ud%2Fitems%27%402",
+          "target": "route:backend.ts#POST%20%2Ft088-ud%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:web/calls.ts#load.POST%20%27%2Ft088-ud%2Fitems%27%402"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "postForm",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#POST%20%2Ft088-ud%2Fupload"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t088-ud/upload"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t088-ud/upload'",
+        "wrapper": "function:web/api.ts#postForm"
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "web/calls.ts",
+              "span": {
+                "end_column": 56,
+                "end_line": 26,
+                "start_column": 8,
+                "start_line": 26
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:web/calls.ts#load.POST%20%27%2Ft088-ud%2Fupload%27",
+          "target": "route:backend.ts#POST%20%2Ft088-ud%2Fupload",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:web/calls.ts#load.POST%20%27%2Ft088-ud%2Fupload%27"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "unresolved",
+        "declared_wrapper": {
+          "function": "postForm",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "opts",
+        "wrapper": "function:web/api.ts#postForm"
+      },
+      "edges": null,
+      "identity": "client_call:web/calls.ts#load.POST%20opts"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "fetchData",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": "PUT",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#PUT%20%2Ft088-ud%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t088-ud/items'",
+        "wrapper": "function:web/api.ts#fetchData"
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "web/calls.ts",
+              "span": {
+                "end_column": 47,
+                "end_line": 21,
+                "start_column": 8,
+                "start_line": 21
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:web/calls.ts#load.PUT%20%27%2Ft088-ud%2Fitems%27",
+          "target": "route:backend.ts#PUT%20%2Ft088-ud%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:web/calls.ts#load.PUT%20%27%2Ft088-ud%2Fitems%27"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "unresolved",
+        "declared_wrapper": {
+          "function": "fetchData",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "url",
+        "wrapper": "function:web/api.ts#fetchData"
+      },
+      "edges": null,
+      "identity": "client_call:web/forward.ts#get.GET%20url"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "fetchData",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": null,
+        "method_expression": "ESCAPED.m",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "'/t088-ud/items'",
+        "wrapper": "function:web/api.ts#fetchData"
+      },
+      "edges": null,
+      "identity": "client_call:web/t093.ts#escapedConfig.DYNAMIC%20%27%2Ft088-ud%2Fitems%27"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "request",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": null,
+        "method_expression": "CFG.m",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "'/t088-ud/items'",
+        "wrapper": "function:web/api.ts#request"
+      },
+      "edges": null,
+      "identity": "client_call:web/t093.ts#exportedConfig.DYNAMIC%20%27%2Ft088-ud%2Fitems%27"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "request",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": "PUT",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#PUT%20%2Ft088-ud%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t088-ud/items'",
+        "wrapper": "function:web/api.ts#request"
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "web/t093.ts",
+              "span": {
+                "end_column": 73,
+                "end_line": 7,
+                "start_column": 39,
+                "start_line": 7
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:web/t093.ts#localConfig.PUT%20%27%2Ft088-ud%2Fitems%27",
+          "target": "route:backend.ts#PUT%20%2Ft088-ud%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:web/t093.ts#localConfig.PUT%20%27%2Ft088-ud%2Fitems%27"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "none",
+        "declared_wrapper": {
+          "function": "fetchData",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": null,
+        "method_expression": "m",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "'/t088-ud/items'",
+        "wrapper": "function:web/api.ts#fetchData"
+      },
+      "edges": null,
+      "identity": "client_call:web/t093.ts#patternShadow.DYNAMIC%20%27%2Ft088-ud%2Fitems%27"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_wrapper"
+        ],
+        "base": "unresolved",
+        "declared_wrapper": {
+          "function": "fetchData",
+          "module": "web/api.ts"
+        },
+        "library": "declared",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "URLS.items",
+        "wrapper": "function:web/api.ts#fetchData"
+      },
+      "edges": null,
+      "identity": "client_call:web/t093.ts#writtenURL.GET%20URLS.items"
+    }
+  ],
+  "diagnostics": [
+    "client_wrapper_invalid clients.wrappers entry at line 44 is ignored: unknown key metod (expected module, function, url, method)",
+    "client_wrapper_invalid clients.wrappers entry at line 48 is ignored: url must be an argument index 0..15",
+    "client_wrapper_invalid clients.wrappers entry at line 52 is ignored: method \"TRACE\" is a forbidden method",
+    "client_wrapper_invalid clients.wrappers entry at line 56 is ignored: twice in web/other.ts is declared more than once (lines 56, 60); no declaration of it is used",
+    "client_wrapper_invalid clients.wrappers entry at line 60 is ignored: twice in web/other.ts is declared more than once (lines 56, 60); no declaration of it is used",
+    "client_wrapper_not_found clients.wrappers entry at line 32 (notExported in web/api.ts): declared wrapper not found: web/api.ts exports no function notExported",
+    "client_wrapper_not_found clients.wrappers entry at line 36 (fetchData in web/missing.ts): declared wrapper not found: web/missing.ts is not an indexed TypeScript or JavaScript file",
+    "client_wrapper_not_found clients.wrappers entry at line 40 (size in web/api.ts): declared wrapper not found: size is not a function",
+    "client_wrapper_proven clients.wrappers entry at line 28 (proven in web/api.ts) is not used: the source already proves it a wrapper, so its calls link without the declaration's assumption",
+    "client_wrapper_refused clients.wrappers entry at line 20 (retrying in web/api.ts) is not used: the URL parameter url is written in the function (rows PW-1..PW-10), so the argument is not what it sends",
+    "client_wrapper_refused clients.wrappers entry at line 24 (shaped in web/api.ts) is not used: the URL parameter 0 is a destructuring pattern, which the parameter-write check cannot read"
+  ]
+}

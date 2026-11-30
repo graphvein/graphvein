@@ -7,3 +7,4 @@ edition = "2021"
 
 [workspace.dependencies]
 serde = "1"
+vend-kit = { path = "vendor/vend-kit", version = "=0.1.0" }

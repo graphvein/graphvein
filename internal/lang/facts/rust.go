@@ -25,6 +25,9 @@ type RustFacts struct {
 	// Shape is the Axum route shape payload (rust_shape.go); absent for
 	// files outside its gate or without anything it records.
 	Shape *RustShape `json:",omitempty"`
+	// Methods is the method-call receiver syntax of the file (T099,
+	// docs/lang/rust-method-calls.md); absent when the file has none.
+	Methods *RustMethods `json:",omitempty"`
 }
 
 // RustQuery is one sqlx query macro invocation (query!, query_as!,
@@ -97,6 +100,10 @@ type RustItem struct {
 	Identity string
 	Value    RustExpr
 	Constant bool
+	// Visibility is the item's visibility modifier without white space
+	// (`pub`, `pub(crate)`, ...; empty: private), for import resolution
+	// (row RS-I1 of docs/lang/rust-structure.md, T097).
+	Visibility string `json:",omitempty"`
 }
 
 // RustExpr is the small expression vocabulary needed by Axum object flow.

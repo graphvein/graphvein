@@ -19,9 +19,9 @@ func valueExpr(v urlValue, original expr) expr {
 				if p.text == "" {
 					continue
 				}
-				e.Parts = append(e.Parts, expr{Kind: "literal", Name: p.text})
+				e.SetParts(append(e.Parts(), expr{Kind: "literal", Name: p.text}))
 			} else {
-				e.Parts = append(e.Parts, p.expression)
+				e.SetParts(append(e.Parts(), p.expression))
 			}
 		}
 		return e
@@ -39,6 +39,7 @@ func (r *resolver) pathAttributes(file string, scope, urlScope int, q request, m
 
 func (r *resolver) pathAttributesEnv(file string, scope, urlScope int, q request, method string, static bool, bases map[string]string, env *environment) (map[string]any, *evaluation) {
 	ev := newEvaluation(r)
+	ev.paths = true
 	values := ev.expression(evaluationContext{file: file, scope: urlScope, env: env}, q.url)
 	resolution := "literal"
 	if ev.constant {
@@ -68,6 +69,7 @@ func (r *resolver) pathAttributesEnv(file string, scope, urlScope int, q request
 		}
 		request := q
 		request.url = valueExpr(v, q.url)
+		request.pageOrigin = v.pageOrigin
 		attributeScope := scope
 		if q.library == "hey-api" {
 			// hey-api baseURL uses the bounded evaluator's lexical scopes.

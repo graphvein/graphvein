@@ -235,6 +235,10 @@ func (m matcher) upCandidates(attrs map[string]any, call []string, method string
 			continue
 		}
 		head := false
+		if parserRejects(method, r.framework) {
+			precisionTag("CP-3")
+			continue
+		}
 		if r.method != method && r.method != "ANY" {
 			if !(method == "HEAD" && r.method == "GET" && headServesGet[r.framework]) {
 				continue

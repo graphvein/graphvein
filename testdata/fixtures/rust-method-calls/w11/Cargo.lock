@@ -1,0 +1,14 @@
+# The lockfile names crates.io's log; the configuration overrides it (T109 Revision 5).
+version = 4
+
+[[package]]
+name = "w11app"
+version = "0.1.0"
+dependencies = [
+ "log",
+]
+
+[[package]]
+name = "log"
+version = "0.4.35"
+source = "registry+https://github.com/rust-lang/crates.io-index"

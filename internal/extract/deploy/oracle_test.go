@@ -69,6 +69,29 @@ func TestDeployOracle(t *testing.T) {
 		}
 		sources[rel] = b
 	}
+	// The command sources that may name compose files with -f (row DC-S1,
+	// T096) are read too, as the indexer retains them.
+	err = filepath.WalkDir(abs, func(p string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		base := d.Name()
+		if strings.HasSuffix(base, ".sh") || base == "Makefile" || base == "makefile" || base == "GNUmakefile" || strings.HasSuffix(base, ".mk") {
+			rel, err := filepath.Rel(abs, p)
+			if err != nil {
+				return err
+			}
+			b, err := os.ReadFile(p)
+			if err != nil {
+				return err
+			}
+			sources[filepath.ToSlash(rel)] = b
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
 	nodes, diags := deploy.Link(sources)
 	refused := map[string]string{}
 	for _, d := range diags {
@@ -100,7 +123,7 @@ func TestDeployOracle(t *testing.T) {
 			continue
 		}
 		checked++
-		if deploy.ComposeFile(f) {
+		if ext := path.Ext(f); ext == ".yml" || ext == ".yaml" {
 			compareCompose(f, abs, o, byFile[f], report)
 		} else {
 			compareDockerfile(f, o, byFile[f], report)

@@ -1,0 +1,340 @@
+{
+  "modules": [
+    "main",
+    "tests.test_instance",
+    "refused",
+    "crash_async",
+    "crash_generator",
+    "crash_not_router",
+    "crash_prefix",
+    "crash_empty",
+    "review",
+    "crash_positional",
+    "crash_positional_module",
+    "crash_raise",
+    "module_conditional",
+    "crash_assert",
+    "crash_positional_app",
+    "function_bodies",
+    "app_factory",
+    "app_starts",
+    "starts_pkg.factory",
+    "starts_launch",
+    "lazy_helpers",
+    "local_prefix",
+    "crash_local_after",
+    "crash_local_del",
+    "star_plain",
+    "star_listed",
+    "star_refused",
+    "star_appended",
+    "star_globals",
+    "star_namespace",
+    "star_alias",
+    "crash_star_unlisted",
+    "crash_star_private",
+    "crash_star_missing"
+  ],
+  "raising": [
+    "crash_async",
+    "crash_generator",
+    "crash_not_router",
+    "crash_prefix",
+    "crash_empty",
+    "crash_positional",
+    "crash_positional_module",
+    "crash_raise",
+    "crash_assert",
+    "crash_positional_app",
+    "crash_local_after",
+    "crash_local_del",
+    "crash_star_unlisted",
+    "crash_star_private",
+    "crash_star_missing"
+  ],
+  "conditional_not_served": [
+    "GET /again/bodies/nested",
+    "GET /again/bodies/never",
+    "GET /bodies/nested",
+    "GET /bodies/never",
+    "GET /built/hidden-class",
+    "GET /built/looped-class",
+    "GET /built/x",
+    "GET /cmd/neg-abbrev",
+    "GET /cmd/neg-ambiguous",
+    "GET /cmd/neg-async",
+    "GET /cmd/neg-attr",
+    "GET /cmd/neg-config",
+    "GET /cmd/neg-entry",
+    "GET /cmd/neg-env",
+    "GET /cmd/neg-fastapi",
+    "GET /cmd/neg-lost",
+    "GET /cmd/neg-module",
+    "GET /cmd/neg-needs",
+    "GET /cmd/neg-option",
+    "GET /cmd/neg-orpos",
+    "GET /cmd/neg-position",
+    "GET /cmd/neg-subst",
+    "GET /cmd/neg-worker",
+    "GET /empty-loop/x",
+    "GET /flags/chain-else",
+    "GET /helper-built/built/hidden-class",
+    "GET /lazy/comprehension/x",
+    "GET /lazy/lambda/x",
+    "GET /lazy/or/x",
+    "GET /lazy/ternary-no/x",
+    "GET /local-app",
+    "GET /match/a",
+    "GET /module/except",
+    "GET /module/if",
+    "GET /s10-generator/launched/x",
+    "GET /s2-guarded/started/x",
+    "GET /s3-if/started/x",
+    "GET /s5-and/started/x",
+    "GET /s5-async/started/x",
+    "GET /s5-comprehension/started/x",
+    "GET /s5-decorated/started/x",
+    "GET /s5-generator/started/x",
+    "GET /s5-if/started/x",
+    "GET /s5-lambda/started/x",
+    "GET /s5-needs-argument/started/x",
+    "GET /s9-needs-argument/launched/x",
+    "GET /setup-built/built/hidden-class",
+    "GET /try-body/x",
+    "GET /while-false/x"
+  ],
+  "not_claimed": [
+    "GET /after/x",
+    "GET /again/shared/attribute",
+    "GET /bound",
+    "GET /bound/{item_id}",
+    "GET /computed",
+    "GET /computed/{item_id}",
+    "GET /const/default/x",
+    "GET /default-auto/workflows/status",
+    "GET /duplicate-two/x",
+    "GET /helper",
+    "GET /helper/{item_id}",
+    "GET /ifexp-true/x",
+    "GET /interpolated/x",
+    "GET /module-router/x",
+    "GET /outer/outer-inner/x",
+    "GET /outer/outer-inner/y",
+    "GET /passed/status",
+    "GET /passed/x",
+    "GET /prefix-two/x",
+    "GET /rebound-two/x",
+    "GET /shared/attribute",
+    "GET /splat",
+    "GET /splat/{item_id}",
+    "GET /sub/subclassed/x",
+    "GET /t096/appended/x",
+    "GET /t096/global/x",
+    "GET /t096/in-function/t096/star/x",
+    "GET /t096/in-if/x",
+    "GET /t096/in-with/x",
+    "GET /t096/nonlocal/x",
+    "GET /t096/twice/x",
+    "GET /t096/two-stars/t096/star/x",
+    "GET /t108/alias/t108/other/x",
+    "GET /t108/globals/t108/other/x",
+    "GET /t108/namespace-other/x",
+    "GET /twice/module-router/x",
+    "GET /two-returns/x",
+    "GET /two-routers/x",
+    "GET /unpacks/x",
+    "POST /again/shared/imported",
+    "POST /default-auto/workflows",
+    "POST /local-a",
+    "POST /shared/imported",
+    "PUT /again/shared/called",
+    "PUT /shared/called"
+  ],
+  "commands": [
+    {
+      "case": "K1",
+      "cwd": "cmd/svc",
+      "argv": [
+        "uvicorn",
+        "--factory",
+        "cmdapp.main:create_sh",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8001",
+        "--reload",
+        "--no-access-log"
+      ]
+    },
+    {
+      "case": "K2",
+      "cwd": "cmd/svc",
+      "argv": [
+        "uvicorn",
+        "--factory",
+        "cmdapp.main:create_compose",
+        "--host",
+        "0.0.0.0",
+        "--reload"
+      ]
+    },
+    {
+      "case": "K3",
+      "cwd": "cmd/svc",
+      "argv": [
+        "uvicorn",
+        "--factory",
+        "cmdapp.main:create_docker",
+        "--host",
+        "0.0.0.0"
+      ]
+    },
+    {
+      "case": "K4",
+      "cwd": "cmd/svc",
+      "argv": [
+        "uvicorn",
+        "--factory",
+        "cmdapp.main:create_make",
+        "--port",
+        "8004"
+      ]
+    },
+    {
+      "case": "K5",
+      "cwd": "cmd/svc",
+      "argv": [
+        "python",
+        "-m",
+        "uvicorn",
+        "--factory",
+        "cmdapp.main:create_procfile",
+        "--port",
+        "8005"
+      ]
+    },
+    {
+      "case": "K6",
+      "cwd": "cmd/svc",
+      "argv": [
+        "uvicorn",
+        "--factory",
+        "--app-dir",
+        ".",
+        "cmdapp.main:create_npm",
+        "--port",
+        "8006"
+      ]
+    },
+    {
+      "case": "K7",
+      "cwd": "cmd/svc",
+      "argv": [
+        "uvicorn",
+        "--factory",
+        "cmdapp.main:create_poe",
+        "--port",
+        "8007"
+      ]
+    },
+    {
+      "case": "K8",
+      "cwd": "cmd/svc",
+      "argv": [
+        "gunicorn",
+        "-k",
+        "uvicorn.workers.UvicornWorker",
+        "-w",
+        "2",
+        "--bind",
+        "127.0.0.1:8008",
+        "cmdapp.main:create_gunicorn()"
+      ]
+    },
+    {
+      "case": "K9",
+      "cwd": "cmd/svc",
+      "argv": [
+        "uvicorn",
+        "--factory",
+        "cmdapp.main:create_named",
+        "--host",
+        "0.0.0.0"
+      ]
+    },
+    {
+      "case": "N1",
+      "cwd": "cmd/svc",
+      "argv": [
+        "uvicorn",
+        "cmdapp.main:neg_nofactory"
+      ]
+    },
+    {
+      "case": "N3",
+      "cwd": "cmd/svc",
+      "argv": [
+        "uvicorn",
+        "--fac",
+        "cmdapp.main:neg_option"
+      ]
+    },
+    {
+      "case": "N8",
+      "cwd": "cmd/svc",
+      "argv": [
+        "uvicorn",
+        "--factory",
+        "cmdapp.main:neg_attr.app"
+      ]
+    },
+    {
+      "case": "N9",
+      "cwd": "cmd/svc",
+      "argv": [
+        "uvicorn",
+        "--factory",
+        "missing.main:neg_module"
+      ]
+    },
+    {
+      "case": "N10",
+      "cwd": "cmd/svc",
+      "argv": [
+        "uvicorn",
+        "--factory",
+        "cmdapp.main:neg_async"
+      ]
+    },
+    {
+      "case": "N11",
+      "cwd": "cmd/svc",
+      "argv": [
+        "uvicorn",
+        "--factory",
+        "cmdapp.main:neg_needs"
+      ]
+    },
+    {
+      "case": "N14",
+      "cwd": "cmd/svc",
+      "argv": [
+        "gunicorn",
+        "--work",
+        "2",
+        "-k",
+        "uvicorn.workers.UvicornWorker",
+        "cmdapp.main:neg_abbrev()"
+      ]
+    },
+    {
+      "case": "N15",
+      "cwd": "cmd",
+      "argv": [
+        "uvicorn",
+        "--factory",
+        "cmdapp.main:neg_lost"
+      ]
+    }
+  ]
+}

@@ -24,8 +24,9 @@ import "github.com/graphvein/graphvein/internal/contract"
 // version 10 adds the request and response syntax of handlers (Shapes and
 // Marshalers, T029 SH-G; docs/contract/claims/route-shape-go.md);
 // version 11 adds the local type names of handlers (GoShapeFunc.LocalTypes,
-// T029 W2).
-const GoModelsVersion = 11
+// T029 W2); version 12 gates and keeps the router syntax of echo v4 and
+// gorilla/mux (T098).
+const GoModelsVersion = 12
 
 // GoMaxDepth bounds a reduced Go expression tree, as the TypeScript model
 // payload bounds its trees: deeper nodes are kind unknown.

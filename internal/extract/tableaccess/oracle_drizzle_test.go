@@ -109,12 +109,12 @@ func toSQLBindingOf(l *drizzleLinker, file string, scope int, name string, b fac
 	case r.object != nil:
 		out := toSQLBinding{Name: name, Kind: "object"}
 		var keys []string
-		for k := range r.object.Properties {
+		for k := range r.object.Properties() {
 			keys = append(keys, k)
 		}
 		sort.Strings(keys)
 		for _, k := range keys {
-			p := l.resolve(r.objectFile, r.objectScope, r.object.Properties[k], 0)
+			p := l.resolve(r.objectFile, r.objectScope, r.object.Properties()[k], 0)
 			if p.table != nil && p.column == "" && p.alias == "" {
 				out.Properties = append(out.Properties, toSQLBinding{Name: k, Kind: "table", File: p.table.file, Export: p.table.decl})
 			}

@@ -36,6 +36,7 @@ import { formatCount } from "@/lib/count";
 import { label } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { useMapActions } from "@/sections/architecture/context";
+import { callChips, type CountChip } from "@/sections/architecture/countWords";
 import { KindTextPlain, mainKind } from "@/sections/architecture/kindText";
 import { FAMILY_TEXT, Glyph } from "@/sections/architecture/Glyph";
 import { BAND_FOOT_H, EXP_HEADER, FAN_H, FILTER_H, FOOTER_H, LIST_ROWS_H } from "@/sections/architecture/layout";
@@ -65,7 +66,7 @@ function KindText({ c, kind, className }: { c: Component; kind: string; classNam
 
 const chip = "inline-flex h-[22px] max-w-full items-center gap-1 truncate rounded-[5px] px-1.5 text-xs whitespace-nowrap";
 
-function Chip({ children, dashed = false, title }: { children: ReactNode; dashed?: boolean; title?: string }) {
+function Chip({ children, dashed = false, title }: { children: ReactNode; dashed?: boolean; title?: string | undefined }) {
   return (
     <span title={title} className={cn(chip, dashed ? "border border-dashed border-never-bar text-muted-foreground" : "bg-muted text-foreground")}>
       {children}
@@ -77,15 +78,14 @@ function plural(n: number, one: string, many: string): string {
   return `${formatCount(n)} ${n === 1 ? one : many}`;
 }
 
-function countChips(c: Component): string[] {
+function countChips(c: Component): CountChip[] {
   const k = c.counts;
-  const out: string[] = [];
-  if (k.routes > 0) out.push(plural(k.routes, "route", "routes"));
-  if (k.ipc_commands > 0) out.push(plural(k.ipc_commands, "IPC command", "IPC commands"));
-  if (k.client_calls > 0) out.push(plural(k.client_calls, "client call", "client calls"));
-  if (k.ipc_calls > 0) out.push(plural(k.ipc_calls, "IPC call", "IPC calls"));
-  if (k.tables > 0) out.push(plural(k.tables, "table", "tables"));
-  out.push(plural(k.files, "file", "files"));
+  const out: CountChip[] = [];
+  if (k.routes > 0) out.push({ text: plural(k.routes, "route", "routes") });
+  if (k.ipc_commands > 0) out.push({ text: plural(k.ipc_commands, "IPC command", "IPC commands") });
+  out.push(...callChips(k));
+  if (k.tables > 0) out.push({ text: plural(k.tables, "table", "tables") });
+  out.push({ text: plural(k.files, "file", "files") });
   return out;
 }
 
@@ -209,8 +209,11 @@ function ComponentCard({ node, dim, selected }: { node: Extract<MapNode, { type:
         )}
         {countChips(c)
           .slice(0, -1)
+          .filter((t) => t.wrapper !== true)
           .map((t) => (
-            <Chip key={t}>{t}</Chip>
+            <Chip key={t.text} title={t.title}>
+              {t.text}
+            </Chip>
           ))}
         {node.ghosts.map((g) => {
           const l = label(style, "ghost", { total: g.total, row: g.row, by_status: g.by_status });
@@ -220,12 +223,22 @@ function ComponentCard({ node, dim, selected }: { node: Extract<MapNode, { type:
             </Chip>
           );
         })}
-        <Chip>{countChips(c).at(-1)}</Chip>
+        <Chip>{countChips(c).at(-1)?.text}</Chip>
         {stub !== null && stubText !== null && (
           <Chip dashed title={`SDK imports: ${stubText.text}. ${stubText.title}; protocol ${stub.protocol.value} (${stub.protocol.source}); never a line`}>
             SDK {formatCount(stub.packages)}
           </Chip>
         )}
+        {/* T096 B: last, so a narrow card's one chip row keeps the ghost
+            and the files; the calls chip's tooltip and the inspector name
+            them in any case. */}
+        {countChips(c)
+          .filter((t) => t.wrapper === true)
+          .map((t) => (
+            <Chip key={t.text} title={t.title}>
+              {t.text}
+            </Chip>
+          ))}
       </div>
       {(c.markers.length > 0 || c.ingress.length > 0) && <CardMarkers c={c} />}
       {node.across !== null && <AcrossLine across={node.across} />}

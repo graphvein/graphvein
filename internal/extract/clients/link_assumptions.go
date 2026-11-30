@@ -28,7 +28,10 @@ const LinkAssumptionOrigin = "origin"
 // (origin_assumptions, then the UP-V and path assumption ids of assumes),
 // as the caller reasons show them: an assumption is never dropped because
 // it cannot be placed. Other ids (NX-V1, NX-V3) are not link assumptions
-// here.
+// here. A call through a user-declared wrapper (ADR 0097) always ends with
+// user_declared_wrapper, its text naming the declaration, and a call in a
+// versioned documentation copy (T096 D, row VD-L1) with versioned_docs,
+// its text naming the copy.
 func LinkAssumptions(attrs map[string]any, route string) []LinkAssumption {
 	var origins, prefixes []LinkAssumption
 	seen := map[LinkAssumption]bool{}
@@ -59,7 +62,18 @@ func LinkAssumptions(attrs map[string]any, route string) []LinkAssumption {
 			add(&prefixes, LinkAssumption{id, AssumptionText(id)})
 		}
 	}
-	return append(origins, prefixes...)
+	out := append(origins, prefixes...)
+	// Row UD-L1: a call that exists only because graphvein.yaml declares
+	// its callee a wrapper rests on that declaration, whatever it links.
+	if text := DeclaredWrapperText(attrs); text != "" {
+		out = append(out, LinkAssumption{AssumeUserDeclaredWrapper, text})
+	}
+	// Row VD-L1: a call in a versioned documentation copy is matched
+	// against today's routes; its copy documents an older server.
+	if text := VersionedDocsText(attrs); text != "" {
+		out = append(out, LinkAssumption{AssumeVersionedDocs, text})
+	}
+	return out
 }
 
 // AssumptionText is the shown text of a link assumption id: an
@@ -67,6 +81,11 @@ func LinkAssumptions(attrs map[string]any, route string) []LinkAssumption {
 // the matched route path entry (routes.PathAssumptionText); "" for any
 // other id.
 func AssumptionText(id string) string {
+	if id == AssumeUserDeclaredWrapper || id == AssumeVersionedDocs {
+		// Their texts name the declaration or the copy:
+		// DeclaredWrapperText, VersionedDocsText.
+		return ""
+	}
 	if text, ok := UnknownPrefixAssumptions[id]; ok {
 		return text
 	}

@@ -1,0 +1,14 @@
+# The lockfile names crates.io's log 0.4.35 (T109 Revision 7).
+version = 4
+
+[[package]]
+name = "w22app"
+version = "0.1.0"
+dependencies = [
+ "log",
+]
+
+[[package]]
+name = "log"
+version = "0.4.35"
+source = "registry+https://github.com/rust-lang/crates.io-index"

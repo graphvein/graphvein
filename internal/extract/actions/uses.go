@@ -47,7 +47,7 @@ func (l *linker) resolve(file string, scope int, name string) (*action, resoluti
 		return nil, unresolved
 	}
 	if b.Module != "" {
-		if b.Value.Invalid {
+		if b.Value.Invalid() {
 			// A type-only import names no value.
 			return nil, other
 		}
@@ -112,7 +112,7 @@ func (l *linker) hook(file string, scope int, callee facts.RouteExpr) string {
 	}
 	imported := func(name string) (string, string, bool) {
 		b, _, ok := l.binding(file, scope, name)
-		if !ok || b.Module == "" || b.Value.Invalid {
+		if !ok || b.Module == "" || b.Value.Invalid() {
 			return "", "", false
 		}
 		if r := l.in.Modules.Resolve(file, b.Module); !r.Package() {
@@ -204,7 +204,7 @@ func (l *linker) formAttribute(file string, a facts.ActionAttribute) bool {
 		return true
 	case a.Name == "action" && a.Element != "" && !strings.Contains(a.Element, "."):
 		b, _, ok := l.binding(file, a.Scope, a.Element)
-		return ok && b.Module == "next/form" && b.Export == "default" && !b.Value.Invalid
+		return ok && b.Module == "next/form" && b.Export == "default" && !b.Value.Invalid()
 	}
 	return false
 }
@@ -426,7 +426,7 @@ func (l *linker) clientFunction(file string, v facts.RouteExpr) bool {
 // namespace import of a module and a one of its actions; nil otherwise.
 func (l *linker) namespaceAction(file string, scope int, member facts.RouteExpr) *action {
 	b, _, ok := l.binding(file, scope, member.Object.Name)
-	if !ok || b.Module == "" || b.Export != "*" || b.Value.Invalid {
+	if !ok || b.Module == "" || b.Export != "*" || b.Value.Invalid() {
 		return nil
 	}
 	if target := l.in.Modules.Resolve(file, b.Module); target.File != "" && l.reexported[target.File][member.Name] != nil {
@@ -508,7 +508,7 @@ func (l *linker) valueImports(file string, may bool) []string {
 			if loads {
 				break
 			}
-			if b, _, ok := l.binding(file, 0, local); !ok || b.Value.Invalid || b.Module != imp.Module {
+			if b, _, ok := l.binding(file, 0, local); !ok || b.Value.Invalid() || b.Module != imp.Module {
 				continue
 			}
 			if exported == "*" || may {

@@ -119,16 +119,16 @@ func runtimeBaseShape(h *facts.URLHelper) (expr, string, bool) {
 	name := h.Parameters[0].Name
 	e := h.Body[0].Expression
 	switch {
-	case e.Kind == "template_string" && !e.Invalid && len(e.Parts) == 2:
-	case e.Kind == "binary_expression" && e.Operator == "+" && len(e.Parts) == 2:
+	case e.Kind == "template_string" && !e.Invalid() && len(e.Parts()) == 2:
+	case e.Kind == "binary_expression" && e.Operator() == "+" && len(e.Parts()) == 2:
 	default:
 		return expr{}, "", false
 	}
-	last := e.Parts[1]
+	last := e.Parts()[1]
 	if last.Kind != "identifier" || last.Name != name {
 		return expr{}, "", false
 	}
-	return e.Parts[0], name, true
+	return e.Parts()[0], name, true
 }
 
 // runtimeBaseValue reports whether base is one of UP-39's base forms in the
@@ -159,7 +159,10 @@ func (ev *evaluation) runtimeBaseValue(helper evaluationContext, base expr, para
 	// The const itself must be a value the evaluator cannot read: a known
 	// object without the property would be undefined at run time, not a
 	// configured base.
+	preT094 := ev.preT094
+	ev.preT094 = true
 	values := ev.expression(evaluationContext{file: helper.file, env: &environment{values: map[string]localValue{}}}, target)
+	ev.preT094 = preT094
 	return len(values) == 1 && values[0].kind == "dynamic"
 }
 
