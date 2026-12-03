@@ -2,6 +2,7 @@ package clients
 
 import (
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -255,10 +256,13 @@ func (ev *evaluation) pageOriginBase(c evaluationContext, w expr) bool {
 	return false
 }
 
-// unboundInFile reports whether no scope of file binds name.
+// unboundInFile reports whether no scope of file binds name. A name the
+// file may give another value without such a binding (a named function or
+// class expression's own name, a global object property assignment:
+// RouteFacts.GlobalShadows, T111 Revision 4) counts as bound.
 func (ev *evaluation) unboundInFile(file, name string) bool {
 	d := ev.r.files[file].Routes
-	if d == nil {
+	if d == nil || slices.Contains(d.GlobalShadows, name) {
 		return false
 	}
 	for _, scopes := range [][]facts.RouteScope{d.URLScopes, d.Scopes} {

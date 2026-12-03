@@ -3183,7 +3183,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:exec-use.ts#useLive",
-      "target": "client_call:exec-use.ts#useLive.GET%20live%28%27%2Ft087%2Fitems%27%29",
+      "target": "client_call:exec-use.ts#useLive.DYNAMIC%20live%28%27%2Ft087%2Fitems%27%29",
       "type": "edge"
     },
     {
@@ -3221,7 +3221,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:exec.ts#useDefaultWrite",
-      "target": "client_call:exec.ts#useDefaultWrite.GET%20defaultWrite%28%27%2Ft087%2Fitems%27%29",
+      "target": "client_call:exec.ts#useDefaultWrite.DYNAMIC%20defaultWrite%28%27%2Ft087%2Fitems%27%29",
       "type": "edge"
     },
     {
@@ -3240,7 +3240,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:exec.ts#useFallsThrough",
-      "target": "client_call:exec.ts#useFallsThrough.GET%20fallsThrough%28%27%2Ft087%2Fitems%27%29",
+      "target": "client_call:exec.ts#useFallsThrough.DYNAMIC%20fallsThrough%28%27%2Ft087%2Fitems%27%29",
       "type": "edge"
     },
     {
@@ -3278,7 +3278,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:exec.ts#useReassigned",
-      "target": "client_call:exec.ts#useReassigned.GET%20reassigned%28%27%2Ft087%2Fitems%27%29",
+      "target": "client_call:exec.ts#useReassigned.DYNAMIC%20reassigned%28%27%2Ft087%2Fitems%27%29",
       "type": "edge"
     },
     {
@@ -3563,7 +3563,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:helpers.ts#useArguments",
-      "target": "client_call:helpers.ts#useArguments.GET%20viaArguments%28%27%2Ft087%2Fitems%27%29",
+      "target": "client_call:helpers.ts#useArguments.DYNAMIC%20viaArguments%28%27%2Ft087%2Fitems%27%29",
       "type": "edge"
     },
     {
@@ -3582,7 +3582,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:helpers.ts#useExtended",
-      "target": "client_call:helpers.ts#useExtended.GET%20extended%28%27%2Ft087%2Fitems%27%29",
+      "target": "client_call:helpers.ts#useExtended.DYNAMIC%20extended%28%27%2Ft087%2Fitems%27%29",
       "type": "edge"
     },
     {
@@ -3601,7 +3601,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:helpers.ts#useFallsThrough",
-      "target": "client_call:helpers.ts#useFallsThrough.GET%20fallsThrough%28%27%2Ft087%2Fitems%27%29",
+      "target": "client_call:helpers.ts#useFallsThrough.DYNAMIC%20fallsThrough%28%27%2Ft087%2Fitems%27%29",
       "type": "edge"
     },
     {
@@ -3620,7 +3620,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:helpers.ts#useShadowed",
-      "target": "client_call:helpers.ts#useShadowed.GET%20shadowed%28%27%2Ft087%2Fitems%27%29",
+      "target": "client_call:helpers.ts#useShadowed.DYNAMIC%20shadowed%28%27%2Ft087%2Fitems%27%29",
       "type": "edge"
     },
     {
@@ -3639,7 +3639,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:helpers.ts#useTrimmed",
-      "target": "client_call:helpers.ts#useTrimmed.GET%20trimmed%28%27%20%2Ft087%2Fitems%27%29",
+      "target": "client_call:helpers.ts#useTrimmed.DYNAMIC%20trimmed%28%27%20%2Ft087%2Fitems%27%29",
       "type": "edge"
     },
     {
@@ -3658,7 +3658,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:helpers.ts#useWritten",
-      "target": "client_call:helpers.ts#useWritten.GET%20written%28%27%2Ft087%2Fitems%27%29",
+      "target": "client_call:helpers.ts#useWritten.DYNAMIC%20written%28%27%2Ft087%2Fitems%27%29",
       "type": "edge"
     },
     {
@@ -3677,7 +3677,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:lets.ts#afterCall",
-      "target": "client_call:lets.ts#afterCall.GET%20url",
+      "target": "client_call:lets.ts#afterCall.DYNAMIC%20url",
       "type": "edge"
     },
     {
@@ -3715,7 +3715,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:lets.ts#dynamicSuffix",
-      "target": "client_call:lets.ts#dynamicSuffix.GET%20url",
+      "target": "client_call:lets.ts#dynamicSuffix.DYNAMIC%20url",
       "type": "edge"
     },
     {
@@ -3734,7 +3734,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:lets.ts#hoisted",
-      "target": "client_call:lets.ts#hoisted.GET%20url",
+      "target": "client_call:lets.ts#hoisted.DYNAMIC%20url",
       "type": "edge"
     },
     {
@@ -3772,7 +3772,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:lets.ts#inClosure",
-      "target": "client_call:lets.ts#inClosure.GET%20url",
+      "target": "client_call:lets.ts#inClosure.DYNAMIC%20url",
       "type": "edge"
     },
     {
@@ -3810,7 +3810,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:lets.ts#inLoop",
-      "target": "client_call:lets.ts#inLoop.GET%20url",
+      "target": "client_call:lets.ts#inLoop.DYNAMIC%20url",
       "type": "edge"
     },
     {
@@ -3848,7 +3848,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:lets.ts#nestedRead.go",
-      "target": "client_call:lets.ts#nestedRead.go.GET%20url",
+      "target": "client_call:lets.ts#nestedRead.go.DYNAMIC%20url",
       "type": "edge"
     },
     {
@@ -3867,7 +3867,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:lets.ts#noQuestion",
-      "target": "client_call:lets.ts#noQuestion.GET%20url",
+      "target": "client_call:lets.ts#noQuestion.DYNAMIC%20url",
       "type": "edge"
     },
     {
@@ -3886,7 +3886,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:lets.ts#otherOperator",
-      "target": "client_call:lets.ts#otherOperator.GET%20url",
+      "target": "client_call:lets.ts#otherOperator.DYNAMIC%20url",
       "type": "edge"
     },
     {
@@ -3905,7 +3905,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:lets.ts#pathSuffix",
-      "target": "client_call:lets.ts#pathSuffix.GET%20url",
+      "target": "client_call:lets.ts#pathSuffix.DYNAMIC%20url",
       "type": "edge"
     },
     {
@@ -3981,7 +3981,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:lets.ts#replaced",
-      "target": "client_call:lets.ts#replaced.GET%20url",
+      "target": "client_call:lets.ts#replaced.DYNAMIC%20url",
       "type": "edge"
     },
     {
@@ -4000,7 +4000,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:lets.ts#unwritten",
-      "target": "client_call:lets.ts#unwritten.GET%20u",
+      "target": "client_call:lets.ts#unwritten.DYNAMIC%20u",
       "type": "edge"
     },
     {
@@ -4019,7 +4019,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:lets.ts#varBinding",
-      "target": "client_call:lets.ts#varBinding.GET%20url",
+      "target": "client_call:lets.ts#varBinding.DYNAMIC%20url",
       "type": "edge"
     },
     {
@@ -4209,7 +4209,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:urls.ts#boundParams",
-      "target": "client_call:urls.ts#boundParams.GET%20u.href",
+      "target": "client_call:urls.ts#boundParams.DYNAMIC%20u.href",
       "type": "edge"
     },
     {
@@ -4228,7 +4228,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:urls.ts#documentBase",
-      "target": "client_call:urls.ts#documentBase.GET%20u.href",
+      "target": "client_call:urls.ts#documentBase.DYNAMIC%20u.href",
       "type": "edge"
     },
     {
@@ -4247,7 +4247,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:urls.ts#encoded",
-      "target": "client_call:urls.ts#encoded.GET%20u.href",
+      "target": "client_call:urls.ts#encoded.DYNAMIC%20u.href",
       "type": "edge"
     },
     {
@@ -4266,7 +4266,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:urls.ts#globalLocation",
-      "target": "client_call:urls.ts#globalLocation.GET%20u.href",
+      "target": "client_call:urls.ts#globalLocation.DYNAMIC%20u.href",
       "type": "edge"
     },
     {
@@ -4380,7 +4380,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:urls.ts#passed",
-      "target": "client_call:urls.ts#passed.GET%20u.href",
+      "target": "client_call:urls.ts#passed.DYNAMIC%20u.href",
       "type": "edge"
     },
     {
@@ -4399,7 +4399,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:urls.ts#pathnameWrite",
-      "target": "client_call:urls.ts#pathnameWrite.GET%20u.href",
+      "target": "client_call:urls.ts#pathnameWrite.DYNAMIC%20u.href",
       "type": "edge"
     },
     {
@@ -4437,7 +4437,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:urls.ts#protocolRelative",
-      "target": "client_call:urls.ts#protocolRelative.GET%20u.href",
+      "target": "client_call:urls.ts#protocolRelative.DYNAMIC%20u.href",
       "type": "edge"
     },
     {
@@ -4456,7 +4456,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:urls.ts#queryAfter",
-      "target": "client_call:urls.ts#queryAfter.GET%20u.href",
+      "target": "client_call:urls.ts#queryAfter.DYNAMIC%20u.href",
       "type": "edge"
     },
     {
@@ -4475,7 +4475,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:urls.ts#queryInClosure",
-      "target": "client_call:urls.ts#queryInClosure.GET%20u.href",
+      "target": "client_call:urls.ts#queryInClosure.DYNAMIC%20u.href",
       "type": "edge"
     },
     {
@@ -4513,7 +4513,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:urls.ts#relative",
-      "target": "client_call:urls.ts#relative.GET%20u.href",
+      "target": "client_call:urls.ts#relative.DYNAMIC%20u.href",
       "type": "edge"
     },
     {
@@ -4936,7 +4936,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "live('/t087/items')",
         "paths": [
           {
             "candidate_count": 0,
@@ -4955,11 +4956,11 @@
       },
       "content_hash": "sha256:6c7d7b0581313e3985fbede97a1352d54f76d578ea6439944ac4f360e1d929f6",
       "file": "exec-use.ts",
-      "identity": "client_call:exec-use.ts#useLive.GET%20live%28%27%2Ft087%2Fitems%27%29",
+      "identity": "client_call:exec-use.ts#useLive.DYNAMIC%20live%28%27%2Ft087%2Fitems%27%29",
       "kind": "client_call",
       "level": 4,
-      "name": "GET live('/t087/items')",
-      "qualified_name": "useLive.GET live('/t087/items')",
+      "name": "DYNAMIC live('/t087/items')",
+      "qualified_name": "useLive.DYNAMIC live('/t087/items')",
       "span": {
         "end_column": 61,
         "end_line": 4,
@@ -5013,7 +5014,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "defaultWrite('/t087/items')",
         "paths": [
           {
             "candidate_count": 0,
@@ -5032,11 +5034,11 @@
       },
       "content_hash": "sha256:214e1f88c536cb2b43913d439d623b7446a96cb46efd21d2dfc4a93163a0600d",
       "file": "exec.ts",
-      "identity": "client_call:exec.ts#useDefaultWrite.GET%20defaultWrite%28%27%2Ft087%2Fitems%27%29",
+      "identity": "client_call:exec.ts#useDefaultWrite.DYNAMIC%20defaultWrite%28%27%2Ft087%2Fitems%27%29",
       "kind": "client_call",
       "level": 4,
-      "name": "GET defaultWrite('/t087/items')",
-      "qualified_name": "useDefaultWrite.GET defaultWrite('/t087/items')",
+      "name": "DYNAMIC defaultWrite('/t087/items')",
+      "qualified_name": "useDefaultWrite.DYNAMIC defaultWrite('/t087/items')",
       "span": {
         "end_column": 77,
         "end_line": 9,
@@ -5049,7 +5051,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "fallsThrough('/t087/items')",
         "paths": [
           {
             "candidate_count": 0,
@@ -5068,11 +5071,11 @@
       },
       "content_hash": "sha256:67b0f07905324abf5e481b8eb9f09acf006b4d546df8c1967a32ac049ef4f331",
       "file": "exec.ts",
-      "identity": "client_call:exec.ts#useFallsThrough.GET%20fallsThrough%28%27%2Ft087%2Fitems%27%29",
+      "identity": "client_call:exec.ts#useFallsThrough.DYNAMIC%20fallsThrough%28%27%2Ft087%2Fitems%27%29",
       "kind": "client_call",
       "level": 4,
-      "name": "GET fallsThrough('/t087/items')",
-      "qualified_name": "useFallsThrough.GET fallsThrough('/t087/items')",
+      "name": "DYNAMIC fallsThrough('/t087/items')",
+      "qualified_name": "useFallsThrough.DYNAMIC fallsThrough('/t087/items')",
       "span": {
         "end_column": 77,
         "end_line": 11,
@@ -5126,7 +5129,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "reassigned('/t087/items')",
         "paths": [
           {
             "candidate_count": 0,
@@ -5145,11 +5149,11 @@
       },
       "content_hash": "sha256:bb34c27cbec21c72cd0eab2a20695f1c2ac0358fd24ab098fae300ef012e12a4",
       "file": "exec.ts",
-      "identity": "client_call:exec.ts#useReassigned.GET%20reassigned%28%27%2Ft087%2Fitems%27%29",
+      "identity": "client_call:exec.ts#useReassigned.DYNAMIC%20reassigned%28%27%2Ft087%2Fitems%27%29",
       "kind": "client_call",
       "level": 4,
-      "name": "GET reassigned('/t087/items')",
-      "qualified_name": "useReassigned.GET reassigned('/t087/items')",
+      "name": "DYNAMIC reassigned('/t087/items')",
+      "qualified_name": "useReassigned.DYNAMIC reassigned('/t087/items')",
       "span": {
         "end_column": 73,
         "end_line": 7,
@@ -5706,7 +5710,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "viaArguments('/t087/items')",
         "paths": [
           {
             "candidate_count": 0,
@@ -5725,11 +5730,11 @@
       },
       "content_hash": "sha256:7801c501082b2ed37e5f52f5ba24954e973aa1406af537af15ba5e712989f959",
       "file": "helpers.ts",
-      "identity": "client_call:helpers.ts#useArguments.GET%20viaArguments%28%27%2Ft087%2Fitems%27%29",
+      "identity": "client_call:helpers.ts#useArguments.DYNAMIC%20viaArguments%28%27%2Ft087%2Fitems%27%29",
       "kind": "client_call",
       "level": 4,
-      "name": "GET viaArguments('/t087/items')",
-      "qualified_name": "useArguments.GET viaArguments('/t087/items')",
+      "name": "DYNAMIC viaArguments('/t087/items')",
+      "qualified_name": "useArguments.DYNAMIC viaArguments('/t087/items')",
       "span": {
         "end_column": 43,
         "end_line": 71,
@@ -5742,7 +5747,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "extended('/t087/items')",
         "paths": [
           {
             "candidate_count": 0,
@@ -5761,11 +5767,11 @@
       },
       "content_hash": "sha256:eb77e4cc05d3ab484159608308be7fed255c5b3b2a63e8f20c9de5146213c1b6",
       "file": "helpers.ts",
-      "identity": "client_call:helpers.ts#useExtended.GET%20extended%28%27%2Ft087%2Fitems%27%29",
+      "identity": "client_call:helpers.ts#useExtended.DYNAMIC%20extended%28%27%2Ft087%2Fitems%27%29",
       "kind": "client_call",
       "level": 4,
-      "name": "GET extended('/t087/items')",
-      "qualified_name": "useExtended.GET extended('/t087/items')",
+      "name": "DYNAMIC extended('/t087/items')",
+      "qualified_name": "useExtended.DYNAMIC extended('/t087/items')",
       "span": {
         "end_column": 39,
         "end_line": 77,
@@ -5778,7 +5784,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "fallsThrough('/t087/items')",
         "paths": [
           {
             "candidate_count": 0,
@@ -5797,11 +5804,11 @@
       },
       "content_hash": "sha256:67b0f07905324abf5e481b8eb9f09acf006b4d546df8c1967a32ac049ef4f331",
       "file": "helpers.ts",
-      "identity": "client_call:helpers.ts#useFallsThrough.GET%20fallsThrough%28%27%2Ft087%2Fitems%27%29",
+      "identity": "client_call:helpers.ts#useFallsThrough.DYNAMIC%20fallsThrough%28%27%2Ft087%2Fitems%27%29",
       "kind": "client_call",
       "level": 4,
-      "name": "GET fallsThrough('/t087/items')",
-      "qualified_name": "useFallsThrough.GET fallsThrough('/t087/items')",
+      "name": "DYNAMIC fallsThrough('/t087/items')",
+      "qualified_name": "useFallsThrough.DYNAMIC fallsThrough('/t087/items')",
       "span": {
         "end_column": 43,
         "end_line": 83,
@@ -5814,7 +5821,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "shadowed('/t087/items')",
         "paths": [
           {
             "candidate_count": 0,
@@ -5833,11 +5841,11 @@
       },
       "content_hash": "sha256:2e94210c1c36a669426eee869a423b8595c89ef42844c763c1e1b7ed2655b45b",
       "file": "helpers.ts",
-      "identity": "client_call:helpers.ts#useShadowed.GET%20shadowed%28%27%2Ft087%2Fitems%27%29",
+      "identity": "client_call:helpers.ts#useShadowed.DYNAMIC%20shadowed%28%27%2Ft087%2Fitems%27%29",
       "kind": "client_call",
       "level": 4,
-      "name": "GET shadowed('/t087/items')",
-      "qualified_name": "useShadowed.GET shadowed('/t087/items')",
+      "name": "DYNAMIC shadowed('/t087/items')",
+      "qualified_name": "useShadowed.DYNAMIC shadowed('/t087/items')",
       "span": {
         "end_column": 39,
         "end_line": 80,
@@ -5853,7 +5861,8 @@
           "function:helpers.ts#trimmed"
         ],
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "trimmed(' /t087/items')",
         "paths": [
           {
             "candidate_count": 0,
@@ -5872,11 +5881,11 @@
       },
       "content_hash": "sha256:9cd0b73498edc82cb1442bd83a18ac6062b66fedf744655ef2aadd768c03b694",
       "file": "helpers.ts",
-      "identity": "client_call:helpers.ts#useTrimmed.GET%20trimmed%28%27%20%2Ft087%2Fitems%27%29",
+      "identity": "client_call:helpers.ts#useTrimmed.DYNAMIC%20trimmed%28%27%20%2Ft087%2Fitems%27%29",
       "kind": "client_call",
       "level": 4,
-      "name": "GET trimmed(' /t087/items')",
-      "qualified_name": "useTrimmed.GET trimmed(' /t087/items')",
+      "name": "DYNAMIC trimmed(' /t087/items')",
+      "qualified_name": "useTrimmed.DYNAMIC trimmed(' /t087/items')",
       "span": {
         "end_column": 39,
         "end_line": 68,
@@ -5889,7 +5898,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "written('/t087/items')",
         "paths": [
           {
             "candidate_count": 0,
@@ -5908,11 +5918,11 @@
       },
       "content_hash": "sha256:a70ac957e6db9c6461027045465b00b0d0eb8dce9d71b6b67219ad7767294f82",
       "file": "helpers.ts",
-      "identity": "client_call:helpers.ts#useWritten.GET%20written%28%27%2Ft087%2Fitems%27%29",
+      "identity": "client_call:helpers.ts#useWritten.DYNAMIC%20written%28%27%2Ft087%2Fitems%27%29",
       "kind": "client_call",
       "level": 4,
-      "name": "GET written('/t087/items')",
-      "qualified_name": "useWritten.GET written('/t087/items')",
+      "name": "DYNAMIC written('/t087/items')",
+      "qualified_name": "useWritten.DYNAMIC written('/t087/items')",
       "span": {
         "end_column": 38,
         "end_line": 74,
@@ -5925,7 +5935,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url",
         "paths": [
           {
             "candidate_count": 0,
@@ -5944,11 +5955,11 @@
       },
       "content_hash": "sha256:02080ee9df2029343f4a9ce242af5ea993a030cc7d8e206f90eb5ab207dd5d52",
       "file": "lets.ts",
-      "identity": "client_call:lets.ts#afterCall.GET%20url",
+      "identity": "client_call:lets.ts#afterCall.DYNAMIC%20url",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url",
-      "qualified_name": "afterCall.GET url",
+      "name": "DYNAMIC url",
+      "qualified_name": "afterCall.DYNAMIC url",
       "span": {
         "end_column": 22,
         "end_line": 76,
@@ -5999,7 +6010,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url",
         "paths": [
           {
             "candidate_count": 0,
@@ -6018,11 +6030,11 @@
       },
       "content_hash": "sha256:02080ee9df2029343f4a9ce242af5ea993a030cc7d8e206f90eb5ab207dd5d52",
       "file": "lets.ts",
-      "identity": "client_call:lets.ts#dynamicSuffix.GET%20url",
+      "identity": "client_call:lets.ts#dynamicSuffix.DYNAMIC%20url",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url",
-      "qualified_name": "dynamicSuffix.GET url",
+      "name": "DYNAMIC url",
+      "qualified_name": "dynamicSuffix.DYNAMIC url",
       "span": {
         "end_column": 19,
         "end_line": 99,
@@ -6035,7 +6047,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url",
         "paths": [
           {
             "candidate_count": 0,
@@ -6054,11 +6067,11 @@
       },
       "content_hash": "sha256:02080ee9df2029343f4a9ce242af5ea993a030cc7d8e206f90eb5ab207dd5d52",
       "file": "lets.ts",
-      "identity": "client_call:lets.ts#hoisted.GET%20url",
+      "identity": "client_call:lets.ts#hoisted.DYNAMIC%20url",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url",
-      "qualified_name": "hoisted.GET url",
+      "name": "DYNAMIC url",
+      "qualified_name": "hoisted.DYNAMIC url",
       "span": {
         "end_column": 19,
         "end_line": 71,
@@ -6071,7 +6084,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url",
         "paths": [
           {
             "candidate_count": 0,
@@ -6090,11 +6104,11 @@
       },
       "content_hash": "sha256:02080ee9df2029343f4a9ce242af5ea993a030cc7d8e206f90eb5ab207dd5d52",
       "file": "lets.ts",
-      "identity": "client_call:lets.ts#inClosure.GET%20url",
+      "identity": "client_call:lets.ts#inClosure.DYNAMIC%20url",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url",
-      "qualified_name": "inClosure.GET url",
+      "name": "DYNAMIC url",
+      "qualified_name": "inClosure.DYNAMIC url",
       "span": {
         "end_column": 19,
         "end_line": 66,
@@ -6107,7 +6121,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url",
         "paths": [
           {
             "candidate_count": 0,
@@ -6126,11 +6141,11 @@
       },
       "content_hash": "sha256:02080ee9df2029343f4a9ce242af5ea993a030cc7d8e206f90eb5ab207dd5d52",
       "file": "lets.ts",
-      "identity": "client_call:lets.ts#inLoop.GET%20url",
+      "identity": "client_call:lets.ts#inLoop.DYNAMIC%20url",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url",
-      "qualified_name": "inLoop.GET url",
+      "name": "DYNAMIC url",
+      "qualified_name": "inLoop.DYNAMIC url",
       "span": {
         "end_column": 19,
         "end_line": 60,
@@ -6143,7 +6158,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url",
         "paths": [
           {
             "candidate_count": 0,
@@ -6162,11 +6178,11 @@
       },
       "content_hash": "sha256:02080ee9df2029343f4a9ce242af5ea993a030cc7d8e206f90eb5ab207dd5d52",
       "file": "lets.ts",
-      "identity": "client_call:lets.ts#nestedRead.go.GET%20url",
+      "identity": "client_call:lets.ts#nestedRead.go.DYNAMIC%20url",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url",
-      "qualified_name": "nestedRead.go.GET url",
+      "name": "DYNAMIC url",
+      "qualified_name": "nestedRead.go.DYNAMIC url",
       "span": {
         "end_column": 29,
         "end_line": 88,
@@ -6179,7 +6195,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url",
         "paths": [
           {
             "candidate_count": 0,
@@ -6198,11 +6215,11 @@
       },
       "content_hash": "sha256:02080ee9df2029343f4a9ce242af5ea993a030cc7d8e206f90eb5ab207dd5d52",
       "file": "lets.ts",
-      "identity": "client_call:lets.ts#noQuestion.GET%20url",
+      "identity": "client_call:lets.ts#noQuestion.DYNAMIC%20url",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url",
-      "qualified_name": "noQuestion.GET url",
+      "name": "DYNAMIC url",
+      "qualified_name": "noQuestion.DYNAMIC url",
       "span": {
         "end_column": 19,
         "end_line": 48,
@@ -6215,7 +6232,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url",
         "paths": [
           {
             "candidate_count": 0,
@@ -6234,11 +6252,11 @@
       },
       "content_hash": "sha256:02080ee9df2029343f4a9ce242af5ea993a030cc7d8e206f90eb5ab207dd5d52",
       "file": "lets.ts",
-      "identity": "client_call:lets.ts#otherOperator.GET%20url",
+      "identity": "client_call:lets.ts#otherOperator.DYNAMIC%20url",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url",
-      "qualified_name": "otherOperator.GET url",
+      "name": "DYNAMIC url",
+      "qualified_name": "otherOperator.DYNAMIC url",
       "span": {
         "end_column": 19,
         "end_line": 94,
@@ -6251,7 +6269,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url",
         "paths": [
           {
             "candidate_count": 0,
@@ -6270,11 +6289,11 @@
       },
       "content_hash": "sha256:02080ee9df2029343f4a9ce242af5ea993a030cc7d8e206f90eb5ab207dd5d52",
       "file": "lets.ts",
-      "identity": "client_call:lets.ts#pathSuffix.GET%20url",
+      "identity": "client_call:lets.ts#pathSuffix.DYNAMIC%20url",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url",
-      "qualified_name": "pathSuffix.GET url",
+      "name": "DYNAMIC url",
+      "qualified_name": "pathSuffix.DYNAMIC url",
       "span": {
         "end_column": 19,
         "end_line": 43,
@@ -6404,7 +6423,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url",
         "paths": [
           {
             "candidate_count": 0,
@@ -6423,11 +6443,11 @@
       },
       "content_hash": "sha256:02080ee9df2029343f4a9ce242af5ea993a030cc7d8e206f90eb5ab207dd5d52",
       "file": "lets.ts",
-      "identity": "client_call:lets.ts#replaced.GET%20url",
+      "identity": "client_call:lets.ts#replaced.DYNAMIC%20url",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url",
-      "qualified_name": "replaced.GET url",
+      "name": "DYNAMIC url",
+      "qualified_name": "replaced.DYNAMIC url",
       "span": {
         "end_column": 19,
         "end_line": 53,
@@ -6440,7 +6460,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "u",
         "paths": [
           {
             "candidate_count": 0,
@@ -6459,11 +6480,11 @@
       },
       "content_hash": "sha256:eae6c0a6258ccdcd5fe7e0aeec67caaaadbb070ec070eee132f26f54dc2e0344",
       "file": "lets.ts",
-      "identity": "client_call:lets.ts#unwritten.GET%20u",
+      "identity": "client_call:lets.ts#unwritten.DYNAMIC%20u",
       "kind": "client_call",
       "level": 4,
-      "name": "GET u",
-      "qualified_name": "unwritten.GET u",
+      "name": "DYNAMIC u",
+      "qualified_name": "unwritten.DYNAMIC u",
       "span": {
         "end_column": 17,
         "end_line": 38,
@@ -6476,7 +6497,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url",
         "paths": [
           {
             "candidate_count": 0,
@@ -6495,11 +6517,11 @@
       },
       "content_hash": "sha256:02080ee9df2029343f4a9ce242af5ea993a030cc7d8e206f90eb5ab207dd5d52",
       "file": "lets.ts",
-      "identity": "client_call:lets.ts#varBinding.GET%20url",
+      "identity": "client_call:lets.ts#varBinding.DYNAMIC%20url",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url",
-      "qualified_name": "varBinding.GET url",
+      "name": "DYNAMIC url",
+      "qualified_name": "varBinding.DYNAMIC url",
       "span": {
         "end_column": 19,
         "end_line": 83,
@@ -6857,7 +6879,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "u.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -6876,11 +6899,11 @@
       },
       "content_hash": "sha256:f66fe4d66eb67ca2403684671c166ccef57f4ebbe403efef5a3f3e4eacd3bf69",
       "file": "urls.ts",
-      "identity": "client_call:urls.ts#boundParams.GET%20u.href",
+      "identity": "client_call:urls.ts#boundParams.DYNAMIC%20u.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET u.href",
-      "qualified_name": "boundParams.GET u.href",
+      "name": "DYNAMIC u.href",
+      "qualified_name": "boundParams.DYNAMIC u.href",
       "span": {
         "end_column": 22,
         "end_line": 89,
@@ -6893,7 +6916,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "u.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -6912,11 +6936,11 @@
       },
       "content_hash": "sha256:f66fe4d66eb67ca2403684671c166ccef57f4ebbe403efef5a3f3e4eacd3bf69",
       "file": "urls.ts",
-      "identity": "client_call:urls.ts#documentBase.GET%20u.href",
+      "identity": "client_call:urls.ts#documentBase.DYNAMIC%20u.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET u.href",
-      "qualified_name": "documentBase.GET u.href",
+      "name": "DYNAMIC u.href",
+      "qualified_name": "documentBase.DYNAMIC u.href",
       "span": {
         "end_column": 22,
         "end_line": 61,
@@ -6929,7 +6953,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "u.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -6948,11 +6973,11 @@
       },
       "content_hash": "sha256:f66fe4d66eb67ca2403684671c166ccef57f4ebbe403efef5a3f3e4eacd3bf69",
       "file": "urls.ts",
-      "identity": "client_call:urls.ts#encoded.GET%20u.href",
+      "identity": "client_call:urls.ts#encoded.DYNAMIC%20u.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET u.href",
-      "qualified_name": "encoded.GET u.href",
+      "name": "DYNAMIC u.href",
+      "qualified_name": "encoded.DYNAMIC u.href",
       "span": {
         "end_column": 22,
         "end_line": 73,
@@ -6965,7 +6990,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "u.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -6984,11 +7010,11 @@
       },
       "content_hash": "sha256:f66fe4d66eb67ca2403684671c166ccef57f4ebbe403efef5a3f3e4eacd3bf69",
       "file": "urls.ts",
-      "identity": "client_call:urls.ts#globalLocation.GET%20u.href",
+      "identity": "client_call:urls.ts#globalLocation.DYNAMIC%20u.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET u.href",
-      "qualified_name": "globalLocation.GET u.href",
+      "name": "DYNAMIC u.href",
+      "qualified_name": "globalLocation.DYNAMIC u.href",
       "span": {
         "end_column": 22,
         "end_line": 57,
@@ -7191,7 +7217,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "u.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -7210,11 +7237,11 @@
       },
       "content_hash": "sha256:f66fe4d66eb67ca2403684671c166ccef57f4ebbe403efef5a3f3e4eacd3bf69",
       "file": "urls.ts",
-      "identity": "client_call:urls.ts#passed.GET%20u.href",
+      "identity": "client_call:urls.ts#passed.DYNAMIC%20u.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET u.href",
-      "qualified_name": "passed.GET u.href",
+      "name": "DYNAMIC u.href",
+      "qualified_name": "passed.DYNAMIC u.href",
       "span": {
         "end_column": 22,
         "end_line": 83,
@@ -7227,7 +7254,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "u.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -7246,11 +7274,11 @@
       },
       "content_hash": "sha256:f66fe4d66eb67ca2403684671c166ccef57f4ebbe403efef5a3f3e4eacd3bf69",
       "file": "urls.ts",
-      "identity": "client_call:urls.ts#pathnameWrite.GET%20u.href",
+      "identity": "client_call:urls.ts#pathnameWrite.DYNAMIC%20u.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET u.href",
-      "qualified_name": "pathnameWrite.GET u.href",
+      "name": "DYNAMIC u.href",
+      "qualified_name": "pathnameWrite.DYNAMIC u.href",
       "span": {
         "end_column": 22,
         "end_line": 78,
@@ -7299,7 +7327,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "u.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -7318,11 +7347,11 @@
       },
       "content_hash": "sha256:f66fe4d66eb67ca2403684671c166ccef57f4ebbe403efef5a3f3e4eacd3bf69",
       "file": "urls.ts",
-      "identity": "client_call:urls.ts#protocolRelative.GET%20u.href",
+      "identity": "client_call:urls.ts#protocolRelative.DYNAMIC%20u.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET u.href",
-      "qualified_name": "protocolRelative.GET u.href",
+      "name": "DYNAMIC u.href",
+      "qualified_name": "protocolRelative.DYNAMIC u.href",
       "span": {
         "end_column": 22,
         "end_line": 69,
@@ -7335,7 +7364,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "u.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -7354,11 +7384,11 @@
       },
       "content_hash": "sha256:f66fe4d66eb67ca2403684671c166ccef57f4ebbe403efef5a3f3e4eacd3bf69",
       "file": "urls.ts",
-      "identity": "client_call:urls.ts#queryAfter.GET%20u.href",
+      "identity": "client_call:urls.ts#queryAfter.DYNAMIC%20u.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET u.href",
-      "qualified_name": "queryAfter.GET u.href",
+      "name": "DYNAMIC u.href",
+      "qualified_name": "queryAfter.DYNAMIC u.href",
       "span": {
         "end_column": 25,
         "end_line": 99,
@@ -7371,7 +7401,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "u.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -7390,11 +7421,11 @@
       },
       "content_hash": "sha256:f66fe4d66eb67ca2403684671c166ccef57f4ebbe403efef5a3f3e4eacd3bf69",
       "file": "urls.ts",
-      "identity": "client_call:urls.ts#queryInClosure.GET%20u.href",
+      "identity": "client_call:urls.ts#queryInClosure.DYNAMIC%20u.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET u.href",
-      "qualified_name": "queryInClosure.GET u.href",
+      "name": "DYNAMIC u.href",
+      "qualified_name": "queryInClosure.DYNAMIC u.href",
       "span": {
         "end_column": 22,
         "end_line": 95,
@@ -7407,7 +7438,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "u.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -7426,11 +7458,11 @@
       },
       "content_hash": "sha256:f66fe4d66eb67ca2403684671c166ccef57f4ebbe403efef5a3f3e4eacd3bf69",
       "file": "urls.ts",
-      "identity": "client_call:urls.ts#relative.GET%20u.href",
+      "identity": "client_call:urls.ts#relative.DYNAMIC%20u.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET u.href",
-      "qualified_name": "relative.GET u.href",
+      "name": "DYNAMIC u.href",
+      "qualified_name": "relative.DYNAMIC u.href",
       "span": {
         "end_column": 22,
         "end_line": 65,

@@ -178,10 +178,25 @@ func syntax(file string, source []byte, root *parse.Node, emitted facts.Facts) *
 		}
 		return e
 	}
+	// nextCfg tells walk that the node it is called for carries a
+	// `#[cfg(..)]` or `#[cfg_attr(..)]` outer attribute (T113 Revision 4);
+	// the loop over a node's children sets it, walk reads and clears it.
+	nextCfg := false
+	// inheritedCfg marks the items of an extern block that carries an
+	// outer or inner cfg (T113 Revision 6): each may be configured out.
+	inheritedCfg := false
 	var walk func(*parse.Node, int, bool) []facts.RustStatement
 	walk = func(n *parse.Node, scope int, conditional bool) []facts.RustStatement {
+		configured := nextCfg || inheritedCfg
+		nextCfg = false
 		if n == nil {
 			return nil
+		}
+		if n.Kind == "foreign_mod_item" {
+			outer := inheritedCfg
+			inheritedCfg = configured || innerCfg(n.Fields["body"])
+			defer func() { inheritedCfg = outer }()
+			configured = false
 		}
 		s := &out.Scopes[scope]
 		module, function := s.Module, s.Function
@@ -191,6 +206,7 @@ func syntax(file string, source []byte, root *parse.Node, emitted facts.Facts) *
 			for i := range imports {
 				imports[i].ModuleScope = module
 				imports[i].Visibility = vis
+				imports[i].Cfg = configured
 			}
 			out.Scopes[scope].Imports = append(out.Scopes[scope].Imports, imports...)
 			return nil
@@ -219,7 +235,10 @@ func syntax(file string, source []byte, root *parse.Node, emitted facts.Facts) *
 		}
 		if n.Fields["name"] != nil && strings.HasSuffix(n.Kind, "_item") && n.Kind != "impl_item" {
 			name := facts.Text(n.Fields["name"])
-			item := facts.RustItem{Identity: identity(n), Visibility: visibility(n)}
+			// T113 Revision 6: an inner `#![cfg]`/`#![cfg_attr]` of a
+			// function or trait body configures the item too.
+			cfg := configured || (n.Kind == "function_item" || n.Kind == "trait_item") && innerCfg(n.Fields["body"])
+			item := facts.RustItem{Identity: identity(n), Visibility: visibility(n), Cfg: cfg}
 			if n.Kind == "const_item" || n.Kind == "static_item" {
 				item.Value = expr(n.Fields["value"], scope, conditional)
 				typ := compact(facts.Text(n.Fields["type"]))
@@ -277,21 +296,27 @@ func syntax(file string, source []byte, root *parse.Node, emitted facts.Facts) *
 			return []facts.RustStatement{{Kind: "block", Scope: child, Children: walk(n, child, conditional), Conditional: conditional}}
 		}
 		var rows []facts.RustStatement
-		cfg := false
+		cfg, configured := false, false
 		for _, c := range n.Children {
 			if c.Kind == "attribute_item" {
 				cfg = cfg || strings.HasPrefix(compact(c.Text), "#[cfg(")
+				configured = configured || cfgAttribute(c.Text)
 				continue
 			}
 			if c.Kind == "line_comment" || c.Kind == "block_comment" {
 				continue
 			}
+			nextCfg = configured
 			rows = append(rows, walk(c, scope, conditional || branch || cfg)...)
-			cfg = false
+			cfg, configured = false, false
 		}
 		return rows
 	}
 	first := newScope(-1, "", "", root)
 	walk(root, first, false)
+	out.Cfg = innerCfg(root)
+	// T113 Revision 7 (K2): the preludes a crate root or module file has.
+	out.NoStd = innerAttribute(root, "no_std")
+	out.NoPrelude = innerAttribute(root, "no_implicit_prelude")
 	return out
 }

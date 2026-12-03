@@ -96,7 +96,7 @@ func (s *Server) resolveOnce(ctx context.Context, e *Envelope, repo, target stri
 	var only map[string]bool
 	if lk.endpoints {
 		only = map[string]bool{}
-		transports := []string{"http", "tauri_ipc", "server_action"}
+		transports := []string{"http", "tauri_ipc", "server_action", "cli", "mcp"}
 		if route {
 			transports = transports[:1]
 		}

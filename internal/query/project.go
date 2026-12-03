@@ -310,7 +310,7 @@ func ExecuteProject(ctx context.Context, s store.Store, opt ProjectOptions) (Pro
 		order[m.Repository] = i
 	}
 	ends := func(st ProjectStep) (next, previous projectKey) {
-		if st.Kind == "exposes_route" {
+		if handlerEdges[st.Kind] {
 			return projectKey{st.TargetRepository, st.Target}, projectKey{st.SourceRepository, st.Source}
 		}
 		return projectKey{st.SourceRepository, st.Source}, projectKey{st.TargetRepository, st.Target}

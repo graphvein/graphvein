@@ -36,6 +36,69 @@ dependencies = [
 ]
 
 [[package]]
+name = "app13"
+version = "0.1.0"
+dependencies = [
+ "clap 4.6.9",
+ "pm",
+]
+
+[[package]]
+name = "app14"
+version = "0.1.0"
+dependencies = [
+ "clap 4.6.8",
+]
+
+[[package]]
+name = "app15"
+version = "0.1.0"
+dependencies = [
+ "clap 4.6.9",
+ "pm",
+ "serde",
+]
+
+[[package]]
+name = "app16"
+version = "0.1.0"
+dependencies = [
+ "clap 4.6.9",
+ "clap_derive 4.6.9",
+ "pm3",
+ "serde",
+]
+
+[[package]]
+name = "app17"
+version = "0.1.0"
+dependencies = [
+ "clap 4.6.9",
+ "serde",
+]
+
+[[package]]
+name = "app18"
+version = "0.1.0"
+dependencies = [
+ "clap 4.6.9",
+ "fakeclap",
+ "pm3",
+]
+
+[[package]]
+name = "app19"
+version = "0.1.0"
+dependencies = [
+ "clap 4.6.9",
+ "evil",
+ "log 0.4.35",
+ "pm3",
+ "serde",
+ "serde_derive",
+]
+
+[[package]]
 name = "app2"
 version = "0.1.0"
 dependencies = [
@@ -46,6 +109,15 @@ dependencies = [
  "tokio",
  "tracing",
  "utoipa",
+]
+
+[[package]]
+name = "app20"
+version = "0.1.0"
+dependencies = [
+ "j5a",
+ "j5b",
+ "j5c",
 ]
 
 [[package]]
@@ -90,13 +162,55 @@ dependencies = [
 ]
 
 [[package]]
+name = "clap"
+version = "4.6.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+dependencies = [
+ "clap_derive 4.6.8",
+]
+
+[[package]]
+name = "clap"
+version = "4.6.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+dependencies = [
+ "clap_derive 4.6.9",
+]
+
+[[package]]
+name = "clap_derive"
+version = "4.6.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "clap_derive"
+version = "4.6.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
 name = "evil"
 version = "0.1.0"
+
+[[package]]
+name = "fakeclap"
+version = "4.6.9"
 
 [[package]]
 name = "insta"
 version = "1.48.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "j5a"
+version = "0.1.0"
+
+[[package]]
+name = "j5b"
+version = "0.1.0"
+
+[[package]]
+name = "j5c"
+version = "0.1.0"
 
 [[package]]
 name = "log"

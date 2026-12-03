@@ -15,7 +15,7 @@ import { useState, type ReactNode } from "react";
 
 import { httpArchitectureClient, type ArchitectureClient, type ArchitectureResponse, type Component } from "@/api/architecture";
 import { TRANSPORT_LABEL, callNoun, endpointNoun, linkedCount, linkedPercent, neverCalledLabel, neverScoped } from "@/api/categories";
-import { httpClient, type ApiClient, type EndpointsResponse, type TransportSummary } from "@/api/endpoints";
+import { httpClient, type ApiClient, type EndpointsResponse, type EntrySummary, type TransportSummary } from "@/api/endpoints";
 import type { SchemaSummary } from "@/api/schema";
 import { fetchUnread, type UnreadCounts, type UnreadFetcher } from "@/api/unread";
 import { API_AREAS, DATA_AREAS, NotReadLines, notReadFrameworks } from "@/components/NotReadLine";
@@ -352,6 +352,42 @@ function TransportNumbers({ t, scope }: { t: TransportSummary; scope: string }) 
   );
 }
 
+/** entryFramework names a CLI framework or MCP library in the Interfaces
+ * line (T104 row EF-41): "declared" is a declared dispatch. */
+function entryFramework(f: string): string {
+  return f === "declared" ? "declared dispatch" : f;
+}
+
+/** entryLine is "3 command-line commands (cobra)" or "2 MCP tools
+ * (fastmcp, mcp_python)" (row EF-41). */
+export function entryLine(t: EntrySummary): string {
+  const noun = t.transport === "cli" ? (t.endpoint_count === 1 ? "command-line command" : "command-line commands") : t.endpoint_count === 1 ? "MCP tool" : "MCP tools";
+  const frameworks = t.frameworks.length > 0 ? ` (${t.frameworks.map(entryFramework).join(", ")})` : "";
+  return `${formatCount(t.endpoint_count)} ${noun}${frameworks}`;
+}
+
+/** ENTRY_CALLERS is the one line under the CLI and MCP numbers: their
+ * callers are not modelled, so there is no linked or never-called number
+ * (row EF-41). */
+export const ENTRY_CALLERS = "Invoked from outside the repository (shell, MCP client); callers not modelled.";
+
+/** EntryNumbers lists the CLI commands and MCP tools found, or nothing
+ * when there are none (T104 EF). */
+function EntryNumbers({ entries }: { entries: EntrySummary[] }) {
+  const found = entries.filter((t) => t.endpoint_count > 0);
+  if (found.length === 0) return null;
+  return (
+    <div className="grid gap-1" data-testid="overview-entry-points">
+      {found.map((t) => (
+        <p key={t.transport} className="m-0" data-testid={`overview-entry-${t.transport}`}>
+          {entryLine(t)}
+        </p>
+      ))}
+      <p className="m-0 text-muted-foreground">{ENTRY_CALLERS}</p>
+    </div>
+  );
+}
+
 /** rootKey normalises a root or component directory for comparison. */
 function rootKey(dir: string): string {
   const d = dir.replace(/\/+$/, "");
@@ -404,6 +440,7 @@ export function InterfacesCard({ request, arch }: { request: RequestResult<Endpo
               false,
             )}
           </p>
+          <EntryNumbers entries={r.entry_transports} />
           <NotReadLines frameworks={notRead} />
           {inCode.length > 0 && <p className="m-0 text-muted-foreground">In-code calls are counted, not drawn: {inCode.join(" and ")} inside components.</p>}
           <More href="#/architecture">Open the map</More>
@@ -420,6 +457,7 @@ export function InterfacesCard({ request, arch }: { request: RequestResult<Endpo
               ))}
             </div>
           ))}
+          <EntryNumbers entries={r.entry_transports} />
           <NotReadLines frameworks={notRead} />
           <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-2.5 text-muted-foreground">
             <span data-testid="overview-none-found">{empty.length > 0 ? `${empty.map((t) => TRANSPORT_LABEL[t.transport]).join(", ")}: none found ${filesWhere(r.scope)}` : ""}</span>

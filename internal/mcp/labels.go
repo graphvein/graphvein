@@ -50,6 +50,8 @@ var legend = map[string]map[string]string{
 		"missing":    "the route names a handler that is not stored",
 		"inline":     "the handler is an inline function",
 		"unresolved": "no handler was resolved",
+		"none":       "the framework runs no function for this command (a group or a command without a run function)",
+		"executable": "a separate program runs this command (an executable subcommand)",
 	},
 	"shape": {
 		"not_read":      "this part of the request or response was not read: no claim either way",
@@ -93,6 +95,19 @@ var legend = map[string]map[string]string{
 		"anonymous":          "the server action has no name",
 		"inline":             "the server action is inline",
 		"unread_use":         "an unread use may reach it: may be called, never 'not called'",
+		// T104 EF (row EF-24, EF-26): CLI commands and MCP tools.
+		"hidden":                   "the command is hidden from the program's help",
+		"deprecated":               "the command is marked deprecated",
+		"not_runnable":             "the framework runs nothing for the command itself (a group)",
+		"handler_unproven":         "a handler is named but does not resolve to a stored function",
+		"handler_executable":       "a separate program runs the command",
+		"version_unknown":          "the claim depends on a library version the manifests do not fix",
+		"registered_conditionally": "the command or tool is registered conditionally: it may not be served",
+		"registration_shadowed":    "another registration of the same name wins: this one is not served",
+		"runtime_changed":          "the code changes the tool table at run time (disable, remove, rename): the tool may not be served",
+		"task":                     "the tool is registered as a task tool",
+		"served_names_unknown":     "the tool is served through a composition whose names are not literal: other served names may exist",
+		"not_served":               "no server proven to serve the tool's router",
 	},
 	"path": {
 		"prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",

@@ -1,0 +1,85 @@
+{
+  "api_version": 0,
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-67"
+    }
+  },
+  "repository": "entry",
+  "root": null,
+  "scope": "all",
+  "transports": [
+    {
+      "callers_precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "calls": {
+        "by_status": {},
+        "edges_from_unlinked": 0,
+        "linked_without_edge": 0,
+        "total": 0,
+        "unknown_scope": 0
+      },
+      "calls_modelled": false,
+      "endpoint_count": 2,
+      "endpoints": [
+        {
+          "destructive": null,
+          "file": "py/entry_py/server.py",
+          "flags": [],
+          "handler": "function",
+          "handler_id": "function:py/entry_py/server.py#search",
+          "id": "mcp_tool:py/entry_py/server.py#TOOL%20search",
+          "library": "fastmcp",
+          "line": 1,
+          "name": "TOOL search",
+          "read_only": true,
+          "scope": null,
+          "served_names": [
+            "docs_search"
+          ],
+          "title": "Search",
+          "tool": "search",
+          "version_basis": null
+        },
+        {
+          "destructive": true,
+          "file": "py/entry_py/server.py",
+          "flags": [
+            "runtime_changed"
+          ],
+          "handler": "function",
+          "handler_id": "function:py/entry_py/server.py#delete",
+          "id": "mcp_tool:py/entry_py/server.py#TOOL%20delete",
+          "library": "mcp_python",
+          "line": 5,
+          "name": "TOOL delete",
+          "read_only": null,
+          "scope": null,
+          "served_names": null,
+          "title": null,
+          "tool": "delete",
+          "version_basis": null
+        }
+      ],
+      "frameworks": [
+        "fastmcp",
+        "mcp_python"
+      ],
+      "never_called": null,
+      "openapi": null,
+      "precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "roots": [],
+      "transport": "mcp"
+    }
+  ]
+}

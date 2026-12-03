@@ -75,10 +75,19 @@ const (
 	unreadUnrootedCrate   = "unrooted_crate_path"
 	unreadCfgModule       = "cfg_module_alternatives"
 	unreadNamespaces      = "namespace_candidates"
+	// unreadConfiguredFallback: a leaf whose resolution reads configured
+	// code that a candidate of lower precedence could replace (T113
+	// Revision 6, rows RS-I1 to RS-I3).
+	unreadConfiguredFallback = "configured_fallback"
+	// unreadMacroGlob: a leaf whose resolution takes a name only a glob
+	// import supplies, in a module with an item macro (T113 Revision 7,
+	// rows RS-I1 and RS-I2): the macro may expand to an item that shadows
+	// the glob.
+	unreadMacroGlob = "macro_glob"
 )
 
 // unreadForms lists every default-branch form, for the contract test.
-var unreadForms = []string{unreadSyntaxError, unreadLoneCR, unreadLocalItem, unreadBlockModule, unreadImplAssoc, unreadEdition2015, unreadEditionUnknown, unreadExternalGlob, unreadUndeclaredCrate, unreadUndecidedCrate, unreadExternAlias, unreadMacroName, unreadUnrootedCrate, unreadCfgModule, unreadNamespaces}
+var unreadForms = []string{unreadSyntaxError, unreadLoneCR, unreadLocalItem, unreadBlockModule, unreadImplAssoc, unreadEdition2015, unreadEditionUnknown, unreadExternalGlob, unreadUndeclaredCrate, unreadUndecidedCrate, unreadExternAlias, unreadMacroName, unreadUnrootedCrate, unreadCfgModule, unreadNamespaces, unreadConfiguredFallback, unreadMacroGlob}
 
 // structureTagHook is a test-only hook: every branch of the contract reports
 // its row id. It is nil in production.

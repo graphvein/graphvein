@@ -10,6 +10,8 @@ import endpointNever from "../../../internal/server/testdata/api-endpoint-route-
 import endpointTestOnly from "../../../internal/server/testdata/api-endpoint-route-test-only.golden.json";
 import endpointRoute from "../../../internal/server/testdata/api-endpoint-route.golden.json";
 import endpointsAll from "../../../internal/server/testdata/api-endpoints-all.golden.json";
+import endpointsCli from "../../../internal/server/testdata/api-endpoints-cli.golden.json";
+import endpointsMcp from "../../../internal/server/testdata/api-endpoints-mcp.golden.json";
 import endpointsProduction from "../../../internal/server/testdata/api-endpoints-production.golden.json";
 import endpointsRoot from "../../../internal/server/testdata/api-endpoints-root.golden.json";
 import statusesCalls from "../../../internal/server/testdata/api-statuses-calls.golden.json";
@@ -38,6 +40,8 @@ export const ENDPOINTS_GOLDENS = {
   "api-endpoints-root": endpointsRoot,
   "api-statuses-endpoints": statusesEndpoints,
   "unknown-prefix-endpoints": upEndpoints,
+  "api-endpoints-cli": endpointsCli,
+  "api-endpoints-mcp": endpointsMcp,
 } as const;
 
 export const DETAIL_GOLDENS = {

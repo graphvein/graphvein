@@ -94,7 +94,7 @@ func overviewTool(ctx context.Context, s *Server, in overviewArgs, e *Envelope) 
 			if known, _ := m["known"].(bool); !known {
 				e.unknown("MC-28", "frameworks_not_read_unknown", "frameworks declared and not read: not known ("+orDefault(str(m["reason"]), "no reason given")+")", nil)
 			} else if list := listOf(m["frameworks"]); len(list) > 0 {
-				e.unknown("MC-28", "frameworks_not_read", fmt.Sprintf("%d frameworks declared in manifests are not read: their routes, procedures or tables are not in this answer (declared only; this does not say they are used)", len(list)), list)
+				e.unknown("MC-28", "frameworks_not_read", fmt.Sprintf("%d frameworks declared in manifests are not read: their routes, procedures, tables, CLI commands or MCP tools are not in this answer (declared only; this does not say they are used)", len(list)), list)
 			}
 		case "components":
 			for _, c := range listOf(val) {

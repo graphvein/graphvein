@@ -1,6 +1,6 @@
 # ADR 0094 - Default soft memory limit
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-11-30)
 
 ## Context
 

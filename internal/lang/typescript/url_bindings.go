@@ -2,6 +2,7 @@ package typescript
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/lang/facts"
@@ -34,6 +35,28 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 	// leaks are the escapes that are no export form (row CP-11): only
 	// they mark a binding Leaked, which the URL evaluator reads.
 	leaks := map[mutation]bool{}
+	// contentEscapes are the escapes that are no property value of a
+	// direct fetch's inline init object (rows FI-11, FI-13): only they
+	// mark a binding ContentEscaped. initValues are those property values,
+	// escapes of content only when the fetch name is bound at the call.
+	contentEscapes := map[mutation]bool{}
+	// bodyMutators are the escapes that are a statement `O.append(x, y)`,
+	// `O.set(x, y)` or `O.delete(x)` (row FI-17): they mark a binding
+	// BodyMutated instead of ContentEscaped.
+	bodyMutators := map[mutation]bool{}
+	// bodyBlobs are the Blob and File constructors of three-argument
+	// mutator statements (row FI-17, BodyBlobs). heldBodies are the
+	// references that are the `body` property value of a const init
+	// object's initializer (row FI-18): once every reference is known,
+	// each marks its binding InitBody when the init object has no
+	// reference but direct fetch init arguments, else ContentEscaped.
+	// otherUses are the references that are no such init argument.
+	bodyBlobs := map[mutation][]string{}
+	type heldBody struct {
+		at, holder mutation
+	}
+	var heldBodies []heldBody
+	otherUses := map[mutation]bool{}
 	// aliasUses are the member read chains and spread sources row CP-9
 	// reads as an alias of a member path (aliasUse); dynamicCode are the
 	// references to an unbound eval or Function (by name, or as a member
@@ -59,6 +82,7 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 		receiver string
 	}
 	var viaFetch []fetchArgument
+	var initValues []fetchArgument
 	// aliases are parameters whose default is a plain identifier; frames
 	// record which functions read `arguments` (an alias of every
 	// parameter), open the frames enclosing the node being walked.
@@ -151,6 +175,18 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 			safe, receiver := fetchSafeReference(stack)
 			if !safe {
 				escapes[mutation{scope, n.Text}] = true
+				if receiver, ok := fetchInitValue(stack); ok {
+					initValues = append(initValues, fetchArgument{mutation{scope, n.Text}, receiver})
+				} else if ok, blob := bodyMutatorStatement(stack); ok {
+					bodyMutators[mutation{scope, n.Text}] = true
+					if blob != "" && !slices.Contains(bodyBlobs[mutation{scope, n.Text}], blob) {
+						bodyBlobs[mutation{scope, n.Text}] = append(bodyBlobs[mutation{scope, n.Text}], blob)
+					}
+				} else if holder, ok := initObjectBody(stack); ok {
+					heldBodies = append(heldBodies, heldBody{mutation{scope, n.Text}, mutation{scope, holder}})
+				} else {
+					contentEscapes[mutation{scope, n.Text}] = true
+				}
 				if !exportReference(stack) {
 					leaks[mutation{scope, n.Text}] = true
 					if path, ok := receiverPath(stack); ok {
@@ -163,6 +199,9 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 				}
 			} else if receiver != "" {
 				viaFetch = append(viaFetch, fetchArgument{mutation{scope, n.Text}, receiver})
+			}
+			if !safe || receiver == "" {
+				otherUses[mutation{scope, n.Text}] = true
 			}
 			if safe {
 				if use, ok := memberAlias(stack); ok {
@@ -219,6 +258,7 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 				for _, c := range n.Children {
 					if name := c.Fields["name"]; c.Kind == "variable_declarator" && name != nil && name.Kind == "identifier" {
 						escapes[mutation{scope, name.Text}] = true
+						contentEscapes[mutation{scope, name.Text}] = true
 					}
 				}
 			}
@@ -453,6 +493,12 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 		if _, _, bound := urlBinding(r, f.at.scope, f.receiver); bound {
 			escapes[f.at] = true
 			leaks[f.at] = true
+			contentEscapes[f.at] = true
+		}
+	}
+	for _, f := range initValues {
+		if _, _, bound := urlBinding(r, f.at.scope, f.receiver); bound {
+			contentEscapes[f.at] = true
 		}
 	}
 	// A parameter alias escapes when a reference resolving to the
@@ -477,11 +523,37 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 			}
 			escapes[a.source] = true
 			leaks[a.source] = true
+			contentEscapes[a.source] = true
 			if at, ok := resolve(a.source); ok {
 				escapedAt[mutation{at, a.source.name}] = true
 			}
 			changed = true
 		}
+	}
+	// Row FI-18: a body held by a const init object is read only by the
+	// Request constructor when the init object has no reference but the
+	// init argument of a direct fetch whose name is unbound at the call
+	// (a bound fetch name marks the argument escaped above).
+	usedAt := map[mutation]bool{}
+	for m := range otherUses {
+		if at, ok := resolve(m); ok {
+			usedAt[mutation{at, m.name}] = true
+		}
+	}
+	for m := range escapes {
+		if at, ok := resolve(m); ok {
+			usedAt[mutation{at, m.name}] = true
+		}
+	}
+	initBodies := map[mutation]bool{}
+	for _, h := range heldBodies {
+		b, at, ok := urlBinding(r, h.holder.scope, h.holder.name)
+		v := b.Evaluation
+		if !ok || usedAt[mutation{at, h.holder.name}] || v == nil || !v.Constant || !v.Single || v.Value.Kind != "object" {
+			contentEscapes[h.at] = true
+			continue
+		}
+		initBodies[h.at] = true
 	}
 	for m := range escapes {
 		for at := m.scope; at >= 0; at = r.URLScopes[at].Parent {
@@ -489,6 +561,15 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 				if b.Evaluation != nil {
 					b.Evaluation.Escaped = true
 					b.Evaluation.Leaked = b.Evaluation.Leaked || leaks[m]
+					b.Evaluation.ContentEscaped = b.Evaluation.ContentEscaped || contentEscapes[m]
+					b.Evaluation.BodyMutated = b.Evaluation.BodyMutated || bodyMutators[m]
+					b.Evaluation.InitBody = b.Evaluation.InitBody || initBodies[m]
+					for _, blob := range bodyBlobs[m] {
+						if !slices.Contains(b.Evaluation.BodyBlobs, blob) {
+							b.Evaluation.BodyBlobs = append(b.Evaluation.BodyBlobs, blob)
+							slices.Sort(b.Evaluation.BodyBlobs)
+						}
+					}
 				}
 				break
 			}
@@ -710,6 +791,151 @@ func fetchSafeReference(stack []*parse.Node) (bool, string) {
 	return true, ""
 }
 
+// bodyMutatorStatement reports whether the identifier at the end of stack
+// is the receiver of a statement `O.append(x, y)`, `O.set(x, y)` or
+// `O.delete(x)` (row FI-17 of docs/extract/clients.md): the whole
+// expression statement is the call, the callee a plain non-optional
+// member `O.m` of the bare identifier, and the arguments exactly two
+// (append, set) or one (delete), none a spread. These are the built-in
+// mutators of FormData and URLSearchParams, which validate their
+// arguments when called and cannot make the object a stream.
+//
+// T111 Part B Revision 3: `append` and `set` may also take three
+// arguments when the second is a direct `new Blob(…)` or `new File(…)`
+// (no type arguments, no spread argument); blob then names that
+// constructor, which the reader requires to be the global, on a
+// FormData. Any other three-argument form throws for a non-Blob value
+// and stays refused.
+func bodyMutatorStatement(stack []*parse.Node) (bool, string) {
+	at := len(stack) - 1
+	if at < 3 || stack[at].Kind != "identifier" {
+		return false, ""
+	}
+	member, call, statement := stack[at-1], stack[at-2], stack[at-3]
+	if member.Kind != "member_expression" || member.Fields["object"] != stack[at] || modelOptional(member) {
+		return false, ""
+	}
+	want := 0
+	switch text(member.Fields["property"]) {
+	case "append", "set":
+		want = 2
+	case "delete":
+		want = 1
+	default:
+		return false, ""
+	}
+	if member.Fields["property"].Kind != "property_identifier" {
+		return false, ""
+	}
+	if call.Kind != "call_expression" || call.Fields["function"] != member || modelOptional(call) || call.Fields["type_arguments"] != nil {
+		return false, ""
+	}
+	args := call.Fields["arguments"]
+	if args == nil || args.Kind != "arguments" {
+		return false, ""
+	}
+	var list []*parse.Node
+	for _, c := range args.Children {
+		switch c.Kind {
+		case "comment":
+			continue
+		case "spread_element":
+			return false, ""
+		}
+		list = append(list, c)
+	}
+	blob := ""
+	if want == 2 && len(list) == 3 {
+		blob = blobConstruction(list[1])
+		if blob == "" {
+			return false, ""
+		}
+	} else if len(list) != want {
+		return false, ""
+	}
+	if statement.Kind != "expression_statement" {
+		return false, ""
+	}
+	for _, c := range statement.Children {
+		if c.Kind != "comment" && c != call {
+			return false, ""
+		}
+	}
+	return true, blob
+}
+
+// blobConstruction returns "Blob" or "File" when n is a direct `new
+// Blob(…)` or `new File(…)` with a plain identifier constructor, no type
+// arguments and no spread argument (row FI-17, T111 Part B Revision 3),
+// and "" otherwise.
+func blobConstruction(n *parse.Node) string {
+	if n == nil || n.Kind != "new_expression" || n.Fields["type_arguments"] != nil {
+		return ""
+	}
+	constructor := n.Fields["constructor"]
+	if constructor == nil || constructor.Kind != "identifier" || constructor.Text != "Blob" && constructor.Text != "File" {
+		return ""
+	}
+	if args := n.Fields["arguments"]; args != nil {
+		for _, c := range args.Children {
+			if c.Kind == "spread_element" {
+				return ""
+			}
+		}
+	}
+	return constructor.Text
+}
+
+// initObjectBody reports whether the reference at the end of stack is the
+// `body` property value (`{body: B}` or `{body}`, through parentheses and
+// type assertions) of an object literal that is the whole initializer of
+// a variable declarator with an identifier name (row FI-18 of
+// docs/extract/clients.md, T111 Part B Revision 3), and names that
+// declarator's binding, the init object. Whether the init object is a
+// const read only as a direct fetch's init argument is checked once every
+// reference is known.
+func initObjectBody(stack []*parse.Node) (string, bool) {
+	transparent := func(k string) bool {
+		return k == "parenthesized_expression" || k == "non_null_expression" || k == "as_expression" || k == "satisfies_expression" || k == "type_assertion"
+	}
+	at := len(stack) - 1
+	switch stack[at].Kind {
+	case "shorthand_property_identifier":
+		if stack[at].Text != "body" {
+			return "", false
+		}
+	case "identifier":
+		for at > 0 && transparent(stack[at-1].Kind) {
+			at--
+		}
+		if at == 0 || stack[at-1].Kind != "pair" || stack[at-1].Fields["value"] != stack[at] {
+			return "", false
+		}
+		key := stack[at-1].Fields["key"]
+		if key == nil || key.Kind != "property_identifier" || key.Text != "body" {
+			return "", false
+		}
+		at--
+	default:
+		return "", false
+	}
+	if at == 0 || stack[at-1].Kind != "object" {
+		return "", false
+	}
+	at--
+	for at > 0 && transparent(stack[at-1].Kind) {
+		at--
+	}
+	if at == 0 || stack[at-1].Kind != "variable_declarator" || stack[at-1].Fields["value"] != stack[at] {
+		return "", false
+	}
+	name := stack[at-1].Fields["name"]
+	if name == nil || name.Kind != "identifier" {
+		return "", false
+	}
+	return name.Text, true
+}
+
 // directFetchCallee returns the root name of a direct fetch callee (bare
 // fetch, or window/globalThis/self.fetch), or "" for any other callee.
 func directFetchCallee(f *parse.Node) string {
@@ -727,6 +953,59 @@ func directFetchCallee(f *parse.Node) string {
 		return o.Text
 	}
 	return ""
+}
+
+// fetchInitValue reports whether the reference at the end of stack is a
+// property value of an object literal that is the second argument of a
+// direct fetch (`fetch(u, {headers: H})`, `fetch(u, {body})`, through
+// parentheses and type assertions): the Request constructor reads it and
+// writes nothing into it, so for rows FI-11 and FI-13 it is the read
+// itself, not an escape of the value's content. The second result names
+// the callee's root name, which must be unbound at the call (as for
+// fetchSafeReference).
+func fetchInitValue(stack []*parse.Node) (string, bool) {
+	transparent := func(k string) bool {
+		return k == "parenthesized_expression" || k == "non_null_expression" || k == "as_expression" || k == "satisfies_expression" || k == "type_assertion"
+	}
+	at := len(stack) - 1
+	switch stack[at].Kind {
+	case "shorthand_property_identifier":
+	case "identifier":
+		for at > 0 && transparent(stack[at-1].Kind) {
+			at--
+		}
+		if at == 0 || stack[at-1].Kind != "pair" || stack[at-1].Fields["value"] != stack[at] {
+			return "", false
+		}
+		at--
+	default:
+		return "", false
+	}
+	if at == 0 || stack[at-1].Kind != "object" {
+		return "", false
+	}
+	at--
+	for at > 0 && transparent(stack[at-1].Kind) {
+		at--
+	}
+	if at < 2 || stack[at-1].Kind != "arguments" || stack[at-2].Kind != "call_expression" {
+		return "", false
+	}
+	call := stack[at-2]
+	receiver := directFetchCallee(call.Fields["function"])
+	if receiver == "" {
+		return "", false
+	}
+	var args []*parse.Node
+	for _, c := range stack[at-1].Children {
+		if c.Kind != "comment" {
+			args = append(args, c)
+		}
+	}
+	if len(args) < 2 || args[1] != stack[at] {
+		return "", false
+	}
+	return receiver, true
 }
 
 // unwrapTransparent strips parentheses and type assertions from n.

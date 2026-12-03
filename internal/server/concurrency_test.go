@@ -269,7 +269,9 @@ func endpointCount(t *testing.T, rec *httptest.ResponseRecorder) int {
 	}
 	n := 0
 	for _, tr := range list.Transports {
-		n += tr.EndpointCount
+		if tr.EndpointCount != nil {
+			n += *tr.EndpointCount
+		}
 	}
 	return n
 }

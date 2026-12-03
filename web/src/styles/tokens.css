@@ -2,8 +2,9 @@
    (the T016 M5 mockup, an internal design record): shadcn base, brand, transports,
    call statuses, freshness, methods, overlay, radius, fonts and sidebar
    width. Values are HSL triplets used as hsl(var(--name)); their WCAG AA
-   text contrast was checked in M5. The dark block follows the OS setting
-   (no theme toggle yet). Tokens the shell does not use yet (transports,
+   text contrast was checked in M5. The dark block applies when <html> has
+   data-theme="dark": this browser's Appearance choice, or the OS setting
+   when the choice is System (lib/themeChoice.ts, public/theme.js). Tokens the shell does not use yet (transports,
    call statuses, methods) are here so later views only consume them.
    T016d2 changed --wrapper* (M5's blue was too close to --http) to an
    olive family and added --other* for the further status categories
@@ -60,7 +61,7 @@
   --card-foreground: var(--foreground); --popover-foreground: var(--foreground);
   --accent-foreground: var(--foreground); --destructive: var(--unmatched);
 }
-@media (prefers-color-scheme: dark) { :root {
+[data-theme="dark"]:root {
   /* Graphvein dark: indigo-tinted ink instead of neutral zinc */
   --background: 234 24% 7%; --foreground: 232 33% 95%;
   --card: 234 22% 9.5%; --popover: 234 22% 10.5%;
@@ -83,5 +84,5 @@
   --code-bg: 234 24% 7%; --code-hl: 246 45% 19%; --code-sp: 246 55% 36%;
   --edge: 232 14% 72%; --canvas: 234 24% 6%; --dotgrid: 234 14% 17%;
   color-scheme: dark;
-} }
+}
 @media (max-width: 1400px) { :root { --sbw: 204px; } }

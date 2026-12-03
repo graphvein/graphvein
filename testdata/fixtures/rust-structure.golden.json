@@ -71,6 +71,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "rust_structure_unread",
+      "file": "app/src/cfgfall/user.rs",
+      "message": "3 Rust declarations, modules or import leaves are outside the structural claim contract and claim nothing (configured_fallback=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "structure_unrooted",
       "file": "app/src/included.rs",
       "message": "no crate root of a read Cargo.toml reaches this file: its declarations are read, its imports are not resolved as a crate member, and its file label is best_effort (precision row PL-L4)",
@@ -158,6 +165,13 @@
       "code": "rust_structure_unread",
       "file": "app/src/main.rs",
       "message": "1 Rust declarations, modules or import leaves are outside the structural claim contract and claim nothing (undeclared_crate=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "rust_structure_unread",
+      "file": "app/src/mglob/user.rs",
+      "message": "1 Rust declarations, modules or import leaves are outside the structural claim contract and claim nothing (macro_glob=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -789,6 +803,120 @@
       "provenance": "fact",
       "source": "file:app/src/both/mod.rs#app%2Fsrc%2Fboth%2Fmod.rs",
       "target": "function:app/src/both/mod.rs#b",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/cfgfall.rs",
+          "span": {
+            "end_column": 5,
+            "end_line": 15,
+            "start_column": 4,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/src/cfgfall.rs#app%2Fsrc%2Fcfgfall.rs",
+      "target": "function:app/src/cfgfall.rs#m.f",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/cfgfall/gated.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/src/cfgfall/gated.rs#app%2Fsrc%2Fcfgfall%2Fgated.rs",
+      "target": "function:app/src/cfgfall/gated.rs#g",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/cfgfall/gated.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/src/cfgfall/gated.rs#app%2Fsrc%2Fcfgfall%2Fgated.rs",
+      "target": "function:app/src/cfgfall/gated.rs#h",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/cfgfall/other.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/src/cfgfall/other.rs#app%2Fsrc%2Fcfgfall%2Fother.rs",
+      "target": "function:app/src/cfgfall/other.rs#f",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/cfgfall/other.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/src/cfgfall/other.rs#app%2Fsrc%2Fcfgfall%2Fother.rs",
+      "target": "function:app/src/cfgfall/other.rs#g",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/cfgfall/user.rs",
+          "span": {
+            "end_column": 26,
+            "end_line": 14,
+            "start_column": 4,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/src/cfgfall/user.rs#app%2Fsrc%2Fcfgfall%2Fuser.rs",
+      "target": "trait:app/src/cfgfall/user.rs#serde.Serialize",
       "type": "edge"
     },
     {
@@ -1796,6 +1924,44 @@
       "provenance": "fact",
       "source": "file:app/src/main.rs#app%2Fsrc%2Fmain.rs",
       "target": "function:app/src/main.rs#main",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/mglob.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 17,
+            "start_column": 0,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/src/mglob.rs#app%2Fsrc%2Fmglob.rs",
+      "target": "function:app/src/mglob.rs#h",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/mglob.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/src/mglob.rs#app%2Fsrc%2Fmglob.rs",
+      "target": "macro:app/src/mglob.rs#mk",
       "type": "edge"
     },
     {
@@ -3596,6 +3762,166 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "app/src/cfgfall.rs",
+          "span": {
+            "end_column": 14,
+            "end_line": 31,
+            "start_column": 0,
+            "start_line": 31
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/cfgfall.rs#app%2Fsrc%2Fcfgfall.rs",
+      "target": "external:.#cargo%3Aserde",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/cfgfall.rs",
+          "span": {
+            "end_column": 37,
+            "end_line": 24,
+            "start_column": 4,
+            "start_line": 24
+          }
+        },
+        {
+          "file": "app/src/cfgfall.rs",
+          "span": {
+            "end_column": 14,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/cfgfall.rs#app%2Fsrc%2Fcfgfall.rs",
+      "target": "file:app/src/cfgfall/gated.rs#app%2Fsrc%2Fcfgfall%2Fgated.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/cfgfall.rs",
+          "span": {
+            "end_column": 19,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/cfgfall.rs#app%2Fsrc%2Fcfgfall.rs",
+      "target": "file:app/src/cfgfall/gated_user.rs#app%2Fsrc%2Fcfgfall%2Fgated_user.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/cfgfall.rs",
+          "span": {
+            "end_column": 37,
+            "end_line": 17,
+            "start_column": 4,
+            "start_line": 17
+          }
+        },
+        {
+          "file": "app/src/cfgfall.rs",
+          "span": {
+            "end_column": 37,
+            "end_line": 26,
+            "start_column": 4,
+            "start_line": 26
+          }
+        },
+        {
+          "file": "app/src/cfgfall.rs",
+          "span": {
+            "end_column": 14,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/cfgfall.rs#app%2Fsrc%2Fcfgfall.rs",
+      "target": "file:app/src/cfgfall/other.rs#app%2Fsrc%2Fcfgfall%2Fother.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/cfgfall.rs",
+          "span": {
+            "end_column": 13,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/cfgfall.rs#app%2Fsrc%2Fcfgfall.rs",
+      "target": "file:app/src/cfgfall/user.rs#app%2Fsrc%2Fcfgfall%2Fuser.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/cfgfall/gated_user.rs",
+          "span": {
+            "end_column": 37,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/cfgfall/gated_user.rs#app%2Fsrc%2Fcfgfall%2Fgated_user.rs",
+      "target": "external:.#cargo%3Aserde",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/cfgfall/gated_user.rs",
+          "span": {
+            "end_column": 29,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/cfgfall/gated_user.rs#app%2Fsrc%2Fcfgfall%2Fgated_user.rs",
+      "target": "file:app/src/cfgfall/gated.rs#app%2Fsrc%2Fcfgfall%2Fgated.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "app/src/globbed.rs",
           "span": {
             "end_column": 21,
@@ -3685,6 +4011,25 @@
       "provenance": "fact",
       "source": "file:app/src/lib.rs#app%2Fsrc%2Flib.rs",
       "target": "file:app/src/bom.rs#app%2Fsrc%2Fbom.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/lib.rs",
+          "span": {
+            "end_column": 16,
+            "end_line": 79,
+            "start_column": 0,
+            "start_line": 79
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/lib.rs#app%2Fsrc%2Flib.rs",
+      "target": "file:app/src/cfgfall.rs#app%2Fsrc%2Fcfgfall.rs",
       "type": "edge"
     },
     {
@@ -3883,6 +4228,25 @@
       "provenance": "fact",
       "source": "file:app/src/lib.rs#app%2Fsrc%2Flib.rs",
       "target": "file:app/src/lonecr.rs#app%2Fsrc%2Flonecr.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/lib.rs",
+          "span": {
+            "end_column": 14,
+            "end_line": 80,
+            "start_column": 0,
+            "start_line": 80
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/lib.rs#app%2Fsrc%2Flib.rs",
+      "target": "file:app/src/mglob.rs#app%2Fsrc%2Fmglob.rs",
       "type": "edge"
     },
     {
@@ -4252,6 +4616,63 @@
       "provenance": "fact",
       "source": "file:app/src/main.rs#app%2Fsrc%2Fmain.rs",
       "target": "file:app/src/net/client.rs#app%2Fsrc%2Fnet%2Fclient.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/mglob.rs",
+          "span": {
+            "end_column": 33,
+            "end_line": 20,
+            "start_column": 0,
+            "start_line": 20
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/mglob.rs#app%2Fsrc%2Fmglob.rs",
+      "target": "file:app/src/cfgfall/other.rs#app%2Fsrc%2Fcfgfall%2Fother.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/mglob.rs",
+          "span": {
+            "end_column": 13,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/mglob.rs#app%2Fsrc%2Fmglob.rs",
+      "target": "file:app/src/mglob/user.rs#app%2Fsrc%2Fmglob%2Fuser.rs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/mglob/user.rs",
+          "span": {
+            "end_column": 20,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/src/mglob/user.rs#app%2Fsrc%2Fmglob%2Fuser.rs",
+      "target": "file:app/src/mglob.rs#app%2Fsrc%2Fmglob.rs",
       "type": "edge"
     },
     {
@@ -5118,7 +5539,7 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
-      "content_hash": "sha256:75e4e0637b39e44d58312e2a1ccbdb968164197351936d1394b70706320a63e6",
+      "content_hash": "sha256:018d3a34217d830cc4fd9460d09f2701c249490c2fd58dc0d0f1afc34f774d74",
       "file": "README.md",
       "identity": "file:README.md#README.md",
       "kind": "file",
@@ -5127,7 +5548,7 @@
       "qualified_name": "README.md",
       "span": {
         "end_column": 0,
-        "end_line": 56,
+        "end_line": 58,
         "start_column": 0,
         "start_line": 1
       },
@@ -5602,6 +6023,116 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
+      "content_hash": "sha256:0e17ed9621bbb11bf2e5faad5ef85d792d6396959fa3f1dceb391c9b6a7e9bd2",
+      "file": "app/src/cfgfall.rs",
+      "identity": "file:app/src/cfgfall.rs#app%2Fsrc%2Fcfgfall.rs",
+      "kind": "file",
+      "level": 3,
+      "name": "cfgfall.rs",
+      "qualified_name": "app/src/cfgfall.rs",
+      "span": {
+        "end_column": 0,
+        "end_line": 32,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:504cc8d40eeda49adf81fc5b5d47ab50c7139e02659614649c2af797a2d6e13a",
+      "file": "app/src/cfgfall/gated.rs",
+      "identity": "file:app/src/cfgfall/gated.rs#app%2Fsrc%2Fcfgfall%2Fgated.rs",
+      "kind": "file",
+      "level": 3,
+      "name": "gated.rs",
+      "qualified_name": "app/src/cfgfall/gated.rs",
+      "span": {
+        "end_column": 0,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:46c9526e19487194682b8317f66a5f772749463e815d033a009065e121d2efe8",
+      "file": "app/src/cfgfall/gated_user.rs",
+      "identity": "file:app/src/cfgfall/gated_user.rs#app%2Fsrc%2Fcfgfall%2Fgated_user.rs",
+      "kind": "file",
+      "level": 3,
+      "name": "gated_user.rs",
+      "qualified_name": "app/src/cfgfall/gated_user.rs",
+      "span": {
+        "end_column": 0,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:a5b34d94c79671f8a03bb052b6f058a4ecf64216e80e3519cf62e40906d520a8",
+      "file": "app/src/cfgfall/other.rs",
+      "identity": "file:app/src/cfgfall/other.rs#app%2Fsrc%2Fcfgfall%2Fother.rs",
+      "kind": "file",
+      "level": 3,
+      "name": "other.rs",
+      "qualified_name": "app/src/cfgfall/other.rs",
+      "span": {
+        "end_column": 0,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:fe8f990e8aae19198525c33a7684b6413e867864277b2d6ed1c6f2d58cc313c5",
+      "file": "app/src/cfgfall/user.rs",
+      "identity": "file:app/src/cfgfall/user.rs#app%2Fsrc%2Fcfgfall%2Fuser.rs",
+      "kind": "file",
+      "level": 3,
+      "name": "user.rs",
+      "qualified_name": "app/src/cfgfall/user.rs",
+      "span": {
+        "end_column": 0,
+        "end_line": 18,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
       "content_hash": "sha256:95c06475a007ad0865419e3d590a68326ee4aed9a1c6369ed9a1c0ab8f665f3f",
       "file": "app/src/crlf.rs",
       "identity": "file:app/src/crlf.rs#app%2Fsrc%2Fcrlf.rs",
@@ -5777,7 +6308,7 @@
           }
         ]
       },
-      "content_hash": "sha256:905f2356407cc7d0dc992779d45b2568312cdc2c16121d52e65703807fd4b127",
+      "content_hash": "sha256:b341e7adec23d4379356778295529a4e701cb5c2e3269c6a34be543daa4b2d43",
       "file": "app/src/lib.rs",
       "identity": "file:app/src/lib.rs#app%2Fsrc%2Flib.rs",
       "kind": "file",
@@ -5786,7 +6317,7 @@
       "qualified_name": "app/src/lib.rs",
       "span": {
         "end_column": 0,
-        "end_line": 79,
+        "end_line": 81,
         "start_column": 0,
         "start_line": 1
       },
@@ -5928,6 +6459,50 @@
       "span": {
         "end_column": 0,
         "end_line": 5,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:711f8365c464ce7baaa839a132386ba687e329c8b7e9296b2df9304ed20b2e09",
+      "file": "app/src/mglob.rs",
+      "identity": "file:app/src/mglob.rs#app%2Fsrc%2Fmglob.rs",
+      "kind": "file",
+      "level": 3,
+      "name": "mglob.rs",
+      "qualified_name": "app/src/mglob.rs",
+      "span": {
+        "end_column": 0,
+        "end_line": 21,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:01a0531dd45b7a377abdb3084fac4b38ceaf1b3ff5c906854162391710820e2c",
+      "file": "app/src/mglob/user.rs",
+      "identity": "file:app/src/mglob/user.rs#app%2Fsrc%2Fmglob%2Fuser.rs",
+      "kind": "file",
+      "level": 3,
+      "name": "user.rs",
+      "qualified_name": "app/src/mglob/user.rs",
+      "span": {
+        "end_column": 0,
+        "end_line": 9,
         "start_column": 0,
         "start_line": 1
       },
@@ -7283,6 +7858,101 @@
     },
     {
       "attributes": {
+        "module": "m"
+      },
+      "content_hash": "sha256:0da4983ebb936b1adc20efcc2b30f25af8350ab4110e8b9bbe8f0cb379be9f03",
+      "file": "app/src/cfgfall.rs",
+      "identity": "function:app/src/cfgfall.rs#m.f",
+      "kind": "function",
+      "level": 4,
+      "name": "f",
+      "qualified_name": "m.f",
+      "span": {
+        "end_column": 5,
+        "end_line": 15,
+        "start_column": 4,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:abe6f1e69bcaeb9817e5fb53f37cdfa58c7e3cbcb7200e3c9d205a6ea33eca6b",
+      "file": "app/src/cfgfall/gated.rs",
+      "identity": "function:app/src/cfgfall/gated.rs#g",
+      "kind": "function",
+      "level": 4,
+      "name": "g",
+      "qualified_name": "g",
+      "span": {
+        "end_column": 1,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:fc0dc64f447177f5bad76c8e10606b20ca2de70ffbb97a3329eb2137ad9d6d20",
+      "file": "app/src/cfgfall/gated.rs",
+      "identity": "function:app/src/cfgfall/gated.rs#h",
+      "kind": "function",
+      "level": 4,
+      "name": "h",
+      "qualified_name": "h",
+      "span": {
+        "end_column": 1,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:c4d32896a6f312df3667bb3b7434d57660f066aafd802bd2b35423b1c3aeca08",
+      "file": "app/src/cfgfall/other.rs",
+      "identity": "function:app/src/cfgfall/other.rs#f",
+      "kind": "function",
+      "level": 4,
+      "name": "f",
+      "qualified_name": "f",
+      "span": {
+        "end_column": 1,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:61f5deaa4c3feaed305ce6ffdb7ce3b0920502265a429cf721f16a5b54e789b9",
+      "file": "app/src/cfgfall/other.rs",
+      "identity": "function:app/src/cfgfall/other.rs#g",
+      "kind": "function",
+      "level": 4,
+      "name": "g",
+      "qualified_name": "g",
+      "span": {
+        "end_column": 1,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
         "module": ""
       },
       "content_hash": "sha256:beb13ca99880a1f8927cd75b43de2649848f7c8669b1bcdd5889c078b64e4004",
@@ -7858,6 +8528,25 @@
         "end_line": 4,
         "start_column": 0,
         "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:a9ec40a5a81e8487348be7fc13da56f54dc8470309ec45c9b5e936548afeeb82",
+      "file": "app/src/mglob.rs",
+      "identity": "function:app/src/mglob.rs#h",
+      "kind": "function",
+      "level": 4,
+      "name": "h",
+      "qualified_name": "h",
+      "span": {
+        "end_column": 1,
+        "end_line": 17,
+        "start_column": 0,
+        "start_line": 15
       },
       "type": "node"
     },
@@ -8640,6 +9329,25 @@
         "end_line": 88,
         "start_column": 4,
         "start_line": 88
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:82bffbf57c9da9e86a7e73eaad8c5f09ea1275d771cfb69e1e4b8584ecc24f6d",
+      "file": "app/src/mglob.rs",
+      "identity": "macro:app/src/mglob.rs#mk",
+      "kind": "macro",
+      "level": 4,
+      "name": "mk",
+      "qualified_name": "mk",
+      "span": {
+        "end_column": 1,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 5
       },
       "type": "node"
     },
@@ -9690,6 +10398,25 @@
         "end_line": 31,
         "start_column": 4,
         "start_line": 31
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": "serde"
+      },
+      "content_hash": "sha256:0884e59dda6fe58759ad7f19cfed9705e76386a9b6bd8b7f8f42a28ba59ded6d",
+      "file": "app/src/cfgfall/user.rs",
+      "identity": "trait:app/src/cfgfall/user.rs#serde.Serialize",
+      "kind": "trait",
+      "level": 4,
+      "name": "Serialize",
+      "qualified_name": "serde.Serialize",
+      "span": {
+        "end_column": 26,
+        "end_line": 14,
+        "start_column": 4,
+        "start_line": 14
       },
       "type": "node"
     },

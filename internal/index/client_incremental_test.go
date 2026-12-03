@@ -61,6 +61,9 @@ func qmExpected() map[string]qmWant {
 		return qmWant{row, method, "linked", route(method, path), confidence}
 	}
 	dynamic := func(row string) qmWant { return qmWant{row: row, method: "GET", status: "dynamic"} }
+	// refused is a dynamic call whose input is not proven a URL string:
+	// row FI-19 (T111 Revision 4) refuses its default GET.
+	refused := func(row string) qmWant { return qmWant{row: row, status: "dynamic"} }
 	return map[string]qmWant{
 		// QM-1: appending writes keep the initializer's path; any other
 		// write, a loop or closure write, a write after the call, `var`
@@ -70,18 +73,18 @@ func qmExpected() map[string]qmWant {
 		"lets.ts:29": linked("QM-1", "POST", "/t087/build/:id/flow", 0.9),
 		"lets.ts:34": linked("QM-1", "GET", "/t087/items", 0.9),
 		// A `let` never written stays unread, as before.
-		"lets.ts:38": dynamic("QM-D"),
-		"lets.ts:43": dynamic("QM-D"),
-		"lets.ts:48": dynamic("QM-D"),
-		"lets.ts:53": dynamic("QM-D"),
-		"lets.ts:60": dynamic("QM-D"),
-		"lets.ts:66": dynamic("QM-D"),
-		"lets.ts:71": dynamic("QM-D"),
-		"lets.ts:76": dynamic("QM-D"),
-		"lets.ts:83": dynamic("QM-D"),
-		"lets.ts:88": dynamic("QM-D"),
-		"lets.ts:94": dynamic("QM-D"),
-		"lets.ts:99": dynamic("QM-D"),
+		"lets.ts:38": refused("QM-D"),
+		"lets.ts:43": refused("QM-D"),
+		"lets.ts:48": refused("QM-D"),
+		"lets.ts:53": refused("QM-D"),
+		"lets.ts:60": refused("QM-D"),
+		"lets.ts:66": refused("QM-D"),
+		"lets.ts:71": refused("QM-D"),
+		"lets.ts:76": refused("QM-D"),
+		"lets.ts:83": refused("QM-D"),
+		"lets.ts:88": refused("QM-D"),
+		"lets.ts:94": refused("QM-D"),
+		"lets.ts:99": refused("QM-D"),
 		// QM-2: query-suffix helpers, the two-level chain through a
 		// default import included; other return shapes, written or
 		// shadowed parameters and a fall-through end refuse.
@@ -91,12 +94,12 @@ func qmExpected() map[string]qmWant {
 		"helpers.ts:59": linked("QM-2", "GET", "/t087/flows", 0.9),
 		"helpers.ts:62": linked("QM-2", "GET", "/t087/items", 0.9),
 		"helpers.ts:65": linked("QM-2", "GET", "/t087/items", 0.9),
-		"helpers.ts:68": dynamic("QM-D"),
-		"helpers.ts:71": dynamic("QM-D"),
-		"helpers.ts:74": dynamic("QM-D"),
-		"helpers.ts:77": dynamic("QM-D"),
-		"helpers.ts:80": dynamic("QM-D"),
-		"helpers.ts:83": dynamic("QM-D"),
+		"helpers.ts:68": refused("QM-D"),
+		"helpers.ts:71": refused("QM-D"),
+		"helpers.ts:74": refused("QM-D"),
+		"helpers.ts:77": refused("QM-D"),
+		"helpers.ts:80": refused("QM-D"),
+		"helpers.ts:83": refused("QM-D"),
 		// QM-3 and QM-4: page-origin URL objects with query and fragment
 		// statements; the axios baseURL '/backend' does not apply.
 		"urls.ts:13": linked("QM-3", "GET", "/t087/memories", 0.9),
@@ -108,16 +111,16 @@ func qmExpected() map[string]qmWant {
 		"urls.ts:44": linked("QM-4", "GET", "/t087/items", 0.9),
 		"urls.ts:49": linked("QM-4", "GET", "/t087/items", 0.7),
 		"urls.ts:53": linked("QM-3", "GET", "/t087/items", 0.9),
-		"urls.ts:57": dynamic("QM-D"),
-		"urls.ts:61": dynamic("QM-D"),
-		"urls.ts:65": dynamic("QM-D"),
-		"urls.ts:69": dynamic("QM-D"),
-		"urls.ts:73": dynamic("QM-D"),
-		"urls.ts:78": dynamic("QM-D"),
-		"urls.ts:83": dynamic("QM-D"),
-		"urls.ts:89": dynamic("QM-D"),
-		"urls.ts:95": dynamic("QM-D"),
-		"urls.ts:99": dynamic("QM-D"),
+		"urls.ts:57": refused("QM-D"),
+		"urls.ts:61": refused("QM-D"),
+		"urls.ts:65": refused("QM-D"),
+		"urls.ts:69": refused("QM-D"),
+		"urls.ts:73": refused("QM-D"),
+		"urls.ts:78": refused("QM-D"),
+		"urls.ts:83": refused("QM-D"),
+		"urls.ts:89": refused("QM-D"),
+		"urls.ts:95": refused("QM-D"),
+		"urls.ts:99": refused("QM-D"),
 		// Text before a page-origin URL: an unknown piece, as before.
 		"urls.ts:105": {row: "QM-D", method: "GET", status: "unmatched"},
 		// A bound `window`: the URL-object rule reads the object's
@@ -148,11 +151,11 @@ func qmExpected() map[string]qmWant {
 		// helper (a function declaration, a live export), a parameter
 		// written in a default, a body that can fall through.
 		"exec.ts:4":     linked("QM-D", "GET", "/t087/items/x", 0.9),
-		"exec.ts:7":     dynamic("QM-D"),
-		"exec.ts:9":     dynamic("QM-D"),
-		"exec.ts:11":    dynamic("QM-D"),
+		"exec.ts:7":     refused("QM-D"),
+		"exec.ts:9":     refused("QM-D"),
+		"exec.ts:11":    refused("QM-D"),
 		"exec.ts:13":    linked("QM-D", "GET", "/t087/items/x", 0.9),
-		"exec-use.ts:4": dynamic("QM-D"),
+		"exec-use.ts:4": refused("QM-D"),
 	}
 }
 

@@ -250,6 +250,25 @@ function (`<owner>` is the enclosing emitted owner's qualified name,
 inline function, the JSX attribute or the call. Example:
 `server_action:app/(login)/actions.ts#ACTION%20signIn`.
 
+### CLI commands and MCP tools
+
+`cli_command:<file>#<owner>.CLI <path>` (level 4; ADR 0103, T104) names
+one proven command of a command-line program at one command path: `<file>`
+is the declaration's file (the cobra literal, the clap variant or
+`Command::new` call, the click or typer function, the commander or yargs
+registration, the declared dispatch arm), `<owner>` the enclosing emitted
+owner's qualified name as for `ipc_command` (none at file level), and
+`<path>` the space-joined command names below the program; the root
+command is `CLI` alone. A command object registered under two parents is
+two nodes. `mcp_tool:<file>#<owner>.TOOL <name>` names one tool at its
+registration (decorator, `add_tool` or `registerTool` call, dispatch arm);
+a tool served under other names by a composition stays one node (its
+`served_names` attribute lists them). Repeated qualified names in a file
+get `@2`, `@3` in source order. Aliases, programs, handlers and served
+names never enter identity. Span and hash cover the registration.
+Examples: `cli_command:go/main.go#newRoot.CLI%20serve%20api`,
+`mcp_tool:py/entry_py/server.py#TOOL%20search`.
+
 ## Java
 
 Best-effort tier (T021, ADR 0067; rows in `docs/lang/best-effort.md`).

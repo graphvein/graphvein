@@ -72,6 +72,67 @@ func cacheGlobalNames(file string, root *parse.Node, r *facts.RouteFacts) {
 	}
 	assignments(root)
 	r.GlobalDefinitions = sortedNames(names)
+	r.GlobalShadows = globalShadows(root)
+}
+
+// shadowableGlobals are the globals the fetch init rows of
+// docs/extract/clients.md read by name (T111 Revision 4).
+var shadowableGlobals = []string{"Blob", "File", "FormData", "Headers", "JSON", "Request", "String", "URLSearchParams"}
+
+// globalShadows names the shadowable globals the file may give another
+// value without a binding its URL scopes record (RouteFacts.GlobalShadows):
+// a function or class expression or declaration so named anywhere (a
+// named function or class expression binds its own name in its body), an
+// assignment (plain, compound or logical) to that property of globalThis,
+// window, self or global, and every name for a call of Object.assign,
+// Object.defineProperty, Object.defineProperties, Object.setPrototypeOf,
+// Reflect.set or Reflect.defineProperty on one of those objects.
+func globalShadows(root *parse.Node) []string {
+	names := map[string]bool{}
+	shadowable := func(name string) {
+		for _, g := range shadowableGlobals {
+			if g == name {
+				names[name] = true
+			}
+		}
+	}
+	var walk func(*parse.Node)
+	walk = func(n *parse.Node) {
+		switch n.Kind {
+		case "function_expression", "function", "generator_function", "class",
+			"function_declaration", "generator_function_declaration", "class_declaration", "abstract_class_declaration":
+			if name := n.Fields["name"]; name != nil {
+				shadowable(name.Text)
+			}
+		case "assignment_expression", "augmented_assignment_expression":
+			shadowable(globalProperty(n.Fields["left"]))
+		case "call_expression":
+			switch compact(text(n.Fields["function"])) {
+			case "Object.assign", "Object.defineProperty", "Object.defineProperties", "Object.setPrototypeOf", "Reflect.set", "Reflect.defineProperty":
+				if args := n.Fields["arguments"]; args != nil {
+					for _, a := range args.Children {
+						if a.Kind == "comment" {
+							continue
+						}
+						if a.Kind == "identifier" {
+							switch a.Text {
+							case "globalThis", "window", "self", "global":
+								for _, g := range shadowableGlobals {
+									names[g] = true
+								}
+							}
+						}
+						break
+					}
+				}
+			}
+		}
+		for _, c := range n.Children {
+			walk(c)
+		}
+	}
+	walk(root)
+	return sortedNames(names)
 }
 
 // ambientStrings adds the names a `const NAME: string` declaration without

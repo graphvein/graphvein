@@ -157,3 +157,170 @@ the rest. Selected.
   declaration are not read; there is no "found, not read" area for them yet
   (ADR 0095's areas are `http_routes`, `rpc` and `orm`).
 - Flags, arguments and tool input schemas are not part of the nodes.
+
+## Revision 1 (2026-12-02): four languages and their MCP SDKs
+
+**Status of this revision:** Proposed
+
+The scope widened to CLI frameworks and MCP SDKs in TypeScript, Python, Go
+and Rust: commander and yargs; click and typer; cobra; clap; the TypeScript
+MCP SDK (`@modelcontextprotocol/sdk` 1.x and `@modelcontextprotocol/server`
+2.x), the Python `mcp` SDK and the separate `fastmcp` package, the Go
+`modelcontextprotocol/go-sdk` and `mark3labs/mcp-go`, and Rust `rmcp`. The
+design record (the T104 design record (internal)) was revised against each
+library's own source at commander 15.1.0 (duplicates also 11.1.0 to
+14.0.3), yargs 18.2.0 and 17.7.2, `@modelcontextprotocol/sdk` 1.32.2,
+`@modelcontextprotocol/server` 2.4.0, fastmcp 4.2.6, 3.4.12 and 2.14.7, mcp
+2.3.0 and 1.30.0, go-sdk v1.9.0, mark3labs/mcp-go v1.7.0, rmcp 3.12.0 and
+rmcp-macros 3.12.0 (default router also at 2.2.0, 1.8.0 and 0.8.5).
+
+What holds: the two node kinds, the three edge kinds, both identities, the
+rule that objects are proven only through imports resolving to the library,
+callers not modelled, implicit commands as `default_commands`, the declared
+dispatch, the views and the fixture-only oracles. No new kind is needed.
+
+What changes:
+
+- **Duplicates.** The libraries differ more than the Decision states. The
+  TypeScript SDK throws on a second registration of a name, as commander
+  does from 12.0.0 (up to 11.x the first wins); go-sdk, mark3labs and rmcp
+  keep the last registration; yargs keeps the last; fastmcp follows its
+  `on_duplicate` setting (default: keep the last, with a warning); the
+  Python SDK keeps the first through `add_tool` and the decorator but the
+  last within its constructor's `tools=` list. The rule becomes: where the
+  source fixes the winner, the losing registration is `shadowed`; where
+  registration throws or panics, both are kept without handler edges and a
+  warning names the startup error; where the winner depends on a version or
+  setting that is not proven, neither gets a handler edge.
+- **Served names.** fastmcp serves a mounted server's tool under
+  `<namespace>_<name>`. A tool stays one node at its registration; a new
+  attribute `served_names` lists the names under each proven root (literal
+  namespaces only). Proposed default, pending review.
+- **Attributes.** `cli_command.framework` adds `commander` and `yargs`;
+  `handler` adds `executable` (a commander executable subcommand, run as a
+  separate program). `mcp_tool.library` becomes `mcp_python`, `fastmcp`,
+  `mcp_typescript`, `mcp_go`, `mcp_go_mark3labs`, `rmcp` or `declared`; new
+  `mcp_tool` attributes `served_names`, `served` (an rmcp router reaches a
+  server handler), `runtime_changed` (the code changes the tool table at run
+  time), `tags` and `task`; both kinds add `version_basis` where a claim
+  depends on the library version.
+- **Run-time changes.** Every SDK can disable, remove or rename tools at
+  run time. A literal call marks the tool `runtime_changed`; other forms
+  mark the server `tools_unread`. Neither is a claim that a tool is absent.
+- **Hand-written handlers.** A low-level `tools/call` handler (TypeScript
+  `Server.setRequestHandler`, Python low-level `Server`) gives no tool
+  nodes and an info diagnostic; a declared dispatch can read it.
+- **Version-dependent rules** (commander duplicates, rmcp's default router,
+  fastmcp's mount parameter, TypeScript SDK v1 against v2) claim only what
+  holds at every version the manifest range allows; Cargo.lock decides for
+  Rust. npm and Python lockfiles are not read.
+- **Claim table ids** get a prefix of their own in the public tables (the
+  draft prefixes collide with existing public rows): `ECB-`, `ECL-`,
+  `ECK-`, `ETY-`, `ECM-`, `EYA-`, `EMC-`, `EMT-`, `EMF-`, `EMG-`, `EMR-`,
+  `EDD-`, and `EF-` for the shared rows. One public claims file per
+  language family under `docs/contract/claims/`.
+- **Frameworks found, not read.** Proposed: ADR 0095's areas gain `cli` and
+  `mcp`, listing only libraries that are not read (for example urfave/cli,
+  kong, oclif, `@mastra/mcp`, `rust-mcp-sdk`), so a repository built on one
+  of them is not shown as having no CLI or MCP server. This widens an
+  accepted ADR's closed list and needs the developer's decision; ADR 0095
+  itself is not edited here.
+- **Payloads.** The TypeScript cache already keeps every call chain with
+  literal and object-literal arguments. Python needs decorator records for
+  non-route receivers, Go a gate for cobra and MCP imports, Rust enum
+  variants, field and method attributes, match arms and `+` chains, and the
+  package reader the targets of `bin` and script entries. These share one
+  extractor version.
+
+The Known gaps change accordingly: "Other MCP SDKs ... are not read" is
+replaced by "MCP SDKs other than the six listed above, and registrations
+through wrapper or inventory layers, are not read"; tools hidden or added
+at run time (tag filters, transforms, providers, session tools) are marked,
+not listed.
+
+## Revision 2 (2026-12-02): the shared foundation (T104)
+
+**Status of this revision:** Proposed
+
+The foundation every language family builds on is in place, with no
+family pass claiming anything yet (extractors-66):
+
+- **Builders.** `internal/extract/entry` makes every `cli_command` and
+  `mcp_tool` record, its `contains` and handler edges and
+  `has_subcommand`, applies the identity rule, the test scope and the
+  vocabularies, and refuses (diagnostic `entry_record_refused`) a record
+  outside them. Each family claims only through it, from its own pass
+  file; the public rows are `docs/contract/claims/entry-points.md`
+  (EF-1..EF-42).
+- **Handler attribute.** `handler` keeps the Decision's meaning (the
+  handler kind); the handler's identity is the new attribute
+  `handler_identity`, so the API and MCP views read it without walking
+  edges, as they do for routes.
+- **Manifest targets.** `package` nodes gain `entry_targets` (npm `bin`
+  paths, Cargo `[[bin]] path`, Python script references, as written),
+  only on manifests that have one.
+- **Views.** The API transports `cli` and `mcp` carry
+  `calls_modelled: false` and `never_called: null` (every other transport
+  `calls_modelled: true`); the endpoint view reports the handler states
+  `none` and `executable` besides the existing ones. Change impact adds
+  rows C19..C22 and relations I17..I19, and I20, which answers
+  `not_extracted` with the reached commands and tools ("invoked from
+  outside the repository: callers not modelled"). The MCP server rows are
+  MC-34..MC-37; Graphvein's `impact` walk follows a handler forward to its
+  command or tool as it does to its route. Component kinds `cli` and
+  `mcp_server` are rows CK8 and CK9.
+- **Overview.** A transport with no command or tool adds no line, and is
+  not named in the Interfaces card's "none found" line: until a family's
+  pass is merged, "CLI: none found" would read as a fact about the
+  repository when nothing was read.
+- **Frameworks found, not read.** The areas `cli` and `mcp` are added with
+  rows FN-F46..FN-F69 (libraries no family reads); the list is known only
+  from a run of extractors-66, since an extractors-65 run read three areas.
+
+## Revision 3 (2026-12-03): language families shelved
+
+**Status of this revision:** Proposed
+
+The language families (the CLI and MCP readers for TypeScript, Python,
+Go and Rust described in Revision 1) are not part of the release. No
+Graphvein reader claims a `cli_command` or `mcp_tool` today.
+
+What stays: the shared foundation of Revision 2 (node and edge kinds,
+the builders, one pass per language that claims nothing, the hidden API
+transports `cli` and `mcp`, the change
+impact and MCP server rows, and the absence of any "CLI: none found"
+line).
+
+What changes: the libraries the families were designed to read are
+listed as frameworks found, not read until a family merges; the change
+that merges a family removes its rows and moves its packages to the read
+list. Rows FN-F70..FN-F88 of `docs/extract/frameworks-not-read.md`:
+`commander` and `@commander-js/extra-typings` (Commander.js), `yargs`,
+`@modelcontextprotocol/sdk` and `@modelcontextprotocol/server` (MCP
+TypeScript SDK); `click`, `typer`, `mcp` (MCP Python SDK), `fastmcp` and
+`fastmcp-slim` (FastMCP); `github.com/spf13/cobra`,
+`github.com/modelcontextprotocol/go-sdk` and `github.com/mark3labs/mcp-go`;
+`clap`, `clap_derive` and `clap_builder` (clap), `rmcp` and `rmcp-macros`
+(rmcp). A repository built on one of them shows "found, not read" with
+the manifests that declare it, instead of nothing. The rows are added
+under extractors-66 (no release carried extractors-66 before them), so
+FN-S1 is unchanged.
+
+`entry_targets` (row EF-12) is not emitted: the review of the
+foundation as it ships found npm `bin` names npm does not
+install, Poetry scripts no backend installs and entries of manifests the
+tool refuses. No reader uses the attribute while the families are
+shelved, so the row is reserved, and the family that first reads
+manifest targets implements each tool's rules (npm's bin normalisation,
+the Poetry table only under poetry-core and only without
+`[project.scripts]`, no entries from a manifest the tool refuses).
+
+The changes view and the API and MCP endpoint views treat `cli` and
+`mcp` as not extracted until a family merges: `transport=all` leaves
+them out, `transport=cli` and `transport=mcp` answer with the unknown
+`not_extracted` instead of a count, and the changes summary lists
+`cli_commands` and `mcp_tools` under `not_extracted`.
+
+The Decision, Consequences and Revision 1 describe the families as
+designed; until a family merges, read them as the design, not as what
+Graphvein reads.

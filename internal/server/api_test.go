@@ -235,8 +235,8 @@ func TestAPISectionChecks(t *testing.T) {
 				t.Errorf("fixture has no tauri_ipc %s call", st)
 			}
 		}
-		if httpCov.Calls.EdgesFromUnlinked != 1 || ipc.Calls.EdgesFromUnlinked != 1 || httpCov.Calls.LinkedWithoutEdge != 0 || httpCov.NeverCalled == 0 || ipc.NeverCalled == 0 {
-			t.Errorf("coverage: http %+v never %d, ipc %+v never %d", httpCov.Calls, httpCov.NeverCalled, ipc.Calls, ipc.NeverCalled)
+		if httpCov.Calls.EdgesFromUnlinked != 1 || ipc.Calls.EdgesFromUnlinked != 1 || httpCov.Calls.LinkedWithoutEdge != 0 || httpCov.NeverCalled == nil || *httpCov.NeverCalled == 0 || ipc.NeverCalled == nil || *ipc.NeverCalled == 0 {
+			t.Errorf("coverage: http %+v never %v, ipc %+v never %v", httpCov.Calls, httpCov.NeverCalled, ipc.Calls, ipc.NeverCalled)
 		}
 		roots := map[string]*string{}
 		for _, r := range httpCov.Roots {

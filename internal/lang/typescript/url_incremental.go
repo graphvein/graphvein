@@ -64,8 +64,14 @@ func cacheIncrementalLets(r *facts.RouteFacts, lets []letDeclaration, sites []pw
 		writes, ok := incrementalWrites(l, name, sites)
 		if !ok || len(writes) == 0 {
 			// A `let` that is never written is no query change: it
-			// stays unread, as before.
+			// stays unread by the URL evaluator, as before. Row FI-15
+			// reads its initializer as a const's for the fetch init
+			// member proofs (rows FI-11 and FI-13).
 			incrementalTag("QM-D")
+			if ok {
+				b.Evaluation.Unwritten = true
+				r.URLScopes[l.scope].Bindings[name.Text] = b
+			}
 			continue
 		}
 		incrementalTag("QM-1")

@@ -24,7 +24,7 @@ content hash. Attributes: `ecosystem` (`npm`, `cargo`, `python`, `go`),
 
 | ecosystem | attributes |
 |---|---|
-| npm | `dependencies` (names of `dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies`), `workspaces` (as written, when a string array or `{packages: [...]}`), `bins` (the `bin` object's keys, or the package name for a string `bin`) |
+| npm | `dependencies` (names of `dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies`), `workspaces` (as written, when a string array or `{packages: [...]}`), `bins` (the command names npm installs, by npm's normalisation: a string `bin` is named by the package name, an object entry by its key; the name is the key's basename after `\` and `:` become `/`; an entry with a non-string value, a key `""`, `.` or `..`, or a target `""`, `.` or `/` is dropped, as npm drops it; one name per command; a `bin` array and `directories.bin` are not read) |
 | cargo | `dependencies` (every dependency table, top level and `[target.*]`, renamed entries by their `package`), `bins` (`[[bin]]` names), `lib` (a `[lib]` table), `autobins` (false only for a literal `autobins = false`) |
 | python (`pyproject.toml`) | `dependencies` (PEP 508 names of `[project].dependencies`, keys of `[tool.poetry.dependencies]` but `python`), `scripts` (`[project.scripts]` and `[tool.poetry.scripts]` names) |
 | python (`setup.py`, `setup.cfg`) | none |

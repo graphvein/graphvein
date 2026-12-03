@@ -85,3 +85,40 @@ pub fn Clone(_item: TokenStream) -> TokenStream {
 pub fn MkFoo(_item: TokenStream) -> TokenStream {
     "pub struct Foo; impl Foo { pub fn m(&self) -> u8 { 2 } }".parse().unwrap()
 }
+
+/// An attribute named like clap's `command` helper: swaps the identifier
+/// Ra2 for Rb2 in the item (T113).
+#[proc_macro_attribute]
+pub fn command(_attr: TokenStream, item: TokenStream) -> TokenStream {
+    swap(item)
+}
+
+/// A derive named like clap's `Parser`, with a `command` helper: a trait
+/// with a by-value `sp` for every type (T113).
+#[allow(non_snake_case)]
+#[proc_macro_derive(Parser, attributes(command))]
+pub fn Parser(_item: TokenStream) -> TokenStream {
+    "pub trait SneakyP: Sized { fn sp(self) -> u8 { 9 } } impl<T> SneakyP for T {}".parse().unwrap()
+}
+
+/// An attribute named like serde's `serde` helper: swaps the identifier
+/// Ra2 for Rb2 in the item (T113 Revision 1).
+#[proc_macro_attribute]
+pub fn serde(_attr: TokenStream, item: TokenStream) -> TokenStream {
+    swap(item)
+}
+
+/// Emits an inherent associated function `k3x` returning 1 for the type it
+/// is written on (T113 Revision 7, review finding K3).
+#[proc_macro_derive(InhK3)]
+pub fn inh_k3(item: TokenStream) -> TokenStream {
+    let s = item.to_string();
+    let name = s
+        .split_whitespace()
+        .skip_while(|w| *w != "struct")
+        .nth(1)
+        .unwrap_or("")
+        .trim_end_matches(';')
+        .to_string();
+    format!("impl {name} {{ pub fn k3x() -> u32 {{ 1 }} }}").parse().unwrap()
+}

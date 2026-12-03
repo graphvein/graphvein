@@ -14,10 +14,21 @@ import { pathToFileURL } from 'node:url';
 const dir = path.resolve(process.argv[2]);
 const page = 'http://page.example';
 const out = [];
+// The globals a fixture file may replace (T111 Revision 4: rows FI-11 to
+// FI-18 read them by name) are restored after each file, and the stub
+// uses the built-in Request, URL, String and JSON, as Node's own fetch
+// does whatever the page's globals hold.
+const NativeRequest = Request;
+const NativeURL = URL;
+const NativeString = String;
+const NativeJSON = JSON;
+const guarded = ['Blob', 'File', 'FormData', 'Headers', 'JSON', 'Request', 'String', 'URLSearchParams'];
 const stub = async (input, init) => {
   let method = 'throws';
   try {
-    method = new Request(new URL(String(input), page).href, init).method;
+    // A Request input keeps its own method unless the init gives one.
+    const target = input instanceof NativeRequest ? input : new NativeURL(NativeString(input), page).href;
+    method = new NativeRequest(target, init).method;
   } catch {
     // The Request constructor throws for forbidden methods and for a GET
     // or HEAD request with a body.
@@ -39,11 +50,12 @@ globalThis.self = globalThis;
 globalThis.setTimeout = (f) => { f(); return 0; };
 
 for (const file of process.argv.slice(3)) {
+  const saved = guarded.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
   let mod;
   try {
     mod = await import(pathToFileURL(path.join(dir, file)).href);
   } catch {
-    continue; // a module whose top level throws (tdz.ts)
+    mod = {}; // a module whose top level throws (tdz.ts)
   }
   for (const value of Object.values(mod)) {
     if (typeof value !== 'function') continue;
@@ -53,6 +65,7 @@ for (const file of process.argv.slice(3)) {
       // A call that throws before its fetch records nothing.
     }
   }
+  for (const [name, descriptor] of saved) Object.defineProperty(globalThis, name, descriptor);
 }
 // The fixture logs too: oracle lines carry a prefix.
-for (const line of out) process.stdout.write(`ORACLE ${JSON.stringify(line)}\n`);
+for (const line of out) process.stdout.write(`ORACLE ${NativeJSON.stringify(line)}\n`);

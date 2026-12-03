@@ -28,9 +28,11 @@ from stored facts only.
 | CK2 | ... at least one non-test `ipc_command` | kind `tauri_core` | - |
 | CK3 | ... at least one non-test `client_call` or `ipc_call` and no CK1 route | kind `client` | - |
 | CK4 | ... at least one `table` node (any schema source) | kind `schema_source` | - |
-| CK5 | a CM-M2 package with `src/main.rs`, `[[bin]]` or `src/bin/*.rs`; a CM-M3 package with `[project.scripts]`; a CM-M1 package with `bin`; a CM-M4 module with a stored `package main` file declaring `func main` | kind `binary` | - |
+| CK5 | a CM-M2 package with `src/main.rs`, `[[bin]]` or `src/bin/*.rs`; a CM-M3 package with `[project.scripts]`; a CM-M1 package with at least one command name npm installs from `bin` (attribute `bins`); a CM-M4 module with a stored `package main` file declaring `func main` | kind `binary` | - |
 | CK6 | (O1 (a)) a CM-M1 package declaring `@docusaurus/core`, `vitepress`, `@astrojs/starlight` or `nextra` | kind `docs_site` | - |
-| CK7 | Review fix: the CM-R1 unassigned root with no CK1..CK6 kind | kind `unassigned_files` (files under no manifest; no role claimed, never folded by CV3) | - |
+| CK7 | Review fix: the CM-R1 unassigned root with no CK1..CK6, CK8 or CK9 kind | kind `unassigned_files` (files under no manifest; no role claimed, never folded by CV3) | - |
+| CK8 | (T104, ADR 0103) ... at least one non-test `cli_command` | kind `cli` (a command-line program; next to CK5 `binary`, several kinds may hold) | - |
+| CK9 | (T104, ADR 0103) ... at least one non-test `mcp_tool` | kind `mcp_server` | - |
 | CKD | everything else | kind `package` (no role claimed); several kinds may hold at once (langflow base: server, schema_source, binary) | always |
 | CV1 | every file of the component other than its manifests is test scope (`internal/testscope`, configuration applied; a manifest is never test scope) | hidden by default, counted in the Hidden note ("tests: n components") | - |
 | CV2 | kind `docs_site` | hidden by default, counted ("docs") | - |

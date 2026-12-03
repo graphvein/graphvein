@@ -3788,7 +3788,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:url-objects.ts#conditionalAssignment",
-      "target": "client_call:url-objects.ts#conditionalAssignment.GET%20url.href",
+      "target": "client_call:url-objects.ts#conditionalAssignment.DYNAMIC%20url.href",
       "type": "edge"
     },
     {
@@ -3807,7 +3807,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:url-objects.ts#dotSegment",
-      "target": "client_call:url-objects.ts#dotSegment.GET%20url.toString%28%29",
+      "target": "client_call:url-objects.ts#dotSegment.DYNAMIC%20url.toString%28%29",
       "type": "edge"
     },
     {
@@ -3826,7 +3826,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:url-objects.ts#encodedDot",
-      "target": "client_call:url-objects.ts#encodedDot.GET%20url.href",
+      "target": "client_call:url-objects.ts#encodedDot.DYNAMIC%20url.href",
       "type": "edge"
     },
     {
@@ -3845,7 +3845,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:url-objects.ts#escapes",
-      "target": "client_call:url-objects.ts#escapes.GET%20url.href",
+      "target": "client_call:url-objects.ts#escapes.DYNAMIC%20url.href",
       "type": "edge"
     },
     {
@@ -3883,7 +3883,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:url-objects.ts#hostnameAssigned",
-      "target": "client_call:url-objects.ts#hostnameAssigned.GET%20url.href",
+      "target": "client_call:url-objects.ts#hostnameAssigned.DYNAMIC%20url.href",
       "type": "edge"
     },
     {
@@ -3902,7 +3902,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:url-objects.ts#invalidPercent",
-      "target": "client_call:url-objects.ts#invalidPercent.GET%20url.href",
+      "target": "client_call:url-objects.ts#invalidPercent.DYNAMIC%20url.href",
       "type": "edge"
     },
     {
@@ -3978,7 +3978,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:url-objects.ts#networkPath",
-      "target": "client_call:url-objects.ts#networkPath.GET%20url.href",
+      "target": "client_call:url-objects.ts#networkPath.DYNAMIC%20url.href",
       "type": "edge"
     },
     {
@@ -3997,7 +3997,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:url-objects.ts#pathnameWrite",
-      "target": "client_call:url-objects.ts#pathnameWrite.GET%20url.href",
+      "target": "client_call:url-objects.ts#pathnameWrite.DYNAMIC%20url.href",
       "type": "edge"
     },
     {
@@ -4016,7 +4016,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:url-objects.ts#portAssigned",
-      "target": "client_call:url-objects.ts#portAssigned.GET%20url.href",
+      "target": "client_call:url-objects.ts#portAssigned.DYNAMIC%20url.href",
       "type": "edge"
     },
     {
@@ -4035,7 +4035,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:url-objects.ts#relative",
-      "target": "client_call:url-objects.ts#relative.GET%20url.href",
+      "target": "client_call:url-objects.ts#relative.DYNAMIC%20url.href",
       "type": "edge"
     },
     {
@@ -4073,7 +4073,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:url-objects.ts#shadow",
-      "target": "client_call:url-objects.ts#shadow.GET%20url.href",
+      "target": "client_call:url-objects.ts#shadow.DYNAMIC%20url.href",
       "type": "edge"
     },
     {
@@ -4092,7 +4092,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:url-objects.ts#twoAliases",
-      "target": "client_call:url-objects.ts#twoAliases.GET%20two",
+      "target": "client_call:url-objects.ts#twoAliases.DYNAMIC%20two",
       "type": "edge"
     },
     {
@@ -4111,7 +4111,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:url-objects.ts#unknownBase",
-      "target": "client_call:url-objects.ts#unknownBase.GET%20url.href",
+      "target": "client_call:url-objects.ts#unknownBase.DYNAMIC%20url.href",
       "type": "edge"
     },
     {
@@ -4130,7 +4130,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:url-objects.ts#whitespace",
-      "target": "client_call:url-objects.ts#whitespace.GET%20url.href",
+      "target": "client_call:url-objects.ts#whitespace.DYNAMIC%20url.href",
       "type": "edge"
     },
     {
@@ -6552,7 +6552,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -6571,11 +6572,11 @@
       },
       "content_hash": "sha256:99fd53717f66e628f0256341965a9b4fc7bd75aff86f96cbbd733df9a997279d",
       "file": "url-objects.ts",
-      "identity": "client_call:url-objects.ts#conditionalAssignment.GET%20url.href",
+      "identity": "client_call:url-objects.ts#conditionalAssignment.DYNAMIC%20url.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url.href",
-      "qualified_name": "conditionalAssignment.GET url.href",
+      "name": "DYNAMIC url.href",
+      "qualified_name": "conditionalAssignment.DYNAMIC url.href",
       "span": {
         "end_column": 24,
         "end_line": 62,
@@ -6588,7 +6589,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url.toString()",
         "paths": [
           {
             "candidate_count": 0,
@@ -6607,11 +6609,11 @@
       },
       "content_hash": "sha256:f816dd1c7f2330ac3f844a4ebcca0fd406de0aed5bbfea228caae56b1641a17b",
       "file": "url-objects.ts",
-      "identity": "client_call:url-objects.ts#dotSegment.GET%20url.toString%28%29",
+      "identity": "client_call:url-objects.ts#dotSegment.DYNAMIC%20url.toString%28%29",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url.toString()",
-      "qualified_name": "dotSegment.GET url.toString()",
+      "name": "DYNAMIC url.toString()",
+      "qualified_name": "dotSegment.DYNAMIC url.toString()",
       "span": {
         "end_column": 30,
         "end_line": 27,
@@ -6624,7 +6626,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -6643,11 +6646,11 @@
       },
       "content_hash": "sha256:99fd53717f66e628f0256341965a9b4fc7bd75aff86f96cbbd733df9a997279d",
       "file": "url-objects.ts",
-      "identity": "client_call:url-objects.ts#encodedDot.GET%20url.href",
+      "identity": "client_call:url-objects.ts#encodedDot.DYNAMIC%20url.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url.href",
-      "qualified_name": "encodedDot.GET url.href",
+      "name": "DYNAMIC url.href",
+      "qualified_name": "encodedDot.DYNAMIC url.href",
       "span": {
         "end_column": 24,
         "end_line": 75,
@@ -6660,7 +6663,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -6679,11 +6683,11 @@
       },
       "content_hash": "sha256:99fd53717f66e628f0256341965a9b4fc7bd75aff86f96cbbd733df9a997279d",
       "file": "url-objects.ts",
-      "identity": "client_call:url-objects.ts#escapes.GET%20url.href",
+      "identity": "client_call:url-objects.ts#escapes.DYNAMIC%20url.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url.href",
-      "qualified_name": "escapes.GET url.href",
+      "name": "DYNAMIC url.href",
+      "qualified_name": "escapes.DYNAMIC url.href",
       "span": {
         "end_column": 24,
         "end_line": 67,
@@ -6739,7 +6743,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -6758,11 +6763,11 @@
       },
       "content_hash": "sha256:99fd53717f66e628f0256341965a9b4fc7bd75aff86f96cbbd733df9a997279d",
       "file": "url-objects.ts",
-      "identity": "client_call:url-objects.ts#hostnameAssigned.GET%20url.href",
+      "identity": "client_call:url-objects.ts#hostnameAssigned.DYNAMIC%20url.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url.href",
-      "qualified_name": "hostnameAssigned.GET url.href",
+      "name": "DYNAMIC url.href",
+      "qualified_name": "hostnameAssigned.DYNAMIC url.href",
       "span": {
         "end_column": 24,
         "end_line": 52,
@@ -6775,7 +6780,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -6794,11 +6800,11 @@
       },
       "content_hash": "sha256:99fd53717f66e628f0256341965a9b4fc7bd75aff86f96cbbd733df9a997279d",
       "file": "url-objects.ts",
-      "identity": "client_call:url-objects.ts#invalidPercent.GET%20url.href",
+      "identity": "client_call:url-objects.ts#invalidPercent.DYNAMIC%20url.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url.href",
-      "qualified_name": "invalidPercent.GET url.href",
+      "name": "DYNAMIC url.href",
+      "qualified_name": "invalidPercent.DYNAMIC url.href",
       "span": {
         "end_column": 24,
         "end_line": 79,
@@ -6937,7 +6943,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -6956,11 +6963,11 @@
       },
       "content_hash": "sha256:99fd53717f66e628f0256341965a9b4fc7bd75aff86f96cbbd733df9a997279d",
       "file": "url-objects.ts",
-      "identity": "client_call:url-objects.ts#networkPath.GET%20url.href",
+      "identity": "client_call:url-objects.ts#networkPath.DYNAMIC%20url.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url.href",
-      "qualified_name": "networkPath.GET url.href",
+      "name": "DYNAMIC url.href",
+      "qualified_name": "networkPath.DYNAMIC url.href",
       "span": {
         "end_column": 24,
         "end_line": 87,
@@ -6973,7 +6980,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -6992,11 +7000,11 @@
       },
       "content_hash": "sha256:99fd53717f66e628f0256341965a9b4fc7bd75aff86f96cbbd733df9a997279d",
       "file": "url-objects.ts",
-      "identity": "client_call:url-objects.ts#pathnameWrite.GET%20url.href",
+      "identity": "client_call:url-objects.ts#pathnameWrite.DYNAMIC%20url.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url.href",
-      "qualified_name": "pathnameWrite.GET url.href",
+      "name": "DYNAMIC url.href",
+      "qualified_name": "pathnameWrite.DYNAMIC url.href",
       "span": {
         "end_column": 24,
         "end_line": 18,
@@ -7009,7 +7017,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -7028,11 +7037,11 @@
       },
       "content_hash": "sha256:99fd53717f66e628f0256341965a9b4fc7bd75aff86f96cbbd733df9a997279d",
       "file": "url-objects.ts",
-      "identity": "client_call:url-objects.ts#portAssigned.GET%20url.href",
+      "identity": "client_call:url-objects.ts#portAssigned.DYNAMIC%20url.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url.href",
-      "qualified_name": "portAssigned.GET url.href",
+      "name": "DYNAMIC url.href",
+      "qualified_name": "portAssigned.DYNAMIC url.href",
       "span": {
         "end_column": 24,
         "end_line": 57,
@@ -7045,7 +7054,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -7064,11 +7074,11 @@
       },
       "content_hash": "sha256:99fd53717f66e628f0256341965a9b4fc7bd75aff86f96cbbd733df9a997279d",
       "file": "url-objects.ts",
-      "identity": "client_call:url-objects.ts#relative.GET%20url.href",
+      "identity": "client_call:url-objects.ts#relative.DYNAMIC%20url.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url.href",
-      "qualified_name": "relative.GET url.href",
+      "name": "DYNAMIC url.href",
+      "qualified_name": "relative.DYNAMIC url.href",
       "span": {
         "end_column": 24,
         "end_line": 31,
@@ -7117,7 +7127,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -7136,11 +7147,11 @@
       },
       "content_hash": "sha256:99fd53717f66e628f0256341965a9b4fc7bd75aff86f96cbbd733df9a997279d",
       "file": "url-objects.ts",
-      "identity": "client_call:url-objects.ts#shadow.GET%20url.href",
+      "identity": "client_call:url-objects.ts#shadow.DYNAMIC%20url.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url.href",
-      "qualified_name": "shadow.GET url.href",
+      "name": "DYNAMIC url.href",
+      "qualified_name": "shadow.DYNAMIC url.href",
       "span": {
         "end_column": 24,
         "end_line": 71,
@@ -7153,7 +7164,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "two",
         "paths": [
           {
             "candidate_count": 0,
@@ -7172,11 +7184,11 @@
       },
       "content_hash": "sha256:97b8308f1a6cac6ed3ec900c340c9b98d392dbb6f2d64eed5220ea09270c1257",
       "file": "url-objects.ts",
-      "identity": "client_call:url-objects.ts#twoAliases.GET%20two",
+      "identity": "client_call:url-objects.ts#twoAliases.DYNAMIC%20two",
       "kind": "client_call",
       "level": 4,
-      "name": "GET two",
-      "qualified_name": "twoAliases.GET two",
+      "name": "DYNAMIC two",
+      "qualified_name": "twoAliases.DYNAMIC two",
       "span": {
         "end_column": 19,
         "end_line": 42,
@@ -7189,7 +7201,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -7208,11 +7221,11 @@
       },
       "content_hash": "sha256:99fd53717f66e628f0256341965a9b4fc7bd75aff86f96cbbd733df9a997279d",
       "file": "url-objects.ts",
-      "identity": "client_call:url-objects.ts#unknownBase.GET%20url.href",
+      "identity": "client_call:url-objects.ts#unknownBase.DYNAMIC%20url.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url.href",
-      "qualified_name": "unknownBase.GET url.href",
+      "name": "DYNAMIC url.href",
+      "qualified_name": "unknownBase.DYNAMIC url.href",
       "span": {
         "end_column": 24,
         "end_line": 13,
@@ -7225,7 +7238,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url.href",
         "paths": [
           {
             "candidate_count": 0,
@@ -7244,11 +7258,11 @@
       },
       "content_hash": "sha256:99fd53717f66e628f0256341965a9b4fc7bd75aff86f96cbbd733df9a997279d",
       "file": "url-objects.ts",
-      "identity": "client_call:url-objects.ts#whitespace.GET%20url.href",
+      "identity": "client_call:url-objects.ts#whitespace.DYNAMIC%20url.href",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url.href",
-      "qualified_name": "whitespace.GET url.href",
+      "name": "DYNAMIC url.href",
+      "qualified_name": "whitespace.DYNAMIC url.href",
       "span": {
         "end_column": 24,
         "end_line": 83,

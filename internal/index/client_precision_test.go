@@ -51,6 +51,8 @@ func clientPrecisionExpected() map[string]clientPrecisionWant {
 	linked := func(row, method, target string, confidence float64) clientPrecisionWant {
 		return clientPrecisionWant{row, method, "linked", target, confidence}
 	}
+	// A dynamic call with no method ("") has an input not proven a URL
+	// string: row FI-19 (T111 Revision 4) refuses its default GET.
 	dynamic := func(row, method string) clientPrecisionWant {
 		return clientPrecisionWant{row: row, method: method, status: "dynamic"}
 	}
@@ -121,15 +123,15 @@ func clientPrecisionExpected() map[string]clientPrecisionWant {
 		// The module bindings themselves are still read.
 		"patterns.ts:19": linked("CP-U", "PUT", route("PUT"), 0.9),
 		"patterns.js:4":  dynamic("CP-7", ""),
-		"patterns.js:6":  dynamic("CP-7", "GET"),
+		"patterns.js:6":  dynamic("CP-7", ""),
 		"patterns.js:7":  dynamic("CP-7", ""),
 		"patterns.js:9":  dynamic("CP-7", ""),
 		"patterns.js:10": linked("CP-U", "PUT", route("PUT"), 0.9),
 		// CP-8 (T093): importer.ts writes URLS.a, and NS.a through a
 		// namespace import (which may write any export of ns.ts).
-		"spread.ts:63": dynamic("CP-8", "GET"),
-		"ns.ts:4":      dynamic("CP-8", "GET"),
-		"ns.ts:6":      dynamic("CP-8", "GET"),
+		"spread.ts:63": dynamic("CP-8", ""),
+		"ns.ts:4":      dynamic("CP-8", ""),
+		"ns.ts:6":      dynamic("CP-8", ""),
 		// CP-5: "" or a loopback origin stays an environment base.
 		"env.ts:4": linked("CP-U", "GET", env, 0.9),
 		// A path fallback (T086 Revision 1): with the variable unset
@@ -146,18 +148,18 @@ func clientPrecisionExpected() map[string]clientPrecisionWant {
 		"env.ts:14": dynamic("CP-5", "GET"),
 		// CP-4: URL-object proofs read every reference of the block.
 		"urls.ts:4":  linked("CP-U", "GET", urlA, 0.7),
-		"urls.ts:9":  dynamic("CP-4", "GET"),
-		"urls.ts:16": dynamic("CP-4", "GET"),
-		"urls.ts:24": dynamic("CP-4", "GET"),
-		"urls.ts:28": dynamic("CP-4", "GET"),
-		"urls.ts:33": dynamic("CP-4", "GET"),
+		"urls.ts:9":  dynamic("CP-4", ""),
+		"urls.ts:16": dynamic("CP-4", ""),
+		"urls.ts:24": dynamic("CP-4", ""),
+		"urls.ts:28": dynamic("CP-4", ""),
+		"urls.ts:33": dynamic("CP-4", ""),
 		"urls.ts:36": linked("CP-U", "GET", urlA, 0.7),
 		// A second use stays dynamic (an earlier reference; unchanged).
-		"urls.ts:37": dynamic("CP-U", "GET"),
+		"urls.ts:37": dynamic("CP-U", ""),
 		// A parameter of the same name in another function is another binding.
 		"urls.ts:41": linked("CP-U", "GET", urlA, 0.7),
 		"urls.ts:49": linked("CP-U", "GET", urlA, 0.7),
-		"urls.ts:53": dynamic("CP-4", "GET"),
+		"urls.ts:53": dynamic("CP-4", ""),
 		// CP-6: a const without an initializer is ambient; its value is
 		// defined elsewhere, so it is unknown, never undefined (GET).
 		"ambient.ts:11": dynamic("CP-6", ""),
@@ -197,27 +199,32 @@ func clientPrecisionExpected() map[string]clientPrecisionWant {
 		"escape.ts:46": dynamic("CP-9", ""),
 		"escape.ts:53": dynamic("CP-9", ""),
 		// A primitive alias, a member alias only read, an alias only
-		// passed to fetch: no alias can write what fetch reads.
-		"escape.ts:60": linked("CP-U", "POST", route("POST"), 0.9),
-		"escape.ts:66": linked("CP-U", "PUT", route("PUT"), 0.9),
+		// passed to fetch: no alias can write what fetch reads. At :60
+		// the headers alias `h` is also passed to console.log, a call row
+		// CP-1 does not admit, so row FI-13 refuses it as the headers
+		// value (T111 Revision 1); :103 is the same function without the
+		// headers member.
+		"escape.ts:60":  dynamic("CP-1", ""),
+		"escape.ts:103": linked("CP-U", "POST", route("POST"), 0.9),
+		"escape.ts:66":  linked("CP-U", "PUT", route("PUT"), 0.9),
 		// CP-11 (T094): the URL evaluator reads the in-file escapes.
-		"escape.ts:72": dynamic("CP-11", "GET"),
-		"escape.ts:77": dynamic("CP-11", "GET"),
-		"escape.ts:82": dynamic("CP-11", "GET"),
-		"escape.ts:86": dynamic("CP-11", "GET"),
+		"escape.ts:72": dynamic("CP-11", ""),
+		"escape.ts:77": dynamic("CP-11", ""),
+		"escape.ts:82": dynamic("CP-11", ""),
+		"escape.ts:86": dynamic("CP-11", ""),
 		// An object with a method is no evaluated value (unchanged).
-		"escape.ts:89": dynamic("CP-U", "GET"),
-		"escape.ts:93": dynamic("CP-9", "GET"),
+		"escape.ts:89": dynamic("CP-U", ""),
+		"escape.ts:93": dynamic("CP-9", ""),
 		// Export forms are no leak: importers' writes are row CP-8.
 		"escape.ts:95":  linked("CP-U", "GET", route("GET"), 0.9),
 		"escape.ts:98":  linked("CP-U", "GET", route("GET"), 0.9),
-		"escape.ts:100": dynamic("CP-11", "GET"),
-		"escape.ts:101": dynamic("CP-11", "GET"),
+		"escape.ts:100": dynamic("CP-11", ""),
+		"escape.ts:101": dynamic("CP-11", ""),
 		"escape.ts:102": linked("CP-U", "GET", route("GET"), 0.9),
 		// CP-10 (T094): eval, the Function constructor and with make
 		// every binding of their file unknown.
 		"evaluated.ts:6":    dynamic("CP-10", ""),
-		"evaluated.ts:8":    dynamic("CP-10", "GET"),
+		"evaluated.ts:8":    dynamic("CP-10", ""),
 		"evaluated.ts:9":    dynamic("CP-10", ""),
 		"constructed.ts:6":  dynamic("CP-10", ""),
 		"constructed.ts:10": dynamic("CP-10", ""),
@@ -234,12 +241,12 @@ func clientPrecisionExpected() map[string]clientPrecisionWant {
 		// shared.VIA_NS to a call, aliases and writes ALIASED.inner, and
 		// passes the object PLAIN.inner to console.log; the string PLAIN.u
 		// passed or member-called is read as before.
-		"shared.ts:9":  dynamic("CP-8", "GET"),
-		"shared.ts:10": dynamic("CP-8", "GET"),
+		"shared.ts:9":  dynamic("CP-8", ""),
+		"shared.ts:10": dynamic("CP-8", ""),
 		"shared.ts:11": linked("CP-U", "GET", route("GET"), 0.9),
-		"shared.ts:12": dynamic("CP-8", "GET"),
-		"shared.ts:13": dynamic("CP-U", "GET"),
-		"shared.ts:14": dynamic("CP-8", "GET"),
+		"shared.ts:12": dynamic("CP-8", ""),
+		"shared.ts:13": dynamic("CP-U", ""),
+		"shared.ts:14": dynamic("CP-8", ""),
 		"shared.ts:15": linked("CP-U", "GET", route("GET"), 0.9),
 		// A primitive the importer passes to a call is read as before.
 		"shared.ts:17": linked("CP-U", "GET", route("GET"), 0.9),

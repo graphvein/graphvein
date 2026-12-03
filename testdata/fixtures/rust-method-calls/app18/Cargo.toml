@@ -1,0 +1,14 @@
+[package]
+name = "app18"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+pm3 = { path = "../pm3" }
+x = { workspace = true, git = "https://example.invalid/x", package = "clap", features = ["derive"] }
+
+[target.'cfg(all())'.dependencies]
+clap = "=4.6.9"
+
+[features]
+cli = ["clap/derive"]

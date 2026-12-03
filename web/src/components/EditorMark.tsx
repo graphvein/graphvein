@@ -26,6 +26,7 @@ import intellijLogo from "@/assets/editor-logos/intellij-idea.svg";
 import vscodeLogo from "@/assets/editor-logos/vscode.svg";
 import zedBlack from "@/assets/editor-logos/zed-logomark-black.png";
 import zedWhite from "@/assets/editor-logos/zed-logomark-white.png";
+import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 
 /** MarkSize is the size of a mark: xs in a provenance chip's button, sm
@@ -89,26 +90,18 @@ function Monogram({ letters, bare = false }: { letters: string; bare?: boolean }
 
 function Logo({ editor, size }: { editor: string; size: MarkSize }) {
   const s = SIZE[size];
+  // The applied theme, not the OS setting: Appearance may override it.
+  const dark = useTheme().applied === "dark";
   if (editor === "vscode") return <img src={vscodeLogo} alt="" width={s.vscode} height={s.vscode} draggable={false} data-testid="editor-logo" />;
   if (editor === "zed") {
-    return (
-      <picture>
-        <source srcSet={zedWhite} media="(prefers-color-scheme: dark)" />
-        <img src={zedBlack} alt="" width={s.zed} height={s.zed} draggable={false} data-testid="editor-logo" />
-      </picture>
-    );
+    return <img src={dark ? zedWhite : zedBlack} alt="" width={s.zed} height={s.zed} draggable={false} data-testid="editor-logo" />;
   }
   if (editor === "cursor") {
     // The brand package's LIGHT file (dark cube) is for light backgrounds,
     // its DARK file (light cube) for dark ones. Inline sizes keep the exact
     // aspect ratio, which integer width/height attributes would round.
     const style = { width: s.cursor * CURSOR_ASPECT, height: s.cursor };
-    return (
-      <picture>
-        <source srcSet={cursorDark} media="(prefers-color-scheme: dark)" />
-        <img src={cursorLight} alt="" style={style} draggable={false} data-testid="editor-logo" />
-      </picture>
-    );
+    return <img src={dark ? cursorDark : cursorLight} alt="" style={style} draggable={false} data-testid="editor-logo" />;
   }
   if (editor === "jetbrains" && s.intellij >= 24) {
     return <img src={intellijLogo} alt="" width={s.intellij} height={s.intellij} draggable={false} data-testid="editor-logo" />;

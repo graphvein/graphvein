@@ -290,7 +290,8 @@ func markWritten(parameters []facts.ClientParameter, w *paramWrites) {
 // not show may hide a write, so every named parameter counts as written.
 // The same holds for the reads of the client-url-incremental contract
 // (T087): URL helper parameters count as written (row QM-2) and no `let`
-// binding keeps its appending-writes proof (row QM-1).
+// binding keeps its appending-writes proof (row QM-1) or its no-write
+// proof (row FI-15, T111).
 func RefuseRecoveredParameters(r *facts.RouteFacts) {
 	if r == nil {
 		return
@@ -305,6 +306,8 @@ func RefuseRecoveredParameters(r *facts.RouteFacts) {
 				v.Incremental, v.Writes = false, nil
 				incrementalTag("QM-D")
 			}
+			// Row FI-15: a missing token may hide a write of the `let`.
+			v.Unwritten = false
 			if v.Helper != nil {
 				for i := range v.Helper.Parameters {
 					if v.Helper.Parameters[i].Name != "" {

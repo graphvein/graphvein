@@ -83,9 +83,9 @@ multi-segment dynamic-piece limits remain outside the stated rules.
 - Gaps: URL/Request objects, call-site let/var flow, multi-segment
   dynamic pieces, nonliteral loop objects, async helpers.
 
-## Revision note (T087, Proposed)
+## Revision note (T087, accepted 2026-11-30)
 
-**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+**Status:** Accepted (delegated review, 2026-11-30) (revision note only; the ADR's own status is unchanged).
 
 Query-only changes keep the path (T050 family QM, pieces U3a and U3b;
 claim contract `client-url-incremental`, rows QM-1 to QM-5 and the default
@@ -109,9 +109,9 @@ by a `?` query stays a wrapper (QM-5). This narrows the known gap
 URL objects passed on stay unread. Node's WHATWG `URL` agrees with every
 fixture path (TestQMNodeOracle).
 
-## Revision note (T093, Proposed)
+## Revision note (T093, accepted 2026-11-30)
 
-**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+**Status:** Accepted (delegated review, 2026-11-30) (revision note only; the ADR's own status is unchanged).
 
 Review fixes (extractors-65, precision corrections that may remove
 links). After a QM-4 query or fragment statement a URL object's

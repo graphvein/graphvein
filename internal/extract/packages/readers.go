@@ -43,19 +43,8 @@ func readPackageJSON(file, source string) (*manifest, string) {
 	if w, ok := npmWorkspaces(obj["workspaces"]); ok {
 		attrs["workspaces"] = w
 	}
-	switch b := obj["bin"].(type) {
-	case string:
-		if b != "" {
-			attrs["bins"] = []any{path.Base(name)}
-		}
-	case map[string]any:
-		keys := make([]string, 0, len(b))
-		for k := range b {
-			keys = append(keys, k)
-		}
-		if len(keys) > 0 {
-			attrs["bins"] = sortedSet(keys)
-		}
+	if bins := npmBinNames(name, obj["bin"]); len(bins) > 0 {
+		attrs["bins"] = bins
 	}
 	var deps []string
 	for _, section := range []string{"dependencies", "devDependencies", "peerDependencies", "optionalDependencies"} {
@@ -201,6 +190,49 @@ func readPyproject(file, source string) (*manifest, string) {
 	}
 	attrs := map[string]any{"scripts": sortedSet(scripts), "dependencies": sortedSet(deps)}
 	return &manifest{file: file, ecosystem: "python", name: name, attrs: attrs}, ""
+}
+
+// npmBinNames is the bins attribute of row CM-M1: the command names npm
+// installs for a bin field, by npm's own normalisation (normalizePackageBin
+// of @npmcli/package-json). A string bin is keyed by the package name. Each
+// key becomes the basename of its path after backslashes and colons turn
+// into "/"; an entry whose value is not a string, whose key leaves no
+// basename ("", ".", "..") or whose target leaves no path ("", ".", "/")
+// is removed, as npm removes it. Two keys with one basename install one
+// command, so the name is listed once. Other forms (an array,
+// directories.bin) are not read.
+func npmBinNames(name string, bin any) []any {
+	entries, ok := bin.(map[string]any)
+	if s, isString := bin.(string); isString && s != "" {
+		entries, ok = map[string]any{name: s}, true
+	}
+	if !ok {
+		return nil
+	}
+	var names []string
+	for key, value := range entries {
+		target, isString := value.(string)
+		if !isString {
+			continue
+		}
+		cleaned := npmSecurePath(key)
+		if cleaned == "" || npmSecurePath(target) == "" {
+			continue
+		}
+		names = append(names, path.Base(cleaned))
+	}
+	if len(names) == 0 {
+		return nil
+	}
+	return sortedSet(names)
+}
+
+// npmSecurePath is npm's secureAndUnixifyPath: backslashes and colons
+// become "/", the path is cleaned as if rooted (so it cannot leave the
+// package), and the root itself is the empty string.
+func npmSecurePath(ref string) string {
+	unix := strings.NewReplacer("\\", "/", ":", "/").Replace(ref)
+	return strings.TrimPrefix(path.Clean("/"+unix), "/")
 }
 
 func tableAt(t cargotoml.Table, key string) cargotoml.Table {

@@ -35,8 +35,10 @@ var notReadRows = []notReadRow{
 }
 
 // firstNotReadVersion is the first aggregate extractor version whose run
-// proves the not-read pass ran (row FN-S1).
-const firstNotReadVersion = 65
+// proves the not-read pass ran over every area (row FN-S1): extractors-65
+// read http_routes, rpc and orm only; extractors-66 (T104) added cli and
+// mcp, so an older run's empty cli list would read as "none declared".
+const firstNotReadVersion = 66
 
 // Reasons the list is not known (row FN-S1); not_indexed and
 // external_indexer are the couldn't-read page's.

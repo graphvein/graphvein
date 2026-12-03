@@ -16,7 +16,7 @@ import { parsePrecision, type PrecisionLoader, type PrecisionResponse } from "@/
 import { layoutOf } from "@/components/precision/CoverageTable";
 import { PrecisionChip } from "@/components/precision/PrecisionChip";
 import { PrecisionLoaderContext, type Focus } from "@/components/precision/parts";
-import { BEST_EFFORT_TEXT, bestEffortLead, fileChip, REASON_TEXT, reasonShort, reasonText, REFUSED_TEXT, scopeChip, type ChipState } from "@/components/precision/words";
+import { BEST_EFFORT_TEXT, bestEffortLead, familyName, fileChip, REASON_TEXT, reasonShort, reasonText, REFUSED_TEXT, scopeChip, type ChipState } from "@/components/precision/words";
 
 const GOLDENS = { api: precisionApi, mismatch: precisionMismatch, models: precisionModels, states: precisionStates };
 
@@ -167,7 +167,7 @@ describe("PrecisionChip", () => {
     const pop = await screen.findByTestId("precision-popover");
     expect(within(pop).getByTestId("precision-why").textContent).toContain("another extractor version");
     await waitFor(() => {
-      expect(within(pop).getByTestId("precision-run").textContent).toContain("Indexed with extractors-0; this binary has extractors-65");
+      expect(within(pop).getByTestId("precision-run").textContent).toContain("Indexed with extractors-0; this binary has extractors-67");
     });
     expect(within(pop).getByTestId("precision-refused-row").textContent).toContain("Row PL-F2");
     // No column is labelled Precise in a refused run.
@@ -318,5 +318,15 @@ describe("coverage table", () => {
     const calls = layoutOf(golden("api"), {}).shown.find((c) => c.key === "code_calls");
     expect(calls).toMatchObject({ name: "Code calls", row: "D", precise: false });
     expect(calls?.facts).toEqual({ unit: "edges", total: 3, by_language: { tsx: 1, typescript: 2 } });
+  });
+});
+
+// T104 review (REVEF V3): the default families of CLI commands and MCP
+// tools are named in plain words in the coverage table, not by their keys.
+describe("familyName", () => {
+  it("names the CLI and MCP families", () => {
+    expect(familyName("cli_commands")).toBe("CLI commands");
+    expect(familyName("mcp_tools")).toBe("MCP tools");
+    expect(familyName("unknown_family")).toBe("unknown_family");
   });
 });

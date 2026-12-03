@@ -992,7 +992,8 @@
     "attributes": {
       "base": "unresolved",
       "library": "fetch",
-      "method": "GET",
+      "method": null,
+      "method_expression": "url.href",
       "paths": [
         {
           "candidate_count": 0,
@@ -1011,11 +1012,11 @@
     },
     "content_hash": "sha256:99fd53717f66e628f0256341965a9b4fc7bd75aff86f96cbbd733df9a997279d",
     "file": "url-objects.ts",
-    "identity": "client_call:url-objects.ts#unknownArgument.GET%20url.href",
+    "identity": "client_call:url-objects.ts#unknownArgument.DYNAMIC%20url.href",
     "kind": "client_call",
     "level": 4,
-    "name": "GET url.href",
-    "qualified_name": "unknownArgument.GET url.href",
+    "name": "DYNAMIC url.href",
+    "qualified_name": "unknownArgument.DYNAMIC url.href",
     "span": {
       "end_column": 24,
       "end_line": 44,

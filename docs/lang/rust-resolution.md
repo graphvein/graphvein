@@ -23,7 +23,9 @@ The reader also reads the edition and the dependency tables, which only the
 import mode uses. Unrelated dependency tables are
 never executed or fetched. Duplicate library names emit duplicate_crate_name on
 each declaring Cargo.toml (one per manifest, in path order, listing every root)
-and cannot resolve. Visibility is intentionally unchecked; declared dependencies
+and cannot resolve. Visibility is intentionally unchecked, except that a path
+call `Type::m` refuses when an inherent candidate is not proven accessible from
+the call (T113 Revision 6, docs/lang/rust-method-calls.md); declared dependencies
 are checked by the import mode only.
 
 ## Modules

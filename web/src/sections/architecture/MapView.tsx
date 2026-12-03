@@ -122,10 +122,12 @@ function Canvas({ model, actions, placed }: { model: MapModel; actions: MapActio
   const expandedId = model.nodes.find((n) => n.type === "component" && n.expanded)?.id ?? null;
   // A chain fits its opened cards and folds (the rest stays dimmed around).
   const chainIds = model.nodes.filter((n) => n.type === "container" || (n.type === "fold" && n.parent === null)).map((n) => n.id).join("\n");
+  // A bare number would be pixels since React Flow 13: "10%" is the
+  // fraction the old padding 0.25 gave (0.25 / (2 * 1.25)).
   useEffect(() => {
     const f = requestAnimationFrame(() => {
       if (chainIds !== "") void rf.fitView({ nodes: chainIds.split("\n").map((id) => ({ id })), padding: { top: "96px", left: "24px", right: "24px", bottom: "56px" }, maxZoom: 1, duration: 0 });
-      else if (expandedId !== null) void rf.fitView({ nodes: [{ id: expandedId }], padding: 0.25, maxZoom: 1, duration: 0 });
+      else if (expandedId !== null) void rf.fitView({ nodes: [{ id: expandedId }], padding: "10%", maxZoom: 1, duration: 0 });
       else void rf.fitView({ padding: FIT_PADDING, maxZoom: 1, duration: 0 });
     });
     return () => {

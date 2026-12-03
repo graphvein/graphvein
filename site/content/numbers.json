@@ -1,15 +1,15 @@
 [
   {
     "id": "links-correct",
-    "show": "765 of 765",
+    "show": "766 of 766",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, extractors-65 | 765 | 765 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
+    "quote": "| all three, extractors-67 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
   },
   {
     "id": "links-total",
-    "show": "765",
+    "show": "766",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, extractors-65 | 765 | 765 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
+    "quote": "| all three, extractors-67 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
   },
   {
     "id": "false-links",
@@ -21,13 +21,13 @@
     "id": "precision",
     "show": "100.0%",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, extractors-65 | 765 | 765 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
+    "quote": "| all three, extractors-67 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
   },
   {
     "id": "precision-low",
     "show": "99.5%",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, extractors-65 | 765 | 765 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
+    "quote": "| all three, extractors-67 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
   },
   {
     "id": "precision-first",
@@ -193,9 +193,9 @@
   },
   {
     "id": "release-version",
-    "show": "v0.3.0",
+    "show": "v0.3.1",
     "file": "README.md",
-    "quote": "**Preview release (v0.3.0); contributions welcome**"
+    "quote": "**Preview release (v0.3.1); contributions welcome**"
   },
   {
     "id": "go-version",

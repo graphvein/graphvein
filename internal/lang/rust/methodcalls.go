@@ -38,6 +38,34 @@ var methodRows = []methodRow{
 	{"D", "nothing: the call stays an unresolved call site"},
 }
 
+// configuredRows are the rows of the section "Configured code" of
+// docs/lang/rust-method-calls.md (T113 Revision 4), in document order;
+// TestRustConfiguredContract keeps them 1:1 and checks that the fixture
+// reaches each but CF-D.
+var configuredRows = []methodRow{
+	{"CF-1", "refused: a `use` carrying a cfg binds the name a step reads"},
+	{"CF-2", "refused: a step reads the glob imports of a scope with a glob `use` carrying a cfg"},
+	{"CF-3", "refused: an item carrying a cfg has the name a step reads"},
+	{"CF-4", "refused: a step enters a module whose `mod` item or body carries a cfg, not enclosing the site"},
+	{"CF-5", "refused: a step enters a module whose file carries an inner cfg, not enclosing the site"},
+	{"CF-6", "a method or impl carrying a cfg is no resolution target and no return type source; a path call reaching one refuses"},
+	{"CF-7", "a method of an impl in a module of CF-4 or CF-5 not enclosing the call is no resolution target; a path call through it refuses"},
+	{"CF-8", "a named field carrying a cfg: no field of its name is typed"},
+	{"CF-9", "a `#[macro_use] extern crate` carrying a cfg: no bare macro name through `#[macro_use]`"},
+	{"CF-10", "handled: a module carrying a cfg that encloses the site is read"},
+	{"CF-D", "read as before (the cfg union): the refusal-only readers and import edges"},
+}
+
+// configuredTagHook observes the configured-code rows the resolution
+// takes (tests).
+var configuredTagHook func(row string)
+
+func configuredTag(row string) {
+	if configuredTagHook != nil {
+		configuredTagHook(row)
+	}
+}
+
 // methodTagHook observes the rows the method-call branches take (tests).
 var methodTagHook func(row string)
 
@@ -74,6 +102,20 @@ var safeAttributes = map[string]bool{
 var stdDerives = map[string]bool{
 	"Clone": true, "Copy": true, "Debug": true, "Default": true, "PartialEq": true, "Eq": true,
 	"PartialOrd": true, "Ord": true, "Hash": true,
+}
+
+// wordPattern matches an identifier in an attribute's arguments.
+var wordPattern = regexp.MustCompile(`[A-Za-z_][A-Za-z0-9_]*`)
+
+// stdDeriveMethods are the method names each standard derive's trait
+// declares (rust-src 1.97.0, `core::clone`, `core::fmt`, `core::default`,
+// `core::cmp`, `core::hash`, read for T113 Revision 7: a derived impl is a
+// candidate of `Type::m` that no method node shows).
+var stdDeriveMethods = map[string][]string{
+	"Clone": {"clone", "clone_from"}, "Copy": nil, "Debug": {"fmt"}, "Default": {"default"},
+	"PartialEq": {"eq", "ne"}, "Eq": {"assert_fields_are_eq", "assert_receiver_is_total_eq"},
+	"PartialOrd": {"partial_cmp", "lt", "le", "gt", "ge", "__chaining_lt", "__chaining_le", "__chaining_gt", "__chaining_ge"},
+	"Ord":        {"cmp", "max", "min", "clamp", "eq", "partial_cmp"}, "Hash": {"hash", "hash_slice"},
 }
 
 // lifetimePattern matches a lifetime in a self parameter.
@@ -151,8 +193,17 @@ type methodCtx struct {
 	implGenerics map[string]bool
 	implBlocked  bool
 	implPartial  bool
-	inherent     bool
-	module       bool // a direct item of a module (not of an impl or trait body)
+	// implCfg marks an impl block or trait carrying `#[cfg(..)]` or
+	// `#[cfg_attr(..)]` (T113 Revision 4): its methods may be configured
+	// out.
+	implCfg bool
+	// implTrait is the trait path of the enclosing trait impl, blanket
+	// marks one whose self type is a type parameter of the impl (T113
+	// Revision 6).
+	implTrait string
+	blanket   bool
+	inherent  bool
+	module    bool // a direct item of a module (not of an impl or trait body)
 	// modAttrs are the attribute macros of the enclosing inline modules
 	// (T109 Revision 3): everything inside may be rewritten.
 	modAttrs []facts.RustMacroAttr
@@ -173,6 +224,136 @@ func safeAttribute(text string) bool {
 	// module of that name in scope, which link time checks; they are no
 	// safe attribute here (the item is no resolution target).
 	return safeAttributes[name]
+}
+
+// cfgAttribute reports whether an attribute (outer or inner) is `cfg` or
+// `cfg_attr` (T113 Revision 4): the item, `use` or module carrying it may
+// be configured out (`cfg_attr` can expand to `cfg`). A path ending in
+// either name counts too, which can only refuse more.
+func cfgAttribute(text string) bool {
+	name := attributeName(compact(text))
+	if i := strings.LastIndex(name, "::"); i >= 0 {
+		name = name[i+2:]
+	}
+	return name == "cfg" || name == "cfg_attr"
+}
+
+// namedAttribute reports whether an attribute (outer or inner) is name,
+// written directly or as an argument of `cfg_attr`, which may apply it
+// (T113 Revision 7: `no_std`, `no_implicit_prelude`).
+func namedAttribute(text, name string) bool {
+	t := compact(text)
+	switch attributeName(t) {
+	case name:
+		return true
+	case "cfg_attr":
+		for _, w := range wordPattern.FindAllString(t, -1) {
+			if w == name {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// innerAttribute reports whether a source file or an inline module's
+// body carries an inner attribute namedAttribute reads as name.
+func innerAttribute(body *parse.Node, name string) bool {
+	if body == nil {
+		return false
+	}
+	for _, c := range body.Children {
+		if c.Kind == "inner_attribute_item" && namedAttribute(c.Text, name) {
+			return true
+		}
+	}
+	return false
+}
+
+// lastSegmentOf is the last segment of a type path ("" for none).
+func lastSegmentOf(p string) string {
+	return p[strings.LastIndex(p, ":")+1:]
+}
+
+// captureBlocks records, over a whole file, the statement macros of every
+// block with the block holding each, the self type names of impls inside
+// blocks, and the associated const names of inherent impls (T113 Revision
+// 7: candidates the method nodes do not show).
+func captureBlocks(n *parse.Node, inBlock bool, shadow map[string]bool, out *facts.RustMethods) {
+	if n == nil {
+		return
+	}
+	switch n.Kind {
+	case "impl_item":
+		generics := genericNames(n.Fields["type_parameters"], nil)
+		if inBlock {
+			name := lastSegmentOf(typePath(n.Fields["type"], generics, ""))
+			if name == "" {
+				t := n.Fields["type"]
+				for t != nil && t.Kind == "reference_type" {
+					t = t.Fields["type"]
+				}
+				if t != nil && t.Kind == "generic_type" {
+					t = t.Fields["type"]
+				}
+				name = lastSegmentOf(strings.Join(strings.Fields(facts.Text(t)), ""))
+			}
+			out.LocalImpls = append(out.LocalImpls, name)
+		}
+		if n.Fields["trait"] == nil && n.Fields["body"] != nil {
+			for _, c := range n.Fields["body"].Children {
+				if c.Kind == "const_item" && c.Fields["name"] != nil {
+					out.AssocConsts = append(out.AssocConsts, c.Fields["name"].Text)
+				}
+			}
+		}
+	case "block":
+		for _, c := range n.Children {
+			if mi := statementMacro(c); mi != nil && !stdMacro(mi, shadow) {
+				out.BlockMacros = append(out.BlockMacros, facts.RustBlockMacro{Macro: macroRef(mi), Block: facts.Span(n)})
+			}
+		}
+		inBlock = true
+	}
+	for _, c := range n.Children {
+		captureBlocks(c, inBlock, shadow, out)
+	}
+}
+
+// compactTrait is a trait path as an impl writes it, without white
+// space, generic arguments or a leading `dyn`/`?` marker.
+func compactTrait(text string) string {
+	t := strings.Join(strings.Fields(text), "")
+	if i := strings.Index(t, "<"); i >= 0 {
+		t = t[:i]
+	}
+	if i := strings.Index(t, "("); i >= 0 {
+		t = t[:i]
+	}
+	return t
+}
+
+// blanketSelf reports whether an impl's self type is one of its type
+// parameters, directly or behind a reference (`T`, `&T`, `&mut T`).
+func blanketSelf(t *parse.Node, generics map[string]bool) bool {
+	for t != nil && t.Kind == "reference_type" {
+		t = t.Fields["type"]
+	}
+	return t != nil && t.Kind == "type_identifier" && generics[t.Text]
+}
+
+// innerCfg reports whether a source file or an inline module's body
+// carries an inner `#![cfg(..)]` or `#![cfg_attr(..)]` attribute.
+func innerCfg(body *parse.Node) bool {
+	if body == nil {
+		return false
+	}
+	for _, c := range body.Children {
+		if c.Kind == "inner_attribute_item" && cfgAttribute(c.Text) {
+			return true
+		}
+	}
+	return false
 }
 
 // derives returns the derive macro paths of a #[derive(..)] attribute.
@@ -379,6 +560,10 @@ func methodVisibility(n *parse.Node) string {
 				return "pub"
 			case "pub(crate)":
 				return "crate"
+			case "pub(super)":
+				// T113 Revision 6: read by path calls only (RM-E1,
+				// RM-E2); RM-1 and RM-T8 treat it as restricted.
+				return "super"
 			}
 			return "restricted"
 		}
@@ -761,6 +946,14 @@ func captureMethods(root *parse.Node, nodes []contract.Node) *facts.RustMethods 
 			attrs = nil
 		}
 	}
+	configured := func(attrs []string) bool {
+		for _, a := range attrs {
+			if cfgAttribute(a) {
+				return true
+			}
+		}
+		return false
+	}
 	safe := func(attrs []string) bool {
 		for _, a := range attrs {
 			if !safeAttribute(a) {
@@ -796,6 +989,10 @@ func captureMethods(root *parse.Node, nodes []contract.Node) *facts.RustMethods 
 			for _, a := range attrs {
 				if attributeName(a) == "macro_use" && n.Fields["name"] != nil {
 					out.MacroUse = append(out.MacroUse, n.Fields["name"].Text)
+					if configured(attrs) {
+						// T113 Revision 4: the item may be configured out.
+						out.MacroUseCfg = append(out.MacroUseCfg, n.Fields["name"].Text)
+					}
 				}
 			}
 			return
@@ -828,6 +1025,17 @@ func captureMethods(root *parse.Node, nodes []contract.Node) *facts.RustMethods 
 				return
 			}
 			generics := genericNames(n.Fields["type_parameters"], nil)
+			if n.Kind == "enum_item" && n.Fields["body"] != nil {
+				// T113 Revision 7 (K4): `Enum::V` names the variant.
+				for _, v := range n.Fields["body"].Children {
+					if v.Kind == "enum_variant" && v.Fields["name"] != nil {
+						if out.Variants == nil {
+							out.Variants = map[string][]string{}
+						}
+						out.Variants[node.Identity] = append(out.Variants[node.Identity], v.Fields["name"].Text)
+					}
+				}
+			}
 			for _, a := range attrs {
 				for _, d := range derives(a) {
 					out.TraitImpls = append(out.TraitImpls, facts.RustTraitImpl{Trait: d, Derive: true, Type: facts.RustDeclaredType{Path: node.Name, Span: facts.Span(n.Fields["name"])}})
@@ -837,20 +1045,48 @@ func captureMethods(root *parse.Node, nodes []contract.Node) *facts.RustMethods 
 				return
 			}
 			fields := map[string]facts.RustMethodField{}
+			// T113 Revision 4: a field carrying `#[cfg(..)]` or
+			// `#[cfg_attr(..)]` may be configured out and another field of
+			// its name in; no field of that name is read.
+			dropped := map[string]bool{}
+			var fieldAttrs []string
 			for _, f := range n.Fields["body"].Children {
-				if f.Kind != "field_declaration" {
+				if f.Kind == "attribute_item" {
+					fieldAttrs = append(fieldAttrs, f.Text)
 					continue
 				}
-				if t, ok := declaredType(f.Fields["type"], generics, ""); ok && f.Fields["name"] != nil {
-					fields[f.Fields["name"].Text] = facts.RustMethodField{Type: t, Visibility: methodVisibility(f)}
+				if f.Kind != "field_declaration" {
+					if f.Kind != "line_comment" && f.Kind != "block_comment" {
+						fieldAttrs = nil
+					}
+					continue
 				}
+				cfgField := configured(fieldAttrs)
+				fieldAttrs = nil
+				if f.Fields["name"] == nil {
+					continue
+				}
+				name := f.Fields["name"].Text
+				if cfgField {
+					configuredTag("CF-8")
+					dropped[name] = true
+					continue
+				}
+				if t, ok := declaredType(f.Fields["type"], generics, ""); ok {
+					fields[name] = facts.RustMethodField{Type: t, Visibility: methodVisibility(f)}
+				}
+			}
+			for name := range dropped {
+				delete(fields, name)
 			}
 			if len(fields) > 0 {
 				out.Fields[node.Identity] = fields
 			}
 			return
 		case "impl_item":
-			inner := methodCtx{implGenerics: genericNames(n.Fields["type_parameters"], nil), implBlocked: !safe(attrs) || len(ctx.modAttrs) > 0}
+			// T113 Revision 6: an inner `#![cfg]`/`#![cfg_attr]` of the
+			// impl body configures the impl too.
+			inner := methodCtx{implGenerics: genericNames(n.Fields["type_parameters"], nil), implBlocked: !safe(attrs) || len(ctx.modAttrs) > 0, implCfg: configured(attrs) || innerCfg(n.Fields["body"])}
 			if t := n.Fields["type"]; t != nil {
 				inner.implType = typePath(t, inner.implGenerics, "")
 				inner.implSpan = facts.Span(t)
@@ -863,6 +1099,8 @@ func captureMethods(root *parse.Node, nodes []contract.Node) *facts.RustMethods 
 					}
 					out.TraitImpls = append(out.TraitImpls, facts.RustTraitImpl{Trait: trait, Type: facts.RustDeclaredType{Path: inner.implType, Span: inner.implSpan}, Macro: inner.implBlocked})
 				}
+				inner.implTrait = compactTrait(tr.Text)
+				inner.blanket = blanketSelf(n.Fields["type"], inner.implGenerics)
 			} else {
 				inner.inherent = true
 				inner.implPartial = partialImpl(n)
@@ -887,7 +1125,7 @@ func captureMethods(root *parse.Node, nodes []contract.Node) *facts.RustMethods 
 				// its default bodies and declared return types.
 				// T109 Revision 3: an attribute macro on the trait (or its
 				// module) may rewrite its default bodies.
-				visitChildren(b, methodCtx{implGenerics: genericNames(n.Fields["type_parameters"], nil), implBlocked: !safe(attrs) || len(ctx.modAttrs) > 0})
+				visitChildren(b, methodCtx{implGenerics: genericNames(n.Fields["type_parameters"], nil), implBlocked: !safe(attrs) || len(ctx.modAttrs) > 0, implCfg: configured(attrs) || innerCfg(b)})
 			}
 			return
 		case "mod_item":
@@ -903,8 +1141,13 @@ func captureMethods(root *parse.Node, nodes []contract.Node) *facts.RustMethods 
 			}
 			visitChildren(n, inner)
 			return
-		case "declaration_list", "source_file", "foreign_mod_item":
+		case "declaration_list", "source_file":
 			visitChildren(n, methodCtx{module: true, modAttrs: ctx.modAttrs})
+			return
+		case "foreign_mod_item":
+			// T113 Revision 6: an extern block carrying an outer or inner
+			// cfg configures every function it declares.
+			visitChildren(n, methodCtx{module: true, modAttrs: ctx.modAttrs, implCfg: configured(attrs) || innerCfg(n.Fields["body"])})
 			return
 		default:
 			return
@@ -915,9 +1158,35 @@ func captureMethods(root *parse.Node, nodes []contract.Node) *facts.RustMethods 
 		}
 		generics := genericNames(n.Fields["type_parameters"], ctx.implGenerics)
 		blocked := ctx.implBlocked || !safe(attrs) || len(ctx.modAttrs) > 0
+		// T113 Revision 4: a configured function, method or impl is no
+		// resolution target nor return type source.
+		// T113 Revision 6: so does an inner one of the function's body.
+		cfgFn := ctx.implCfg || configured(attrs) || innerCfg(n.Fields["body"])
 		self := selfForm(n.Fields["parameters"])
 		if node.Kind == "method" && ctx.inherent {
-			out.Methods[node.Identity] = facts.RustMethod{Self: self, Visibility: methodVisibility(n), Blocked: blocked, Partial: ctx.implPartial}
+			out.Methods[node.Identity] = facts.RustMethod{Self: self, Visibility: methodVisibility(n), Blocked: blocked, Partial: ctx.implPartial, Cfg: cfgFn}
+		} else if node.Kind == "method" && cfgFn {
+			// T113 Revision 5 (row CF-6): a configured method of a trait
+			// impl or trait is no target of a path call either.
+			out.CfgMethods = append(out.CfgMethods, node.Identity)
+		}
+		if node.Kind == "method" && !ctx.inherent {
+			// T113 Revision 7 (K6): the self form RM-E1 compares.
+			if out.TraitSelf == nil {
+				out.TraitSelf = map[string]string{}
+			}
+			out.TraitSelf[node.Identity] = self
+		}
+		if node.Kind == "method" && ctx.implTrait != "" {
+			// T113 Revision 6: the trait a path call's trait candidate
+			// needs in scope, and the names a blanket impl may supply.
+			if out.TraitPaths == nil {
+				out.TraitPaths = map[string]string{}
+			}
+			out.TraitPaths[node.Identity] = ctx.implTrait
+			if ctx.blanket {
+				out.Blanket = append(out.Blanket, node.Identity)
+			}
 		}
 		async := false
 		for _, c := range n.Children {
@@ -925,7 +1194,7 @@ func captureMethods(root *parse.Node, nodes []contract.Node) *facts.RustMethods 
 				async = true
 			}
 		}
-		if rt := n.Fields["return_type"]; rt != nil && !async && !blocked {
+		if rt := n.Fields["return_type"]; rt != nil && !async && !blocked && !cfgFn {
 			if t, ok := declaredType(rt, generics, ctx.implType); ok {
 				out.Returns[node.Identity] = t
 			}
@@ -965,7 +1234,9 @@ func captureMethods(root *parse.Node, nodes []contract.Node) *facts.RustMethods 
 		m.calls(body)
 	}
 	visit(root, methodCtx{}, nil)
-	if len(out.Calls) == 0 && len(out.Returns) == 0 && len(out.Fields) == 0 && len(out.Methods) == 0 && len(out.TraitImpls) == 0 && len(out.TraitMethods) == 0 && len(out.Aliases) == 0 && len(out.ItemMacros) == 0 && len(out.Items) == 0 && !out.TraitMacro && len(out.MacroUse) == 0 {
+	captureBlocks(root, false, shadow, out)
+	if len(out.Calls) == 0 && len(out.Returns) == 0 && len(out.Fields) == 0 && len(out.Methods) == 0 && len(out.TraitImpls) == 0 && len(out.TraitMethods) == 0 && len(out.Aliases) == 0 && len(out.ItemMacros) == 0 && len(out.Items) == 0 && !out.TraitMacro && len(out.MacroUse) == 0 && len(out.CfgMethods) == 0 && len(out.TraitPaths) == 0 &&
+		len(out.TraitSelf) == 0 && len(out.AssocConsts) == 0 && len(out.Variants) == 0 && len(out.LocalImpls) == 0 && len(out.BlockMacros) == 0 {
 		return nil
 	}
 	return out

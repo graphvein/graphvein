@@ -37,7 +37,7 @@ type archRow struct {
 // order (the indexer rows CM-M1..CM-U1 are internal/extract/packages').
 var componentRows = []archRow{
 	{ID: "CM-A1"}, {ID: "CM-R1"},
-	{ID: "CK1"}, {ID: "CK2"}, {ID: "CK3"}, {ID: "CK4"}, {ID: "CK5"}, {ID: "CK6"}, {ID: "CK7"}, {ID: "CKD"},
+	{ID: "CK1"}, {ID: "CK2"}, {ID: "CK3"}, {ID: "CK4"}, {ID: "CK5"}, {ID: "CK6"}, {ID: "CK7"}, {ID: "CK8"}, {ID: "CK9"}, {ID: "CKD"},
 	{ID: "CV1"}, {ID: "CV2"}, {ID: "CV3"}, {ID: "CV4"}, {ID: "CVD"},
 	{ID: "CD1"}, {ID: "CD2"}, {ID: "CD3"}, {ID: "CD4"}, {ID: "CDD"},
 }
@@ -69,8 +69,12 @@ const (
 
 // Component kinds (CK rows).
 const (
-	kindServer       = "server"
-	kindTauriCore    = "tauri_core"
+	kindServer    = "server"
+	kindTauriCore = "tauri_core"
+	// kindCLI and kindMCPServer (T104, rows CK8 and CK9): a component
+	// holding a non-test cli_command or mcp_tool.
+	kindCLI          = "cli"
+	kindMCPServer    = "mcp_server"
 	kindClient       = "client"
 	kindSchemaSource = "schema_source"
 	kindBinary       = "binary"
@@ -204,7 +208,7 @@ func identityFile(id string) (string, bool) {
 }
 
 // archKinds are the node kinds the model reads besides package nodes.
-var archKinds = []string{"route", "client_call", "ipc_command", "ipc_call", "table", "dockerfile", "deploy_service"}
+var archKinds = []string{"route", "client_call", "ipc_command", "ipc_call", "table", "dockerfile", "deploy_service", "cli_command", "mcp_tool"}
 
 // buildComponents applies rows CM-A1, CM-R1, CK, CV and CD to the stored
 // facts.
@@ -367,11 +371,11 @@ func componentName(c *archComponent) string {
 	return path.Base(c.Directory)
 }
 
-// kinds applies rows CK1..CK6 and CKD.
+// kinds applies rows CK1..CK9 and CKD.
 func (m *archModel) kinds(c *archComponent, hashes map[string]string) {
 	has := map[string]bool{}
 	frameworks := map[string]bool{}
-	for _, kind := range []string{"route", "client_call", "ipc_command", "ipc_call", "table"} {
+	for _, kind := range []string{"route", "client_call", "ipc_command", "ipc_call", "table", "cli_command", "mcp_tool"} {
 		for _, n := range m.nodesByKind[kind] {
 			if m.componentOfFile(n.File) != c.Directory {
 				continue
@@ -441,6 +445,14 @@ func (m *archModel) kinds(c *archComponent, hashes map[string]string) {
 	}
 	if docsSite(c) {
 		add("CK6", kindDocsSite)
+	}
+	// CK8 and CK9 (T104): command-line commands and MCP tools, next to
+	// CK5's binary; several kinds may hold.
+	if has["cli_command"] {
+		add("CK8", kindCLI)
+	}
+	if has["mcp_tool"] {
+		add("CK9", kindMCPServer)
 	}
 	switch {
 	case len(c.Kinds) == 0 && c.State == componentUnassigned:

@@ -19,3 +19,19 @@ pub fn derive(_attr: TokenStream, item: TokenStream) -> TokenStream {
 pub fn skip(_attr: TokenStream, item: TokenStream) -> TokenStream {
     swap(item)
 }
+
+/// A derive named like clap's `Parser`, with clap's helper names: emits a
+/// struct `Inner` whose `go` returns 9 (T113 Revision 1).
+#[allow(non_snake_case)]
+#[proc_macro_derive(Parser, attributes(command, arg))]
+pub fn Parser(_item: TokenStream) -> TokenStream {
+    "pub struct Inner; impl Inner { pub fn go(&self) -> u8 { 9 } }".parse().unwrap()
+}
+
+/// A derive named like serde's `Serialize`, with serde's helper name: emits
+/// a struct `Inner` whose `go` returns 8 (T113 Revision 1).
+#[allow(non_snake_case)]
+#[proc_macro_derive(Serialize, attributes(serde))]
+pub fn Serialize(_item: TokenStream) -> TokenStream {
+    "pub struct Inner; impl Inner { pub fn go(&self) -> u8 { 8 } }".parse().unwrap()
+}

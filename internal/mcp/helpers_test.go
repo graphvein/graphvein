@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/graphvein/graphvein/internal/egress"
+	"github.com/graphvein/graphvein/internal/extract/entry/entrytest"
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
@@ -118,6 +119,32 @@ func indexRepository(t *testing.T, root string, s store.Store, repo string) {
 	if err := ingest.Stream(ctx, &stream, store.WithRunOptions(s, store.RunOptions{Settings: summary.Settings.Record()})); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// indexEntryFixture copies testdata/fixtures/entry-manifests, indexes it
+// as repository repo and adds the synthetic CLI commands and MCP tools
+// (T104 EF) before ingesting; it returns the copy's root.
+func indexEntryFixture(t *testing.T, s store.Store, repo string) string {
+	t.Helper()
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS("../../testdata/fixtures/entry-manifests")); err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	var stream bytes.Buffer
+	opt := index.Options{Repository: repo, Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	summary, err := index.Emit(ctx, root, s, &stream, opt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := entrytest.WithFixtureRecords(&stream, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ingest.Stream(ctx, out, store.WithRunOptions(s, store.RunOptions{Settings: summary.Settings.Record()})); err != nil {
+		t.Fatal(err)
+	}
+	return root
 }
 
 // apiFixtureRoot copies testdata/fixtures/api-section and restores the

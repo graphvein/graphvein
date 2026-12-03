@@ -836,6 +836,8 @@ export interface ArchKind {
 const KIND_WORD: Record<string, string> = {
   server: "Server",
   tauri_core: "Tauri core",
+  cli: "Command-line program",
+  mcp_server: "MCP server",
   client: "Client",
   schema_source: "Schema source",
   binary: "Binary",

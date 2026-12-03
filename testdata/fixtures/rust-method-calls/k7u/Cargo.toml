@@ -1,0 +1,8 @@
+[package]
+name = "k7u"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+k7b = { path = "../k7a", package = "k7a" }
+k7a = { path = "../k7b", package = "k7b" }

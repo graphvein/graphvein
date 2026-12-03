@@ -577,8 +577,15 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 				// node and status; the declaration proves nothing about it.
 				udTag("UD-L2")
 			}
+			// initMethod is the method the init gives, which recognises a
+			// wrapper; row FI-19 (T111 Revision 4) may refuse its default
+			// GET for the call's own input, which a wrapper's invocations
+			// substitute.
+			initMethod := q.method
 			if q.library == "fetch" {
-				q.method = r.fetchMethod(file, c.URLScope, q.config, q.wrapper == "" && !q.swr)
+				direct := q.wrapper == "" && !q.swr
+				initMethod = r.fetchMethod(file, c.URLScope, q.config, direct)
+				q.method = r.fetchInputMethod(file, c.URLScope, q.url, q.config, direct, initMethod)
 			}
 			method, static := r.literal(file, c.Scope, q.method, nil)
 			if static && q.library != "fetch" && q.library != declaredLibrary {
@@ -626,7 +633,9 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 			}
 			isWrapper := false
 			if _, found := wrappers[c.Owner]; found {
-				isWrapper = r.wrapperShape(file, c, q, d.Parameters[c.Owner])
+				shape := q
+				shape.method = initMethod
+				isWrapper = r.wrapperShape(file, c, shape, d.Parameters[c.Owner])
 			}
 			switch {
 			case isWrapper || inlineFetches[siteKey(file, c.Span)]:

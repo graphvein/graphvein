@@ -6,11 +6,13 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	routepaths "github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/extract/routeshape"
 	"github.com/graphvein/graphvein/internal/query"
@@ -411,12 +413,12 @@ func transportParam(q url.Values, allowAll bool) ([]transport, string, error) {
 		}
 	}
 	if !present {
-		return nil, "", badRequest("parameter transport is required: http, tauri_ipc or server_action")
+		return nil, "", badRequest("parameter transport is required: %s", transportNames())
 	}
 	if allowAll {
-		return nil, "", badRequest("transport must be all, http, tauri_ipc or server_action, not %q", v)
+		return nil, "", badRequest("transport must be all, %s, not %q", transportNames(), v)
 	}
-	return nil, "", badRequest("transport must be http, tauri_ipc or server_action, not %q", v)
+	return nil, "", badRequest("transport must be %s, not %q", transportNames(), v)
 }
 
 // indexOf is the last run as /api/v0/status reports it; nil when not
@@ -435,10 +437,21 @@ type endpointsResponse struct {
 }
 
 type transportSummary struct {
-	Transport     string          `json:"transport"`
-	Frameworks    []string        `json:"frameworks"`
-	EndpointCount int             `json:"endpoint_count"`
-	NeverCalled   int             `json:"never_called"`
+	Transport  string   `json:"transport"`
+	Frameworks []string `json:"frameworks"`
+	// EndpointCount is null when the transport is not extracted
+	// (NotExtracted): 0 would read as "none".
+	EndpointCount *int `json:"endpoint_count"`
+	// NotExtracted, when set, says why the transport's records are not
+	// extracted by this version (T104 row EF-30): no language family that
+	// reads CLI commands or MCP tools is merged. The count is null and the
+	// endpoints list is empty, which is not "none".
+	NotExtracted *string `json:"not_extracted,omitempty"`
+	// CallsModelled is false for the transports whose callers are not
+	// modelled (CLI commands and MCP tools, T104 row EF-22); their
+	// NeverCalled is null and their calls are all zero.
+	CallsModelled bool            `json:"calls_modelled"`
+	NeverCalled   *int            `json:"never_called"`
 	Calls         callCounts      `json:"calls"`
 	Roots         []rootCounts    `json:"roots"`
 	OpenAPI       *openAPISummary `json:"openapi"`
@@ -585,9 +598,13 @@ func computeEndpoints(h *apiHandler, q url.Values) (readFunc, error) {
 	if err != nil {
 		return nil, err
 	}
-	selected, _, err := transportParam(q, true)
+	selected, name, err := transportParam(q, true)
 	if err != nil {
 		return nil, err
+	}
+	if name == "all" {
+		// Row EF-30: a transport no merged family reads is not in "all".
+		selected = slices.DeleteFunc(slices.Clone(selected), func(t transport) bool { return !transportExtracted(t) })
 	}
 	root, err := rootParam(q)
 	if err != nil {
@@ -601,6 +618,10 @@ func computeEndpoints(h *apiHandler, q url.Values) (readFunc, error) {
 		roots := newRootFinder(hashes)
 		out := endpointsResponse{Repository: h.opt.Repository, Index: indexOf(runs), Scope: scope, Root: root, Transports: []transportSummary{}}
 		for _, t := range selected {
+			if !transportExtracted(t) {
+				out.Transports = append(out.Transports, notExtractedSummary(runs, t))
+				continue
+			}
 			summary, err := summarize(rd, t, scope, root, roots)
 			if err != nil {
 				return nil, err
@@ -678,6 +699,9 @@ func summarize(rd *reader, t transport, scope string, root *string, roots *rootF
 	if err != nil {
 		return transportSummary{}, err
 	}
+	if t.NoCalls {
+		return summarizeEntry(t, endpoints, scope, roots), nil
+	}
 	calls, err := rd.nodes(t.CallKind)
 	if err != nil {
 		return transportSummary{}, err
@@ -689,9 +713,10 @@ func summarize(rd *reader, t transport, scope string, root *string, roots *rootF
 	cov := countCoverage(endpoints, calls, edges, scope, root, roots)
 	out := transportSummary{
 		Transport:     t.Name,
-		Frameworks:    frameworksOf(cov.Endpoints),
-		EndpointCount: len(cov.Endpoints),
-		NeverCalled:   cov.NeverCalled,
+		Frameworks:    frameworksOf(cov.Endpoints, t.FrameworkAttr),
+		EndpointCount: newPtr(len(cov.Endpoints)),
+		CallsModelled: true,
+		NeverCalled:   &cov.NeverCalled,
 		Calls:         cov.Calls,
 		Roots:         cov.Roots,
 	}
@@ -700,7 +725,7 @@ func summarize(rd *reader, t transport, scope string, root *string, roots *rootF
 		for _, n := range cov.Endpoints {
 			if cov.Callers[n.Identity] == 0 && unreadUses(n) {
 				// May be called through an unread use: not never called.
-				out.NeverCalled--
+				*out.NeverCalled--
 			}
 			rows = append(rows, actionRow{
 				ID: n.Identity, Name: n.Name, Action: stringAttr(n, "action"), ActionScope: stringAttr(n, "action_scope"), Form: stringAttr(n, "form"),
@@ -760,6 +785,63 @@ func summarize(rd *reader, t transport, scope string, root *string, roots *rootF
 	sortRoutes(rows)
 	out.Endpoints = rows
 	return out, nil
+}
+
+// transportExtracted reports whether the transport's records are
+// extracted by this version: every call transport is, a CLI or MCP
+// transport only once a language family that reads it is merged
+// (entrypoint.TransportRead).
+func transportExtracted(t transport) bool {
+	return !t.NoCalls || entrypoint.TransportRead(t.Name)
+}
+
+// notExtractedText is row EF-30's reason, per transport.
+func notExtractedText(t transport) string {
+	if t.Name == mcpTransport.Name {
+		return "MCP tools are not extracted: no MCP SDK is read by this version of Graphvein, so an empty list is not \"no MCP tools\""
+	}
+	return "CLI commands are not extracted: no CLI framework is read by this version of Graphvein, so an empty list is not \"no CLI commands\""
+}
+
+// notExtractedSummary is row EF-30: the summary of a CLI or MCP transport
+// no merged family reads. The count is null, the lists are empty and
+// not_extracted says why; the precision labels are the family's.
+func notExtractedSummary(runs []store.Run, t transport) transportSummary {
+	reason := notExtractedText(t)
+	out := transportSummary{
+		Transport: t.Name, Frameworks: []string{}, NotExtracted: &reason,
+		Calls: callCounts{ByStatus: map[string]int{}}, Roots: []rootCounts{}, Endpoints: []any{},
+	}
+	out.Precision, out.CallersPrecision = endpointLabels(runs, t, nil)
+	return out
+}
+
+// summarizeEntry is the summary of a transport whose callers are not
+// modelled (T104 rows EF-22..EF-26): the endpoints in scope as CLI or MCP
+// rows, calls_modelled false, never_called null, no calls and no roots.
+// The root parameter restricts calls only, so it changes nothing here.
+func summarizeEntry(t transport, endpoints []contract.Node, scope string, roots *rootFinder) transportSummary {
+	cov := countCoverage(endpoints, nil, nil, scope, nil, roots)
+	out := transportSummary{
+		Transport: t.Name, Frameworks: frameworksOf(cov.Endpoints, t.FrameworkAttr), EndpointCount: newPtr(len(cov.Endpoints)),
+		Calls: cov.Calls, Roots: cov.Roots,
+	}
+	if t.Name == cliTransport.Name {
+		rows := make([]cliRow, 0, len(cov.Endpoints))
+		for _, n := range cov.Endpoints {
+			rows = append(rows, newCLIRow(n))
+		}
+		sortCLI(rows)
+		out.Endpoints = rows
+		return out
+	}
+	rows := make([]mcpRow, 0, len(cov.Endpoints))
+	for _, n := range cov.Endpoints {
+		rows = append(rows, newMCPRow(n))
+	}
+	sortMCP(rows)
+	out.Endpoints = rows
+	return out
 }
 
 // sortRoutes orders routes by display path (null last, then pattern),
@@ -834,14 +916,18 @@ func sortCommands(rows []commandRow) {
 // GET /api/v0/api/endpoint
 
 type endpointResponse struct {
-	APIVersion           int             `json:"api_version"`
-	Repository           string          `json:"repository"`
-	Index                *lastRun        `json:"index"`
-	Scope                string          `json:"scope"`
-	Root                 *string         `json:"root"`
-	IDE                  ideStatus       `json:"ide"`
-	Endpoint             presentedNode   `json:"endpoint"`
-	Transport            string          `json:"transport"`
+	APIVersion int           `json:"api_version"`
+	Repository string        `json:"repository"`
+	Index      *lastRun      `json:"index"`
+	Scope      string        `json:"scope"`
+	Root       *string       `json:"root"`
+	IDE        ideStatus     `json:"ide"`
+	Endpoint   presentedNode `json:"endpoint"`
+	Transport  string        `json:"transport"`
+	// CallsModelled is false for a CLI command or MCP tool (T104 row
+	// EF-27): callers and near misses are empty because they are not
+	// modelled, never because none was found.
+	CallsModelled        bool            `json:"calls_modelled"`
 	Handler              handlerInfo     `json:"handler"`
 	OpenAPI              *openAPIDetail  `json:"openapi"`
 	Callers              []callerEntry   `json:"callers"`
@@ -924,10 +1010,15 @@ const (
 	handlerMissing    = "missing"
 	handlerInline     = "inline"
 	handlerUnresolved = "unresolved"
+	// handlerNone and handlerExecutable (T104 row EF-27): the framework
+	// runs no function for the CLI command, or a separate program runs it.
+	handlerNone       = "none"
+	handlerExecutable = "executable"
 )
 
 // endpointParams parses the parameters /endpoint and /flow share: id (a
-// route, ipc_command or server_action identity), scope and root.
+// route, ipc_command, server_action, cli_command or mcp_tool identity),
+// scope and root.
 func endpointParams(q url.Values) (id string, t transport, scope string, root *string, err error) {
 	id, present, err := param(q, "id")
 	if err != nil {
@@ -942,7 +1033,7 @@ func endpointParams(q url.Values) (id string, t transport, scope string, root *s
 	}
 	t, ok := transportFor(kind)
 	if !ok {
-		return "", t, "", nil, badRequest("id %q is a %s, not a route, ipc_command or server_action", id, kind)
+		return "", t, "", nil, badRequest("id %q is a %s, not a route, ipc_command, server_action, cli_command or mcp_tool", id, kind)
 	}
 	if scope, err = scopeParam(q); err != nil {
 		return "", t, "", nil, err
@@ -978,7 +1069,7 @@ func computeEndpoint(h *apiHandler, q url.Values) (readFunc, error) {
 		p := h.newPresenter(hashes, editor)
 		out := endpointResponse{
 			Repository: h.opt.Repository, Index: indexOf(runs), Scope: scope, Root: root, IDE: p.ide,
-			Endpoint: p.node(endpoint), Transport: t.Name, Callers: []callerEntry{}, NearMisses: []nearMissEntry{},
+			Endpoint: p.node(endpoint), Transport: t.Name, CallsModelled: !t.NoCalls, Callers: []callerEntry{}, NearMisses: []nearMissEntry{},
 		}
 		out.Precision, out.CallersPrecision = endpointLabels(runs, t, []contract.Node{endpoint})
 		if out.Handler, err = handlerOf(rd, p, t, endpoint); err != nil {
@@ -1071,6 +1162,10 @@ type endpointCalls struct {
 // callers and near misses of endpoint id.
 func selectCalls(rd *reader, roots *rootFinder, t transport, id, scope string, root *string) (endpointCalls, error) {
 	out := endpointCalls{missOf: map[string]nearMissResult{}, edgesFrom: map[string][]contract.Edge{}}
+	if t.NoCalls {
+		// Callers are not modelled (row EF-27): nothing to select.
+		return out, nil
+	}
 	calls, err := rd.nodes(t.CallKind)
 	if err != nil {
 		return out, err
@@ -1194,7 +1289,20 @@ func handlerOf(rd *reader, p *presenter, t transport, endpoint contract.Node) (h
 // handlerWithEdge is handlerOf that also returns the stored handler node
 // and the full exposes edge (nil when absent), which /flow draws.
 func handlerWithEdge(rd *reader, p *presenter, t transport, endpoint contract.Node) (handlerInfo, *contract.Node, *contract.Edge, error) {
-	handler := stringAttr(endpoint, "handler")
+	handler := stringAttr(endpoint, t.HandlerAttr)
+	if handler == nil && t.NoCalls {
+		// Row EF-27: the stored handler kind of a CLI command or MCP
+		// tool without a handler function.
+		switch endpoint.Attributes["handler"] {
+		case entrypoint.HandlerInline:
+			return handlerInfo{State: handlerInline}, nil, nil, nil
+		case entrypoint.HandlerNone:
+			return handlerInfo{State: handlerNone}, nil, nil, nil
+		case entrypoint.HandlerExecutable:
+			return handlerInfo{State: handlerExecutable}, nil, nil, nil
+		}
+		return handlerInfo{State: handlerUnresolved}, nil, nil, nil
+	}
 	if handler == nil {
 		if t.Name == httpTransport.Name && boolAttr(endpoint.Attributes, "handler_inline") {
 			return handlerInfo{State: handlerInline}, nil, nil, nil
@@ -1294,6 +1402,10 @@ func computeCalls(h *apiHandler, q url.Values) (readFunc, error) {
 		return nil, err
 	}
 	t := selected[0]
+	if t.NoCalls {
+		// Row EF-22: the transport has no calls to list.
+		return nil, badRequest("transport %s has no calls: its callers are not modelled (invoked from outside the repository)", t.Name)
+	}
 	raw, present, err := param(q, "status")
 	if err != nil {
 		return nil, err

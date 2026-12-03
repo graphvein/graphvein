@@ -32,6 +32,9 @@ type urlValue struct {
 	// changed (T093): it may end in a query or a fragment, so text
 	// appended to it that does not start with `?` or `#` is no path.
 	queried bool
+	// spread marks an object value whose literal holds a spread element,
+	// whose entries the value does not carry (row FI-11, T111 Revision 4).
+	spread bool
 }
 type valueSet []urlValue
 type localValue struct {
@@ -216,6 +219,17 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 		return valueSet{{kind: "null", text: "null"}}
 	case "fetch_undefined":
 		return valueSet{{kind: "undefined", text: "undefined"}}
+	case "fetch_values":
+		// Row FI-16: a wrapper's init member proven in the wrapper's own
+		// file as a set of known values (freezeFetchMember).
+		var values valueSet
+		for _, part := range e.Parts() {
+			values = append(values, ev.expression(c, part)...)
+		}
+		if len(values) == 0 {
+			return dynamic()
+		}
+		return values
 	case "fetch_options_method":
 		if e.Object == nil || e.Object.Kind != "object" {
 			return dynamic()
@@ -446,7 +460,7 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 		if e.Invalid() {
 			return dynamic()
 		}
-		out := valueSet{{kind: "object", properties: map[string]urlValue{}, keys: append([]string(nil), e.Keys()...), literalObject: true}}
+		out := valueSet{{kind: "object", properties: map[string]urlValue{}, keys: append([]string(nil), e.Keys()...), literalObject: true, spread: e.Spread()}}
 		for _, key := range e.Keys() {
 			p := e.Properties()[key]
 			values := ev.expression(c, p)
@@ -884,7 +898,8 @@ func valueKey(v urlValue) string {
 		Literal, Conditional bool
 		PageOrigin           bool `json:",omitempty"`
 		Queried              bool `json:",omitempty"`
-	}{v.kind, v.text, pieceKeys(v.pieces), v.keys, props, v.literalObject, v.conditional, v.pageOrigin, v.queried})
+		Spread               bool `json:",omitempty"`
+	}{v.kind, v.text, pieceKeys(v.pieces), v.keys, props, v.literalObject, v.conditional, v.pageOrigin, v.queried, v.spread})
 	return string(data)
 }
 func pieceKeys(ps []piece) []string {

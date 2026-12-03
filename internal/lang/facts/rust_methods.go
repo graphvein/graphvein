@@ -47,6 +47,53 @@ type RustMethods struct {
 	// MacroUse are the crates of the file's `#[macro_use] extern crate`
 	// items (T109 Revision 1).
 	MacroUse []string `json:",omitempty"`
+	// MacroUseCfg are the crates of those items that carry a `#[cfg(..)]`
+	// or `#[cfg_attr(..)]` attribute (T113 Revision 4): a bare macro name
+	// is not resolved through them.
+	MacroUseCfg []string `json:",omitempty"`
+	// CfgMethods are the identities of the file's methods outside
+	// inherent impls (trait impls and trait bodies) that carry a
+	// `#[cfg(..)]` or `#[cfg_attr(..)]` attribute, or whose impl block or
+	// trait does (T113 Revision 5): a path call `Type::m` that may reach
+	// one is refused (row CF-6). Inherent methods carry the mark in
+	// Methods.
+	CfgMethods []string `json:",omitempty"`
+	// TraitPaths maps a trait impl method's identity to the trait path its
+	// impl names, as written (white space and generic arguments removed;
+	// T113 Revision 6): a path call `Type::m` takes a trait method only
+	// when that trait is in scope at the call.
+	TraitPaths map[string]string `json:",omitempty"`
+	// Blanket are the identities of the methods of the file's trait impls
+	// whose self type is a type parameter of the impl (`impl<T> Tr for T`,
+	// `&T`, `&mut T`; T113 Revision 6): such an impl may supply a method of
+	// the name for any type, so a path call `Type::m` takes no method of
+	// that name from another trait.
+	Blanket []string `json:",omitempty"`
+	// TraitSelf maps a method of a trait impl or of a trait body to its
+	// self parameter form, as RustMethod.Self (T113 Revision 7): RM-E1's
+	// `self.m()` compares the target's form with the receiver's.
+	TraitSelf map[string]string `json:",omitempty"`
+	// AssocConsts are the names of the associated consts of the file's
+	// inherent impls, and Variants maps an enum identity to its variant
+	// names (T113 Revision 7): a path `Type::m` may name either before a
+	// method.
+	AssocConsts []string            `json:",omitempty"`
+	Variants    map[string][]string `json:",omitempty"`
+	// LocalImpls are the self type names (last path segment) of the impls
+	// written inside blocks (T113 Revision 7): an impl is not scoped, so
+	// such an inherent impl is a candidate the scan has no method node for.
+	LocalImpls []string `json:",omitempty"`
+	// BlockMacros are the statement macros outside stdMacros of every block
+	// of the file, with the block holding each (T113 Revision 7): such a
+	// macro may declare an item that shadows the enclosing scopes' names in
+	// that block, or emit an impl.
+	BlockMacros []RustBlockMacro `json:",omitempty"`
+}
+
+// RustBlockMacro is a statement macro and the span of the block holding it.
+type RustBlockMacro struct {
+	Macro RustMacro
+	Block contract.Span
 }
 
 // RustMacro is a macro invocation a claim depends on: its path as written
@@ -133,12 +180,15 @@ type RustMethodCall struct {
 // a method of an impl that applies to only some instantiations of its self
 // type (concrete or repeated generic arguments, bounded parameters, a
 // where-clause; T109): rustc skips it for the others, so it is never a
-// resolution target either.
+// resolution target either. Cfg marks a method or impl block carrying a
+// `#[cfg(..)]` or `#[cfg_attr(..)]` attribute (T113 Revision 4): it may be
+// configured out, so it is no resolution target.
 type RustMethod struct {
 	Self       string `json:",omitempty"`
 	Visibility string
 	Blocked    bool `json:",omitempty"`
 	Partial    bool `json:",omitempty"`
+	Cfg        bool `json:",omitempty"`
 }
 
 // RustTraitImpl is a trait implementation: Trait is the trait path as

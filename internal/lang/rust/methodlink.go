@@ -74,6 +74,22 @@ type methodResolver struct {
 	macroRules   map[string]map[string]bool
 	opaque       map[string]bool
 	traitsOpaque map[string]bool
+	// derivedNames holds, by type name, the trait method names of the
+	// standard and listed derives on types of that name (T113 Revision 7,
+	// review finding K1).
+	derivedNames map[string]map[string]bool
+	// hidden holds, per crate root file, what may add an inherent impl the
+	// scan has no method node for (T113 Revision 7, review finding K3),
+	// built on first use.
+	hidden map[string]*hiddenImpls
+}
+
+// hiddenImpls is what may add unseen inherent impls in a crate: an item
+// macro in a module or a statement macro in a block that is no reviewed
+// external macro (macro), and the type names of impls inside blocks.
+type hiddenImpls struct {
+	macro bool
+	local map[string]bool
 }
 
 func identityKind(id string) string {
@@ -86,7 +102,8 @@ func newMethodResolver(r *ModuleResolver) *methodResolver {
 		returns: map[string]declared{}, fields: map[string]map[string]declared{}, traitNames: map[string]bool{},
 		foreign: map[string]bool{}, foreignName: map[string]bool{}, importsClean: map[string]bool{},
 		calls: map[string]map[contract.Span]facts.RustMethodCall{}, aliases: map[string]declared{}, aliased: map[string]bool{},
-		itemMacros: map[string]bool{}, owners: map[string]owner{}, macroRules: map[string]map[string]bool{}, opaque: map[string]bool{}, traitsOpaque: map[string]bool{}}
+		itemMacros: map[string]bool{}, owners: map[string]owner{}, macroRules: map[string]map[string]bool{}, opaque: map[string]bool{}, traitsOpaque: map[string]bool{},
+		derivedNames: map[string]map[string]bool{}, hidden: map[string]*hiddenImpls{}}
 	for _, p := range facts.Paths(r.files) {
 		f := r.files[p]
 		for _, n := range f.Nodes {
@@ -181,7 +198,10 @@ func newMethodResolver(r *ModuleResolver) *methodResolver {
 			for _, c := range r.members[p] {
 				for _, mq := range moduleNames(c.tree, p, attribute(n, "module"), contract.Span{}) {
 					ms := r.moduleBinding(c, mq).Scope
-					recv := r.path(c, mq, ms, p, attribute(n, "receiver_path"))
+					// T113 Revision 4: the self type read without
+					// configured code, from the impl's module; a refusal
+					// refuses the method name for the receiver name.
+					recv := r.pathUnconfigured(c, mq, ms, p, attribute(n, "receiver_path"))
 					if identityKind(recv.Identity) == "type_alias" && !recv.Ambiguous {
 						// T109: an impl written on an alias refuses the
 						// type the alias resolves to, for every method.
@@ -230,7 +250,7 @@ func newMethodResolver(r *ModuleResolver) *methodResolver {
 			if ti.Derive && m.builtinShadowed(p, ti.Type.Span, "derive") {
 				// T109 Revision 4: `derive` may name another attribute
 				// macro, which may rewrite the type and emit items.
-				if rid, rok := m.typeIDOf(p, ti.Type, false); rok {
+				if rid, rok := m.typeIDIn(p, ti.Type, false, false); rok {
 					m.opaque[rid] = true
 					m.foreign[rid] = true
 				}
@@ -253,13 +273,37 @@ func newMethodResolver(r *ModuleResolver) *methodResolver {
 					}
 				}
 			}
-			if ti.Derive && m.listedDerive(p, ti.Type.Span, ti.Trait) {
-				// T109 Revision 1: a listed derive's trait methods.
-				for _, n := range listedDeriveMethods {
-					m.traitNames[n] = true
+			if ti.Derive {
+				tn := lastSegment(ti.Type.Path)
+				if row, _, ok := m.listedDerive(p, ti.Type.Span, ti.Trait); ok {
+					// T109 Revision 1, T113: a listed derive's trait methods.
+					for _, n := range row.methods {
+						m.traitNames[n] = true
+						if m.derivedNames[tn] == nil {
+							m.derivedNames[tn] = map[string]bool{}
+						}
+						m.derivedNames[tn][n] = true
+					}
+				}
+				if methods, ok := stdDeriveMethods[lastSegment(ti.Trait)]; ok {
+					// T113 Revision 7 (K1): a derived standard trait's
+					// methods.
+					for _, n := range methods {
+						if m.derivedNames[tn] == nil {
+							m.derivedNames[tn] = map[string]bool{}
+						}
+						m.derivedNames[tn][n] = true
+					}
 				}
 			}
 			id, ok := m.typeID(p, ti.Type)
+			if !ok && ti.Derive {
+				// T113 Revision 4: a derive's type is the item it is
+				// written on, which the cfg union names exactly (the
+				// type's own name in its own scope); a configured type
+				// is never typed, so marking it changes no claim.
+				id, ok = m.typeIDIn(p, ti.Type, true, false)
+			}
 			if !ok {
 				if rid, rok := m.typeIDOf(p, ti.Type, false); rok {
 					// T109 Revision 3: a type refused for its attribute
@@ -276,7 +320,87 @@ func newMethodResolver(r *ModuleResolver) *methodResolver {
 			}
 		}
 	}
+	// T113 Revision 7: path resolution reads the module rule's item
+	// macros and the unseen inherent candidates from here on.
+	r.methods = m
+	r.memo, r.strictMemo = map[string]Binding{}, map[string]Binding{}
 	return m
+}
+
+// unseenInherent reports whether the type of binding b may have a
+// candidate of `Type::name` that no method node shows (T113 Revision 7,
+// docs/lang/rust-method-calls.md candidates 5 and 8): a derived standard
+// or listed trait declaring the name, an inherent impl on an alias of the
+// type or with an unresolved self type of its name, a macro of the type's
+// crate (an item macro of a module, a statement macro of a block that is
+// no reviewed external macro), or an impl of its name inside a block of
+// the crate.
+func (m *methodResolver) unseenInherent(b Binding, name string) bool {
+	tn := typeName(b.Identity)
+	if m.aliased[b.Identity] || m.unresolvedImpl[tn+"."+name] || m.derivedNames[tn][name] {
+		return true
+	}
+	crates := m.r.members[b.File]
+	if len(crates) == 0 {
+		return true
+	}
+	for _, c := range crates {
+		h := m.hiddenIn(c)
+		if h.macro || h.local[tn] {
+			return true
+		}
+	}
+	return false
+}
+
+// hiddenIn returns what may add unseen inherent impls in crate c.
+func (m *methodResolver) hiddenIn(c *rustCrate) *hiddenImpls {
+	if h, ok := m.hidden[c.root]; ok {
+		return h
+	}
+	h := &hiddenImpls{local: map[string]bool{}}
+	m.hidden[c.root] = h
+	for key := range m.itemMacros {
+		if strings.HasPrefix(key, c.root+"#") {
+			h.macro = true
+		}
+	}
+	for _, p := range facts.Paths(m.r.files) {
+		in := false
+		for _, mc := range m.r.members[p] {
+			in = in || mc == c
+		}
+		f := m.r.files[p].Rust
+		if !in || f == nil || f.Methods == nil {
+			continue
+		}
+		for _, n := range f.Methods.LocalImpls {
+			h.local[n] = true
+		}
+		for _, bm := range f.Methods.BlockMacros {
+			if !h.macro && !m.exemptMacro(p, bm.Macro) {
+				h.macro = true
+			}
+		}
+	}
+	return h
+}
+
+// blockMacro reports whether a block holding span of file (the innermost
+// or one enclosing it) has a statement macro outside stdMacros that is no
+// reviewed external macro (T113 Revision 7, review finding K5): it may
+// declare an item that shadows a name of the enclosing scopes there.
+func (m *methodResolver) blockMacro(file string, span contract.Span) bool {
+	f := m.r.files[file].Rust
+	if f == nil || f.Methods == nil {
+		return false
+	}
+	for _, bm := range f.Methods.BlockMacros {
+		if within(span, bm.Block) && !m.exemptMacro(file, bm.Macro) {
+			return true
+		}
+	}
+	return false
 }
 
 // markTraitsOpaque records that the crates holding file have a trait whose
@@ -308,7 +432,7 @@ func (m *methodResolver) aliasTarget(id string, depth int) (string, string) {
 	if !ok || depth > 8 {
 		return "", ""
 	}
-	b := m.r.Resolve(d.file, m.r.ScopeAt(d.file, d.typ.Span), d.typ.Path)
+	b := m.r.ResolveUnconfigured(d.file, m.r.ScopeAt(d.file, d.typ.Span), d.typ.Path)
 	if b.Ambiguous {
 		return "", lastSegment(d.typ.Path)
 	}
@@ -490,10 +614,14 @@ func (m *methodResolver) knownTrait(file string, ti facts.RustTraitImpl) bool {
 				name = rest
 			}
 		}
-		return stdDerives[name] && !m.builtinShadowed(file, ti.Type.Span, name) || m.listedDerive(file, ti.Type.Span, ti.Trait)
+		if stdDerives[name] && !m.builtinShadowed(file, ti.Type.Span, name) {
+			return true
+		}
+		_, _, listed := m.listedDerive(file, ti.Type.Span, ti.Trait)
+		return listed
 	}
 	scope := m.r.ScopeAt(file, ti.Type.Span)
-	b := m.r.ResolveImport(file, scope, ti.Trait)
+	b := m.r.ResolveImportUnconfigured(file, scope, ti.Trait)
 	if b.refused != "" || b.Ambiguous {
 		return false
 	}
@@ -512,8 +640,19 @@ func (m *methodResolver) typeID(file string, t facts.RustDeclaredType) (string, 
 // typeIDOf is typeID; withOpaque false resolves a type that carries an
 // attribute macro too.
 func (m *methodResolver) typeIDOf(file string, t facts.RustDeclaredType, withOpaque bool) (string, bool) {
+	return m.typeIDIn(file, t, withOpaque, true)
+}
+
+// typeIDIn is typeIDOf; unconfigured false reads the cfg union (T113
+// Revision 4: only for marking the type a derive is written on).
+func (m *methodResolver) typeIDIn(file string, t facts.RustDeclaredType, withOpaque, unconfigured bool) (string, bool) {
 	scope := m.r.ScopeAt(file, t.Span)
-	b := m.r.Resolve(file, scope, t.Path)
+	resolve, resolveImport := m.r.Resolve, m.r.ResolveImport
+	if unconfigured {
+		// T113 Revision 4: no step reads configured code.
+		resolve, resolveImport = m.r.ResolveUnconfigured, m.r.ResolveImportUnconfigured
+	}
+	b := resolve(file, scope, t.Path)
 	switch identityKind(b.Identity) {
 	case "struct", "enum", "union":
 	default:
@@ -522,7 +661,7 @@ func (m *methodResolver) typeIDOf(file string, t facts.RustDeclaredType, withOpa
 	if b.Ambiguous {
 		return "", false
 	}
-	s := m.r.ResolveImport(file, scope, t.Path)
+	s := resolveImport(file, scope, t.Path)
 	if s.refused != "" || s.Ambiguous || s.Identity != b.Identity {
 		return "", false
 	}
@@ -545,7 +684,7 @@ func (m *methodResolver) cleanImports(file string) bool {
 	clean := true
 	for _, imp := range m.r.files[file].Imports {
 		glob := strings.HasSuffix(imp.Module, "::*") || imp.Module == "*"
-		b := m.r.ResolveImport(file, m.r.ScopeAt(file, imp.Span), strings.TrimSuffix(imp.Module, "::*"))
+		b := m.r.ResolveImportUnconfigured(file, m.r.ScopeAt(file, imp.Span), strings.TrimSuffix(imp.Module, "::*"))
 		switch {
 		case b.refused != "" || b.Ambiguous:
 			clean = false
@@ -592,7 +731,7 @@ func (m *methodResolver) typeOf(file string, rv *facts.RustRecv, depth int) (typ
 		return m.typeOf(file, rv.Base, depth+1)
 	case "call":
 		scope := m.r.ScopeAt(file, rv.Span)
-		b := m.r.Resolve(file, scope, rv.Name)
+		b := m.r.ResolveUnconfigured(file, scope, rv.Name)
 		if k := identityKind(b.Identity); k != "function" && k != "method" || b.Ambiguous {
 			return typed{}, false
 		}
@@ -673,6 +812,18 @@ func (m *methodResolver) lookup(file string, span contract.Span, t typed, name s
 	if c.info.Blocked || c.info.Partial || m.aliased[t.id] || !m.accessible(file, span, c.info.Visibility, c.crate, c.module) {
 		return "", ""
 	}
+	if c.info.Cfg {
+		// T113 Revision 4 (row CF-6): a configured method or impl is no
+		// resolution target.
+		configuredTag("CF-6")
+		return "", ""
+	}
+	if m.r.ConfiguredAt(file, span, c.crate, c.module) {
+		// Row CF-7: nor one in a module that may be configured out while
+		// the call exists.
+		configuredTag("CF-7")
+		return "", ""
+	}
 	exact := map[string]string{"": selfValue, "&": selfRef, "&mut": selfMut}
 	if exact[t.form] == c.info.Self {
 		return c.identity, "RM-1"
@@ -680,10 +831,95 @@ func (m *methodResolver) lookup(file string, span contract.Span, t typed, name s
 	if t.form != "" || c.info.Self != selfRef && c.info.Self != selfMut {
 		return "", ""
 	}
-	if stdTraitMethods[name] || m.traitNames[name] || m.foreign[t.id] || m.foreignName[typeName(t.id)] || !m.cleanImports(file) || m.macroModule(file, span) || m.opaqueTraits(file) {
+	if !m.rm2Clear(file, span, t, name) {
 		return "", ""
 	}
 	return c.identity, "RM-2"
+}
+
+// rm2Clear reports whether RM-2's conditions beyond the inherent method
+// hold at a call: no trait can supply a by-value method of the name first.
+func (m *methodResolver) rm2Clear(file string, span contract.Span, t typed, name string) bool {
+	if stdTraitMethods[name] || m.traitNames[name] || m.foreign[t.id] || m.foreignName[typeName(t.id)] || !m.cleanImports(file) || m.macroModule(file, span) || m.opaqueTraits(file) {
+		return false
+	}
+	// T113 Revision 7: the preludes Graphvein reads (K2) and no enclosing
+	// impl of a trait outside the scanned code and the standard library
+	// (K8).
+	return !m.preludeless(file, span) && !m.foreignImplScope(file, span)
+}
+
+// preludeless reports whether a crate and module holding the position
+// has preludes other than the ones Graphvein reads (T113 Revision 7, K2).
+func (m *methodResolver) preludeless(file string, span contract.Span) bool {
+	f := m.r.files[file].Rust
+	if f == nil {
+		return true
+	}
+	s := f.Scopes[m.r.ScopeAt(file, span)]
+	for _, c := range m.r.members[file] {
+		for _, q := range moduleNames(c.tree, file, s.Module, s.Span) {
+			if m.r.preludeless(c, q) {
+				return true
+			}
+		}
+	}
+	return len(m.r.members[file]) == 0
+}
+
+// foreignImplScope reports whether a scope enclosing the position is a
+// method of a trait impl whose trait is neither declared in the scanned
+// code nor under `std`, `core` or `alloc`, or does not resolve (T113
+// Revision 7, review finding K8): inside the impl that trait is in scope.
+func (m *methodResolver) foreignImplScope(file string, span contract.Span) bool {
+	f := m.r.files[file].Rust
+	if f == nil || f.Methods == nil {
+		return false
+	}
+	for i := m.r.ScopeAt(file, span); i >= 0 && i < len(f.Scopes); i = f.Scopes[i].Parent {
+		fn := f.Scopes[i].Function
+		if fn == "" {
+			break
+		}
+		if f.Methods.TraitPaths[fn] == "" {
+			continue
+		}
+		key := m.r.implTraitKey(file, fn)
+		if identityKind(key) == "trait" {
+			continue
+		}
+		if ext, ok := strings.CutPrefix(key, "external:"); ok && stdCrate(ext) {
+			continue
+		}
+		return true
+	}
+	return false
+}
+
+// selfCall reports whether RM-E1's `self.m()`, which the path resolver
+// binds to target, takes the receiver in the form the enclosing method has
+// it (T113 Revision 7, review finding K6): the target's self parameter is
+// the enclosing method's (`self`, `&self`, `&mut self`), so it is found at
+// the first probe step. Any other call is left to rows RM-1 and RM-2.
+func (m *methodResolver) selfCall(file string, call facts.Call, target string) bool {
+	form := func(file, id string) string {
+		f := m.r.files[file].Rust
+		if f == nil || f.Methods == nil {
+			return ""
+		}
+		if info, ok := f.Methods.Methods[id]; ok {
+			return info.Self
+		}
+		return f.Methods.TraitSelf[id]
+	}
+	recv := form(file, call.Source)
+	switch recv {
+	case selfValue, selfRef, selfMut:
+	default:
+		return false
+	}
+	_, tf, _, err := contract.ParseIdentity(target)
+	return err == nil && form(tf, target) == recv
 }
 
 // typeName is the last segment of a type identity's qualified name.

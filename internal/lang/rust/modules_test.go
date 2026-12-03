@@ -319,3 +319,20 @@ func TestVisibleWithin(t *testing.T) {
 		t.Error("visibleCandidates")
 	}
 }
+
+// TestConfiguredGlobNameRefuses checks (T113 Revision 5) that a glob whose
+// module supplies a name only through configured code refuses in
+// resolution without configured code, instead of falling through to the
+// extern prelude (where the cfg union reads the configured module).
+func TestConfiguredGlobNameRefuses(t *testing.T) {
+	file := "src/lib.rs"
+	src := `mod a { #[cfg(feature = "nope")] pub mod log { pub fn f() {} } } use self::a::*; fn call() { log::f(); }`
+	files := map[string]facts.Facts{file: extract(t, file, src)}
+	r := NewModuleResolver(files, map[string][]byte{"Cargo.toml": []byte("[package]\nname='app'\n")})
+	if b := r.Resolve(file, 0, "log::f"); b.Identity != "function:src/lib.rs#a.log.f" {
+		t.Fatal("cfg union:", b)
+	}
+	if b := r.ResolveUnconfigured(file, 0, "log::f"); b.refused != configuredOut || b.External != "" {
+		t.Fatal("without configured code:", b)
+	}
+}

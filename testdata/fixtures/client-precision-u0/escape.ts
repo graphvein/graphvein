@@ -100,3 +100,4 @@ export function exportedLater() { return fetch(T7.u); }
 export function imported() { return fetch(TBL.u); }
 export function importedNamespace() { return fetch(tables.TBL.u); }
 export function importedSafe() { return fetch(LIVE.u); }
+export function harmlessAliasNoHeaders() { const O = { method: 'POST', headers: { accept: 'json' }, inner: { method: 'PUT' } }; const h = O.headers; const m = O.inner.method; console.log(h, m, O.inner.method.length); return fetch('/t081-items', { method: O.method }); }

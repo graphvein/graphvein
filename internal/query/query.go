@@ -97,9 +97,10 @@ const (
 
 // walkEnds names the node an edge leads to and the frontier node it is
 // followed from: callers and impact walk edges backwards, except a
-// handler's exposes_route, which leads forward to its route.
+// handler's exposes edges, which lead forward to its route, CLI command or
+// MCP tool (handlerEdges).
 func walkEnds(e contract.Edge) (next, previous string) {
-	if e.Kind == "exposes_route" {
+	if handlerEdges[e.Kind] {
 		return e.Target, e.Source
 	}
 	return e.Source, e.Target
@@ -382,10 +383,16 @@ func IsIdentity(term string) bool {
 	return err == nil
 }
 
+// handlerEdges are the edge kinds impact follows forward from a handler:
+// to its route and (T104 EF, change-impact I17 and I18) to the CLI
+// command or MCP tool it handles.
+var handlerEdges = map[string]bool{"exposes_route": true, "exposes_cli_command": true, "exposes_tool": true}
+
 // levelEdges reads the edges one level of a callers or impact traversal
 // follows from frontier in repository: incoming edges of kinds, a route's
 // incoming calls_route edges, a client call's enclosing symbol (incoming
-// contains) and, for impact, a handler's routes (outgoing exposes_route).
+// contains) and, for impact, a handler's routes, CLI commands and MCP
+// tools (outgoing handlerEdges).
 // kindOf gives a frontier node's kind. Edges are in (kind, source, target)
 // order, so traversals are deterministic.
 func levelEdges(ctx context.Context, s store.Store, repository, command string, frontier, kinds []string, kindOf func(string) string) ([]contract.Edge, error) {
@@ -417,7 +424,7 @@ func levelEdges(ctx context.Context, s store.Store, repository, command string, 
 		edges = append(edges, extra...)
 	}
 	if command == "impact" {
-		extra, err := s.Edges(ctx, repository, frontier, []string{"exposes_route"}, store.Outgoing)
+		extra, err := s.Edges(ctx, repository, frontier, []string{"exposes_route", "exposes_cli_command", "exposes_tool"}, store.Outgoing)
 		if err != nil {
 			return nil, err
 		}

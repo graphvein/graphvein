@@ -1,0 +1,12 @@
+[package]
+name = "app19"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+clap = { workspace = true }
+evil = { path = "../evil" }
+log = "0.4"
+pm3 = { path = "../pm3" }
+serde = { workspace = true, features = ["derive"] }
+serde_derive = "1"

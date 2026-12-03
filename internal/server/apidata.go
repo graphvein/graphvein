@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	routepaths "github.com/graphvein/graphvein/internal/extract/routes"
 )
 
@@ -26,15 +27,30 @@ type transport struct {
 	// Known lists the call statuses this Graphvein version documents for
 	// the transport; any other value gets the status_unknown reason.
 	Known map[string]bool
+	// NoCalls marks a transport whose callers are not modelled (T104 rows
+	// EF-20..EF-22: CLI commands and MCP tools are invoked from outside
+	// the repository): it has no call kind, its summary says
+	// calls_modelled false and never_called null, and its rows have no
+	// caller_count.
+	NoCalls bool
+	// HandlerAttr is the endpoint attribute holding the handler's
+	// identity ("handler" for the call transports, "handler_identity" for
+	// CLI commands and MCP tools, whose "handler" is the handler kind).
+	HandlerAttr string
+	// FrameworkAttr is the endpoint attribute the summary's frameworks
+	// list reads ("library" for MCP tools).
+	FrameworkAttr string
 }
 
 var (
 	httpTransport = transport{
 		Name: "http", EndpointKind: "route", CallKind: "client_call", CallEdge: "calls_route", ExposeEdge: "exposes_route",
+		HandlerAttr: "handler", FrameworkAttr: "framework",
 		Known: setOf("linked", "ambiguous", "unmatched", "dynamic", "test_only", "wrapper", "generated"),
 	}
 	tauriTransport = transport{
 		Name: "tauri_ipc", EndpointKind: "ipc_command", CallKind: "ipc_call", CallEdge: "invokes_command", ExposeEdge: "exposes_command",
+		HandlerAttr: "handler", FrameworkAttr: "framework",
 		Known: setOf("dynamic", "registry_unproven", "acl_possible", "ambiguous", "shadow_possible", "unknown_command",
 			"test_only", "unmatched", "plugin", "global_unlinked", "linked", "wrapper"),
 	}
@@ -43,11 +59,32 @@ var (
 	// linked.
 	actionTransport = transport{
 		Name: "server_action", EndpointKind: "server_action", CallKind: "action_call", CallEdge: "calls_action", ExposeEdge: "exposes_action",
+		HandlerAttr: "handler", FrameworkAttr: "framework",
 		Known: setOf("linked"),
 	}
+	// cliTransport and mcpTransport are the CLI commands and MCP tools of
+	// T104 (ADR 0103, rows EF-20 and EF-21): no call kind, callers not
+	// modelled.
+	cliTransport = transport{
+		Name: entrypoint.TransportCLI, EndpointKind: entrypoint.KindCommand, ExposeEdge: entrypoint.EdgeExposesCommand,
+		NoCalls: true, HandlerAttr: "handler_identity", FrameworkAttr: "framework", Known: setOf(),
+	}
+	mcpTransport = transport{
+		Name: entrypoint.TransportMCP, EndpointKind: entrypoint.KindTool, ExposeEdge: entrypoint.EdgeExposesTool,
+		NoCalls: true, HandlerAttr: "handler_identity", FrameworkAttr: "library", Known: setOf(),
+	}
 	// transports is the fixed response order.
-	transports = []transport{httpTransport, tauriTransport, actionTransport}
+	transports = []transport{httpTransport, tauriTransport, actionTransport, cliTransport, mcpTransport}
 )
+
+// transportNames are the transport names in response order, for messages.
+func transportNames() string {
+	names := make([]string, 0, len(transports))
+	for _, t := range transports {
+		names = append(names, t.Name)
+	}
+	return strings.Join(names[:len(names)-1], ", ") + " or " + names[len(names)-1]
+}
 
 func setOf(values ...string) map[string]bool {
 	out := make(map[string]bool, len(values))
@@ -657,12 +694,13 @@ func lessNullLast(a, b *string) (less, equal bool) {
 	}
 }
 
-// frameworksOf lists the distinct framework attributes of nodes, sorted.
-func frameworksOf(nodes []contract.Node) []string {
+// frameworksOf lists the distinct framework attributes (attr) of nodes,
+// sorted.
+func frameworksOf(nodes []contract.Node, attr string) []string {
 	seen := map[string]bool{}
 	out := []string{}
 	for _, n := range nodes {
-		if f := stringAttr(n, "framework"); f != nil && !seen[*f] {
+		if f := stringAttr(n, attr); f != nil && !seen[*f] {
 			seen[*f] = true
 			out = append(out, *f)
 		}
@@ -693,3 +731,193 @@ func lessBySite(a, b contract.Node) bool {
 	}
 	return a.Identity < b.Identity
 }
+
+// cliRow is one CLI command of the endpoint list (T104 row EF-23): the
+// command name (null for a program's root), its path below the program,
+// the program when proven, the handler kind and identity. It has no
+// caller_count: callers are not modelled.
+type cliRow struct {
+	ID           string   `json:"id"`
+	Name         string   `json:"name"`
+	Command      *string  `json:"command"`
+	Path         []string `json:"path"`
+	Program      *string  `json:"program"`
+	Aliases      []string `json:"aliases"`
+	Handler      *string  `json:"handler"`
+	HandlerID    *string  `json:"handler_id"`
+	Framework    *string  `json:"framework"`
+	VersionBasis *string  `json:"version_basis"`
+	File         string   `json:"file"`
+	Line         *int     `json:"line"`
+	Scope        any      `json:"scope"`
+	Flags        []string `json:"flags"`
+}
+
+// mcpRow is one MCP tool of the endpoint list (row EF-25): the tool name,
+// title and hints as stored (hints only from literals, null when not
+// known), the served names when a composition is proven, the library,
+// the handler kind and identity. No caller_count.
+type mcpRow struct {
+	ID           string   `json:"id"`
+	Name         string   `json:"name"`
+	Tool         *string  `json:"tool"`
+	Title        *string  `json:"title"`
+	ReadOnly     *bool    `json:"read_only"`
+	Destructive  *bool    `json:"destructive"`
+	ServedNames  []string `json:"served_names"`
+	Handler      *string  `json:"handler"`
+	HandlerID    *string  `json:"handler_id"`
+	Library      *string  `json:"library"`
+	VersionBasis *string  `json:"version_basis"`
+	File         string   `json:"file"`
+	Line         *int     `json:"line"`
+	Scope        any      `json:"scope"`
+	Flags        []string `json:"flags"`
+}
+
+// optionalBool is a stored boolean attribute, nil when absent or not a
+// boolean (not known, never false).
+func optionalBool(attrs map[string]any, key string) *bool {
+	if v, ok := attrs[key].(bool); ok {
+		return &v
+	}
+	return nil
+}
+
+// optionalList is a string list attribute, nil when absent.
+func optionalList(attrs map[string]any, key string) []string {
+	if _, ok := attrs[key].([]any); !ok {
+		return nil
+	}
+	return stringList(attrs[key])
+}
+
+// entryHandlerFlags are the flags of the stored handler kind and version
+// basis that CLI and MCP rows share.
+func entryHandlerFlags(n contract.Node, flags []string) []string {
+	switch n.Attributes["handler"] {
+	case entrypoint.HandlerInline:
+		flags = append(flags, "handler_inline")
+	case entrypoint.HandlerUnproven:
+		flags = append(flags, "handler_unproven")
+	case entrypoint.HandlerExecutable:
+		flags = append(flags, "handler_executable")
+	}
+	if n.Attributes["version_basis"] == entrypoint.BasisUnknown {
+		flags = append(flags, "version_unknown")
+	}
+	// Own flag names: a route's "conditional" and "shadowed" are about
+	// its paths, these about the registration.
+	if boolAttr(n.Attributes, "conditional") {
+		flags = append(flags, "registered_conditionally")
+	}
+	if boolAttr(n.Attributes, "shadowed") {
+		flags = append(flags, "registration_shadowed")
+	}
+	return flags
+}
+
+// cliFlags lists the stored facts the endpoint list marks on a CLI
+// command (row EF-24).
+func cliFlags(n contract.Node) []string {
+	flags := []string{}
+	for _, key := range []string{"hidden", "deprecated"} {
+		if boolAttr(n.Attributes, key) {
+			flags = append(flags, key)
+		}
+	}
+	if v, ok := n.Attributes["runnable"].(bool); ok && !v {
+		flags = append(flags, "not_runnable")
+	}
+	flags = entryHandlerFlags(n, flags)
+	sort.Strings(flags)
+	return flags
+}
+
+// mcpFlags lists the stored facts the endpoint list marks on an MCP tool
+// (row EF-26).
+func mcpFlags(n contract.Node) []string {
+	flags := []string{}
+	for _, key := range []string{"runtime_changed", "task", "served_names_unknown"} {
+		if boolAttr(n.Attributes, key) {
+			flags = append(flags, key)
+		}
+	}
+	if v, ok := n.Attributes["served"].(bool); ok && !v {
+		flags = append(flags, "not_served")
+	}
+	flags = entryHandlerFlags(n, flags)
+	sort.Strings(flags)
+	return flags
+}
+
+// newCLIRow and newMCPRow present one endpoint node.
+func newCLIRow(n contract.Node) cliRow {
+	return cliRow{
+		ID: n.Identity, Name: n.Name, Command: stringAttr(n, "name"), Path: stringList(n.Attributes["path"]), Program: stringAttr(n, "program"),
+		Aliases: stringList(n.Attributes["aliases"]), Handler: stringAttr(n, "handler"), HandlerID: stringAttr(n, "handler_identity"),
+		Framework: stringAttr(n, "framework"), VersionBasis: stringAttr(n, "version_basis"), File: n.File, Line: lineOf(n),
+		Scope: n.Attributes["scope"], Flags: cliFlags(n),
+	}
+}
+
+func newMCPRow(n contract.Node) mcpRow {
+	return mcpRow{
+		ID: n.Identity, Name: n.Name, Tool: stringAttr(n, "name"), Title: stringAttr(n, "title"), ReadOnly: optionalBool(n.Attributes, "read_only"),
+		Destructive: optionalBool(n.Attributes, "destructive"), ServedNames: optionalList(n.Attributes, "served_names"),
+		Handler: stringAttr(n, "handler"), HandlerID: stringAttr(n, "handler_identity"), Library: stringAttr(n, "library"),
+		VersionBasis: stringAttr(n, "version_basis"), File: n.File, Line: lineOf(n), Scope: n.Attributes["scope"], Flags: mcpFlags(n),
+	}
+}
+
+// sortCLI orders commands as a tree: by program (null last), then path
+// element by element (a parent before its children), then file and
+// identity.
+func sortCLI(rows []cliRow) {
+	sort.Slice(rows, func(i, j int) bool {
+		a, b := rows[i], rows[j]
+		if less, equal := lessNullLast(a.Program, b.Program); !equal {
+			return less
+		}
+		for k := 0; k < len(a.Path) && k < len(b.Path); k++ {
+			if a.Path[k] != b.Path[k] {
+				return a.Path[k] < b.Path[k]
+			}
+		}
+		if len(a.Path) != len(b.Path) {
+			return len(a.Path) < len(b.Path)
+		}
+		if a.File != b.File {
+			return a.File < b.File
+		}
+		return a.ID < b.ID
+	})
+}
+
+// sortMCP orders tools by file (the server's file), then line, then
+// identity.
+func sortMCP(rows []mcpRow) {
+	sort.Slice(rows, func(i, j int) bool {
+		a, b := rows[i], rows[j]
+		if a.File != b.File {
+			return a.File < b.File
+		}
+		al, bl := -1, -1
+		if a.Line != nil {
+			al = *a.Line
+		}
+		if b.Line != nil {
+			bl = *b.Line
+		}
+		if al != bl {
+			return al < bl
+		}
+		return a.ID < b.ID
+	})
+}
+
+// entryServerRows are the server rows of the entry point table
+// (docs/contract/claims/entry-points.md, "### Server rows"), in table
+// order; TestEntryServerRows keeps them 1:1 with the document and the
+// entry point goldens reach them.
+var entryServerRows = []string{"EF-20", "EF-21", "EF-22", "EF-23", "EF-24", "EF-25", "EF-26", "EF-27", "EF-28", "EF-29", "EF-30", "EF-SD"}

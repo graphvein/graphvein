@@ -4,7 +4,7 @@
 // UI does not know (a new status, a case variant, "" for a missing status,
 // a status of the other transport) is "other", shown with its raw value.
 
-import type { StatusCounts, Transport } from "@/api/endpoints";
+import type { AnyTransport, StatusCounts, Transport } from "@/api/endpoints";
 
 export type Category =
   | "linked"
@@ -267,4 +267,4 @@ export function endpointNoun(transport: Transport, n: number): string {
   return n === 1 ? "command" : "commands";
 }
 
-export const TRANSPORT_LABEL: Record<Transport, string> = { http: "HTTP", tauri_ipc: "Tauri IPC", server_action: "Server actions" };
+export const TRANSPORT_LABEL: Record<AnyTransport, string> = { http: "HTTP", tauri_ipc: "Tauri IPC", server_action: "Server actions", cli: "CLI", mcp: "MCP tools" };

@@ -1,6 +1,6 @@
 # ADR 0102 - Rust method calls by receiver type
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-11-30)
 **Date:** 2026-11-29
 
 ## Context
@@ -229,3 +229,297 @@ exactly one package refuses. The versions of closure packages outside the
 chain are not pinned: any published crates.io version is accepted, a
 stated assumption. `[env]` stays checked for the chain's crates only.
 Row CA-9 (c) gains `LD_PRELOAD` and `LD_AUDIT`. Refusals only.
+
+## Revision 11 (T113, 2026-12-02)
+
+**Status:** Proposed (this revision)
+
+clap's derives `Parser`, `Args`, `Subcommand` and `ValueEnum` are listed
+derives, as serde's are, after reading clap_derive 4.5.28, 4.6.4, 4.6.7
+and 4.6.9 (the versions the corpora lock and the newest) and the trait
+declarations of clap_builder those versions pin. Each derive emits only
+`#[automatically_derived]` impls of clap's traits for its type at module
+level; helper attribute expressions end up in the impls' method bodies.
+The listed derives become a table (defining crate, crates, versions read,
+derives with their helper attributes, trait method names), kept 1:1 with
+the code by a test. A helper attribute is inert only on an item carrying
+a listed derive that declares it, so `#[command]` on an item without a
+clap derive, a `Parser` that a `use` binds elsewhere, and an unread
+clap_derive version still refuse. clap's trait method names (`command`,
+`parse`, `from_str`, ...) are refused for RM-2. Additive: kftray gains 14
+claims, no claim elsewhere changes. Link-time only; the extractor version
+is unchanged.
+
+## Revision 12 (T113 Revision 1, 2026-12-02)
+
+**Status:** Proposed (this revision)
+
+An independent review found two wrong facts, both also present for
+serde's listed derive before T113; this revision corrects both for serde
+and clap (a precision correction of existing serde behaviour).
+
+- A derive helper counts only on the derived item. The extractor adds the
+  attributes of enclosing inline modules to a type's attributes (T109
+  Revision 3), and the helper test read them as helpers, so `#[command] mod m {
+  #[derive(Parser)] struct Cli { .. } }` with an attribute macro named
+  `command` typed `Cli` though the macro rewrites it (rustc 1.97 with real
+  clap 4.6.9). An item inside an inline module carrying an attribute macro
+  is now refused for typing and counts as an item macro, whatever the
+  attribute's name. The cached syntax already keeps the origin (the
+  module's body span among the module-level macro spans), so this is
+  link-time only.
+- A bare derive name imported from `clap` or `serde` names the derive only
+  under the crate's derive feature (`#[cfg(feature = ..)] pub use ..`);
+  without it the `use` binds the trait alone and the name may resolve to
+  another derive through a glob. Rows DF-1 to DF-7 and DF-D of
+  `docs/lang/rust-method-calls.md`, written from the Cargo reference,
+  prove the feature on from the package's own manifest (a normal,
+  non-optional `[dependencies]` entry, directly or through workspace
+  inheritance, listing an enabling feature) and require the re-exporting
+  crate's locked version to be one whose re-export was read (clap 4.5.28
+  to 4.5.31, 4.6.4 to 4.6.7, 4.6.9, 4.6.10; serde 1.0.229). Everything else
+  refuses. Paths through the crate and names from the defining crate need
+  no proof.
+
+Refusals only. On kftray, crates.io, localsend, hoppscotch and pdfcraft no
+claim changes against T113; the extractor version is unchanged.
+
+## Revision 13 (T113 Revision 2, 2026-12-02)
+
+**Status:** Proposed (this revision)
+
+An independent re-review found two more wrong facts in the derive feature
+rows; this revision corrects both for serde and clap (the first is a
+precision correction of serde behaviour that predates T113).
+
+- Only a path naming the re-exporting crate directly needs no feature
+  proof (row DF-2): two segments, the first the crate's extern name from
+  the package's own dependencies, unshadowed (`clap::Parser`,
+  `::serde::Serialize`). `#[derive(self::Parser)]` next to `use
+  clap::Parser`, or a path through a local module re-exporting it, was
+  taken as a path through the crate, but without the feature the module's
+  `Parser` macro is whatever a glob supplies (rustc 1.97 with real clap
+  4.6.9 and serde 1.0.229). Every other form now needs the feature proven
+  on, and its resolution must end at the crate as a dependency of the
+  file's own package: a re-export in another package names that package's
+  dependency. Import resolution records, for an external crate, the
+  package whose dependency table named it.
+- A `workspace = true` dependency entry is read as cargo 1.97 reads it
+  (rows DF-5, DF-8 and DF-9, rows CA-5 and CA-7; from the Cargo book's
+  source and cargo's own reading in the `cargo` 0.98.0 and
+  `cargo-util-schemas` 0.14.1 crates, checked with cargo 1.97): the crate,
+  its source and its requirement come from the workspace entry alone; the
+  member's `features` add to it, its `optional`, `default-features` and
+  `public` are read as cargo reads them, and every other member key
+  (`package`, `version`, `path`, `git`, `registry`, ...), which cargo
+  ignores, refuses the derive feature proof and the requirement check. The
+  manifest reader of import resolution no longer lets a member `git` key
+  turn an inherited entry into a git dependency.
+
+Refusals only; the extractor version is unchanged (link-time only).
+
+## Revision 14 (T113 Revision 4, 2026-12-02)
+
+**Status:** Proposed (this revision)
+
+The rules resolved type paths, derive paths and macro names through the
+cfg union that import resolution reads: every item, `use` and module
+under any `#[cfg]`. An explicit `use` or an item shadows a glob import and
+the prelude, so when it is configured out rustc takes another name, and
+RM-1 claimed a method rustc does not call (rustc 1.97: a configured-out
+`use` or struct next to a glob, a configured-out inherent method next to
+a trait method of the name, a configured-out field next to another of the
+name). This is a precision correction of behaviour that predates T113 for
+the RM rows and serde's listed derive, named as such.
+
+- Decision: one class rule (section "Configured code" of
+  docs/lang/rust-method-calls.md, rows CF-1 to CF-10 and CF-D). The
+  extractor marks the `use` declarations, items, `mod` items and inline
+  module bodies, files, methods and impl blocks and `#[macro_use] extern
+  crate` items carrying `#[cfg(..)]` or `#[cfg_attr(..)]` (cfg is never
+  evaluated), and no longer records a configured function's return type
+  or a configured named field. Every resolution these rules make a claim
+  on (receiver types, return and field types, method candidates, trait
+  impls, imports of RM-2, derive and macro paths and names) refuses at a
+  step through such code, except a module that encloses the site, which
+  exists whenever the site does (`#[cfg(test)] mod tests`). Checks that
+  only refuse keep reading the cfg union. Import edges and the path
+  resolver (RM-E1, RM-E2) are unchanged.
+- Options considered: evaluating cfg against a chosen configuration
+  (rejected: the build's features and target are not known, and a claim
+  must hold in every build); refusing every claim in a file with any cfg
+  (rejected: `#[cfg(test)]` modules are everywhere); the chosen rule
+  refuses only steps that read configured code.
+- Consequences: refusals of correct claims through feature-gated modules
+  and imports (crates.io 123, localsend 16, pdfcraft 29 against main; no
+  addition but T113's kftray 14). The cached Rust payload changes under
+  the shared unreleased `extractors-66` (no further version).
+- Known gap: the path resolver still reads the cfg union for `calls` edges
+  of path calls (RM-E2): a path call to a configured-out function that
+  shadows a glob keeps its edge (fixture `app19/src/r8.rs`).
+
+## Revision 15 (T113 Revision 5, 2026-12-02)
+
+**Status:** Proposed (this revision)
+
+Revision 14 left the path resolver behind the existing rows RM-E1 and
+RM-E2 on the cfg union: a path call to a configured-out function next to
+a glob (or the prelude) kept its `calls` edge to the configured one,
+which rustc does not call (fixture `app19/src/r8.rs`; rust-analyzer
+disagreed). This is a precision correction of behaviour that predates
+T113, named as such.
+
+- Decision: the rows CF-1 to CF-10 of docs/lang/rust-method-calls.md
+  apply to path calls. A path call claims its `calls` edge only when the
+  resolution without configured code names the same function or method
+  as the cfg union; otherwise it claims nothing and counts as an
+  unresolved call. For `Type::m`, a candidate method carrying a cfg, or in
+  an impl block or trait carrying one, refuses (row CF-6), as does an
+  impl in a configured module that does not enclose the call (row CF-7);
+  the extractor marks the methods of trait impls and traits under a cfg
+  (`RustMethods.CfgMethods`, shared unreleased `extractors-66`, no further
+  version). The audit of the path resolver's readers is in the doc;
+  checks that only refuse keep the cfg union.
+- Import edges keep the cfg union, unchanged: rows RS-I1 to RS-I3 state
+  that a `use` leaf names a file in some cfg branch, and the union picks
+  at each step the candidate of the highest precedence among all
+  branches, so the edge holds in a build that configures in every step it
+  read. Only cfg predicates that exclude each other along one path make
+  an edge wrong in every build, and every build with the configured step
+  then fails to compile; telling them apart needs cfg evaluation.
+- Options considered: refusing every path call in a module with any cfg
+  (rejected: `#[cfg(test)]` modules are everywhere); refusing import
+  edges through configured code (rejected here: a change of rows RS-I1 to
+  RS-I3 with their own version bump, and no wrong edge shown for code
+  that compiles).
+- Consequences: path-call edges through feature-gated items, imports and
+  modules are refused (counts per corpus in the T113 task record,
+  internal); a call inside a configured impl block to a method of the
+  same block is refused too (no exception but the enclosing module).
+- Known gap: the other consumers of the path resolver (route prefix
+  constants, framework readers) keep the cfg union.
+
+## Revision 16 (T113 Revision 6, 2026-12-02)
+
+**Status:** Proposed (this revision)
+
+A re-review of Revisions 14 and 15 found confident wrong facts that the
+rows' principle forbids but their wording did not catch: inner
+`#![cfg]`/`#![cfg_attr]` attributes of function, impl and trait impl
+bodies were not read; an import edge through a configured item named a
+file that no build used, because a glob supplied the name when the item
+was off; and, in behaviour that predates T113, a path call `Type::m` took
+a private inherent method rustc skips, or a trait method whose trait is
+not in scope, and a first path segment ignored an `extern crate .. as`
+alias that replaces a dependency name. These are precision corrections,
+named as such.
+
+- Decision (resolution by candidates): a resolution step of a method
+  call, a path call or an import edge is proven only when every candidate
+  rustc could choose for the name, in any build where the site compiles,
+  is accounted for and the claimed target wins in each. The candidates
+  are listed, with the Rust Reference chapters and rustc 1.97 probes, in
+  docs/lang/rust-method-calls.md ("Resolution by candidates"): configured
+  items (outer and inner attributes, extern blocks included), globs and
+  re-export chains, the extern prelude and `extern crate` aliases, the
+  standard library prelude, traits in scope, blanket impls and
+  visibility. A configured candidate with a fall-back refuses.
+- Import edges: rows RS-I1 to RS-I3 gain one refusal,
+  `configured_fallback`: a step through configured code that a candidate
+  of lower precedence could replace claims nothing. A configured step
+  with no such candidate keeps its edge (the build without it does not
+  compile). This is a refusal inside the shared unreleased
+  `extractors-66`; no further version bump. It supersedes the import-edge
+  decision of Revision 15.
+- Path calls (RM-E1, RM-E2): a first segment that an `extern crate .. as`
+  item of the crate binds refuses (aliases are not followed); `Type::m`
+  refuses when an inherent candidate is not proven accessible from the
+  call (`pub(super)` read for path calls), and takes a single trait method only when its trait is proven in
+  scope at the call (an item or `use` of the call's scopes, the enclosing
+  impl of that trait, or the standard library prelude) and no scanned
+  blanket impl of another trait declares a method of the name. The
+  extractor records each trait impl method's trait path and the methods
+  of blanket impls
+  (`RustMethods.TraitPaths`, `RustMethods.Blanket`, same version;
+  an inherent method's `pub(super)` is recorded as such).
+- Import fall-backs count the preludes only for a lexical first segment,
+  and never the leaf's own `use` declaration.
+- Options considered: refusing every import edge through configured code
+  (rejected: `#[cfg(unix)] mod imp;` alternatives and gated modules are
+  common and compile only with the step on); following `extern crate`
+  aliases (deferred: refusal is precision-safe); skipping inaccessible
+  inherent candidates as rustc does (deferred: refusal is
+  precision-safe).
+- Consequences: fewer path-call and import edges on code with cfg-gated
+  items next to globs, `extern crate` aliases, private associated
+  functions next to trait impls, and trait methods called without the
+  trait proven in scope (counts per corpus in the T113 task record,
+  internal).
+- Known gaps: `cfg_attr` expanding only to built-in attributes still
+  counts as configured (an under-claim); the standard library prelude is
+  read from fixed lists of rustc 1.97: the prelude traits that prove a
+  trait in scope by edition (2015, 2021, and 2024 with `Future` and
+  `IntoFuture`), and for the import fall-back check (refusal only) the
+  names of the 2021 and 2024 preludes for every edition (wording
+  corrected by Revision 17; neither list read `no_std` or
+  `no_implicit_prelude` before Revision 17); trait aliases and
+  renamed re-exports of a trait do not prove it in scope (under-claim).
+
+## Revision 17 (T113 Revision 7, 2026-12-03)
+
+**Status:** Proposed (this revision)
+
+A re-review of Revision 16 found eight confident wrong facts (K1 to K8,
+the T113 task record (internal); rustc 1.97 probes). One (K1) came with
+Revision 16; the other seven are behaviour of the released rows
+(precision corrections, named as such). Each is a candidate of the
+resolution-by-candidates rule that a reader did not account for; the
+rule stands, and docs/lang/rust-method-calls.md ("Candidates the
+Revision 6 readers missed") lists them with their references.
+
+- Decision: a trait is in scope only through unconfigured items, `use`s
+  and globs (K1); a derived standard or listed trait of the type that
+  declares the name, an inherent impl the scan has no node for (on an
+  alias, with an unresolved self type, emitted by an item macro of the
+  type's crate or a statement macro of one of its blocks, written in a
+  function body) and an inherent associated const or enum variant of the
+  name are candidates of `Type::m` that refuse it (K1, K3, K4); a
+  `no_std` crate or a `no_implicit_prelude` module proves no trait in
+  scope through the prelude and refuses RM-2 (K2); a glob-supplied name
+  in a module with an item macro, and a lexical path in a block with a
+  statement macro, claim nothing (K5); a call's first segment through
+  the extern prelude is the package's declared dependency, read as
+  import edges read it (K7); RM-E1's `self.m()` claims only when the
+  target takes the receiver in the enclosing method's form, other forms
+  being left to RM-1 and RM-2 (an owned `self` calling an inherent
+  `&self`/`&mut self` method under RM-2's conditions; K6);
+  RM-2 refuses inside an impl of a trait outside the scanned code and
+  the standard library (K8).
+- Import edges: rows RS-I1 and RS-I2 gain the refusal `macro_glob` (K5);
+  the fall-back check counts every lexical first segment as
+  prelude-supplied under `no_std` or `no_implicit_prelude` (K2). A
+  refusal inside the shared unreleased `extractors-66`, as Revision 16's
+  `configured_fallback`; no further version bump.
+- Extraction (same version): the crate root's `no_std`, the
+  `no_implicit_prelude` of files and modules (directly or inside
+  `cfg_attr`), the associated consts of inherent impls, the variants of
+  enums, the self parameter of trait impl and trait methods, the self
+  types of impls inside blocks, and the statement macros of every block
+  with the block they are in.
+- Options considered: following renamed dependencies to claim the
+  compiler's target for K7 (the cfg union of the path resolver is shared
+  with the framework readers; a disagreement refuses instead, which is
+  precision-safe); counting only the type's own derives and its module's
+  macros for K3 (rejected: inherent impls may be anywhere in the type's
+  crate); exempting reviewed external macros from K5 and K3's statement
+  macro clause (taken: their reviewed output declares no item in the
+  caller's block, the reason they are exempt for the method rows).
+- Consequences: fewer path-call edges in crates with item or statement
+  macros next to trait candidates, renamed or undeclared dependencies,
+  `self.m()` across self forms, and fewer import edges through globs in
+  modules with item macros (counts per corpus in the T113 task record,
+  internal).
+- Known gaps: `no_std` and `no_implicit_prelude` refuse the prelude
+  instead of reading the `core` prelude (an under-claim); a statement
+  macro anywhere in a crate refuses every trait candidate of its types (an
+  under-claim, as is any reviewed-macro version outside the table).

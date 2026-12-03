@@ -1,0 +1,11 @@
+[package]
+name = "app21"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+nope = []
+
+[dependencies]
+ext21 = "1"
+k7a = { path = "../k7a" }

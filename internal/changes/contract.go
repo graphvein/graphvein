@@ -11,8 +11,10 @@ package changes
 // with, so a client can tell answers of different revisions apart:
 // "T019-r8" is the task's contract with its Revisions 1, 3, 4, 7 and 8
 // (Revision 8, T029 W2: the model-type relation I16 and the uses_model
-// edges reported on their route, rows MT-13..MT-19).
-const ContractVersion = "T019-r8"
+// edges reported on their route, rows MT-13..MT-19) and Revision 9 (T104
+// EF, ADR 0103: CLI commands and MCP tools, rows C19..C22 and relations
+// I17..I20).
+const ContractVersion = "T019-r9"
 
 // Row is one row of the claim contract: a cross-cutting rule (G), a change
 // row (C) or the default branch (D). The table is data so that
@@ -53,6 +55,10 @@ var Rows = []Row{
 	{"C16", GroupOther, "external, api_spec nodes; imports, contains, calls edges; passes_function edges not from a react-router route; a file node's reads_table / writes_table edges"},
 	{"C17", GroupReact, "react-router ui_route; React renders edges, routes_to and passes_function edges from a react-router route"},
 	{"C18", GroupServerActions, "server_action and action_call nodes, exposes_action and calls_action edges"},
+	{"C19", GroupCLI, "cli_command node"},
+	{"C20", GroupCLI, "exposes_cli_command and has_subcommand edges"},
+	{"C21", GroupMCP, "mcp_tool node"},
+	{"C22", GroupMCP, "exposes_tool edges"},
 	{"D", GroupUnclassified, "any record whose kind no row lists, or whose payload does not decode"},
 }
 
@@ -88,6 +94,14 @@ var Relations = []Relation{
 	// declaration to the routes whose shape uses it; the path's wording
 	// names the model and how the route uses it (modelWording).
 	{"I16", "through request/response model"},
+	// I17..I20 (T104 EF): the CLI command or MCP tool a changed function
+	// handles, the parent command of a changed command, and the callers
+	// of both, which are not modelled (invoked from outside the
+	// repository).
+	{"I17", "handled by the changed code"},
+	{"I18", "handled by the changed code"},
+	{"I19", "has this subcommand"},
+	{"I20", "invoked from outside the repository: callers not modelled"},
 	{"ID", "not followed"},
 }
 
@@ -121,6 +135,8 @@ const (
 	GroupAPI             = "api_operations"
 	GroupIPC             = "ipc"
 	GroupServerActions   = "server_actions"
+	GroupCLI             = "cli_commands"
+	GroupMCP             = "mcp_tools"
 	GroupMigrationTables = "migration_tables"
 	GroupModelTables     = "model_tables"
 	GroupMigrations      = "migrations"
@@ -136,7 +152,7 @@ const (
 
 // GroupOrder is the stable order of groups in summaries and item pages.
 var GroupOrder = []string{
-	GroupRoutes, GroupClientCalls, GroupAPI, GroupIPC, GroupServerActions, GroupMigrationTables,
+	GroupRoutes, GroupClientCalls, GroupAPI, GroupIPC, GroupServerActions, GroupCLI, GroupMCP, GroupMigrationTables,
 	GroupModelTables, GroupMigrations, GroupCode, GroupAngular,
 	GroupReact, GroupArchitecture, GroupFiles, GroupGaps, GroupOther, GroupUnclassified,
 }

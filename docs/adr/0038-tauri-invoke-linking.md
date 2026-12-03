@@ -346,7 +346,7 @@ Known gaps added by review 3:
 
 ## Revision 4 (T082, parameter-write record)
 
-**Status:** Proposed (this revision; the decisions above are unchanged).
+**Status:** Accepted (delegated review, 2026-11-30) (this revision; the decisions above are unchanged).
 
 The wrapper write check (I2, Revision 2 m1, Revision 3 MA1, review 3 MA3)
 read the wrapper's source with a link-time lexer because no TypeScript

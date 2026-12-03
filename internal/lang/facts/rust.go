@@ -28,6 +28,18 @@ type RustFacts struct {
 	// Methods is the method-call receiver syntax of the file (T099,
 	// docs/lang/rust-method-calls.md); absent when the file has none.
 	Methods *RustMethods `json:",omitempty"`
+	// Cfg marks a file with an inner `#![cfg(..)]` or `#![cfg_attr(..)]`
+	// attribute (T113 Revision 4): the module it holds may be configured
+	// out (docs/lang/rust-method-calls.md, "Configured code").
+	Cfg bool `json:",omitempty"`
+	// NoStd marks a file with an inner `#![no_std]` attribute, and
+	// NoPrelude one with an inner `#![no_implicit_prelude]`, written
+	// directly or as an argument of `cfg_attr` (T113 Revision 7): a crate
+	// root's `no_std` leaves the `core` prelude only, and
+	// `no_implicit_prelude` leaves the module and every module inside it
+	// without a prelude (docs/lang/rust-method-calls.md, candidate 4).
+	NoStd     bool `json:",omitempty"`
+	NoPrelude bool `json:",omitempty"`
 }
 
 // RustQuery is one sqlx query macro invocation (query!, query_as!,
@@ -104,6 +116,10 @@ type RustItem struct {
 	// (`pub`, `pub(crate)`, ...; empty: private), for import resolution
 	// (row RS-I1 of docs/lang/rust-structure.md, T097).
 	Visibility string `json:",omitempty"`
+	// Cfg marks an item carrying a `#[cfg(..)]` or `#[cfg_attr(..)]`
+	// attribute (T113 Revision 4): the method-call rules resolve nothing
+	// through it.
+	Cfg bool `json:",omitempty"`
 }
 
 // RustExpr is the small expression vocabulary needed by Axum object flow.

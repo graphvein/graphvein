@@ -65,7 +65,8 @@ with a stub fetch and checks the claimed methods, paths and origins against
 | `escape.ts:10`, `:16`, `:22`, `:28` | `const a = O.inner; a.method = ...` (method member, spread, deeper chain, destructured member) (T094) | CP-9 | dynamic | POST 0.9 (Node: DELETE, DELETE, PUT, DELETE) |
 | `escape.ts:34` | `const { inner } = O`: O itself stored | CP-1 | dynamic | dynamic |
 | `escape.ts:40`, `:46`, `:53` | `mutate(O.inner)`, a spread copy `{...O}` written below, an alias of an alias (T094) | CP-9 | dynamic | POST 0.9 (Node: PUT, DELETE, PUT) |
-| `escape.ts:60`, `:66` | aliases that cannot write what fetch reads | CP-U | POST, PUT 0.9 | same |
+| `escape.ts:66`, `:103` | aliases that cannot write what fetch reads | CP-U | PUT, POST 0.9 | same |
+| `escape.ts:60` | as `:103`, with the headers alias `h` (passed to `console.log`) as the init's `headers` | CP-1 (row FI-13's guard, T111 Revision 1) | dynamic (before: POST 0.9) | POST |
 | `escape.ts:72`, `:77`, `:82`, `:86` | URL piece of a local object written, `Object.assign`ed, a module object passed to a writer, aliased and written (T094) | CP-11 | dynamic | `GET /t081-items` 0.9 (Node: `/t081-url/a`) |
 | `escape.ts:89` | an object with a method (no evaluated value) | CP-U | dynamic | dynamic |
 | `escape.ts:93` | `const n5 = T5.inner; n5.u = ...` (T094) | CP-9 | dynamic | `GET /t081-items` 0.9 (Node: `/t081-url/a`) |

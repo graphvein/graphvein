@@ -1,6 +1,6 @@
 # ADR 0096 - FastAPI router factories
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-11-30)
 **Date:** 2026-11-28
 
 ## Context
@@ -83,7 +83,7 @@ modelled (Starlette dispatches the first match).
 
 ## Revision 1 (T092, review fixes)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-11-30)
 
 An independent review (probes run against FastAPI 0.161.1) found FR-1
 claiming paths for a factory whose router name is bound to an existing
@@ -119,7 +119,7 @@ route changes.
 
 ## Revision 2 and 3 (T092 Revisions 2 and 3, application factory starts)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-11-30)
 
 Revision 2 applies the function-body rule to includes and mounts: one in
 a function body that is no called ADR 0019 helper is conditional (its
@@ -156,7 +156,7 @@ line forms above stay conditional.
 
 ## Revision 4 (T092 Revision 4, command-line starts)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-11-30)
 
 Revision 3 left langflow's `create_app()` unstarted: its starts are
 `uvicorn --factory langflow.main:create_app` command lines in a shell

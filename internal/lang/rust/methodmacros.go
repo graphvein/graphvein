@@ -2,6 +2,7 @@ package rust
 
 import (
 	"path"
+	"slices"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
@@ -40,23 +41,79 @@ func (c reviewedCrate) has(macro string) bool {
 	return false
 }
 
-// listedDerives are serde's derives (serde_derive 1.0.229, read): the
-// output is one `const _: () = { .. };` holding the trait impl (and, with
-// `#[serde(remote = ..)]`, inherent associated functions without a self
-// parameter). They are standard derives for RM-2, with the trait method
-// names listedDeriveMethods refused.
-var listedDerives = map[string]bool{"Serialize": true, "Deserialize": true}
+// listedDerive is one row of the listed derive table (T109 Revision 1,
+// T113; section "Macros and attributes" of docs/lang/rust-method-calls.md,
+// kept 1:1 by TestRustListedDerivesContract): the crates a derive path may
+// resolve to, the defining proc-macro crate whose locked versions were
+// read, the derives with their helper attributes, and the method names of
+// the traits the derives implement. The source read shows that each derive
+// emits trait impls for its type only (no inherent method with a self
+// parameter, no other item in the type's module), so it is a standard
+// derive for RM-2 with those method names refused, and its helper
+// attributes are no macros on an item that carries it.
+type listedDerive struct {
+	crates   []string
+	versions []string
+	derives  map[string][]string
+	methods  []string
+	// reexports are the row's crates other than the defining one (T113
+	// Revision 1, section "Derive feature rows"): the versions whose
+	// re-export of the derives was read and the features that enable it.
+	reexports map[string]reexport
+}
 
-var listedDeriveCrates = map[string]bool{"serde": true, "serde_derive": true}
+// reexport is a crate that re-exports a listed derive behind a feature
+// (`#[cfg(feature = ..)] pub use ..`): the versions read (row DF-3) and the
+// features of its own that enable the re-export (row DF-4).
+type reexport struct {
+	versions []string
+	features []string
+}
 
-const listedDeriveLock = "serde_derive"
-
-var listedDeriveVersions = []string{"1.0.229"}
-
-var listedDeriveMethods = []string{"serialize", "deserialize", "deserialize_in_place"}
-
-// listedHelpers are the inert helper attributes of the listed derives.
-var listedHelpers = map[string]bool{"serde": true}
+// listedDerives are the listed derives by defining crate.
+var listedDerives = map[string]listedDerive{
+	// serde_derive 1.0.229: one `const _: () = { .. };` holding the trait
+	// impl (and, with `#[serde(remote = ..)]`, inherent associated
+	// functions without a self parameter).
+	"serde_derive": {
+		crates:   []string{"serde", "serde_derive"},
+		versions: []string{"1.0.229"},
+		derives:  map[string][]string{"Serialize": {"serde"}, "Deserialize": {"serde"}},
+		methods:  []string{"serialize", "deserialize", "deserialize_in_place"},
+		// serde 1.0.229: `#[cfg(feature = "serde_derive")] pub use
+		// serde_derive::{Deserialize, Serialize};`, the optional
+		// dependency's implicit feature, which `derive = ["serde_derive"]`
+		// enables.
+		reexports: map[string]reexport{"serde": {[]string{"1.0.229"}, []string{"derive", "serde_derive"}}},
+	},
+	// clap_derive 4.5.28, 4.6.4, 4.6.7, 4.6.9 (T113): impls of clap's
+	// `Parser`, `CommandFactory`, `FromArgMatches`, `Args`, `Subcommand`
+	// and `ValueEnum` at module level; helper expressions end up in the
+	// impls' method bodies. The method names are those of the traits in
+	// clap_builder 4.5.27, 4.6.2 and 4.6.7.
+	"clap_derive": {
+		crates:   []string{"clap", "clap_derive"},
+		versions: []string{"4.5.28", "4.6.4", "4.6.7", "4.6.9"},
+		derives: map[string][]string{
+			"Parser":     {"clap", "structopt", "command", "arg", "group"},
+			"Args":       {"clap", "command", "arg", "group"},
+			"Subcommand": {"clap", "command", "arg", "group"},
+			"ValueEnum":  {"clap", "value"},
+		},
+		methods: []string{"parse", "try_parse", "parse_from", "try_parse_from", "update_from", "try_update_from",
+			"command", "command_for_update", "from_arg_matches", "from_arg_matches_mut", "update_from_arg_matches",
+			"update_from_arg_matches_mut", "group_id", "augment_args", "augment_args_for_update", "augment_subcommands",
+			"augment_subcommands_for_update", "has_subcommand", "value_variants", "from_str", "to_possible_value"},
+		// clap 4.5.28 to 4.5.31, 4.6.4 to 4.6.7, 4.6.9 and 4.6.10 (every
+		// version pinning a clap_derive version read): `#[cfg(feature =
+		// "derive")] pub use clap_derive::{self, Args, Parser, Subcommand,
+		// ValueEnum};`. The re-export is gated on the `derive` feature
+		// alone (T113 Revision 2): `unstable-markdown` enables clap_derive
+		// without it, and `unstable-doc`, which enables `derive`, is not
+		// read (an under-claim).
+		reexports: map[string]reexport{"clap": {[]string{"4.5.28", "4.5.29", "4.5.30", "4.5.31", "4.6.4", "4.6.5", "4.6.6", "4.6.7", "4.6.9", "4.6.10"}, []string{"derive"}}},
+	},
+}
 
 // enclosingImports returns the `use` declarations of the scopes enclosing
 // a position, within its module (T109 Revision 3: a block's `use` counts
@@ -99,7 +156,7 @@ func globBase(imp facts.Import) string {
 func (m *methodResolver) externalPath(file string, span contract.Span, p string) (crate, name string, found, ok bool) {
 	bare := strings.TrimPrefix(p, "::")
 	if strings.Contains(bare, "::") {
-		b := m.r.ResolveImport(file, m.r.ScopeAt(file, span), p)
+		b := m.r.ResolveImportUnconfigured(file, m.r.ScopeAt(file, span), p)
 		if b.refused != "" || b.Ambiguous || b.External == "" || strings.Contains(b.Name, "::") || b.Name == "" {
 			return "", "", true, false
 		}
@@ -110,7 +167,12 @@ func (m *methodResolver) externalPath(file string, span contract.Span, p string)
 		if !has {
 			continue
 		}
-		b := m.r.ResolveImport(file, m.r.ScopeAt(file, imp.Span), target)
+		if imp.Cfg {
+			// T113 Revision 4 (row CF-1): the `use` may be configured out.
+			configuredTag("CF-1")
+			return "", "", true, false
+		}
+		b := m.r.ResolveImportUnconfigured(file, m.r.ScopeAt(file, imp.Span), target)
 		if b.refused != "" || b.Ambiguous || b.External == "" || b.Name != bare || found && b.External != crate {
 			return "", "", true, false
 		}
@@ -251,6 +313,13 @@ func lockDep(lock []cargotoml.LockedPackage, from cargotoml.LockedPackage, name 
 // chain's checked closure, its whole locked dependency closure, is clean
 // (T109 Revision 9, row CA-29).
 func (m *methodResolver) versionsRead(file string, chain []string, read []string) bool {
+	return m.chainVersionsRead(file, chain, map[string][]string{chain[len(chain)-1]: read})
+}
+
+// chainVersionsRead is versionsRead with the versions read given per crate
+// of the chain (T113 Revision 1, row DF-3: a re-exporting crate's version
+// too); a crate the map does not name is not checked.
+func (m *methodResolver) chainVersionsRead(file string, chain []string, reads map[string][]string) bool {
 	crates := m.r.members[file]
 	if len(crates) == 0 {
 		return false
@@ -284,6 +353,9 @@ func (m *methodResolver) versionsRead(file string, chain []string, read []string
 			if i == 0 && !m.requirementsMet(c.pkg.dir, root, name, cur.Version) {
 				return false
 			}
+			if read, checked := reads[name]; checked && !slices.Contains(read, cur.Version) {
+				return false
+			}
 			entries = append(entries, cur)
 		}
 		// T109 Revision 9 (row CA-29): every package the chain's lock
@@ -291,13 +363,6 @@ func (m *methodResolver) versionsRead(file string, chain []string, read []string
 		// what it emits) is a crates.io package nothing patches.
 		closure, ok := lockClosure(lock, entries)
 		if !ok || !closureClean(closure, patched) {
-			return false
-		}
-		in := false
-		for _, r := range read {
-			in = in || cur != nil && cur.Version == r
-		}
-		if !in {
 			return false
 		}
 	}
@@ -467,6 +532,12 @@ func (m *methodResolver) macroUse(file, p string, span contract.Span) (string, s
 	}
 	crate := ""
 	for _, c := range m.r.members[file] {
+		if f := m.r.files[c.root].Rust; f != nil && f.Methods != nil && len(f.Methods.MacroUseCfg) > 0 {
+			// T113 Revision 4 (row CF-9): a `#[macro_use] extern crate`
+			// that may be configured out.
+			configuredTag("CF-9")
+			return "", "", false
+		}
 		list, ok := m.macroUseCrates(c.root)
 		if !ok {
 			return "", "", false
@@ -595,17 +666,138 @@ func (m *methodResolver) builtinShadowed(file string, span contract.Span, name s
 	return false
 }
 
-// listedDerive reports whether a derive path is a listed derive.
-func (m *methodResolver) listedDerive(file string, span contract.Span, p string) bool {
-	crate, name, _, ok := m.externalPath(file, span, p)
-	if !ok || !listedDeriveCrates[crate] || !listedDerives[name] {
+// listedDerive resolves a derive path to a listed derive (rule 1 for the
+// path, rule 3 for the defining crate's locked versions): its row and its
+// name in the defining crate. Through a crate that re-exports the derive
+// behind a feature (T113 Revisions 1 and 2, section "Derive feature
+// rows"), that crate's locked version must be one read (row DF-3); a path
+// naming the crate directly (row DF-2) needs no more, and every other form
+// (a bare name, a `self::`, `super::`, `crate::` or module-relative path, a
+// path through a local re-export) needs the resolution to end at the crate
+// as a dependency of the file's own package and the feature proven on
+// (rows DF-4 to DF-9, DF-D): without the feature the `use` binds the trait
+// alone, and the derive name is looked up elsewhere. A path or name
+// through the defining crate (row DF-1) needs no proof.
+func (m *methodResolver) listedDerive(file string, span contract.Span, p string) (listedDerive, string, bool) {
+	crate, name, direct, own, ok := m.derivePath(file, span, p)
+	if !ok {
+		return listedDerive{}, "", false
+	}
+	for lock, row := range listedDerives {
+		if _, derive := row.derives[name]; !derive || !slices.Contains(row.crates, crate) {
+			continue
+		}
+		if crate == lock {
+			if !m.versionsRead(file, []string{lock}, row.versions) {
+				return listedDerive{}, "", false
+			}
+			return row, name, true
+		}
+		re, known := row.reexports[crate]
+		chain := []string{crate, lock}
+		if !known || !m.chainVersionsRead(file, chain, map[string][]string{crate: re.versions, lock: row.versions}) {
+			return listedDerive{}, "", false
+		}
+		if !direct && (!own || !m.featureOn(file, chain, re.features)) {
+			return listedDerive{}, "", false
+		}
+		return row, name, true
+	}
+	return listedDerive{}, "", false
+}
+
+// derivePath resolves a derive path as externalPath does (rule 1) and
+// classifies it (T113 Revision 2, rows DF-2 and DF-4): direct reports a
+// path of two segments whose first is the crate's extern name, unshadowed
+// (`clap::Parser`, `::serde::Serialize`: import resolution reads that
+// segment alone as the crate's root, from the file's own package), so the
+// derive is looked up in the crate's root; own reports that every
+// resolution ends at the crate as a dependency of the package of every
+// crate holding the file (not through another package's re-export, which
+// may name another version built with other features).
+func (m *methodResolver) derivePath(file string, span contract.Span, p string) (crate, name string, direct, own, ok bool) {
+	scope := m.r.ScopeAt(file, span)
+	absolute := strings.HasPrefix(p, "::")
+	segs := strings.Split(strings.TrimPrefix(p, "::"), "::")
+	if len(segs) > 1 {
+		// T113 Revision 4: no step reads configured code.
+		b := m.r.ResolveImportUnconfigured(file, scope, p)
+		if b.refused != "" || b.Ambiguous || b.External == "" || strings.Contains(b.Name, "::") || b.Name == "" {
+			return "", "", false, false, false
+		}
+		crate, name, own = b.External, b.Name, m.ownDependency(file, b)
+		if len(segs) == 2 && own && segs[0] != "self" && segs[0] != "super" && segs[0] != "crate" {
+			first := segs[0]
+			if absolute {
+				first = "::" + first
+			}
+			f := m.r.ResolveImportUnconfigured(file, scope, first)
+			direct = f.refused == "" && !f.Ambiguous && f.External == crate && f.Name == "" && m.ownDependency(file, f)
+		}
+		return crate, name, direct, own, true
+	}
+	found := false
+	own = true
+	for _, imp := range m.enclosingImports(file, span) {
+		target, has := imp.Bindings[segs[0]]
+		if !has {
+			continue
+		}
+		if imp.Cfg {
+			// T113 Revision 4 (row CF-1): the `use` may be configured out.
+			configuredTag("CF-1")
+			return "", "", false, false, false
+		}
+		b := m.r.ResolveImportUnconfigured(file, m.r.ScopeAt(file, imp.Span), target)
+		if b.refused != "" || b.Ambiguous || b.External == "" || b.Name != segs[0] || found && b.External != crate {
+			return "", "", false, false, false
+		}
+		crate, name, found = b.External, segs[0], true
+		own = own && m.ownDependency(file, b)
+	}
+	return crate, name, false, own, found
+}
+
+// ownDependency reports whether import resolution named an external crate
+// through the dependency table of the package of every crate holding file
+// (T113 Revision 2).
+func (m *methodResolver) ownDependency(file string, b Binding) bool {
+	crates := m.r.members[file]
+	for _, c := range crates {
+		if c.pkg == nil || b.depPkg == "" || c.pkg.dir != b.depPkg {
+			return false
+		}
+	}
+	return len(crates) > 0
+}
+
+// featureOn reports whether, for every crate holding file, the package's
+// own manifest enables one of features of the chain's first crate in every
+// build (T113 Revision 1, rows DF-4 to DF-7 and DF-D).
+func (m *methodResolver) featureOn(file string, chain []string, features []string) bool {
+	crates := m.r.members[file]
+	if len(crates) == 0 {
 		return false
 	}
-	chain := []string{listedDeriveLock}
-	if crate != listedDeriveLock {
-		chain = []string{crate, listedDeriveLock}
+	for _, c := range crates {
+		if c.pkg == nil || c.build {
+			// Row DF-7: a build script's dependencies resolve their
+			// features apart (resolver 2); no package is no proof.
+			return false
+		}
+		_, root, _, ok := m.cargoLock(c.pkg.dir, chain)
+		if !ok {
+			return false
+		}
+		var wsDeps cargotoml.Table
+		if ws, ok := m.r.tomlManifests[root]["workspace"].(cargotoml.Table); ok {
+			wsDeps, _ = ws["dependencies"].(cargotoml.Table)
+		}
+		if _, on := deriveFeature(m.r.tomlManifests[c.pkg.dir], wsDeps, chain[0], features); !on {
+			return false
+		}
 	}
-	return m.versionsRead(file, chain, listedDeriveVersions)
+	return true
 }
 
 // reviewedAttr is one row of the reviewed attribute macro table (T109
@@ -688,7 +880,7 @@ func (m *methodResolver) reviewedAttribute(file string, span contract.Span, a fa
 	if crate == "tokio" {
 		// The output names `tokio` at the function: it must be the
 		// dependency there.
-		if b := m.r.ResolveImport(file, m.r.ScopeAt(file, span), "tokio"); b.External != "tokio" || b.Name != "" {
+		if b := m.r.ResolveImportUnconfigured(file, m.r.ScopeAt(file, span), "tokio"); b.External != "tokio" || b.Name != "" {
 			return false, false
 		}
 	}
@@ -698,17 +890,18 @@ func (m *methodResolver) reviewedAttribute(file string, span contract.Span, a fa
 // macroItem reports whether a module-level item's attributes or derives
 // hold a macro (T109 Revision 1): an attribute outside the built-in list
 // that is no helper of a listed derive on the item, or a derive outside
-// the standard and listed ones.
+// the standard and listed ones; or whether it lies in an inline module
+// carrying an attribute macro (T113 Revision 1).
 func (m *methodResolver) macroItem(file string, it facts.RustMacroItem) bool {
-	listed := false
-	for _, d := range it.Derives {
-		if !m.listedDerive(file, it.Span, d) {
-			return true
-		}
-		listed = true
+	if m.inAttributedModule(file, it) {
+		return true
+	}
+	helpers, unlisted := m.listedHelpers(file, it)
+	if unlisted {
+		return true
 	}
 	for _, a := range it.Attrs {
-		if listed && listedHelpers[a.Path] {
+		if helpers[a.Path] {
 			continue
 		}
 		if it.Kind == "function_item" {
@@ -724,21 +917,58 @@ func (m *methodResolver) macroItem(file string, it facts.RustMacroItem) bool {
 }
 
 // typeMacro reports whether a module-level type carries an attribute
-// macro other than a listed derive's helper (T109 Revision 2: a derive does not change its item).
+// macro other than a helper of a listed derive on it (T109 Revision 2: a
+// derive does not change its item), or lies in an inline module carrying
+// an attribute macro (T113 Revision 1).
 func (m *methodResolver) typeMacro(file string, it facts.RustMacroItem) bool {
+	if m.inAttributedModule(file, it) {
+		return true
+	}
+	helpers, _ := m.listedHelpers(file, it)
 	for _, a := range it.Attrs {
-		if !(listedHelpers[a.Path] && m.hasListedDerive(file, it)) {
+		if !helpers[a.Path] {
 			return true
 		}
 	}
 	return false
 }
 
-// hasListedDerive reports whether one of an item's derives, or a standard
-// derive it carries, is a listed derive (its helper attribute is inert).
-func (m *methodResolver) hasListedDerive(file string, it facts.RustMacroItem) bool {
+// listedHelpers returns the helper attributes the listed derives on an
+// item declare (T113: only those of the derives it carries; clap's
+// `value` is ValueEnum's alone), and whether a derive on it is no listed
+// derive.
+func (m *methodResolver) listedHelpers(file string, it facts.RustMacroItem) (map[string]bool, bool) {
+	helpers := map[string]bool{}
+	unlisted := false
 	for _, d := range it.Derives {
-		if m.listedDerive(file, it.Span, d) {
+		row, name, ok := m.listedDerive(file, it.Span, d)
+		if !ok {
+			unlisted = true
+			continue
+		}
+		for _, h := range row.derives[name] {
+			helpers[h] = true
+		}
+	}
+	return helpers, unlisted
+}
+
+// inAttributedModule reports whether a module-level item lies in an inline
+// module carrying an attribute macro (T113 Revision 1, review finding F1).
+// The extractor appends such a module's attributes to the Attrs of the
+// structs, enums and unions inside (T109 Revision 3), but derive helpers
+// apply only to the derived item itself and its fields and variants, so an
+// inherited attribute is never a helper. The cached syntax keeps the
+// origin: the extractor records the module's body span in ItemMacros
+// exactly when it carries an attribute macro, and the only other spans
+// there are module-level macro invocations, which hold no item.
+func (m *methodResolver) inAttributedModule(file string, it facts.RustMacroItem) bool {
+	f := m.r.files[file].Rust
+	if f == nil || f.Methods == nil {
+		return false
+	}
+	for _, s := range f.Methods.ItemMacros {
+		if s != it.Span && within(it.Span, s) {
 			return true
 		}
 	}

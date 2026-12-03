@@ -1,6 +1,6 @@
 # ADR 0097 - User-declared HTTP client wrappers in graphvein.yaml
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-11-30)
 **Date:** 2026-11-28
 
 ## Context
@@ -148,9 +148,9 @@ The claim table is [User-declared wrappers](../extract/clients.md#user-declared-
   body: a declared function that sends nothing, or sends to another URL,
   gives calls the source does not support; the assumption says so.
 
-## Revision note (T093, Proposed)
+## Revision note (T093, accepted 2026-11-30)
 
-**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+**Status:** Accepted (delegated review, 2026-11-30) (revision note only; the ADR's own status is unchanged).
 
 A declared method argument (rows UD-M3 and UD-M4) is evaluated as the
 fetch method evaluator reads a method (row CP-1, ADR 0029): an exported

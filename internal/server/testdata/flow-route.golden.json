@@ -118,7 +118,7 @@
         {
           "file": "web/src/http.ts",
           "span": {
-            "end_column": 43,
+            "end_column": 48,
             "end_line": 55,
             "start_column": 9,
             "start_line": 55
@@ -128,7 +128,7 @@
       "kind": "calls_route",
       "match": "exact",
       "provenance": "inferred",
-      "source": "client_call:web/src/http.ts#partlyDynamic.GET%20flag%3F%27%2Ft016d-items%27%3Aurl",
+      "source": "client_call:web/src/http.ts#partlyDynamic.GET%20flag%3F%27%2Ft016d-items%27%3A%60%24%7Burl%7D%60",
       "target": "route:server/app.ts#GET%20%2Ft016d-items"
     },
     {
@@ -209,7 +209,7 @@
         {
           "file": "web/src/http.ts",
           "span": {
-            "end_column": 43,
+            "end_column": 48,
             "end_line": 55,
             "start_column": 9,
             "start_line": 55
@@ -219,7 +219,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:web/src/http.ts#partlyDynamic",
-      "target": "client_call:web/src/http.ts#partlyDynamic.GET%20flag%3F%27%2Ft016d-items%27%3Aurl"
+      "target": "client_call:web/src/http.ts#partlyDynamic.GET%20flag%3F%27%2Ft016d-items%27%3A%60%24%7Burl%7D%60"
     },
     {
       "confidence": 1,
@@ -391,7 +391,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-65"
+      "version": "extractors-67"
     }
   },
   "may_also_use": [],
@@ -818,10 +818,10 @@
             }
           ],
           "status": "dynamic",
-          "url_expression": "flag?'/t016d-items':url",
+          "url_expression": "flag?'/t016d-items':`${url}`",
           "wrapper": null
         },
-        "content_hash": "sha256:487f132a44616c44d8c01b5831932996b398742a21d779980798dc915ce25ea3",
+        "content_hash": "sha256:992eeb5876b4a9869c5e106f8bcad50722f71e66510cf2723f140a7ed488982c",
         "file": "web/src/http.ts",
         "file_state": "unchanged",
         "ide": {
@@ -830,14 +830,14 @@
           "line": 55,
           "link": "vscode://file/{ROOT}/web/src/http.ts:55:10"
         },
-        "identity": "client_call:web/src/http.ts#partlyDynamic.GET%20flag%3F%27%2Ft016d-items%27%3Aurl",
+        "identity": "client_call:web/src/http.ts#partlyDynamic.GET%20flag%3F%27%2Ft016d-items%27%3A%60%24%7Burl%7D%60",
         "kind": "client_call",
         "level": 4,
-        "name": "GET flag?'/t016d-items':url",
-        "qualified_name": "partlyDynamic.GET flag?'/t016d-items':url",
+        "name": "GET flag?'/t016d-items':`${url}`",
+        "qualified_name": "partlyDynamic.GET flag?'/t016d-items':`${url}`",
         "source_root": "web",
         "span": {
-          "end_column": 43,
+          "end_column": 48,
           "end_line": 55,
           "start_column": 9,
           "start_line": 55
@@ -1002,7 +1002,7 @@
         "attributes": {
           "exported": true
         },
-        "content_hash": "sha256:6458ef227730a5bc23fa005442f91c92f00a3bff58a016b511ac5362ace52b5b",
+        "content_hash": "sha256:8aa677ff706d74b5a7bb41c119c1f07eeec75efa16223f86f09d90c589ccb0eb",
         "file": "web/src/http.ts",
         "file_state": "unchanged",
         "ide": {
