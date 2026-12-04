@@ -1,7 +1,8 @@
 // The "framework found, not read" lines (T084, ADR 0095): one quiet line
 // per framework the manifests declare and Graphvein does not read, counts
 // only, from the architecture answer's frameworks_not_read. They render in
-// the Overview's Interfaces card (HTTP routes and RPC) and Data card (ORM),
+// the Overview's Interfaces card (HTTP routes, RPC, CLI and MCP) and Data
+// card (ORM),
 // and on the API page (under its "none found" line, or below the strips
 // when routes were found, T096 B). Nothing says the framework is
 // used: a declared package may be unused.
@@ -10,10 +11,11 @@ import type { FrameworksNotRead, NotReadFramework } from "@/api/architecture";
 import { cn } from "@/lib/utils";
 
 /** What a framework of each area would give, in words. */
-const AREA_WORDS: Record<string, string> = { http_routes: "routes", rpc: "procedures", orm: "models and tables" };
+const AREA_WORDS: Record<string, string> = { http_routes: "routes", rpc: "procedures", orm: "models and tables", cli: "commands", mcp: "tools" };
 
-/** API_AREAS are the areas the Interfaces card and the API page show. */
-export const API_AREAS: readonly string[] = ["http_routes", "rpc"];
+/** API_AREAS are the areas the Interfaces card and the API page show
+ * (T104: command-line frameworks and MCP libraries too). */
+export const API_AREAS: readonly string[] = ["http_routes", "rpc", "cli", "mcp"];
 /** DATA_AREAS are the areas the Data card shows. */
 export const DATA_AREAS: readonly string[] = ["orm"];
 

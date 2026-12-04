@@ -243,7 +243,8 @@
         "attributes": {
           "base": "unresolved",
           "library": "fetch",
-          "method": "GET",
+          "method": null,
+          "method_expression": "urls[0]",
           "paths": [
             {
               "candidate_count": 0,
@@ -269,11 +270,11 @@
           "line": 32,
           "link": "vscode://file/{ROOT}/web/src/http.ts:32:10"
         },
-        "identity": "client_call:web/src/http.ts#urlUnevaluated.GET%20urls%5B0%5D",
+        "identity": "client_call:web/src/http.ts#urlUnevaluated.DYNAMIC%20urls%5B0%5D",
         "kind": "client_call",
         "level": 4,
-        "name": "GET urls[0]",
-        "qualified_name": "urlUnevaluated.GET urls[0]",
+        "name": "DYNAMIC urls[0]",
+        "qualified_name": "urlUnevaluated.DYNAMIC urls[0]",
         "source_root": "web",
         "span": {
           "end_column": 23,
@@ -293,6 +294,11 @@
           "code": "url_unevaluated",
           "detail": "urls[0]",
           "text": "URL is not evaluated statically"
+        },
+        {
+          "code": "method_unknown",
+          "detail": "urls[0]",
+          "text": "Method is not known statically"
         }
       ],
       "targets": []
@@ -517,10 +523,10 @@
             }
           ],
           "status": "dynamic",
-          "url_expression": "flag?'/t016d-items':url",
+          "url_expression": "flag?'/t016d-items':`${url}`",
           "wrapper": null
         },
-        "content_hash": "sha256:487f132a44616c44d8c01b5831932996b398742a21d779980798dc915ce25ea3",
+        "content_hash": "sha256:992eeb5876b4a9869c5e106f8bcad50722f71e66510cf2723f140a7ed488982c",
         "file": "web/src/http.ts",
         "file_state": "unchanged",
         "ide": {
@@ -529,14 +535,14 @@
           "line": 55,
           "link": "vscode://file/{ROOT}/web/src/http.ts:55:10"
         },
-        "identity": "client_call:web/src/http.ts#partlyDynamic.GET%20flag%3F%27%2Ft016d-items%27%3Aurl",
+        "identity": "client_call:web/src/http.ts#partlyDynamic.GET%20flag%3F%27%2Ft016d-items%27%3A%60%24%7Burl%7D%60",
         "kind": "client_call",
         "level": 4,
-        "name": "GET flag?'/t016d-items':url",
-        "qualified_name": "partlyDynamic.GET flag?'/t016d-items':url",
+        "name": "GET flag?'/t016d-items':`${url}`",
+        "qualified_name": "partlyDynamic.GET flag?'/t016d-items':`${url}`",
         "source_root": "web",
         "span": {
-          "end_column": 43,
+          "end_column": 48,
           "end_line": 55,
           "start_column": 9,
           "start_line": 55
@@ -551,7 +557,7 @@
       "reasons": [
         {
           "code": "some_alternatives_unevaluated",
-          "detail": "flag?'/t016d-items':url",
+          "detail": "flag?'/t016d-items':`${url}`",
           "text": "Some URL alternatives are not evaluated"
         },
         {
@@ -577,7 +583,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-65"
+      "version": "extractors-67"
     }
   },
   "repository": "fixture",

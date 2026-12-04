@@ -45,6 +45,10 @@ var claimRows = []claimRow{
 	{"MC-31", "callers and impact scope"},
 	{"MC-32", "link_changes"},
 	{"MC-33", "status settings"},
+	{"MC-34", "endpoints: CLI commands"},
+	{"MC-35", "endpoints: MCP tools"},
+	{"MC-36", "endpoints without a stored caller: CLI and MCP excluded"},
+	{"MC-37", "endpoint: a CLI command or MCP tool"},
 	{"MC-D", "default"},
 }
 

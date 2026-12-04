@@ -1,6 +1,6 @@
 # ADR 0095 - Frameworks found, not read: a counts-only notice
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-11-30)
 
 ## Context
 
@@ -103,3 +103,20 @@ declared" when the pass did not run.
   its transport strips when some routes were found, memos' gRPC beside
   its net/http routes. Before, it asked only when every shown transport
   was "none found", and such a page showed the line on the Overview only.)
+
+## Revision 1 (2026-12-02): areas `cli` and `mcp` (T104)
+
+**Status of this revision:** Proposed
+
+The closed area list gains `cli` (command-line frameworks) and `mcp` (MCP
+server libraries), decided for T104 (ADR 0103 Revision 1, question Q14):
+framework rows FN-F46..FN-F69 list only libraries no Graphvein reader
+reads (oclif, cac, citty, meow, Clipanion, Python Fire, Cyclopts, docopt,
+Cleo, urfave/cli, Kong, argh, StructOpt, bpaf, pico-args, lexopt; the
+TypeScript FastMCP, mcp-framework, Mastra MCP, xmcp, mcp-use, mcp-golang,
+go-mcp, rust-mcp-sdk). A library moves to the read list in the change
+that reads it. The lines render in the Interfaces card and on the API page
+with `http_routes` and `rpc`, worded "declared", never "used" (a CLI
+library is often a build-script dependency). Row FN-S1 now needs a run of
+`extractors-66` or later: an `extractors-65` run read three of the five
+areas, so its empty `cli` list would read as "none declared".

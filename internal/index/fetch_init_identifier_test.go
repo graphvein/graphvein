@@ -189,6 +189,204 @@ func fetchInitExpected() map[string]clientPrecisionWant {
 		"members.ts:68": dynamic("FI-14"),
 		"members.ts:69": dynamic("FI-14"),
 		"members.ts:70": dynamic("FI-14"),
+		// FI-15 (T111): a block `let` that nothing in its block writes is
+		// read as a const by rows FI-11 and FI-13; refused: a write after
+		// the call, in a closure, in a nested block, in a hoisted
+		// function, two declarators, a top-level `let`, eval, with.
+		"lets.ts:5":      linked("FI-15", "PUT"),
+		"lets.ts:9":      linked("FI-15", "POST"),
+		"lets.ts:13":     dynamic("FI-15"),
+		"lets.ts:21":     dynamic("FI-15"),
+		"lets.ts:26":     dynamic("FI-15"),
+		"lets.ts:31":     dynamic("FI-15"),
+		"lets.ts:36":     dynamic("FI-15"),
+		"lets.ts:38":     dynamic("FI-15"),
+		"lets-eval.ts:5": dynamic("FI-15"),
+		"lets-with.js:5": dynamic("FI-15"),
+		// FI-16 (T111): a wrapper's init member read in the wrapper's own
+		// file as the set of values a direct fetch there proves (an
+		// imported helper, two wrapper levels, an imported const);
+		// refused: a helper with an unknown branch or a bad value, a
+		// member reading a parameter. ":7" is the direct-fetch control.
+		"wrapper-members.ts:3":  {row: "FI-16", method: "POST", status: "wrapper"},
+		"wrapper-members.ts:4":  linked("FI-16", "POST"),
+		"wrapper-members.ts:5":  {row: "FI-16", method: "POST", status: "wrapper"},
+		"wrapper-members.ts:6":  linked("FI-16", "POST"),
+		"wrapper-members.ts:7":  linked("FI-8", "POST"),
+		"wrapper-members.ts:8":  {row: "FI-16", status: "wrapper"},
+		"wrapper-members.ts:9":  linked("FI-16", "POST"),
+		"wrapper-members.ts:10": {row: "FI-16", status: "wrapper"},
+		"wrapper-members.ts:11": dynamic("FI-16"),
+		"wrapper-members.ts:12": {row: "FI-16", status: "wrapper"},
+		"wrapper-members.ts:13": dynamic("FI-16"),
+		"wrapper-members.ts:14": {row: "FI-16", status: "wrapper"},
+		"wrapper-members.ts:15": dynamic("FI-16"),
+		// Row CP-1's guard for the bound values rows FI-11, FI-13 and
+		// FI-15 read (T111 Revision 1): a member write, Object.assign,
+		// passed to a call, an alias, an export or a member call refuse a
+		// bound object (`let` and `const`); a member read and a fetch init
+		// property value do not, nor any reference of a primitive value.
+		// Refused as before: a `var`, a `let` without an initializer, a
+		// `let` in a `switch` case.
+		"escapes.ts:5":  dynamic("FI-15"),
+		"escapes.ts:6":  dynamic("FI-15"),
+		"escapes.ts:7":  dynamic("FI-15"),
+		"escapes.ts:8":  dynamic("FI-15"),
+		"escapes.ts:9":  dynamic("FI-15"),
+		"escapes.ts:10": dynamic("FI-13"),
+		"escapes.ts:11": dynamic("FI-13"),
+		"escapes.ts:12": dynamic("FI-13"),
+		"escapes.ts:13": dynamic("FI-13"),
+		"escapes.ts:14": dynamic("FI-11"),
+		"escapes.ts:15": dynamic("FI-11"),
+		"escapes.ts:16": dynamic("FI-13"),
+		"escapes.ts:17": dynamic("FI-13"),
+		"escapes.ts:18": linked("FI-13", "POST"),
+		"escapes.ts:19": linked("FI-13", "POST"),
+		"escapes.ts:20": linked("FI-11", "PUT"),
+		"escapes.ts:21": linked("FI-15", "PUT"),
+		"escapes.ts:22": dynamic("FI-15"),
+		"escapes.ts:23": dynamic("FI-15"),
+		"escapes.ts:24": dynamic("FI-15"),
+		// A `new FormData()` body with `form.append(…)`: refused in
+		// Revision 1 (a member call row CP-1 does not admit), admitted by
+		// row FI-17 since Revision 2.
+		"escapes.ts:25": linked("FI-17", "POST"),
+		// FI-17 (T111 Part B Revision 2): a `new FormData()` or `new
+		// URLSearchParams()` body whose other references are only
+		// two-argument append/set and one-argument delete statements
+		// (const and FI-15 let, after the fetch, in a closure's statement,
+		// without parentheses, a module const, a shorthand body).
+		"mutators.ts:6":  linked("FI-17", "POST"),
+		"mutators.ts:7":  linked("FI-17", "PUT"),
+		"mutators.ts:8":  linked("FI-17", "PATCH"),
+		"mutators.ts:9":  linked("FI-17", "DELETE"),
+		"mutators.ts:10": linked("FI-17", "POST"),
+		"mutators.ts:11": linked("FI-17", "PUT"),
+		"mutators.ts:12": linked("FI-17", "POST"),
+		"mutators.ts:13": linked("FI-17", "POST"),
+		"mutators.ts:14": linked("FI-17", "POST"),
+		// FI-17 refusals: Headers with set (row FI-13), three-argument
+		// append (non-Blob and Blob), an alias, passed to a call, a
+		// prototype replaced, a member write, a constructor argument, a
+		// two-argument delete, an optional call, an arrow expression
+		// body, a spread argument, an export, a body stored in an init
+		// object; with GET the body refuses (row FI-5).
+		"mutators.ts:15": dynamic("FI-13"),
+		"mutators.ts:16": dynamic("FI-11"),
+		// T111 Part B Revision 3: a three-argument append with a direct
+		// new Blob(...) (row FI-17), a body stored in an init object
+		// (row FI-18).
+		"mutators.ts:17":       linked("FI-17", "POST"),
+		"mutators.ts:18":       dynamic("FI-11"),
+		"mutators.ts:19":       dynamic("FI-11"),
+		"mutators.ts:20":       dynamic("FI-11"),
+		"mutators.ts:21":       dynamic("FI-11"),
+		"mutators.ts:22":       dynamic("FI-11"),
+		"mutators.ts:23":       dynamic("FI-11"),
+		"mutators.ts:24":       dynamic("FI-11"),
+		"mutators.ts:25":       dynamic("FI-11"),
+		"mutators.ts:26":       dynamic("FI-11"),
+		"mutators.ts:27":       dynamic("FI-5"),
+		"mutators.ts:28":       dynamic("FI-11"),
+		"mutators.ts:29":       linked("FI-18", "POST"),
+		"mutators-shadow.ts:3": dynamic("FI-11"),
+		// Rows FI-17 and FI-18 (T111 Part B Revision 3): three-argument
+		// append/set with a direct new Blob/new File on a FormData
+		// (module const, before a delete, an undefined name), bodies
+		// read through a const init object (inline-filled, shorthand,
+		// unfilled, a FI-15 let body, a type assertion, a module init
+		// object).
+		"init-bodies.ts:8":  linked("FI-17", "POST"),
+		"init-bodies.ts:9":  linked("FI-17", "PUT"),
+		"init-bodies.ts:10": linked("FI-17", "PATCH"),
+		"init-bodies.ts:11": linked("FI-18", "POST"),
+		"init-bodies.ts:12": linked("FI-18", "PUT"),
+		"init-bodies.ts:13": linked("FI-18", "POST"),
+		"init-bodies.ts:14": linked("FI-18", "DELETE"),
+		"init-bodies.ts:15": linked("FI-18", "PATCH"),
+		"init-bodies.ts:16": linked("FI-18", "POST"),
+		// Refused near misses: a Blob in a variable, new Blob with a
+		// spread, URLSearchParams with three arguments, a string value
+		// (the mutator throws), an exported init object (FI-3), a
+		// written or passed init object (FI-3), the body read from the
+		// init object, a spread of it, a let init object (FI-2), a body
+		// with another reference, a nested init object (FI-D), the form
+		// under another key (FI-13), GET with the body (FI-1), a Blob
+		// bound in the file.
+		"init-bodies.ts:17": dynamic("FI-11"),
+		"init-bodies.ts:18": dynamic("FI-11"),
+		"init-bodies.ts:19": dynamic("FI-11"),
+		"init-bodies.ts:20": dynamic("FI-11"),
+		"init-bodies.ts:21": dynamic("FI-3"),
+		"init-bodies.ts:22": dynamic("FI-3"),
+		"init-bodies.ts:23": dynamic("FI-3"),
+		"init-bodies.ts:24": dynamic("FI-11"),
+		"init-bodies.ts:25": dynamic("FI-11"),
+		"init-bodies.ts:26": dynamic("FI-2"),
+		"init-bodies.ts:27": dynamic("FI-11"),
+		"init-bodies.ts:28": dynamic("FI-D"),
+		"init-bodies.ts:29": dynamic("FI-13"),
+		"init-bodies.ts:30": dynamic("FI-1"),
+		"blob-shadow.ts:3":  dynamic("FI-11"),
+		// T111 Revision 4 (V-1): a named function or class expression
+		// binds its own name inside itself (FormData through row FI-17,
+		// URLSearchParams through row FI-18, a class expression FormData,
+		// JSON, Headers, Blob); before: POST, PATCH, POST, PUT, POST, PUT
+		// 0.9.
+		"shadow-expr.ts:6":  dynamic("FI-11"),
+		"shadow-expr.ts:11": dynamic("FI-11"),
+		"shadow-expr.ts:15": dynamic("FI-11"),
+		"shadow-expr.ts:19": dynamic("FI-11"),
+		"shadow-expr.ts:24": dynamic("FI-13"),
+		"shadow-expr.ts:29": dynamic("FI-11"),
+		// T111 Revision 4 (V-4): globalThis.FormData assigned, a
+		// window['URLSearchParams'] subscript, Object.assign(globalThis,
+		// {Headers}), a top-level var String; before: POST, PUT, PATCH
+		// 0.9, and dynamic (the var already bound String).
+		"shadow-global.ts:7":  dynamic("FI-11"),
+		"shadow-global.ts:8":  dynamic("FI-11"),
+		"shadow-global.ts:9":  dynamic("FI-13"),
+		"shadow-global.ts:10": dynamic("FI-11"),
+		// T111 Revision 4 (V-2): plain object and array literal bodies
+		// (inline, through a const, nested) stay proven; a method, an
+		// async iterator (inline and through a const), a __proto__
+		// entry, a toString data key (arrow, number), a spread, a getter,
+		// an array element that throws or is a symbol refuse (before:
+		// POST or PUT 0.9 each).
+		"object-bodies.ts:5":  linked("FI-11", "PUT"),
+		"object-bodies.ts:6":  linked("FI-11", "POST"),
+		"object-bodies.ts:7":  linked("FI-11", "PATCH"),
+		"object-bodies.ts:8":  dynamic("FI-11"),
+		"object-bodies.ts:9":  dynamic("FI-11"),
+		"object-bodies.ts:10": dynamic("FI-11"),
+		"object-bodies.ts:11": dynamic("FI-11"),
+		"object-bodies.ts:12": dynamic("FI-11"),
+		"object-bodies.ts:13": dynamic("FI-11"),
+		"object-bodies.ts:14": dynamic("FI-11"),
+		"object-bodies.ts:15": dynamic("FI-11"),
+		"object-bodies.ts:16": dynamic("FI-11"),
+		"object-bodies.ts:17": dynamic("FI-11"),
+		"object-bodies.ts:18": dynamic("FI-11"),
+		// Row FI-19 (T111 Revision 4, V-3): a Request input (inline,
+		// through an init object, a variable, with an init without a
+		// method or with an undefined one) and a wrapper's parameter input
+		// claim no default GET (before: GET each); an init's own method
+		// holds; a string literal, a const and a template input keep GET.
+		"request-input.ts:4":  dynamic("FI-19"),
+		"request-input.ts:5":  dynamic("FI-19"),
+		"request-input.ts:6":  dynamic("FI-19"),
+		"request-input.ts:7":  dynamic("FI-19"),
+		"request-input.ts:8":  dynamic("FI-19"),
+		"request-input.ts:9":  {row: "FI-19", status: "wrapper"},
+		"request-input.ts:10": {row: "FI-D", method: "PUT", status: "dynamic"},
+		"request-input.ts:11": linked("FI-19", "GET"),
+		"request-input.ts:12": linked("FI-19", "GET"),
+		"request-input.ts:13": linked("FI-19", "GET"),
+		// The wrapper of :9 invoked with a string (GET) and with a Request
+		// (before: GET).
+		"request-input.ts:14": linked("FI-19", "GET"),
+		"request-input.ts:15": dynamic("FI-19"),
 	}
 }
 
@@ -328,7 +526,7 @@ func TestFINodeOracle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	files := []string{"module.ts", "refused.ts", "local.ts", "tdz.ts", "wrappers.ts", "shared.ts", "inline.ts", "members.ts"}
+	files := []string{"module.ts", "refused.ts", "local.ts", "tdz.ts", "wrappers.ts", "shared.ts", "inline.ts", "members.ts", "lets.ts", "lets-eval.ts", "credentials.ts", "wrapper-members.ts", "escapes.ts", "mutators.ts", "mutators-shadow.ts", "init-bodies.ts", "blob-shadow.ts", "shadow-expr.ts", "shadow-global.ts", "object-bodies.ts", "request-input.ts"}
 	run := t.TempDir()
 	for _, name := range files {
 		data, err := os.ReadFile(filepath.Join(root, name))
@@ -336,6 +534,7 @@ func TestFINodeOracle(t *testing.T) {
 			t.Fatal(err)
 		}
 		text := strings.ReplaceAll(string(data), "from './shared'", "from './shared.ts'")
+		text = strings.ReplaceAll(text, "from './credentials'", "from './credentials.ts'")
 		if err := os.WriteFile(filepath.Join(run, name), []byte(text), 0o644); err != nil {
 			t.Fatal(err)
 		}

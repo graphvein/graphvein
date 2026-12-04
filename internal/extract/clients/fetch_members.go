@@ -243,7 +243,13 @@ func (ev *evaluation) nonStreamBody(c evaluationContext, object expr, m fetchIni
 		proven := true
 		for _, v := range m.values {
 			switch v.kind {
-			case "string", "integer", "boolean", "null", "undefined", "object":
+			case "string", "integer", "boolean", "null", "undefined":
+			case "object":
+				// T111 Revision 4 (V-2): only an object of plain data
+				// entries converts with Object.prototype.toString.
+				if v.spread || slices.ContainsFunc(v.keys, conversionKey) {
+					proven = false
+				}
 			default:
 				proven = false
 			}
@@ -318,8 +324,10 @@ func hasEntry(object expr, key string) bool {
 
 func (ev *evaluation) nonStreamForm(c evaluationContext, e expr, depth int) bool {
 	switch e.Kind {
-	case "literal", "number", "true", "false", "null", "undefined", "fetch_null", "fetch_undefined", "template_string", "object", "array":
+	case "literal", "number", "true", "false", "null", "undefined", "fetch_null", "fetch_undefined", "template_string":
 		return true
+	case "object", "array":
+		return ev.convertibleLiteral(c, e, depth)
 	case "binary_expression":
 		return e.Operator() == "+"
 	case "unary_expression":
@@ -359,13 +367,199 @@ func (ev *evaluation) nonStreamForm(c evaluationContext, e expr, depth int) bool
 		if !ok || b.Module != "" {
 			return false
 		}
-		v := b.Evaluation
-		if v == nil || !v.Constant || !v.Single || v.Helper != nil || v.Mutated || v.Value.Kind == "" {
-			// Not one const declarator with an initializer, or a file whose
-			// code may rebind any name (row CP-10 marks it mutated).
+		if ev.mutatedBody(c, b, at) {
+			return true
+		}
+		if !ev.fixedBinding(c, b, at, depth-1) {
+			// Not one const declarator with an initializer (nor a `let`
+			// row FI-15 admits), a file whose code may rebind any name
+			// (row CP-10 marks it mutated), or an object value whose
+			// content a reference may change (row CP-1's guard).
 			return false
 		}
-		return ev.nonStreamForm(evaluationContext{file: c.file, scope: at}, v.Value, depth-1)
+		return ev.nonStreamForm(evaluationContext{file: c.file, scope: at}, b.Evaluation.Value, depth-1)
+	}
+	return false
+}
+
+// conversionKey reports whether an own property of this name takes part
+// in a body object's string conversion or its prototype (T111 Revision 4,
+// V-2): `toString` and `valueOf` are called by ToString (a non-callable
+// `toString` makes it throw), a `__proto__` key may set the prototype.
+func conversionKey(name string) bool {
+	return name == "__proto__" || name == "toString" || name == "valueOf"
+}
+
+// convertibleLiteral reports whether an object or array literal body is
+// proven to convert to a string without throwing and to be no stream (row
+// FI-11, T111 Revision 4, V-2). The Request constructor reads an object
+// with Symbol.asyncIterator as a stream and converts any other object
+// with ToString: an object literal qualifies only when every entry is a
+// data property with an identifier or string key other than
+// conversionKey's (no method, accessor, computed key, numeric key or
+// spread), so Object.prototype.toString converts it; an array literal
+// only when every element is a primitive form of row FI-11 or such an
+// object or array literal (Array.prototype.join converts each element: a
+// symbol or an object whose toString throws makes it throw).
+func (ev *evaluation) convertibleLiteral(c evaluationContext, e expr, depth int) bool {
+	if e.Invalid() || depth < 0 {
+		return false
+	}
+	switch e.Kind {
+	case "object":
+		for _, entry := range e.Keywords() {
+			if entry.Name == "" || conversionKey(entry.Name) {
+				return false
+			}
+		}
+		return true
+	case "array":
+		for _, element := range e.Parts() {
+			switch element.Kind {
+			case "object", "array":
+				if !ev.convertibleLiteral(c, element, depth-1) {
+					return false
+				}
+			default:
+				if !ev.primitiveForm(c, element, depth) {
+					return false
+				}
+			}
+		}
+		return true
+	}
+	return false
+}
+
+// fixedBinding reports whether a local binding b (declared in scope at,
+// read from c) holds its initializer's value at every read, as rows FI-11
+// and FI-13 read a bound value: a `const` with one declarator and an
+// initializer, or (row FI-15, T111) a block `let` with one declarator and
+// an initializer that no write site of its block writes (the cached
+// URLBinding.Unwritten flag). A file whose code may rebind any name (row
+// CP-10) marks either mutated.
+//
+// A binding that holds the same object at every read does not hold the
+// same object content: row CP-1's guard (T111 Revision 1) refuses a
+// binding with a reference that may change its object's content (a member
+// write, `Object.assign`, passed to a call, stored, exported; the cached
+// URLBinding.ContentEscaped flag) unless its initializer is proven to be
+// a primitive value, which no reference can change.
+func (ev *evaluation) fixedBinding(c evaluationContext, b facts.RouteBinding, at, depth int) bool {
+	v := b.Evaluation
+	if v == nil || v.Helper != nil || v.Mutated || v.Value.Kind == "" || !v.Single {
+		return false
+	}
+	if (v.ContentEscaped || v.BodyMutated || v.InitBody) && !ev.primitiveForm(evaluationContext{file: c.file, scope: at}, v.Value, depth) {
+		return false
+	}
+	if v.Constant {
+		return true
+	}
+	fetchInitTag("FI-15")
+	return v.Unwritten
+}
+
+// mutatedBody applies row FI-17 (T111 Part B Revision 2) to a body read
+// of a local binding b: a `const` (or a `let` row FI-15 admits) with one
+// declarator whose initializer is `new FormData()` or `new
+// URLSearchParams()` with no argument and the constructor bound nowhere
+// in the file, whose references besides the fetch's own inline init are
+// only statements `b.append(x, y)`, `b.set(x, y)` or `b.delete(x)` (the
+// cached URLBinding.BodyMutated flag with ContentEscaped unset). Node 24
+// sends such a body with the method and URL as written: the built-in
+// mutators validate their arguments when called and cannot replace the
+// prototype, so the object never reads as a stream. Any other reference
+// (row CP-1's guard) leaves the binding to fixedBinding, which refuses it.
+//
+// T111 Part B Revision 3: on a FormData, `append`/`set` statements may
+// also take three arguments whose second is a direct `new Blob(…)` or
+// `new File(…)` with the constructor bound nowhere in the file
+// (URLBinding.BodyBlobs), and (row FI-18) a reference may be the `body`
+// value of a const init object read only as a direct fetch's init
+// argument (URLBinding.InitBody), which the Request constructor only
+// reads.
+func (ev *evaluation) mutatedBody(c evaluationContext, b facts.RouteBinding, at int) bool {
+	v := b.Evaluation
+	if v == nil || !v.BodyMutated && !v.InitBody || v.ContentEscaped || v.Helper != nil || v.Mutated || !v.Single {
+		return false
+	}
+	init := v.Value
+	if init.Kind != "new_expression" || init.Object == nil || init.Object.Kind != "identifier" || len(init.Args) != 0 {
+		return false
+	}
+	declared := evaluationContext{file: c.file, scope: at}
+	switch init.Object.Name {
+	case "FormData":
+	case "URLSearchParams":
+		if len(v.BodyBlobs) > 0 {
+			// The three-argument form is admitted for FormData only.
+			return false
+		}
+	default:
+		return false
+	}
+	if !ev.global(declared, init.Object, init.Object.Name) {
+		return false
+	}
+	for _, name := range v.BodyBlobs {
+		if !ev.unboundInFile(c.file, name) {
+			// A Blob or File bound in the file may be anything.
+			return false
+		}
+	}
+	if !v.Constant {
+		fetchInitTag("FI-15")
+		if !v.Unwritten {
+			return false
+		}
+	}
+	if v.InitBody {
+		fetchInitTag("FI-18")
+	}
+	fetchInitTag("FI-17")
+	return true
+}
+
+// primitiveForm reports whether e is one of row FI-11's proven forms that
+// yields a string, number, boolean, null or undefined (never an object):
+// a literal, a template, a `+` or unary `-`/`+` expression, `String(…)`
+// or `JSON.stringify(…)` with the global unbound, a conditional of two
+// such forms, or a fixed binding or proven init member read of one.
+func (ev *evaluation) primitiveForm(c evaluationContext, e expr, depth int) bool {
+	switch e.Kind {
+	case "literal", "number", "true", "false", "null", "undefined", "fetch_null", "fetch_undefined", "template_string":
+		return true
+	case "binary_expression":
+		return e.Operator() == "+"
+	case "unary_expression":
+		return e.Operator() == "-" || e.Operator() == "+"
+	case "ternary_expression":
+		parts := e.Parts()
+		return len(parts) == 3 && ev.primitiveForm(c, parts[1], depth) && ev.primitiveForm(c, parts[2], depth)
+	case "call_expression":
+		callee := e.Object
+		switch {
+		case callee == nil:
+			return false
+		case ev.global(c, callee, "String"):
+			return true
+		case callee.Kind == "member_expression" && callee.Name == "stringify":
+			return ev.global(c, callee.Object, "JSON")
+		}
+		return false
+	case "member_expression":
+		value, at, ok := ev.boundMember(c, e, depth)
+		return ok && ev.primitiveForm(at, value, depth-1)
+	case "identifier":
+		if depth == 0 {
+			return false
+		}
+		b, at, ok, _ := ev.binding(c, e.Name)
+		if !ok || b.Module != "" || !ev.fixedBinding(c, b, at, depth-1) {
+			return false
+		}
+		return ev.primitiveForm(evaluationContext{file: c.file, scope: at}, b.Evaluation.Value, depth-1)
 	}
 	return false
 }
@@ -431,11 +625,10 @@ func (ev *evaluation) headersForm(c evaluationContext, e expr, depth int) bool {
 		if !ok || b.Module != "" {
 			return false
 		}
-		v := b.Evaluation
-		if v == nil || !v.Constant || !v.Single || v.Helper != nil || v.Mutated || v.Value.Kind == "" {
+		if !ev.fixedBinding(c, b, at, depth-1) {
 			return false
 		}
-		return ev.headersForm(evaluationContext{file: c.file, scope: at}, v.Value, depth-1)
+		return ev.headersForm(evaluationContext{file: c.file, scope: at}, b.Evaluation.Value, depth-1)
 	}
 	return false
 }

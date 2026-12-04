@@ -19,6 +19,7 @@ only edited to replace references to internal planning records.
 | [couldnt-read.md](couldnt-read.md) | the "What Graphvein couldn't read" page (`GET /api/v0/unread`) | 0089 | `internal/server` |
 | [diesel-models.md](diesel-models.md) | Diesel models | 0062 | `internal/extract/models/diesel` |
 | [drizzle-models.md](drizzle-models.md) | Drizzle models | 0059 | `internal/extract/models/drizzle` |
+| [entry-points.md](entry-points.md) | CLI commands and MCP tools: shared record rows, manifest targets, API transports `cli` and `mcp`, Overview lines | 0103 | `internal/extract/entry`, `internal/extract/packages`, `internal/server`, `web/src` |
 | [express5-paths.md](express5-paths.md) | Express route paths under Express 4 and 5 | - | `internal/extract/routes` |
 | [go-http-routers.md](go-http-routers.md) | Go HTTP routers | 0076 | `internal/extract/routes` |
 | [gorm-models.md](gorm-models.md) | GORM models | 0063 | `internal/extract/models/gorm` |

@@ -634,7 +634,7 @@ directory listings and no fallback to `index.html`. The UI uses hash routing
 The UI is a shell for the views to come: a sidebar with the sections
 (Overview, API, Explorer, Architecture, Schema and Changes; Review shown as
 "Soon"), and a top bar
-with the repository, the compare chip, the freshness badge, a "Check"
+with the repository, the appearance button, the compare chip, the freshness badge, a "Check"
 button and the extractor version. The top bar follows its own width: one
 row with every label from 1300 px; one row from 980 px, where the badge's
 time and Check's label move into their tooltips and accessible names; two
@@ -1199,7 +1199,7 @@ other addresses and the CLI keep using the repository default.
 Editor marks: the official logos of VS Code, IntelliJ IDEA (24 px and
 larger only; buttons show its monogram), Zed (full black, full white on
 the dark theme) and Cursor (the 2D cube, its light-theme or dark-theme
-file), under their brand conditions; neutral monograms for VS Code
+file; both follow the applied theme, not the operating system), under their brand conditions; neutral monograms for VS Code
 Insiders, VSCodium and custom templates. The attribution is on
 `/third-party-licenses.txt` only.
 
@@ -1519,6 +1519,23 @@ whose one-time confirm value the move (`/store/move`) or the change
 copied and the files deleted, and lists any original file that could not
 be deleted.
 
+**Appearance** follows Storage: this browser's theme, System (the
+default), Light or Dark, as a three-way control with the theme in use
+("Dark (from the operating system)" under System). System follows the
+operating system's `prefers-color-scheme`, also when it changes while the
+page is open. The choice is kept in this browser's `localStorage` under
+`graphvein.theme.v1` (`light` or `dark`; no key, or any other value, is
+System; with blocked storage it lasts for the page and the control says it
+is not saved), applies at once in every open tab of the same address, and is
+not in `graphvein.yaml`. The top bar's appearance button (a monitor, sun or
+moon icon after the bar's flexible gap, so no other part of the bar moves)
+shows the same choice: each click moves to the next one (System, Light,
+Dark), and its tooltip names the current choice and the next. The applied
+theme is the `data-theme` attribute of the page's root element, which the
+colour tokens and the dark styles read. `/theme.js`, a script loaded in the
+page's `<head>` (the Content-Security-Policy allows no inline script), sets
+it before the first paint, so the page never shows the other theme first.
+
 The Add a folder confirmation has an "Index kept in" row: the index file
 the check named, its place chip and Change…, which offers Graphvein's
 folder (default), inside the folder (Git lists `.graphvein/` unless the
@@ -1795,6 +1812,24 @@ Transports are fixed by node kind (the `transport` attribute is not read):
 | `http` | `route` | `client_call` | `calls_route` | `exposes_route` |
 | `tauri_ipc` | `ipc_command` | `ipc_call` | `invokes_command` | `exposes_command` |
 | `server_action` | `server_action` | `action_call` | `calls_action` | `exposes_action` |
+| `cli` | `cli_command` | none | none | `exposes_cli_command` |
+| `mcp` | `mcp_tool` | none | none | `exposes_tool` |
+
+CLI commands and MCP tools (T104, ADR 0103, rows EF-20..EF-29 of
+[entry points](../contract/claims/entry-points.md)) are invoked from outside
+the repository (a shell, a script, an MCP client), so their callers are not
+modelled: their summary has `calls_modelled: false`, `never_called: null`,
+zero calls and no roots, their rows have no `caller_count`, and
+`/api/v0/api/calls` refuses them (400). Every other transport has
+`calls_modelled: true`.
+
+No CLI framework or MCP SDK is read in this release: the language
+families that would read them are not merged, so `cli` and `mcp` are not
+extracted (row EF-30). `transport=all` leaves them out, and
+`transport=cli` or `transport=mcp` answers a summary with
+`endpoint_count: null`, no rows and a `not_extracted` reason, never a
+count of 0. The libraries they would read are listed as
+[frameworks found, not read](../extract/frameworks-not-read.md).
 
 Server action calls (T024b, ADR 0077, [server actions](../extract/server-actions.md))
 are stored only when proven, so their one documented status is `linked`.
@@ -1840,8 +1875,10 @@ and must treat any status they do not know as "other", never as linked.
 
 #### GET /api/v0/api/endpoints?scope=&transport=&root=
 
-`transport` = `all` (default) | `http` | `tauri_ipc` | `server_action`;
-with `all` every transport is present, also when empty.
+`transport` = `all` (default) | `http` | `tauri_ipc` | `server_action` |
+`cli` | `mcp`; with `all` every extracted transport is present, also when
+empty (`cli` and `mcp` are not extracted in this release and are left
+out, row EF-30).
 
 ```json
 {
@@ -1911,6 +1948,26 @@ with `all` every transport is present, also when empty.
 - Tauri rows carry `command`, `registry`, `cfg_gated`, `test_only`,
   `unreachable` (absent = false), `plugin` and `handler` instead of method,
   path, pattern and documented; `openapi` is null.
+- CLI rows (T104, row EF-23) carry `command` (the attribute `name`, null
+  for a program's root), `path` (the command names below the program),
+  `program` (null when not proven), `aliases`, `handler` (the handler
+  kind: `function`, `inline`, `none`, `unproven`, `executable`),
+  `handler_id` (the handler function's identity, for `function` only),
+  `framework` and `version_basis` (null unless the claim depends on the
+  library version), and no `caller_count`; sorted as a tree: by program
+  (null last), then path element by element (a parent before its
+  children), file and `id`. Flags (row EF-24): `hidden`, `deprecated`,
+  `not_runnable` (stored `runnable: false`), `handler_inline`,
+  `handler_unproven`, `handler_executable`, `version_unknown`,
+  `registered_conditionally`, `registration_shadowed`.
+- MCP rows (T104, row EF-25) carry `tool` (the attribute `name`),
+  `title`, `read_only` and `destructive` (null when not known, never
+  false for unknown), `served_names` (null when only the tool's own name is
+  known), `handler`, `handler_id`, `library` and `version_basis`, and no
+  `caller_count`; sorted by file, line and `id`. Flags (row EF-26):
+  `runtime_changed`, `task`, `served_names_unknown`, `not_served` (stored
+  `served: false`), and the handler, version and registration flags of CLI
+  rows. The summary's `frameworks` lists the rows' `library` values.
 - Server action rows (T024b) carry `action` (the export or bound name,
   null for an anonymous inline action), `action_scope` (`module` or
   `inline`), `form` and `handler`; `openapi` is null.
@@ -1942,7 +1999,8 @@ with `all` every transport is present, also when empty.
 
 #### GET /api/v0/api/endpoint?id=&scope=&root=
 
-`id` is a canonical node identity of kind `route`, `ipc_command` or `server_action`,
+`id` is a canonical node identity of kind `route`, `ipc_command`, `server_action`,
+`cli_command` or `mcp_tool`,
 URL-encoded as a query value (identities contain `#`, `%` and `/`): 400 when
 it is missing, not canonical or of another kind; 404 `not_found` ("no API
 endpoint with identity ...") when it is not stored, for example after a
@@ -1997,7 +2055,14 @@ re-index removed it.
   `missing` (it names a node that is not stored; `node` null), `inline`
   (http `handler_inline`), `unresolved` (no handler; http `expression` =
   `handler_expression`). `edge` is the stored exposes edge from that handler,
-  or null.
+  or null. CLI commands and MCP tools (T104, row EF-27) read the handler's
+  identity from `handler_identity` (their `handler` is the handler kind):
+  `resolved` or `missing` for a function handler, `inline`, `none` (the
+  framework runs no function for the command), `executable` (a separate
+  program runs it), else `unresolved`.
+- `calls_modelled`: false for a CLI command or MCP tool (row EF-27): its
+  `callers` and `near_misses` are empty because callers are not modelled,
+  never because none was found; true otherwise.
 - `openapi` (http only): the operations with a stored `documents_route`
   edge to the route, by identity; null for tauri.
 - `callers`: every call in scope (and root) with a stored call edge to the
@@ -2084,7 +2149,8 @@ re-index removed it.
 #### GET /api/v0/api/calls?transport=&status=&scope=&root=
 
 The calls of one transport with the given raw statuses, for gap lists.
-`transport` = `http` | `tauri_ipc` | `server_action` (required); `status` (required) =
+`transport` = `http` | `tauri_ipc` | `server_action` (required; `cli` and `mcp`
+have no calls and are refused with 400); `status` (required) =
 comma-separated raw statuses, where an empty item selects calls whose status
 is missing or not a string (`status=` alone, or `status=,weird`).
 
@@ -2964,7 +3030,7 @@ line-ending conversion, never a change), `not_extracted` groups (never zero)
 and `extractor_recheck` (open point O7: the ref comparison that separates an
 extractor upgrade from relinking, offered when both runs' commits are known
 and clean). Groups are always listed, in the order `routes`,
-`client_calls`, `api_operations`, `ipc`, `server_actions` (T024b R1), `migration_tables`,
+`client_calls`, `api_operations`, `ipc`, `server_actions` (T024b R1), `cli_commands`, `mcp_tools` (T104), `migration_tables`,
 `model_tables`, `migrations`, `code`, `angular`, `react`, `architecture`, `files`,
 `gaps`, `other`, `unclassified` (two shown):
 
@@ -2992,7 +3058,7 @@ and clean). Groups are always listed, in the order `routes`,
     ],
     "locations": 0,
     "file_metadata_only": 0,
-    "not_extracted": ["architecture"],
+    "not_extracted": ["cli_commands", "mcp_tools", "architecture"],
     "extractor_recheck": null,
     "total": 52
   }
@@ -3425,7 +3491,8 @@ family. The response:
   `docs/extract/frameworks-not-read.md`): `known`, `reason` and
   `frameworks[]`, the web, API and ORM frameworks the manifests declare
   and no reader reads. `known` is true only for a built-in run of
-  `extractors-65` or later; else `reason` is `not_indexed`,
+  `extractors-66` or later (T104: a run of `extractors-65` read three of
+  the five areas); else `reason` is `not_indexed`,
   `external_indexer`, `version_unreadable` or `before_pass` and the list is
   empty, which never means "none declared". Each item: `framework`, `area`
   (`http_routes`, `rpc`, `orm`), `packages`, `manifests` (paths) and
@@ -3598,7 +3665,8 @@ headers as the API section endpoints.
   `families` the families the API labels that fall to it, with their
   facts: `schema_other` (tables of groups no row names, such as a sqlite
   set or the `set: null` group), `routes`, `client_calls`, `ipc_commands`,
-  `ipc_calls`, `server_actions` and `action_calls` (`nodes`, T024b), and
+  `ipc_calls`, `server_actions` and `action_calls` (`nodes`, T024b),
+  `cli_commands` and `mcp_tools` (`nodes`, T104), and
   `code_calls` (`edges`: every code `calls`
   edge, by the language of its source's file; ADR 0073), and
   `cross_repository_links` (`links`: under `serve --project`, the stored

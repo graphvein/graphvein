@@ -1,0 +1,2387 @@
+{
+  "calls": [
+    {
+      "call": {
+        "arguments": {
+          "transport": "cli"
+        },
+        "name": "endpoints"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-67",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-67"
+          },
+          "state": "fresh"
+        },
+        "labels": {
+          "flag:hidden": "the command is hidden from the program's help",
+          "flag:not_runnable": "the framework runs nothing for the command itself (a group)",
+          "flag:registered_conditionally": "the command or tool is registered conditionally: it may not be served",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+        },
+        "omitted": [
+          {
+            "field": "rows.flags (when empty)",
+            "how": "no flag is set; endpoints with detail full shows the empty list"
+          },
+          {
+            "field": "rows.scope (default value: false, 1 or null)",
+            "how": "endpoints with detail full shows it"
+          }
+        ],
+        "page": {
+          "more": 0,
+          "returned": 3,
+          "total": 3
+        },
+        "repository": "entry",
+        "request": {
+          "cursor": "",
+          "detail": "compact",
+          "limit": 50,
+          "method": "",
+          "path_prefix": "",
+          "scope": "production",
+          "transport": "cli"
+        },
+        "results": [
+          {
+            "aliases": [],
+            "command": null,
+            "file": "go/main.go",
+            "flags": [
+              "not_runnable"
+            ],
+            "framework": "cobra",
+            "handler": "none",
+            "handler_id": null,
+            "id": "cli_command:go/main.go#newRoot.CLI",
+            "line": 7,
+            "name": "CLI",
+            "path": [],
+            "program": "entry-tool",
+            "version_basis": null
+          },
+          {
+            "aliases": [
+              "s"
+            ],
+            "command": "serve",
+            "file": "go/main.go",
+            "framework": "cobra",
+            "handler": "function",
+            "handler_id": "function:go/main.go#runServe",
+            "id": "cli_command:go/main.go#newRoot.CLI%20serve",
+            "line": 8,
+            "name": "CLI serve",
+            "path": [
+              "serve"
+            ],
+            "program": "entry-tool",
+            "version_basis": "manifest_range"
+          },
+          {
+            "aliases": [],
+            "command": "api",
+            "file": "go/main.go",
+            "flags": [
+              "hidden",
+              "registered_conditionally"
+            ],
+            "framework": "cobra",
+            "handler": "function",
+            "handler_id": "function:go/main.go#runAPI",
+            "id": "cli_command:go/main.go#newRoot.CLI%20serve%20api",
+            "line": 9,
+            "name": "CLI serve api",
+            "path": [
+              "serve",
+              "api"
+            ],
+            "program": "entry-tool",
+            "version_basis": null
+          }
+        ],
+        "summary": {
+          "callers_precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "calls": {
+            "by_status": {},
+            "edges_from_unlinked": 0,
+            "linked_without_edge": 0,
+            "total": 0,
+            "unknown_scope": 0
+          },
+          "calls_modelled": false,
+          "endpoint_count": 3,
+          "frameworks": [
+            "cobra"
+          ],
+          "never_called": null,
+          "openapi": null,
+          "precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "roots": [],
+          "transport": "cli"
+        },
+        "tool": "endpoints",
+        "unknowns": [
+          {
+            "kind": "callers_not_modelled",
+            "row": "MC-34",
+            "text": "cli: invoked from outside the repository (shell, script, MCP client); callers are not modelled, so no row has a caller count and none is \"never called\""
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "detail": "full",
+          "transport": "mcp"
+        },
+        "name": "endpoints"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-67",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-67"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        },
+        "labels": {
+          "flag:runtime_changed": "the code changes the tool table at run time (disable, remove, rename): the tool may not be served",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+        },
+        "omitted": [],
+        "page": {
+          "more": 0,
+          "returned": 2,
+          "total": 2
+        },
+        "repository": "entry",
+        "request": {
+          "cursor": "",
+          "detail": "full",
+          "limit": 50,
+          "method": "",
+          "path_prefix": "",
+          "scope": "production",
+          "transport": "mcp"
+        },
+        "results": [
+          {
+            "destructive": null,
+            "file": "py/entry_py/server.py",
+            "flags": [],
+            "handler": "function",
+            "handler_id": "function:py/entry_py/server.py#search",
+            "id": "mcp_tool:py/entry_py/server.py#TOOL%20search",
+            "library": "fastmcp",
+            "line": 1,
+            "name": "TOOL search",
+            "read_only": true,
+            "scope": null,
+            "served_names": [
+              "docs_search"
+            ],
+            "title": "Search",
+            "tool": "search",
+            "version_basis": null
+          },
+          {
+            "destructive": true,
+            "file": "py/entry_py/server.py",
+            "flags": [
+              "runtime_changed"
+            ],
+            "handler": "function",
+            "handler_id": "function:py/entry_py/server.py#delete",
+            "id": "mcp_tool:py/entry_py/server.py#TOOL%20delete",
+            "library": "mcp_python",
+            "line": 5,
+            "name": "TOOL delete",
+            "read_only": null,
+            "scope": null,
+            "served_names": null,
+            "title": null,
+            "tool": "delete",
+            "version_basis": null
+          }
+        ],
+        "summary": {
+          "callers_precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "calls": {
+            "by_status": {},
+            "edges_from_unlinked": 0,
+            "linked_without_edge": 0,
+            "total": 0,
+            "unknown_scope": 0
+          },
+          "calls_modelled": false,
+          "endpoint_count": 2,
+          "frameworks": [
+            "fastmcp",
+            "mcp_python"
+          ],
+          "never_called": null,
+          "openapi": null,
+          "precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "roots": [],
+          "transport": "mcp"
+        },
+        "tool": "endpoints",
+        "unknowns": [
+          {
+            "kind": "callers_not_modelled",
+            "row": "MC-35",
+            "text": "mcp: invoked from outside the repository (shell, script, MCP client); callers are not modelled, so no row has a caller count and none is \"never called\""
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "transport": "cli"
+        },
+        "name": "unresolved"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-67",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-67"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+        },
+        "omitted": [],
+        "page": {
+          "more": 0,
+          "returned": 0,
+          "total": 0
+        },
+        "repository": "entry",
+        "request": {
+          "cursor": "",
+          "limit": 50,
+          "scope": "production",
+          "status": "",
+          "transport": "cli"
+        },
+        "results": [],
+        "summary": {
+          "callers_precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "calls": {
+            "by_status": {},
+            "edges_from_unlinked": 0,
+            "linked_without_edge": 0,
+            "total": 0,
+            "unknown_scope": 0
+          },
+          "calls_modelled": false,
+          "endpoint_count": 3,
+          "never_called": null,
+          "precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "transport": "cli"
+        },
+        "tool": "unresolved",
+        "unknowns": [
+          {
+            "kind": "callers_not_modelled",
+            "row": "MC-36",
+            "text": "cli: invoked from outside the repository; callers are not modelled, so no endpoint is listed as without a stored caller"
+          },
+          {
+            "kind": "recognised_calls_only",
+            "row": "MC-26",
+            "text": "only calls the extractors recognise are listed or counted: a request made another way (an unknown client library, a computed method) is in no list"
+          },
+          {
+            "kind": "no_stored_caller_not_proof",
+            "row": "MC-27",
+            "text": "an endpoint with no stored caller may still be called: by unlinked calls above, from outside the repository, or in a way no extractor reads"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "target": "CLI serve"
+        },
+        "name": "endpoint"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-67",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-67"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        },
+        "labels": {
+          "file_state:unchanged": "the file still has the indexed content",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "handler:resolved": "the route's handler is a stored function",
+          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+          "provenance:fact": "a stored fact: every edge of the path was read from the code"
+        },
+        "omitted": [
+          {
+            "field": "ide",
+            "how": "editor links: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.attributes",
+            "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+          },
+          {
+            "field": "node.content_hash",
+            "how": "the stored content hash: file_state says whether the file still has it"
+          },
+          {
+            "field": "node.ide",
+            "how": "editor link: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.level",
+            "how": "the presentation level of the node kind"
+          },
+          {
+            "field": "node.type",
+            "how": "the record type (always node)"
+          }
+        ],
+        "page": {
+          "more": 0,
+          "returned": 0,
+          "total": 0
+        },
+        "repository": "entry",
+        "request": {
+          "cursor": "",
+          "detail": "compact",
+          "limit": 50,
+          "match": "name",
+          "resolved": "cli_command:go/main.go#newRoot.CLI%20serve",
+          "scope": "production",
+          "target": "CLI serve"
+        },
+        "results": [
+          {
+            "aliases": [
+              "s"
+            ],
+            "callers": [],
+            "callers_precision": {
+              "label": "best_effort",
+              "reason": "default_branch",
+              "row": "D"
+            },
+            "calls_modelled": false,
+            "command": "serve",
+            "end_line": 8,
+            "file": "go/main.go",
+            "file_state": "unchanged",
+            "framework": "cobra",
+            "handler": {
+              "edge": {
+                "confidence": 1,
+                "kind": "exposes_cli_command",
+                "provenance": "fact"
+              },
+              "expression": null,
+              "node": {
+                "end_line": 11,
+                "file": "go/main.go",
+                "file_state": "unchanged",
+                "id": "function:go/main.go#runServe",
+                "kind": "function",
+                "line": 11,
+                "name": "runServe",
+                "qualified_name": "runServe"
+              },
+              "state": "resolved"
+            },
+            "id": "cli_command:go/main.go#newRoot.CLI%20serve",
+            "kind": "cli_command",
+            "line": 8,
+            "name": "CLI serve",
+            "near_misses": [],
+            "near_misses_incomplete": 0,
+            "openapi": null,
+            "path": [
+              "serve"
+            ],
+            "precision": {
+              "label": "best_effort",
+              "reason": "default_branch",
+              "row": "D"
+            },
+            "program": "entry-tool",
+            "qualified_name": "newRoot.CLI serve",
+            "transport": "cli"
+          }
+        ],
+        "summary": null,
+        "tool": "endpoint",
+        "unknowns": [
+          {
+            "kind": "callers_not_modelled",
+            "row": "MC-37",
+            "text": "invoked from outside the repository (shell, script, MCP client): callers are not modelled, so the empty callers list says nothing about who calls it"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "target": "mcp_tool:py/entry_py/server.py#TOOL%20search"
+        },
+        "name": "endpoint"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-67",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-67"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        },
+        "labels": {
+          "file_state:unchanged": "the file still has the indexed content",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "handler:resolved": "the route's handler is a stored function",
+          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+          "provenance:fact": "a stored fact: every edge of the path was read from the code"
+        },
+        "omitted": [
+          {
+            "field": "ide",
+            "how": "editor links: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.attributes",
+            "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+          },
+          {
+            "field": "node.content_hash",
+            "how": "the stored content hash: file_state says whether the file still has it"
+          },
+          {
+            "field": "node.ide",
+            "how": "editor link: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.level",
+            "how": "the presentation level of the node kind"
+          },
+          {
+            "field": "node.type",
+            "how": "the record type (always node)"
+          }
+        ],
+        "page": {
+          "more": 0,
+          "returned": 0,
+          "total": 0
+        },
+        "repository": "entry",
+        "request": {
+          "cursor": "",
+          "detail": "compact",
+          "limit": 50,
+          "match": "identity",
+          "resolved": "mcp_tool:py/entry_py/server.py#TOOL%20search",
+          "scope": "production",
+          "target": "mcp_tool:py/entry_py/server.py#TOOL%20search"
+        },
+        "results": [
+          {
+            "callers": [],
+            "callers_precision": {
+              "label": "best_effort",
+              "reason": "default_branch",
+              "row": "D"
+            },
+            "calls_modelled": false,
+            "end_line": 1,
+            "file": "py/entry_py/server.py",
+            "file_state": "unchanged",
+            "handler": {
+              "edge": {
+                "confidence": 1,
+                "kind": "exposes_tool",
+                "provenance": "fact"
+              },
+              "expression": null,
+              "node": {
+                "end_line": 2,
+                "file": "py/entry_py/server.py",
+                "file_state": "unchanged",
+                "id": "function:py/entry_py/server.py#search",
+                "kind": "function",
+                "line": 1,
+                "name": "search",
+                "qualified_name": "search"
+              },
+              "state": "resolved"
+            },
+            "id": "mcp_tool:py/entry_py/server.py#TOOL%20search",
+            "kind": "mcp_tool",
+            "library": "fastmcp",
+            "line": 1,
+            "name": "TOOL search",
+            "near_misses": [],
+            "near_misses_incomplete": 0,
+            "openapi": null,
+            "precision": {
+              "label": "best_effort",
+              "reason": "default_branch",
+              "row": "D"
+            },
+            "qualified_name": "TOOL search",
+            "read_only": true,
+            "served_names": [
+              "docs_search"
+            ],
+            "title": "Search",
+            "tool": "search",
+            "transport": "mcp"
+          }
+        ],
+        "summary": null,
+        "tool": "endpoint",
+        "unknowns": [
+          {
+            "kind": "callers_not_modelled",
+            "row": "MC-37",
+            "text": "invoked from outside the repository (shell, script, MCP client): callers are not modelled, so the empty callers list says nothing about who calls it"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "target": "runServe"
+        },
+        "name": "impact"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-67",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-67"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        },
+        "labels": {
+          "claim:depends on": "every edge of the path to the target is a stored fact",
+          "file_state:unchanged": "the file still has the indexed content",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "provenance:fact": "a stored fact: every edge of the path was read from the code"
+        },
+        "omitted": [
+          {
+            "field": "node.attributes",
+            "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+          },
+          {
+            "field": "node.content_hash",
+            "how": "the stored content hash: file_state says whether the file still has it"
+          },
+          {
+            "field": "node.ide",
+            "how": "editor link: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.level",
+            "how": "the presentation level of the node kind"
+          },
+          {
+            "field": "node.type",
+            "how": "the record type (always node)"
+          },
+          {
+            "field": "via.evidence",
+            "how": "evidence spans past the first location: the source tool shows the lines"
+          },
+          {
+            "field": "via.type",
+            "how": "the record type (always edge)"
+          }
+        ],
+        "page": {
+          "more": 0,
+          "returned": 1,
+          "total": 1
+        },
+        "repository": "entry",
+        "request": {
+          "cursor": "",
+          "depth": 3,
+          "limit": 50,
+          "match": "name",
+          "resolved": "function:go/main.go#runServe",
+          "scope": "production",
+          "target": "runServe",
+          "unknowns_cursor": "",
+          "unknowns_limit": 20
+        },
+        "results": [
+          {
+            "claim": "depends on",
+            "distance": 1,
+            "end_line": 8,
+            "file": "go/main.go",
+            "file_state": "unchanged",
+            "id": "cli_command:go/main.go#newRoot.CLI%20serve",
+            "kind": "cli_command",
+            "line": 8,
+            "name": "CLI serve",
+            "provenance": "fact",
+            "qualified_name": "newRoot.CLI serve",
+            "via": [
+              {
+                "confidence": 1,
+                "edge": "exposes_cli_command",
+                "file": "go/main.go",
+                "line": 8,
+                "provenance": "fact",
+                "source": "function:go/main.go#runServe",
+                "target": "cli_command:go/main.go#newRoot.CLI%20serve"
+              }
+            ]
+          }
+        ],
+        "summary": null,
+        "tool": "impact",
+        "unknowns": [
+          {
+            "data": {
+              "call_sites": {
+                "items": [],
+                "total": 0
+              },
+              "count": 0
+            },
+            "kind": "possibly_missing_callers",
+            "row": "MC-16",
+            "text": "no unresolved call site names a reached function (name-matched blind spots; calls the indexer did not record are not covered)"
+          },
+          {
+            "data": {
+              "unfiltered": [
+                "bounds",
+                "possibly_missing_callers",
+                "near_miss",
+                "possible_caller"
+              ]
+            },
+            "kind": "test_scope_unfiltered",
+            "row": "MC-31",
+            "text": "production scope leaves out the results and '? not modelled' ends in test code only: the walk itself still follows test code, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {},
+        "name": "overview"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-67",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-67"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        },
+        "labels": {
+          "component:read": "the component's manifest was read",
+          "component:unassigned": "files under no package manifest",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+          "precision:precise": "no fact outside the claim contract of its scope; not a claim of completeness"
+        },
+        "omitted": [
+          {
+            "field": "precision.binary_extractor",
+            "how": "this binary's extractor version: freshness.index.extractor_current"
+          },
+          {
+            "field": "precision.default.covers",
+            "how": "GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
+          },
+          {
+            "field": "precision.default.families.facts.by_language",
+            "how": "fact counts by language: GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
+          },
+          {
+            "field": "precision.rules.evidence",
+            "how": "GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
+          },
+          {
+            "field": "precision.rules.facts.by_language",
+            "how": "fact counts by language: GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
+          },
+          {
+            "field": "precision.rules.marker",
+            "how": "GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
+          },
+          {
+            "field": "precision.rules.match",
+            "how": "GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
+          },
+          {
+            "field": "precision.rules.refusal",
+            "how": "GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
+          }
+        ],
+        "page": {
+          "more": 0,
+          "returned": 5,
+          "total": 5
+        },
+        "repository": "entry",
+        "request": {
+          "cursor": "",
+          "limit": 50,
+          "scope": "production",
+          "unknowns_cursor": "",
+          "unknowns_limit": 20
+        },
+        "results": [
+          {
+            "counts": {
+              "client_calls": 0,
+              "client_wrapper_calls": 0,
+              "files": 1,
+              "ipc_calls": 0,
+              "ipc_commands": 0,
+              "ipc_wrapper_calls": 0,
+              "manifests": 0,
+              "routes": 0,
+              "tables": 0,
+              "test_files": 0,
+              "wrapper_calls": 0
+            },
+            "directory": ".",
+            "frameworks": [],
+            "hidden_by": null,
+            "id": ".",
+            "kinds": [
+              "unassigned_files"
+            ],
+            "manifests": [],
+            "markers": [],
+            "name": "unassigned",
+            "reason": "files under no package manifest",
+            "rows": [
+              "CK7"
+            ],
+            "state": "unassigned",
+            "visibility": "shown"
+          },
+          {
+            "counts": {
+              "client_calls": 0,
+              "client_wrapper_calls": 0,
+              "files": 2,
+              "ipc_calls": 0,
+              "ipc_commands": 0,
+              "ipc_wrapper_calls": 0,
+              "manifests": 1,
+              "routes": 0,
+              "tables": 0,
+              "test_files": 0,
+              "wrapper_calls": 0
+            },
+            "directory": "go",
+            "frameworks": [],
+            "hidden_by": null,
+            "id": "go",
+            "kinds": [
+              "binary",
+              "cli"
+            ],
+            "manifests": [
+              {
+                "ecosystem": "go",
+                "file": "go/go.mod",
+                "name": "example.com/entrytool",
+                "package": "package:go/go.mod#example.com%2Fentrytool",
+                "unread": null
+              }
+            ],
+            "markers": [],
+            "name": "example.com/entrytool",
+            "reason": null,
+            "rows": [
+              "CK5",
+              "CK8"
+            ],
+            "state": "read",
+            "visibility": "shown"
+          },
+          {
+            "counts": {
+              "client_calls": 0,
+              "client_wrapper_calls": 0,
+              "files": 2,
+              "ipc_calls": 0,
+              "ipc_commands": 0,
+              "ipc_wrapper_calls": 0,
+              "manifests": 1,
+              "routes": 0,
+              "tables": 0,
+              "test_files": 0,
+              "wrapper_calls": 0
+            },
+            "directory": "js",
+            "frameworks": [],
+            "hidden_by": null,
+            "id": "js",
+            "kinds": [
+              "binary"
+            ],
+            "manifests": [
+              {
+                "ecosystem": "npm",
+                "file": "js/package.json",
+                "name": "entry-js",
+                "package": "package:js/package.json#entry-js",
+                "unread": null
+              }
+            ],
+            "markers": [],
+            "name": "entry-js",
+            "reason": null,
+            "rows": [
+              "CK5"
+            ],
+            "state": "read",
+            "visibility": "shown"
+          },
+          {
+            "counts": {
+              "client_calls": 0,
+              "client_wrapper_calls": 0,
+              "files": 3,
+              "ipc_calls": 0,
+              "ipc_commands": 0,
+              "ipc_wrapper_calls": 0,
+              "manifests": 1,
+              "routes": 0,
+              "tables": 0,
+              "test_files": 0,
+              "wrapper_calls": 0
+            },
+            "directory": "py",
+            "frameworks": [],
+            "hidden_by": null,
+            "id": "py",
+            "kinds": [
+              "binary",
+              "mcp_server"
+            ],
+            "manifests": [
+              {
+                "ecosystem": "python",
+                "file": "py/pyproject.toml",
+                "name": "entry-py",
+                "package": "package:py/pyproject.toml#entry-py",
+                "unread": null
+              }
+            ],
+            "markers": [],
+            "name": "entry-py",
+            "reason": null,
+            "rows": [
+              "CK5",
+              "CK9"
+            ],
+            "state": "read",
+            "visibility": "shown"
+          },
+          {
+            "counts": {
+              "client_calls": 0,
+              "client_wrapper_calls": 0,
+              "files": 2,
+              "ipc_calls": 0,
+              "ipc_commands": 0,
+              "ipc_wrapper_calls": 0,
+              "manifests": 1,
+              "routes": 0,
+              "tables": 0,
+              "test_files": 0,
+              "wrapper_calls": 0
+            },
+            "directory": "rs",
+            "frameworks": [],
+            "hidden_by": null,
+            "id": "rs",
+            "kinds": [
+              "binary"
+            ],
+            "manifests": [
+              {
+                "ecosystem": "cargo",
+                "file": "rs/Cargo.toml",
+                "name": "entry-rs",
+                "package": "package:rs/Cargo.toml#entry-rs",
+                "unread": null
+              }
+            ],
+            "markers": [],
+            "name": "entry-rs",
+            "reason": null,
+            "rows": [
+              "CK5"
+            ],
+            "state": "read",
+            "visibility": "shown"
+          }
+        ],
+        "summary": {
+          "databases": [],
+          "documents": [],
+          "frameworks_not_read": {
+            "frameworks": [],
+            "known": true,
+            "reason": null
+          },
+          "hidden": {
+            "configured_components": 0,
+            "docs_components": 0,
+            "test_components": 0,
+            "test_edges": {}
+          },
+          "libraries": {
+            "components": [],
+            "links_in": 0,
+            "links_out": 0
+          },
+          "links": {
+            "by_family": {},
+            "cells_note": "a cell state unknown means the property is not proven either way",
+            "count": 0,
+            "links": []
+          },
+          "manifests": "read",
+          "not_drawn": {
+            "calls": 2
+          },
+          "notice": null,
+          "precision": {
+            "default": {
+              "families": [
+                {
+                  "facts": {
+                    "total": 0,
+                    "unit": "tables"
+                  },
+                  "family": "schema_other",
+                  "label": "best_effort",
+                  "languages": []
+                },
+                {
+                  "facts": {
+                    "total": 0,
+                    "unit": "edges"
+                  },
+                  "family": "table_access_other",
+                  "label": "best_effort",
+                  "languages": []
+                },
+                {
+                  "facts": {
+                    "total": 0,
+                    "unit": "nodes"
+                  },
+                  "family": "routes",
+                  "label": "best_effort",
+                  "languages": []
+                },
+                {
+                  "facts": {
+                    "total": 0,
+                    "unit": "nodes"
+                  },
+                  "family": "client_calls",
+                  "label": "best_effort",
+                  "languages": []
+                },
+                {
+                  "facts": {
+                    "total": 0,
+                    "unit": "nodes"
+                  },
+                  "family": "ipc_commands",
+                  "label": "best_effort",
+                  "languages": []
+                },
+                {
+                  "facts": {
+                    "total": 0,
+                    "unit": "nodes"
+                  },
+                  "family": "ipc_calls",
+                  "label": "best_effort",
+                  "languages": []
+                },
+                {
+                  "facts": {
+                    "total": 0,
+                    "unit": "nodes"
+                  },
+                  "family": "server_actions",
+                  "label": "best_effort",
+                  "languages": []
+                },
+                {
+                  "facts": {
+                    "total": 0,
+                    "unit": "nodes"
+                  },
+                  "family": "action_calls",
+                  "label": "best_effort",
+                  "languages": []
+                },
+                {
+                  "facts": {
+                    "total": 3,
+                    "unit": "nodes"
+                  },
+                  "family": "cli_commands",
+                  "label": "best_effort",
+                  "languages": [
+                    "go"
+                  ]
+                },
+                {
+                  "facts": {
+                    "total": 2,
+                    "unit": "nodes"
+                  },
+                  "family": "mcp_tools",
+                  "label": "best_effort",
+                  "languages": [
+                    "python"
+                  ]
+                },
+                {
+                  "facts": {
+                    "total": 2,
+                    "unit": "edges"
+                  },
+                  "family": "code_calls",
+                  "label": "best_effort",
+                  "languages": [
+                    "go",
+                    "rust"
+                  ]
+                },
+                {
+                  "facts": {
+                    "total": 0,
+                    "unit": "links"
+                  },
+                  "family": "cross_repository_links",
+                  "label": "best_effort",
+                  "languages": []
+                }
+              ],
+              "label": "best_effort",
+              "row": "D",
+              "scope": "everything else"
+            },
+            "files": {
+              "languages": [
+                {
+                  "by_label": {
+                    "precise": 1
+                  },
+                  "language": "go",
+                  "reported_by_label": null,
+                  "total": 1
+                },
+                {
+                  "by_label": {
+                    "precise": 1
+                  },
+                  "language": "javascript",
+                  "reported_by_label": null,
+                  "total": 1
+                },
+                {
+                  "by_label": {
+                    "best_effort": 1
+                  },
+                  "language": "json",
+                  "reported_by_label": null,
+                  "total": 1
+                },
+                {
+                  "by_label": {
+                    "best_effort": 1
+                  },
+                  "language": "markdown",
+                  "reported_by_label": null,
+                  "total": 1
+                },
+                {
+                  "by_label": {
+                    "precise": 2
+                  },
+                  "language": "python",
+                  "reported_by_label": null,
+                  "total": 2
+                },
+                {
+                  "by_label": {
+                    "precise": 1
+                  },
+                  "language": "rust",
+                  "reported_by_label": null,
+                  "total": 1
+                },
+                {
+                  "by_label": {
+                    "best_effort": 2
+                  },
+                  "language": "toml",
+                  "reported_by_label": null,
+                  "total": 2
+                },
+                {
+                  "by_label": {
+                    "best_effort": 1
+                  },
+                  "language": "unknown",
+                  "reported_by_label": null,
+                  "total": 1
+                }
+              ],
+              "reported_by": null,
+              "total": 10
+            },
+            "rules": [
+              {
+                "facts": {
+                  "total": 0,
+                  "unit": "tables"
+                },
+                "id": "PL-F1",
+                "kind": "family",
+                "label": "precise",
+                "languages": [],
+                "reason": null,
+                "scope": "SQL migration schema, sqlx sets, postgres dialect"
+              },
+              {
+                "facts": {
+                  "total": 0,
+                  "unit": "tables"
+                },
+                "id": "PL-F2",
+                "kind": "family",
+                "label": "precise",
+                "languages": [],
+                "reason": null,
+                "scope": "SQLModel / SQLAlchemy models"
+              },
+              {
+                "facts": {
+                  "total": 0,
+                  "unit": "tables"
+                },
+                "id": "PL-F3",
+                "kind": "family",
+                "label": "precise",
+                "languages": [],
+                "reason": null,
+                "scope": "Prisma models"
+              },
+              {
+                "facts": {
+                  "total": 0,
+                  "unit": "tables"
+                },
+                "id": "PL-F4",
+                "kind": "family",
+                "label": "precise",
+                "languages": [],
+                "reason": null,
+                "scope": "Drizzle models"
+              },
+              {
+                "facts": {
+                  "total": 0,
+                  "unit": "tables"
+                },
+                "id": "PL-F5",
+                "kind": "family",
+                "label": "precise",
+                "languages": [],
+                "reason": null,
+                "scope": "Sequelize models"
+              },
+              {
+                "facts": {
+                  "total": 0,
+                  "unit": "tables"
+                },
+                "id": "PL-F6",
+                "kind": "family",
+                "label": "precise",
+                "languages": [],
+                "reason": null,
+                "scope": "Diesel models"
+              },
+              {
+                "facts": {
+                  "total": 0,
+                  "unit": "tables"
+                },
+                "id": "PL-F7",
+                "kind": "family",
+                "label": "precise",
+                "languages": [],
+                "reason": null,
+                "scope": "GORM models"
+              },
+              {
+                "facts": {
+                  "total": 0,
+                  "unit": "tables"
+                },
+                "id": "PL-F8",
+                "kind": "family",
+                "label": "precise",
+                "languages": [],
+                "reason": null,
+                "scope": "TypeORM models"
+              },
+              {
+                "facts": {
+                  "total": 0,
+                  "unit": "edges"
+                },
+                "id": "PL-F9",
+                "kind": "family",
+                "label": "precise",
+                "languages": [],
+                "reason": null,
+                "scope": "Code-to-table links"
+              },
+              {
+                "facts": {
+                  "total": 0,
+                  "unit": "nodes"
+                },
+                "id": "PL-F10",
+                "kind": "family",
+                "label": "precise",
+                "languages": [],
+                "reason": null,
+                "scope": "Go HTTP routes"
+              },
+              {
+                "facts": null,
+                "id": "PL-L1",
+                "kind": "file",
+                "label": "precise",
+                "languages": [
+                  "go"
+                ],
+                "reason": null,
+                "scope": "Go structure"
+              },
+              {
+                "facts": null,
+                "id": "PL-L2",
+                "kind": "file",
+                "label": "precise",
+                "languages": [
+                  "python"
+                ],
+                "reason": null,
+                "scope": "Python structure"
+              },
+              {
+                "facts": null,
+                "id": "PL-L3",
+                "kind": "file",
+                "label": "precise",
+                "languages": [
+                  "typescript",
+                  "tsx",
+                  "javascript"
+                ],
+                "reason": null,
+                "scope": "TypeScript, TSX, JavaScript structure"
+              },
+              {
+                "facts": null,
+                "id": "PL-L4",
+                "kind": "file",
+                "label": "precise",
+                "languages": [
+                  "rust"
+                ],
+                "reason": null,
+                "scope": "Rust structure"
+              }
+            ],
+            "run": {
+              "built_in": true,
+              "extractor_matches": true,
+              "refusal": null
+            }
+          },
+          "schema": {
+            "failed_sets": 0,
+            "found": "none",
+            "model_groups": 0,
+            "refused_sources": [],
+            "scan_gaps": 0,
+            "sets": 0,
+            "sets_without_records": 0,
+            "sources_read": [
+              "migrations",
+              "models"
+            ],
+            "test_only_sets": 0,
+            "unknown_reason": null,
+            "unread_tools": [],
+            "unreadable_manifests": 0
+          }
+        },
+        "tool": "overview",
+        "unknowns": [
+          {
+            "kind": "component_unassigned",
+            "row": "MC-28",
+            "text": "component . is unassigned: files under no package manifest"
+          },
+          {
+            "kind": "schema_none",
+            "row": "MC-28",
+            "text": "schema: none (no reason given)"
+          }
+        ]
+      },
+      "is_error": false
+    }
+  ],
+  "initialize": {
+    "capabilities": {
+      "tools": {
+        "listChanged": true
+      }
+    },
+    "instructions": "Graphvein answers questions about this codebase from a stored index: routes and their handlers, the callers of a route or function, what a change or a node reaches, tables and the code that reads or writes them, and unresolved calls. Every answer carries the index freshness, its labels, unknowns, assumptions and the caps that bound it (an empty result with a bound cap means unknown beyond the cap, not none). Absence of a result is never proof of absence. For such questions about this repository, search for and use Graphvein's tools before reading files.",
+    "protocolVersion": "2025-06-18",
+    "serverInfo": {
+      "name": "graphvein",
+      "version": "test"
+    }
+  },
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Who calls this function or route? Stored call paths up to depth (default 1, a route 2; at most 10), with provenance and confidence = weakest edge, the caps that bound, '? not modelled' ends and, for a route, near misses. An empty result with a bound cap means unknown beyond the cap, not none.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "depth": {
+            "description": "steps to walk (callers default 1, a route 2; impact default 3; at most 10)",
+            "type": "integer"
+          },
+          "limit": {
+            "description": "results per page (default 50, at most 500)",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "project mode: the member whose nodes the target is looked up in",
+            "type": "string"
+          },
+          "scope": {
+            "description": "production (default: results in test code left out and counted) or all",
+            "type": "string"
+          },
+          "target": {
+            "description": "node identity, 'METHOD /path' as served (the route), a name or a qualified-name suffix at a name boundary",
+            "type": "string"
+          },
+          "unknowns_cursor": {
+            "description": "the next_cursor of an unknown's list",
+            "type": "string"
+          },
+          "unknowns_limit": {
+            "description": "items of each list an unknown carries (call sites, sites, stubs; default 20, at most 500)",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
+      "name": "callers",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Callers"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "The full path from UI code and client calls through routes and handlers to tables, up (towards callers), down (towards callees and tables) or both, from a node or a component: members per step with the edge wording, row and tier (fact or inferred with the weakest confidence), table edges with their access verification. Depth default 6, at most 10; bound caps, '? not modelled' ends and edges not followed are reported. An end is never 'unused'.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "depth": {
+            "description": "steps each way (default 6, at most 10)",
+            "type": "integer"
+          },
+          "direction": {
+            "description": "up (callers, client calls, UI), down (callees, routes, handlers, tables) or both (default)",
+            "type": "string"
+          },
+          "limit": {
+            "description": "members per page (default 50, at most 500)",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "project mode: the member (required when the project has several)",
+            "type": "string"
+          },
+          "scope": {
+            "description": "production (default) or all",
+            "type": "string"
+          },
+          "target": {
+            "description": "node identity, 'METHOD /path' as served, a component directory (for example web; component:web when a node has the same name), a name or a qualified-name suffix at a name boundary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
+      "name": "chain",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Architecture chain"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "What a changed item (or group) reaches: paths 'depends on' (fact) or 'may depend on' (inferred, confidence = weakest step), never 'breaks', depth default 3, at most 10; blind spots, near misses, gaps, table uses (a lower bound) and caps; in project mode across repositories through stored links, each with its assumption.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "description": "previous (default), run:ID, pin:NAME or a stored ref: base; project mode refuses ref: bases",
+            "type": "string"
+          },
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "depth": {
+            "description": "steps to walk (default 3, at most 10)",
+            "type": "integer"
+          },
+          "group": {
+            "description": "every seed of one summary group (or give id)",
+            "type": "string"
+          },
+          "id": {
+            "description": "a changed item's identity, as the changes tool lists it (or give group)",
+            "type": "string"
+          },
+          "limit": {
+            "description": "paths per page (default 50, at most 500)",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "project mode: the member whose change set is read (required when the project has several)",
+            "type": "string"
+          },
+          "unknowns_cursor": {
+            "description": "the next_cursor of an unknown's list",
+            "type": "string"
+          },
+          "unknowns_limit": {
+            "description": "items of each list an unknown carries (call sites, sites, stubs; default 20, at most 500)",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "change_impact",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Impact of a change"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "What changed in the facts between a stored base (previous run by default, run:ID, pin:NAME, a stored ref: snapshot) and the current index: the summary by group and the items with row, change, cause and labels, paged. A base that is not stored is refused; the server never indexes.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "description": "previous (default), run:ID, pin:NAME or ref:BASE[..HEAD] with stored snapshots (never indexed here)",
+            "type": "string"
+          },
+          "change": {
+            "description": "one change (added, removed, changed, body_changed, link_lost, unknown_now, ...)",
+            "type": "string"
+          },
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "detail": {
+            "description": "compact (default: changed field names) or full (each field's before and after)",
+            "type": "string"
+          },
+          "group": {
+            "description": "one group of the summary (routes, client_calls, code, migration_tables, ...)",
+            "type": "string"
+          },
+          "limit": {
+            "description": "items per page (default 50, at most 500)",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "project mode: the member (required when the project has several)",
+            "type": "string"
+          },
+          "scope": {
+            "description": "production (default: test items hidden and counted) or all",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "changes",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Changes since a base"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "What does this route do? Handler, request and response shape by section state, callers with their stored edges and match, and near misses (candidates, never callers). target: identity, 'METHOD /path' as served, or a name.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "detail": {
+            "description": "compact (default: shape states and field names and types) or full (every shape item with its provenance, OpenAPI operation attributes)",
+            "type": "string"
+          },
+          "limit": {
+            "description": "callers per page (default 50, at most 500)",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "project mode: the member (required when the project has several)",
+            "type": "string"
+          },
+          "scope": {
+            "description": "production (default), test or all",
+            "type": "string"
+          },
+          "target": {
+            "description": "endpoint identity, 'METHOD /path' as the endpoints tool lists it, or a stored name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
+      "name": "endpoint",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Endpoint detail"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead'.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "detail": {
+            "description": "compact (default: no per-route shape summary) or full",
+            "type": "string"
+          },
+          "limit": {
+            "description": "rows per page (default 50, at most 500)",
+            "type": "integer"
+          },
+          "method": {
+            "description": "HTTP method filter, for example GET",
+            "type": "string"
+          },
+          "path_prefix": {
+            "description": "keep rows whose path (or pattern) starts with this",
+            "type": "string"
+          },
+          "repository": {
+            "description": "project mode: the member (required when the project has several)",
+            "type": "string"
+          },
+          "scope": {
+            "description": "production (default), test or all",
+            "type": "string"
+          },
+          "transport": {
+            "description": "http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools); cli and mcp are not extracted in this release (no CLI framework or MCP SDK is read)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "endpoints",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "List endpoints"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Where is X defined? Stored nodes whose identity, exact name or qualified-name suffix matches term, with file and line. No match means no stored node matches, never that it does not exist.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "file": {
+            "description": "exact repository-relative file",
+            "type": "string"
+          },
+          "kind": {
+            "description": "node kind, for example function, method, route, table",
+            "type": "string"
+          },
+          "limit": {
+            "description": "results per page (default 50, at most 500)",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "project mode: the member to search (required there)",
+            "type": "string"
+          },
+          "term": {
+            "description": "identity, exact name or qualified-name suffix (case-sensitive)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "term"
+        ],
+        "type": "object"
+      },
+      "name": "find",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Find stored nodes"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "What depends on this code? Stored dependents up to depth (default 3; at most 10): 'depends on' for a fact path, 'may depend on' for an inferred one, never 'breaks'; blind spots are possibly missing callers, never results.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "depth": {
+            "description": "steps to walk (callers default 1, a route 2; impact default 3; at most 10)",
+            "type": "integer"
+          },
+          "limit": {
+            "description": "results per page (default 50, at most 500)",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "project mode: the member whose nodes the target is looked up in",
+            "type": "string"
+          },
+          "scope": {
+            "description": "production (default: results in test code left out and counted) or all",
+            "type": "string"
+          },
+          "target": {
+            "description": "node identity, 'METHOD /path' as served (the route), a name or a qualified-name suffix at a name boundary",
+            "type": "string"
+          },
+          "unknowns_cursor": {
+            "description": "the next_cursor of an unknown's list",
+            "type": "string"
+          },
+          "unknowns_limit": {
+            "description": "items of each list an unknown carries (call sites, sites, stubs; default 20, at most 500)",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
+      "name": "impact",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Impact"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Project mode only: which cross-repository links changed between two kept link passes (the pass before the newest by default, or pass:N): links added, removed or changed with their kind and ends, paged. It reads the stored link journal only and never links or indexes; a single-repository server refuses it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "description": "previous (default: the pass before the newest kept one) or pass:N, a kept link pass",
+            "type": "string"
+          },
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "changed links per page (default 50, at most 500)",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "link_changes",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Project link changes"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "What the repository is made of: components (paged) with kinds, frameworks and counts, links by family with their weakest tier and cell states, databases, the schema summary and the precision summary (rules, labels, file counts). Unread components and unknown cells are unknowns.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "components per page (default 50, at most 500)",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "project mode: the member (required when the project has several)",
+            "type": "string"
+          },
+          "scope": {
+            "description": "production (default) or all: which components the architecture view counts",
+            "type": "string"
+          },
+          "unknowns_cursor": {
+            "description": "the next_cursor of an unknown's list",
+            "type": "string"
+          },
+          "unknowns_limit": {
+            "description": "items of each list an unknown carries (call sites, sites, stubs; default 20, at most 500)",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "overview",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Repository overview"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Show the current lines of a node, highlighted only when they are proven to be the indexed ones; any other state is shown with its reason.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "context": {
+            "description": "lines around the span (default 8, at most 50)",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "repository": {
+            "description": "project mode: the member (required when the project has several)",
+            "type": "string"
+          },
+          "target": {
+            "description": "node identity, 'METHOD /path' as served, a name or a qualified-name suffix at a name boundary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
+      "name": "source",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Source lines"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Is the index current, and what can be trusted? Freshness (changed files since the last index, paged), the last run, extractor match and precision refusal; in project mode every member and the link pass.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "changed files per page (default 50, at most 500)",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "status",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Index status"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "A table's schema (columns with their stored facts, claims by verification oracle or mapped, indexes, foreign keys, history, completeness, assumptions) and the code that reads, writes or builds a query on it with each use's verification and assumptions. Users are a lower bound (20 per page; include schema or users reads one half): sites that may also use the table are listed as unknowns, and a table whose access is not extracted says so; never 'no users'.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "detail": {
+            "description": "compact (default: column facts with claim counts by verification) or full (every stored claim with its row and span)",
+            "type": "string"
+          },
+          "include": {
+            "description": "both (default), schema (the table's facts only) or users (the code using it only)",
+            "type": "string"
+          },
+          "limit": {
+            "description": "users per page (default 20, at most 500)",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "project mode: the member (required when the project has several)",
+            "type": "string"
+          },
+          "scope": {
+            "description": "production (default) or all: which code users are listed",
+            "type": "string"
+          },
+          "target": {
+            "description": "table identity, or a table's name or qualified-name suffix at a name boundary (tables only)",
+            "type": "string"
+          },
+          "unknowns_cursor": {
+            "description": "the next_cursor of an unknown's list",
+            "type": "string"
+          },
+          "unknowns_limit": {
+            "description": "items of each list an unknown carries (call sites, sites, stubs; default 20, at most 500)",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
+      "name": "table",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Table schema and users"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "What Graphvein could not link: the calls of a transport by status (dynamic, unmatched, ambiguous, ...) with their reasons, never links, and the endpoints with no stored caller in this scope, worded only so ('no stored caller', never 'dead').",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "entries per page (default 50, at most 500)",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "project mode: the member (required when the project has several)",
+            "type": "string"
+          },
+          "scope": {
+            "description": "production (default), test or all",
+            "type": "string"
+          },
+          "status": {
+            "description": "comma-separated call statuses (default: every status but linked that the transport's summary counts)",
+            "type": "string"
+          },
+          "transport": {
+            "description": "http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "unresolved",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Unresolved calls and uncalled endpoints"
+    }
+  ]
+}

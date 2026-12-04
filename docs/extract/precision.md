@@ -141,6 +141,8 @@ a family that no row earns is still counted, never left out:
 | `ipc_calls` | `ipc_call` nodes | nodes |
 | `server_actions` | `server_action` nodes (T024b) | nodes |
 | `action_calls` | `action_call` nodes (T024b) | nodes |
+| `cli_commands` | `cli_command` nodes (T104) | nodes |
+| `mcp_tools` | `mcp_tool` nodes (T104) | nodes |
 | `code_calls` | every code `calls` edge (ADR 0073) | edges |
 | `cross_repository_links` | under `serve --project`, the stored project links with an end in this member, by that end's file language; 0 outside project mode | links |
 

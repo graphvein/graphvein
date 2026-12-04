@@ -67,7 +67,9 @@ func TestNotReadServerKnown(t *testing.T) {
 		{run(builtinIndexer, "dev"), false, reasonVersionUnreadable},
 		{run(builtinIndexer, "extractors-064"), false, reasonVersionUnreadable},
 		{run(builtinIndexer, "extractors-64"), false, reasonBeforePass},
-		{run(builtinIndexer, "extractors-65"), true, ""},
+		// T104: a run of extractors-65 read three of the five areas.
+		{run(builtinIndexer, "extractors-65"), false, reasonBeforePass},
+		{run(builtinIndexer, "extractors-66"), true, ""},
 		{run(builtinIndexer, "extractors-120"), true, ""},
 	} {
 		known, reason := notReadKnown(c.last)

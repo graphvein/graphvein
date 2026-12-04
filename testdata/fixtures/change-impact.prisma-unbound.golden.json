@@ -1268,7 +1268,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-65"
+        "version": "extractors-67"
       },
       "finished_at": "\u003ctime-1\u003e",
       "gaps": [],
@@ -1279,7 +1279,7 @@
       "repository": "fixture",
       "run": "\u003crun-1\u003e"
     },
-    "contract_version": "T019-r8",
+    "contract_version": "T019-r9",
     "extractor_changed": false,
     "extractor_recheck": null,
     "file_metadata_only": 0,
@@ -1333,6 +1333,28 @@
         "changes": {},
         "context": 0,
         "group": "server_actions",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "cli_commands",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "mcp_tools",
         "hidden_tests": 0,
         "items": 0,
         "kinds": {},
@@ -1479,7 +1501,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-65"
+        "version": "extractors-67"
       },
       "finished_at": "\u003ctime-2\u003e",
       "gaps": [],
@@ -1493,6 +1515,8 @@
     "head_commit_differs": false,
     "locations": 0,
     "not_extracted": [
+      "cli_commands",
+      "mcp_tools",
       "architecture"
     ],
     "partial": false,

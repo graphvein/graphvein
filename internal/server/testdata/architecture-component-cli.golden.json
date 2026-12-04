@@ -1,0 +1,69 @@
+{
+  "api_version": 0,
+  "calls": [],
+  "commands": [],
+  "component": {
+    "counts": {
+      "client_calls": 0,
+      "client_wrapper_calls": 0,
+      "files": 2,
+      "ipc_calls": 0,
+      "ipc_commands": 0,
+      "ipc_wrapper_calls": 0,
+      "manifests": 1,
+      "routes": 0,
+      "tables": 0,
+      "test_files": 0,
+      "wrapper_calls": 0
+    },
+    "directory": "go",
+    "frameworks": [],
+    "hidden_by": null,
+    "id": "go",
+    "kinds": [
+      "binary",
+      "cli"
+    ],
+    "manifests": [
+      {
+        "ecosystem": "go",
+        "file": "go/go.mod",
+        "name": "example.com/entrytool",
+        "package": "package:go/go.mod#example.com%2Fentrytool",
+        "unread": null
+      }
+    ],
+    "markers": [],
+    "name": "example.com/entrytool",
+    "reason": null,
+    "rows": [
+      "CK5",
+      "CK8"
+    ],
+    "state": "read",
+    "visibility": "shown"
+  },
+  "external_packages": [],
+  "files": [
+    {
+      "path": "go/go.mod",
+      "test": false
+    },
+    {
+      "path": "go/main.go",
+      "test": false
+    }
+  ],
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-67"
+    }
+  },
+  "repository": "entry",
+  "routes": [],
+  "tables": [],
+  "unlinked": {}
+}

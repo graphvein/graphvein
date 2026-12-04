@@ -1,0 +1,8 @@
+[package]
+name = "entry-rs"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "entry-rs"
+path = "src/bin/tool.rs"

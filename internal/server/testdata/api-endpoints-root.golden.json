@@ -5,7 +5,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-65"
+      "version": "extractors-67"
     }
   },
   "repository": "fixture",
@@ -32,6 +32,7 @@
         "total": 14,
         "unknown_scope": 0
       },
+      "calls_modelled": true,
       "endpoint_count": 9,
       "endpoints": [
         {

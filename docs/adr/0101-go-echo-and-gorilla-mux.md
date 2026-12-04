@@ -1,6 +1,6 @@
 # ADR 0101: Go routes from echo v4 and gorilla/mux
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-11-30)
 
 Extends ADR 0076 (Go HTTP routers).
 

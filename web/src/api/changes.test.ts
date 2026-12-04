@@ -12,7 +12,7 @@ const CASES = Object.keys(CHANGE_GOLDENS) as ChangeCase[];
 describe("change guards on the goldens", () => {
   it.each(CASES)("%s: summary, every item and every named impact parse", (c) => {
     const s = summaryOf(c);
-    expect(s.summary.groups.map((g) => g.group)).toEqual(["routes", "client_calls", "api_operations", "ipc", "server_actions", "migration_tables", "model_tables", "migrations", "code", "angular", "react", "architecture", "files", "gaps", "other", "unclassified"]);
+    expect(s.summary.groups.map((g) => g.group)).toEqual(["routes", "client_calls", "api_operations", "ipc", "server_actions", "cli_commands", "mcp_tools", "migration_tables", "model_tables", "migrations", "code", "angular", "react", "architecture", "files", "gaps", "other", "unclassified"]);
     const items = itemsOf(c, { base: "previous", tests: true, limit: 500 });
     expect(items.items.length).toBe(rawItems(c).length);
     // The summary's group counts equal the items listed per group.
@@ -27,7 +27,8 @@ describe("change guards on the goldens", () => {
     // The golden's sides carry dirty: null and no commit (made outside git).
     expect(s.summary.base.dirty).toBeNull();
     expect(s.summary.base.commit).toBeNull();
-    expect(s.summary.not_extracted).toEqual(["architecture"]);
+    // C13, and C19..C22 while no CLI or MCP language family is merged.
+    expect(s.summary.not_extracted).toEqual(["cli_commands", "mcp_tools", "architecture"]);
   });
 
   it("keeps the head side's server-built editor link and the I8 access entry", () => {

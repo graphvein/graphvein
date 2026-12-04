@@ -1,4 +1,9 @@
 [workspace]
-members = ["app", "app10", "app11", "app12", "app2", "app3", "app5", "app6", "app7", "app8", "app9", "evil", "pm", "pm3"]
+members = ["app", "app10", "app11", "app12", "app13", "app14", "app15", "app16", "app17", "app18", "app19", "app2", "app20", "app21", "app22", "app23", "app3", "app5", "app6", "app7", "app8", "app9", "evil", "fakeclap", "j5a", "j5b", "j5c", "k7a", "k7b", "k7r", "k7u", "pm", "pm3"]
 resolver = "2"
 exclude = ["outside", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31"]
+
+[workspace.dependencies]
+clap = { version = "4", features = ["derive"] }
+serde = "1"
+x = { path = "fakeclap", version = "4.6.9", package = "fakeclap" }

@@ -1,6 +1,6 @@
-// Package notread names the web, API and ORM frameworks a repository's
-// manifests declare and Graphvein does not read (T084, ADR 0095, claim
-// table docs/extract/frameworks-not-read.md).
+// Package notread names the web, API, ORM, command-line and MCP server
+// frameworks a repository's manifests declare and Graphvein does not read
+// (T084, ADR 0095, claim table docs/extract/frameworks-not-read.md).
 //
 // It states counts only: which manifest declares which package of a closed
 // table. It never claims that the framework is used, and it makes no
@@ -34,10 +34,14 @@ const (
 	AreaHTTPRoutes = "http_routes"
 	AreaRPC        = "rpc"
 	AreaORM        = "orm"
+	// AreaCLI and AreaMCP (T104, ADR 0103 Revision 1): command-line
+	// frameworks and MCP server libraries that are not read.
+	AreaCLI = "cli"
+	AreaMCP = "mcp"
 )
 
 // Areas lists every area in display order.
-var Areas = []string{AreaHTTPRoutes, AreaRPC, AreaORM}
+var Areas = []string{AreaHTTPRoutes, AreaRPC, AreaORM, AreaCLI, AreaMCP}
 
 // Ecosystems of the framework table.
 const (
@@ -121,6 +125,54 @@ var Frameworks = []Framework{
 	{"FN-F43", ecosystemCargo, "salvo", "Salvo", AreaHTTPRoutes},
 	{"FN-F44", ecosystemCargo, "tonic", "tonic", AreaRPC},
 	{"FN-F45", ecosystemCargo, "sea-orm", "SeaORM", AreaORM},
+	// T104 EF (ADR 0103 Revision 1, R1.4): CLI frameworks and MCP server
+	// libraries no unit reads.
+	{"FN-F46", ecosystemNPM, "@oclif/core", "oclif", AreaCLI},
+	{"FN-F47", ecosystemNPM, "cac", "cac", AreaCLI},
+	{"FN-F48", ecosystemNPM, "citty", "citty", AreaCLI},
+	{"FN-F49", ecosystemNPM, "meow", "meow", AreaCLI},
+	{"FN-F50", ecosystemNPM, "clipanion", "Clipanion", AreaCLI},
+	{"FN-F51", ecosystemPython, "fire", "Python Fire", AreaCLI},
+	{"FN-F52", ecosystemPython, "cyclopts", "Cyclopts", AreaCLI},
+	{"FN-F53", ecosystemPython, "docopt", "docopt", AreaCLI},
+	{"FN-F54", ecosystemPython, "cleo", "Cleo", AreaCLI},
+	{"FN-F55", ecosystemGo, "github.com/urfave/cli", "urfave/cli", AreaCLI},
+	{"FN-F56", ecosystemGo, "github.com/alecthomas/kong", "Kong", AreaCLI},
+	{"FN-F57", ecosystemCargo, "argh", "argh", AreaCLI},
+	{"FN-F58", ecosystemCargo, "structopt", "StructOpt", AreaCLI},
+	{"FN-F59", ecosystemCargo, "bpaf", "bpaf", AreaCLI},
+	{"FN-F60", ecosystemCargo, "pico-args", "pico-args", AreaCLI},
+	{"FN-F61", ecosystemCargo, "lexopt", "lexopt", AreaCLI},
+	{"FN-F62", ecosystemNPM, "fastmcp", "FastMCP (TypeScript)", AreaMCP},
+	{"FN-F63", ecosystemNPM, "mcp-framework", "mcp-framework", AreaMCP},
+	{"FN-F64", ecosystemNPM, "@mastra/mcp", "Mastra MCP", AreaMCP},
+	{"FN-F65", ecosystemNPM, "xmcp", "xmcp", AreaMCP},
+	{"FN-F66", ecosystemNPM, "mcp-use", "mcp-use", AreaMCP},
+	{"FN-F67", ecosystemGo, "github.com/metoro-io/mcp-golang", "mcp-golang", AreaMCP},
+	{"FN-F68", ecosystemGo, "github.com/ThinkInAIXYZ/go-mcp", "go-mcp", AreaMCP},
+	{"FN-F69", ecosystemCargo, "rust-mcp-sdk", "rust-mcp-sdk", AreaMCP},
+	// ADR 0103 Revision 3: the libraries the T104 language families were
+	// to read. The families are not merged, so these are found, not read;
+	// a family that merges moves its packages to Read in the same change.
+	{"FN-F70", ecosystemNPM, "commander", "Commander.js", AreaCLI},
+	{"FN-F71", ecosystemNPM, "@commander-js/extra-typings", "Commander.js", AreaCLI},
+	{"FN-F72", ecosystemNPM, "yargs", "yargs", AreaCLI},
+	{"FN-F73", ecosystemNPM, "@modelcontextprotocol/sdk", "MCP TypeScript SDK", AreaMCP},
+	{"FN-F74", ecosystemNPM, "@modelcontextprotocol/server", "MCP TypeScript SDK", AreaMCP},
+	{"FN-F75", ecosystemPython, "click", "Click", AreaCLI},
+	{"FN-F76", ecosystemPython, "typer", "Typer", AreaCLI},
+	{"FN-F77", ecosystemPython, "mcp", "MCP Python SDK", AreaMCP},
+	{"FN-F78", ecosystemPython, "fastmcp", "FastMCP (Python)", AreaMCP},
+	{"FN-F79", ecosystemPython, "fastmcp-slim", "FastMCP (Python)", AreaMCP},
+	{"FN-F80", ecosystemGo, "github.com/spf13/cobra", "Cobra", AreaCLI},
+	{"FN-F81", ecosystemGo, "github.com/modelcontextprotocol/go-sdk", "MCP Go SDK", AreaMCP},
+	{"FN-F82", ecosystemGo, "github.com/mark3labs/mcp-go", "mcp-go", AreaMCP},
+	{"FN-F83", ecosystemCargo, "clap", "clap", AreaCLI},
+	{"FN-F84", ecosystemCargo, "clap_derive", "clap", AreaCLI},
+	{"FN-F85", ecosystemCargo, "clap_builder", "clap", AreaCLI},
+	{"FN-F86", ecosystemCargo, "rmcp", "rmcp", AreaMCP},
+	{"FN-F87", ecosystemCargo, "rmcp-macros", "rmcp", AreaMCP},
+	{"FN-F88", ecosystemPython, "typer-slim", "Typer", AreaCLI},
 }
 
 // Read lists, per ecosystem, the packages whose framework a Graphvein
@@ -535,7 +587,7 @@ func match(ecosystem string, names []string) []Entry {
 }
 
 // areaWords are the areas in words for the diagnostic message.
-var areaWords = map[string]string{AreaHTTPRoutes: "HTTP routes", AreaRPC: "RPC", AreaORM: "ORM"}
+var areaWords = map[string]string{AreaHTTPRoutes: "HTTP routes", AreaRPC: "RPC", AreaORM: "ORM", AreaCLI: "command line", AreaMCP: "MCP server"}
 
 func message(file string, found []Entry) string {
 	parts := make([]string, len(found))

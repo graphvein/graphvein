@@ -11,6 +11,7 @@ import (
 	"sort"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/gitref"
 	"github.com/graphvein/graphvein/internal/store"
@@ -45,6 +46,10 @@ var rowCodes = map[string]rowCode{
 	"C16": {nodes: (*classifier).otherNode, edges: (*classifier).presence},
 	"C17": {nodes: (*classifier).reactRoute, edges: (*classifier).presence},
 	"C18": {nodes: (*classifier).serverAction, edges: (*classifier).actionEdge},
+	"C19": {nodes: (*classifier).cliCommand},
+	"C20": {edges: (*classifier).presence},
+	"C21": {nodes: (*classifier).mcpTool},
+	"C22": {edges: (*classifier).presence},
 	"D":   {nodes: (*classifier).unclassifiedNode, edges: (*classifier).unclassifiedEdge},
 }
 
@@ -80,6 +85,10 @@ func nodeRow(n *contract.Node) string {
 		return "C7"
 	case n.Kind == "server_action" || n.Kind == "action_call":
 		return "C18"
+	case n.Kind == "cli_command":
+		return "C19"
+	case n.Kind == "mcp_tool":
+		return "C21"
 	case (n.Kind == "table" || n.Kind == "column") && model:
 		return "C11"
 	case n.Kind == "table":
@@ -122,6 +131,10 @@ func (c *classifier) edgeRow(e *contract.Edge) string {
 		return "C7"
 	case e.Kind == "exposes_action" || e.Kind == "calls_action":
 		return "C18"
+	case e.Kind == "exposes_cli_command" || e.Kind == "has_subcommand":
+		return "C20"
+	case e.Kind == "exposes_tool":
+		return "C22"
 	case e.Kind == "foreign_key":
 		for side := base; side <= head; side++ {
 			if n := c.node(side, e.Source); n != nil && n.Attributes["source"] == "model" {
@@ -162,6 +175,7 @@ func namedKind(record, kind string) bool {
 var seedRows = map[string]bool{
 	"C2": true, "C3": true, "C4": true, "C5": true, "C6": true, "C7": true, "C8": true,
 	"C9": true, "C10": true, "C11": true, "C12": true, "C13": true, "C16": true, "C17": true, "C18": true,
+	"C19": true, "C21": true,
 }
 
 type classifier struct {
@@ -807,6 +821,20 @@ func (c *classifier) actionEdge(r *edgeRec) {
 	c.add(c.edgeItem(r, "C18", GroupServerActions))
 }
 
+// C19: CLI commands (T104 EF) by name, path, aliases, program, framework
+// and handler (kind and identity).
+func (c *classifier) cliCommand(r *nodeRec) {
+	c.add(c.classifyNode(r, nodeSpec{row: "C19", group: GroupCLI,
+		names: fixed("name", "path", "aliases", "program", "framework", "handler", "handler_identity"), unknown: isNull}))
+}
+
+// C21: MCP tools (T104 EF) by name, served names, title, hints, library
+// and handler.
+func (c *classifier) mcpTool(r *nodeRec) {
+	c.add(c.classifyNode(r, nodeSpec{row: "C21", group: GroupMCP,
+		names: fixed("name", "served_names", "title", "read_only", "destructive", "library", "handler", "handler_identity"), unknown: isNull}))
+}
+
 // C8: migration-defined tables. Removed only when the head set's table
 // list is complete and the set has no gap; added only when the base set's
 // list was complete (unknown for run and pin bases, whose diagnostics are
@@ -1303,6 +1331,7 @@ func edgeState(e *contract.Edge) *State {
 var rowGroups = map[string]string{
 	"C5": GroupClientCalls, "C6": GroupAPI, "C7": GroupIPC, "C9": GroupMigrationTables,
 	"C11": GroupModelTables, "C12": GroupAngular, "C16": GroupOther, "C17": GroupReact, "C18": GroupServerActions,
+	"C20": GroupCLI, "C22": GroupMCP,
 }
 
 // presence: C12 and C16 edges compare presence only. A structural C16
@@ -1570,9 +1599,20 @@ func fileState(f *contract.File) *State {
 	return &State{File: f.Path, Fields: map[string]any{"content_hash": f.ContentHash, "language": f.Language, "precision": f.Precision}}
 }
 
-// C13: architecture facts are not extracted yet.
+// C13: architecture facts are not extracted yet. CLI commands and MCP
+// tools (C19..C22) are not extracted either while no language family
+// that reads them is merged (ADR 0103 Revision 3): their groups would
+// otherwise read "0 changed" for a repository whose commands and tools
+// were never read.
 func (c *classifier) architecture() error {
-	c.cmp.Summary.NotExtracted = []string{GroupArchitecture}
+	var groups []string
+	if !entrypoint.TransportRead(entrypoint.TransportCLI) {
+		groups = append(groups, GroupCLI)
+	}
+	if !entrypoint.TransportRead(entrypoint.TransportMCP) {
+		groups = append(groups, GroupMCP)
+	}
+	c.cmp.Summary.NotExtracted = append(groups, GroupArchitecture)
 	return nil
 }
 

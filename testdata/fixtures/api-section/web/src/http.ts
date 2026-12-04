@@ -52,7 +52,7 @@ export function conditional(flag: boolean) {
 }
 
 export function partlyDynamic(flag: boolean, url: string) {
-  return fetch(flag ? '/t016d-items' : url);
+  return fetch(flag ? '/t016d-items' : `${url}`);
 }
 
 export function create() {

@@ -79,14 +79,26 @@ func TestRustMethodCallOracle(t *testing.T) {
 // fixtureCrates lists the fixture's crates for rust-project.json, with
 // only the fixture's own evil crate as a dependency.
 func fixtureCrates(root string) []map[string]any {
-	names := []string{"evil", "app", "app2", "app3", "app5", "app6", "app7", "app8", "app9", "app10", "app11", "app12", "outside"}
+	names := []string{"evil", "app", "app2", "app3", "app5", "app6", "app7", "app8", "app9", "app10", "app11", "app12", "app13", "app14", "app15", "app16", "app17", "app18", "app19", "outside", "j5a", "j5b", "j5c", "app20", "k7a", "k7b", "app21", "app22", "app23", "k7u", "k7r"}
 	var out []map[string]any
 	for _, name := range names {
 		deps := []any{}
 		switch name {
-		case "app2", "app9", "app11":
+		case "app2", "app9", "app11", "app19":
 			// evil is crate 0.
 			deps = append(deps, map[string]any{"crate": 0, "name": "evil"})
+		case "app20":
+			// T113 Revision 6: the libraries j5a to j5c are crates 20 to 22.
+			for i, lib := range []string{"j5a", "j5b", "j5c"} {
+				deps = append(deps, map[string]any{"crate": 20 + i, "name": lib})
+			}
+		case "app21":
+			// T113 Revision 7: k7a is crate 24 (ext21 is not in the fixture).
+			deps = append(deps, map[string]any{"crate": 24, "name": "k7a"})
+		case "k7u":
+			// T113 Revision 7 (K7): `k7b` renames the package k7a (crate
+			// 24), `k7a` the package k7b (crate 25).
+			deps = append(deps, map[string]any{"crate": 24, "name": "k7b"}, map[string]any{"crate": 25, "name": "k7a"})
 		}
 		out = append(out, map[string]any{
 			"display_name": name, "root_module": filepath.Join(root, name, "src", "lib.rs"), "edition": "2021",

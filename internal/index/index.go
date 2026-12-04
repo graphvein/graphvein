@@ -18,6 +18,7 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/angular"
 	"github.com/graphvein/graphvein/internal/extract/clients"
 	"github.com/graphvein/graphvein/internal/extract/deploy"
+	"github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/models/diesel"
 	"github.com/graphvein/graphvein/internal/extract/models/drizzle"
 	"github.com/graphvein/graphvein/internal/extract/models/gorm"
@@ -51,7 +52,7 @@ import (
 )
 
 // Version invalidates cached facts when any language or asset semantics change.
-const Version = "extractors-65"
+const Version = "extractors-67"
 
 func supported(language string) bool {
 	return language == "typescript" || language == "tsx" || language == "javascript" || language == "go" || language == "python" || language == "rust" || language == "html" || bestEffort(language)
@@ -660,6 +661,14 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		external = append(external, actionNodes...)
 		edges = append(edges, actionEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, actionDiagnostics...)
+		// CLI commands and MCP tools (T104, ADR 0103) are two more
+		// transports without a caller side; each language family's pass
+		// reads its own cached syntax and the package nodes' entry targets.
+		entryNodes, entryEdges, entryDiagnostics := entry.Link(entry.Input{TypeScript: tsFiles, Modules: moduleResolver, Python: pyFiles, PyModules: pythonResolver,
+			Go: goFiles, Rust: rsFiles, RustModules: rustResolver, Sources: sources, Packages: packageNodes, Tests: cfg.Tests})
+		external = append(external, entryNodes...)
+		edges = append(edges, entryEdges...)
+		linkedDiagnostics = append(linkedDiagnostics, entryDiagnostics...)
 		// Schema records come from migration sources; no other linker reads them.
 		schemaStarted := time.Now()
 		schemaNodes, schemaEdges, schemaDiagnostics := schema.Link(schema.Input{Sources: sources, Root: root, Tests: cfg.Tests})

@@ -1,0 +1,10 @@
+[package]
+name = "fakeclap"
+version = "4.6.9"
+edition = "2021"
+
+[lib]
+proc-macro = true
+
+[features]
+derive = []

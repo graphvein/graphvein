@@ -370,7 +370,7 @@ are `SH-X1`..`SH-X29` of the
   `Multipart` or `CookieJar`.
 
 The oracle `scripts/oracle/axum_shape` builds the fixtures
-`testdata/fixtures/route-shape-axum` (axum 0.8.8) and
+`testdata/fixtures/route-shape-axum` (axum 0.8.8, serde_with 3.25.0) and
 `testdata/fixtures/route-shape-axum03` (axum 0.3.4) with the real crates
 (the fixture `testdata/fixtures/route-shape-axum-versions` covers the
 version reading and is golden-only),

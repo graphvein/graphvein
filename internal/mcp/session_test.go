@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/graphvein/graphvein/internal/config"
+	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/golden"
 	"github.com/graphvein/graphvein/internal/projectlink"
 	"github.com/graphvein/graphvein/internal/store"
@@ -203,6 +204,32 @@ func TestSessionGoldens(t *testing.T) {
 			{"link_changes", args()},
 		})
 		golden.Check(t, filepath.Join("testdata", "session-api.golden.json"), single)
+
+		// T104 EF: CLI commands and MCP tools (MC-34..MC-37) on the entry
+		// point fixture's synthetic records, served as a merged language
+		// family would serve them.
+		eroot := indexEntryFixture(t, w, "entry")
+		restore := entrypoint.SetTransportsRead(entrypoint.TransportCLI, entrypoint.TransportMCP)
+		defer restore()
+		entrySession := runSession(t, Options{Root: eroot, Repository: "entry", Store: s, Version: "test", Now: fixedNow, FreshnessReuse: time.Hour}, eroot, []toolCall{
+			{"endpoints", args("transport", "cli")},
+			{"endpoints", args("transport", "mcp", "detail", "full")},
+			{"unresolved", args("transport", "cli")},
+			{"endpoint", args("target", "CLI serve")},
+			{"endpoint", args("target", "mcp_tool:py/entry_py/server.py#TOOL%20search")},
+			{"impact", args("target", "runServe")},
+			{"overview", args()},
+		})
+		restore()
+		golden.Check(t, filepath.Join("testdata", "session-entry.golden.json"), entrySession)
+		// API row EF-30: with no family merged (this release), the same
+		// store answers not_extracted for both transports, never 0.
+		notExtracted := runSession(t, Options{Root: eroot, Repository: "entry", Store: s, Version: "test", Now: fixedNow, FreshnessReuse: time.Hour}, eroot, []toolCall{
+			{"endpoints", args("transport", "cli")},
+			{"endpoints", args("transport", "mcp")},
+			{"unresolved", args("transport", "mcp")},
+		})
+		golden.Check(t, filepath.Join("testdata", "session-entry-not-extracted.golden.json"), notExtracted)
 
 		// The change-impact fixture: schema (a sqlx migration set and a
 		// SQLModel model), code-to-table access (fact, inferred and

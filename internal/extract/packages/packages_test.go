@@ -3,6 +3,7 @@ package packages_test
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -11,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/entry/entrytest"
 	"github.com/graphvein/graphvein/internal/extract/packages"
 	"github.com/graphvein/graphvein/internal/golden"
 	"github.com/graphvein/graphvein/internal/index"
@@ -184,5 +186,71 @@ func TestUnreadIsolation(t *testing.T) {
 	want := []string{"a/package.json", "b/package.json", "c/Cargo.toml", "d/Cargo.toml", "e/Cargo.toml", "f/pyproject.toml", "g/setup.py"}
 	if !reflect.DeepEqual(files, want) {
 		t.Errorf("unread %v, want %v", files, want)
+	}
+}
+
+// TestEntryTargetRows (T104 EF, review REVEF R1-R6): the manifest
+// section of the entry point table is row EF-12 alone, and the row is
+// reserved: no package node carries entry_targets while no language family
+// reads it, and no form of the row is reached.
+func TestEntryTargetRows(t *testing.T) {
+	doc := filepath.Join(entrytest.RepoRoot(t), "docs", "contract", "claims", "entry-points.md")
+	if got := entrytest.SectionRows(t, doc, "### Manifest rows"); !reflect.DeepEqual(got, []string{"EF-12"}) {
+		t.Errorf("manifest rows %v, want [EF-12]", got)
+	}
+	var tags []string
+	packages.SetClaimTag(func(row string) { tags = append(tags, row) })
+	defer packages.SetClaimTag(nil)
+	nodes, _ := packages.Link(packages.Input{Sources: map[string][]byte{
+		"js/package.json":   []byte(`{"name": "@s/tool", "bin": "cli.js"}`),
+		"jo/package.json":   []byte(`{"name": "jo", "bin": {"b": "b.js", "a": "a.js", "n": 1}}`),
+		"rs/Cargo.toml":     []byte("[package]\nname = \"rs\"\n\n[[bin]]\nname = \"rs\"\npath = \"src/x.rs\"\n"),
+		"py/pyproject.toml": []byte("[project]\nname = \"py\"\n\n[project.scripts]\npy = \"py.cli:main\"\n\n[tool.poetry.scripts]\nt = \"py:t\"\n"),
+	}})
+	if len(nodes) != 4 {
+		t.Fatalf("%d package nodes, want 4", len(nodes))
+	}
+	for _, n := range nodes {
+		if v, ok := n.Attributes["entry_targets"]; ok {
+			t.Errorf("%s: entry_targets %v, want none (row EF-12 is reserved)", n.File, v)
+		}
+	}
+	for _, tag := range tags {
+		if strings.HasPrefix(tag, "EF-12") {
+			t.Errorf("row %s reached, want none (row EF-12 is reserved)", tag)
+		}
+	}
+}
+
+// TestNPMBinNames (review REVEF R13): bins lists the command names npm
+// installs, by npm's normalizePackageBin. The expected names were compared
+// with @npmcli/package-json 8.0.1's normalize (steps bin) on the same
+// manifests.
+func TestNPMBinNames(t *testing.T) {
+	cases := []struct{ manifest, want string }{
+		{`{"name": "@s/tool", "bin": "cli.js"}`, `["tool"]`},
+		{`{"name": "p", "bin": {"tools/x": "x.js"}}`, `["x"]`},
+		{`{"name": "p", "bin": {"a:b": "x.js"}}`, `["b"]`},
+		{`{"name": "p", "bin": {"win\\cmd": "x.js"}}`, `["cmd"]`},
+		{`{"name": "p", "bin": {"dir/": "x.js"}}`, `["dir"]`},
+		{`{"name": "@s/p15", "bin": {"@s/p15": "x.js"}}`, `["p15"]`},
+		{`{"name": "p", "bin": {"a/x": "1.js", "b/x": "2.js"}}`, `["x"]`},
+		{`{"name": "p", "bin": {".": "d.js", "..": "x.js", "": "e.js", "ok": "ok.js"}}`, `["ok"]`},
+		{`{"name": "p", "bin": {"t": ".", "u": "/", "v": "", "w": "./", "ok": "./cli.js"}}`, `["ok"]`},
+		{`{"name": "p", "bin": {"t": 5, "u": null, "ok": "bin/../../x.js"}}`, `["ok"]`},
+		{`{"name": "p", "bin": {".": "x.js"}}`, `null`},
+		{`{"name": "p", "bin": "/"}`, `null`},
+		{`{"name": "p", "bin": ""}`, `null`},
+		{`{"name": "p", "bin": ["bin/a.js"]}`, `null`},
+	}
+	for _, c := range cases {
+		nodes, _ := packages.Link(packages.Input{Sources: map[string][]byte{"package.json": []byte(c.manifest)}})
+		if len(nodes) != 1 {
+			t.Fatalf("%s: %d package nodes, want 1", c.manifest, len(nodes))
+		}
+		data, _ := json.Marshal(nodes[0].Attributes["bins"])
+		if string(data) != c.want {
+			t.Errorf("%s: bins %s, want %s", c.manifest, data, c.want)
+		}
 	}
 }

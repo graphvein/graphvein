@@ -5,6 +5,7 @@ import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { parseNotRead } from "@/api/architecture";
+import { TRANSPORT_LABEL } from "@/api/categories";
 import type { EndpointsResponse } from "@/api/endpoints";
 import type { SchemaSummary } from "@/api/schema";
 import type { UnreadCounts, UnreadFetcher } from "@/api/unread";
@@ -12,7 +13,7 @@ import type { RequestResult } from "@/hooks/useApiRequest";
 import { LabelProvider } from "@/hooks/useLabels";
 import type { StatusView } from "@/hooks/useStatus";
 import { DEFAULT_SHOW, buildMap } from "@/sections/architecture/model";
-import { OverviewSection, callsNote, callsTitle, cardLines, componentChips, hiddenRootLines, linksIntoLibraries, unreadLines } from "@/sections/overview/OverviewSection";
+import { ENTRY_CALLERS, InterfacesCard, OverviewSection, callsNote, callsTitle, cardLines, componentChips, entryLine, hiddenRootLines, linksIntoLibraries, unreadLines } from "@/sections/overview/OverviewSection";
 import { endpointsGolden, fakeClient } from "@/test/apiFixtures";
 import { archGolden, bandAnswer, fakeArchClient } from "@/test/architectureFixtures";
 import { goldenStatus } from "@/test/fixtures";
@@ -285,5 +286,43 @@ describe("overview helpers", () => {
     page();
     await screen.findByTestId("overview-transport-http");
     expect(screen.queryByTestId("not-read-frameworks")).toBeNull();
+  });
+});
+
+// T104 EF rows EF-40 and EF-41 (docs/contract/claims/entry-points.md): the
+// CLI and MCP transports of the plumbing fixture's goldens.
+describe("Interfaces card: CLI commands and MCP tools (EF-40, EF-41, EF-42)", () => {
+  function withEntries(): EndpointsResponse {
+    const r = endpointsGolden("api-endpoints-production");
+    r.entry_transports = [...endpointsGolden("api-endpoints-cli").entry_transports, ...endpointsGolden("api-endpoints-mcp").entry_transports];
+    return r;
+  }
+
+  // EF-42: the API page reads transports only, so the CLI and MCP rows
+  // stay off it until its own tabs.
+  it("parses the CLI and MCP transports apart from the call transports", () => {
+    const cli = endpointsGolden("api-endpoints-cli");
+    expect(cli.transports).toEqual([]);
+    expect(cli.entry_transports.map((t) => t.transport)).toEqual(["cli"]);
+    const rows = cli.entry_transports[0]?.endpoints ?? [];
+    expect(rows.map((r) => r.name)).toEqual(["CLI", "CLI serve", "CLI serve api"]);
+    const mcp = endpointsGolden("api-endpoints-mcp").entry_transports[0];
+    expect(mcp?.endpoints[0]).toMatchObject({ transport: "mcp", tool: "search", read_only: true, destructive: null, served_names: ["docs_search"] });
+    expect(TRANSPORT_LABEL.cli).toBe("CLI");
+    expect(TRANSPORT_LABEL.mcp).toBe("MCP tools");
+  });
+
+  it("names the counts and frameworks, and says callers are not modelled", () => {
+    const r = withEntries();
+    expect(r.entry_transports.map(entryLine)).toEqual(["3 command-line commands (cobra)", "2 MCP tools (fastmcp, mcp_python)"]);
+    render(<InterfacesCard request={ok(r)} arch={null} />);
+    expect(screen.getByTestId("overview-entry-cli").textContent).toBe("3 command-line commands (cobra)");
+    expect(screen.getByTestId("overview-entry-points").textContent).toContain(ENTRY_CALLERS);
+    expect(screen.getByTestId("overview-entry-points").textContent).not.toMatch(/never|linked/i);
+  });
+
+  it("shows nothing for transports with no command or tool", () => {
+    render(<InterfacesCard request={ok(endpointsGolden("api-endpoints-production"))} arch={null} />);
+    expect(screen.queryByTestId("overview-entry-points")).toBeNull();
   });
 });

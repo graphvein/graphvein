@@ -1,0 +1,6 @@
+[project]
+name = "entry-py"
+version = "0.1.0"
+
+[project.scripts]
+entry-py = "entry_py.server:main"

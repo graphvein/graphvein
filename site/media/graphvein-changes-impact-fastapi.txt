@@ -1,9 +1,11 @@
-Base: run NUDJFXFHR24N6JRO6GZCAKJFZL commit 1762adac607a1b29cfc4da129557780beea71616 graphvein/extractors-65
-Head: current EWJJOGH3OWEMAXCW5DAAIPEEJW commit 1762adac607a1b29cfc4da129557780beea71616 graphvein/extractors-65
+Base: run ONR3RTJ4RQVMYZFTUN5BYHMST6 commit 1762adac607a1b29cfc4da129557780beea71616 graphvein/extractors-67
+Head: current OLJHU464HLHPCKWWVG2CRVLYWG commit 1762adac607a1b29cfc4da129557780beea71616 graphvein/extractors-67
 routes: 0 items, 6 moves, 2 other changes
 code: 1 items, 4 moves, 2 other changes
 files: 1 items, 0 moves, 0 other changes
 other: 0 items, 6 moves, 0 other changes
+cli_commands: not extracted yet
+mcp_tools: not extracted yet
 architecture: not extracted yet
 Impact of function:backend/app/api/routes/items.py#create_item (depth 5)
   1 I4 route:backend/app/api/routes/items.py#POST%20%2F depends on: handled by the changed code, fact confidence=1.0

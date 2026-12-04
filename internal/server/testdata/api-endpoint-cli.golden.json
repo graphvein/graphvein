@@ -1,0 +1,112 @@
+{
+  "api_version": 0,
+  "callers": [],
+  "callers_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "calls_modelled": false,
+  "endpoint": {
+    "attributes": {
+      "aliases": [
+        "s"
+      ],
+      "conditional": false,
+      "deprecated": false,
+      "framework": "cobra",
+      "handler": "function",
+      "handler_identity": "function:go/main.go#runServe",
+      "hidden": false,
+      "name": "serve",
+      "path": [
+        "serve"
+      ],
+      "program": "entry-tool",
+      "runnable": true,
+      "transport": "cli",
+      "version_basis": "manifest_range"
+    },
+    "content_hash": "sha256:c762d6102f014eef10e38628e3e2b43e9c25916b667b3c3ad4e61766fc793ec0",
+    "file": "go/main.go",
+    "file_state": "unchanged",
+    "ide": {
+      "column": 1,
+      "exact": true,
+      "line": 8,
+      "link": "vscode://file/{ROOT}/go/main.go:8:1"
+    },
+    "identity": "cli_command:go/main.go#newRoot.CLI%20serve",
+    "kind": "cli_command",
+    "level": 4,
+    "name": "CLI serve",
+    "qualified_name": "newRoot.CLI serve",
+    "span": {
+      "end_column": 1,
+      "end_line": 8,
+      "start_column": 0,
+      "start_line": 8
+    },
+    "type": "node"
+  },
+  "handler": {
+    "edge": {
+      "confidence": 1,
+      "kind": "exposes_cli_command",
+      "provenance": "fact"
+    },
+    "expression": null,
+    "node": {
+      "attributes": {},
+      "content_hash": "sha256:44235f0b14e84eb876916078bac046d8d73277f74fbec8ff2c6bd19209febaed",
+      "file": "go/main.go",
+      "file_state": "unchanged",
+      "ide": {
+        "column": 1,
+        "exact": true,
+        "line": 11,
+        "link": "vscode://file/{ROOT}/go/main.go:11:1"
+      },
+      "identity": "function:go/main.go#runServe",
+      "kind": "function",
+      "level": 4,
+      "name": "runServe",
+      "qualified_name": "runServe",
+      "span": {
+        "end_column": 18,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    "state": "resolved"
+  },
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-67"
+    }
+  },
+  "near_misses": [],
+  "near_misses_incomplete": 0,
+  "openapi": null,
+  "precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "repository": "entry",
+  "root": null,
+  "scope": "production",
+  "transport": "cli"
+}

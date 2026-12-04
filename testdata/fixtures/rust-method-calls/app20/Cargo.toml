@@ -1,0 +1,12 @@
+[package]
+name = "app20"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+nope = []
+
+[dependencies]
+j5a = { path = "../j5a" }
+j5b = { path = "../j5b" }
+j5c = { path = "../j5c" }

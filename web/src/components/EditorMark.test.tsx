@@ -1,9 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import cursorDark from "@/assets/editor-logos/cursor-cube-2d-dark.svg";
 import cursorLight from "@/assets/editor-logos/cursor-cube-2d-light.svg";
 import { CLEAR_SPACE, CURSOR_ASPECT, EditorMark, type MarkBadge, type SourceMarker } from "@/components/EditorMark";
+import { writeTheme } from "@/lib/themeChoice";
 
 // The DOM structure behind the brand terms (A1): on an official logo the
 // marker and badge sit in the side column, never inside the tile; on a
@@ -56,8 +57,8 @@ describe("EditorMark", () => {
   });
 
   // T016k2: Cursor shows its official 2D cube at both sizes (the picker and
-  // the "Open in" buttons), the dark-theme file under a dark OS scheme,
-  // drawn at the cube's own aspect ratio.
+  // the "Open in" buttons), the dark-theme file under the applied dark
+  // theme, drawn at the cube's own aspect ratio.
   it.each(["sm", "md"] as const)("draws the Cursor cube, not a monogram, at size %s", (size) => {
     expect(cursorLight).not.toBe(cursorDark);
     render(<EditorMark mark={{ kind: "preset", editor: "cursor" }} size={size} />);
@@ -65,11 +66,16 @@ describe("EditorMark", () => {
     expect(screen.getByTestId("editor-tile").textContent).toBe("");
     const img = screen.getByTestId<HTMLImageElement>("editor-logo");
     expect(img.getAttribute("src")).toBe(cursorLight);
-    const source = img.parentElement?.querySelector("source");
-    expect(source?.getAttribute("media")).toBe("(prefers-color-scheme: dark)");
-    expect(source?.getAttribute("srcset")).toBe(cursorDark);
     const height = size === "sm" ? 13 : 18;
     expect(img.style.height).toBe(`${String(height)}px`);
     expect(parseFloat(img.style.width) / parseFloat(img.style.height)).toBeCloseTo(CURSOR_ASPECT, 5);
+    // The dark file follows the applied theme (Appearance), not the OS.
+    act(() => {
+      writeTheme("dark");
+    });
+    expect(screen.getByTestId<HTMLImageElement>("editor-logo").getAttribute("src")).toBe(cursorDark);
+    act(() => {
+      writeTheme("system");
+    });
   });
 });

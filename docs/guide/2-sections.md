@@ -90,6 +90,11 @@ elsewhere and the folder new indexes go to. It is this machine's, not
 [Editor](#/settings?at=editor) is next: the editor the file links open (and
 the repository's link template, when `graphvein.yaml` sets one). [Labels and views](#/settings?at=labels)
 holds the label style and the Impact and chain depths.
+[Appearance](#/settings?at=appearance) chooses light or dark colours for
+this browser: System (the default) follows your operating system's setting,
+also when it changes, and Light or Dark keeps that theme. The sun, moon or
+monitor button in the top bar shows the same choice; each click moves to the
+next one (System, Light, Dark).
 
 ## Jump to
 

@@ -19,11 +19,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-65",
+            "extractor_current": "extractors-67",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-65"
+            "indexer_version": "extractors-67"
           },
           "state": "fresh"
         },
@@ -461,11 +461,11 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-65",
+              "extractor_current": "extractors-67",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-65"
+              "indexer_version": "extractors-67"
             },
             "state": "fresh"
           },
@@ -769,11 +769,11 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-65",
+              "extractor_current": "extractors-67",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-65"
+              "indexer_version": "extractors-67"
             },
             "reused": true,
             "state": "fresh",
@@ -1044,11 +1044,11 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-65",
+              "extractor_current": "extractors-67",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-65"
+              "indexer_version": "extractors-67"
             },
             "reused": true,
             "state": "fresh",
@@ -1769,7 +1769,7 @@
               "type": "string"
             },
             "transport": {
-              "description": "http (default), tauri_ipc or server_action",
+              "description": "http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools); cli and mcp are not extracted in this release (no CLI framework or MCP SDK is read)",
               "type": "string"
             }
           },
@@ -2228,7 +2228,7 @@
               "type": "string"
             },
             "transport": {
-              "description": "http (default), tauri_ipc or server_action",
+              "description": "http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools)",
               "type": "string"
             }
           },
@@ -2282,11 +2282,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-65",
+            "extractor_current": "extractors-67",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-65"
+            "indexer_version": "extractors-67"
           },
           "state": "fresh"
         },
@@ -2586,11 +2586,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-65",
+            "extractor_current": "extractors-67",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-65"
+            "indexer_version": "extractors-67"
           },
           "reused": true,
           "state": "fresh",
@@ -2877,11 +2877,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-65",
+            "extractor_current": "extractors-67",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-65"
+            "indexer_version": "extractors-67"
           },
           "reused": true,
           "state": "fresh",
@@ -3145,11 +3145,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-65",
+            "extractor_current": "extractors-67",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-65"
+            "indexer_version": "extractors-67"
           },
           "reused": true,
           "state": "fresh",
@@ -3582,11 +3582,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-65",
+                "extractor_current": "extractors-67",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-65"
+                "indexer_version": "extractors-67"
               },
               "repository": "frontend",
               "state": "fresh"
@@ -3599,11 +3599,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-65",
+                "extractor_current": "extractors-67",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-65"
+                "indexer_version": "extractors-67"
               },
               "repository": "backend",
               "state": "fresh"
@@ -3976,11 +3976,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-65",
+                "extractor_current": "extractors-67",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-65"
+                "indexer_version": "extractors-67"
               },
               "repository": "frontend",
               "state": "fresh"
@@ -3993,11 +3993,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-65",
+                "extractor_current": "extractors-67",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-65"
+                "indexer_version": "extractors-67"
               },
               "repository": "backend",
               "state": "fresh"

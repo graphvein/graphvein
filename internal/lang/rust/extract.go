@@ -215,7 +215,7 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 				visit(body, inner)
 				return
 			}
-			out.Modules = append(out.Modules, facts.Module{Name: name, Scope: module, Inline: body != nil, Span: facts.Span(n), Visibility: visibility(n)})
+			out.Modules = append(out.Modules, facts.Module{Name: name, Scope: module, Inline: body != nil, Span: facts.Span(n), Visibility: visibility(n), Cfg: innerCfg(body), NoPrelude: innerAttribute(body, "no_implicit_prelude")})
 			if body != nil {
 				inner := w
 				inner.module, inner.typ, inner.trait = facts.Join(module, name), "", ""
@@ -483,6 +483,10 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 		// Attributes are siblings of declarations. Retain their decoded path
 		// for resolution against the current inventory, including literal spaces.
 		pendingPath := ""
+		// configured marks a `#[cfg(..)]` or `#[cfg_attr(..)]` outer
+		// attribute of the next child (T113 Revision 4: a `mod` item's).
+		configured := false
+		noPrelude := false
 		inner := w
 		if n.Kind != "declaration_list" && n.Kind != "source_file" {
 			// Only an impl, extern block or module body's own items are
@@ -495,6 +499,8 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 					text := strings.TrimSpace(strings.TrimSuffix(c.Text[strings.Index(c.Text, "=")+1:], "]"))
 					pendingPath, _ = StringLiteral(text)
 				}
+				configured = configured || cfgAttribute(c.Text)
+				noPrelude = noPrelude || namedAttribute(c.Text, "no_implicit_prelude")
 				continue
 			}
 			if c.Kind == "line_comment" || c.Kind == "block_comment" {
@@ -508,7 +514,14 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 			if c.Kind == "mod_item" && pendingPath != "" && firstModule < len(out.Modules) {
 				out.Modules[firstModule].Path = pendingPath
 			}
-			pendingPath = ""
+			if c.Kind == "mod_item" && configured && firstModule < len(out.Modules) {
+				out.Modules[firstModule].Cfg = true
+			}
+			if c.Kind == "mod_item" && noPrelude && firstModule < len(out.Modules) {
+				// T113 Revision 7 (K2): `#[no_implicit_prelude] mod m`.
+				out.Modules[firstModule].NoPrelude = true
+			}
+			pendingPath, configured, noPrelude = "", false, false
 		}
 	}
 	visit(root, walkCtx{caller: facts.ID("file", file, file)})
@@ -574,6 +587,14 @@ type module struct {
 	file, scope, dir string
 	inline           bool
 	span             contract.Span
+	// cfg is the row of a module that may be configured out (T113
+	// Revision 4): "CF-4" when its `mod` item or its inline body carries
+	// `#[cfg(..)]`/`#[cfg_attr(..)]`, "CF-5" when its file starts with
+	// such an inner attribute; "" otherwise.
+	cfg string
+	// noPrelude marks a module whose `mod` item, inline body or file
+	// carries `no_implicit_prelude` (T113 Revision 7).
+	noPrelude bool
 }
 
 func lexicalScope(caller, module string) string {

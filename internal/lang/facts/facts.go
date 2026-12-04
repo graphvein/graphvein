@@ -25,6 +25,12 @@ type Import struct {
 	// on the imports of RustFacts.Scopes for import resolution (row RS-I1
 	// of docs/lang/rust-structure.md, T097).
 	Visibility string `json:",omitempty"`
+	// Cfg marks a Rust `use` declaration carrying a `#[cfg(..)]` or
+	// `#[cfg_attr(..)]` attribute (T113 Revision 4): it may be configured
+	// out, so the method-call rules resolve nothing through it
+	// (docs/lang/rust-method-calls.md, "Configured code"); import edges
+	// still read it (the cfg union).
+	Cfg bool `json:",omitempty"`
 }
 
 // Call retains a callee and lexical scope without caching a cross-file edge.
@@ -275,6 +281,14 @@ type Module struct {
 	// space (`pub`, `pub(crate)`, ...; empty: private), for import
 	// resolution (row RS-I1 of docs/lang/rust-structure.md, T097).
 	Visibility string `json:",omitempty"`
+	// Cfg marks a `mod` item carrying a `#[cfg(..)]` or `#[cfg_attr(..)]`
+	// attribute, or an inline module whose body starts with such an inner
+	// attribute (T113 Revision 4, as Import.Cfg).
+	Cfg bool `json:",omitempty"`
+	// NoPrelude marks a `mod` item carrying `#[no_implicit_prelude]`, or
+	// an inline module whose body starts with `#![no_implicit_prelude]`,
+	// written directly or inside `cfg_attr` (T113 Revision 7).
+	NoPrelude bool `json:",omitempty"`
 }
 
 // Span translates detached parser locations to contract byte columns.

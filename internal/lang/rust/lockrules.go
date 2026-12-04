@@ -17,7 +17,7 @@ import (
 // read.
 var buildScriptEnv = map[string][]string{
 	"log": nil, "tracing": nil, "tracing_attributes": nil, "insta": nil, "claims": nil,
-	"serde_derive": nil, "tokio_macros": nil, "utoipa_gen": nil,
+	"serde_derive": nil, "tokio_macros": nil, "utoipa_gen": nil, "clap": nil, "clap_derive": nil,
 	"anyhow": {"RUSTC", "RUSTC_BOOTSTRAP", "RUSTC_STAGE", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER", "TARGET", "OUT_DIR",
 		"CARGO_ENCODED_RUSTFLAGS"},
 	"serde_json": {"CARGO_CFG_TARGET_ARCH", "CARGO_CFG_TARGET_POINTER_WIDTH"},
@@ -139,13 +139,27 @@ func (m *methodResolver) manifestClean(dir string, t cargotoml.Table, patched ma
 
 // dependencyRequirement reads one dependency entry: its version
 // requirement and the package it names (its `package` value, else its
-// key); ok is false for an entry without a readable requirement.
+// key); ok is false for an entry without a readable requirement. A
+// `workspace = true` entry is read as cargo reads it (T113 Revision 2, rows
+// CA-5 and DF-5 to DF-9): the requirement and the package come from the
+// workspace root's `[workspace.dependencies]` entry alone; the member
+// entry may carry only the keys cargo reads there (inheritedEntry), and
+// any other key refuses (ok false). An inherited entry whose workspace
+// entry is missing names no package ("").
 func dependencyRequirement(key string, v any, wsDeps cargotoml.Table) (req, name string, ok bool) {
 	name = key
 	switch e := v.(type) {
 	case string:
 		return e, name, true
 	case cargotoml.Table:
+		if e["workspace"] == cargotoml.Scalar("true") {
+			inherited, present := wsDeps[key]
+			if !present {
+				return "", "", false
+			}
+			r, n, ok := dependencyRequirement(key, inherited, nil)
+			return r, n, ok && inheritedEntry(e)
+		}
 		if p, has := e["package"]; has {
 			ps, isString := p.(string)
 			if !isString {
@@ -153,24 +167,51 @@ func dependencyRequirement(key string, v any, wsDeps cargotoml.Table) (req, name
 			}
 			name = ps
 		}
-		if w, has := e["workspace"]; has {
-			if w != cargotoml.Scalar("true") || wsDeps == nil {
-				return "", name, false
-			}
-			inherited, present := wsDeps[key]
-			if !present {
-				return "", name, false
-			}
-			r, n, ok := dependencyRequirement(key, inherited, nil)
-			if _, renamed := e["package"]; !renamed {
-				name = n
-			}
-			return r, name, ok
+		if _, has := e["workspace"]; has {
+			// `workspace = false` is an error; any other value makes
+			// an ordinary entry whose `workspace` key cargo ignores.
+			return "", name, false
 		}
 		r, isString := e["version"].(string)
 		return r, name, isString
 	}
 	return "", name, false
+}
+
+// inheritedEntry reports whether a `workspace = true` dependency entry
+// carries only the keys cargo reads there, with the types it requires
+// (T113 Revision 2, rows DF-5, DF-6, DF-8 and DF-9; cargo 1.97,
+// `TomlInheritedDependency`): `workspace`, `features` (an array of
+// strings), `optional`, `default-features`, `default_features` and
+// `public` (booleans). Cargo ignores every other key with an "unused
+// manifest key" warning (`package`, `version`, `path`, `git`, `registry`,
+// ...) and rejects a read key of another type; both refuse here.
+func inheritedEntry(e cargotoml.Table) bool {
+	for k, v := range e {
+		switch k {
+		case "workspace":
+			if v != cargotoml.Scalar("true") {
+				return false
+			}
+		case "features":
+			list, ok := v.([]any)
+			if !ok {
+				return false
+			}
+			for _, f := range list {
+				if _, ok := f.(string); !ok {
+					return false
+				}
+			}
+		case "optional", "default-features", "default_features", "public":
+			if v != cargotoml.Scalar("true") && v != cargotoml.Scalar("false") {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 // cargoConfigEffects reads a cargo configuration whole (row CA-28) and
@@ -324,4 +365,118 @@ func closureClean(closure []*cargotoml.LockedPackage, patched map[string]bool) b
 		}
 	}
 	return true
+}
+
+// deriveFeature reports whether a package manifest enables one of features
+// of crate in every build of the package (T113 Revisions 1 and 2, section
+// "Derive feature rows" of docs/lang/rust-method-calls.md), and the row
+// deciding. Features are additive and unified, so only presence is proven:
+// every entry of the normal `[dependencies]` table naming crate lists one
+// of features, itself (row DF-4, the crate named by its key or `package`
+// value) or with the workspace root's `[workspace.dependencies]` entry it
+// inherits (row DF-5: the crate named by that entry alone, as cargo reads
+// it; row DF-8 when the member entry also carries `default-features` or
+// `public`), and none is optional (row DF-6). An inherited entry naming
+// crate with a key cargo ignores or rejects there refuses (row DF-9).
+// Everything else is no proof (row DF-D): no normal entry (dev, build and
+// target tables do not count), an entry without the feature (default
+// features, the package's own `[features]` and other packages are not
+// read) or with a value this reader does not read.
+func deriveFeature(pkg, wsDeps cargotoml.Table, crate string, features []string) (row string, on bool) {
+	deps, ok := pkg["dependencies"].(cargotoml.Table)
+	if !ok {
+		return "DF-D", false
+	}
+	listed := func(v any) (bool, bool) {
+		list, ok := v.([]any)
+		if !ok {
+			return false, false
+		}
+		found := false
+		for _, f := range list {
+			fs, ok := f.(string)
+			if !ok {
+				return false, false
+			}
+			for _, want := range features {
+				found = found || fs == want
+			}
+		}
+		return found, true
+	}
+	optional := func(t cargotoml.Table) bool {
+		o, has := t["optional"]
+		return has && o != cargotoml.Scalar("false")
+	}
+	row = "DF-D"
+	for key, v := range deps {
+		name := key
+		e, isTable := v.(cargotoml.Table)
+		var inherited cargotoml.Table
+		switch {
+		case isTable && e["workspace"] != nil:
+			if e["workspace"] != cargotoml.Scalar("true") {
+				return "DF-D", false
+			}
+			// Row DF-5: the crate is the workspace entry's; a member
+			// `package` key is never read (cargo ignores it).
+			switch w := wsDeps[key].(type) {
+			case string:
+			case cargotoml.Table:
+				inherited = w
+				if p, has := w["package"]; has {
+					ps, ok := p.(string)
+					if !ok {
+						return "DF-D", false
+					}
+					name = ps
+				}
+			default:
+				return "DF-D", false
+			}
+		case isTable:
+			if p, has := e["package"]; has {
+				ps, ok := p.(string)
+				if !ok {
+					return "DF-D", false
+				}
+				name = ps
+			}
+		}
+		if lockName(name) != lockName(crate) {
+			continue
+		}
+		if !isTable {
+			// A version string enables the default features only.
+			return "DF-D", false
+		}
+		if e["workspace"] != nil && !inheritedEntry(e) {
+			return "DF-9", false
+		}
+		if optional(e) || inherited != nil && optional(inherited) {
+			return "DF-6", false
+		}
+		own, ownRead := false, true
+		if f, has := e["features"]; has {
+			own, ownRead = listed(f)
+		}
+		inh, inhRead := false, true
+		if f, has := inherited["features"]; has {
+			inh, inhRead = listed(f)
+		}
+		if !ownRead || !inhRead || !own && !inh {
+			return "DF-D", false
+		}
+		switch {
+		case e["workspace"] == nil:
+			if row == "DF-D" {
+				row = "DF-4"
+			}
+		case e["default-features"] != nil || e["default_features"] != nil || e["public"] != nil:
+			row = "DF-8"
+		case row != "DF-8":
+			row = "DF-5"
+		}
+	}
+	return row, row != "DF-D"
 }

@@ -29,7 +29,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url",
         "paths": [
           {
             "candidate_count": 0,
@@ -47,7 +48,7 @@
         "wrapper": null
       },
       "edges": null,
-      "identity": "client_call:web/api.ts#notExported.GET%20url"
+      "identity": "client_call:web/api.ts#notExported.DYNAMIC%20url"
     },
     {
       "attributes": {
@@ -151,7 +152,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url",
         "paths": [
           {
             "candidate_count": 0,
@@ -169,7 +171,7 @@
         "wrapper": null
       },
       "edges": null,
-      "identity": "client_call:web/api.ts#shaped.GET%20url"
+      "identity": "client_call:web/api.ts#shaped.DYNAMIC%20url"
     },
     {
       "attributes": {

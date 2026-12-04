@@ -1,6 +1,7 @@
 package clients
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/lang/facts"
@@ -44,6 +45,97 @@ func (r *resolver) applyWrapper(file string, call facts.ClientCall, w wrapper, i
 // the method of a request the Request constructor would not send.
 func (r *resolver) fetchMethod(file string, scope int, config expr, direct bool) expr {
 	return r.fetchInitRead(file, scope, config, direct, true)
+}
+
+// fetchInputMethod applies row FI-19 (T111 Revision 4, V-3) to the method
+// fetchMethod read: the default GET (no init, or an init without a method
+// or with an undefined one) holds only when the input is proven no Request
+// object, whose own method the Request constructor keeps; otherwise the
+// method is dynamic.
+func (r *resolver) fetchInputMethod(file string, scope int, url, config expr, direct bool, method expr) expr {
+	if method.Kind != "literal" || method.Name != "GET" || !r.fetchMethodDefaulted(file, scope, config, direct) {
+		return method
+	}
+	fetchInitTag("FI-19")
+	if !r.fetchURLInput(file, scope, url) {
+		return expr{Kind: "dynamic", Text: url.Text}
+	}
+	return method
+}
+
+// fetchMethodDefaulted reports whether fetchInitRead's GET is the default
+// of an init that writes no method (or only undefined ones).
+func (r *resolver) fetchMethodDefaulted(file string, scope int, config expr, direct bool) bool {
+	if config.Kind == "" {
+		return true
+	}
+	ev := newFetchEvaluation(r)
+	c := evaluationContext{file: file, scope: scope}
+	object := config
+	if config.Kind == "identifier" && direct {
+		bound, at, ok := ev.fetchInitIdentifier(c, config)
+		if !ok {
+			return false
+		}
+		object, c = bound, at
+	}
+	if object.Kind != "object" {
+		return false
+	}
+	method := ev.fetchObjectMethod(c, object)
+	if !method.present {
+		return true
+	}
+	values := ev.expression(c, method.value)
+	if len(values) == 0 || ev.exhausted {
+		return false
+	}
+	for _, v := range values {
+		if v.kind != "undefined" {
+			return false
+		}
+	}
+	return true
+}
+
+// fetchURLInput reports whether a fetch input is proven no Request object
+// (row FI-19): a string, number or template literal, a `+` expression,
+// the page's `location.href` or `origin` (row QM-3's forms), or a value
+// the URL evaluator proves to be a string (a URL object read as
+// its serialization included), number, boolean, null or undefined. Any
+// other input (a `new Request(…)`, a parameter, an unknown call or member)
+// may be a Request.
+func (r *resolver) fetchURLInput(file string, scope int, url expr) bool {
+	switch url.Kind {
+	case "literal", "template_string", "number":
+		return true
+	case "binary_expression":
+		if url.Operator() == "+" {
+			return true
+		}
+	}
+	// Read as pathAttributes reads the URL (row QM-1's appending writes
+	// included).
+	ev := newEvaluation(r)
+	ev.paths = true
+	c := evaluationContext{file: file, scope: scope}
+	if ev.pageOriginBase(c, url) {
+		// The page's own location.href or origin (row QM-3's forms): a
+		// string.
+		return true
+	}
+	values := ev.expression(c, url)
+	if ev.exhausted || len(values) == 0 {
+		return false
+	}
+	for _, v := range values {
+		switch v.kind {
+		case "string", "integer", "boolean", "null", "undefined":
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 // fetchInitRead is fetchMethod; members false skips rows FI-5 to FI-14,
@@ -244,7 +336,81 @@ func fetchValueExpr(v urlValue, text string) expr {
 }
 
 func (r *resolver) freezeFetchConfig(file string, scope int, e expr, params []facts.ClientParameter) expr {
-	return r.freezeFetchConfigContext(evaluationContext{file: file, scope: scope}, e, params)
+	c := evaluationContext{file: file, scope: scope}
+	frozen := r.freezeFetchConfigContext(c, e, params)
+	if e.Kind != "object" {
+		return frozen
+	}
+	// Row FI-16 (T111): the init members rows FI-6 to FI-14 read are
+	// evaluated here, in the wrapper's own file and scope, as a direct
+	// fetch at this place reads them.
+	for i, entry := range e.Keywords() {
+		if entry.Value.Kind != "" {
+			if member, ok := r.freezeFetchMember(c, entry.Name, entry.Value, params); ok {
+				frozen.Keywords()[i].Value = member
+			}
+		}
+	}
+	for key, value := range e.Properties() {
+		if member, ok := r.freezeFetchMember(c, key, value, params); ok {
+			frozen.Properties()[key] = member
+		}
+	}
+	return frozen
+}
+
+// fetchMemberNames are the init members rows FI-6 to FI-14 read.
+var fetchMemberNames = []string{"window", "mode", "credentials", "redirect", "referrerPolicy", "priority", "cache", "referrer", "duplex", "keepalive", "body", "headers", "signal"}
+
+// freezeFetchMember applies row FI-16 to the value of the init member key
+// of an HTTP client wrapper's own fetch init: a value that reads no
+// parameter of the wrapper and that the fetch evaluator, in the wrapper's
+// file and scope, proves to be a set of known primitive values (a helper
+// call, a conditional, a binding of several values) is frozen as that set
+// (Kind fetch_values, one part per value, or the one value itself), so
+// the invocation reads what a direct fetch at the wrapper's call reads.
+// Any other value keeps freezeFetchConfigContext's form: an unknown value,
+// an object, a value reading a parameter (substituted per invocation).
+func (r *resolver) freezeFetchMember(c evaluationContext, key string, value expr, params []facts.ClientParameter) (expr, bool) {
+	if !slices.Contains(fetchMemberNames, key) {
+		return expr{}, false
+	}
+	switch value.Kind {
+	case "identifier", "call_expression", "member_expression", "ternary_expression", "binary_expression", "parenthesized_expression":
+	default:
+		// Literal and object syntax is read where it is: rows FI-11
+		// and FI-13 prove its kind from the syntax.
+		return expr{}, false
+	}
+	names := map[string]bool{}
+	for _, p := range params {
+		names[p.Name] = true
+	}
+	if readsName(value, names) {
+		return expr{}, false
+	}
+	ev := newFetchEvaluation(r)
+	values := ev.expression(c, value)
+	if len(values) == 0 || ev.exhausted {
+		return expr{}, false
+	}
+	parts := make([]expr, 0, len(values))
+	for _, v := range values {
+		switch v.kind {
+		case "string", "integer", "boolean", "null", "undefined":
+		default:
+			return expr{}, false
+		}
+		if !v.known() {
+			return expr{}, false
+		}
+		parts = append(parts, fetchValueExpr(v, value.Text))
+	}
+	fetchInitTag("FI-16")
+	if len(parts) == 1 {
+		return parts[0], true
+	}
+	return expr{Kind: "fetch_values", Text: value.Text}.WithParts(parts), true
 }
 
 func (r *resolver) freezeFetchDefault(c evaluationContext, e expr) expr {

@@ -79,6 +79,11 @@ var follows = []traverse.Rule{
 	// docs/contract/claims/route-model-types.md): a route whose request or
 	// response shape uses a changed model declaration.
 	rule("I16", modelDeclarationKinds, "uses_model", store.Incoming, []string{"route"}),
+	// I17..I19 (T104 EF): the CLI command or MCP tool a changed function
+	// or method handles, and the parent of a changed command.
+	rule("I17", []string{"function", "method"}, "exposes_cli_command", store.Outgoing, []string{"cli_command"}),
+	rule("I18", []string{"function", "method"}, "exposes_tool", store.Outgoing, []string{"mcp_tool"}),
+	rule("I19", []string{"cli_command"}, "has_subcommand", store.Incoming, []string{"cli_command"}),
 	// I10: imports are followed one hop only: a file reached through an
 	// import does not follow imports again.
 	rule("I10", []string{"file"}, "imports", store.Incoming, []string{"file"}),
@@ -758,6 +763,13 @@ func (t *traversal) result(seeds []*Item) (*ImpactResult, error) {
 	if len(t.visited) > 0 {
 		// I11: the components and architecture edges of every reached node.
 		t.note("I11", "")
+	}
+	// I20 (T104 EF): a reached or seed CLI command or MCP tool is invoked
+	// from outside the repository; its callers are not modelled.
+	for id := range t.visited {
+		if k := identityKind(id); k == "cli_command" || k == "mcp_tool" {
+			t.note("I20", id)
+		}
 	}
 	for _, r := range Relations {
 		if nodes, ok := t.notExtracted[r.ID]; ok {

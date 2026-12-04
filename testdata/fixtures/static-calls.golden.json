@@ -1633,7 +1633,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "method:service.ts#Service.send",
-      "target": "client_call:service.ts#Service.send.GET%20url",
+      "target": "client_call:service.ts#Service.send.DYNAMIC%20url",
       "type": "edge"
     },
     {
@@ -2387,7 +2387,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "url",
         "paths": [
           {
             "candidate_count": 0,
@@ -2406,11 +2407,11 @@
       },
       "content_hash": "sha256:02080ee9df2029343f4a9ce242af5ea993a030cc7d8e206f90eb5ab207dd5d52",
       "file": "service.ts",
-      "identity": "client_call:service.ts#Service.send.GET%20url",
+      "identity": "client_call:service.ts#Service.send.DYNAMIC%20url",
       "kind": "client_call",
       "level": 4,
-      "name": "GET url",
-      "qualified_name": "Service.send.GET url",
+      "name": "DYNAMIC url",
+      "qualified_name": "Service.send.DYNAMIC url",
       "span": {
         "end_column": 46,
         "end_line": 9,

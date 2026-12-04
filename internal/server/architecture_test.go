@@ -230,6 +230,9 @@ func archCases() []apiCase {
 		{"architecture-component-app", "fixture", "/api/v0/architecture/component?id=" + url.QueryEscape("crates/app")},
 		{"architecture-synthetic", "archsynth", "/api/v0/architecture"},
 		{"architecture-stale", "archstale", "/api/v0/architecture"},
+		// T104 EF: rows CK8 and CK9 on the entry point fixture.
+		{"architecture-component-cli", entryRepo, "/api/v0/architecture/component?id=go"},
+		{"architecture-entry", entryRepo, "/api/v0/architecture"},
 	}
 }
 
@@ -249,12 +252,20 @@ func archBodies(t *testing.T, tags map[string]bool, check bool) map[string]map[s
 		root := componentsFixtureRoot(t)
 		indexRoot(t, root, w)
 		ingestArchStreams(t, w)
+		entryRoot := entryFixtureRoot(t)
+		ingestEntryFixture(t, entryRoot, w)
 		empty := t.TempDir()
 		got := map[string]any{}
 		for _, tc := range archCases() {
 			opt := testOptions(root, s)
 			base := root
-			if tc.repo != "fixture" {
+			switch tc.repo {
+			case "fixture":
+			case entryRepo:
+				opt = testOptions(entryRoot, s)
+				opt.Repository = entryRepo
+				base = entryRoot
+			default:
 				opt = testOptions(empty, s)
 				opt.Repository = tc.repo
 				base = empty

@@ -69,7 +69,7 @@ type findArgs struct {
 }
 
 type endpointsArgs struct {
-	Transport  string `json:"transport,omitempty" jsonschema:"http (default), tauri_ipc or server_action"`
+	Transport  string `json:"transport,omitempty" jsonschema:"http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools); cli and mcp are not extracted in this release (no CLI framework or MCP SDK is read)"`
 	Method     string `json:"method,omitempty" jsonschema:"HTTP method filter, for example GET"`
 	PathPrefix string `json:"path_prefix,omitempty" jsonschema:"keep rows whose path (or pattern) starts with this"`
 	Scope      string `json:"scope,omitempty" jsonschema:"production (default), test or all"`
@@ -315,6 +315,12 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 		return err
 	}
 	transport, scope := orDefault(in.Transport, "http"), orDefault(in.Scope, "production")
+	switch transport {
+	case "cli":
+		tagRow("MC-34")
+	case "mcp":
+		tagRow("MC-35")
+	}
 	detail, err := detailParam(in.Detail)
 	if err != nil {
 		return err
@@ -354,6 +360,18 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 		case "precision", "callers_precision":
 			summary[k] = val
 			labelPrecision(e, val)
+		case "not_extracted":
+			// API row EF-30: no family reads the transport in this
+			// version, so the null count and empty list are not "none".
+			summary[k] = val
+			e.unknown(entryRow(transport), "not_extracted", str(val), nil)
+		case "calls_modelled":
+			// True for the call transports (implied, left out); false for
+			// CLI commands and MCP tools (MC-34, MC-35).
+			if val == false {
+				summary[k] = val
+				e.unknown(entryRow(transport), "callers_not_modelled", transport+": invoked from outside the repository (shell, script, MCP client); callers are not modelled, so no row has a caller count and none is \"never called\"", nil)
+			}
 		default:
 			e.notModelled("endpoints."+k, val)
 		}
@@ -407,6 +425,14 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 		e.unknown("MC-11", "no_row_matches_filter", "no endpoint row of this transport and scope matches the filter (every served path compared): not proof that no such endpoint exists", nil)
 	}
 	return nil
+}
+
+// entryRow is the endpoints row of a transport without callers.
+func entryRow(transport string) string {
+	if transport == "mcp" {
+		return "MC-35"
+	}
+	return "MC-34"
 }
 
 // repoOf is the repository a view query names (project mode), else the
@@ -504,6 +530,21 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 						out[a] = av
 					}
 				}
+				// MC-37 (T104 EF): a CLI command's or MCP tool's own facts.
+				switch m["kind"] {
+				case "cli_command":
+					out["command"] = attrs["name"]
+					for _, a := range []string{"path", "program", "aliases"} {
+						out[a] = attrs[a]
+					}
+				case "mcp_tool":
+					out["tool"] = attrs["name"]
+					for _, a := range []string{"library", "title", "read_only", "destructive", "served_names"} {
+						if av, ok := attrs[a]; ok {
+							out[a] = av
+						}
+					}
+				}
 				if _, ok := attrs["paths"]; ok {
 					// Every path the route is served at (R8).
 					out["served_paths"] = server.ServedPaths(contract.Node{Attributes: attrs})
@@ -535,6 +576,12 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 			}
 		case "transport", "model_tables", "near_misses_incomplete":
 			out[k] = val
+		case "calls_modelled":
+			// MC-37: false for a CLI command or MCP tool; true is implied.
+			if val == false {
+				tagRow("MC-37")
+				out[k] = val
+			}
 		case "precision", "callers_precision":
 			out[k] = val
 			labelPrecision(e, val)
@@ -583,7 +630,9 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 	if pm, ok := out["project"].(map[string]any); ok {
 		projectCallers = len(listOf(pm["callers"]))
 	}
-	if len(callers) == 0 && projectCallers == 0 {
+	if v["calls_modelled"] == false {
+		e.unknown("MC-37", "callers_not_modelled", "invoked from outside the repository (shell, script, MCP client): callers are not modelled, so the empty callers list says nothing about who calls it", nil)
+	} else if len(callers) == 0 && projectCallers == 0 {
 		e.unknown("MC-12", "no_stored_caller", "no stored caller in this scope: not proof that nothing calls it (dynamic, unmatched and ambiguous calls are listed by the near misses or not linked)", nil)
 	}
 	e.Results = []any{out}

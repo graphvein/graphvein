@@ -11,10 +11,11 @@ export function mainKind(c: Component): string {
   return c.kinds.find((k) => k !== "package") ?? c.kinds[0] ?? "unknown";
 }
 
-const CK_ROWS = ["server", "tauri_core", "client", "schema_source", "binary", "docs_site", "unassigned_files"];
+const CK_ROWS = ["server", "tauri_core", "client", "schema_source", "binary", "docs_site", "unassigned_files", "cli", "mcp_server"];
 
 /** kindRow is the CK row of a kind (CK7 for the unassigned root's
- * unassigned_files, CKD for package), null for others. */
+ * unassigned_files, CK8 cli and CK9 mcp_server from T104, CKD for
+ * package), null for others. */
 export function kindRow(kind: string): string | null {
   const i = CK_ROWS.indexOf(kind);
   if (i >= 0) return `CK${String(i + 1)}`;

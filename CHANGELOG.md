@@ -9,6 +9,84 @@ Unreleased.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-04
+
+### Added
+
+- Appearance setting: the web UI can show light or dark colours
+  independently of the operating system. Settings has an Appearance section
+  (System, Light, Dark) and the top bar a button that moves to the next
+  choice with each click. System, the default, follows the operating
+  system's setting, also when it changes while the page is open. The choice
+  is kept in this browser and applied before the page first paints.
+- Fetch methods from more option values: a `fetch` call now takes its
+  method, body and headers from a block `let` that nothing writes after
+  its declaration, from the option values a project's own HTTP wrapper
+  sets in its own file, from a `new FormData()` or `new URLSearchParams()`
+  body filled only by `append`, `set` and `delete` (on FormData also
+  `append`/`set` of a `new Blob(…)` or `new File(…)`), and from such a
+  body passed through a `const` options object used only as fetch
+  options. Every form was checked against Node 24's `fetch`. More client
+  calls get a method and can link.
+- CLI and MCP libraries found, not read: Commander.js, yargs, Click, Typer,
+  Cobra, clap, the MCP SDKs for TypeScript, Python and Go, FastMCP, mcp-go
+  and rmcp are now named on the Overview as frameworks found, not read
+  (`frameworks_not_read`), with their own area ("command line", "MCP
+  server"). Command line commands and MCP tools are not extracted in this
+  release: the API answer for the `cli` and `mcp` transports, the MCP
+  `endpoints` and `unresolved` tools and the changes summary say "not
+  extracted" instead of showing an empty list, and `transport=all` leaves
+  them out.
+
+### Changed
+
+- Rust call precision: Rust calls and imports are now resolved against
+  every candidate the compiler could pick, and claim a link only when all
+  candidates agree. A call or import is refused where code under
+  `#[cfg(..)]` or `#[cfg_attr(..)]` (outer or inner), an `extern crate`
+  alias, a trait in scope (also an unconfigured or derived one), a
+  blanket impl, visibility, `no_std` or `no_implicit_prelude`, an inherent
+  impl Graphvein cannot see, items a macro may expand over a glob import
+  or at statement level, or the crate's dependency table could change the
+  target, and a `self.m()` call follows Rust's lookup order. clap's derives
+  (`Parser`, `Args`, `Subcommand`, `ValueEnum`) are read as reviewed
+  derives, so calls next to them can link. The cost: on the Rust projects
+  measured, between 0.3% and 4.7% of each project's graph edges are
+  withdrawn, all of them call edges and nearly all of them correct calls
+  that can no longer be proven; a few wrong call targets are removed. No link is added except next to clap's derives.
+- Fetch options read only while their content is fixed (precision
+  correction): a `const` or unwritten `let` holding an options object,
+  body or headers is read only when nothing may change the object's
+  content (a member write, `delete`, `Object.assign` or any other call
+  with it as an argument, an alias, an export or a method call). Such
+  calls are now shown without a method instead of with one that the
+  source does not prove, which removes a few client links; FormData and
+  URLSearchParams bodies filled by their own methods still link (above).
+  A `fetch` call that writes no method gets `GET` only when its first
+  argument is proven not to be a request object (a string, a number, a
+  template or a value Graphvein proves to be a string); a request object passed to
+  `fetch` keeps its own method, which is now shown as unknown instead of
+  `GET`. Object and array bodies are read only in their plain forms, and
+  files that redefine a built-in such as `FormData`, `Headers`,
+  `Request` or `JSON` (a function or class of that name, or an assignment
+  on `globalThis` or `window`) are not read for these claims. This
+  removes a few more client methods and links.
+- npm `bin` names are read as npm installs them: the command name is the
+  file name after the last `/`, `\` or `:`, and invalid names and targets
+  are dropped. This changes only the raw `bins` attribute of npm packages.
+- The extractor version is `extractors-67`: the first index after
+  upgrading parses every file again and rebuilds the caches.
+
+### Known limits
+
+- Command line commands (Commander.js, yargs, Click, Typer, Cobra, clap)
+  and MCP tools are not read: their libraries are named as found, not
+  read, and the `cli` and `mcp` answers say "not extracted".
+- A Rust call or import where code under `#[cfg(..)]` or
+  `#[cfg_attr(..)]` could change the target is refused, so such calls
+  stay unresolved even when the build configuration in use would pick
+  one target.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added
@@ -497,7 +575,8 @@ Unreleased.
   by platform, so they are compared exactly only on the platform they were
   generated on, and as inclusions elsewhere. Indexing is unchanged.
 
-[Unreleased]: https://github.com/graphvein/graphvein/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/graphvein/graphvein/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/graphvein/graphvein/releases/tag/v0.3.1
 [0.3.0]: https://github.com/graphvein/graphvein/releases/tag/v0.3.0
 [0.2.1]: https://github.com/graphvein/graphvein/releases/tag/v0.2.1
 [0.2.0]: https://github.com/graphvein/graphvein/releases/tag/v0.2.0

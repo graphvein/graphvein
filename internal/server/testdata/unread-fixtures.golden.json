@@ -25,7 +25,7 @@
           },
           {
             "file": "web/src/http.ts",
-            "id": "client_call:web/src/http.ts#urlUnevaluated.GET%20urls%5B0%5D",
+            "id": "client_call:web/src/http.ts#urlUnevaluated.DYNAMIC%20urls%5B0%5D",
             "ide": {
               "column": 10,
               "exact": true,
@@ -33,7 +33,7 @@
               "link": "vscode://file/{ROOT}/web/src/http.ts:32:10"
             },
             "line": 32,
-            "name": "GET urls[0]",
+            "name": "DYNAMIC urls[0]",
             "owner": {
               "id": "function:web/src/http.ts#urlUnevaluated",
               "kind": "function",
@@ -43,7 +43,7 @@
           },
           {
             "file": "web/src/http.ts",
-            "id": "client_call:web/src/http.ts#partlyDynamic.GET%20flag%3F%27%2Ft016d-items%27%3Aurl",
+            "id": "client_call:web/src/http.ts#partlyDynamic.GET%20flag%3F%27%2Ft016d-items%27%3A%60%24%7Burl%7D%60",
             "ide": {
               "column": 10,
               "exact": true,
@@ -51,7 +51,7 @@
               "link": "vscode://file/{ROOT}/web/src/http.ts:55:10"
             },
             "line": 55,
-            "name": "GET flag?'/t016d-items':url",
+            "name": "GET flag?'/t016d-items':`${url}`",
             "owner": {
               "id": "function:web/src/http.ts#partlyDynamic",
               "kind": "function",
@@ -465,7 +465,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-65"
+        "version": "extractors-67"
       }
     },
     "limit": 200,
@@ -1108,7 +1108,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-65"
+        "version": "extractors-67"
       }
     },
     "limit": 200,
@@ -2960,7 +2960,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-65"
+        "version": "extractors-67"
       }
     },
     "limit": 200,

@@ -11,7 +11,7 @@ import (
 
 // unresolvedArgs are the unresolved tool's arguments.
 type unresolvedArgs struct {
-	Transport  string `json:"transport,omitempty" jsonschema:"http (default), tauri_ipc or server_action"`
+	Transport  string `json:"transport,omitempty" jsonschema:"http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools)"`
 	Status     string `json:"status,omitempty" jsonschema:"comma-separated call statuses (default: every status but linked that the transport's summary counts)"`
 	Scope      string `json:"scope,omitempty" jsonschema:"production (default), test or all"`
 	Repository string `json:"repository,omitempty" jsonschema:"project mode: the member (required when the project has several)"`
@@ -72,6 +72,18 @@ func unresolvedTool(ctx context.Context, s *Server, in unresolvedArgs, e *Envelo
 	}
 	labelPrecision(e, t["precision"])
 	labelPrecision(e, t["callers_precision"])
+	if t["calls_modelled"] == false {
+		// MC-36 (T104 EF): CLI commands and MCP tools have no calls and
+		// no caller count, so none is listed as without a caller.
+		tagRow("MC-36")
+		summary["calls_modelled"] = false
+		e.unknown("MC-36", "callers_not_modelled", transport+": invoked from outside the repository; callers are not modelled, so no endpoint is listed as without a stored caller", nil)
+		if reason, ok := t["not_extracted"].(string); ok {
+			// API row EF-30: no family reads the transport in this version.
+			summary["not_extracted"] = reason
+			e.unknown("MC-36", "not_extracted", reason, nil)
+		}
+	}
 	e.Summary = summary
 	var entries []any
 	if len(statuses) > 0 {

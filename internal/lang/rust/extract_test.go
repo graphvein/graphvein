@@ -84,3 +84,58 @@ func TestCrateRootsAndResolutionBoundaries(t *testing.T) {
 		t.Fatal(diagnostics)
 	}
 }
+
+// TestRevision7Facts checks the facts T113 Revision 7 records: `no_std`
+// and `no_implicit_prelude` written directly or inside `cfg_attr`, on a
+// file and on modules; the associated consts of inherent impls, enum
+// variants, impls in blocks, the self form of trait impl methods and the
+// statement macros of blocks.
+func TestRevision7Facts(t *testing.T) {
+	f := extract(t, "src/lib.rs", `#![cfg_attr(not(feature = "std"), no_std)]
+#![cfg_attr(test, no_implicit_prelude)]
+#[cfg_attr(unix, no_implicit_prelude)]
+mod a {}
+mod b { #![no_implicit_prelude] }
+mod c {}
+pub struct S;
+impl S { pub const K: u32 = 1; }
+pub trait Tr { const T: u32; fn by_ref(&self); }
+impl Tr for S { const T: u32 = 2; fn by_ref(&self) {} }
+pub enum E { A, B(u32) }
+fn f() { impl S { fn hidden() {} } mk!(); { log::info!("x"); println!("y"); } }
+`)
+	r := f.Rust
+	if !r.NoStd || !r.NoPrelude {
+		t.Errorf("file: no_std %v, no_implicit_prelude %v", r.NoStd, r.NoPrelude)
+	}
+	got := map[string]bool{}
+	for _, m := range f.Modules {
+		got[m.Name] = m.NoPrelude
+	}
+	if !got["a"] || !got["b"] || got["c"] {
+		t.Errorf("modules: %v", got)
+	}
+	m := r.Methods
+	if m == nil {
+		t.Fatal("no method facts")
+	}
+	if len(m.AssocConsts) != 1 || m.AssocConsts[0] != "K" {
+		t.Errorf("associated consts %v", m.AssocConsts)
+	}
+	if v := m.Variants["enum:src/lib.rs#E"]; len(v) != 2 || v[0] != "A" || v[1] != "B" {
+		t.Errorf("variants %v", m.Variants)
+	}
+	if len(m.LocalImpls) != 1 || m.LocalImpls[0] != "S" {
+		t.Errorf("local impls %v", m.LocalImpls)
+	}
+	if m.TraitSelf["method:src/lib.rs#S.by_ref%40Tr"] != selfRef || m.TraitSelf["method:src/lib.rs#Tr.by_ref"] != selfRef {
+		t.Errorf("trait self forms %v", m.TraitSelf)
+	}
+	var macros []string
+	for _, b := range m.BlockMacros {
+		macros = append(macros, b.Macro.Path)
+	}
+	if len(macros) != 2 || macros[0] != "mk" || macros[1] != "log::info" {
+		t.Errorf("block macros %v", macros)
+	}
+}

@@ -83,6 +83,11 @@ Each item links to the decision record (ADR) that describes it in full.
   declared only elsewhere (peer dependencies, `setup.py`, Maven, Gradle),
   still shows nothing; Spring is not detected
   ([ADR 0095](adr/0095-frameworks-found-not-read.md)).
+- **CLI commands and MCP tools are not read yet.** No command-line
+  framework or MCP server library is read in this release: Commander.js,
+  yargs, Click, Typer, Cobra, clap and the MCP SDKs are only named as
+  found, not read, like the frameworks above
+  ([ADR 0103](adr/0103-cli-and-tool-table-entry-points.md), Revision 3).
 - **Some route paths are not known.** A router mounted through a form
   Graphvein cannot follow (a variable prefix, a wrapper function, an app
   started from a command line Graphvein does not read) keeps its route

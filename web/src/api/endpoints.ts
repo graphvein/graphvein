@@ -24,6 +24,21 @@ export function isTransport(value: string): value is Transport {
   return value === "http" || value === "tauri_ipc" || value === "server_action";
 }
 
+/** EntryTransport is a transport whose callers are not modelled (T104,
+ * ADR 0103, row EF-22): CLI commands and MCP tools, invoked from outside
+ * the repository. Their summaries are kept apart from the call transports
+ * (EndpointsResponse.entry_transports), so no view counts their callers. */
+export type EntryTransport = "cli" | "mcp";
+
+export const ENTRY_TRANSPORTS: readonly EntryTransport[] = ["cli", "mcp"];
+
+/** AnyTransport is every transport the server lists. */
+export type AnyTransport = Transport | EntryTransport;
+
+function isEntryTransport(value: string): value is EntryTransport {
+  return value === "cli" || value === "mcp";
+}
+
 /** The scopes the server accepts. The UI offers production (default) and
  * all ("Include tests"); test exists for completeness. */
 export type Scope = "production" | "test" | "all";
@@ -241,13 +256,69 @@ export interface TransportSummary {
   possibly_called_in_project: number | null;
 }
 
+/** CliEndpointRow is one CLI command (row EF-23): command is null for a
+ * program's root; path is the command names below the program. */
+export interface CliEndpointRow {
+  transport: "cli";
+  id: string;
+  name: string;
+  command: string | null;
+  path: string[];
+  program: string | null;
+  aliases: string[];
+  /** The handler kind: function, inline, none, unproven, executable. */
+  handler: string | null;
+  handler_id: string | null;
+  framework: string | null;
+  version_basis: string | null;
+  file: string;
+  line: number | null;
+  scope: unknown;
+  flags: string[];
+}
+
+/** McpEndpointRow is one MCP tool (row EF-25); read_only and destructive
+ * are null when not known (never false). */
+export interface McpEndpointRow {
+  transport: "mcp";
+  id: string;
+  name: string;
+  tool: string | null;
+  title: string | null;
+  read_only: boolean | null;
+  destructive: boolean | null;
+  served_names: string[] | null;
+  handler: string | null;
+  handler_id: string | null;
+  library: string | null;
+  version_basis: string | null;
+  file: string;
+  line: number | null;
+  scope: unknown;
+  flags: string[];
+}
+
+/** EntrySummary is a CLI or MCP transport (T104 rows EF-20..EF-22):
+ * endpoints and frameworks only; calls_modelled is false and there is no
+ * caller or never-called number. */
+export interface EntrySummary {
+  transport: EntryTransport;
+  frameworks: string[];
+  endpoint_count: number;
+  endpoints: (CliEndpointRow | McpEndpointRow)[];
+  precision: ScopeLabel | null;
+}
+
 export interface EndpointsResponse {
   api_version: number;
   repository: string;
   index: IndexRun | null;
   scope: string;
   root: string | null;
+  /** The call transports (HTTP, Tauri IPC, server actions). */
   transports: TransportSummary[];
+  /** CLI commands and MCP tools (T104); empty from an older server. */
+  entry_transports: EntrySummary[];
 }
 
 export interface Span {
@@ -639,6 +710,60 @@ function parseRow(value: unknown, t: Transport, path: string): EndpointRow {
   };
 }
 
+function boolOrNull(obj: JSONObject, key: string, path: string): boolean | null {
+  const v = obj[key];
+  if (v === undefined || v === null) return null;
+  if (typeof v !== "boolean") throw new ApiFormatError(`${path}.${key} is not a boolean or null`);
+  return v;
+}
+
+function parseEntryRow(value: unknown, t: EntryTransport, path: string): CliEndpointRow | McpEndpointRow {
+  const obj = object(value, path);
+  const base = {
+    id: str(obj, "id", path),
+    name: str(obj, "name", path),
+    handler: strOrNull(obj, "handler", path),
+    handler_id: strOrNull(obj, "handler_id", path),
+    version_basis: strOrNull(obj, "version_basis", path),
+    file: str(obj, "file", path),
+    line: intOrNull(obj, "line", path),
+    scope: obj.scope ?? null,
+    flags: strings(obj.flags, `${path}.flags`),
+  };
+  if (t === "cli") {
+    return {
+      ...base,
+      transport: "cli",
+      command: strOrNull(obj, "command", path),
+      path: strings(obj.path, `${path}.path`),
+      program: strOrNull(obj, "program", path),
+      aliases: strings(obj.aliases, `${path}.aliases`),
+      framework: strOrNull(obj, "framework", path),
+    };
+  }
+  return {
+    ...base,
+    transport: "mcp",
+    tool: strOrNull(obj, "tool", path),
+    title: strOrNull(obj, "title", path),
+    read_only: boolOrNull(obj, "read_only", path),
+    destructive: boolOrNull(obj, "destructive", path),
+    served_names: obj.served_names === null || obj.served_names === undefined ? null : strings(obj.served_names, `${path}.served_names`),
+    library: strOrNull(obj, "library", path),
+  };
+}
+
+function parseEntrySummary(obj: JSONObject, t: EntryTransport, path: string): EntrySummary {
+  if (obj.calls_modelled !== false) throw new ApiFormatError(`${path}.calls_modelled is not false for transport ${t}`);
+  return {
+    transport: t,
+    frameworks: strings(obj.frameworks, `${path}.frameworks`),
+    endpoint_count: count(obj, "endpoint_count", path),
+    endpoints: array(obj.endpoints, `${path}.endpoints`).map((r, i) => parseEntryRow(r, t, `${path}.endpoints[${String(i)}]`)),
+    precision: parseScopeLabel(obj.precision, `${path}.precision`),
+  };
+}
+
 function parseTransportSummary(value: unknown, path: string): TransportSummary {
   const obj = object(value, path);
   const t = transport(obj, "transport", path);
@@ -669,6 +794,20 @@ function parseTransportSummary(value: unknown, path: string): TransportSummary {
 
 /** parseEndpoints checks a D2 body. */
 export function parseEndpoints(value: unknown): EndpointsResponse {
+  const raw = object(value, "endpoints");
+  const calls: unknown[] = [];
+  const entries: EntrySummary[] = [];
+  array(raw.transports, "endpoints.transports").forEach((t, i) => {
+    const path = `endpoints.transports[${String(i)}]`;
+    const o = object(t, path);
+    const name = str(o, "transport", path);
+    if (isEntryTransport(name)) entries.push(parseEntrySummary(o, name, path));
+    else calls.push(t);
+  });
+  return { ...parseCallEndpoints({ ...raw, transports: calls }), entry_transports: entries };
+}
+
+function parseCallEndpoints(value: unknown): Omit<EndpointsResponse, "entry_transports"> {
   const obj = object(value, "endpoints");
   const apiVersion = version(obj, "endpoints");
   return {

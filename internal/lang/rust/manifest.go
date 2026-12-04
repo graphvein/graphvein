@@ -785,6 +785,13 @@ func (m *manifest) readDep(table, depKey string, key []string, value tomlValue, 
 // this reader does not read.
 func (m *manifest) applyField(d *dependency, field string, value tomlValue, readable bool) {
 	isString := readable && value.kind == 's'
+	if d.Source == "workspace" && field != "workspace" {
+		// T113 Revision 2: cargo reads an inherited entry's crate from the
+		// workspace entry alone and ignores `path`, `git`, `package`,
+		// `registry` and every other key but `features`, `optional`,
+		// `default-features` and `public` there ("unused manifest key").
+		return
+	}
 	switch field {
 	case "path":
 		if !isString || value.text == "" {
@@ -800,8 +807,8 @@ func (m *manifest) applyField(d *dependency, field string, value tomlValue, read
 			d.Source = "git"
 		}
 	case "workspace":
-		if readable && value.kind == 'b' && value.text == "true" && d.Source != "unknown" {
-			d.Source = "workspace"
+		if readable && value.kind == 'b' && value.text == "true" {
+			*d = dependency{Source: "workspace"}
 		}
 	case "package":
 		if !isString {

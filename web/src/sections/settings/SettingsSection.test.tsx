@@ -369,6 +369,7 @@ describe("Settings page (T039 ST-U)", () => {
     const index = screen.getByTestId("settings-index");
     expect(within(index).getByText("Editor").getAttribute("href")).toBe("#/settings?at=editor");
     expect(within(index).getByText("Labels and views").getAttribute("href")).toBe("#/settings?at=labels");
+    expect(within(index).getByText("Appearance").getAttribute("href")).toBe("#/settings?at=appearance");
   });
 
   it("shows ide.link_template in the Editor section when graphvein.yaml sets it, not under Other keys", async () => {
@@ -408,6 +409,7 @@ describe("Settings page (T039 ST-U)", () => {
     ["editor", "settings-editor"],
     ["labels", "settings-labels"],
     ["ide.editor", "settings-row-ide.editor"],
+    ["appearance", "settings-appearance"],
   ])("#/settings?at=%s scrolls to and focuses its anchor", async (at, id) => {
     window.history.replaceState(null, "", `#/settings?at=${at}`);
     const scrolled: string[] = [];

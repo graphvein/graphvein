@@ -121,6 +121,8 @@ export const FAMILY_NAME: Record<string, string> = {
   ipc_calls: "IPC calls",
   server_actions: "Server actions",
   action_calls: "Action uses",
+  cli_commands: "CLI commands",
+  mcp_tools: "MCP tools",
   code_calls: "Code calls",
   table_access_other: "Other code-to-table links",
   cross_repository_links: "Links across repositories",

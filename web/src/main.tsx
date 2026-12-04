@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import "@/index.css";
+import { startThemeSync } from "@/lib/themeChoice";
 import { normaliseHash } from "@/router";
 import { AppShell, FirstRunPage, ShellPlaceholder } from "@/shell/AppShell";
 import { ProjectRoot } from "@/shell/project";
@@ -9,6 +10,7 @@ import { AddFolderDialog } from "@/shell/workspace/AddFolder";
 import { WorkspaceRoot } from "@/shell/workspace/WorkspaceRoot";
 
 normaliseHash();
+startThemeSync();
 
 const root = document.getElementById("root");
 if (root === null) throw new Error("index.html has no #root element");

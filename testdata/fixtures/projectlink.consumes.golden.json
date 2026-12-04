@@ -337,7 +337,7 @@
       "kind": "calls_route",
       "row": "PL-R2",
       "source": {
-        "identity": "client_call:api.ts#anywhere.GET%20nextUrl%28%29",
+        "identity": "client_call:api.ts#anywhere.DYNAMIC%20nextUrl%28%29",
         "repository": "frontend"
       },
       "status": "dynamic"

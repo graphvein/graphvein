@@ -1,5 +1,5 @@
-// The top bar: breadcrumb, compare chip, freshness badge, "Check" (re-requests
-// the status; it does not re-index), the Re-index slot (T016j variant D) and
+// The top bar: breadcrumb, appearance button, compare chip, freshness
+// badge, "Check" (re-requests the status; it does not re-index), the Re-index slot (T016j variant D) and
 // the extractor badge. Check stays enabled during a run (decision D7). The
 // compare chip (T019 Revision 2) sits after the flexible gap, so its width
 // changes move nothing else.
@@ -27,6 +27,7 @@ import { ExtractorBadge } from "@/shell/ExtractorBadge";
 import { FreshnessBadge } from "@/shell/FreshnessBadge";
 import { ReindexControl } from "@/shell/ReindexControl";
 import { useProject } from "@/shell/project";
+import { ThemeButton } from "@/shell/ThemeButton";
 import { CopyLinkButton } from "@/shell/workspace/CopyLink";
 import { useWorkspace } from "@/shell/workspace/WorkspaceRoot";
 import type { ReindexModel } from "@/shell/reindexModel";
@@ -64,6 +65,9 @@ export function TopBar({ route, result, reindex }: { route: Route; result: Statu
           {route.kind === "section" && <CopyLinkButton entry={workspace?.entry?.name ?? project?.project.project ?? repository ?? null} section={page} />}
         </div>
         <div className="min-w-0 flex-1 @max-[979px]/top:hidden" />
+        {/* After the flexible gap, so nothing to its right moves (measured:
+            the gap, or below 980 px the breadcrumb, gives the room). */}
+        <ThemeButton />
         {compare !== null && (
           <div className="order-none flex min-w-[112px] shrink items-center @max-[979px]/top:order-2 @max-[979px]/top:min-w-0 @max-[979px]/top:flex-1" data-testid="top-chip-slot">
             <CompareChip />

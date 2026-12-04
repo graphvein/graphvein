@@ -11,7 +11,8 @@
 // preview. Values and origins come only from GET /api/v0/config and this
 // browser's storage: nothing is assumed. The Storage section (T068 part
 // 3, StorageSection.tsx) comes first: it is this machine's, outside
-// graphvein.yaml, and read from GET /api/v0/store.
+// graphvein.yaml, and read from GET /api/v0/store. Appearance
+// (AppearanceSection.tsx) follows: this browser's theme.
 
 import { ArrowLeft, CircleAlert, Code2, Info, Lock, RefreshCw, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -60,6 +61,7 @@ import { LabelSetting } from "@/shell/LabelControl";
 import { useProject } from "@/shell/project";
 import { useWorkspace } from "@/shell/workspace/WorkspaceRoot";
 import { STORAGE_ANCHOR, StorageSection } from "@/sections/settings/StorageSection";
+import { APPEARANCE_ANCHOR, AppearanceSection } from "@/sections/settings/AppearanceSection";
 import { PHASE_LABELS, slotLabel, type ReindexModel } from "@/shell/reindexModel";
 
 /** SettingsReindex is the shell's one re-index run (the same run the
@@ -220,6 +222,7 @@ export function SettingsSection({ status, reindex, client = httpConfigClient }: 
       <div className="grid gap-3" data-testid="settings-loading">
         <Skeleton className="h-9 w-56" />
         <StorageSection entryId={entryId} />
+        <AppearanceSection />
         <Skeleton className="h-40" />
       </div>
     );
@@ -228,6 +231,7 @@ export function SettingsSection({ status, reindex, client = httpConfigClient }: 
     return (
       <div className="grid gap-3">
         <StorageSection entryId={entryId} />
+        <AppearanceSection />
         <div role="alert" className="grid gap-2 rounded-lg border border-stale/40 p-4 text-sm" data-testid="settings-failed">
           <p className="font-medium">The settings could not be read: {view.error.message}</p>
           <div>
@@ -275,6 +279,7 @@ export function SettingsSection({ status, reindex, client = httpConfigClient }: 
           <div className="grid grid-cols-[minmax(0,1fr)_200px] items-start gap-6 max-[1100px]:grid-cols-1">
             <div className="grid min-w-0 gap-4">
               <StorageSection entryId={entryId} />
+              <AppearanceSection />
               <Form
                 key={generation}
                 config={cfg}
@@ -850,6 +855,9 @@ function PageIndex({ config, filter, draft, browser }: { config: Config; filter:
       <span className="px-2 pb-1 text-[12px] font-medium text-muted-foreground">On this page</span>
       <a href={settingsHash("storage")} onClick={(e) => { e.preventDefault(); replaceHash(settingsHash("storage")); document.getElementById(STORAGE_ANCHOR)?.scrollIntoView({ block: "start" }); }} className="rounded-md px-2 py-1 text-muted-foreground hover:bg-accent hover:text-foreground">
         Storage
+      </a>
+      <a href={settingsHash("appearance")} onClick={(e) => { e.preventDefault(); replaceHash(settingsHash("appearance")); document.getElementById(APPEARANCE_ANCHOR)?.scrollIntoView({ block: "start" }); }} className="rounded-md px-2 py-1 text-muted-foreground hover:bg-accent hover:text-foreground">
+        Appearance
       </a>
       {sections.map((id) => (
         <a key={id} href={settingsHash(id)} onClick={(e) => { e.preventDefault(); replaceHash(settingsHash(id)); document.getElementById(anchor(id))?.scrollIntoView({ block: "start" }); }} className="rounded-md px-2 py-1 text-muted-foreground hover:bg-accent hover:text-foreground">

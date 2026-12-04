@@ -58,6 +58,12 @@ const (
 	// transport (T024b): no rule row names them, so they are best_effort.
 	familyServerActions precision.Family = "server_actions"
 	familyActionCalls   precision.Family = "action_calls"
+	// familyCLICommands and familyMCPTools are the CLI commands and MCP
+	// tools of T104 (row EF-28): no rule row names them yet, so they are
+	// best_effort. Their callers are not modelled; the transport's
+	// callers label repeats the endpoint family's.
+	familyCLICommands precision.Family = "cli_commands"
+	familyMCPTools    precision.Family = "mcp_tools"
 	// familyCodeCalls is the code `calls` edges between functions and
 	// methods (O-S1-5 (a) of task T020). No contract covers them in any
 	// language, so they fall to the default branch; every view that shows
@@ -217,6 +223,12 @@ func endpointFamilies(t transport) (endpoints, calls precision.Family) {
 	}
 	if t.Name == actionTransport.Name {
 		return familyServerActions, familyActionCalls
+	}
+	if t.Name == cliTransport.Name {
+		return familyCLICommands, familyCLICommands
+	}
+	if t.Name == mcpTransport.Name {
+		return familyMCPTools, familyMCPTools
 	}
 	return familyRoutes, familyClientCalls
 }
@@ -655,7 +667,7 @@ func countFiles(files []contract.File, run precision.Run) *precisionFiles {
 
 // defaultFamilies are the row D families /api/v0/precision counts, in the
 // order it serves them.
-var defaultFamilies = []precision.Family{familySchemaOther, familyTableAccessOther, familyRoutes, familyClientCalls, familyIPCCommands, familyIPCCalls, familyServerActions, familyActionCalls, familyCodeCalls, precision.FamilyCrossRepositoryLinks}
+var defaultFamilies = []precision.Family{familySchemaOther, familyTableAccessOther, familyRoutes, familyClientCalls, familyIPCCommands, familyIPCCalls, familyServerActions, familyActionCalls, familyCLICommands, familyMCPTools, familyCodeCalls, precision.FamilyCrossRepositoryLinks}
 
 func unitOf(f precision.Family) string {
 	switch f {
@@ -734,7 +746,8 @@ func countFacts(rd *reader, ps *projectState, languages map[string]string) (map[
 			add(families[familyTableAccessOther], file)
 		}
 	}
-	for kind, f := range map[string]precision.Family{"route": familyRoutes, "client_call": familyClientCalls, "ipc_command": familyIPCCommands, "ipc_call": familyIPCCalls, "server_action": familyServerActions, "action_call": familyActionCalls} {
+	for kind, f := range map[string]precision.Family{"route": familyRoutes, "client_call": familyClientCalls, "ipc_command": familyIPCCommands, "ipc_call": familyIPCCalls, "server_action": familyServerActions, "action_call": familyActionCalls,
+		"cli_command": familyCLICommands, "mcp_tool": familyMCPTools} {
 		nodes, err := rd.nodes(kind)
 		if err != nil {
 			return nil, nil, err

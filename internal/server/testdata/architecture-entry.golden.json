@@ -1,0 +1,233 @@
+{
+  "api_version": 0,
+  "components": [
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 1,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 0,
+        "routes": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": ".",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": ".",
+      "kinds": [
+        "unassigned_files"
+      ],
+      "manifests": [],
+      "markers": [],
+      "name": "unassigned",
+      "reason": "files under no package manifest",
+      "rows": [
+        "CK7"
+      ],
+      "state": "unassigned",
+      "visibility": "shown"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 2,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "go",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "go",
+      "kinds": [
+        "binary",
+        "cli"
+      ],
+      "manifests": [
+        {
+          "ecosystem": "go",
+          "file": "go/go.mod",
+          "name": "example.com/entrytool",
+          "package": "package:go/go.mod#example.com%2Fentrytool",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "example.com/entrytool",
+      "reason": null,
+      "rows": [
+        "CK5",
+        "CK8"
+      ],
+      "state": "read",
+      "visibility": "shown"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 2,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "js",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "js",
+      "kinds": [
+        "binary"
+      ],
+      "manifests": [
+        {
+          "ecosystem": "npm",
+          "file": "js/package.json",
+          "name": "entry-js",
+          "package": "package:js/package.json#entry-js",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "entry-js",
+      "reason": null,
+      "rows": [
+        "CK5"
+      ],
+      "state": "read",
+      "visibility": "shown"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 3,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "py",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "py",
+      "kinds": [
+        "binary",
+        "mcp_server"
+      ],
+      "manifests": [
+        {
+          "ecosystem": "python",
+          "file": "py/pyproject.toml",
+          "name": "entry-py",
+          "package": "package:py/pyproject.toml#entry-py",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "entry-py",
+      "reason": null,
+      "rows": [
+        "CK5",
+        "CK9"
+      ],
+      "state": "read",
+      "visibility": "shown"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 2,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "rs",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "rs",
+      "kinds": [
+        "binary"
+      ],
+      "manifests": [
+        {
+          "ecosystem": "cargo",
+          "file": "rs/Cargo.toml",
+          "name": "entry-rs",
+          "package": "package:rs/Cargo.toml#entry-rs",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "entry-rs",
+      "reason": null,
+      "rows": [
+        "CK5"
+      ],
+      "state": "read",
+      "visibility": "shown"
+    }
+  ],
+  "databases": [],
+  "documents": [],
+  "frameworks_not_read": {
+    "frameworks": [],
+    "known": true,
+    "reason": null
+  },
+  "ghosts": [],
+  "hidden": {
+    "configured_components": 0,
+    "docs_components": 0,
+    "test_components": 0,
+    "test_edges": {}
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-67"
+    }
+  },
+  "libraries": {
+    "components": [],
+    "links_in": 0,
+    "links_out": 0
+  },
+  "links": [],
+  "manifests": "read",
+  "not_drawn": {
+    "calls": 2
+  },
+  "not_proven": [],
+  "notice": null,
+  "repository": "entry",
+  "scope": "production",
+  "stubs": []
+}

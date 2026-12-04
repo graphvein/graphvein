@@ -676,7 +676,8 @@
       "attributes": {
         "base": "unresolved",
         "library": "fetch",
-        "method": "GET",
+        "method": null,
+        "method_expression": "path",
         "paths": [
           {
             "candidate_count": 0,
@@ -696,11 +697,11 @@
       },
       "content_hash": "sha256:8a319a1c8422434481a2d009e03538299d43c59a90ac368cfd5de0a71b792e49",
       "file": "tests/wrapper.ts",
-      "identity": "client_call:tests/wrapper.ts#get.GET%20path",
+      "identity": "client_call:tests/wrapper.ts#get.DYNAMIC%20path",
       "kind": "client_call",
       "level": 4,
-      "name": "GET path",
-      "qualified_name": "get.GET path",
+      "name": "DYNAMIC path",
+      "qualified_name": "get.DYNAMIC path",
       "span": {
         "end_column": 20,
         "end_line": 2,

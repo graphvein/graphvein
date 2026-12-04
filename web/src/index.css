@@ -9,12 +9,17 @@
 
 /* M5 switches from the coverage cards to the compact summary strip below
    1400 px wide or 820 px high (T016d D8). */
+/* The dark: variant follows the applied theme (data-theme on <html>, set
+   from this browser's Appearance choice; lib/themeChoice.ts), not the OS
+   setting directly. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @custom-variant compact (@media (max-width: 1400px), (max-height: 820px));
 
 /* Map every token to a Tailwind colour, so components use token classes
    (bg-background, text-muted-foreground, bg-stale) instead of dark:
    variants. `inline` makes utilities reference the token directly, so the
-   OS colour scheme switch in tokens.css applies everywhere. */
+   theme switch in tokens.css applies everywhere. */
 @theme inline {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));

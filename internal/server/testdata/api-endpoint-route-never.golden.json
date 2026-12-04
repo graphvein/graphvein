@@ -6,6 +6,7 @@
     "reason": "default_branch",
     "row": "D"
   },
+  "calls_modelled": true,
   "endpoint": {
     "attributes": {
       "framework": "express",
@@ -141,7 +142,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-65"
+      "version": "extractors-67"
     }
   },
   "model_tables": [],

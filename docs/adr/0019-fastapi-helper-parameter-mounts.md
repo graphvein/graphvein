@@ -98,7 +98,7 @@ runtime launch configuration analysis are outside this bounded task.
 
 ## Revision 1 (T083, 2026-11-28)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-11-30)
 
 Router factories (ADR 0096, rows FR-1 to FR-5 of `docs/extract/routes.md`)
 follow a factory's parameters in exactly two places: a bare parameter

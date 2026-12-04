@@ -79,7 +79,7 @@ func TestChangeClaimContract(t *testing.T) {
 		}
 	}
 	// Every relation has a follow, a not_extracted answer or is ID.
-	followed := map[string]bool{"ID": true, "I11": true}
+	followed := map[string]bool{"ID": true, "I11": true, "I20": true}
 	// I12 and I13 follow project links (T022 B7), one link kind each.
 	for kind, relation := range projectHops {
 		if _, ok := relationOf(relation); !ok || !projectRelation[relation] {

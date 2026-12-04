@@ -64,7 +64,13 @@ describe("Changes: summary, groups and counts equal the API", () => {
     expect(links.length).toBe(s.groups.length);
     for (const g of s.groups) {
       const link = links.find((a) => a.getAttribute("href") === `#/changes?group=${g.group}`);
-      expect(link?.textContent, g.group).toMatch(g.group === "architecture" ? /not extracted$/ : new RegExp(`${String(g.items)}$`));
+      expect(link?.textContent, g.group).toMatch(s.not_extracted.includes(g.group) ? /not extracted$/ : new RegExp(`${String(g.items)}$`));
+    }
+    // T104 review (REVEF V2): CLI commands and MCP tools are not
+    // extracted in this release, so they never read "0".
+    for (const id of ["cli_commands", "mcp_tools", "architecture"]) {
+      expect(s.not_extracted, id).toContain(id);
+      expect(links.find((a) => a.getAttribute("href") === `#/changes?group=${id}`)?.textContent, id).toMatch(/not extracted$/);
     }
     // The first group with items is current.
     expect(within(sub).getByRole("link", { current: true }).textContent).toContain("Routes");

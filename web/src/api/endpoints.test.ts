@@ -21,7 +21,10 @@ describe("guards accept every T016d1 golden", () => {
     const g = ENDPOINTS_GOLDENS[name];
     const r = parseEndpoints(raw(g));
     expect(r.repository).toBe(g.repository);
-    expect(r.transports.map((t) => t.transport)).toEqual(g.transports.map((t) => t.transport));
+    // T104 (EF-40): the CLI and MCP summaries are parsed apart.
+    const entries = new Set(["cli", "mcp"]);
+    expect(r.transports.map((t) => t.transport)).toEqual(g.transports.map((t) => t.transport).filter((t) => !entries.has(t)));
+    expect(r.entry_transports.map((t) => t.transport)).toEqual(g.transports.map((t) => t.transport).filter((t) => entries.has(t)));
     for (const t of r.transports) {
       // Roots ignore the root filter and sum to the unfiltered total (D1):
       // nothing hidden. With a filter, the total is that root's.

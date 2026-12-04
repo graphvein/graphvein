@@ -1,6 +1,7 @@
 # Frameworks found, not read
 
-T084, ADR 0095, widened by T096; extractors-65; contract v1 unchanged (a new info
+T084, ADR 0095, widened by T096 and by T104 (areas `cli` and `mcp`,
+extractors-66; ADR 0103 Revisions 1 and 3); extractors-65; contract v1 unchanged (a new info
 diagnostic code and an open `file` node attribute, both additive). The code
 tables are `Forms`, `Frameworks` and `Read` in `internal/extract/notread`
 (`TestNotReadContract` keeps them equal to the tables below, and checks
@@ -75,8 +76,19 @@ is read, so FN-F28 matches only the other echo module paths).
 ## Framework table
 
 Every package Graphvein's readers read is excluded (the read list below).
-Area is one of `http_routes` (HTTP routes), `rpc` (RPC procedures) and
-`orm` (ORM or query builder models and tables).
+Area is one of `http_routes` (HTTP routes), `rpc` (RPC procedures),
+`orm` (ORM or query builder models and tables), `cli` (command-line
+frameworks) and `mcp` (MCP server libraries). The `cli` and `mcp` rows
+(T104, from extractors-66) list only libraries that no Graphvein reader
+reads; a CLI library is often a dependency of a build script or of
+another library, so the notice says "declared", never "the CLI uses".
+No reader of CLI commands or MCP tools is part of this release (ADR 0103
+Revision 3): rows FN-F46..FN-F69 are libraries no reader was designed
+for, and rows FN-F70..FN-F88 are the libraries the planned language
+readers were designed to read (Commander.js, yargs, the MCP TypeScript
+SDK, Click, Typer, the MCP Python SDK, FastMCP, Cobra, the MCP Go SDK,
+mcp-go, clap, rmcp). They are found, not read until a reader for them
+ships; the change that ships one moves its packages to the read list.
 
 | Row | Ecosystem | Package | Framework | Area |
 |---|---|---|---|---|
@@ -124,6 +136,49 @@ Area is one of `http_routes` (HTTP routes), `rpc` (RPC procedures) and
 | FN-F43 | cargo | `salvo` | Salvo | http_routes |
 | FN-F44 | cargo | `tonic` | tonic | rpc |
 | FN-F45 | cargo | `sea-orm` | SeaORM | orm |
+| FN-F46 | npm | `@oclif/core` | oclif | cli |
+| FN-F47 | npm | `cac` | cac | cli |
+| FN-F48 | npm | `citty` | citty | cli |
+| FN-F49 | npm | `meow` | meow | cli |
+| FN-F50 | npm | `clipanion` | Clipanion | cli |
+| FN-F51 | python | `fire` | Python Fire | cli |
+| FN-F52 | python | `cyclopts` | Cyclopts | cli |
+| FN-F53 | python | `docopt` | docopt | cli |
+| FN-F54 | python | `cleo` | Cleo | cli |
+| FN-F55 | go | `github.com/urfave/cli` | urfave/cli | cli |
+| FN-F56 | go | `github.com/alecthomas/kong` | Kong | cli |
+| FN-F57 | cargo | `argh` | argh | cli |
+| FN-F58 | cargo | `structopt` | StructOpt | cli |
+| FN-F59 | cargo | `bpaf` | bpaf | cli |
+| FN-F60 | cargo | `pico-args` | pico-args | cli |
+| FN-F61 | cargo | `lexopt` | lexopt | cli |
+| FN-F62 | npm | `fastmcp` | FastMCP (TypeScript) | mcp |
+| FN-F63 | npm | `mcp-framework` | mcp-framework | mcp |
+| FN-F64 | npm | `@mastra/mcp` | Mastra MCP | mcp |
+| FN-F65 | npm | `xmcp` | xmcp | mcp |
+| FN-F66 | npm | `mcp-use` | mcp-use | mcp |
+| FN-F67 | go | `github.com/metoro-io/mcp-golang` | mcp-golang | mcp |
+| FN-F68 | go | `github.com/ThinkInAIXYZ/go-mcp` | go-mcp | mcp |
+| FN-F69 | cargo | `rust-mcp-sdk` | rust-mcp-sdk | mcp |
+| FN-F70 | npm | `commander` | Commander.js | cli |
+| FN-F71 | npm | `@commander-js/extra-typings` | Commander.js | cli |
+| FN-F72 | npm | `yargs` | yargs | cli |
+| FN-F73 | npm | `@modelcontextprotocol/sdk` | MCP TypeScript SDK | mcp |
+| FN-F74 | npm | `@modelcontextprotocol/server` | MCP TypeScript SDK | mcp |
+| FN-F75 | python | `click` | Click | cli |
+| FN-F76 | python | `typer` | Typer | cli |
+| FN-F77 | python | `mcp` | MCP Python SDK | mcp |
+| FN-F78 | python | `fastmcp` | FastMCP (Python) | mcp |
+| FN-F79 | python | `fastmcp-slim` | FastMCP (Python) | mcp |
+| FN-F80 | go | `github.com/spf13/cobra` | Cobra | cli |
+| FN-F81 | go | `github.com/modelcontextprotocol/go-sdk` | MCP Go SDK | mcp |
+| FN-F82 | go | `github.com/mark3labs/mcp-go` | mcp-go | mcp |
+| FN-F83 | cargo | `clap` | clap | cli |
+| FN-F84 | cargo | `clap_derive` | clap | cli |
+| FN-F85 | cargo | `clap_builder` | clap | cli |
+| FN-F86 | cargo | `rmcp` | rmcp | mcp |
+| FN-F87 | cargo | `rmcp-macros` | rmcp | mcp |
+| FN-F88 | python | `typer-slim` | Typer | cli |
 
 One package is one row. Two packages may share a framework label (gRPC in
 three ecosystems); the server groups them by label and area.
@@ -161,10 +216,10 @@ answers `frameworks_not_read`:
 
 | Row | Rule |
 |---|---|
-| FN-S1 | `known` is true only when the latest run is a built-in run whose version is `extractors-65` or later (the pass is proven to have run); else `known: false` with `reason` `not_indexed`, `external_indexer`, `version_unreadable` or `before_pass`, and `frameworks: []`. An empty list with `known: false` never means "none declared". |
-| FN-S2 | Items come from the `frameworks_not_read` attribute of the `file` node of each file with a stored `framework_not_read` diagnostic; the message is never parsed. An entry whose `package`, `framework` or `area` is not a nonempty string, or whose area is not one of the three, is left out (default). |
+| FN-S1 | `known` is true only when the latest run is a built-in run whose version is `extractors-66` or later (the pass is proven to have run over all five areas; T104: a run of `extractors-65` read three areas, so it is `before_pass`); else `known: false` with `reason` `not_indexed`, `external_indexer`, `version_unreadable` or `before_pass`, and `frameworks: []`. An empty list with `known: false` never means "none declared". |
+| FN-S2 | Items come from the `frameworks_not_read` attribute of the `file` node of each file with a stored `framework_not_read` diagnostic; the message is never parsed. An entry whose `package`, `framework` or `area` is not a nonempty string, or whose area is not one of the five (`http_routes`, `rpc`, `orm`, `cli`, `mcp`), is left out (default). |
 | FN-S3 | Under `scope=production` (the default) a manifest the test rules of `graphvein.yaml` classify as test is left out; `scope=all` keeps it. |
-| FN-S4 | One item per framework and area: `framework`, `area`, `packages` (sorted, distinct), `manifests` (sorted paths) and `manifest_count` (their number). Items are ordered by area (`http_routes`, `rpc`, `orm`), then framework. |
+| FN-S4 | One item per framework and area: `framework`, `area`, `packages` (sorted, distinct), `manifests` (sorted paths) and `manifest_count` (their number). Items are ordered by area (`http_routes`, `rpc`, `orm`, `cli`, `mcp`), then framework. |
 | FN-S5 | No item counts source files or imports, and no item says the framework is used. |
 | FN-SD | Every other stored form is not shown and claims nothing. |
 
@@ -173,8 +228,9 @@ answers `frameworks_not_read`:
 One line per framework, plain words and the number, "Hono found in 2
 manifests, not read", with a tooltip naming the packages and manifests,
 what is not shown and that a declared package may be unused: in the
-Overview's Interfaces card (areas `http_routes` and `rpc`) and Data card
-(`orm`), and on the API page (`http_routes` and `rpc`): under its "none
+Overview's Interfaces card (areas `http_routes`, `rpc`, `cli` and
+`mcp`) and Data card (`orm`), and on the API page (`http_routes`, `rpc`,
+`cli` and `mcp`): under its "none
 found" line when every shown transport has no endpoint and no call, else
 in one row below the transport strips (T096 B). Nothing
 renders when `known` is false or the list is empty.

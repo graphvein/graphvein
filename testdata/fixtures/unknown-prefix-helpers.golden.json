@@ -272,7 +272,8 @@
     "attributes": {
       "base": "unresolved",
       "library": "fetch",
-      "method": "GET",
+      "method": null,
+      "method_expression": "letBase(\"/upc/api/version\")",
       "paths": [
         {
           "candidate_count": 0,
@@ -291,11 +292,11 @@
     },
     "content_hash": "sha256:b3995a03a2f62137419d90b5ed42da680343a110e217d82c1086e78e549133d2",
     "file": "web/auto.ts",
-    "identity": "client_call:web/auto.ts#auto.GET%20letBase%28%22%2Fupc%2Fapi%2Fversion%22%29",
+    "identity": "client_call:web/auto.ts#auto.DYNAMIC%20letBase%28%22%2Fupc%2Fapi%2Fversion%22%29",
     "kind": "client_call",
     "level": 4,
-    "name": "GET letBase(\"/upc/api/version\")",
-    "qualified_name": "auto.GET letBase(\"/upc/api/version\")",
+    "name": "DYNAMIC letBase(\"/upc/api/version\")",
+    "qualified_name": "auto.DYNAMIC letBase(\"/upc/api/version\")",
     "span": {
       "end_column": 36,
       "end_line": 4,
@@ -1300,7 +1301,8 @@
     "attributes": {
       "base": "unresolved",
       "library": "fetch",
-      "method": "GET",
+      "method": null,
+      "method_expression": "plusBase(\"/upc/api/version\")",
       "paths": [
         {
           "candidate_count": 0,
@@ -1319,11 +1321,11 @@
     },
     "content_hash": "sha256:28085525941b63a07693e155075d5b5cea3f00c3572f9bdebed60302189d1e9e",
     "file": "web/plain/calls.ts",
-    "identity": "client_call:web/plain/calls.ts#plain.GET%20plusBase%28%22%2Fupc%2Fapi%2Fversion%22%29",
+    "identity": "client_call:web/plain/calls.ts#plain.DYNAMIC%20plusBase%28%22%2Fupc%2Fapi%2Fversion%22%29",
     "kind": "client_call",
     "level": 4,
-    "name": "GET plusBase(\"/upc/api/version\")",
-    "qualified_name": "plain.GET plusBase(\"/upc/api/version\")",
+    "name": "DYNAMIC plusBase(\"/upc/api/version\")",
+    "qualified_name": "plain.DYNAMIC plusBase(\"/upc/api/version\")",
     "span": {
       "end_column": 37,
       "end_line": 2,

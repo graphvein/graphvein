@@ -9,6 +9,7 @@ import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import {
   ArrowUpRight,
   BookOpen,
+  Bot,
   Braces,
   Container,
   Cpu,
@@ -54,6 +55,8 @@ const KIND_ICON: Record<string, LucideIcon> = {
   tauri_core: Cpu,
   schema_source: Database,
   binary: Terminal,
+  cli: Terminal,
+  mcp_server: Bot,
   docs_site: BookOpen,
   package: Package,
   unknown: FileQuestion,

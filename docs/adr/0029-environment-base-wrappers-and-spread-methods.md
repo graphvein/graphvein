@@ -116,9 +116,9 @@ calls, resource attributes/CSS and axios spread semantics are outside this chang
   warm index -3.07%, ingest within +0.12%. Revision 1 is link-time only and
   changed no cached syntax.
 
-## Revision note (T081, Proposed)
+## Revision note (T081, accepted 2026-11-30)
 
-**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+**Status:** Accepted (delegated review, 2026-11-30) (revision note only; the ADR's own status is unchanged).
 
 Proven spread sources and other object values the fetch method evaluator
 reads (a spread `{...O}`, `options.method`, a member read in a method
@@ -133,9 +133,9 @@ source: a local or aliased object written after its declaration, a
 an exported object were read as their initializer (linked GET or the
 initializer's method against a different runtime method).
 
-## Revision note (T085, Proposed)
+## Revision note (T085, accepted 2026-11-30)
 
-**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+**Status:** Accepted (delegated review, 2026-11-30) (revision note only; the ADR's own status is unchanged).
 
 A direct fetch whose init argument is a plain identifier now reads its
 method from the identifier's object-literal initializer when the binding
@@ -154,9 +154,9 @@ ADR's object-literal options rule (row FI-4): their method is evaluated at
 the invocation, in the caller's scope, where an identifier would capture
 the caller's binding. Before, every direct nonliteral init was dynamic.
 
-## Revision note (T093, Proposed)
+## Revision note (T093, accepted 2026-11-30)
 
-**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+**Status:** Accepted (delegated review, 2026-11-30) (revision note only; the ADR's own status is unchanged).
 
 The init identifier rows (FI-1, FI-2) and the spread and member reads of
 row CP-1 see the names parameter, for-head and catch patterns declare
@@ -166,9 +166,9 @@ wrapper methods (ADR 0097, rows UD-M3 and UD-M4) are now evaluated with
 this ADR's reference guard: an exported or escaping object read there
 gives an unknown method. extractors-65, precision corrections.
 
-## Revision note (T094, Proposed)
+## Revision note (T094, accepted 2026-11-30)
 
-**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+**Status:** Accepted (delegated review, 2026-11-30) (revision note only; the ADR's own status is unchanged).
 
 The spread sources, member reads and init identifiers this ADR reads under
 row CP-1's reference guard also see the T094 rows of
@@ -182,9 +182,9 @@ imported object are member writes or alias paths of it (row CP-8). The
 runtime base check of row UP-40 decides as before T094. extractors-65,
 precision corrections.
 
-## Revision note (T096, Proposed)
+## Revision note (T096, accepted 2026-11-30)
 
-**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+**Status:** Accepted (delegated review, 2026-11-30) (revision note only; the ADR's own status is unchanged).
 
 The fetch method this ADR reads from an init (inline at a direct fetch,
 an init identifier's initializer, or a wrapper's init with an

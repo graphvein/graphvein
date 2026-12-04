@@ -205,9 +205,9 @@ self-index only the listed record, cross-binary warm replay equal to cold,
 Langflow interleaved timing fresh -0.5% and warm +0.3% (within noise), store
 size unchanged (935,981,056 bytes). Known gaps as listed above.
 
-## Revision note (T081, Proposed)
+## Revision note (T081, accepted 2026-11-30)
 
-**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+**Status:** Accepted (delegated review, 2026-11-30) (revision note only; the ADR's own status is unchanged).
 
 Precision corrections that may remove links and add no claim (T050 piece
 U0; rows CP-1 to CP-5 of `docs/extract/clients.md`, "Client precision
@@ -227,9 +227,9 @@ gap kept: a path fallback (`E || '/base'`) still links exactly although
 the fallback adds a path prefix when the variable is unset (Node oracle on
 the fixture; T081 summary).
 
-## Revision note (T086, Proposed)
+## Revision note (T086, accepted 2026-11-30)
 
-**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+**Status:** Accepted (delegated review, 2026-11-30) (revision note only; the ADR's own status is unchanged).
 
 R9's environment bases gain three forms (T050 piece U2; table "Client
 env-base forms (T086)" in `docs/extract/clients.md`, rows EB-2 to EB-4,
@@ -249,9 +249,9 @@ to `GET /api/items`, right only with the variable unset or a base carrying
 `/api`). Node oracle on the fixture under every reading (unset, empty,
 origin, origin with a trailing slash): no disagreement.
 
-## Revision note (T093, Proposed)
+## Revision note (T093, accepted 2026-11-30)
 
-**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+**Status:** Accepted (delegated review, 2026-11-30) (revision note only; the ADR's own status is unchanged).
 
 Fixes from the independent review of the client-call changes
 (extractors-65, precision corrections that may remove links; rows CP-3,
@@ -270,9 +270,9 @@ method evaluators, as an in-file member write already makes it. Known
 gap: an importer passing the binding to a call, a whole-module `require`
 and dynamic `import()` are not seen.
 
-## Revision note (T094, Proposed)
+## Revision note (T094, accepted 2026-11-30)
 
-**Status:** Proposed (revision note only; the ADR's own status is unchanged).
+**Status:** Accepted (delegated review, 2026-11-30) (revision note only; the ADR's own status is unchanged).
 
 The CP-1 escape residuals (extractors-65, precision corrections that may
 remove links and add no claim; rows CP-8 to CP-11 of
