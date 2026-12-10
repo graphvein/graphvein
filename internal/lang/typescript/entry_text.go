@@ -51,8 +51,9 @@ func unicodeEscape(s string) (rune, int, bool) {
 	if len(s) < 4 {
 		return 0, 0, false
 	}
-	v, err := strconv.ParseUint(s[:4], 16, 32)
-	if err != nil {
+	// Four hex digits: parsed as 16 bits, so the value fits a rune.
+	v, err := strconv.ParseUint(s[:4], 16, 16)
+	if err != nil || v > 0xFFFF {
 		return 0, 0, false
 	}
 	return rune(v), 4, true

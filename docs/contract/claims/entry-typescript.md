@@ -425,8 +425,8 @@ claimed by this family.
 ### Tests
 
 `TestEntryTables` keeps `TypeScriptTable` 1:1 with the section above.
-`TestEntryRound0TS` (`internal/index/entryts`, a test package of its own)
-checks the 133 round-0 probes
+`TestEntryRound0TS` (`internal/index/entryts`, run in four parts, the
+test packages `entryts/shard1` to `shard4`) checks the round-0 probes
 (`testdata/fixtures/entry-ts-round0`, truth confirmed by the oracle
 `scripts/oracle/entry_ts`) in the fact tier, the inferred tier and the
 table as shipped; `TestEntryOracleLinesTS` (`internal/index/entrytslines`,

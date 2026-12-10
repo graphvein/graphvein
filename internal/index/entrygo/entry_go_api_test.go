@@ -2,6 +2,7 @@ package entrygo_test
 
 import (
 	"fmt"
+	"hash/fnv"
 	"os"
 	"path"
 	"path/filepath"
@@ -162,6 +163,18 @@ func NewServer() *server.MCPServer {
 	}
 	type probe struct{ dir, kind, name string }
 	var probes2 []probe
+	// programDir names a generated program's module after the symbol it
+	// calls (see safeDirName); two programs must never share a folder.
+	dirs := map[string]string{}
+	programDir := func(prefix, symbol string) string {
+		t.Helper()
+		dir := safeDirName(prefix, symbol)
+		if other, ok := dirs[strings.ToLower(dir)]; ok {
+			t.Fatalf("programs for %s and %s share the folder %s", other, symbol, dir)
+		}
+		dirs[strings.ToLower(dir)] = prefix + " " + symbol
+		return dir
+	}
 	// The bases: every claim of a no-effect program must equal its base's.
 	cobraProgram("base-cobra", "", "")
 	sdkProgram("base-sdk", "")
@@ -178,7 +191,7 @@ func NewServer() *server.MCPServer {
 	}
 	ident := regexp.MustCompile(`^[A-Z]\w*$`)
 	for _, n := range refused["cobra doc"] {
-		dir := "refuse-cobra-" + strings.ToLower(n)
+		dir := programDir("refuse-cobra", n)
 		cobraProgram(dir, "\n\t\"github.com/spf13/cobra/doc\"", "_ = doc."+n+"(root)")
 		probes2 = append(probes2, probe{dir, "refuse-cobra", n})
 	}
@@ -186,7 +199,7 @@ func NewServer() *server.MCPServer {
 		if !ident.MatchString(n) {
 			continue
 		}
-		dir := "refuse-sdk-" + strings.ToLower(n)
+		dir := programDir("refuse-sdk", n)
 		sdkProgram(dir, "mcp."+n+"(s)")
 		probes2 = append(probes2, probe{dir, "refuse-mcp", n})
 	}
@@ -194,7 +207,7 @@ func NewServer() *server.MCPServer {
 		if !ident.MatchString(n) {
 			continue
 		}
-		dir := "refuse-m3s-" + strings.ToLower(n)
+		dir := programDir("refuse-m3s", n)
 		m3Program(dir, ", server."+n+"()", "", "")
 		probes2 = append(probes2, probe{dir, "refuse-mcp", n})
 	}
@@ -202,12 +215,12 @@ func NewServer() *server.MCPServer {
 		if !ident.MatchString(n) {
 			continue
 		}
-		dir := "refuse-m3t-" + strings.ToLower(n)
+		dir := programDir("refuse-m3t", n)
 		m3Program(dir, "", ", mcp."+n+"()", "")
 		probes2 = append(probes2, probe{dir, "refuse-mcp", n})
 	}
 	for _, n := range refused["mcp-go client"] {
-		dir := "refuse-m3c-" + strings.ToLower(n)
+		dir := programDir("refuse-m3c", n)
 		m3Program(dir, "", "", "_, _ = client."+n+"(s)")
 		probes2 = append(probes2, probe{dir, "refuse-mcp", n})
 	}
@@ -217,7 +230,7 @@ func NewServer() *server.MCPServer {
 		}
 		name := strings.TrimPrefix(n.Symbol, "(*")
 		typ, method, isMethod := strings.Cut(name, ").")
-		dir := "none-" + strings.ToLower(strings.NewReplacer("(", "", ")", "", "*", "", ".", "-").Replace(n.Symbol)) + "-" + path.Base(n.ImportPath)
+		dir := programDir("none-"+path.Base(n.ImportPath), n.Symbol)
 		switch {
 		case isMethod && typ == "Command":
 			cobraProgram(dir, "", "root."+method+"()")
@@ -317,4 +330,42 @@ func expectAfter(base []string, d entry.GoDep) []string {
 	}
 	slices.Sort(out)
 	return out
+}
+
+// safeDirName turns a symbol such as "(*Client).Initialize" into a folder
+// name every supported file system accepts: Windows forbids *, <, >, :,
+// ", /, \, | and ? in names and ignores letter case, as macOS does by
+// default. Every byte but an ASCII letter, digit, '-' or '_' becomes '_',
+// letters are lowered, and a short hash of the exact symbol keeps symbols
+// that differ only in case or in replaced bytes apart.
+func safeDirName(prefix, symbol string) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(symbol) {
+		switch {
+		case r >= 'a' && r <= 'z', r >= '0' && r <= '9', r == '-', r == '_':
+			b.WriteRune(r)
+		default:
+			b.WriteByte('_')
+		}
+	}
+	h := fnv.New32a()
+	h.Write([]byte(symbol))
+	return fmt.Sprintf("%s-%s-%08x", prefix, b.String(), h.Sum32())
+}
+
+// TestSafeDirName checks that generated program folders hold no byte a
+// supported file system forbids and stay apart when symbols differ only in
+// case or in replaced bytes.
+func TestSafeDirName(t *testing.T) {
+	seen := map[string]string{}
+	for _, sym := range []string{"(*Client).Initialize", "(*client).initialize", "Client.Initialize", "a<b>c:d\"e/f\\g|h?i*j", "a_b_c_d_e_f_g_h_i_j", "GenMarkdownTree"} {
+		dir := safeDirName("refuse-m3c", sym)
+		if strings.ContainsAny(dir, `*<>:"/\|?() .`) {
+			t.Errorf("%q: folder %q holds a forbidden byte", sym, dir)
+		}
+		if other, ok := seen[strings.ToLower(dir)]; ok {
+			t.Errorf("%q and %q share the folder %q", other, sym, dir)
+		}
+		seen[strings.ToLower(dir)] = sym
+	}
 }

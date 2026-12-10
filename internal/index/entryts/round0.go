@@ -1,7 +1,9 @@
-package entryts_test
+package entryts
 
 import (
+	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -11,7 +13,11 @@ import (
 	"github.com/graphvein/graphvein/internal/index/entryts/tsr0"
 )
 
-// TestEntryRound0TS indexes the 289 TypeScript round-0 probes
+// Shards is the number of parts round 0 runs in.
+const Shards = 4
+
+// Round0 is the part shard (0 to Shards-1) of TestEntryRound0TS, which
+// indexes the 289 TypeScript round-0 probes
 // (testdata/fixtures/entry-ts-round0: the 55 run-confirmed review probes,
 // 20 probes of the classes the Go reviews found late, 4 of unit TB3:
 // serveStdio, configureHelp, a lite importer, an eval method, and 5 of
@@ -47,10 +53,30 @@ import (
 // (design record D7); an inferred claim may differ from the truth only
 // when it names an assumption the probe's truth breaks and the probe
 // allows it (TS-C preload: EA-6). The fact tier emits no inferred record.
-func TestEntryRound0TS(t *testing.T) {
-	probes := tsr0.ReadProbes(t)
-	if len(probes) != 289 {
-		t.Fatalf("%d round-0 probes, want 289", len(probes))
+//
+// Part shard checks the probes whose position in the truth file is shard
+// modulo Shards, so the parts together check every probe exactly once.
+func Round0(t *testing.T, shard int) {
+	if shard < 0 || shard >= Shards {
+		t.Fatalf("shard %d outside 0 to %d", shard, Shards-1)
+	}
+	// One test package per part: shard1 to shard<Shards>, no more.
+	dir := filepath.Join(tsr0.RepoRoot(t), "internal/index/entryts")
+	for n := 1; n <= Shards+1; n++ {
+		_, err := os.Stat(filepath.Join(dir, fmt.Sprintf("shard%d", n)))
+		if exists := err == nil; exists != (n <= Shards) {
+			t.Fatalf("the test packages of the parts are not shard1 to shard%d (shard%d: exists %v)", Shards, n, exists)
+		}
+	}
+	all := tsr0.ReadProbes(t)
+	if len(all) != 289 {
+		t.Fatalf("%d round-0 probes, want 289", len(all))
+	}
+	var probes []tsr0.Probe
+	for i, p := range all {
+		if i%Shards == shard {
+			probes = append(probes, p)
+		}
 	}
 	claims, breaks := map[string]int{}, 0
 	tierBreaks := map[string]int{}
@@ -114,7 +140,7 @@ func TestEntryRound0TS(t *testing.T) {
 		}
 		tierBreaks[tier] = breaks - before
 	}
-	t.Logf("round 0: %d probes; records: fact %d, inferred %d, shipped (fact-tier mode) %d, as shipped (inferred only) %d; %d claims breaking an allowed assumption or the premise (fact %d, inferred %d, shipped %d, inferred only %d)",
-		len(probes), claims[entry.TierFact], claims[entry.TierInferred], claims[tsr0.ShippedTier], claims[tsr0.InferredOnlyTier], breaks,
+	t.Logf("round 0, part %d of %d: %d of %d probes; records: fact %d, inferred %d, shipped (fact-tier mode) %d, as shipped (inferred only) %d; %d claims breaking an allowed assumption or the premise (fact %d, inferred %d, shipped %d, inferred only %d)",
+		shard+1, Shards, len(probes), len(all), claims[entry.TierFact], claims[entry.TierInferred], claims[tsr0.ShippedTier], claims[tsr0.InferredOnlyTier], breaks,
 		tierBreaks[entry.TierFact], tierBreaks[entry.TierInferred], tierBreaks[tsr0.ShippedTier], tierBreaks[tsr0.InferredOnlyTier])
 }

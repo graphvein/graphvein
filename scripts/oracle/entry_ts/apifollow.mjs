@@ -29,7 +29,7 @@ const ts = createRequire(path.join(path.resolve(tsDir), "x.js"))("typescript");
 function files(root) {
   if (!fileGlob.includes("*")) return fs.existsSync(path.join(root, fileGlob)) ? [fileGlob] : [];
   const dir = path.dirname(fileGlob);
-  const ext = path.basename(fileGlob).replace("*", "");
+  const ext = path.basename(fileGlob).replaceAll("*", "");
   if (!fs.existsSync(path.join(root, dir))) return [];
   return fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith(ext)).sort().map((f) => path.posix.join(dir, f));
 }

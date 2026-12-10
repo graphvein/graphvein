@@ -106,18 +106,29 @@
     document.body.appendChild(dialog);
   }
 
+  // imageURL returns a link's image address if it is one of the site's
+  // own images (a path on this site ending in .png or .webp, made only of
+  // letters, digits, '.', '_', '-' and '/'), else ''. The lightbox never
+  // loads an address read from the page that could name a script, another
+  // site or markup; such a link opens as a plain link.
+  function imageURL(value) {
+    if (!value || !/^\/(?!\/)[A-Za-z0-9._\/-]+\.(?:png|webp)$/.test(value)) return '';
+    return encodeURI(value);
+  }
+
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var link = e.target.closest && e.target.closest('a.zoom');
     if (!link) return;
+    var full = imageURL(link.getAttribute('href'));
+    if (!full) return;
+    var preview = imageURL(link.getAttribute('data-preview'));
     e.preventDefault();
     if (!dialog) build();
     opener = link;
     var thumb = link.querySelector('img');
     var img = dialog.querySelector('img');
     var state = dialog.querySelector('.lb-state');
-    var full = link.getAttribute('href');
-    var preview = link.getAttribute('data-preview');
     img.src = preview || full;
     state.textContent = '';
     if (preview) {

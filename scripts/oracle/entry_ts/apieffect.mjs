@@ -28,8 +28,16 @@ const ts = createRequire(path.join(path.resolve(tsDir), "x.js"))("typescript");
 function files() {
   if (!fileGlob.includes("*")) return [fileGlob];
   const dir = path.dirname(fileGlob);
-  const ext = path.basename(fileGlob).replace("*", "");
+  const ext = path.basename(fileGlob).replaceAll("*", "");
   return fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith(ext)).sort().map((f) => path.posix.join(dir, f));
+}
+
+// withoutClassPrefix drops the "_<class>_" prefix TypeScript's private
+// field helpers give a field's WeakMap (the class name is matched as text,
+// never as a regular expression).
+function withoutClassPrefix(text) {
+  const prefix = `_${cls}_`;
+  return text.startsWith(prefix) ? text.slice(prefix.length) : text;
 }
 
 const mutators = new Set(["push", "splice", "unshift", "pop", "shift", "sort", "reverse", "fill", "copyWithin", "set", "delete", "clear", "add"]);
@@ -40,7 +48,7 @@ function field(node, sf) {
   if (ts.isElementAccessExpression(node) && node.expression.kind === ts.SyntaxKind.ThisKeyword) return "[" + node.argumentExpression.getText(sf) + "]";
   if (ts.isCallExpression(node) && /^__classPrivateFieldGet$/.test(node.expression.getText(sf)) && node.arguments.length >= 2 &&
     node.arguments[0].kind === ts.SyntaxKind.ThisKeyword) {
-    return "#" + node.arguments[1].getText(sf).replace(new RegExp(`^_${cls}_`), "");
+    return "#" + withoutClassPrefix(node.arguments[1].getText(sf));
   }
   return null;
 }
@@ -89,7 +97,7 @@ for (const rel of files()) {
               if (g && mutators.has(e.name.getText(sf))) writes.add(g);
             }
             if (/^__classPrivateFieldSet$/.test(e.getText(sf)) && n.arguments.length >= 2 && n.arguments[0].kind === ts.SyntaxKind.ThisKeyword) {
-              writes.add("#" + n.arguments[1].getText(sf).replace(new RegExp(`^_${cls}_`), ""));
+              writes.add("#" + withoutClassPrefix(n.arguments[1].getText(sf)));
             }
           }
           ts.forEachChild(n, walk);
