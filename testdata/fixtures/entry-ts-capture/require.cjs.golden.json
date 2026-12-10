@@ -1,0 +1,580 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Kind": "const",
+          "Names": [
+            "Command"
+          ],
+          "Pattern": {
+            "Args": [
+              {
+                "Kind": "pprop",
+                "Name": "Command",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "Command"
+                }
+              }
+            ],
+            "Kind": "opattern"
+          },
+          "Span": [
+            2,
+            6,
+            2,
+            40
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "helper"
+          ],
+          "Span": [
+            3,
+            6,
+            3,
+            34
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 2
+          }
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "dynamicName"
+          ],
+          "Span": [
+            4,
+            6,
+            4,
+            47
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 3
+          }
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "program"
+          ],
+          "Span": [
+            6,
+            6,
+            6,
+            29
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 4
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          11,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "commander"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "require"
+            }
+          },
+          "Hash": "sha256:f50d3fca5c55a271e45047b79bc7ba759bdf70ce17aa85d1aca4631439e6b25c",
+          "Span": [
+            2,
+            20,
+            2,
+            40
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "./helper"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "require"
+            }
+          },
+          "Hash": "sha256:f436387e0fad4618ac3ee56d21ce958d6de4ed9ddd660d2d9d702fa7faaf162a",
+          "Span": [
+            3,
+            15,
+            3,
+            34
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "member",
+                "Name": "PLUGIN",
+                "Object": {
+                  "Kind": "member",
+                  "Name": "env",
+                  "Object": {
+                    "Kind": "ident",
+                    "Name": "process"
+                  }
+                }
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "require"
+            }
+          },
+          "Hash": "sha256:775ed77e2fbdffaf1ef40a2a621dd64322fe96b007c5637b2f5e7d5323605102",
+          "Span": [
+            4,
+            20,
+            4,
+            47
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "new",
+            "Object": {
+              "Kind": "ident",
+              "Name": "Command"
+            }
+          },
+          "Hash": "sha256:52140a632fe7b1bbd98b6fea9e7f387586933b8c6dd9f54c1d7ac628e2f050ef",
+          "Span": [
+            6,
+            16,
+            6,
+            29
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "addCommands",
+              "Object": {
+                "Kind": "ident",
+                "Name": "helper"
+              }
+            }
+          },
+          "Hash": "sha256:4155cac7ea3700e825e058a2c4d6948fe777c0cf5750bfe8b0e44ee515781db0",
+          "Span": [
+            7,
+            0,
+            7,
+            27
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "parse",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:6e53d0cedd038ff14e21aec7537faa88686ecb9c7a217315aa3978153064dca1",
+          "Span": [
+            10,
+            0,
+            10,
+            15
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            13
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            41
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            3,
+            0,
+            3,
+            35
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            48
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            6,
+            0,
+            6,
+            30
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            7,
+            0,
+            7,
+            28
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            8,
+            0,
+            8,
+            25
+          ]
+        },
+        {
+          "Next": [
+            9
+          ],
+          "Span": [
+            9,
+            0,
+            9,
+            18
+          ]
+        },
+        {
+          "Span": [
+            10,
+            0,
+            10,
+            16
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        11,
+        0
+      ],
+      "Stores": [
+        {
+          "Op": "=",
+          "Span": [
+            8,
+            0,
+            8,
+            24
+          ],
+          "Target": {
+            "Kind": "member",
+            "Name": "exports",
+            "Object": {
+              "Kind": "ident",
+              "Name": "module"
+            }
+          },
+          "Value": {
+            "Kind": "ident",
+            "Name": "program"
+          }
+        },
+        {
+          "Op": "=",
+          "Span": [
+            9,
+            0,
+            9,
+            17
+          ],
+          "Target": {
+            "Kind": "member",
+            "Name": "other",
+            "Object": {
+              "Kind": "ident",
+              "Name": "exports"
+            }
+          },
+          "Value": {
+            "Kind": "number",
+            "Value": "1"
+          }
+        }
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "require",
+          "Span": [
+            2,
+            20,
+            2,
+            27
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "require",
+          "Span": [
+            3,
+            15,
+            3,
+            22
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "require",
+          "Span": [
+            4,
+            20,
+            4,
+            27
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "process",
+          "Path": [
+            "env",
+            "PLUGIN"
+          ],
+          "Span": [
+            4,
+            28,
+            4,
+            35
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Command",
+          "Span": [
+            6,
+            20,
+            6,
+            27
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "helper",
+          "Path": [
+            "addCommands"
+          ],
+          "Span": [
+            7,
+            0,
+            7,
+            6
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "program",
+          "Span": [
+            7,
+            19,
+            7,
+            26
+          ]
+        },
+        {
+          "Name": "program",
+          "Span": [
+            8,
+            17,
+            8,
+            24
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "module",
+          "Path": [
+            "exports"
+          ],
+          "Span": [
+            8,
+            0,
+            8,
+            6
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "exports",
+          "Path": [
+            "other"
+          ],
+          "Span": [
+            9,
+            0,
+            9,
+            7
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "parse"
+          ],
+          "Span": [
+            10,
+            0,
+            10,
+            7
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "import",
+  "Libraries": [
+    "commander"
+  ],
+  "Modules": [
+    {
+      "Func": 1,
+      "Kind": "require",
+      "Source": "commander",
+      "Span": [
+        2,
+        20,
+        2,
+        40
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "require",
+      "Source": "./helper",
+      "Span": [
+        3,
+        15,
+        3,
+        34
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "require",
+      "Span": [
+        4,
+        20,
+        4,
+        47
+      ],
+      "Value": {
+        "Kind": "member",
+        "Name": "PLUGIN",
+        "Object": {
+          "Kind": "member",
+          "Name": "env",
+          "Object": {
+            "Kind": "ident",
+            "Name": "process"
+          }
+        }
+      }
+    }
+  ],
+  "Strict": true
+}

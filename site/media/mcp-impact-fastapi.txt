@@ -1,0 +1,60 @@
+→ tools/call impact {"target": "create_item"}
+← impact: ambiguous: 2 stored nodes match "create_item"; call again with one identity (full answer in structuredContent)
+  {
+    "error": {
+      "code": "ambiguous",
+      "message": "2 stored nodes match \"create_item\"; call again with one identity",
+      "candidates": [
+        "function:backend/app/api/routes/items.py#create_item",
+        "function:backend/app/crud.py#create_item"
+      ]
+    }
+  }
+
+→ tools/call impact {"target": "function:backend/app/api/routes/items.py#create_item"}
+← impact: depth cap reached (3): 1 beyond step 3; call again with a larger depth (at most 10) to see them (full answer in structuredContent)
+  {
+    "bounds": [
+      {
+        "text": "depth cap reached (3): 1 beyond step 3; call again with a larger depth (at most 10) to see them"
+      }
+    ],
+    "results": [
+      {
+        "claim": "depends on",
+        "qualified_name": "POST /",
+        "kind": "route",
+        "file": "backend/app/api/routes/items.py",
+        "line": 61,
+        "provenance": "fact"
+      },
+      {
+        "claim": "may depend on",
+        "qualified_name": "ItemsService.createItem.POST '/api/v1/items/'",
+        "kind": "client_call",
+        "file": "frontend/src/client/sdk.gen.ts",
+        "line": 308,
+        "provenance": "inferred",
+        "confidence": 0.9
+      },
+      {
+        "claim": "may depend on",
+        "qualified_name": "ItemsService.createItem",
+        "kind": "method",
+        "file": "frontend/src/client/sdk.gen.ts",
+        "line": 307,
+        "provenance": "inferred",
+        "confidence": 0.9
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "possibly_missing_callers",
+        "text": "no unresolved call site names a reached function (name-matched blind spots; calls the indexer did not record are not covered)"
+      },
+      {
+        "kind": "unknown_calls_in_result_files",
+        "text": "58 unresolved call sites in the files of these results; none names a reached function"
+      }
+    ]
+  }

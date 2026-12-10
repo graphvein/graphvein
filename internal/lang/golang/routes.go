@@ -811,7 +811,13 @@ func bindingsOf(n *parse.Node, block int) []pendingBinding {
 			if v := n.Fields["value"]; v != nil {
 				vals = []*parse.Node{v}
 			}
-			return []pendingBinding{{kind: facts.GoBindTypeSwitch, names: identifiers(alias), values: vals, block: block, span: alias}}
+			var names []string
+			for _, x := range kids(alias) {
+				if nameNode(x) {
+					names = append(names, x.Text)
+				}
+			}
+			return []pendingBinding{{kind: facts.GoBindTypeSwitch, names: names, values: vals, block: block, span: alias}}
 		}
 	}
 	return nil
@@ -1235,7 +1241,7 @@ func targetNames(left *parse.Node) []string {
 	var names []string
 	any := false
 	for _, x := range kids(left) {
-		if x.Kind == "identifier" {
+		if nameNode(x) {
 			names = append(names, x.Text)
 			any = true
 		} else {
@@ -1246,6 +1252,24 @@ func targetNames(left *parse.Node) []string {
 		return nil
 	}
 	return names
+}
+
+// nameNode reports a target that is a name: an identifier, or one of the
+// predeclared identifiers true, false, nil and iota, which the grammar
+// gives node kinds of their own wherever an expression may stand (the
+// left side of = and :=, a range clause, a type switch's alias). They are
+// identifiers in Go, not keywords (Go specification, "Predeclared
+// identifiers"): `false := true` declares a local named false that
+// shadows the universe's (T104 GF9).
+func nameNode(n *parse.Node) bool {
+	if n == nil {
+		return false
+	}
+	switch n.Kind {
+	case "identifier", "true", "false", "nil", "iota":
+		return true
+	}
+	return false
 }
 
 func valueNodes(list *parse.Node) []*parse.Node {

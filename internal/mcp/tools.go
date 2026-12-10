@@ -11,6 +11,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
+	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/server"
@@ -26,23 +27,23 @@ var tools = []tool{
 	{name: "find", title: "Find stored nodes", project: true, register: toolFor(findTool),
 		description: "Where is X defined? Stored nodes whose identity, exact name or qualified-name suffix matches term, with file and line. No match means no stored node matches, never that it does not exist."},
 	{name: "endpoints", title: "List endpoints", project: true, register: toolFor(endpointsTool),
-		description: "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead'."},
+		description: "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead'. CLI commands and MCP tools come in tiers: fact (default) holds by the code alone, inferred only under named assumptions, each naming what to verify (assumption texts, evidence band); a fact answer counts what it leaves out in omitted."},
 	{name: "endpoint", title: "Endpoint detail", project: true, register: toolFor(endpointTool),
-		description: "What does this route do? Handler, request and response shape by section state, callers with their stored edges and match, and near misses (candidates, never callers). target: identity, 'METHOD /path' as served, or a name."},
+		description: "What does this route do? Handler, request and response shape by section state, callers with their stored edges and match, and near misses (candidates, never callers). target: identity, 'METHOD /path' as served, or a name. A CLI command or MCP tool states its tier first: fact, or inferred with the assumptions to verify; a fact one's inferred details come apart with theirs."},
 	{name: "source", title: "Source lines", project: true, register: toolFor(sourceTool),
 		description: "Show the current lines of a node, highlighted only when they are proven to be the indexed ones; any other state is shown with its reason."},
 	{name: "callers", title: "Callers", project: true, register: toolFor(callersTool),
 		description: "Who calls this function or route? Stored call paths up to depth (default 1, a route 2; at most 10), with provenance and confidence = weakest edge, the caps that bound, '? not modelled' ends and, for a route, near misses. An empty result with a bound cap means unknown beyond the cap, not none."},
 	{name: "impact", title: "Impact", project: true, register: toolFor(impactTool),
-		description: "What depends on this code? Stored dependents up to depth (default 3; at most 10): 'depends on' for a fact path, 'may depend on' for an inferred one, never 'breaks'; blind spots are possibly missing callers, never results."},
+		description: "What depends on this code? Stored dependents up to depth (default 3; at most 10): 'depends on' for a fact path, 'may depend on' for an inferred one, never 'breaks'; blind spots are possibly missing callers, never results. A path through an inferred CLI command or MCP tool names the assumptions to verify."},
 	{name: "chain", title: "Architecture chain", project: true, register: toolFor(chainTool),
-		description: "The full path from UI code and client calls through routes and handlers to tables, up (towards callers), down (towards callees and tables) or both, from a node or a component: members per step with the edge wording, row and tier (fact or inferred with the weakest confidence), table edges with their access verification. Depth default 6, at most 10; bound caps, '? not modelled' ends and edges not followed are reported. An end is never 'unused'."},
+		description: "The full path from UI code and client calls through routes and handlers to tables, up (towards callers), down (towards callees and tables) or both, from a node or a component: members per step with the edge wording, row and tier (fact or inferred with the weakest confidence), table edges with their access verification. Depth default 6, at most 10; bound caps, '? not modelled' ends and edges not followed are reported. An end is never 'unused'. A step through an inferred CLI command or MCP tool says 'may' and names the assumptions to verify."},
 	{name: "table", title: "Table schema and users", project: true, register: toolFor(tableTool),
 		description: "A table's schema (columns with their stored facts, claims by verification oracle or mapped, indexes, foreign keys, history, completeness, assumptions) and the code that reads, writes or builds a query on it with each use's verification and assumptions. Users are a lower bound (20 per page; include schema or users reads one half): sites that may also use the table are listed as unknowns, and a table whose access is not extracted says so; never 'no users'."},
 	{name: "changes", title: "Changes since a base", project: true, register: toolFor(changesTool),
 		description: "What changed in the facts between a stored base (previous run by default, run:ID, pin:NAME, a stored ref: snapshot) and the current index: the summary by group and the items with row, change, cause and labels, paged. A base that is not stored is refused; the server never indexes."},
 	{name: "change_impact", title: "Impact of a change", project: true, register: toolFor(changeImpactTool),
-		description: "What a changed item (or group) reaches: paths 'depends on' (fact) or 'may depend on' (inferred, confidence = weakest step), never 'breaks', depth default 3, at most 10; blind spots, near misses, gaps, table uses (a lower bound) and caps; in project mode across repositories through stored links, each with its assumption."},
+		description: "What a changed item (or group) reaches: paths 'depends on' (fact) or 'may depend on' (inferred, confidence = weakest step), never 'breaks', depth default 3, at most 10; blind spots, near misses, gaps, table uses (a lower bound) and caps; in project mode across repositories through stored links, each with its assumption. A step through an inferred CLI command or MCP tool names the assumptions to verify."},
 	{name: "unresolved", title: "Unresolved calls and uncalled endpoints", project: true, register: toolFor(unresolvedTool),
 		description: "What Graphvein could not link: the calls of a transport by status (dynamic, unmatched, ambiguous, ...) with their reasons, never links, and the endpoints with no stored caller in this scope, worded only so ('no stored caller', never 'dead')."},
 	{name: "overview", title: "Repository overview", project: true, register: toolFor(overviewTool),
@@ -69,7 +70,8 @@ type findArgs struct {
 }
 
 type endpointsArgs struct {
-	Transport  string `json:"transport,omitempty" jsonschema:"http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools); cli and mcp are not extracted in this release (no CLI framework or MCP SDK is read)"`
+	Transport  string `json:"transport,omitempty" jsonschema:"http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read"`
+	Tier       string `json:"tier,omitempty" jsonschema:"cli and mcp only: fact (default: records that hold by the audited forms alone), inferred (records that hold only under the named assumptions, each with its assumption texts) or all (both, each row marked)"`
 	Method     string `json:"method,omitempty" jsonschema:"HTTP method filter, for example GET"`
 	PathPrefix string `json:"path_prefix,omitempty" jsonschema:"keep rows whose path (or pattern) starts with this"`
 	Scope      string `json:"scope,omitempty" jsonschema:"production (default), test or all"`
@@ -83,6 +85,7 @@ type endpointArgs struct {
 	Target     string `json:"target" jsonschema:"endpoint identity, 'METHOD /path' as the endpoints tool lists it, or a stored name"`
 	Scope      string `json:"scope,omitempty" jsonschema:"production (default), test or all"`
 	Detail     string `json:"detail,omitempty" jsonschema:"compact (default: shape states and field names and types) or full (every shape item with its provenance, OpenAPI operation attributes)"`
+	Depth      int    `json:"depth,omitempty" jsonschema:"chain depth of shares_code, the other entry points whose handlers reach the same functions (1 to 10; default the repository's ui.chain_depth, else 6)"`
 	Repository string `json:"repository,omitempty" jsonschema:"project mode: the member (required when the project has several)"`
 	Limit      int    `json:"limit,omitempty" jsonschema:"callers per page (default 50, at most 500)"`
 	Cursor     string `json:"cursor,omitempty" jsonschema:"next_cursor of a previous page"`
@@ -325,9 +328,22 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 	if err != nil {
 		return err
 	}
+	tier := orDefault(in.Tier, "fact")
+	if tier != "fact" && tier != "inferred" && tier != "all" {
+		return badRequest("tier must be fact, inferred or all, not %q", tier)
+	}
 	tagRow("MC-2")
 	e.Request["transport"], e.Request["method"], e.Request["path_prefix"], e.Request["scope"], e.Request["detail"], e.Request["limit"], e.Request["cursor"] = transport, in.Method, in.PathPrefix, scope, detail, n, in.Cursor
 	q := url.Values{"transport": {transport}, "scope": {scope}}
+	if transport == "cli" || transport == "mcp" {
+		// MC-38: the tier of CLI and MCP records; the call transports
+		// have none.
+		tagRow("MC-38")
+		e.Request["tier"] = tier
+		q.Set("tier", tier)
+	} else if in.Tier != "" {
+		return badRequest("tier applies to the cli and mcp transports only")
+	}
 	if s.opt.Project != nil {
 		_, repo, err := s.member(in.Repository, false)
 		if err != nil {
@@ -355,7 +371,8 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 		val := t[k]
 		switch k {
 		case "endpoints":
-		case "transport", "frameworks", "endpoint_count", "never_called", "calls", "roots", "openapi", "never_called_in_project", "possibly_called_in_project", "project_linked_calls":
+		case "transport", "frameworks", "endpoint_count", "never_called", "calls", "roots", "openapi", "never_called_in_project", "possibly_called_in_project", "project_linked_calls",
+			"fact_count", "inferred_count", "refined_count", "program_count":
 			summary[k] = val
 		case "precision", "callers_precision":
 			summary[k] = val
@@ -365,6 +382,14 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 			// version, so the null count and empty list are not "none".
 			summary[k] = val
 			e.unknown(entryRow(transport), "not_extracted", str(val), nil)
+		case "languages_not_read", "languages_read":
+			summary[k] = val
+		case "partial":
+			// API row EF-36: the repository also holds code in languages
+			// no merged family reads, so the list covers only the read
+			// ones and is not "none" for the others.
+			summary[k] = val
+			e.unknown(entryRow(transport), "languages_not_read", str(val), nil)
 		case "calls_modelled":
 			// True for the call transports (implied, left out); false for
 			// CLI commands and MCP tools (MC-34, MC-35).
@@ -377,6 +402,12 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 		}
 	}
 	e.Summary = summary
+	// MC-38: every assumption an inferred row names, with its text.
+	texts := map[string]string{}
+	for _, a := range listOf(v["assumptions"]) {
+		m, _ := a.(map[string]any)
+		texts[str(m["id"])] = str(m["text"])
+	}
 	var byMethod []map[string]any
 	for _, r := range rows {
 		row, _ := r.(map[string]any)
@@ -407,6 +438,36 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 		for _, f := range listOf(row["flags"]) {
 			e.label("flag", str(f))
 		}
+		if t := str(row["tier"]); t != "" {
+			// MC-38: an inferred row carries its assumption texts.
+			e.label("record_tier", t)
+			if list := entryAssumed(e, row["assumes"], texts, "MC-38"); len(list) > 0 {
+				row["assumption_texts"] = list
+			}
+			if band := str(row["evidence"]); band != "" {
+				// The evidence band in words (row EF-17).
+				count, _ := strconv.Atoi(str(row["adjudicated"]))
+				row["evidence_label"] = entrypoint.EvidenceLabel(band, count)
+				e.label("evidence", band)
+			}
+			if row["refines"] != nil {
+				// Row EF-18: the inferred details of a fact record, not a
+				// record of their own.
+				e.label("record_tier", "refinement")
+			}
+		}
+		if ref, ok := row["refinement"].(map[string]any); ok {
+			// Row EF-18 (tier all): a fact row's inferred details, with
+			// their assumption texts and evidence band in words; the row
+			// stays a fact.
+			e.label("record_tier", "refined_fact")
+			if list := entryAssumed(e, ref["assumes"], texts, "MC-38"); len(list) > 0 {
+				ref["assumption_texts"] = list
+			}
+			if band := str(ref["evidence"]); band != "" {
+				e.label("evidence", band)
+			}
+		}
 		if row["prefix_unknown"] != nil {
 			// T033 row UP-36: path stays null; prefix_unknown is the
 			// known part with "…" for the prefix, never a full path.
@@ -424,7 +485,140 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 	if len(kept) == 0 && (in.Method != "" || in.PathPrefix != "") {
 		e.unknown("MC-11", "no_row_matches_filter", "no endpoint row of this transport and scope matches the filter (every served path compared): not proof that no such endpoint exists", nil)
 	}
+	if tier == "fact" && (transport == "cli" || transport == "mcp") && in.Method == "" && in.PathPrefix == "" {
+		return omitInferred(ctx, s, e, q)
+	}
 	return nil
+}
+
+// omitInferred is row MC-41: a fact answer of the cli or mcp endpoints
+// leaves out the inferred records and the inferred details of fact
+// records (API rows EF-31, EF-37); it names in omitted how many there are
+// and how to get them, only when there are any. The counts come from the
+// view's inferred answer for the same scope and repository (a fact answer
+// states fact counts only, row EF-31).
+func omitInferred(ctx context.Context, s *Server, e *Envelope, q url.Values) error {
+	iq := url.Values{}
+	for k, v := range q {
+		iq[k] = v
+	}
+	iq.Set("tier", "inferred")
+	raw, err := s.reader.Read(ctx, "/api/v0/api/endpoints", iq)
+	if err != nil {
+		return err
+	}
+	v, err := decode(raw)
+	if err != nil {
+		return err
+	}
+	ts, _ := v["transports"].([]any)
+	if len(ts) != 1 {
+		return fmt.Errorf("endpoints view answered %d transports for tier inferred", len(ts))
+	}
+	t, _ := ts[0].(map[string]any)
+	inferred, _ := asInt(t["inferred_count"])
+	refined, _ := asInt(t["refined_count"])
+	if inferred > 0 {
+		tagRow("MC-41")
+		e.omitHow("inferred_records", fmt.Sprintf("%s only under named assumptions: call endpoints with tier=all (each row marked) or tier=inferred; each carries its assumption texts and an evidence band; verify a claim against the code with source",
+			countPhrase(inferred, "record holds", "records hold")))
+	}
+	if refined > 0 {
+		// What the refinements add, by attribute (handler_identity goes
+		// with handler).
+		added := map[string]string{}
+		for _, r := range listOf(t["endpoints"]) {
+			row, _ := r.(map[string]any)
+			if row["refines"] == nil {
+				continue
+			}
+			if adds, ok := row["adds"].(map[string]any); ok {
+				for k := range adds {
+					if k != "handler_identity" {
+						added[k] = k
+					}
+				}
+			}
+		}
+		what := ""
+		if len(added) > 0 {
+			what = " (" + strings.Join(sortedStrings(added), ", ") + ")"
+		}
+		tagRow("MC-41")
+		e.omitHow("refinements", fmt.Sprintf("the inferred details of %s%s: call endpoints with tier=all (attached to each fact row as refinement, with its assumption texts) or tier=inferred (rows marked refines)",
+			countPhrase(refined, "fact record", "fact records"), what))
+	}
+	return nil
+}
+
+// countPhrase is n with the singular or plural phrase.
+func countPhrase(n int, one, many string) string {
+	if n == 1 {
+		return "1 " + one
+	}
+	return strconv.Itoa(n) + " " + many
+}
+
+// sharesCodeOf maps the endpoint's "shares code with" section (MC-40):
+// the depth used is echoed in the request; an inferred entry keeps the
+// endpoint's own assumptions (self_assumes, self_assumption_texts) apart
+// from the listed entry point's (entry_assumes, entry_assumption_texts),
+// both under MC-40 in the envelope's assumptions, so an inferred
+// endpoint's assumptions are never read as the entry's; the list is a
+// lower bound, said as an unknown.
+func sharesCodeOf(e *Envelope, val any) any {
+	m, ok := val.(map[string]any)
+	if !ok {
+		return val
+	}
+	tagRow("MC-40")
+	e.Request["depth"] = m["depth"]
+	for _, raw := range listOf(m["entries"]) {
+		entry, _ := raw.(map[string]any)
+		if entry == nil {
+			continue
+		}
+		e.label("record_tier", str(entry["tier"]))
+		for _, side := range []string{"self", "entry"} {
+			key := side + "_assumptions"
+			texts := map[string]string{}
+			var ids []any
+			for _, a := range listOf(entry[key]) {
+				am, _ := a.(map[string]any)
+				texts[str(am["id"])] = str(am["text"])
+				ids = append(ids, am["id"])
+			}
+			delete(entry, key)
+			if len(ids) > 0 {
+				entry[side+"_assumes"] = ids
+				entry[side+"_assumption_texts"] = entryAssumed(e, ids, texts, "MC-40")
+			}
+		}
+	}
+	if capped, _ := m["capped"].(bool); capped {
+		e.unknown("MC-40", "shares_code_capped", "the walk reached its member cap: entry points beyond it are not listed", nil)
+	}
+	e.unknown("MC-40", "shares_code_lower_bound", str(m["note"]), nil)
+	return m
+}
+
+// entryAssumed returns the texts of a CLI or MCP record's assumption ids
+// (texts from the view's list) and adds each to the envelope's
+// assumptions under row. An id the view gave no text is passed on as
+// not modelled, with no meaning claimed.
+func entryAssumed(e *Envelope, ids any, texts map[string]string, row string) []any {
+	var out []any
+	for _, raw := range listOf(ids) {
+		id := str(raw)
+		text, ok := texts[id]
+		if !ok || text == "" {
+			e.notModelled("assumption "+id, id)
+			text = "not in the assumption list: no meaning claimed"
+		}
+		e.addAssumption(Assumption{ID: id, Text: text, Row: row})
+		out = append(out, text)
+	}
+	return out
 }
 
 // entryRow is the endpoints row of a transport without callers.
@@ -485,9 +679,15 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 	if err != nil {
 		return err
 	}
+	if in.Depth != 0 && (in.Depth < 1 || in.Depth > traverse.MaxDepth) {
+		return badRequest("depth must be 1 to %d, not %d", traverse.MaxDepth, in.Depth)
+	}
 	tagRow("MC-2")
 	e.Request["target"], e.Request["scope"], e.Request["detail"], e.Request["limit"], e.Request["cursor"] = in.Target, scope, detail, n, in.Cursor
 	q := url.Values{"scope": {scope}}
+	if in.Depth != 0 {
+		q.Set("depth", strconv.Itoa(in.Depth))
+	}
 	_, repo, err := s.member(in.Repository, false)
 	if err != nil {
 		return err
@@ -576,6 +776,55 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 			}
 		case "transport", "model_tables", "near_misses_incomplete":
 			out[k] = val
+		case "evidence", "adjudicated", "evidence_label":
+			// The evidence band of an inferred record (row EF-17).
+			out[k] = val
+		case "tier", "version_read", "releases_read":
+			// MC-38: a CLI command's or MCP tool's tier, before the rest
+			// (releases_read: every library release an inferred record read
+			// under EA-2 when it read more than one).
+			out[k] = val
+			if k == "tier" {
+				e.label("record_tier", str(val))
+			}
+		case "assumes":
+			out[k] = val
+		case "premise":
+			// MC-44: the record's standing premise, stated once in the
+			// envelope's assumptions (API row EF-38).
+			e.entryPremise()
+		case "shares_code":
+			out[k] = sharesCodeOf(e, val)
+		case "refinement":
+			// Row EF-18: a fact record's inferred details; the record
+			// stays a fact (its tier), the details carry their own
+			// assumptions with their texts.
+			if ref, ok := val.(map[string]any); ok {
+				texts := map[string]string{}
+				var ids []any
+				for _, a := range listOf(ref["assumptions"]) {
+					m, _ := a.(map[string]any)
+					texts[str(m["id"])] = str(m["text"])
+					ids = append(ids, m["id"])
+				}
+				delete(ref, "assumptions")
+				ref["assumption_texts"] = entryAssumed(e, ids, texts, "MC-38")
+				e.label("record_tier", "refined_fact")
+			}
+			out[k] = val
+		case "inferred_handler":
+			// Row EF-18: the handler a fact record's refinement adds,
+			// under the refinement's assumptions.
+			out[k] = handlerOf(e, val)
+		case "assumptions":
+			texts := map[string]string{}
+			var ids []any
+			for _, a := range listOf(val) {
+				m, _ := a.(map[string]any)
+				texts[str(m["id"])] = str(m["text"])
+				ids = append(ids, m["id"])
+			}
+			out["assumption_texts"] = entryAssumed(e, ids, texts, "MC-38")
 		case "calls_modelled":
 			// MC-37: false for a CLI command or MCP tool; true is implied.
 			if val == false {
@@ -1184,9 +1433,24 @@ func walkResult(e *Envelope, command string, r any, nodeAttrs map[string]map[str
 			out[k] = val
 		}
 	}
+	if list := listOf(m["entry_assumptions"]); len(list) > 0 {
+		// The inferred CLI commands and MCP tools a path rests on: the
+		// result is a "may" step with their assumption ids and texts
+		// (ADR 0103 Revision 4; T104 review RG, D1).
+		texts := map[string]string{}
+		var ids []any
+		for _, a := range list {
+			am, _ := a.(map[string]any)
+			texts[str(am["id"])] = str(am["text"])
+			ids = append(ids, am["id"])
+		}
+		row := map[string]string{"callers": "MC-14", "impact": "MC-16"}[command]
+		out["assumes"] = ids
+		out["assumption_texts"] = entryAssumed(e, ids, texts, row)
+	}
 	for _, k := range sortedKeys(m) {
 		switch k {
-		case "node", "distance", "provenance", "confidence", "path", "assumptions", "stale":
+		case "node", "distance", "provenance", "confidence", "path", "assumptions", "stale", "entry_assumptions":
 		default:
 			e.notModelled(command+".results."+k, m[k])
 		}
@@ -1308,6 +1572,14 @@ func (e *Envelope) linkAssumed(val any, row string) map[string]any {
 		e.originAssumed(origins, row)
 	}
 	return out
+}
+
+// entryPremise adds the standing premise of every CLI and MCP record
+// (MC-44: entrypoint.Premise, API row EF-38) to the envelope's
+// assumptions, once, for an answer that includes a CLI command or MCP
+// tool, fact or inferred.
+func (e *Envelope) entryPremise() {
+	e.addAssumption(Assumption{ID: entrypoint.Premise.ID, Text: entrypoint.Premise.Text, Row: "MC-44"})
 }
 
 // addAssumption adds a to the envelope's assumptions once (by id and

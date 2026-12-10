@@ -6,6 +6,17 @@
       "impact": {
         "caps": [],
         "depth": 3,
+        "entry_points": [
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "route",
+            "node": "route:py/app/main.py#POST%20%2Fusers",
+            "provenance": "fact",
+            "wording": "through request body (fact) model Address"
+          }
+        ],
         "paths": [
           {
             "claim": "depends on",
@@ -89,6 +100,26 @@
       "impact": {
         "caps": [],
         "depth": 3,
+        "entry_points": [
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "route",
+            "node": "route:py/app/main.py#GET%20%2Fusers%2F%7Buser_id%7D",
+            "provenance": "fact",
+            "wording": "through response (fact) model UserBase"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "route",
+            "node": "route:py/app/main.py#POST%20%2Fusers",
+            "provenance": "fact",
+            "wording": "through request body (fact) and response (fact) model UserBase"
+          }
+        ],
         "paths": [
           {
             "claim": "depends on",
@@ -245,6 +276,26 @@
       "impact": {
         "caps": [],
         "depth": 3,
+        "entry_points": [
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "route",
+            "node": "route:go/main.go#GET%20%2Forders%2F%3Aid",
+            "provenance": "fact",
+            "wording": "through response (returned) model Money"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "route",
+            "node": "route:go/main.go#POST%20%2Forders",
+            "provenance": "fact",
+            "wording": "through response (returned) model Money"
+          }
+        ],
         "paths": [
           {
             "claim": "depends on",
@@ -383,6 +434,17 @@
       "impact": {
         "caps": [],
         "depth": 3,
+        "entry_points": [
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "route",
+            "node": "route:go/main.go#GET%20%2Fhealth",
+            "provenance": "fact",
+            "wording": "through response (returned) model Status"
+          }
+        ],
         "paths": [
           {
             "claim": "depends on",
@@ -466,6 +528,17 @@
       "impact": {
         "caps": [],
         "depth": 3,
+        "entry_points": [
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "route",
+            "node": "route:web/src/app.ts#GET%20%2Fpets%2F%3Aid",
+            "provenance": "fact",
+            "wording": "through response (returned) model Pet"
+          }
+        ],
         "paths": [
           {
             "claim": "depends on",
@@ -707,6 +780,17 @@
       "impact": {
         "caps": [],
         "depth": 3,
+        "entry_points": [
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "route",
+            "node": "route:web/src/app.ts#POST%20%2Fpets%2Fchecked",
+            "provenance": "fact",
+            "wording": "through request body (fact) model NewPet"
+          }
+        ],
         "paths": [
           {
             "claim": "depends on",
@@ -1391,7 +1475,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-67"
+        "version": "extractors-68"
       },
       "finished_at": "\u003ctime-1\u003e",
       "gaps": [],
@@ -1402,7 +1486,7 @@
       "repository": "fixture",
       "run": "\u003crun-1\u003e"
     },
-    "contract_version": "T019-r9",
+    "contract_version": "T019-r10",
     "extractor_changed": false,
     "extractor_recheck": null,
     "file_metadata_only": 0,
@@ -1639,7 +1723,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-67"
+        "version": "extractors-68"
       },
       "finished_at": "\u003ctime-2\u003e",
       "gaps": [],
@@ -1653,8 +1737,6 @@
     "head_commit_differs": false,
     "locations": 0,
     "not_extracted": [
-      "cli_commands",
-      "mcp_tools",
       "architecture"
     ],
     "partial": false,

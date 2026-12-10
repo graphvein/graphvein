@@ -1,0 +1,161 @@
+// Added by scripts/oracle/entry_go/run.sh to a scratch copy of
+// github.com/spf13/cobra (never to the module cache or the repository).
+// ExecuteC calls oracleDump after the implicit commands are added and
+// the group check ran, and before the arguments are parsed: the dump is
+// the tree cobra would dispatch on, and ExecuteC then returns without
+// running a handler. Written for the oldest cobra the oracle builds (go
+// 1.12 language level): no generics, no any.
+
+package cobra
+
+import (
+	"encoding/json"
+	"os"
+	"reflect"
+	"runtime"
+	"strings"
+)
+
+// oracleProgram is the root whose ExecuteC is running: a panic in the
+// group check names its program through OracleProgram.
+var oracleProgram string
+
+// OracleProgram returns the name of the root whose ExecuteC ran last.
+func OracleProgram() string { return oracleProgram }
+
+type oracleCommand struct {
+	Path       []string `json:"path"`
+	Aliases    []string `json:"aliases"`
+	Hidden     bool     `json:"hidden"`
+	Deprecated bool     `json:"deprecated"`
+	Runnable   bool     `json:"runnable"`
+	Handler    string   `json:"handler"`
+}
+
+// OracleEvent appends one event to the file $ENTRY_ORACLE_EVENTS.
+func OracleEvent(ev map[string]interface{}) {
+	name := os.Getenv("ENTRY_ORACLE_EVENTS")
+	if name == "" {
+		return
+	}
+	ev["probe"] = os.Getenv("ENTRY_ORACLE_PROBE")
+	ev["call"] = os.Getenv("ENTRY_ORACLE_CALL")
+	ev["mode"] = os.Getenv("ENTRY_ORACLE_MODE")
+	ev["run"] = os.Getenv("ENTRY_ORACLE_RUN")
+	ev["module"] = os.Getenv("ENTRY_ORACLE_MODULE")
+	ev["library_version"] = os.Getenv("ENTRY_ORACLE_COBRA")
+	f, err := os.OpenFile(name, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	_ = json.NewEncoder(f).Encode(ev)
+}
+
+func oracleFuncName(f interface{}) string {
+	v := reflect.ValueOf(f)
+	if !v.IsValid() || v.IsNil() {
+		return ""
+	}
+	fn := runtime.FuncForPC(v.Pointer())
+	if fn == nil {
+		return ""
+	}
+	return fn.Name()
+}
+
+// oracleHandler is the function cobra dispatches to: RunE first, else Run.
+func oracleHandler(c *Command) string {
+	if c.RunE != nil {
+		return oracleFuncName(c.RunE)
+	}
+	if c.Run != nil {
+		return oracleFuncName(c.Run)
+	}
+	return ""
+}
+
+// oracleImplicit reports a command cobra itself added: its handler is a
+// function of cobra (help), or it has no handler and every child's
+// handler is (completion and its shells).
+func oracleImplicit(c *Command) bool {
+	const lib = "github.com/spf13/cobra."
+	if h := oracleHandler(c); h != "" {
+		return strings.HasPrefix(h, lib)
+	}
+	if len(c.Commands()) == 0 {
+		return false
+	}
+	for _, ch := range c.Commands() {
+		if !strings.HasPrefix(oracleHandler(ch), lib) {
+			return false
+		}
+	}
+	return true
+}
+
+// oracleDispatch runs cobra's own dispatch (Find) for each implicit
+// command's word, before anything else reads the tree (Commands() sorts
+// the children in place): the word reaches the implicit command, a user
+// command that shadows it (a child named or aliased help is found first),
+// or nothing. Each entry is the path reached and its handler.
+func (c *Command) oracleDispatch() map[string]interface{} {
+	out := map[string]interface{}{}
+	for _, word := range []string{"help", "completion"} {
+		got, _, err := c.Find([]string{word})
+		entry := map[string]interface{}{"path": []string{}, "handler": "", "implicit": false}
+		if err == nil && got != nil && got != c {
+			path := strings.TrimPrefix(got.CommandPath(), c.Name()+" ")
+			entry["path"] = strings.Split(path, " ")
+			entry["handler"] = oracleHandler(got)
+			entry["implicit"] = oracleImplicit(got)
+		}
+		out[word] = entry
+	}
+	return out
+}
+
+func (c *Command) oracleDump() bool {
+	if os.Getenv("ENTRY_ORACLE_EVENTS") == "" {
+		return false
+	}
+	dispatch := c.oracleDispatch()
+	cmds := []oracleCommand{}
+	var walk func(x *Command, path []string)
+	walk = func(x *Command, path []string) {
+		aliases := x.Aliases
+		if aliases == nil {
+			aliases = []string{}
+		}
+		cmds = append(cmds, oracleCommand{Path: path, Aliases: aliases, Hidden: x.Hidden, Deprecated: x.Deprecated != "", Runnable: x.Runnable(), Handler: oracleHandler(x)})
+		for _, ch := range x.Commands() {
+			walk(ch, append(append([]string{}, path...), ch.Name()))
+		}
+	}
+	walk(c, []string{})
+	// The implicit commands the program serves: in the tree and reached
+	// by their own word (a user child named or aliased help shadows the
+	// implicit help, T104 review RG, A5 and C3).
+	defaults := []string{}
+	for _, ch := range c.Commands() {
+		if !oracleImplicit(ch) {
+			continue
+		}
+		if d, ok := dispatch[ch.Name()].(map[string]interface{}); ok && d["implicit"] != true {
+			continue
+		}
+		defaults = append(defaults, ch.Name())
+	}
+	findOK := true
+	for _, x := range cmds {
+		if len(x.Path) == 0 {
+			continue
+		}
+		got, _, err := c.Find(x.Path)
+		if err != nil || got == nil || got.CommandPath() != c.Name()+" "+strings.Join(x.Path, " ") {
+			findOK = false
+		}
+	}
+	OracleEvent(map[string]interface{}{"event": "execute", "kind": "cobra", "program": c.Name(), "commands": cmds, "defaults": defaults, "dispatch": dispatch, "find_ok": findOK})
+	return true
+}

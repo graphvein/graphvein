@@ -1,0 +1,284 @@
+{
+  "api_version": 0,
+  "components": [
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 1,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 0,
+        "routes": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": ".",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": ".",
+      "kinds": [
+        "unassigned_files"
+      ],
+      "manifests": [],
+      "markers": [],
+      "name": "unassigned",
+      "reason": "files under no package manifest",
+      "rows": [
+        "CK7"
+      ],
+      "state": "unassigned",
+      "visibility": "shown"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 2,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "go",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "go",
+      "inferred_kinds": [
+        {
+          "adjudicated": 0,
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-6"
+          ],
+          "assumptions": [
+            {
+              "id": "EA-2",
+              "text": "The library code the program is built with (installed, vendored or replaced) behaves like the release that was read."
+            },
+            {
+              "id": "EA-3",
+              "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+            },
+            {
+              "id": "EA-6",
+              "text": "Nothing outside the repository changes the program's arguments before it parses them."
+            }
+          ],
+          "commands": 2,
+          "evidence": "unchecked",
+          "evidence_label": "not yet checked on real code",
+          "kind": "cli",
+          "records": 2,
+          "row": "CK10",
+          "text": "2 commands, all inferred",
+          "tier": "inferred"
+        }
+      ],
+      "kinds": [
+        "binary"
+      ],
+      "manifests": [
+        {
+          "ecosystem": "go",
+          "file": "go/go.mod",
+          "name": "example.com/entrytool",
+          "package": "package:go/go.mod#example.com%2Fentrytool",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "example.com/entrytool",
+      "reason": null,
+      "rows": [
+        "CK10",
+        "CK5"
+      ],
+      "state": "read",
+      "visibility": "shown"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 2,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "js",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "js",
+      "kinds": [
+        "binary"
+      ],
+      "manifests": [
+        {
+          "ecosystem": "npm",
+          "file": "js/package.json",
+          "name": "entry-js",
+          "package": "package:js/package.json#entry-js",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "entry-js",
+      "reason": null,
+      "rows": [
+        "CK5"
+      ],
+      "state": "read",
+      "visibility": "shown"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 3,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "py",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "py",
+      "inferred_kinds": [
+        {
+          "adjudicated": 180,
+          "assumes": [
+            "EA-4"
+          ],
+          "assumptions": [
+            {
+              "id": "EA-4",
+              "text": "Middleware and hooks on the server pass calls to the registered handler, apart from calls they reject (for example failed authentication), and do not hide, rename or replace tools."
+            }
+          ],
+          "evidence": "checked",
+          "evidence_label": "checked on 180 claims",
+          "kind": "mcp_server",
+          "records": 1,
+          "row": "CK11",
+          "text": "1 tool, all inferred",
+          "tier": "inferred"
+        }
+      ],
+      "kinds": [
+        "binary"
+      ],
+      "manifests": [
+        {
+          "ecosystem": "python",
+          "file": "py/pyproject.toml",
+          "name": "entry-py",
+          "package": "package:py/pyproject.toml#entry-py",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "entry-py",
+      "reason": null,
+      "rows": [
+        "CK11",
+        "CK5"
+      ],
+      "state": "read",
+      "visibility": "shown"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 2,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "rs",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "rs",
+      "kinds": [
+        "binary"
+      ],
+      "manifests": [
+        {
+          "ecosystem": "cargo",
+          "file": "rs/Cargo.toml",
+          "name": "entry-rs",
+          "package": "package:rs/Cargo.toml#entry-rs",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "entry-rs",
+      "reason": null,
+      "rows": [
+        "CK5"
+      ],
+      "state": "read",
+      "visibility": "shown"
+    }
+  ],
+  "databases": [],
+  "documents": [],
+  "frameworks_not_read": {
+    "frameworks": [],
+    "known": true,
+    "reason": null
+  },
+  "ghosts": [],
+  "hidden": {
+    "configured_components": 0,
+    "docs_components": 0,
+    "test_components": 0,
+    "test_edges": {}
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-68"
+    }
+  },
+  "libraries": {
+    "components": [],
+    "links_in": 0,
+    "links_out": 0
+  },
+  "links": [],
+  "manifests": "read",
+  "not_drawn": {
+    "calls": 2
+  },
+  "not_proven": [],
+  "notice": null,
+  "repository": "entryinferred",
+  "scope": "production",
+  "stubs": []
+}

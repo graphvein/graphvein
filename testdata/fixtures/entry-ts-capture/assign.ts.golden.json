@@ -1,0 +1,179 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Hoisted": true,
+          "Import": 2,
+          "Kind": "import",
+          "Names": [
+            "Command"
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            36
+          ]
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "program"
+          ],
+          "Span": [
+            3,
+            6,
+            3,
+            29
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          4,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "new",
+            "Object": {
+              "Kind": "ident",
+              "Name": "Command"
+            }
+          },
+          "Hash": "sha256:52140a632fe7b1bbd98b6fea9e7f387586933b8c6dd9f54c1d7ac628e2f050ef",
+          "Span": [
+            3,
+            16,
+            3,
+            29
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            17
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            36
+          ]
+        },
+        {
+          "Span": [
+            3,
+            0,
+            3,
+            30
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        4,
+        0
+      ],
+      "Uses": [
+        {
+          "Name": "program",
+          "Span": [
+            1,
+            9,
+            1,
+            16
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Command",
+          "Span": [
+            3,
+            20,
+            3,
+            27
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "import",
+  "Libraries": [
+    "commander"
+  ],
+  "Module": true,
+  "Modules": [
+    {
+      "Func": 1,
+      "Kind": "export_assign",
+      "Span": [
+        1,
+        0,
+        1,
+        17
+      ],
+      "Value": {
+        "Kind": "ident",
+        "Name": "program"
+      }
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "Command",
+          "Name": "Command"
+        }
+      ],
+      "Source": "commander",
+      "Span": [
+        2,
+        0,
+        2,
+        36
+      ]
+    }
+  ]
+}

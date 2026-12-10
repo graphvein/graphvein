@@ -50,6 +50,7 @@ import { familyName, fileChip, scopeChip } from "@/components/precision/words";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSource } from "@/hooks/useSource";
 import { useEditor } from "@/hooks/useEditor";
+import { entryDisplayName } from "@/lib/entryAssumptions";
 import { presentIde } from "@/lib/ide";
 import { cn } from "@/lib/utils";
 
@@ -99,6 +100,8 @@ function runKey(r: SourceResponse): string {
 export function kindLabel(kind: string): string {
   if (kind === "ipc_call") return "IPC call";
   if (kind === "action_call") return "Action use";
+  if (kind === "cli_command") return "CLI command";
+  if (kind === "mcp_tool") return "MCP tool";
   const words = kind.replace(/_/g, " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
@@ -481,7 +484,9 @@ export function CodePeek({ id, client = httpSourceClient, expectedRun, stale, ti
 
   const node = shown?.node ?? null;
   const s = shown?.source ?? null;
-  const name = title ?? (node !== null ? node.qualified_name || node.name : null);
+  // A CLI command or MCP tool is named as the user types it (T104), never
+  // by its node's internal name ("TOOL search_docs").
+  const name = title ?? (node !== null ? (entryDisplayName(node) ?? (node.qualified_name || node.name)) : null);
   const hasLines = s !== null && s.lines.length > 0;
   const h = s !== null && HIGHLIGHT_STATES.includes(s.state) ? s.highlight : null;
   const loc = h !== null ? `${String(h.start_line)}:${String(h.start_column + 1)}` : node?.span !== null && node?.span !== undefined ? String(node.span.start_line) : null;

@@ -1,0 +1,967 @@
+{
+  "Classes": [
+    {
+      "Func": 1,
+      "Name": "Klass",
+      "Span": [
+        14,
+        7,
+        14,
+        21
+      ],
+      "Use": "declared"
+    }
+  ],
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Hoisted": true,
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "T"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            46
+          ]
+        },
+        {
+          "Hoisted": true,
+          "Import": 2,
+          "Kind": "import",
+          "Names": [
+            "Command",
+            "Option",
+            "Alias"
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            67
+          ]
+        },
+        {
+          "Hoisted": true,
+          "Import": 3,
+          "Kind": "import",
+          "Names": [
+            "yargsNs"
+          ],
+          "Span": [
+            3,
+            0,
+            3,
+            33
+          ]
+        },
+        {
+          "Hoisted": true,
+          "Import": 4,
+          "Kind": "import",
+          "Names": [
+            "def",
+            "named",
+            "str"
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            59
+          ]
+        },
+        {
+          "Hoisted": true,
+          "Import": 6,
+          "Kind": "import",
+          "Names": [
+            "fs"
+          ],
+          "Span": [
+            6,
+            0,
+            6,
+            26
+          ]
+        },
+        {
+          "Import": 7,
+          "Kind": "import",
+          "Names": [
+            "Inner"
+          ],
+          "Span": [
+            7,
+            0,
+            7,
+            27
+          ],
+          "Value": {
+            "Kind": "member",
+            "Name": "Inner",
+            "Object": {
+              "Kind": "ident",
+              "Name": "Space"
+            }
+          }
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "a"
+          ],
+          "Span": [
+            12,
+            13,
+            12,
+            18
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "number",
+            "Value": "1"
+          }
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "b"
+          ],
+          "Span": [
+            12,
+            20,
+            12,
+            37
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        },
+        {
+          "Func": 2,
+          "Hoisted": true,
+          "Kind": "function",
+          "Names": [
+            "exported"
+          ],
+          "Span": [
+            13,
+            7,
+            13,
+            29
+          ]
+        },
+        {
+          "Class": 1,
+          "Kind": "class",
+          "Names": [
+            "Klass"
+          ],
+          "Span": [
+            14,
+            7,
+            14,
+            21
+          ],
+          "TDZ": true
+        },
+        {
+          "Func": 3,
+          "Kind": "namespace",
+          "Names": [
+            "Space"
+          ],
+          "Span": [
+            17,
+            0,
+            19,
+            1
+          ]
+        },
+        {
+          "Kind": "enum",
+          "Names": [
+            "Kind"
+          ],
+          "Span": [
+            20,
+            0,
+            20,
+            26
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          21,
+          0
+        ],
+        [
+          14,
+          19,
+          14,
+          21
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Kind": "class"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "new",
+            "Object": {
+              "Kind": "ident",
+              "Name": "Command"
+            }
+          },
+          "Hash": "sha256:52140a632fe7b1bbd98b6fea9e7f387586933b8c6dd9f54c1d7ac628e2f050ef",
+          "Span": [
+            12,
+            24,
+            12,
+            37
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "default"
+              }
+            ],
+            "Kind": "new",
+            "Object": {
+              "Kind": "ident",
+              "Name": "Command"
+            }
+          },
+          "Hash": "sha256:e346d18709161d806137a1867d9fa9036380a73f7b9fcb87f11aa2da6c2276fd",
+          "Span": [
+            15,
+            15,
+            15,
+            37
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "def"
+            }
+          },
+          "Hash": "sha256:2673ffb92d626010c045c006b1ec3493a81771e9a5753228938e1b914b906640",
+          "Span": [
+            20,
+            16,
+            20,
+            21
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            46
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            67
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            3,
+            0,
+            3,
+            33
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            59
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            5,
+            0,
+            5,
+            16
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            6,
+            0,
+            6,
+            26
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            7,
+            0,
+            7,
+            27
+          ]
+        },
+        {
+          "Next": [
+            9
+          ],
+          "Span": [
+            8,
+            0,
+            8,
+            33
+          ]
+        },
+        {
+          "Next": [
+            10
+          ],
+          "Span": [
+            9,
+            0,
+            9,
+            22
+          ]
+        },
+        {
+          "Next": [
+            11
+          ],
+          "Span": [
+            10,
+            0,
+            10,
+            36
+          ]
+        },
+        {
+          "Next": [
+            12
+          ],
+          "Span": [
+            11,
+            0,
+            11,
+            33
+          ]
+        },
+        {
+          "Next": [
+            13
+          ],
+          "Span": [
+            12,
+            0,
+            12,
+            38
+          ]
+        },
+        {
+          "Next": [
+            14
+          ],
+          "Span": [
+            13,
+            0,
+            13,
+            29
+          ]
+        },
+        {
+          "Next": [
+            15
+          ],
+          "Span": [
+            14,
+            0,
+            14,
+            21
+          ]
+        },
+        {
+          "Next": [
+            16
+          ],
+          "Span": [
+            15,
+            0,
+            15,
+            38
+          ]
+        },
+        {
+          "Next": [
+            17
+          ],
+          "Span": [
+            16,
+            0,
+            16,
+            18
+          ]
+        },
+        {
+          "Next": [
+            18
+          ],
+          "Span": [
+            17,
+            0,
+            19,
+            1
+          ]
+        },
+        {
+          "Span": [
+            20,
+            0,
+            20,
+            26
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Shapes": [
+        {
+          "Form": "expression statement internal_module",
+          "Span": [
+            17,
+            0,
+            19,
+            1
+          ]
+        },
+        {
+          "Form": "internal_module",
+          "Span": [
+            17,
+            0,
+            19,
+            1
+          ]
+        },
+        {
+          "Form": "enum_declaration",
+          "Span": [
+            20,
+            0,
+            20,
+            26
+          ]
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        21,
+        0
+      ],
+      "Uses": [
+        {
+          "Name": "Space",
+          "Span": [
+            7,
+            15,
+            7,
+            20
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Command",
+          "Span": [
+            12,
+            28,
+            12,
+            35
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Command",
+          "Span": [
+            15,
+            19,
+            15,
+            26
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "def",
+          "Span": [
+            20,
+            16,
+            20,
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          13,
+          27,
+          13,
+          29
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "exported",
+      "Parent": 1,
+      "Span": [
+        13,
+        7,
+        13,
+        29
+      ],
+      "Use": "declared"
+    },
+    {
+      "Bindings": [
+        {
+          "Kind": "const",
+          "Names": [
+            "Inner"
+          ],
+          "Span": [
+            18,
+            15,
+            18,
+            24
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "number",
+            "Value": "1"
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          17,
+          16,
+          19,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            18,
+            2,
+            18,
+            25
+          ]
+        }
+      ],
+      "Kind": "namespace",
+      "Name": "Space",
+      "Parent": 1,
+      "Span": [
+        17,
+        0,
+        19,
+        1
+      ],
+      "Use": "called"
+    }
+  ],
+  "Gate": "import",
+  "Libraries": [
+    "commander",
+    "yargs"
+  ],
+  "Module": true,
+  "Modules": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "T",
+          "Name": "Command"
+        }
+      ],
+      "Source": "commander",
+      "Span": [
+        1,
+        0,
+        1,
+        46
+      ],
+      "TypeOnly": true
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "Command",
+          "Name": "Command"
+        },
+        {
+          "Local": "Option",
+          "Name": "Option",
+          "TypeOnly": true
+        },
+        {
+          "Local": "Alias",
+          "Name": "Command"
+        }
+      ],
+      "Source": "commander",
+      "Span": [
+        2,
+        0,
+        2,
+        67
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Namespace": "yargsNs",
+      "Source": "yargs",
+      "Span": [
+        3,
+        0,
+        3,
+        33
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "def",
+          "Name": "default"
+        },
+        {
+          "Local": "named",
+          "Name": "named"
+        },
+        {
+          "Local": "str",
+          "Name": "string-name"
+        }
+      ],
+      "Source": "./local",
+      "Span": [
+        4,
+        0,
+        4,
+        59
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Source": "./side",
+      "Span": [
+        5,
+        0,
+        5,
+        16
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "import_equals",
+      "Names": [
+        {
+          "Local": "fs",
+          "Name": "="
+        }
+      ],
+      "Source": "fs",
+      "Span": [
+        6,
+        0,
+        6,
+        26
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "import_alias",
+      "Names": [
+        {
+          "Local": "Inner",
+          "Name": "Inner"
+        }
+      ],
+      "Span": [
+        7,
+        0,
+        7,
+        27
+      ],
+      "Value": {
+        "Kind": "member",
+        "Name": "Inner",
+        "Object": {
+          "Kind": "ident",
+          "Name": "Space"
+        }
+      }
+    },
+    {
+      "Func": 1,
+      "Kind": "export",
+      "Names": [
+        {
+          "Local": "named",
+          "Name": "renamed"
+        },
+        {
+          "Local": "str",
+          "Name": "str"
+        }
+      ],
+      "Span": [
+        8,
+        0,
+        8,
+        33
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "export_from",
+      "Source": "./all",
+      "Span": [
+        9,
+        0,
+        9,
+        22
+      ],
+      "Star": true
+    },
+    {
+      "Func": 1,
+      "Kind": "export_from",
+      "Namespace": "everything",
+      "Source": "./all",
+      "Span": [
+        10,
+        0,
+        10,
+        36
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "export_from",
+      "Names": [
+        {
+          "Local": "x",
+          "Name": "y"
+        }
+      ],
+      "Source": "./other",
+      "Span": [
+        11,
+        0,
+        11,
+        33
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "export_decl",
+      "Names": [
+        {
+          "Local": "a",
+          "Name": "a"
+        },
+        {
+          "Local": "b",
+          "Name": "b"
+        }
+      ],
+      "Span": [
+        12,
+        0,
+        12,
+        38
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "export_decl",
+      "Names": [
+        {
+          "Local": "exported",
+          "Name": "exported"
+        }
+      ],
+      "Span": [
+        13,
+        0,
+        13,
+        29
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "export_decl",
+      "Names": [
+        {
+          "Local": "Klass",
+          "Name": "Klass"
+        }
+      ],
+      "Span": [
+        14,
+        0,
+        14,
+        21
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "export_default",
+      "Span": [
+        15,
+        0,
+        15,
+        38
+      ],
+      "Value": {
+        "Kind": "ref",
+        "Ref": 2
+      }
+    },
+    {
+      "Func": 1,
+      "Kind": "export",
+      "Names": [
+        {
+          "Local": "T",
+          "Name": "T"
+        }
+      ],
+      "Span": [
+        16,
+        0,
+        16,
+        18
+      ],
+      "TypeOnly": true
+    },
+    {
+      "Func": 3,
+      "Kind": "export_decl",
+      "Names": [
+        {
+          "Local": "Inner",
+          "Name": "Inner"
+        }
+      ],
+      "Span": [
+        18,
+        2,
+        18,
+        25
+      ]
+    }
+  ]
+}

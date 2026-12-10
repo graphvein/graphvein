@@ -602,6 +602,10 @@ export interface Step {
   /** A calls_route step's link assumptions (an origin nothing proves,
    * UP-V1, UP-V2; T033); empty on other steps. */
   link_assumptions: LinkAssumption[];
+  /** An I17..I19 step that rests on an inferred CLI command or MCP tool
+   * (T104 tiers, change-impact Revision 10): its assumptions (EA-n with
+   * their texts); empty on other steps. */
+  entry_assumptions: LinkAssumption[];
 }
 
 export interface ImpactPath {
@@ -638,6 +642,11 @@ export interface ImpactPath {
    * single-repository answer. */
   repository: string | null;
   assumptions: string[];
+  /** A path to a CLI command or MCP tool (T104): its name as the user
+   * types or sees it (program and path, tool name) and its own record
+   * tier; null from an older server and on other paths. */
+  label: string | null;
+  record_tier: string | null;
 }
 
 export interface BlindSpot {
@@ -685,8 +694,28 @@ export interface ChangesImpact extends ChangesHeader {
   unknowns: Unknowns;
   caps: string[];
   table_uses: TableUse[];
+  /** Row G9 (T104): every route, Tauri command, server action, CLI
+   * command and MCP tool the paths reach, one list ordered by kind; empty
+   * from an older server. */
+  entry_points: ReachedEntry[];
   total: number;
   next_cursor: string | null;
+}
+
+/** ReachedEntry is one entry point a change reaches (row G9). */
+export interface ReachedEntry {
+  node: string;
+  kind: string;
+  distance: number;
+  claim: string;
+  wording: string;
+  provenance: string;
+  confidence: number | null;
+  assumptions: LinkAssumption[];
+  /** A CLI command's or MCP tool's name as the user types or sees it and
+   * its own record tier; null for other kinds and from an older server. */
+  label: string | null;
+  record_tier: string | null;
 }
 
 function parseAccess(value: unknown, path: string): TableAccess | null {
@@ -755,6 +784,7 @@ function parseStep(value: unknown, path: string): Step {
     target_repository: optString(o, "target_repository", path),
     assumption: optString(o, "assumption", path),
     link_assumptions: parseLinkAssumptions(o.link_assumptions, `${path}.link_assumptions`),
+    entry_assumptions: parseLinkAssumptions(o.entry_assumptions, `${path}.entry_assumptions`),
   };
 }
 
@@ -804,6 +834,8 @@ export function parseImpactBody(obj: JSONObject, path: string): Omit<ChangesImpa
         route_withheld: o.route_withheld === true,
         repository: optString(o, "repository", p),
         assumptions: o.assumptions === undefined || o.assumptions === null ? [] : strings(o.assumptions, `${p}.assumptions`),
+        label: optString(o, "label", p),
+        record_tier: optString(o, "record_tier", p),
       };
     }),
     unknowns: {
@@ -826,6 +858,22 @@ export function parseImpactBody(obj: JSONObject, path: string): Omit<ChangesImpa
       }),
     },
     caps: strings(obj.caps, `${path}.caps`),
+    entry_points: (obj.entry_points === undefined || obj.entry_points === null ? [] : array(obj.entry_points, `${path}.entry_points`)).map((v, i) => {
+      const p = `${path}.entry_points[${String(i)}]`;
+      const o = object(v, p);
+      return {
+        node: str(o, "node", p),
+        kind: str(o, "kind", p),
+        distance: count(o, "distance", p),
+        claim: str(o, "claim", p),
+        wording: str(o, "wording", p),
+        provenance: str(o, "provenance", p),
+        confidence: typeof o.confidence === "number" ? o.confidence : null,
+        assumptions: parseLinkAssumptions(o.assumptions, `${p}.assumptions`),
+        label: optString(o, "label", p),
+        record_tier: optString(o, "record_tier", p),
+      };
+    }),
     table_uses: (obj.table_uses === undefined || obj.table_uses === null ? [] : array(obj.table_uses, `${path}.table_uses`)).map((v, i) => {
       const p = `${path}.table_uses[${String(i)}]`;
       const o = object(v, p);

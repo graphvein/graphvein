@@ -1,0 +1,43 @@
+{{define "feature"}}{{template "top" .}}{{with .Feature}}
+<main id="main" class="fpage wrap">
+  <nav class="fside" aria-label="Features">
+    <p class="fside-t"><a href="/#answers">What Graphvein answers</a></p>
+    {{- range .Side}}
+    <p class="fside-g">{{.Title}}</p>
+    <ul>{{range .Cards}}<li><a href="{{.Href}}"{{if eq .Href $.URL}} aria-current="page"{{end}}><span class="fside-i">{{template "icon" .Icon}}</span>{{.Label}}</a></li>{{end}}</ul>
+    {{- end}}
+  </nav>
+  <article class="fbody">
+    {{- if .Group}}<p class="fgroup">{{.Group}}</p>{{end}}
+    <h1>{{.Title}}{{if .New}} <span class="badge-new">New</span>{{end}}</h1>
+    <p class="flead">{{.Lead}}</p>
+    {{- if .Facts}}
+    <dl class="ffacts">{{range .Facts}}<div><dt>{{.Term}}</dt><dd>{{.Text}}</dd></div>{{end}}</dl>
+    {{- end}}
+    {{- range .Sections}}
+    <section class="fsec">
+      <h2>{{.Heading}}</h2>
+      {{- range .Paras}}
+      <p>{{.}}</p>
+      {{- end}}
+      {{- if .Points}}
+      <ul>{{range .Points}}<li>{{.}}</li>{{end}}</ul>
+      {{- end}}
+      {{- range .Shots}}
+      {{nocheck}}<figure class="shot">{{template "zoom" .}}<figcaption>{{.Caption}}</figcaption></figure>{{endcheck}}
+      {{- end}}
+      {{- with .Transcript}}
+      {{template "term" .}}
+      {{- end}}
+    </section>
+    {{- end}}
+    <section class="flimits" aria-labelledby="h-lim">
+      <h2 id="h-lim">What it does not do</h2>
+      <ul>{{range .Limits}}<li>{{.}}</li>{{end}}</ul>
+    </section>
+    {{- if .Related}}
+    <p class="frel">{{range $i, $r := .Related}}{{if $i}} · {{end}}<a href="{{$r.Href}}">{{$r.Text}} →</a>{{end}}</p>
+    {{- end}}
+  </article>
+</main>
+{{end}}{{template "bottom" .}}{{end}}

@@ -1,0 +1,11 @@
+{
+  "name": "r0-cls-mcp-in-handler",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "yargs": "18.2.0",
+    "zod": "3.25.76"
+  }
+}

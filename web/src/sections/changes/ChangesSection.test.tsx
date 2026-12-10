@@ -66,9 +66,10 @@ describe("Changes: summary, groups and counts equal the API", () => {
       const link = links.find((a) => a.getAttribute("href") === `#/changes?group=${g.group}`);
       expect(link?.textContent, g.group).toMatch(s.not_extracted.includes(g.group) ? /not extracted$/ : new RegExp(`${String(g.items)}$`));
     }
-    // T104 review (REVEF V2): CLI commands and MCP tools are not
-    // extracted in this release, so they never read "0".
-    for (const id of ["cli_commands", "mcp_tools", "architecture"]) {
+    // T104 review (REVEF V2): a group that is not extracted never reads
+    // "0" (CLI commands and MCP tools are read for the golden's
+    // TypeScript code since the TypeScript family merged).
+    for (const id of ["architecture"]) {
       expect(s.not_extracted, id).toContain(id);
       expect(links.find((a) => a.getAttribute("href") === `#/changes?group=${id}`)?.textContent, id).toMatch(/not extracted$/);
     }

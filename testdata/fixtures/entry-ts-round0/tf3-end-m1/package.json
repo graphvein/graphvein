@@ -1,0 +1,12 @@
+{
+  "name": "r0-tf3-end-m1",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "s": "server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "3.25.76"
+  }
+}

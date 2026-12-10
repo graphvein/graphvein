@@ -1,0 +1,19 @@
+{
+  "name": "r0-cls-guard-built",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "x": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsup src/cli.ts --format esm"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "tsup": "8.5.1",
+    "typescript": "5.9.3"
+  }
+}

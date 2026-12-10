@@ -1,12 +1,14 @@
 package index_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/index"
@@ -90,5 +92,80 @@ func TestGoModelPayloadCache(t *testing.T) {
 		if got := read("db/db.go").Go; !reflect.DeepEqual(got, want) {
 			t.Fatalf("%s: re-extracted payload differs", name)
 		}
+	}
+}
+
+// TestGoEntryPayloadVersionCache checks that a cached Go payload of an
+// older payload version (an index written by an earlier binary of the same
+// extractor version, such as payload 18 under extractors-68) is a cache
+// miss for the entry point pass too: the file is parsed again and no
+// entry fact of the old payload is replayed. The old payload here carries
+// no entry syntax at all, so a replay would drop the command.
+func TestGoEntryPayloadVersionCache(t *testing.T) {
+	root := t.TempDir()
+	write := func(name, text string) {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, name), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("go.mod", "module example.com/app\n\ngo 1.22\n\nrequire github.com/spf13/cobra v1.10.2\n")
+	write("main.go", "package main\n\nimport \"github.com/spf13/cobra\"\n\nfunc main() {\n\troot := &cobra.Command{Use: \"app\"}\n\troot.AddCommand(&cobra.Command{Use: \"serve\", Run: func(*cobra.Command, []string) {}})\n\t_ = root.Execute()\n}\n")
+	s, opt := open(t), options(t)
+	commands := func(data []byte) []string {
+		var out []string
+		for _, line := range bytes.Split(bytes.TrimSpace(data), []byte("\n")) {
+			var n struct {
+				Type, Kind, Identity string
+			}
+			if json.Unmarshal(line, &n) == nil && n.Type == "node" && n.Kind == "cli_command" {
+				out = append(out, n.Identity)
+			}
+		}
+		return out
+	}
+	fresh, summary, _ := emit(t, root, s, opt)
+	if summary.Parsed != 1 || len(commands(fresh)) != 2 {
+		t.Fatalf("first run parsed %d files, commands %v", summary.Parsed, commands(fresh))
+	}
+	snapshot, err := s.Dump(context.Background(), "fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	hash := ""
+	for _, f := range snapshot.Files {
+		if f.Path == "main.go" {
+			hash = f.ContentHash
+		}
+	}
+	version := fmt.Sprintf("%s/max=%d", index.Version, 2<<20)
+	data, err := s.FactCache(context.Background(), "fixture", "main.go", hash, version)
+	if err != nil || len(data) == 0 {
+		t.Fatal(err)
+	}
+	var cached facts.Facts
+	if err := json.Unmarshal(data, &cached); err != nil {
+		t.Fatal(err)
+	}
+	if cached.Go == nil || cached.Go.Entry == nil {
+		t.Fatal("the cached payload holds no entry syntax")
+	}
+	cached.Go.Version = facts.GoModelsVersion - 1
+	cached.Go.Entry = nil
+	old, err := json.Marshal(cached)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SaveFactCache(context.Background(), "fixture", "main.go", hash, version, old); err != nil {
+		t.Fatal(err)
+	}
+	again, summary, _ := emit(t, root, s, opt)
+	if summary.Parsed != 1 || summary.Reused != 0 {
+		t.Fatalf("a payload of version %d was replayed (%+v)", facts.GoModelsVersion-1, summary)
+	}
+	if got, want := commands(again), commands(fresh); !slices.Equal(got, want) {
+		t.Fatalf("commands after the re-index %v, fresh %v", got, want)
 	}
 }

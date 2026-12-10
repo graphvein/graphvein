@@ -43,9 +43,6 @@ type homeCopy struct {
 	Reads         reads       `json:"reads"`
 	Install       install     `json:"install"`
 	Terminal      string      `json:"terminal_note"`
-	Features      []feature   `json:"features"`
-	FeatTitle     string      `json:"features_title"`
-	FeatIntro     string      `json:"features_intro"`
 	Decides       []decision  `json:"decides"`
 	Verified      []verified  `json:"verified"`
 	Gallery       string      `json:"gallery_title"`
@@ -63,9 +60,9 @@ type card struct {
 	// RangeSep joins the two ends of a range: an en dash by default, an
 	// arrow for a before-and-after pair such as "53 → 62".
 	RangeSep string `json:"range_sep"`
-	Label  string `json:"label"`
-	Text   string `json:"text"`
-	Source string `json:"source"` // published evidence page (repository path)
+	Label    string `json:"label"`
+	Text     string `json:"text"`
+	Source   string `json:"source"` // published evidence page (repository path)
 	// Anchor is an optional heading id on the evidence page, for a card
 	// whose number is one section of a longer page; the link check
 	// verifies it.
@@ -76,19 +73,27 @@ type card struct {
 	Baseline string `json:"baseline"`
 }
 
-// reads is the compact "what it reads" row under the number cards: each
-// language with its main frameworks, as the README status table lists them.
+// reads is the "what it reads" matrix under the number cards: one row per
+// language, one column per kind of fact (routes, client calls, schema,
+// CLI and MCP), each cell naming the frameworks read, as the README
+// status table lists them. An empty cell shows a dash: nothing of that
+// kind is read for that language.
 type reads struct {
 	Title     string     `json:"title"`
 	Note      string     `json:"note"`
 	Link      string     `json:"link"`
 	Page      string     `json:"page"`
+	Columns   []string   `json:"columns"`
 	Languages []language `json:"languages"`
 }
 
+// language is one row of the reads matrix. Span, when set, replaces the
+// cells with one line across the row (a language read for structure only).
 type language struct {
-	Name   string `json:"name"`
-	Detail string `json:"detail"`
+	Name  string   `json:"name"`
+	Note  string   `json:"note"`
+	Cells []string `json:"cells"`
+	Span  string   `json:"span"`
 }
 
 // shortItem is one line of a short home-page list, linking a published
@@ -96,16 +101,6 @@ type language struct {
 type shortItem struct {
 	Text string `json:"text"`
 	Page string `json:"page"`
-}
-
-// feature is one built section of the product in "What it does": one
-// checked sentence, the docs page that states it, and optionally a
-// screenshot named by its manifest file.
-type feature struct {
-	Title string `json:"title"`
-	Text  string `json:"text"`
-	Page  string `json:"page"`
-	Shot  string `json:"shot"`
 }
 
 // install is the pre-release build-from-source block.
@@ -196,6 +191,21 @@ type mediaFile struct {
 	DemoEdit bool   `json:"demo_edit,omitempty"`
 	Alt      string `json:"alt"`
 	Caption  string `json:"caption"`
+	// WebP records the WebP copies of a screenshot that
+	// site/tools/webp.py wrote next to it (Go has no WebP encoder, so they
+	// are committed): the SHA-256 of the PNG they were made from, and the
+	// widths written for the whole screenshot and for its crop box. The
+	// build refuses copies made from another PNG or crop box.
+	WebP *webpRecord `json:"webp,omitempty"`
+}
+
+// webpRecord is a screenshot's WebP copies as site/tools/webp.py wrote
+// them.
+type webpRecord struct {
+	PNGSHA256  string   `json:"png_sha256"`
+	Widths     []int    `json:"widths"`
+	CropFrom   *cropBox `json:"crop_from,omitempty"`
+	CropWidths []int    `json:"crop_widths,omitempty"`
 }
 
 type viewport struct {
@@ -242,6 +252,9 @@ type content struct {
 	Numbers []number
 	Media   mediaManifest
 	Docs    docsConfig
+	// Features is content/features.json: the home page's map of what
+	// Graphvein answers and the feature pages it links.
+	Features featuresCopy
 }
 
 func loadJSON(path string, v any) error {
@@ -269,6 +282,7 @@ func loadContent(siteDir string) (*content, error) {
 		{"content/numbers.json", &c.Numbers},
 		{"content/media.json", &c.Media},
 		{"content/docs.json", &c.Docs},
+		{"content/features.json", &c.Features},
 	}
 	for _, f := range files {
 		if err := loadJSON(filepath.Join(siteDir, filepath.FromSlash(f.name)), f.v); err != nil {

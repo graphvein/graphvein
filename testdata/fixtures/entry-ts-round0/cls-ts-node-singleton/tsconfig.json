@@ -1,0 +1,8 @@
+{
+  // ts-node reads this file (the nearest above each script) and its
+  // extends chain: CommonJS output, esModuleInterop from the base.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "commonjs"
+  }
+}

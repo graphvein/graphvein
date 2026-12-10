@@ -119,6 +119,12 @@ type moduleConfig struct {
 	// a boolean literal (CompilerFlags); a key set to anything else maps
 	// to nil.
 	flags map[string]*bool
+	// strs are the options of compilerStringNames it sets; tsNode marks a
+	// top-level "ts-node" object.
+	strs   map[string]*string
+	tsNode bool
+	// extendsArray: `extends` is an array.
+	extendsArray bool
 }
 
 func parseConfig(file string, source []byte) (moduleConfig, error) {
@@ -137,7 +143,7 @@ func parseConfig(file string, source []byte) (moduleConfig, error) {
 	if err := decodeObject(data, &raw); err != nil {
 		return out, err
 	}
-	out.flags = configFlags(data)
+	out.flags, out.strs, out.tsNode = configOptions(data)
 	if raw.Options.Base != nil {
 		out.base, out.hasBase = path.Clean(path.Join(path.Dir(file), *raw.Options.Base)), true
 	}
@@ -162,6 +168,7 @@ func parseConfig(file string, source []byte) (moduleConfig, error) {
 			if err := json.Unmarshal(raw.Extends, &out.parents); err != nil {
 				return out, err
 			}
+			out.extendsArray = true
 		}
 	}
 	return out, nil

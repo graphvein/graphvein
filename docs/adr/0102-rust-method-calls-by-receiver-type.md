@@ -232,7 +232,7 @@ Row CA-9 (c) gains `LD_PRELOAD` and `LD_AUDIT`. Refusals only.
 
 ## Revision 11 (T113, 2026-12-02)
 
-**Status:** Proposed (this revision)
+**Status:** Accepted (delegated review, 2026-12-04)
 
 clap's derives `Parser`, `Args`, `Subcommand` and `ValueEnum` are listed
 derives, as serde's are, after reading clap_derive 4.5.28, 4.6.4, 4.6.7
@@ -252,7 +252,7 @@ is unchanged.
 
 ## Revision 12 (T113 Revision 1, 2026-12-02)
 
-**Status:** Proposed (this revision)
+**Status:** Accepted (delegated review, 2026-12-04)
 
 An independent review found two wrong facts, both also present for
 serde's listed derive before T113; this revision corrects both for serde
@@ -286,7 +286,7 @@ claim changes against T113; the extractor version is unchanged.
 
 ## Revision 13 (T113 Revision 2, 2026-12-02)
 
-**Status:** Proposed (this revision)
+**Status:** Accepted (delegated review, 2026-12-04)
 
 An independent re-review found two more wrong facts in the derive feature
 rows; this revision corrects both for serde and clap (the first is a
@@ -320,7 +320,7 @@ Refusals only; the extractor version is unchanged (link-time only).
 
 ## Revision 14 (T113 Revision 4, 2026-12-02)
 
-**Status:** Proposed (this revision)
+**Status:** Accepted (delegated review, 2026-12-04)
 
 The rules resolved type paths, derive paths and macro names through the
 cfg union that import resolution reads: every item, `use` and module
@@ -360,7 +360,7 @@ the RM rows and serde's listed derive, named as such.
 
 ## Revision 15 (T113 Revision 5, 2026-12-02)
 
-**Status:** Proposed (this revision)
+**Status:** Accepted (delegated review, 2026-12-04)
 
 Revision 14 left the path resolver behind the existing rows RM-E1 and
 RM-E2 on the cfg union: a path call to a configured-out function next to
@@ -401,7 +401,7 @@ T113, named as such.
 
 ## Revision 16 (T113 Revision 6, 2026-12-02)
 
-**Status:** Proposed (this revision)
+**Status:** Accepted (delegated review, 2026-12-04)
 
 A re-review of Revisions 14 and 15 found confident wrong facts that the
 rows' principle forbids but their wording did not catch: inner
@@ -467,7 +467,7 @@ named as such.
 
 ## Revision 17 (T113 Revision 7, 2026-12-03)
 
-**Status:** Proposed (this revision)
+**Status:** Accepted (delegated review, 2026-12-04)
 
 A re-review of Revision 16 found eight confident wrong facts (K1 to K8,
 the T113 task record (internal); rustc 1.97 probes). One (K1) came with

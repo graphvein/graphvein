@@ -247,7 +247,11 @@ describe("R5-5, R5-6: the API list, the menu and the V3 notes", () => {
     await waitFor(() => {
       expect(screen.getByTestId("endpoints-gone").textContent).toBe("1 endpoint no longer in the index since previous run");
     });
-    expect(screen.getByTestId("endpoints-footer").className).toContain("flex-wrap");
+    const footer = screen.getByTestId("endpoints-footer");
+    expect(footer.className).toContain("flex-wrap");
+    // The count's noun agrees with it ("1 endpoint", "2 endpoints").
+    const count = Number(footer.querySelector("b")?.textContent);
+    expect(footer.firstElementChild?.textContent).toBe(`${String(count)} ${count === 1 ? "endpoint" : "endpoints"}`);
   });
 
   it("with Include tests the test-scope removal is counted", async () => {

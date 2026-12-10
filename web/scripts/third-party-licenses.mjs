@@ -191,6 +191,44 @@ https://www.jetbrains.com/
 `,
   },
   {
+    file: "vscodium.svg",
+    sha256: "9817036bd2f5add672e707da311a301033ad122d6c2c505c776cb48d35b94472",
+    text: `VSCodium icon (vscodium.svg), unaltered (renamed only)
+Source: https://github.com/VSCodium/vscodium, file icons/stable/codium_cnl.svg
+  at commit 822731d026fbdad499a488542b56c96c08e9e68d
+  (SHA-256 9817036bd2f5add672e707da311a301033ad122d6c2c505c776cb48d35b94472)
+Licence: MIT, the repository's LICENSE (no file or README in the
+  repository gives the icon other terms or a trademark notice; the README
+  credits @jaredreich for the logo). Shown only on "Open in VSCodium" links
+  and the editor picker, with clear space of 25% around it, nothing added
+  to or over the icon. No affiliation with the VSCodium project is implied.
+
+MIT License
+
+Copyright (c) 2018-present The VSCodium contributors
+Copyright (c) 2018-present Peter Squicciarini
+Copyright (c) 2015-present Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+`,
+  },
+  {
     file: "zed-logomark-black.png",
     sha256: "63932eb5ca704adabd2159d1d4511879f1f2e2d02678cc61eeb4dedaf96e732e",
     text: `Zed logomark: zed-logomark-black.png (full black) and
@@ -338,7 +376,7 @@ out += GO_NOTICE;
 out += `\n${rule}\nEditor logos\n\n`;
 out +=
   "The editor picker and the \"Open in\" links show the official logos of\n" +
-  "four editors under their brands' conditions; the other editors are shown\n" +
+  "five editors under their owners' conditions; the other editors are shown\n" +
   "as neutral monograms. Bundling in a distributed product has not been\n" +
   "confirmed with Microsoft or JetBrains (see docs/adr/0050).\n\n";
 out += EDITOR_LOGOS.flatMap((l) => (l.text === null ? [] : [l.text])).join("\n");

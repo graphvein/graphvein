@@ -1,0 +1,14 @@
+{
+  "name": "tv-g16-ts6-rootdir",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "p": "dist/cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}

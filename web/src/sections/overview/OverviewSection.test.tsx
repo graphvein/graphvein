@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { parseNotRead } from "@/api/architecture";
 import { TRANSPORT_LABEL } from "@/api/categories";
-import type { EndpointsResponse } from "@/api/endpoints";
+import { parseEndpoints, type EndpointsResponse } from "@/api/endpoints";
 import type { SchemaSummary } from "@/api/schema";
 import type { UnreadCounts, UnreadFetcher } from "@/api/unread";
 import type { RequestResult } from "@/hooks/useApiRequest";
@@ -19,6 +19,7 @@ import { archGolden, bandAnswer, fakeArchClient } from "@/test/architectureFixtu
 import { goldenStatus } from "@/test/fixtures";
 import { craftedSummary, summaryGolden } from "@/test/schemaFixtures";
 import notReadGolden from "../../../../internal/server/testdata/architecture-frameworks-not-read.golden.json";
+import cliTiers from "../../../../internal/server/testdata/api-endpoints-cli-tier-all.golden.json";
 
 afterEach(() => {
   window.localStorage.clear();
@@ -298,8 +299,9 @@ describe("Interfaces card: CLI commands and MCP tools (EF-40, EF-41, EF-42)", ()
     return r;
   }
 
-  // EF-42: the API page reads transports only, so the CLI and MCP rows
-  // stay off it until its own tabs.
+  // EF-42: the call transports' lists read transports only; the CLI and
+  // MCP rows have their own tabs and join the "All" list as facts
+  // (EntryView.test.tsx, EF-100.., EF-125).
   it("parses the CLI and MCP transports apart from the call transports", () => {
     const cli = endpointsGolden("api-endpoints-cli");
     expect(cli.transports).toEqual([]);
@@ -314,11 +316,40 @@ describe("Interfaces card: CLI commands and MCP tools (EF-40, EF-41, EF-42)", ()
 
   it("names the counts and frameworks, and says callers are not modelled", () => {
     const r = withEntries();
-    expect(r.entry_transports.map(entryLine)).toEqual(["3 command-line commands (cobra)", "2 MCP tools (fastmcp, mcp_python)"]);
+    // The root command is the program, not one of its commands (T104
+    // review RG, D5).
+    expect(r.entry_transports.map(entryLine)).toEqual(["program entry-tool with 2 commands (cobra)", "2 MCP tools (fastmcp, mcp_python)"]);
     render(<InterfacesCard request={ok(r)} arch={null} />);
-    expect(screen.getByTestId("overview-entry-cli").textContent).toBe("3 command-line commands (cobra)");
+    expect(screen.getByTestId("overview-entry-cli").textContent).toBe("program entry-tool with 2 commands (cobra)");
     expect(screen.getByTestId("overview-entry-points").textContent).toContain(ENTRY_CALLERS);
     expect(screen.getByTestId("overview-entry-points").textContent).not.toMatch(/never|linked/i);
+  });
+
+  it("EF-41: counts fact records only and adds the inferred ones apart", () => {
+    const r = parseEndpoints(structuredClone(cliTiers));
+    const cli = r.entry_transports[0];
+    if (cli === undefined) throw new Error("no CLI summary");
+    expect(entryLine(cli)).toBe("program entry-tool with 2 commands (cobra), 1 with inferred details + 2 inferred (assumptions shown)");
+    // Several programs are counted; rows without a proven root count as
+    // commands.
+    const two = { ...cli, fact_count: cli.fact_count + 1, endpoints: [...cli.endpoints, { ...cli.endpoints[0], id: "x", program: "other" } as (typeof cli.endpoints)[number]] };
+    expect(entryLine(two)).toBe("2 programs with 2 commands (cobra), 1 with inferred details + 2 inferred (assumptions shown)");
+    const noRoot = { ...cli, fact_count: 2, refined_count: 0, endpoints: cli.endpoints.filter((e) => e.transport === "cli" && e.path.length > 0) };
+    expect(entryLine(noRoot)).toBe("2 command-line commands (cobra) + 2 inferred (assumptions shown)");
+    const onlyInferred = { ...cli, fact_count: 0, endpoints: cli.endpoints.filter((e) => e.tier !== "fact") };
+    expect(entryLine(onlyInferred)).toBe("2 inferred command-line commands (assumptions shown)");
+    render(<InterfacesCard request={ok({ ...endpointsGolden("api-endpoints-production"), entry_transports: [onlyInferred] })} arch={null} />);
+    expect(screen.getByTestId("overview-entry-cli").textContent).toBe("2 inferred command-line commands (assumptions shown)");
+    // A program whose only inferred record is its root (a root-only
+    // program such as mmdc) is named alone, never "with 0 inferred
+    // commands".
+    const root = cli.endpoints.find((e) => e.transport === "cli" && e.path.length === 0);
+    if (root === undefined) throw new Error("no root row");
+    const rootOnly = { ...cli, fact_count: 0, inferred_count: 1, refined_count: 0, endpoints: [{ ...root, tier: "inferred" as const, program: "mmdc" }] };
+    expect(entryLine(rootOnly)).toBe("program mmdc (inferred, assumptions shown)");
+    // Beside fact records, an inferred root alone is "+ 1 inferred program".
+    const besideFacts = { ...noRoot, inferred_count: 1, endpoints: [...noRoot.endpoints.filter((e) => e.tier === "fact"), { ...root, tier: "inferred" as const }] };
+    expect(entryLine(besideFacts)).toBe("2 command-line commands (cobra) + 1 inferred program (assumptions shown)");
   });
 
   it("shows nothing for transports with no command or tool", () => {

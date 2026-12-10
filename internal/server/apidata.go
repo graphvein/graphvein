@@ -734,8 +734,9 @@ func lessBySite(a, b contract.Node) bool {
 
 // cliRow is one CLI command of the endpoint list (T104 row EF-23): the
 // command name (null for a program's root), its path below the program,
-// the program when proven, the handler kind and identity. It has no
-// caller_count: callers are not modelled.
+// the program when proven, the aliases when stored (null: not known),
+// the handler kind and identity. It has no caller_count: callers are not
+// modelled.
 type cliRow struct {
 	ID           string   `json:"id"`
 	Name         string   `json:"name"`
@@ -751,6 +752,7 @@ type cliRow struct {
 	Line         *int     `json:"line"`
 	Scope        any      `json:"scope"`
 	Flags        []string `json:"flags"`
+	entryRowTier
 }
 
 // mcpRow is one MCP tool of the endpoint list (row EF-25): the tool name,
@@ -773,6 +775,64 @@ type mcpRow struct {
 	Line         *int     `json:"line"`
 	Scope        any      `json:"scope"`
 	Flags        []string `json:"flags"`
+	entryRowTier
+}
+
+// entryRowTier is the tier of a CLI or MCP row in an answer that is not
+// fact only (tier inferred or all, row EF-31): the tier, and for an
+// inferred row the assumption ids (texts in the envelope's assumptions)
+// and the library release read (EA-2). A fact answer leaves them out:
+// every row of it is a fact.
+type entryRowTier struct {
+	Tier        string   `json:"tier,omitempty"`
+	Assumes     []string `json:"assumes,omitempty"`
+	VersionRead *string  `json:"version_read,omitempty"`
+	// ReleasesRead lists every library release an inferred row read under
+	// EA-2 when it read more than one (row EF-15).
+	ReleasesRead []libraryRelease `json:"releases_read,omitempty"`
+	// Evidence and Adjudicated are an inferred row's evidence band and
+	// the number of adjudicated claims it rests on (row EF-17).
+	Evidence    *string `json:"evidence,omitempty"`
+	Adjudicated *int    `json:"adjudicated,omitempty"`
+	// Refines, in an inferred answer, marks the refinement of a fact
+	// record (row EF-18): the fact record's identity (the row's own id),
+	// with Adds and Removes (what the inferred tier states beyond the fact
+	// record) and the refinement's Confidence; the row shows the record as
+	// the inferred tier states it. Absent on an inferred-only row.
+	Refines    *string        `json:"refines,omitempty"`
+	Adds       map[string]any `json:"adds,omitempty"`
+	Removes    []string       `json:"removes,omitempty"`
+	Confidence *float64       `json:"confidence,omitempty"`
+	// Refinement is, in an answer of both tiers, a fact row's inferred
+	// details attached to it (row EF-18), not a row of its own.
+	Refinement *refinementDoc `json:"refinement,omitempty"`
+}
+
+// rowTier is the entryRowTier of a node for the requested tier. In an
+// inferred answer a refined fact record (row EF-18) is its refinement:
+// node is then the record as the inferred tier states it
+// (entrypoint.InferredView) and fact the stored fact record.
+func rowTier(n contract.Node, tier string) entryRowTier {
+	if tier == tierFact {
+		return entryRowTier{}
+	}
+	f := entryTierOf(n)
+	out := entryRowTier{Tier: f.Tier, Assumes: f.Assumes, VersionRead: f.VersionRead, ReleasesRead: f.ReleasesRead, Evidence: f.Evidence, Adjudicated: f.Adjudicated}
+	if tier == tierAll {
+		out.Refinement = newRefinementDoc(n, false)
+	}
+	return out
+}
+
+// refinementRow is the entryRowTier of the refinement of a fact record in
+// an inferred answer (row EF-18): tier inferred, the refinement's
+// assumptions, band and confidence, refines naming the fact record, and
+// what it adds and removes.
+func refinementRow(fact contract.Node) entryRowTier {
+	doc := newRefinementDoc(fact, false)
+	id := fact.Identity
+	return entryRowTier{Tier: tierInferred, Assumes: doc.Assumes, VersionRead: doc.VersionRead, ReleasesRead: doc.ReleasesRead, Evidence: doc.Evidence, Adjudicated: doc.Adjudicated,
+		Refines: &id, Adds: doc.Adds, Removes: doc.Removes, Confidence: doc.Confidence}
 }
 
 // optionalBool is a stored boolean attribute, nil when absent or not a
@@ -838,7 +898,7 @@ func cliFlags(n contract.Node) []string {
 // (row EF-26).
 func mcpFlags(n contract.Node) []string {
 	flags := []string{}
-	for _, key := range []string{"runtime_changed", "task", "served_names_unknown"} {
+	for _, key := range []string{"runtime_changed", "runtime_changed_unknown", "task", "served_names_unknown"} {
 		if boolAttr(n.Attributes, key) {
 			flags = append(flags, key)
 		}
@@ -851,22 +911,41 @@ func mcpFlags(n contract.Node) []string {
 	return flags
 }
 
-// newCLIRow and newMCPRow present one endpoint node.
-func newCLIRow(n contract.Node) cliRow {
+// newCLIRow and newMCPRow present one endpoint node. In an inferred
+// answer a refined fact record is presented as the inferred tier states
+// it, marked as the refinement of the fact record (row EF-18).
+func newCLIRow(n contract.Node, tier string) cliRow {
+	if tier == tierInferred {
+		if _, refined := refinementOf(n); refined {
+			view, _ := entrypoint.InferredView(n)
+			row := newCLIRow(view, tierAll)
+			row.entryRowTier = refinementRow(n)
+			return row
+		}
+	}
 	return cliRow{
 		ID: n.Identity, Name: n.Name, Command: stringAttr(n, "name"), Path: stringList(n.Attributes["path"]), Program: stringAttr(n, "program"),
-		Aliases: stringList(n.Attributes["aliases"]), Handler: stringAttr(n, "handler"), HandlerID: stringAttr(n, "handler_identity"),
+		Aliases: optionalList(n.Attributes, "aliases"), Handler: stringAttr(n, "handler"), HandlerID: stringAttr(n, "handler_identity"),
 		Framework: stringAttr(n, "framework"), VersionBasis: stringAttr(n, "version_basis"), File: n.File, Line: lineOf(n),
-		Scope: n.Attributes["scope"], Flags: cliFlags(n),
+		Scope: n.Attributes["scope"], Flags: cliFlags(n), entryRowTier: rowTier(n, tier),
 	}
 }
 
-func newMCPRow(n contract.Node) mcpRow {
+func newMCPRow(n contract.Node, tier string) mcpRow {
+	if tier == tierInferred {
+		if _, refined := refinementOf(n); refined {
+			view, _ := entrypoint.InferredView(n)
+			row := newMCPRow(view, tierAll)
+			row.entryRowTier = refinementRow(n)
+			return row
+		}
+	}
 	return mcpRow{
 		ID: n.Identity, Name: n.Name, Tool: stringAttr(n, "name"), Title: stringAttr(n, "title"), ReadOnly: optionalBool(n.Attributes, "read_only"),
 		Destructive: optionalBool(n.Attributes, "destructive"), ServedNames: optionalList(n.Attributes, "served_names"),
 		Handler: stringAttr(n, "handler"), HandlerID: stringAttr(n, "handler_identity"), Library: stringAttr(n, "library"),
 		VersionBasis: stringAttr(n, "version_basis"), File: n.File, Line: lineOf(n), Scope: n.Attributes["scope"], Flags: mcpFlags(n),
+		entryRowTier: rowTier(n, tier),
 	}
 }
 
@@ -920,4 +999,4 @@ func sortMCP(rows []mcpRow) {
 // (docs/contract/claims/entry-points.md, "### Server rows"), in table
 // order; TestEntryServerRows keeps them 1:1 with the document and the
 // entry point goldens reach them.
-var entryServerRows = []string{"EF-20", "EF-21", "EF-22", "EF-23", "EF-24", "EF-25", "EF-26", "EF-27", "EF-28", "EF-29", "EF-30", "EF-SD"}
+var entryServerRows = []string{"EF-20", "EF-21", "EF-22", "EF-23", "EF-24", "EF-25", "EF-26", "EF-27", "EF-28", "EF-29", "EF-30", "EF-31", "EF-32", "EF-33", "EF-34", "EF-35", "EF-36", "EF-37", "EF-38", "EF-SD"}

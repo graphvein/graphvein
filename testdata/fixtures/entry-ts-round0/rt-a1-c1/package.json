@@ -1,0 +1,11 @@
+{
+  "name": "r0-rt-a1-c1",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "c1": "cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

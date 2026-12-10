@@ -265,7 +265,8 @@ export interface CliEndpointRow {
   command: string | null;
   path: string[];
   program: string | null;
-  aliases: string[];
+  /** null when the aliases are not known (not stored, row EF-1). */
+  aliases: string[] | null;
   /** The handler kind: function, inline, none, unproven, executable. */
   handler: string | null;
   handler_id: string | null;
@@ -275,6 +276,95 @@ export interface CliEndpointRow {
   line: number | null;
   scope: unknown;
   flags: string[];
+  /** T104 tiers (row EF-31): "fact" (no tier sent: fact) or "inferred";
+   * an inferred row holds only under the assumptions it names. */
+  tier: EntryTier;
+  assumes: string[];
+  /** EA-2: the library release read ("<module>@<release>"). */
+  version_read: string | null;
+  /** EA-2: every library release the row read when it read more than one
+   * (a tool a command's handler starts: the SDK's and the command
+   * library's; row EF-15); empty otherwise. */
+  releases_read: EntryLibraryRelease[];
+  /** Row EF-17: an inferred row's evidence band and adjudicated count
+   * (null for a fact row, or from an older server). */
+  evidence: EntryEvidence | null;
+  adjudicated: number | null;
+  /** Row EF-18: a fact row's inferred details (an answer of both tiers),
+   * null when it has none. */
+  refinement: EntryRefinement | null;
+  /** Row EF-18: in an inferred answer, the refinement of a fact record
+   * names that record (its own id); null for an inferred-only row. */
+  refines: string | null;
+}
+
+/** EntryRefinement is the inferred details of a fact CLI command or MCP
+ * tool (row EF-18): what the inferred tier states beyond the fact record
+ * (adds: stored attributes with the inferred tier's values; removes:
+ * attributes it leaves out), the assumptions, band and confidence they
+ * rest on, and the handler and flags of the record as the inferred tier
+ * states it. The fact record's own parts are unchanged. */
+export interface EntryRefinement {
+  assumes: string[];
+  version_read: string | null;
+  releases_read: EntryLibraryRelease[];
+  evidence: EntryEvidence | null;
+  adjudicated: number | null;
+  confidence: number | null;
+  adds: Record<string, unknown>;
+  removes: string[];
+  handler: string | null;
+  handler_id: string | null;
+  flags: string[];
+  /** The assumption texts (the detail answer only). */
+  assumptions: EntryAssumption[];
+  evidence_label: string | null;
+}
+
+/** EntryLibraryRelease is one library release an inferred record read
+ * under EA-2 (row EF-15, `releases_read`). */
+export interface EntryLibraryRelease {
+  library: string;
+  release: string;
+}
+
+/** parseReleases reads `releases_read` (absent from an older server or a
+ * record that read one release). */
+export function parseReleases(value: unknown, path: string): EntryLibraryRelease[] {
+  if (value === undefined || value === null) return [];
+  return array(value, path).map((v, i) => {
+    const o = object(v, `${path}[${String(i)}]`);
+    return { library: str(o, "library", `${path}[${String(i)}]`), release: str(o, "release", `${path}[${String(i)}]`) };
+  });
+}
+
+/** EntryTier is the tier of a CLI command or MCP tool. */
+export type EntryTier = "fact" | "inferred";
+
+/** EntryEvidence is an inferred record's evidence band (row EF-17,
+ * developer decision 2026-12-08), strongest first. */
+export type EntryEvidence = "checked" | "limited" | "unchecked";
+
+/** EVIDENCE_ORDER lists the bands strongest first; the API page groups
+ * inferred rows by band in this order (the weakest last). */
+export const EVIDENCE_ORDER: EntryEvidence[] = ["checked", "limited", "unchecked"];
+
+/** evidenceLabel is the band in words, as the server's
+ * entry.EvidenceLabel writes it: "checked on N claims", "limited
+ * evidence: checked on N claims", "not yet checked on real code". */
+export function evidenceLabel(evidence: EntryEvidence | null, adjudicated: number | null): string {
+  const n = adjudicated ?? 0;
+  const claims = n === 1 ? "claim" : "claims";
+  if (evidence === "limited") return `limited evidence: checked on ${String(n)} ${claims}`;
+  if (evidence === null) return "evidence not recorded";
+  if (n <= 0) return "not yet checked on real code";
+  return `checked on ${String(n)} ${claims}`;
+}
+
+/** EntryAssumption is one assumption with the text users see. */
+export interface EntryAssumption {
+  id: string;
+  text: string;
 }
 
 /** McpEndpointRow is one MCP tool (row EF-25); read_only and destructive
@@ -296,6 +386,14 @@ export interface McpEndpointRow {
   line: number | null;
   scope: unknown;
   flags: string[];
+  tier: EntryTier;
+  assumes: string[];
+  version_read: string | null;
+  releases_read: EntryLibraryRelease[];
+  evidence: EntryEvidence | null;
+  adjudicated: number | null;
+  refinement: EntryRefinement | null;
+  refines: string | null;
 }
 
 /** EntrySummary is a CLI or MCP transport (T104 rows EF-20..EF-22):
@@ -303,10 +401,33 @@ export interface McpEndpointRow {
  * caller or never-called number. */
 export interface EntrySummary {
   transport: EntryTransport;
+  /** The frameworks of every listed row (both tiers): factFrameworks
+   * names those of the fact rows. */
   frameworks: string[];
+  /** The rows listed (both tiers, the page asks tier=all). */
   endpoint_count: number;
+  /** CLI: how many listed rows are a program's root (row EF-23); null for
+   * MCP and from an older server. */
+  program_count: number | null;
+  /** Records in scope by tier (row EF-31); from an older server without
+   * tiers every row is a fact. */
+  fact_count: number;
+  inferred_count: number;
+  /** Row EF-18: the fact records with inferred details (counted in
+   * fact_count, never in inferred_count); 0 from an older server. */
+  refined_count: number;
   endpoints: (CliEndpointRow | McpEndpointRow)[];
   precision: ScopeLabel | null;
+  /** Row EF-36: the server's sentence when the repository also holds code
+   * in languages no merged family reads for this transport (the list
+   * covers the read languages only); null otherwise. */
+  partial: string | null;
+  /** Row EF-36: the families that read the transport (`go`) and those of
+   * the repository's other code that do not, for a mixed repository;
+   * empty otherwise (and from an older server). A zero is then "none in
+   * Go", never a bare "none". */
+  languages_read: string[];
+  languages_not_read: string[];
 }
 
 export interface EndpointsResponse {
@@ -319,6 +440,12 @@ export interface EndpointsResponse {
   transports: TransportSummary[];
   /** CLI commands and MCP tools (T104); empty from an older server. */
   entry_transports: EntrySummary[];
+  /** The text of every assumption the inferred rows name (row EF-32). */
+  assumptions: EntryAssumption[];
+  /** The standing premise of every CLI and MCP record, fact and inferred
+   * (row EF-38: EP-1), stated once; null when the answer holds neither
+   * transport, or from an older server. */
+  premise: EntryAssumption | null;
 }
 
 export interface Span {
@@ -473,6 +600,76 @@ export interface EndpointDetail {
    * withholds (couldn't-read row CR-44, the list's flag path_withheld);
    * false when absent (or from an older server). */
   path_withheld: boolean;
+  /** "Shares code with" (rows EF-34, EF-35); null from an older server. */
+  shares_code: SharesCode | null;
+}
+
+/** SharesCode is the endpoint's "shares code with" section: the other
+ * entry points whose handlers reach the same repository functions within
+ * the chain depth (a lower bound). */
+export interface SharesCode {
+  depth: number;
+  capped: boolean;
+  note: string;
+  entries: ShareEntry[];
+}
+
+/** ShareEntry is one entry point sharing code, with the first shared
+ * function and the steps from both sides (handler edge included). */
+export interface ShareEntry {
+  id: string;
+  kind: string;
+  transport: string;
+  name: string;
+  file: string;
+  line: number | null;
+  /** The pair's tier: inferred ("may share") when any step or either
+   * end's record is inferred (row EF-35). */
+  tier: EntryTier;
+  /** The listed entry point's own record tier: only an inferred record
+   * is drawn as one (italic, dashed). */
+  entry_tier: EntryTier;
+  confidence: number | null;
+  /** The endpoint's own assumptions (stated once in the section's
+   * header) and the listed entry point's (its chip), kept apart. */
+  self_assumptions: EntryAssumption[];
+  entry_assumptions: EntryAssumption[];
+  shared: { id: string; name: string; file: string; line: number | null };
+  steps_from_this: number;
+  steps_from_other: number;
+}
+
+/** parseSharesCode reads shares_code; null when absent. */
+export function parseSharesCode(value: unknown, path: string): SharesCode | null {
+  if (value === undefined || value === null) return null;
+  const o = object(value, path);
+  return {
+    depth: count(o, "depth", path),
+    capped: o.capped === true,
+    note: str(o, "note", path),
+    entries: array(o.entries, `${path}.entries`).map((v, i) => {
+      const p = `${path}.entries[${String(i)}]`;
+      const e = object(v, p);
+      const sh = object(e.shared, `${p}.shared`);
+      const conf = e.confidence;
+      return {
+        id: str(e, "id", p),
+        kind: str(e, "kind", p),
+        transport: str(e, "transport", p),
+        name: str(e, "name", p),
+        file: str(e, "file", p),
+        line: intOrNull(e, "line", p),
+        tier: e.tier === "fact" ? ("fact" as const) : ("inferred" as const),
+        entry_tier: (e.entry_tier ?? e.tier) === "fact" ? ("fact" as const) : ("inferred" as const),
+        confidence: typeof conf === "number" ? conf : null,
+        self_assumptions: e.self_assumptions === undefined || e.self_assumptions === null ? [] : parseAssumptionList(e.self_assumptions, `${p}.self_assumptions`),
+        entry_assumptions: e.entry_assumptions === undefined || e.entry_assumptions === null ? [] : parseAssumptionList(e.entry_assumptions, `${p}.entry_assumptions`),
+        shared: { id: str(sh, "id", `${p}.shared`), name: str(sh, "name", `${p}.shared`), file: str(sh, "file", `${p}.shared`), line: intOrNull(sh, "line", `${p}.shared`) },
+        steps_from_this: count(e, "steps_from_this", p),
+        steps_from_other: count(e, "steps_from_other", p),
+      };
+    }),
+  };
 }
 
 export interface GapCall {
@@ -542,7 +739,7 @@ function num(obj: JSONObject, key: string, path: string): number {
   return value;
 }
 
-function count(obj: JSONObject, key: string, path: string): number {
+export function count(obj: JSONObject, key: string, path: string): number {
   const value = num(obj, key, path);
   if (!Number.isInteger(value) || value < 0) throw new ApiFormatError(`${path}.${key} is not a count`);
   return value;
@@ -729,7 +926,25 @@ function parseEntryRow(value: unknown, t: EntryTransport, path: string): CliEndp
     line: intOrNull(obj, "line", path),
     scope: obj.scope ?? null,
     flags: strings(obj.flags, `${path}.flags`),
+    tier: obj.tier === "inferred" || (obj.tier !== undefined && obj.tier !== null && obj.tier !== "fact") ? ("inferred" as const) : ("fact" as const),
+    assumes: obj.assumes === undefined || obj.assumes === null ? [] : strings(obj.assumes, `${path}.assumes`),
+    version_read: obj.version_read === undefined ? null : strOrNull(obj, "version_read", path),
+    releases_read: parseReleases(obj.releases_read, `${path}.releases_read`),
+    evidence: parseEvidence(obj.evidence, `${path}.evidence`),
+    adjudicated: obj.adjudicated === undefined || obj.adjudicated === null ? null : count(obj, "adjudicated", path),
+    refinement: obj.refinement === undefined || obj.refinement === null ? null : parseRefinement(obj.refinement, `${path}.refinement`),
+    refines: obj.refines === undefined || obj.refines === null ? null : str(obj, "refines", path),
   };
+  if (base.refines !== null && base.refinement === null) {
+    // An inferred answer's refinement row (row EF-18): the row is the
+    // record as the inferred tier states it; its details are read the same
+    // way as a fact row's attached refinement.
+    base.refinement = parseRefinement(
+      { assumes: obj.assumes, version_read: obj.version_read, releases_read: obj.releases_read, evidence: obj.evidence, adjudicated: obj.adjudicated, confidence: obj.confidence,
+        adds: obj.adds, removes: obj.removes, handler: obj.handler, handler_id: obj.handler_id, flags: obj.flags },
+      path,
+    );
+  }
   if (t === "cli") {
     return {
       ...base,
@@ -737,7 +952,7 @@ function parseEntryRow(value: unknown, t: EntryTransport, path: string): CliEndp
       command: strOrNull(obj, "command", path),
       path: strings(obj.path, `${path}.path`),
       program: strOrNull(obj, "program", path),
-      aliases: strings(obj.aliases, `${path}.aliases`),
+      aliases: obj.aliases === null || obj.aliases === undefined ? null : strings(obj.aliases, `${path}.aliases`),
       framework: strOrNull(obj, "framework", path),
     };
   }
@@ -753,14 +968,52 @@ function parseEntryRow(value: unknown, t: EntryTransport, path: string): CliEndp
   };
 }
 
+/** parseRefinement reads the inferred details of a fact record (row
+ * EF-18). */
+export function parseRefinement(value: unknown, path: string): EntryRefinement {
+  const obj = object(value, path);
+  return {
+    assumes: obj.assumes === undefined || obj.assumes === null ? [] : strings(obj.assumes, `${path}.assumes`),
+    version_read: obj.version_read === undefined ? null : strOrNull(obj, "version_read", path),
+    releases_read: parseReleases(obj.releases_read, `${path}.releases_read`),
+    evidence: parseEvidence(obj.evidence, `${path}.evidence`),
+    adjudicated: obj.adjudicated === undefined || obj.adjudicated === null ? null : count(obj, "adjudicated", path),
+    confidence: typeof obj.confidence === "number" ? obj.confidence : null,
+    adds: obj.adds === undefined || obj.adds === null ? {} : object(obj.adds, `${path}.adds`),
+    removes: obj.removes === undefined || obj.removes === null ? [] : strings(obj.removes, `${path}.removes`),
+    handler: obj.handler === undefined ? null : strOrNull(obj, "handler", path),
+    handler_id: obj.handler_id === undefined ? null : strOrNull(obj, "handler_id", path),
+    flags: obj.flags === undefined || obj.flags === null ? [] : strings(obj.flags, `${path}.flags`),
+    assumptions: obj.assumptions === undefined || obj.assumptions === null ? [] : parseAssumptionList(obj.assumptions, `${path}.assumptions`),
+    evidence_label: typeof obj.evidence_label === "string" ? obj.evidence_label : null,
+  };
+}
+
+/** parseEvidence reads an evidence band; an unknown band is a format
+ * error (the vocabulary is closed, row EF-17). */
+function parseEvidence(value: unknown, path: string): EntryEvidence | null {
+  if (value === undefined || value === null) return null;
+  if (value === "checked" || value === "limited" || value === "unchecked") return value;
+  throw new ApiFormatError(`${path} is not an evidence band: ${JSON.stringify(value)}`);
+}
+
 function parseEntrySummary(obj: JSONObject, t: EntryTransport, path: string): EntrySummary {
   if (obj.calls_modelled !== false) throw new ApiFormatError(`${path}.calls_modelled is not false for transport ${t}`);
+  const endpoints = array(obj.endpoints, `${path}.endpoints`).map((r, i) => parseEntryRow(r, t, `${path}.endpoints[${String(i)}]`));
+  const facts = endpoints.filter((r) => r.tier === "fact").length;
   return {
     transport: t,
     frameworks: strings(obj.frameworks, `${path}.frameworks`),
     endpoint_count: count(obj, "endpoint_count", path),
-    endpoints: array(obj.endpoints, `${path}.endpoints`).map((r, i) => parseEntryRow(r, t, `${path}.endpoints[${String(i)}]`)),
+    program_count: obj.program_count === undefined || obj.program_count === null ? null : count(obj, "program_count", path),
+    fact_count: obj.fact_count === undefined || obj.fact_count === null ? facts : count(obj, "fact_count", path),
+    inferred_count: obj.inferred_count === undefined || obj.inferred_count === null ? endpoints.length - facts : count(obj, "inferred_count", path),
+    refined_count: obj.refined_count === undefined || obj.refined_count === null ? endpoints.filter((r) => r.refinement !== null).length : count(obj, "refined_count", path),
+    endpoints,
     precision: parseScopeLabel(obj.precision, `${path}.precision`),
+    partial: obj.partial === undefined || obj.partial === null ? null : str(obj, "partial", path),
+    languages_read: obj.languages_read === undefined || obj.languages_read === null ? [] : strings(obj.languages_read, `${path}.languages_read`),
+    languages_not_read: obj.languages_not_read === undefined || obj.languages_not_read === null ? [] : strings(obj.languages_not_read, `${path}.languages_not_read`),
   };
 }
 
@@ -804,10 +1057,21 @@ export function parseEndpoints(value: unknown): EndpointsResponse {
     if (isEntryTransport(name)) entries.push(parseEntrySummary(o, name, path));
     else calls.push(t);
   });
-  return { ...parseCallEndpoints({ ...raw, transports: calls }), entry_transports: entries };
+  const assumptions = raw.assumptions === undefined || raw.assumptions === null ? [] : parseAssumptionList(raw.assumptions, "endpoints.assumptions");
+  const premise = raw.premise === undefined || raw.premise === null ? null : (parseAssumptionList([raw.premise], "endpoints.premise")[0] ?? null);
+  return { ...parseCallEndpoints({ ...raw, transports: calls }), entry_transports: entries, assumptions, premise };
 }
 
-function parseCallEndpoints(value: unknown): Omit<EndpointsResponse, "entry_transports"> {
+/** parseAssumptionList reads [{id, text}]. */
+export function parseAssumptionList(value: unknown, path: string): EntryAssumption[] {
+  return array(value, path).map((v, i) => {
+    const p = `${path}[${String(i)}]`;
+    const o = object(v, p);
+    return { id: str(o, "id", p), text: str(o, "text", p) };
+  });
+}
+
+function parseCallEndpoints(value: unknown): Omit<EndpointsResponse, "entry_transports" | "assumptions" | "premise"> {
   const obj = object(value, "endpoints");
   const apiVersion = version(obj, "endpoints");
   return {
@@ -883,7 +1147,7 @@ export function parseNode(value: unknown, path: string): PresentedNode {
   };
 }
 
-function parseEdge(value: unknown, path: string): EdgeRef {
+export function parseEdge(value: unknown, path: string): EdgeRef {
   const obj = object(value, path);
   const match = obj.match;
   if (match !== undefined && match !== null && typeof match !== "string") {
@@ -998,6 +1262,7 @@ export function parseEndpointDetail(value: unknown): EndpointDetail {
     shape_links: parseShapeLinks(obj.shape_links, `${p}.shape_links`),
     model_tables: parseRouteModelTables(obj.model_tables, `${p}.model_tables`),
     path_withheld: obj.path_withheld === true,
+    shares_code: parseSharesCode(obj.shares_code, `${p}.shares_code`),
   };
 }
 
@@ -1080,6 +1345,9 @@ export interface EndpointParams {
   root: string | null;
   /** The editor chosen in this browser (ADR 0050); absent: none. */
   editor?: string;
+  /** The chain depth of "Shares code with" (row EF-34); absent: the
+   * server's default (ui.chain_depth, else 6). */
+  depth?: number;
 }
 
 export interface CallsParams {
@@ -1098,11 +1366,13 @@ export interface CallsParams {
 
 /** endpointsPath, endpointPath and callsPath build the request paths. */
 export function endpointsPath(p: EndpointsParams): string {
-  return `/api/v0/api/endpoints${query([["scope", p.scope], ["transport", "all"], ["root", p.root]])}`;
+  // tier=all: the CLI and MCP tabs show both tiers, apart (T104 D2);
+  // every count the page shows as a fact reads fact_count.
+  return `/api/v0/api/endpoints${query([["scope", p.scope], ["transport", "all"], ["root", p.root], ["tier", "all"]])}`;
 }
 
 export function endpointPath(p: EndpointParams): string {
-  return `/api/v0/api/endpoint${query([["id", p.id], ["scope", p.scope], ["root", p.root], ["editor", p.editor]])}`;
+  return `/api/v0/api/endpoint${query([["id", p.id], ["scope", p.scope], ["root", p.root], ["editor", p.editor], ["depth", p.depth === undefined ? undefined : String(p.depth)]])}`;
 }
 
 /** requestableStatuses splits raw statuses into those /api/v0/api/calls

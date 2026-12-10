@@ -1,0 +1,477 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Hoisted": true,
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "Command"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            36
+          ]
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "program"
+          ],
+          "Span": [
+            3,
+            6,
+            3,
+            29
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "element"
+          ],
+          "Span": [
+            4,
+            6,
+            4,
+            81
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 2
+          }
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "intrinsic"
+          ],
+          "Span": [
+            5,
+            6,
+            5,
+            66
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 5
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          7,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "new",
+            "Object": {
+              "Kind": "ident",
+              "Name": "Command"
+            }
+          },
+          "Hash": "sha256:52140a632fe7b1bbd98b6fea9e7f387586933b8c6dd9f54c1d7ac628e2f050ef",
+          "Span": [
+            3,
+            16,
+            3,
+            29
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "jsx",
+            "Name": "Panel"
+          },
+          "Span": [
+            4,
+            16,
+            4,
+            81
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "name",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:7d3ce4cf3a1c99057a664f063241ca9f20ab3d441cae379b156a7c73ea76dc19",
+          "Span": [
+            4,
+            30,
+            4,
+            44
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "jsx",
+            "Name": "Inner"
+          },
+          "Span": [
+            4,
+            64,
+            4,
+            73
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "jsx",
+            "Name": "div"
+          },
+          "Span": [
+            5,
+            18,
+            5,
+            66
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "parse",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:6e53d0cedd038ff14e21aec7537faa88686ecb9c7a217315aa3978153064dca1",
+          "Span": [
+            6,
+            0,
+            6,
+            15
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            36
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            3,
+            0,
+            3,
+            30
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            82
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            5,
+            0,
+            5,
+            67
+          ]
+        },
+        {
+          "Span": [
+            6,
+            0,
+            6,
+            16
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Shapes": [
+        {
+          "Form": "jsx_element",
+          "Span": [
+            4,
+            0,
+            4,
+            82
+          ]
+        },
+        {
+          "Form": "jsx_self_closing_element",
+          "Span": [
+            5,
+            0,
+            5,
+            67
+          ]
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        7,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "Command",
+          "Span": [
+            3,
+            20,
+            3,
+            27
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "Panel",
+          "Span": [
+            4,
+            17,
+            4,
+            22
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "name"
+          ],
+          "Span": [
+            4,
+            30,
+            4,
+            37
+          ]
+        },
+        {
+          "Ctx": "spread",
+          "Name": "props",
+          "Span": [
+            4,
+            50,
+            4,
+            55
+          ]
+        },
+        {
+          "Name": "child",
+          "Span": [
+            4,
+            58,
+            4,
+            63
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "Inner",
+          "Span": [
+            4,
+            65,
+            4,
+            70
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "parse"
+          ],
+          "Span": [
+            6,
+            0,
+            6,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          5,
+          32,
+          5,
+          62
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 5,
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "click"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:edac0f1d1b867ec35d85e2173f392cf6f3928582f0e1079d42c1429d9a164140",
+          "Span": [
+            5,
+            38,
+            5,
+            62
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            5,
+            38,
+            5,
+            62
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            5,
+            38,
+            5,
+            62
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "Span": [
+        5,
+        32,
+        5,
+        62
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            5,
+            38,
+            5,
+            45
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "import",
+  "Libraries": [
+    "commander"
+  ],
+  "Module": true,
+  "Modules": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "Command",
+          "Name": "Command"
+        }
+      ],
+      "Source": "commander",
+      "Span": [
+        1,
+        0,
+        1,
+        36
+      ]
+    }
+  ]
+}

@@ -13,22 +13,6 @@
       "baseline": ""
     }
   ],
-  "features_title": "What it does",
-  "features_intro": "It follows links.",
-  "features": [
-    {
-      "title": "API",
-      "text": "Routes and callers.",
-      "page": "docs/guide/1-start-here.md",
-      "shot": "hero.png"
-    },
-    {
-      "title": "CLI",
-      "text": "A command line.",
-      "page": "docs/cli/tool.md",
-      "shot": ""
-    }
-  ],
   "install": {
     "note": "Build from source.",
     "no_source": "The source is published later.",
@@ -104,10 +88,25 @@
     "note": "Structure only.",
     "link": "Status \u2192",
     "page": "/status/",
+    "columns": [
+      "Routes",
+      "Schema"
+    ],
     "languages": [
       {
         "name": "Go",
-        "detail": "net/http"
+        "note": "",
+        "cells": [
+          "net/http",
+          ""
+        ],
+        "span": ""
+      },
+      {
+        "name": "Dart",
+        "note": "",
+        "cells": [],
+        "span": "Structure only"
       }
     ]
   }

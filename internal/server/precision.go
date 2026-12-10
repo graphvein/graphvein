@@ -524,7 +524,7 @@ type precisionDefaultFamily struct {
 // TestPrecisionDefaultWording.
 const (
 	defaultScope  = "everything else"
-	defaultCovers = "every file label of a language no PL-L row names (all languages but go, python, typescript, tsx, javascript and rust, including java, c_sharp, dart, html, sql, unknown); routes other than Go's `net/http`, chi and gin routes (PL-F10), client calls, code calls, cross-boundary links, cross-repository links (never precise), Angular, Tauri, OpenAPI, test scope, any external-indexer run"
+	defaultCovers = "every file label of a language no PL-L row names (all languages but go, python, typescript, tsx, javascript and rust, including java, c_sharp, dart, html, sql, unknown); routes other than Go's `net/http`, chi and gin routes (PL-F10), client calls, CLI commands and MCP tools (fact and inferred), code calls, cross-boundary links, cross-repository links (never precise), Angular, Tauri, OpenAPI, test scope, any external-indexer run"
 )
 
 // precisionFiles counts the stored file records by language and by

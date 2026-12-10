@@ -1,0 +1,11 @@
+{
+  "name": "tv-rq-yargs-helpers-default",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "p": "cli.js"
+  },
+  "dependencies": {
+    "yargs": "18.2.0"
+  }
+}

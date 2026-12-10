@@ -265,7 +265,11 @@ registration (decorator, `add_tool` or `registerTool` call, dispatch arm);
 a tool served under other names by a composition stays one node (its
 `served_names` attribute lists them). Repeated qualified names in a file
 get `@2`, `@3` in source order. Aliases, programs, handlers and served
-names never enter identity. Span and hash cover the registration.
+names never enter identity. Span and hash cover the registration. A
+registration is one node in both tiers: a fact record's inferred details
+(row EF-18 of `docs/contract/claims/entry-points.md`) are its attribute
+`refinement`, not a node, so they have no identity of their own, and an
+inferred record keeps the identity the fact tier would give it.
 Examples: `cli_command:go/main.go#newRoot.CLI%20serve%20api`,
 `mcp_tool:py/entry_py/server.py#TOOL%20search`.
 

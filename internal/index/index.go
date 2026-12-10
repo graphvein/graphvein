@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"time"
@@ -52,7 +53,7 @@ import (
 )
 
 // Version invalidates cached facts when any language or asset semantics change.
-const Version = "extractors-67"
+const Version = "extractors-68"
 
 func supported(language string) bool {
 	return language == "typescript" || language == "tsx" || language == "javascript" || language == "go" || language == "python" || language == "rust" || language == "html" || bestEffort(language)
@@ -221,6 +222,11 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 	modelPayloads := map[string]*typescript.ModelSyntax{}
 	diagnostics := scanned.Diagnostics
 	fresh := map[string]bool{}
+	// replayed marks the files whose facts came from the fact cache.
+	replayed := map[string]bool{}
+	// deferred maps a replayed file whose entry point payload was left out
+	// of its facts (entryMark) to the repository whose fact cache holds it.
+	deferred := map[string]string{}
 	dropped := map[string]contract.Diagnostic{}
 	drop := func(file string, record any, err error) {
 		if _, exists := dropped[file]; !exists {
@@ -236,6 +242,14 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 	var rustRecoveries []*rust.Recovery
 	var rustRecovered []int
 	report(Progress{Phase: PhaseCache, Total: len(scanned.Files), Counted: true})
+	// Cached entries are read in file order on this goroutine and decoded
+	// on a few others (decodeCached is pure), then applied in file order,
+	// so the run's state is what one goroutine reading and decoding each
+	// file in turn would make. At most cacheWindow entries wait to be
+	// decoded at a time, so the raw bytes never all sit in memory at once.
+	lookups := make([]*cacheLookup, len(scanned.Files))
+	decoder := newCacheDecoder()
+	defer decoder.stop()
 	for i, f := range scanned.Files {
 		if i > 0 {
 			report(Progress{Phase: PhaseCache, Done: i, Total: len(scanned.Files), Counted: true})
@@ -255,48 +269,56 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		}
 		var data []byte
 		var e error
+		servedBy := options.CacheFallback
 		if options.CacheFallback != "" {
 			data, e = s.FactCache(ctx, options.CacheFallback, f.Record.Path, f.Record.ContentHash, version)
 		}
 		if e == nil && len(data) == 0 {
+			servedBy = options.Repository
 			data, e = s.FactCache(ctx, options.Repository, f.Record.Path, f.Record.ContentHash, version)
 		}
 		if e != nil {
 			return summary, fmt.Errorf("reading fact cache for %s: %w", f.Record.Path, e)
 		}
-		var cached typescript.Facts
-		var cachedTemplate template.Facts
+		lookups[i] = decoder.decode(f, data, servedBy)
+	}
+	for i, f := range scanned.Files {
+		lookup := lookups[i]
+		if lookup == nil {
+			continue
+		}
+		lookups[i] = nil
+		decoded := lookup.wait()
 		reused := false
-		if f.Record.Language == "html" {
-			if len(data) > 0 && json.Unmarshal(data, &cachedTemplate) == nil && cachedTemplate.Valid() {
-				templates[f.Record.Path] = cachedTemplate
-				reused = true
+		switch {
+		case decoded.template != nil:
+			templates[f.Record.Path] = *decoded.template
+			reused = true
+		case decoded.payload != nil:
+			payload := decoded.payload
+			facts[f.Record.Path] = payload.Facts
+			templateSyntax[f.Record.Path] = *payload.TemplateSyntax
+			declarations[f.Record.Path] = *payload.Declarations
+			injections[f.Record.Path] = *payload.Injections
+			routers[f.Record.Path] = *payload.Router
+			if payload.Models != nil {
+				modelPayloads[f.Record.Path] = payload.Models
 			}
-		} else if isTypeScript(f.Record.Language) {
-			var payload typescript.CachedFacts
-			if len(data) > 0 && json.Unmarshal(data, &payload) == nil && payload.Exports != nil {
-				if payload.TemplateSyntax.Valid() && payload.Declarations.Matches(payload.TemplateSyntax) && payload.Injections.Valid() && payload.Router.Valid() && (payload.Models == nil || payload.Models.Valid()) {
-					facts[f.Record.Path] = payload.Facts
-					templateSyntax[f.Record.Path] = *payload.TemplateSyntax
-					declarations[f.Record.Path] = *payload.Declarations
-					injections[f.Record.Path] = *payload.Injections
-					routers[f.Record.Path] = *payload.Router
-					if payload.Models != nil {
-						modelPayloads[f.Record.Path] = payload.Models
-					}
-					reused = true
-				} else if record, e := validateLocal(f, payload.Facts); e != nil {
-					// Preserve per-file rejection of malformed graph records even
-					// when additive syntax fields require a cache miss.
-					drop(f.Record.Path, record, e)
-					continue
-				}
-			}
-		} else if len(data) > 0 && json.Unmarshal(data, &cached) == nil && cached.Exports != nil && cached.Tauri.Valid() && cached.Python.ModelsValid() && cached.Python.ShapeValid() && cached.Rust.QueriesValid() && cached.Rust.ShapeValid() && cached.Go.ModelsValid() && (f.Record.Language != "go" || cached.Go != nil && cached.Go.LoneCR == f.LoneCR) && (f.Record.Language != "rust" || cached.Rust != nil && cached.Rust.LoneCR == f.LoneCR) && (!bestEffort(f.Record.Language) || cached.BestEffort.Valid()) {
-			facts[f.Record.Path] = cached
+			reused = true
+		case decoded.invalid != nil:
+			// Preserve per-file rejection of malformed graph records even
+			// when additive syntax fields require a cache miss.
+			drop(f.Record.Path, decoded.record, decoded.invalid)
+			continue
+		case decoded.facts != nil:
+			facts[f.Record.Path] = *decoded.facts
 			reused = true
 		}
+		if reused && decoded.deferred {
+			deferred[f.Record.Path] = lookup.servedBy
+		}
 		if reused {
+			replayed[f.Record.Path] = true
 			summary.Reused++
 			profileCacheHit(f.Record.Path)
 			continue
@@ -492,6 +514,16 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 	for _, f := range scanned.Files {
 		scannedPaths[f.Record.Path] = true
 	}
+	// The entry point passes' cache (ADR 0006 Revision 1) keys each pass
+	// on the digests of the files it reads: a file's facts are the
+	// extraction of its content when they were parsed now or replayed.
+	digests := make(map[string]entry.FileDigest, len(scanned.Files))
+	for _, f := range scanned.Files {
+		digests[f.Record.Path] = entry.FileDigest{Language: f.Record.Language, Hash: f.Record.ContentHash,
+			Extracted: fresh[f.Record.Path] || replayed[f.Record.Path]}
+	}
+	linkCache := &entryCache{ctx: ctx, store: s, repository: options.Repository, fallback: options.CacheFallback, version: version,
+		deferred: deferred, hashes: digests}
 	for {
 
 		tsFiles := map[string]typescript.Facts{}
@@ -665,7 +697,11 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// transports without a caller side; each language family's pass
 		// reads its own cached syntax and the package nodes' entry targets.
 		entryNodes, entryEdges, entryDiagnostics := entry.Link(entry.Input{TypeScript: tsFiles, Modules: moduleResolver, Python: pyFiles, PyModules: pythonResolver,
-			Go: goFiles, Rust: rsFiles, RustModules: rustResolver, Sources: sources, Packages: packageNodes, Tests: cfg.Tests})
+			Go: goFiles, Rust: rsFiles, RustModules: rustResolver, Sources: sources, Packages: packageNodes, Tests: cfg.Tests,
+			GoVendor: goVendorFiles(root, sources), Unread: unreadPaths, Digests: digests, Version: version, Cache: linkCache, Restore: linkCache.restore})
+		if linkCache.err != nil {
+			return summary, linkCache.err
+		}
 		external = append(external, entryNodes...)
 		edges = append(edges, entryEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, entryDiagnostics...)
@@ -889,6 +925,10 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		}
 	}
 
+	if e := linkCache.flush(); e != nil {
+		return summary, e
+	}
+
 	diagnostics = append(diagnostics, linkedDiagnostics...)
 	profileBoundary("wire-emit")
 	writer := contract.NewWriter(output)
@@ -972,6 +1012,26 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 // gormLink is gorm.Link; tests replace it to check the recover guard in
 // safeGorm.
 var gormLink = gorm.Link
+
+// goVendorFiles reads the vendor/modules.txt next to each go.mod of the
+// sources (the scanner skips vendor directories; the Go entry rows read
+// whether a module builds from vendored copies, toolchain row GT-22).
+func goVendorFiles(root string, sources map[string][]byte) map[string][]byte {
+	out := map[string][]byte{}
+	for file := range sources {
+		if path.Base(file) != "go.mod" && path.Base(file) != "go.work" {
+			// A module's vendor/ next to its go.mod, or a workspace's
+			// next to its go.work (`go work vendor`, T104 VF A3).
+			continue
+		}
+		dir := path.Dir(file)
+		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(dir), "vendor", "modules.txt"))
+		if err == nil {
+			out[dir] = data
+		}
+	}
+	return out
+}
 
 // safeGorm runs the GORM model pass so that a failure outside its
 // per-module and per-table guards drops only the GORM records, as one

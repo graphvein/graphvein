@@ -1,0 +1,10 @@
+{
+  "name": "r0-tf4-jobs-m1",
+  "version": "1.0.0",
+  "private": true,
+  "bin": { "then": "then.js", "fin": "fin.js", "micro": "micro.js", "tick": "tick.js", "emit": "emit.js" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "3.25.76"
+  }
+}

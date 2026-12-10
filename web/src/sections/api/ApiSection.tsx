@@ -45,6 +45,11 @@ import { useApiRequest } from "@/hooks/useApiRequest";
 import { useCalls } from "@/hooks/useCalls";
 import { useEndpointDetail } from "@/hooks/useEndpointDetail";
 import { useEndpoints } from "@/hooks/useEndpoints";
+import { useDepth } from "@/hooks/useDepth";
+import { MAX_DEPTH } from "@/lib/depthChoice";
+import { httpEntryClient, type EntryClient } from "@/api/entryPoints";
+import { EntryDetailPane, EntryView } from "@/sections/api/EntryView";
+import { SharesCodeSection } from "@/sections/api/SharesCode";
 import { useFlow } from "@/hooks/useFlow";
 import { useLabelStyle } from "@/hooks/useLabels";
 import type { StatusView } from "@/hooks/useStatus";
@@ -60,7 +65,7 @@ import { buildGraph, flowPeek, type FlowPeek, type GraphOptions } from "@/sectio
 import { FILTER_TIERS } from "@/sections/api/flow/tiers";
 import { GapSheet } from "@/sections/api/GapSheet";
 import { LinkDifferences, hasDifferences } from "@/sections/api/LinkDifferences";
-import { FLOW_PEEK_CLOSED, apiHash, parseApiParams, type ApiParams, type DetailTab, type GapCategory } from "@/sections/api/params";
+import { FLOW_PEEK_CLOSED, apiHash, isEntryFilter, parseApiParams, type ApiParams, type DetailTab, type GapCategory } from "@/sections/api/params";
 import { MIN_SPLIT_WIDTH, SplitPane } from "@/sections/api/SplitPane";
 import { COVERAGE_PANEL_ID, SummaryStrip, useCoverageOpen } from "@/sections/api/SummaryStrip";
 import { Toolbar, rootOptions } from "@/sections/api/Toolbar";
@@ -259,6 +264,8 @@ export interface ApiSectionProps {
   /** Replaces the architecture client (the frameworks found, not read
    * under the "none found" line, T084) in tests. */
   architectureClient?: ArchitectureClient | undefined;
+  /** Replaces the CLI and MCP detail client (EntryView) in tests. */
+  entryClient?: EntryClient | undefined;
 }
 
 /** PEEK_HEIGHT_KEY is the localStorage key of the code peek height. */
@@ -309,7 +316,7 @@ function findPeekRow(box: HTMLElement | null, id: string): HTMLElement | null {
 }
 
 /** ApiSection renders the API section of the shell. */
-export function ApiSection({ status, client = httpClient, sourceClient = httpSourceClient, flowClient = httpFlowClient, architectureClient = httpArchitectureClient }: ApiSectionProps) {
+export function ApiSection({ status, client = httpClient, sourceClient = httpSourceClient, flowClient = httpFlowClient, architectureClient = httpArchitectureClient, entryClient }: ApiSectionProps) {
   const hash = useHash();
   const params = useMemo(() => parseApiParams(hash), [hash]);
   const update = (patch: Partial<ApiParams>) => {
@@ -342,8 +349,16 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
     }),
     [client],
   );
-  const detail = useEndpointDetail(detailClient, params.sel, scope, params.root, reload);
-  const flowOpen = params.tab === "flow" && params.sel !== null;
+  // A CLI command or MCP tool is shown by the CLI and MCP tabs
+  // (EntryView, rows EF-100..); the call transports' detail is not asked.
+  const entrySelected = params.sel !== null && (params.sel.startsWith("cli_command:") || params.sel.startsWith("mcp_tool:"));
+  const callSel = entrySelected ? null : params.sel;
+  // "Shares code with" uses the chain depth; Show more raises it to the
+  // maximum for this endpoint only (rows EF-34, EF-123).
+  const [raisedFor, setRaisedFor] = useState<string | null>(null);
+  const chainDepth = useDepth("chain", raisedFor !== null && raisedFor === callSel ? MAX_DEPTH : null);
+  const detail = useEndpointDetail(detailClient, callSel, scope, params.root, reload, chainDepth.depth);
+  const flowOpen = params.tab === "flow" && callSel !== null;
   const flow = useFlow(flowClient, flowOpen ? params.sel : null, scope, params.root, reload);
 
   const gap = params.gap;
@@ -572,6 +587,23 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
         Select a route or command to see its handler and callers.
       </div>
     );
+  } else if (entrySelected) {
+    // A CLI command or MCP tool of the "All" list (row EF-125): its
+    // detail as on its own tab; callers are not modelled, so no Callers
+    // or Flow tab.
+    detailBody = (
+      <EntryDetailPane
+        id={params.sel}
+        scope={scope}
+        root={params.root}
+        reload={reload}
+        client={entryClient ?? httpEntryClient}
+        onOpen={(id) => {
+          setNotice(null);
+          update({ sel: id, node: null, edge: null, peek: null });
+        }}
+      />
+    );
   } else if (detail.state.kind === "ok" && detailMismatch) {
     detailBody = (
       <div className="grid gap-3 p-5" aria-busy="true">
@@ -648,6 +680,22 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
       <EndpointDetailView
         detail={d}
         summary={detailSummary}
+        shares={
+          <SharesCodeSection
+            shares={d.shares_code}
+            self={d.transport === "http" ? "route" : d.transport === "server_action" ? "action" : "command"}
+            depth={chainDepth}
+            raised={raisedFor === callSel}
+            onMore={() => {
+              setRaisedFor(callSel);
+            }}
+            onOpen={(id) => {
+              const kind = id.slice(0, id.indexOf(":"));
+              const transport = kind === "cli_command" ? "cli" : kind === "mcp_tool" ? "mcp" : params.transport;
+              update({ sel: id, transport, node: null, edge: null, peek: null });
+            }}
+          />
+        }
         openGap={(category) => {
           update({ gap: { transport: d.transport, category } });
         }}
@@ -696,8 +744,37 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
     );
   }
 
+  const entryTab = isEntryFilter(params.transport) ? params.transport : null;
+  const entrySummary = entryTab === null ? undefined : data?.entry_transports.find((t) => t.transport === entryTab);
   let body: ReactNode;
-  if (endpoints.state.kind === "failed") {
+  if (entryTab !== null && data !== null && data.index !== null) {
+    body =
+      entrySummary === undefined ? (
+        <div className="rounded-xl border border-dashed px-4 py-2.5 text-[13px] text-muted-foreground" data-testid="entry-not-extracted">
+          {entryTab === "cli" ? "CLI commands" : "MCP tools"} are not extracted by this version of Graphvein: no {entryTab === "cli" ? "CLI framework" : "MCP SDK"} is read, so an empty list is not
+          “none”.
+        </div>
+      ) : (
+        <EntryView
+          summary={entrySummary}
+          assumptions={data.assumptions}
+          premise={data.premise}
+          scope={scope}
+          root={params.root}
+          sub={params.sub}
+          onSub={(sub) => {
+            update({ sub });
+          }}
+          selected={params.sel}
+          onSelect={(id) => {
+            setNotice(null);
+            update({ sel: id, node: null, edge: null, peek: null });
+          }}
+          reload={reload}
+          {...(entryClient !== undefined ? { client: entryClient } : {})}
+        />
+      );
+  } else if (endpoints.state.kind === "failed") {
     body = <Failure message={errorText(endpoints.state.error)} onRetry={endpoints.retry} />;
   } else if (data === null) {
     body = (
@@ -761,6 +838,7 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
             list={
               <EndpointList
                 transports={shown}
+                entries={params.transport === "all" ? data.entry_transports : []}
                 repository={data.repository}
                 scope={data.scope}
                 query={query}
@@ -851,6 +929,7 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
     <section aria-labelledby="api-title" className="flex min-h-0 flex-1 flex-col gap-3">
       <Toolbar
         transports={data?.transports ?? null}
+        entries={data?.entry_transports ?? null}
         transport={params.transport}
         onTransport={(transport) => {
           update({ transport });

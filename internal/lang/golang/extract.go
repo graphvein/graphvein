@@ -426,6 +426,8 @@ func safeCaptureGo(file string, source []byte, root *parse.Node, imports []facts
 	payload = goCaptureFunc(file, root, imports)
 	if payload != nil {
 		captureRouteSyntax(payload, file, source, root, imports)
+		payload.Entry = captureEntry(file, source, root, imports)
+		payload.Predeclared = predeclaredDecls(root)
 	}
 	return payload, diagnostics
 }

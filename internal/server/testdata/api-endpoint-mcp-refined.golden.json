@@ -1,0 +1,215 @@
+{
+  "api_version": 0,
+  "callers": [],
+  "callers_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "calls_modelled": false,
+  "endpoint": {
+    "attributes": {
+      "conditional": false,
+      "handler": "unproven",
+      "handler_identity": null,
+      "library": "fastmcp",
+      "name": "lookup",
+      "refinement": {
+        "adds": {
+          "handler": "function",
+          "handler_identity": "function:py/entry_py/server.py#search"
+        },
+        "adjudicated": 13,
+        "assumes": [
+          "EA-3"
+        ],
+        "confidence": 0.9,
+        "evidence": "limited",
+        "tier": "inferred"
+      },
+      "runtime_changed": false,
+      "task": false,
+      "tier": "fact",
+      "title": null,
+      "transport": "mcp"
+    },
+    "content_hash": "sha256:b6774f5ca671daa1217031ae416fcc4e3e26a8861d6a414b08e16dd4e856b5f0",
+    "file": "py/entry_py/server.py",
+    "file_state": "unchanged",
+    "ide": {
+      "column": 1,
+      "exact": false,
+      "line": 11,
+      "link": "vscode://file/{ROOT}/py/entry_py/server.py:11:1"
+    },
+    "identity": "mcp_tool:py/entry_py/server.py#TOOL%20lookup",
+    "kind": "mcp_tool",
+    "level": 4,
+    "name": "TOOL lookup",
+    "qualified_name": "TOOL lookup",
+    "span": {
+      "end_column": 1,
+      "end_line": 11,
+      "start_column": 0,
+      "start_line": 11
+    },
+    "type": "node"
+  },
+  "handler": {
+    "edge": null,
+    "expression": null,
+    "node": null,
+    "state": "unresolved"
+  },
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-68"
+    }
+  },
+  "inferred_handler": {
+    "edge": {
+      "confidence": 0.9,
+      "kind": "exposes_tool",
+      "provenance": "inferred"
+    },
+    "expression": null,
+    "node": {
+      "attributes": {},
+      "content_hash": "sha256:5554d068a003ae763da61e888205609605ddc6685c6a6cbd0ebf6d3158fa0bce",
+      "file": "py/entry_py/server.py",
+      "file_state": "unchanged",
+      "ide": {
+        "column": 1,
+        "exact": true,
+        "line": 1,
+        "link": "vscode://file/{ROOT}/py/entry_py/server.py:1:1"
+      },
+      "identity": "function:py/entry_py/server.py#search",
+      "kind": "function",
+      "level": 4,
+      "name": "search",
+      "qualified_name": "search",
+      "span": {
+        "end_column": 18,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    "state": "resolved"
+  },
+  "near_misses": [],
+  "near_misses_incomplete": 0,
+  "openapi": null,
+  "precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "premise": {
+    "id": "EP-1",
+    "text": "Assumes the committed program is valid for the runtime that starts it: it parses, its modules resolve and load, and its build and launch options are valid."
+  },
+  "refinement": {
+    "adds": {
+      "handler": "function",
+      "handler_identity": "function:py/entry_py/server.py#search"
+    },
+    "adjudicated": 13,
+    "assumes": [
+      "EA-3"
+    ],
+    "assumptions": [
+      {
+        "id": "EA-3",
+        "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+      }
+    ],
+    "confidence": 0.9,
+    "evidence": "limited",
+    "evidence_label": "limited evidence: checked on 13 claims",
+    "flags": [],
+    "handler": "function",
+    "handler_id": "function:py/entry_py/server.py#search",
+    "tier": "inferred"
+  },
+  "repository": "entry",
+  "root": null,
+  "scope": "production",
+  "shares_code": {
+    "capped": false,
+    "depth": 6,
+    "entries": [
+      {
+        "confidence": 0.85,
+        "entry_assumptions": [
+          {
+            "id": "EA-4",
+            "text": "Middleware and hooks on the server pass calls to the registered handler, apart from calls they reject (for example failed authentication), and do not hide, rename or replace tools."
+          }
+        ],
+        "entry_tier": "inferred",
+        "file": "py/entry_py/server.py",
+        "id": "mcp_tool:py/entry_py/server.py#TOOL%20fetch",
+        "kind": "mcp_tool",
+        "line": 9,
+        "name": "fetch",
+        "self_assumptions": [
+          {
+            "id": "EA-3",
+            "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+          }
+        ],
+        "shared": {
+          "file": "py/entry_py/server.py",
+          "id": "function:py/entry_py/server.py#search",
+          "line": 1,
+          "name": "search"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "inferred",
+        "transport": "mcp"
+      },
+      {
+        "confidence": 0.9,
+        "entry_tier": "fact",
+        "file": "py/entry_py/server.py",
+        "id": "mcp_tool:py/entry_py/server.py#TOOL%20search",
+        "kind": "mcp_tool",
+        "line": 1,
+        "name": "search",
+        "self_assumptions": [
+          {
+            "id": "EA-3",
+            "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+          }
+        ],
+        "shared": {
+          "file": "py/entry_py/server.py",
+          "id": "function:py/entry_py/server.py#search",
+          "line": 1,
+          "name": "search"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "inferred",
+        "transport": "mcp"
+      }
+    ],
+    "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+  },
+  "tier": "fact",
+  "transport": "mcp"
+}

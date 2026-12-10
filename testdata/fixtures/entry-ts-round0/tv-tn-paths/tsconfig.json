@@ -1,0 +1,1 @@
+{ "compilerOptions": { "module": "commonjs", "esModuleInterop": true, "baseUrl": ".", "paths": { "@/*": ["src/*"] } } }

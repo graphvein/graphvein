@@ -1,0 +1,17 @@
+{
+  "name": "tv-gs-workflow-only",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "yargs": "17.7.2"
+  },
+  "scripts": {
+    "dev": "ts-node -T cli.ts"
+  },
+  "devDependencies": {
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3",
+    "tsx": "4.21.0",
+    "@types/node": "24.10.1"
+  }
+}

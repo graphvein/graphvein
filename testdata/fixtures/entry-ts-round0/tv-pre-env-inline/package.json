@@ -1,0 +1,11 @@
+{
+  "name": "tv-pre-env-inline",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "scripts": {
+    "cli": "NODE_OPTIONS='--require ./pre.js' node tool.js"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "r0-rt-a9-y8",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "y8": "cli.js"
+  },
+  "dependencies": {
+    "yargs": "18.2.0"
+  }
+}

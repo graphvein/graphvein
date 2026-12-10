@@ -133,6 +133,13 @@ describe("names", () => {
     expect(isSeed({ record: "edge", row: "C5" })).toBe(false);
     expect(isSeed({ record: "gap", row: "C15" })).toBe(false);
   });
+
+  it("CLI command and MCP tool items (C19, C21) start a traversal, as the server seeds them; their edges (C20, C22) do not", () => {
+    expect(isSeed({ record: "node", row: "C19" })).toBe(true);
+    expect(isSeed({ record: "node", row: "C21" })).toBe(true);
+    expect(isSeed({ record: "edge", row: "C20" })).toBe(false);
+    expect(isSeed({ record: "edge", row: "C22" })).toBe(false);
+  });
 });
 
 describe("refusals", () => {

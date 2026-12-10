@@ -217,6 +217,11 @@ func (s *Server) candidateList(list []candidate) []any {
 // endpointRows reads the endpoints view's rows of one transport.
 func (s *Server) endpointRows(ctx context.Context, repo, transport, scope string) ([]map[string]any, error) {
 	q := url.Values{"transport": {transport}, "scope": {scope}}
+	if transport == "cli" || transport == "mcp" {
+		// A named target resolves in either tier; the endpoint answer
+		// states the tier and its assumptions first (MC-38).
+		q.Set("tier", "all")
+	}
 	if s.opt.Project != nil {
 		q.Set("repository", repo)
 	}

@@ -63,6 +63,9 @@ type ProjectResult struct {
 	Confidence  *float64      `json:"confidence,omitempty"`
 	Assumptions []string      `json:"assumptions,omitempty"`
 	Stale       bool          `json:"stale,omitempty"`
+	// EntryAssumptions are the assumptions of the inferred CLI commands
+	// and MCP tools the path's inferred steps rest on (EntryAssumption).
+	EntryAssumptions []EntryAssumption `json:"entry_assumptions,omitempty"`
 }
 
 // MemberFreshness is one member's index state for a project query.
@@ -418,7 +421,20 @@ func ExecuteProject(ctx context.Context, s store.Store, opt ProjectOptions) (Pro
 			visited[next] = true
 			p := append(append([]ProjectStep{}, paths[previous]...), st)
 			paths[next] = p
-			out.Results = append(out.Results, projectResult(present(next.repository, byKey[next]), distance, p))
+			r := projectResult(present(next.repository, byKey[next]), distance, p)
+			if r.Provenance != "" {
+				var edges []contract.Edge
+				repoOf := map[string]string{}
+				for _, x := range p {
+					edges = append(edges, x.Edge)
+					repoOf[x.Source], repoOf[x.Target] = x.SourceRepository, x.TargetRepository
+				}
+				r.EntryAssumptions = entryAssumptions(edges, func(id string) (contract.Node, bool) {
+					n, ok := byKey[projectKey{repoOf[id], id}]
+					return n, ok
+				})
+			}
+			out.Results = append(out.Results, r)
 			files[projectKey{next.repository, byKey[next].File}] = true
 		},
 	}

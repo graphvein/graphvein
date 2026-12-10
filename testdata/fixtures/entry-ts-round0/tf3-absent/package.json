@@ -1,0 +1,13 @@
+{
+  "name": "r0-tf3-absent",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "p1": "p1.js",
+    "p2": "p2.js",
+    "p3": "p3.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

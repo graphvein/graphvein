@@ -99,12 +99,13 @@ var legend = map[string]map[string]string{
 		"hidden":                   "the command is hidden from the program's help",
 		"deprecated":               "the command is marked deprecated",
 		"not_runnable":             "the framework runs nothing for the command itself (a group)",
-		"handler_unproven":         "a handler is named but does not resolve to a stored function",
+		"handler_unproven":         "the handler is not proven: it does not resolve to a stored function, or which function runs rests on an assumption the fact tier does not make (the program's arguments, EA-6) or on a startup check not decided",
 		"handler_executable":       "a separate program runs the command",
 		"version_unknown":          "the claim depends on a library version the manifests do not fix",
 		"registered_conditionally": "the command or tool is registered conditionally: it may not be served",
 		"registration_shadowed":    "another registration of the same name wins: this one is not served",
 		"runtime_changed":          "the code changes the tool table at run time (disable, remove, rename): the tool may not be served",
+		"runtime_changed_unknown":  "hooks, listing middleware or code the rows cannot follow may change the tool table at run time: not proven either way",
 		"task":                     "the tool is registered as a task tool",
 		"served_names_unknown":     "the tool is served through a composition whose names are not literal: other served names may exist",
 		"not_served":               "no server proven to serve the tool's router",
@@ -120,6 +121,15 @@ var legend = map[string]map[string]string{
 	"tier": {
 		"fact":     "every edge on the first path from the start is a stored fact",
 		"inferred": "an inferred edge is on the first path from the start; the number is the weakest edge confidence",
+	},
+	"record_tier": {
+		"fact":     "the CLI command or MCP tool holds by the audited forms alone",
+		"inferred": "the CLI command or MCP tool holds only under the assumptions it names (assumes; their texts in assumptions); never part of a fact answer",
+	},
+	"evidence": {
+		"checked":   "the inferred record's assumption sets were checked on 30 or more real claims of its family, all correct (adjudicated: how many); confidence at most 0.9",
+		"limited":   "limited evidence: the inferred record's assumption sets were checked on 5 to 29 real claims of its family, all correct; confidence at most 0.6",
+		"unchecked": "the inferred record's assumption sets were checked on fewer than 5 real claims of its family (none: not yet checked on real code); confidence 0.3",
 	},
 	"completeness": {
 		"complete":           "every column and constraint of the table is read",
@@ -197,6 +207,11 @@ func (e *Envelope) label(family, value string) bool {
 		return true
 	}
 	tagRow("MC-5")
+	if family == "record_tier" {
+		// A CLI command or MCP tool is in the answer: its standing premise
+		// (MC-44) is stated once in the envelope's assumptions.
+		e.entryPremise()
+	}
 	key := family + ":" + value
 	if text, ok := legend[family][value]; ok {
 		e.labelSet[key] = text

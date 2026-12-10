@@ -1,0 +1,22 @@
+{
+  "name": "r0-tf4-cjs-bundle",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "t": "dist/cli.js",
+    "e": "out/esb.js"
+  },
+  "scripts": {
+    "build": "tsup src/cli.ts && esbuild src/cli.ts --bundle --platform=node --format=cjs --outfile=out/esb.js --external:commander",
+    "t": "node dist/cli.js",
+    "e": "node out/esb.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.0",
+    "tsup": "8.5.1",
+    "typescript": "5.9.3"
+  }
+}

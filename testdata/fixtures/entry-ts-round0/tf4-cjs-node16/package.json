@@ -1,0 +1,18 @@
+{
+  "name": "r0-tf4-cjs-node16",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "y": "lib/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "y": "node lib/cli.js"
+  },
+  "dependencies": {
+    "yargs": "17.7.2"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

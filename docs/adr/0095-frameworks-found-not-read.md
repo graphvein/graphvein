@@ -106,7 +106,7 @@ declared" when the pass did not run.
 
 ## Revision 1 (2026-12-02): areas `cli` and `mcp` (T104)
 
-**Status of this revision:** Proposed
+**Status of this revision:** Accepted (delegated review, 2026-12-04)
 
 The closed area list gains `cli` (command-line frameworks) and `mcp` (MCP
 server libraries), decided for T104 (ADR 0103 Revision 1, question Q14):

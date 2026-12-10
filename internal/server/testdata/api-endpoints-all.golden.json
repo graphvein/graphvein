@@ -5,12 +5,17 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-67"
+      "version": "extractors-68"
     }
+  },
+  "premise": {
+    "id": "EP-1",
+    "text": "Assumes the committed program is valid for the runtime that starts it: it parses, its modules resolve and load, and its build and launch options are valid."
   },
   "repository": "fixture",
   "root": null,
   "scope": "all",
+  "tier": "fact",
   "transports": [
     {
       "callers_precision": {
@@ -797,6 +802,77 @@
         }
       ],
       "transport": "server_action"
+    },
+    {
+      "callers_precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "calls": {
+        "by_status": {},
+        "edges_from_unlinked": 0,
+        "linked_without_edge": 0,
+        "total": 0,
+        "unknown_scope": 0
+      },
+      "calls_modelled": false,
+      "endpoint_count": 0,
+      "endpoints": [],
+      "frameworks": [],
+      "languages_not_read": [
+        "rust"
+      ],
+      "languages_read": [
+        "go",
+        "typescript"
+      ],
+      "never_called": null,
+      "openapi": null,
+      "partial": "CLI commands are read in Go and TypeScript and JavaScript code only: this repository's Rust code is not read for them, so the list may be incomplete",
+      "precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "program_count": 0,
+      "roots": [],
+      "transport": "cli"
+    },
+    {
+      "callers_precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "calls": {
+        "by_status": {},
+        "edges_from_unlinked": 0,
+        "linked_without_edge": 0,
+        "total": 0,
+        "unknown_scope": 0
+      },
+      "calls_modelled": false,
+      "endpoint_count": 0,
+      "endpoints": [],
+      "frameworks": [],
+      "languages_not_read": [
+        "rust"
+      ],
+      "languages_read": [
+        "go",
+        "typescript"
+      ],
+      "never_called": null,
+      "openapi": null,
+      "partial": "MCP tools are read in Go and TypeScript and JavaScript code only: this repository's Rust code is not read for them, so the list may be incomplete",
+      "precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "roots": [],
+      "transport": "mcp"
     }
   ]
 }

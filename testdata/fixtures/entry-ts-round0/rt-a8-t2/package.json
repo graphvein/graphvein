@@ -1,0 +1,16 @@
+{
+  "name": "r0-rt-a8-t2",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "cli": "TS_NODE_PROJECT=tsconfig.noint.json ts-node -T cli.ts",
+    "cli4": "TS_NODE_COMPILER_OPTIONS='{\"esModuleInterop\":false}' ts-node -T cli.ts"
+  },
+  "dependencies": {
+    "yargs": "17.7.2"
+  },
+  "devDependencies": {
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3"
+  }
+}

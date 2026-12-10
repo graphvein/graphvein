@@ -1,0 +1,12 @@
+{
+  "name": "r0-ts4-ea7-option-free",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "n": "node --title=c cli.mjs"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

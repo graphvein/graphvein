@@ -1,0 +1,11 @@
+{
+  "name": "r0-tf3-await",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "aw": "cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

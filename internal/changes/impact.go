@@ -185,6 +185,11 @@ type Step struct {
 	// nothing proves to be the server (LF-1) and the unknown-prefix ones
 	// (UP-V1, UP-V2; T033). Absent on other steps and when there is none.
 	LinkAssumptions []clients.LinkAssumption `json:"link_assumptions,omitempty"`
+	// EntryAssumptions are the assumptions an I17..I19 step holds under
+	// when one of its ends is an inferred CLI command or MCP tool (T104
+	// design record D2): the step is inferred and its path says "may".
+	// Absent on every other step.
+	EntryAssumptions []EntryAssumption `json:"entry_assumptions,omitempty"`
 	// StaleReasons says why a project link step is stale (a member indexed
 	// again since the link pass, or the manifest changed); empty when it
 	// is fresh.
@@ -209,6 +214,11 @@ type Path struct {
 	// measures it (Revision 7, review fix).
 	Confidence *float64 `json:"confidence"`
 	Steps      []Step   `json:"steps"`
+	// Label and RecordTier are set on a path that reaches a CLI command
+	// or MCP tool (T104): the record's name as the user types or sees it
+	// (program and path, tool name) and its own tier.
+	Label      string `json:"label,omitempty"`
+	RecordTier string `json:"record_tier,omitempty"`
 	// RoutePaths are a reached route's composed paths as stored on its
 	// node (ADR 0013), so a reader can show the full path with router
 	// prefixes rather than the path as written in the route's file. Set
@@ -276,11 +286,15 @@ type NotExtracted struct {
 
 // ImpactResult is one traversal.
 type ImpactResult struct {
-	Seeds    []string `json:"seeds"`
-	Depth    int      `json:"depth"`
-	Paths    []Path   `json:"paths"`
-	Unknowns Unknowns `json:"unknowns"`
-	Caps     []string `json:"caps"`
+	Seeds []string `json:"seeds"`
+	Depth int      `json:"depth"`
+	Paths []Path   `json:"paths"`
+	// EntryPoints (row G9, T104) lists in one list every route, Tauri
+	// command, server action, CLI command and MCP tool the paths reach,
+	// ordered by kind, then distance, then identity.
+	EntryPoints []ReachedEntry `json:"entry_points"`
+	Unknowns    Unknowns       `json:"unknowns"`
+	Caps        []string       `json:"caps"`
 	// TableUses answers, per table whose users I8 read, the users found
 	// (a lower bound) and the owners that may also use it.
 	TableUses []TableUse `json:"table_uses"`
@@ -500,6 +514,9 @@ func (t *traversal) prepare(graph string, removed bool) *traverse.Walk {
 	}
 	w.Seen = func(c traverse.Candidate) {
 		cd := c.Data.(*candidate)
+		if _, ok := entryRelations[cd.f.ID]; ok {
+			t.preferFact(cd, graph, removed)
+		}
 		if cd.f.ID == "I8" {
 			if t.uses[cd.edge.Target] == nil {
 				t.uses[cd.edge.Target] = map[string]bool{}
@@ -657,8 +674,35 @@ func (t *traversal) reach(cd *candidate, graph string, fromChangeSet bool, d int
 	t.graphs[other] = graph
 }
 
+// preferFact replaces the path to a CLI command or MCP tool reached at
+// the same distance through an inferred step when this candidate is an
+// all-fact way there (I17..I19, Revision 10): a command that a fact
+// subcommand and an inferred one both lead to is a fact dependent, never
+// "may" only because the walk met the inferred path first.
+func (t *traversal) preferFact(cd *candidate, graph string, removed bool) {
+	v, parent := t.visited[cd.other()], t.visited[cd.from]
+	if v == nil || parent == nil || v.path.Distance != parent.path.Distance+1 || cd.edge.Provenance != "fact" {
+		return
+	}
+	if allFact(v.path) || !allFact(parent.path) {
+		return
+	}
+	d := parent.path.Distance + 1
+	t.reach(cd, graph, removed && d == 1, d)
+}
+
+// allFact reports a path whose every step is stored as a fact.
+func allFact(p Path) bool {
+	for _, s := range p.Steps {
+		if s.Provenance != "fact" {
+			return false
+		}
+	}
+	return true
+}
+
 func (t *traversal) result(seeds []*Item) (*ImpactResult, error) {
-	out := &ImpactResult{Seeds: []string{}, Depth: t.depth, Paths: []Path{}, Caps: []string{}, TableUses: []TableUse{},
+	out := &ImpactResult{Seeds: []string{}, Depth: t.depth, Paths: []Path{}, EntryPoints: []ReachedEntry{}, Caps: []string{}, TableUses: []TableUse{},
 		Unknowns: Unknowns{BlindSpots: []query.MissingSite{}, NearMisses: []NearMiss{}, GapNodes: []string{}, Untraversed: t.untraversed, NotExtracted: []NotExtracted{}}}
 	seedSet := map[string]bool{}
 	for _, it := range seeds {
@@ -683,6 +727,9 @@ func (t *traversal) result(seeds []*Item) (*ImpactResult, error) {
 		}
 	}
 	sort.Strings(out.Unknowns.GapNodes)
+	if err := t.entrySteps(); err != nil {
+		return nil, err
+	}
 	for id, r := range t.visited {
 		if seedSet[id] {
 			continue
@@ -741,6 +788,9 @@ func (t *traversal) result(seeds []*Item) (*ImpactResult, error) {
 			if p.Steps[n-1].Relation == "I16" {
 				p.Wording = modelWording(p.Steps[n-1])
 			}
+			if w, ok := entryRelations[p.Steps[n-1].Relation]; ok && len(p.Steps[n-1].EntryAssumptions) > 0 {
+				p.Wording = w
+			}
 		}
 		out.Paths = append(out.Paths, p)
 	}
@@ -754,6 +804,10 @@ func (t *traversal) result(seeds []*Item) (*ImpactResult, error) {
 	if err := t.routePaths(out); err != nil {
 		return nil, err
 	}
+	if err := t.entryLabels(out); err != nil {
+		return nil, err
+	}
+	out.EntryPoints = entryPointsOf(out.Paths)
 	if err := t.linkAssumptions(out); err != nil {
 		return nil, err
 	}

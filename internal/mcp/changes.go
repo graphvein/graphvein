@@ -399,6 +399,21 @@ func changeImpactTool(ctx context.Context, s *Server, in changeImpactArgs, e *En
 		case "api_version", "repository", "index", "freshness", "base", "depth", "total", "next_cursor":
 		case "seeds", "project":
 			summary[k] = val
+		case "entry_points":
+			// Change-impact row G9: every route, command and tool the
+			// paths reach, in one list ordered by kind (MC-25).
+			for _, raw := range listOf(val) {
+				m, _ := raw.(map[string]any)
+				if m == nil {
+					continue
+				}
+				e.label("claim", str(m["claim"]))
+				for _, a := range listOf(m["assumptions"]) {
+					am, _ := a.(map[string]any)
+					e.addAssumption(Assumption{ID: str(am["id"]), Text: str(am["text"]), Row: "MC-25"})
+				}
+			}
+			summary[k] = val
 		case "paths":
 			for _, p := range listOf(val) {
 				paths = append(paths, impactPath(e, p))
@@ -473,6 +488,14 @@ func impactPath(e *Envelope, raw any) map[string]any {
 		switch k {
 		case "node", "kind", "seed", "distance", "relation", "wording", "route_paths", "repository", "stale":
 			out[k] = val
+		case "label", "record_tier":
+			// A path to a CLI command or MCP tool (MC-25, T104): its name
+			// as the user types or sees it and its own record tier, with
+			// the records' standing premise (MC-44).
+			out[k] = val
+			if k == "record_tier" {
+				e.entryPremise()
+			}
 		case "route_shadowed":
 			// A reached route whose every composed path an earlier mount
 			// takes first: mounted, its paths withheld (empty
@@ -557,6 +580,18 @@ func impactStep(e *Envelope, raw any) map[string]any {
 			for ck, cv := range e.linkAssumed(val, "MC-25") {
 				out[ck] = cv
 			}
+		case "entry_assumptions":
+			// MC-39: an I17..I19 step resting on an inferred CLI command
+			// or MCP tool: inferred, with its assumptions.
+			texts := map[string]string{}
+			var ids []any
+			for _, a := range listOf(val) {
+				m, _ := a.(map[string]any)
+				texts[str(m["id"])] = str(m["text"])
+				ids = append(ids, m["id"])
+			}
+			out["assumes"] = ids
+			out["assumption_texts"] = entryAssumed(e, ids, texts, "MC-39")
 		case "stale_reasons":
 			out[k] = val
 			e.unknown("MC-18", "stale_link", "a project link on this path is stale", val)

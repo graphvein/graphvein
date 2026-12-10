@@ -5,6 +5,7 @@
 // call's unknown base is that prefix). A link with assumptions is never
 // shown as a plain link.
 
+import { entryAssumptionLabel, isEntryAssumption } from "@/lib/entryAssumptions";
 import { cn } from "@/lib/utils";
 
 /** LinkAssumptionItem is one assumption: "origin" or a row id, and its
@@ -39,6 +40,8 @@ export function assumptionWord(a: LinkAssumptionItem): string {
   // A call in a versioned documentation copy (T096 D, row VD-L1); the
   // text names the copy and its version.
   if (a.id === "versioned_docs") return "versioned docs";
+  // An inferred CLI command or MCP tool (T104 tiers): its plain label.
+  if (isEntryAssumption(a.id)) return entryAssumptionLabel(a.id);
   return a.id;
 }
 

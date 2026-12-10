@@ -26,6 +26,7 @@ import (
 	"github.com/graphvein/graphvein/internal/gitref"
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
+	"github.com/graphvein/graphvein/internal/memlimit"
 	"github.com/graphvein/graphvein/internal/parse"
 	"github.com/graphvein/graphvein/internal/scan"
 	"github.com/graphvein/graphvein/internal/store"
@@ -158,7 +159,10 @@ type Result struct {
 //
 // Run also records the run's git state (HEAD's commit and whether the
 // indexed files are exactly that commit) and applies the journal limits of
-// the root's graphvein.yaml (ADR 0056).
+// the root's graphvein.yaml (ADR 0056). While it runs, the garbage
+// collector's target is lowered, further for a first index
+// (memlimit.BeginIndexRun, ADR 0094 revision 1), unless GOGC or
+// GOMEMLIMIT is set.
 func Run(ctx context.Context, opt Options) (Result, error) {
 	// A configuration error is reported by Emit, inside the run, as before;
 	// the journal limits then stay at their defaults.
@@ -184,6 +188,12 @@ type runExtra struct {
 }
 
 func run(ctx context.Context, opt Options, extra runExtra) (Result, error) {
+	// Lower GC targets while the run holds its facts, lowest for a first
+	// index (ADR 0094 revision 1), restored when it ends, since graphvein
+	// serve continues. GOGC or GOMEMLIMIT set by the user win.
+	gc := memlimit.BeginIndexRun(slog.Default(), os.Getenv)
+	defer gc.End()
+	scanned := 0
 	var result Result
 	report := func(p Progress) {
 		if opt.Progress != nil {
@@ -214,6 +224,14 @@ func run(ctx context.Context, opt Options, extra runExtra) (Result, error) {
 			CacheFallback: extra.cacheFallback,
 			ConfigRoot:    extra.configRoot,
 			Progress: func(p index.Progress) {
+				// The cache phase counts the scanned files, the parsing
+				// phase the files to parse.
+				switch p.Phase {
+				case index.PhaseCache:
+					scanned = p.Total
+				case index.PhaseParsing:
+					gc.Parsing(p.Total, scanned)
+				}
 				out := Progress{Phase: p.Phase}
 				if p.Counted {
 					out.Done, out.Total, out.Unit, out.Counted = p.Done, p.Total, UnitFiles, true

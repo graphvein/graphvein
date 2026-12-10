@@ -1,0 +1,100 @@
+{
+  "api_version": 0,
+  "calls": [],
+  "commands": [],
+  "component": {
+    "counts": {
+      "client_calls": 0,
+      "client_wrapper_calls": 0,
+      "files": 2,
+      "ipc_calls": 0,
+      "ipc_commands": 0,
+      "ipc_wrapper_calls": 0,
+      "manifests": 1,
+      "routes": 0,
+      "tables": 0,
+      "test_files": 0,
+      "wrapper_calls": 0
+    },
+    "directory": "go",
+    "frameworks": [],
+    "hidden_by": null,
+    "id": "go",
+    "inferred_kinds": [
+      {
+        "adjudicated": 0,
+        "assumes": [
+          "EA-2",
+          "EA-3",
+          "EA-6"
+        ],
+        "assumptions": [
+          {
+            "id": "EA-2",
+            "text": "The library code the program is built with (installed, vendored or replaced) behaves like the release that was read."
+          },
+          {
+            "id": "EA-3",
+            "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+          },
+          {
+            "id": "EA-6",
+            "text": "Nothing outside the repository changes the program's arguments before it parses them."
+          }
+        ],
+        "commands": 2,
+        "evidence": "unchecked",
+        "evidence_label": "not yet checked on real code",
+        "kind": "cli",
+        "records": 2,
+        "row": "CK10",
+        "text": "2 commands, all inferred",
+        "tier": "inferred"
+      }
+    ],
+    "kinds": [
+      "binary"
+    ],
+    "manifests": [
+      {
+        "ecosystem": "go",
+        "file": "go/go.mod",
+        "name": "example.com/entrytool",
+        "package": "package:go/go.mod#example.com%2Fentrytool",
+        "unread": null
+      }
+    ],
+    "markers": [],
+    "name": "example.com/entrytool",
+    "reason": null,
+    "rows": [
+      "CK10",
+      "CK5"
+    ],
+    "state": "read",
+    "visibility": "shown"
+  },
+  "external_packages": [],
+  "files": [
+    {
+      "path": "go/go.mod",
+      "test": false
+    },
+    {
+      "path": "go/main.go",
+      "test": false
+    }
+  ],
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-68"
+    }
+  },
+  "repository": "entryinferred",
+  "routes": [],
+  "tables": [],
+  "unlinked": {}
+}

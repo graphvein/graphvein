@@ -1,0 +1,16 @@
+{
+  "name": "tv-tn-extends-array2",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "yargs": "17.7.2"
+  },
+  "scripts": {
+    "cli": "ts-node -T cli.ts"
+  },
+  "devDependencies": {
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3",
+    "@types/node": "24.10.1"
+  }
+}

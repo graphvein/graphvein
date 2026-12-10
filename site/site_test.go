@@ -204,6 +204,42 @@ func TestChecksFail(t *testing.T) {
 		{"demo edit without saying so", "needs a caption that says it is a demo edit", func(_, site string) {
 			replaceIn(t, filepath.Join(site, "content/media.json"), `"caption": "Stand-in screenshot 1.",`, `"caption": "Stand-in screenshot 1.", "demo_edit": true,`)
 		}},
+		{"WebP copies of another PNG", "the WebP copies were made from another PNG", func(_, site string) {
+			replaceIn(t, filepath.Join(site, "content/media.json"), `"png_sha256": "0`, `"png_sha256": "1`)
+		}},
+		{"WebP copy missing", "site/media has no hero-crop-4w.webp", func(_, site string) {
+			if err := os.Remove(filepath.Join(site, "media/hero-crop-4w.webp")); err != nil {
+				t.Fatal(err)
+			}
+		}},
+		{"WebP copy of another width", "is 8 px wide, not 4", func(_, site string) {
+			data, err := os.ReadFile(filepath.Join(site, "media/hero-8w.webp"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			writeFile(t, filepath.Join(site, "media/hero-crop-4w.webp"), string(data))
+		}},
+		{"WebP copy left over", "media.json lists no copy of that width", func(_, site string) {
+			data, err := os.ReadFile(filepath.Join(site, "media/hero-8w.webp"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			writeFile(t, filepath.Join(site, "media/hero-1200w.webp"), string(data))
+		}},
+		{"WebP copies of another crop box", "were made from another crop box", func(_, site string) {
+			replaceIn(t, filepath.Join(site, "content/media.json"), `"crop_from": {
+          "x": 1,`, `"crop_from": {
+          "x": 2,`)
+		}},
+		{"feature card label too long", "must be one to four words", func(_, site string) {
+			replaceIn(t, filepath.Join(site, "content/features.json"), `"label": "Callers"`, `"label": "Callers of every route here"`)
+		}},
+		{"number outside the registry in a feature page", "features.json: a number outside a {placeholder}", func(_, site string) {
+			replaceIn(t, filepath.Join(site, "content/features.json"), `"Pick a route."`, `"Pick one of 3 routes."`)
+		}},
+		{"feature page with one screenshot", "at least two screenshots or transcripts", func(_, site string) {
+			replaceIn(t, filepath.Join(site, "content/features.json"), `"transcript": "term.txt"`, `"transcript": ""`)
+		}},
 		{"withheld page that is clean", "it is clean now", func(repo, _ string) {
 			writeFile(t, filepath.Join(repo, "docs/adr/0002-held.md"), "# ADR 0002 - Held back\n\n**Status:** Proposed\n")
 		}},
@@ -297,21 +333,59 @@ func TestRangeCard(t *testing.T) {
 func TestThemeVariants(t *testing.T) {
 	s := mustBuild(t, fixture(t, nil))
 	home := string(s.out["index.html"])
+	feature := string(s.out["features/callers/index.html"])
 	for _, want := range []string{
-		`<a class="zoom shot-dark" href="/media/hero-dark.png"`, `src="/media/hero-dark-crop.png"`,
-		`<a class="zoom shot-light" href="/media/hero.png"`, `src="/media/hero-crop.png"`,
-		`<img class="shot-dark" src="/media/hero-dark.png"`, `<img class="shot-light" src="/media/hero.png"`,
+		`<a class="zoom shot-dark" href="/media/hero-dark.png" data-preview="/media/hero-dark-8w.webp"`, `src="/media/hero-dark-crop.png"`,
+		`<a class="zoom shot-light" href="/media/hero.png" data-preview="/media/hero-8w.webp"`, `src="/media/hero-crop.png"`,
+		`srcset="/media/hero-crop-4w.webp 4w"`, `srcset="/media/hero-dark-crop-4w.webp 4w"`, `loading="lazy"`,
+	} {
+		if !strings.Contains(feature, want) {
+			t.Errorf("feature page lacks %s", want)
+		}
+	}
+	for _, want := range []string{
+		`<picture class="shot-dark"><source type="image/webp" srcset="/media/hero-dark-8w.webp 8w"`,
+		`<img src="/media/hero-dark.png" width="8" height="5" alt="A purple rectangle standing in for a screenshot." fetchpriority="high">`,
+		`<picture class="shot-light"><source type="image/webp" srcset="/media/hero-8w.webp 8w"`,
 		`data-theme-choice="system"`, `<script src="/assets/site.js"></script>`,
 	} {
 		if !strings.Contains(home, want) {
 			t.Errorf("home page lacks %s", want)
 		}
 	}
+	// The hero loads at once: no lazy loading in the hero figure.
+	hero := home[strings.Index(home, `<section class="hero">`):strings.Index(home, `<section class="band numbers"`)]
+	if strings.Contains(hero, `loading="lazy"`) {
+		t.Error("the hero screenshot is loaded lazily")
+	}
 	if strings.Contains(home, "<script>") {
 		t.Error("a page has an inline script")
 	}
 	if !strings.Contains(string(s.out["docs/known-gaps/index.html"]), `data-theme-choice="dark"`) {
 		t.Error("a docs page has no theme switch")
+	}
+}
+
+// TestWebPWidths checks the widths of the WebP copies and the names they
+// are found by.
+func TestWebPWidths(t *testing.T) {
+	for _, c := range []struct {
+		w    int
+		want []int
+	}{{2880, []int{800, 1200, 1800}}, {1800, []int{800, 1200, 1800}}, {1335, []int{800, 1200, 1335}}, {1200, []int{800, 1200}}, {8, []int{8}}} {
+		if got := webpWidths(c.w); fmt.Sprint(got) != fmt.Sprint(c.want) {
+			t.Errorf("webpWidths(%d) = %v, want %v", c.w, got, c.want)
+		}
+	}
+	for name, want := range map[string]string{"a-light-800w.webp": "a-light.png 800", "a-light-crop-1335w.webp": "a-light-crop.png 1335", "a-800.webp": "", "a-x800w.webp": ""} {
+		png, w, ok := sourceOfWebP(name)
+		got := ""
+		if ok {
+			got = fmt.Sprintf("%s %d", png, w)
+		}
+		if got != want {
+			t.Errorf("sourceOfWebP(%q) = %q, want %q", name, got, want)
+		}
 	}
 }
 

@@ -1,0 +1,13 @@
+{
+  "name": "r0-rt-a12",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "cimp": "cli.js",
+    "def": "def.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

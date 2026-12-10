@@ -1,0 +1,121 @@
+{
+  "api_version": 0,
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-68"
+    }
+  },
+  "premise": {
+    "id": "EP-1",
+    "text": "Assumes the committed program is valid for the runtime that starts it: it parses, its modules resolve and load, and its build and launch options are valid."
+  },
+  "repository": "entry",
+  "root": null,
+  "scope": "all",
+  "tier": "fact",
+  "transports": [
+    {
+      "callers_precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "calls": {
+        "by_status": {},
+        "edges_from_unlinked": 0,
+        "linked_without_edge": 0,
+        "total": 0,
+        "unknown_scope": 0
+      },
+      "calls_modelled": false,
+      "endpoint_count": 3,
+      "endpoints": [
+        {
+          "aliases": [],
+          "command": null,
+          "file": "go/main.go",
+          "flags": [
+            "not_runnable"
+          ],
+          "framework": "cobra",
+          "handler": "none",
+          "handler_id": null,
+          "id": "cli_command:go/main.go#newRoot.CLI",
+          "line": 7,
+          "name": "CLI",
+          "path": [],
+          "program": "entry-tool",
+          "scope": null,
+          "version_basis": null
+        },
+        {
+          "aliases": [
+            "s"
+          ],
+          "command": "serve",
+          "file": "go/main.go",
+          "flags": [],
+          "framework": "cobra",
+          "handler": "function",
+          "handler_id": "function:go/main.go#runServe",
+          "id": "cli_command:go/main.go#newRoot.CLI%20serve",
+          "line": 8,
+          "name": "CLI serve",
+          "path": [
+            "serve"
+          ],
+          "program": "entry-tool",
+          "scope": null,
+          "version_basis": "manifest_range"
+        },
+        {
+          "aliases": [],
+          "command": "api",
+          "file": "go/main.go",
+          "flags": [
+            "hidden",
+            "registered_conditionally"
+          ],
+          "framework": "cobra",
+          "handler": "function",
+          "handler_id": "function:go/main.go#runAPI",
+          "id": "cli_command:go/main.go#newRoot.CLI%20serve%20api",
+          "line": 9,
+          "name": "CLI serve api",
+          "path": [
+            "serve",
+            "api"
+          ],
+          "program": "entry-tool",
+          "scope": null,
+          "version_basis": null
+        }
+      ],
+      "frameworks": [
+        "cobra"
+      ],
+      "languages_not_read": [
+        "python",
+        "rust"
+      ],
+      "languages_read": [
+        "go",
+        "typescript"
+      ],
+      "never_called": null,
+      "openapi": null,
+      "partial": "CLI commands are read in Go and TypeScript and JavaScript code only: this repository's Python, Rust code is not read for them, so the list may be incomplete",
+      "precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "program_count": 1,
+      "roots": [],
+      "transport": "cli"
+    }
+  ]
+}

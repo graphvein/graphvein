@@ -26,7 +26,7 @@ type chainArgs struct {
 // other key is MC-D.
 var chainMemberKeys = map[string]bool{"id": true, "kind": true, "name": true, "qualified_name": true, "file": true, "line": true, "component": true,
 	"method": true, "path": true, "full_path": true, "prefix_path": true, "command": true, "status": true, "database": true, "repository": true, "row": true,
-	"tier": true, "tier_step": true, "parents": true}
+	"tier": true, "tier_step": true, "parents": true, "record_tier": true, "assumes": true, "label": true}
 
 // chainTool answers the architecture chain (row MC-20): the members of
 // /api/v0/architecture/chain per direction and step, each with the edges
@@ -91,6 +91,17 @@ func chainTool(ctx context.Context, s *Server, in chainArgs, e *Envelope) error 
 			// Echoed by the envelope (request, freshness).
 		case "start", "caps":
 			summary[k] = val
+			if st, ok := val.(map[string]any); ok && k == "start" {
+				// CH14: a CLI command or MCP tool start states its tier
+				// and, when inferred, its assumptions.
+				if t := str(st["record_tier"]); t != "" {
+					e.label("record_tier", t)
+				}
+				for _, a := range listOf(st["assumptions"]) {
+					m, _ := a.(map[string]any)
+					e.addAssumption(Assumption{ID: str(m["id"]), Text: str(m["text"]), Row: "MC-20"})
+				}
+			}
 		case "map":
 			e.omit("map")
 		case "up", "down":
@@ -266,6 +277,18 @@ func chainEdgeOf(e *Envelope, ed map[string]any) map[string]any {
 			for ck, cv := range e.linkAssumed(val, "MC-20") {
 				out[ck] = cv
 			}
+		case "entry_assumptions":
+			// A CH14 step resting on an inferred CLI command or MCP tool:
+			// its assumption ids and texts, never a plain step.
+			texts := map[string]string{}
+			var ids []any
+			for _, a := range listOf(val) {
+				m, _ := a.(map[string]any)
+				texts[str(m["id"])] = str(m["text"])
+				ids = append(ids, m["id"])
+			}
+			out["assumes"] = ids
+			out["assumption_texts"] = entryAssumed(e, ids, texts, "MC-20")
 		default:
 			e.notModelled("chain.edge."+k, val)
 		}

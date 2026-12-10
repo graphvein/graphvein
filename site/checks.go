@@ -5,6 +5,7 @@ import (
 	"html"
 	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -70,7 +71,16 @@ func (s *site) checkNumbers() {
 			s.fail("home.json: a number outside a {placeholder}: %q", v)
 		}
 	}
-	for _, p := range []string{"index.html", "download/index.html", "status/index.html", "how-graphvein-decides/index.html", "how-it-is-verified/index.html"} {
+	for _, v := range featureStrings(s.c.Features) {
+		if bare := placeholder.ReplaceAllString(v, ""); numberToken.MatchString(bare) {
+			s.fail("features.json: a number outside a {placeholder}: %q", v)
+		}
+	}
+	checked := []string{"index.html", "download/index.html", "status/index.html", "how-graphvein-decides/index.html", "how-it-is-verified/index.html"}
+	for _, p := range s.c.Features.Pages {
+		checked = append(checked, outPath(p.URL))
+	}
+	for _, p := range checked {
 		text := visibleText(string(s.out[p]))
 		var bad []string
 		for t := range tokens(text) {
@@ -87,7 +97,7 @@ func (s *site) checkNumbers() {
 
 // copyStrings lists every sentence of home.json.
 func copyStrings(h homeCopy) []string {
-	v := []string{h.Lead, h.Sublead, h.Eyebrow, h.StatusShort, h.DecidesIntro, h.VerifiedIntro, h.CardsTitle, h.FeatTitle, h.FeatIntro, h.Gallery, h.Terminal, h.Footer,
+	v := []string{h.Lead, h.Sublead, h.Eyebrow, h.StatusShort, h.DecidesIntro, h.VerifiedIntro, h.CardsTitle, h.Gallery, h.Terminal, h.Footer,
 		h.Install.Note, h.Install.NoSource, h.Install.BuildNote, h.Install.Then, h.Install.ServeNote, h.Install.More, h.Install.NoteRelease, h.Install.ThenRelease}
 	v = append(v, h.Install.Clone...)
 	v = append(v, h.Install.Build...)
@@ -97,11 +107,10 @@ func copyStrings(h homeCopy) []string {
 		v = append(v, c.Label, c.Text, c.Link, c.RangeSep)
 	}
 	v = append(v, h.Reads.Title, h.Reads.Note, h.Reads.Link)
+	v = append(v, h.Reads.Columns...)
 	for _, l := range h.Reads.Languages {
-		v = append(v, l.Name, l.Detail)
-	}
-	for _, f := range h.Features {
-		v = append(v, f.Title, f.Text)
+		v = append(v, l.Name, l.Note, l.Span)
+		v = append(v, l.Cells...)
 	}
 	for _, it := range append(append([]shortItem{}, h.DecidesShort...), h.VerifiedShort...) {
 		v = append(v, it.Text)
@@ -186,6 +195,11 @@ func (s *site) checkMedia() {
 		if f.Dark != "" {
 			s.checkTwin(f, entries)
 		}
+		if f.Kind == "screenshot" {
+			s.checkWebP(f)
+		} else if f.WebP != nil {
+			s.fail("media.json %s: only a screenshot has WebP copies", f.File)
+		}
 	}
 	assets := map[string]bool{}
 	for _, a := range s.c.Media.Assets {
@@ -199,6 +213,19 @@ func (s *site) checkMedia() {
 		}
 		name := path.Base(p)
 		switch {
+		case strings.HasPrefix(p, "media/") && path.Ext(p) == ".webp":
+			png, w, ok := sourceOfWebP(name)
+			src, isCrop := sourceOfCrop(png)
+			if !isCrop {
+				src = png
+			}
+			e, known := entries[src]
+			switch {
+			case !ok || !known || e.Kind != "screenshot" || e.WebP == nil:
+				s.fail("%s is not a WebP copy of a screenshot in media.json", p)
+			case isCrop && !slices.Contains(e.WebP.CropWidths, w), !isCrop && !slices.Contains(e.WebP.Widths, w):
+				s.fail("%s: media.json lists no copy of that width (left over from an older run?)", p)
+			}
 		case strings.HasPrefix(p, "media/"):
 			if src, isCrop := sourceOfCrop(name); isCrop {
 				if e, ok := entries[src]; !ok || e.Crop == nil {

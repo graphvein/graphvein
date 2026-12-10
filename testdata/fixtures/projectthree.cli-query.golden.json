@@ -923,6 +923,17 @@
   "5-change-impact-of-express-handler": {
     "caps": [],
     "depth": 3,
+    "entry_points": [
+      {
+        "claim": "depends on",
+        "confidence": 1,
+        "distance": 1,
+        "kind": "route",
+        "node": "route:src/server.ts#GET%20%2Ft022r%2Fuser",
+        "provenance": "fact",
+        "wording": "handled by the changed code"
+      }
+    ],
     "paths": [
       {
         "claim": "may depend on",

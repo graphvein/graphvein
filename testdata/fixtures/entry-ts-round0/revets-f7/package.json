@@ -1,0 +1,10 @@
+{
+  "name": "r0-revets-f7",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@commander-js/extra-typings": "14.0.0",
+    "commander": "14.0.3"
+  }
+}

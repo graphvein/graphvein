@@ -1,0 +1,1841 @@
+{
+  "base": "previous",
+  "hidden_tests": 0,
+  "impacts": [
+    {
+      "impact": {
+        "caps": [],
+        "depth": 3,
+        "entry_points": [
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "cli_command",
+            "label": "entry-tool serve",
+            "node": "cli_command:go/main.go#newRoot.CLI%20serve",
+            "provenance": "fact",
+            "record_tier": "fact",
+            "wording": "handled by the changed code"
+          },
+          {
+            "assumptions": [
+              {
+                "id": "EA-3",
+                "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+              }
+            ],
+            "claim": "may depend on",
+            "confidence": 0.85,
+            "distance": 1,
+            "kind": "cli_command",
+            "label": "entry-tool serve debug",
+            "node": "cli_command:go/main.go#newRoot.CLI%20serve%20debug",
+            "provenance": "inferred",
+            "record_tier": "inferred",
+            "wording": "may be handled by the changed code"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 2,
+            "kind": "cli_command",
+            "label": "entry-tool",
+            "node": "cli_command:go/main.go#newRoot.CLI",
+            "provenance": "fact",
+            "record_tier": "fact",
+            "wording": "has this subcommand"
+          }
+        ],
+        "paths": [
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "cli_command",
+            "label": "entry-tool serve",
+            "node": "cli_command:go/main.go#newRoot.CLI%20serve",
+            "provenance": "fact",
+            "record_tier": "fact",
+            "relation": "I17",
+            "seed": "function:go/main.go#runServe",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "go/main.go",
+                    "span": {
+                      "end_column": 1,
+                      "end_line": 8,
+                      "start_column": 0,
+                      "start_line": 8
+                    }
+                  }
+                ],
+                "kind": "exposes_cli_command",
+                "provenance": "fact",
+                "relation": "I17",
+                "removed": false,
+                "source": "function:go/main.go#runServe",
+                "target": "cli_command:go/main.go#newRoot.CLI%20serve",
+                "via": null
+              }
+            ],
+            "wording": "handled by the changed code"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.85,
+            "distance": 1,
+            "kind": "cli_command",
+            "label": "entry-tool serve debug",
+            "node": "cli_command:go/main.go#newRoot.CLI%20serve%20debug",
+            "provenance": "inferred",
+            "record_tier": "inferred",
+            "relation": "I17",
+            "seed": "function:go/main.go#runServe",
+            "steps": [
+              {
+                "confidence": 0.85,
+                "entry_assumptions": [
+                  {
+                    "id": "EA-3",
+                    "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+                  }
+                ],
+                "evidence": [
+                  {
+                    "file": "go/main.go",
+                    "span": {
+                      "end_column": 1,
+                      "end_line": 12,
+                      "start_column": 0,
+                      "start_line": 12
+                    }
+                  }
+                ],
+                "kind": "exposes_cli_command",
+                "provenance": "inferred",
+                "relation": "I17",
+                "removed": false,
+                "source": "function:go/main.go#runServe",
+                "target": "cli_command:go/main.go#newRoot.CLI%20serve%20debug",
+                "via": null
+              }
+            ],
+            "wording": "may be handled by the changed code"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 2,
+            "kind": "cli_command",
+            "label": "entry-tool",
+            "node": "cli_command:go/main.go#newRoot.CLI",
+            "provenance": "fact",
+            "record_tier": "fact",
+            "relation": "I19",
+            "seed": "function:go/main.go#runServe",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "go/main.go",
+                    "span": {
+                      "end_column": 1,
+                      "end_line": 8,
+                      "start_column": 0,
+                      "start_line": 8
+                    }
+                  }
+                ],
+                "kind": "exposes_cli_command",
+                "provenance": "fact",
+                "relation": "I17",
+                "removed": false,
+                "source": "function:go/main.go#runServe",
+                "target": "cli_command:go/main.go#newRoot.CLI%20serve",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "go/main.go",
+                    "span": {
+                      "end_column": 1,
+                      "end_line": 8,
+                      "start_column": 0,
+                      "start_line": 8
+                    }
+                  }
+                ],
+                "kind": "has_subcommand",
+                "provenance": "fact",
+                "relation": "I19",
+                "removed": false,
+                "source": "cli_command:go/main.go#newRoot.CLI",
+                "target": "cli_command:go/main.go#newRoot.CLI%20serve",
+                "via": null
+              }
+            ],
+            "wording": "has this subcommand"
+          }
+        ],
+        "seeds": [
+          "function:go/main.go#runServe"
+        ],
+        "table_uses": [],
+        "unknowns": {
+          "blind_spots": [],
+          "gap_nodes": [],
+          "near_misses": [],
+          "not_extracted": [
+            {
+              "nodes": [],
+              "relation": "I11"
+            },
+            {
+              "nodes": [
+                "cli_command:go/main.go#newRoot.CLI",
+                "cli_command:go/main.go#newRoot.CLI%20serve",
+                "cli_command:go/main.go#newRoot.CLI%20serve%20debug"
+              ],
+              "relation": "I20"
+            }
+          ],
+          "untraversed": {
+            "contains": 4,
+            "exposes_cli_command": 2
+          }
+        }
+      },
+      "seed": "function:go/main.go#runServe"
+    },
+    {
+      "impact": {
+        "caps": [],
+        "depth": 3,
+        "entry_points": [
+          {
+            "assumptions": [
+              {
+                "id": "EA-4",
+                "text": "Middleware and hooks on the server pass calls to the registered handler, apart from calls they reject (for example failed authentication), and do not hide, rename or replace tools."
+              }
+            ],
+            "claim": "may depend on",
+            "confidence": 0.85,
+            "distance": 1,
+            "kind": "mcp_tool",
+            "label": "fetch",
+            "node": "mcp_tool:py/entry_py/server.py#TOOL%20fetch",
+            "provenance": "inferred",
+            "record_tier": "inferred",
+            "wording": "may be handled by the changed code"
+          },
+          {
+            "assumptions": [
+              {
+                "id": "EA-3",
+                "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+              }
+            ],
+            "claim": "may depend on",
+            "confidence": 0.9,
+            "distance": 1,
+            "kind": "mcp_tool",
+            "label": "lookup",
+            "node": "mcp_tool:py/entry_py/server.py#TOOL%20lookup",
+            "provenance": "inferred",
+            "record_tier": "fact",
+            "wording": "may be handled by the changed code"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "mcp_tool",
+            "label": "search",
+            "node": "mcp_tool:py/entry_py/server.py#TOOL%20search",
+            "provenance": "fact",
+            "record_tier": "fact",
+            "wording": "handled by the changed code"
+          }
+        ],
+        "paths": [
+          {
+            "claim": "may depend on",
+            "confidence": 0.85,
+            "distance": 1,
+            "kind": "mcp_tool",
+            "label": "fetch",
+            "node": "mcp_tool:py/entry_py/server.py#TOOL%20fetch",
+            "provenance": "inferred",
+            "record_tier": "inferred",
+            "relation": "I18",
+            "seed": "function:py/entry_py/server.py#search",
+            "steps": [
+              {
+                "confidence": 0.85,
+                "entry_assumptions": [
+                  {
+                    "id": "EA-4",
+                    "text": "Middleware and hooks on the server pass calls to the registered handler, apart from calls they reject (for example failed authentication), and do not hide, rename or replace tools."
+                  }
+                ],
+                "evidence": [
+                  {
+                    "file": "py/entry_py/server.py",
+                    "span": {
+                      "end_column": 1,
+                      "end_line": 9,
+                      "start_column": 0,
+                      "start_line": 9
+                    }
+                  }
+                ],
+                "kind": "exposes_tool",
+                "provenance": "inferred",
+                "relation": "I18",
+                "removed": false,
+                "source": "function:py/entry_py/server.py#search",
+                "target": "mcp_tool:py/entry_py/server.py#TOOL%20fetch",
+                "via": null
+              }
+            ],
+            "wording": "may be handled by the changed code"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.9,
+            "distance": 1,
+            "kind": "mcp_tool",
+            "label": "lookup",
+            "node": "mcp_tool:py/entry_py/server.py#TOOL%20lookup",
+            "provenance": "inferred",
+            "record_tier": "fact",
+            "relation": "I18",
+            "seed": "function:py/entry_py/server.py#search",
+            "steps": [
+              {
+                "confidence": 0.9,
+                "entry_assumptions": [
+                  {
+                    "id": "EA-3",
+                    "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+                  }
+                ],
+                "evidence": [
+                  {
+                    "file": "py/entry_py/server.py",
+                    "span": {
+                      "end_column": 1,
+                      "end_line": 11,
+                      "start_column": 0,
+                      "start_line": 11
+                    }
+                  }
+                ],
+                "kind": "exposes_tool",
+                "provenance": "inferred",
+                "relation": "I18",
+                "removed": false,
+                "source": "function:py/entry_py/server.py#search",
+                "target": "mcp_tool:py/entry_py/server.py#TOOL%20lookup",
+                "via": null
+              }
+            ],
+            "wording": "may be handled by the changed code"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "mcp_tool",
+            "label": "search",
+            "node": "mcp_tool:py/entry_py/server.py#TOOL%20search",
+            "provenance": "fact",
+            "record_tier": "fact",
+            "relation": "I18",
+            "seed": "function:py/entry_py/server.py#search",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "py/entry_py/server.py",
+                    "span": {
+                      "end_column": 1,
+                      "end_line": 1,
+                      "start_column": 0,
+                      "start_line": 1
+                    }
+                  }
+                ],
+                "kind": "exposes_tool",
+                "provenance": "fact",
+                "relation": "I18",
+                "removed": false,
+                "source": "function:py/entry_py/server.py#search",
+                "target": "mcp_tool:py/entry_py/server.py#TOOL%20search",
+                "via": null
+              }
+            ],
+            "wording": "handled by the changed code"
+          }
+        ],
+        "seeds": [
+          "function:py/entry_py/server.py#search"
+        ],
+        "table_uses": [],
+        "unknowns": {
+          "blind_spots": [],
+          "gap_nodes": [],
+          "near_misses": [],
+          "not_extracted": [
+            {
+              "nodes": [],
+              "relation": "I11"
+            },
+            {
+              "nodes": [
+                "mcp_tool:py/entry_py/server.py#TOOL%20fetch",
+                "mcp_tool:py/entry_py/server.py#TOOL%20lookup",
+                "mcp_tool:py/entry_py/server.py#TOOL%20search"
+              ],
+              "relation": "I20"
+            }
+          ],
+          "untraversed": {
+            "contains": 4,
+            "exposes_tool": 3
+          }
+        }
+      },
+      "seed": "function:py/entry_py/server.py#search"
+    }
+  ],
+  "items": [
+    {
+      "after": {
+        "fields": {
+          "confidence": 1,
+          "provenance": "fact"
+        },
+        "file": "go/main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 8,
+          "start_column": 0,
+          "start_line": 8
+        }
+      },
+      "before": null,
+      "cause": "code",
+      "change": "added",
+      "confidence": 1,
+      "fields": [],
+      "group": "cli_commands",
+      "hints": [],
+      "id": "edge:[\"exposes_cli_command\",\"function:go/main.go#runAPI\",\"cli_command:go/main.go#newRoot.CLI%20migrate\"]",
+      "identity": "[\"exposes_cli_command\",\"function:go/main.go#runAPI\",\"cli_command:go/main.go#newRoot.CLI%20migrate\"]",
+      "impact_count": null,
+      "kind": "exposes_cli_command",
+      "labels": [],
+      "name": "function:go/main.go#runAPI -\u003e cli_command:go/main.go#newRoot.CLI%20migrate",
+      "provenance": "fact",
+      "reason": null,
+      "record": "edge",
+      "row": "C20",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "confidence": 1,
+          "provenance": "fact"
+        },
+        "file": "go/main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 8,
+          "start_column": 0,
+          "start_line": 8
+        }
+      },
+      "before": null,
+      "cause": "code",
+      "change": "added",
+      "confidence": 1,
+      "fields": [],
+      "group": "cli_commands",
+      "hints": [],
+      "id": "edge:[\"has_subcommand\",\"cli_command:go/main.go#newRoot.CLI\",\"cli_command:go/main.go#newRoot.CLI%20migrate\"]",
+      "identity": "[\"has_subcommand\",\"cli_command:go/main.go#newRoot.CLI\",\"cli_command:go/main.go#newRoot.CLI%20migrate\"]",
+      "impact_count": null,
+      "kind": "has_subcommand",
+      "labels": [],
+      "name": "cli_command:go/main.go#newRoot.CLI -\u003e cli_command:go/main.go#newRoot.CLI%20migrate",
+      "provenance": "fact",
+      "reason": null,
+      "record": "edge",
+      "row": "C20",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "aliases": [],
+          "assumes": null,
+          "framework": "cobra",
+          "handler": "function",
+          "handler_identity": "function:go/main.go#runAPI",
+          "name": "migrate",
+          "path": [
+            "migrate"
+          ],
+          "program": "entry-tool",
+          "releases_read": null,
+          "tier": "fact",
+          "version_read": null
+        },
+        "file": "go/main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 8,
+          "start_column": 0,
+          "start_line": 8
+        }
+      },
+      "before": null,
+      "cause": "code",
+      "change": "added",
+      "confidence": null,
+      "fields": [],
+      "group": "cli_commands",
+      "hints": [],
+      "id": "cli_command:go/main.go#newRoot.CLI%20migrate",
+      "identity": "cli_command:go/main.go#newRoot.CLI%20migrate",
+      "impact_count": null,
+      "kind": "cli_command",
+      "labels": [],
+      "name": "newRoot.CLI migrate",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C19",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "aliases": [],
+          "assumes": null,
+          "framework": "cobra",
+          "handler": "none",
+          "handler_identity": null,
+          "name": null,
+          "path": [],
+          "program": "entry-tool",
+          "releases_read": null,
+          "tier": "fact",
+          "version_read": null
+        },
+        "file": "go/main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 7,
+          "start_column": 0,
+          "start_line": 7
+        }
+      },
+      "before": {
+        "fields": {
+          "aliases": [],
+          "assumes": null,
+          "framework": "cobra",
+          "handler": "none",
+          "handler_identity": null,
+          "name": null,
+          "path": [],
+          "program": "entry-tool",
+          "releases_read": null,
+          "tier": "fact",
+          "version_read": null
+        },
+        "file": "go/main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 7,
+          "start_column": 0,
+          "start_line": 7
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "cli_commands",
+      "hints": [],
+      "id": "cli_command:go/main.go#newRoot.CLI",
+      "identity": "cli_command:go/main.go#newRoot.CLI",
+      "impact_count": null,
+      "kind": "cli_command",
+      "labels": [],
+      "name": "newRoot.CLI",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C19",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-6"
+          ],
+          "framework": "cobra",
+          "handler": "inline",
+          "handler_identity": null,
+          "name": "export",
+          "path": [
+            "export"
+          ],
+          "program": "entry-tool",
+          "releases_read": null,
+          "tier": "inferred",
+          "version_read": "github.com/spf13/cobra@v1.10.2"
+        },
+        "file": "go/main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 13,
+          "start_column": 0,
+          "start_line": 13
+        }
+      },
+      "before": {
+        "fields": {
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-6"
+          ],
+          "framework": "cobra",
+          "handler": "inline",
+          "handler_identity": null,
+          "name": "export",
+          "path": [
+            "export"
+          ],
+          "program": "entry-tool",
+          "releases_read": null,
+          "tier": "inferred",
+          "version_read": "github.com/spf13/cobra@v1.10.2"
+        },
+        "file": "go/main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 13,
+          "start_column": 0,
+          "start_line": 13
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "cli_commands",
+      "hints": [],
+      "id": "cli_command:go/main.go#newRoot.CLI%20export",
+      "identity": "cli_command:go/main.go#newRoot.CLI%20export",
+      "impact_count": null,
+      "kind": "cli_command",
+      "labels": [],
+      "name": "newRoot.CLI export",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C19",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "aliases": [],
+          "assumes": [
+            "EA-3"
+          ],
+          "framework": "cobra",
+          "handler": "function",
+          "handler_identity": "function:go/main.go#runServe",
+          "name": "debug",
+          "path": [
+            "serve",
+            "debug"
+          ],
+          "program": "entry-tool",
+          "releases_read": null,
+          "tier": "inferred",
+          "version_read": null
+        },
+        "file": "go/main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 12,
+          "start_column": 0,
+          "start_line": 12
+        }
+      },
+      "before": {
+        "fields": {
+          "aliases": [],
+          "assumes": [
+            "EA-3"
+          ],
+          "framework": "cobra",
+          "handler": "function",
+          "handler_identity": "function:go/main.go#runServe",
+          "name": "debug",
+          "path": [
+            "serve",
+            "debug"
+          ],
+          "program": "entry-tool",
+          "releases_read": null,
+          "tier": "inferred",
+          "version_read": null
+        },
+        "file": "go/main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 12,
+          "start_column": 0,
+          "start_line": 12
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "cli_commands",
+      "hints": [],
+      "id": "cli_command:go/main.go#newRoot.CLI%20serve%20debug",
+      "identity": "cli_command:go/main.go#newRoot.CLI%20serve%20debug",
+      "impact_count": null,
+      "kind": "cli_command",
+      "labels": [],
+      "name": "newRoot.CLI serve debug",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C19",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "aliases": [
+            "s",
+            "srv"
+          ],
+          "assumes": null,
+          "framework": "cobra",
+          "handler": "function",
+          "handler_identity": "function:go/main.go#runServe",
+          "name": "serve",
+          "path": [
+            "serve"
+          ],
+          "program": "entry-tool",
+          "releases_read": null,
+          "tier": "fact",
+          "version_read": null
+        },
+        "file": "go/main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 8,
+          "start_column": 0,
+          "start_line": 8
+        }
+      },
+      "before": {
+        "fields": {
+          "aliases": [
+            "s"
+          ],
+          "assumes": null,
+          "framework": "cobra",
+          "handler": "function",
+          "handler_identity": "function:go/main.go#runServe",
+          "name": "serve",
+          "path": [
+            "serve"
+          ],
+          "program": "entry-tool",
+          "releases_read": null,
+          "tier": "fact",
+          "version_read": null
+        },
+        "file": "go/main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 8,
+          "start_column": 0,
+          "start_line": 8
+        }
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": [
+            "s",
+            "srv"
+          ],
+          "before": [
+            "s"
+          ],
+          "change": "changed",
+          "name": "aliases"
+        }
+      ],
+      "group": "cli_commands",
+      "hints": [],
+      "id": "cli_command:go/main.go#newRoot.CLI%20serve",
+      "identity": "cli_command:go/main.go#newRoot.CLI%20serve",
+      "impact_count": null,
+      "kind": "cli_command",
+      "labels": [],
+      "name": "newRoot.CLI serve",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C19",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": null,
+      "before": {
+        "fields": {
+          "confidence": 1,
+          "provenance": "fact"
+        },
+        "file": "go/main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 9,
+          "start_column": 0,
+          "start_line": 9
+        }
+      },
+      "cause": "code",
+      "change": "removed",
+      "confidence": 1,
+      "fields": [],
+      "group": "cli_commands",
+      "hints": [],
+      "id": "edge:[\"exposes_cli_command\",\"function:go/main.go#runAPI\",\"cli_command:go/main.go#newRoot.CLI%20serve%20api\"]",
+      "identity": "[\"exposes_cli_command\",\"function:go/main.go#runAPI\",\"cli_command:go/main.go#newRoot.CLI%20serve%20api\"]",
+      "impact_count": null,
+      "kind": "exposes_cli_command",
+      "labels": [],
+      "name": "function:go/main.go#runAPI -\u003e cli_command:go/main.go#newRoot.CLI%20serve%20api",
+      "provenance": "fact",
+      "reason": null,
+      "record": "edge",
+      "row": "C20",
+      "test": false,
+      "wording": "no_longer_in_index"
+    },
+    {
+      "after": null,
+      "before": {
+        "fields": {
+          "confidence": 1,
+          "provenance": "fact"
+        },
+        "file": "go/main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 9,
+          "start_column": 0,
+          "start_line": 9
+        }
+      },
+      "cause": "code",
+      "change": "removed",
+      "confidence": 1,
+      "fields": [],
+      "group": "cli_commands",
+      "hints": [],
+      "id": "edge:[\"has_subcommand\",\"cli_command:go/main.go#newRoot.CLI%20serve\",\"cli_command:go/main.go#newRoot.CLI%20serve%20api\"]",
+      "identity": "[\"has_subcommand\",\"cli_command:go/main.go#newRoot.CLI%20serve\",\"cli_command:go/main.go#newRoot.CLI%20serve%20api\"]",
+      "impact_count": null,
+      "kind": "has_subcommand",
+      "labels": [],
+      "name": "cli_command:go/main.go#newRoot.CLI%20serve -\u003e cli_command:go/main.go#newRoot.CLI%20serve%20api",
+      "provenance": "fact",
+      "reason": null,
+      "record": "edge",
+      "row": "C20",
+      "test": false,
+      "wording": "no_longer_in_index"
+    },
+    {
+      "after": null,
+      "before": {
+        "fields": {
+          "aliases": [],
+          "assumes": null,
+          "framework": "cobra",
+          "handler": "function",
+          "handler_identity": "function:go/main.go#runAPI",
+          "name": "api",
+          "path": [
+            "serve",
+            "api"
+          ],
+          "program": "entry-tool",
+          "refinement": {
+            "adds": {
+              "conditional": false
+            },
+            "adjudicated": 146,
+            "assumes": [
+              "EA-5"
+            ],
+            "confidence": 0.9,
+            "evidence": "checked",
+            "tier": "inferred"
+          },
+          "releases_read": null,
+          "tier": "fact",
+          "version_read": null
+        },
+        "file": "go/main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 9,
+          "start_column": 0,
+          "start_line": 9
+        }
+      },
+      "cause": "code",
+      "change": "removed",
+      "confidence": null,
+      "fields": [],
+      "group": "cli_commands",
+      "hints": [],
+      "id": "cli_command:go/main.go#newRoot.CLI%20serve%20api",
+      "identity": "cli_command:go/main.go#newRoot.CLI%20serve%20api",
+      "impact_count": null,
+      "kind": "cli_command",
+      "labels": [],
+      "name": "newRoot.CLI serve api",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C19",
+      "test": false,
+      "wording": "no_longer_in_index"
+    },
+    {
+      "after": {
+        "fields": {
+          "confidence": 1,
+          "provenance": "fact"
+        },
+        "file": "py/entry_py/server.py",
+        "span": {
+          "end_column": 1,
+          "end_line": 5,
+          "start_column": 0,
+          "start_line": 5
+        }
+      },
+      "before": null,
+      "cause": "code",
+      "change": "added",
+      "confidence": 1,
+      "fields": [],
+      "group": "mcp_tools",
+      "hints": [],
+      "id": "edge:[\"exposes_tool\",\"function:py/entry_py/server.py#delete\",\"mcp_tool:py/entry_py/server.py#TOOL%20update\"]",
+      "identity": "[\"exposes_tool\",\"function:py/entry_py/server.py#delete\",\"mcp_tool:py/entry_py/server.py#TOOL%20update\"]",
+      "impact_count": null,
+      "kind": "exposes_tool",
+      "labels": [],
+      "name": "function:py/entry_py/server.py#delete -\u003e mcp_tool:py/entry_py/server.py#TOOL%20update",
+      "provenance": "fact",
+      "reason": null,
+      "record": "edge",
+      "row": "C22",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "assumes": null,
+          "destructive": true,
+          "handler": "function",
+          "handler_identity": "function:py/entry_py/server.py#delete",
+          "library": "mcp_python",
+          "name": "update",
+          "read_only": null,
+          "releases_read": null,
+          "served_names": null,
+          "tier": "fact",
+          "title": null,
+          "version_read": null
+        },
+        "file": "py/entry_py/server.py",
+        "span": {
+          "end_column": 1,
+          "end_line": 5,
+          "start_column": 0,
+          "start_line": 5
+        }
+      },
+      "before": null,
+      "cause": "code",
+      "change": "added",
+      "confidence": null,
+      "fields": [],
+      "group": "mcp_tools",
+      "hints": [],
+      "id": "mcp_tool:py/entry_py/server.py#TOOL%20update",
+      "identity": "mcp_tool:py/entry_py/server.py#TOOL%20update",
+      "impact_count": null,
+      "kind": "mcp_tool",
+      "labels": [],
+      "name": "TOOL update",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C21",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "assumes": [
+            "EA-4"
+          ],
+          "destructive": null,
+          "handler": "function",
+          "handler_identity": "function:py/entry_py/server.py#search",
+          "library": "fastmcp",
+          "name": "fetch",
+          "read_only": null,
+          "releases_read": null,
+          "served_names": null,
+          "tier": "inferred",
+          "title": null,
+          "version_read": null
+        },
+        "file": "py/entry_py/server.py",
+        "span": {
+          "end_column": 1,
+          "end_line": 9,
+          "start_column": 0,
+          "start_line": 9
+        }
+      },
+      "before": {
+        "fields": {
+          "assumes": [
+            "EA-4"
+          ],
+          "destructive": null,
+          "handler": "function",
+          "handler_identity": "function:py/entry_py/server.py#search",
+          "library": "fastmcp",
+          "name": "fetch",
+          "read_only": null,
+          "releases_read": null,
+          "served_names": null,
+          "tier": "inferred",
+          "title": null,
+          "version_read": null
+        },
+        "file": "py/entry_py/server.py",
+        "span": {
+          "end_column": 1,
+          "end_line": 9,
+          "start_column": 0,
+          "start_line": 9
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "mcp_tools",
+      "hints": [],
+      "id": "mcp_tool:py/entry_py/server.py#TOOL%20fetch",
+      "identity": "mcp_tool:py/entry_py/server.py#TOOL%20fetch",
+      "impact_count": null,
+      "kind": "mcp_tool",
+      "labels": [],
+      "name": "TOOL fetch",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C21",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "assumes": null,
+          "destructive": null,
+          "handler": "unproven",
+          "handler_identity": null,
+          "library": "fastmcp",
+          "name": "lookup",
+          "read_only": null,
+          "refinement": {
+            "adds": {
+              "handler": "function",
+              "handler_identity": "function:py/entry_py/server.py#search"
+            },
+            "adjudicated": 13,
+            "assumes": [
+              "EA-3"
+            ],
+            "confidence": 0.9,
+            "evidence": "limited",
+            "tier": "inferred"
+          },
+          "releases_read": null,
+          "served_names": null,
+          "tier": "fact",
+          "title": null,
+          "version_read": null
+        },
+        "file": "py/entry_py/server.py",
+        "span": {
+          "end_column": 1,
+          "end_line": 11,
+          "start_column": 0,
+          "start_line": 11
+        }
+      },
+      "before": {
+        "fields": {
+          "assumes": null,
+          "destructive": null,
+          "handler": "unproven",
+          "handler_identity": null,
+          "library": "fastmcp",
+          "name": "lookup",
+          "read_only": null,
+          "refinement": {
+            "adds": {
+              "handler": "function",
+              "handler_identity": "function:py/entry_py/server.py#search"
+            },
+            "adjudicated": 13,
+            "assumes": [
+              "EA-3"
+            ],
+            "confidence": 0.9,
+            "evidence": "limited",
+            "tier": "inferred"
+          },
+          "releases_read": null,
+          "served_names": null,
+          "tier": "fact",
+          "title": null,
+          "version_read": null
+        },
+        "file": "py/entry_py/server.py",
+        "span": {
+          "end_column": 1,
+          "end_line": 11,
+          "start_column": 0,
+          "start_line": 11
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "mcp_tools",
+      "hints": [],
+      "id": "mcp_tool:py/entry_py/server.py#TOOL%20lookup",
+      "identity": "mcp_tool:py/entry_py/server.py#TOOL%20lookup",
+      "impact_count": null,
+      "kind": "mcp_tool",
+      "labels": [],
+      "name": "TOOL lookup",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C21",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "assumes": null,
+          "destructive": null,
+          "handler": "function",
+          "handler_identity": "function:py/entry_py/server.py#search",
+          "library": "fastmcp",
+          "name": "search",
+          "read_only": true,
+          "releases_read": null,
+          "served_names": [
+            "docs_find"
+          ],
+          "tier": "fact",
+          "title": "Search",
+          "version_read": null
+        },
+        "file": "py/entry_py/server.py",
+        "span": {
+          "end_column": 1,
+          "end_line": 1,
+          "start_column": 0,
+          "start_line": 1
+        }
+      },
+      "before": {
+        "fields": {
+          "assumes": null,
+          "destructive": null,
+          "handler": "function",
+          "handler_identity": "function:py/entry_py/server.py#search",
+          "library": "fastmcp",
+          "name": "search",
+          "read_only": true,
+          "releases_read": null,
+          "served_names": [
+            "docs_search"
+          ],
+          "tier": "fact",
+          "title": "Search",
+          "version_read": null
+        },
+        "file": "py/entry_py/server.py",
+        "span": {
+          "end_column": 1,
+          "end_line": 1,
+          "start_column": 0,
+          "start_line": 1
+        }
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": [
+            "docs_find"
+          ],
+          "before": [
+            "docs_search"
+          ],
+          "change": "changed",
+          "name": "served_names"
+        }
+      ],
+      "group": "mcp_tools",
+      "hints": [],
+      "id": "mcp_tool:py/entry_py/server.py#TOOL%20search",
+      "identity": "mcp_tool:py/entry_py/server.py#TOOL%20search",
+      "impact_count": null,
+      "kind": "mcp_tool",
+      "labels": [],
+      "name": "TOOL search",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C21",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": null,
+      "before": {
+        "fields": {
+          "confidence": 1,
+          "provenance": "fact"
+        },
+        "file": "py/entry_py/server.py",
+        "span": {
+          "end_column": 1,
+          "end_line": 5,
+          "start_column": 0,
+          "start_line": 5
+        }
+      },
+      "cause": "code",
+      "change": "removed",
+      "confidence": 1,
+      "fields": [],
+      "group": "mcp_tools",
+      "hints": [],
+      "id": "edge:[\"exposes_tool\",\"function:py/entry_py/server.py#delete\",\"mcp_tool:py/entry_py/server.py#TOOL%20delete\"]",
+      "identity": "[\"exposes_tool\",\"function:py/entry_py/server.py#delete\",\"mcp_tool:py/entry_py/server.py#TOOL%20delete\"]",
+      "impact_count": null,
+      "kind": "exposes_tool",
+      "labels": [],
+      "name": "function:py/entry_py/server.py#delete -\u003e mcp_tool:py/entry_py/server.py#TOOL%20delete",
+      "provenance": "fact",
+      "reason": null,
+      "record": "edge",
+      "row": "C22",
+      "test": false,
+      "wording": "no_longer_in_index"
+    },
+    {
+      "after": null,
+      "before": {
+        "fields": {
+          "assumes": null,
+          "destructive": true,
+          "handler": "function",
+          "handler_identity": "function:py/entry_py/server.py#delete",
+          "library": "mcp_python",
+          "name": "delete",
+          "read_only": null,
+          "releases_read": null,
+          "served_names": null,
+          "tier": "fact",
+          "title": null,
+          "version_read": null
+        },
+        "file": "py/entry_py/server.py",
+        "span": {
+          "end_column": 1,
+          "end_line": 5,
+          "start_column": 0,
+          "start_line": 5
+        }
+      },
+      "cause": "code",
+      "change": "removed",
+      "confidence": null,
+      "fields": [],
+      "group": "mcp_tools",
+      "hints": [],
+      "id": "mcp_tool:py/entry_py/server.py#TOOL%20delete",
+      "identity": "mcp_tool:py/entry_py/server.py#TOOL%20delete",
+      "impact_count": null,
+      "kind": "mcp_tool",
+      "labels": [],
+      "name": "TOOL delete",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C21",
+      "test": false,
+      "wording": "no_longer_in_index"
+    },
+    {
+      "after": {
+        "fields": {},
+        "file": "go/main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 13,
+          "start_column": 0,
+          "start_line": 11
+        }
+      },
+      "before": {
+        "fields": {},
+        "file": "go/main.go",
+        "span": {
+          "end_column": 18,
+          "end_line": 11,
+          "start_column": 0,
+          "start_line": 11
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "code",
+      "hints": [],
+      "id": "function:go/main.go#runServe",
+      "identity": "function:go/main.go#runServe",
+      "impact_count": 3,
+      "kind": "function",
+      "labels": [],
+      "name": "runServe",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C2",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {},
+        "file": "py/entry_py/server.py",
+        "span": {
+          "end_column": 25,
+          "end_line": 2,
+          "start_column": 0,
+          "start_line": 1
+        }
+      },
+      "before": {
+        "fields": {},
+        "file": "py/entry_py/server.py",
+        "span": {
+          "end_column": 18,
+          "end_line": 2,
+          "start_column": 0,
+          "start_line": 1
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "code",
+      "hints": [],
+      "id": "function:py/entry_py/server.py#search",
+      "identity": "function:py/entry_py/server.py#search",
+      "impact_count": 3,
+      "kind": "function",
+      "labels": [],
+      "name": "search",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C2",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "content_hash": "sha256:82e19465d0429646e873411541703b1225d5507f4ad12d6484d6b9b6793ec788",
+          "language": "go",
+          "precision": "precise"
+        },
+        "file": "go/main.go"
+      },
+      "before": {
+        "fields": {
+          "content_hash": "sha256:c762d6102f014eef10e38628e3e2b43e9c25916b667b3c3ad4e61766fc793ec0",
+          "language": "go",
+          "precision": "precise"
+        },
+        "file": "go/main.go"
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "sha256:82e19465d0429646e873411541703b1225d5507f4ad12d6484d6b9b6793ec788",
+          "before": "sha256:c762d6102f014eef10e38628e3e2b43e9c25916b667b3c3ad4e61766fc793ec0",
+          "change": "changed",
+          "name": "content_hash"
+        }
+      ],
+      "group": "files",
+      "hints": [],
+      "id": "file:go/main.go",
+      "identity": "go/main.go",
+      "impact_count": null,
+      "kind": "file",
+      "labels": [],
+      "name": "go/main.go",
+      "provenance": null,
+      "reason": null,
+      "record": "file",
+      "row": "C1",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "content_hash": "sha256:5bb7ecc35e867845f9bb0fc72585bd9a8f260a7b5504f3b25260c1448b747b0a",
+          "language": "python",
+          "precision": "precise"
+        },
+        "file": "py/entry_py/server.py"
+      },
+      "before": {
+        "fields": {
+          "content_hash": "sha256:b6774f5ca671daa1217031ae416fcc4e3e26a8861d6a414b08e16dd4e856b5f0",
+          "language": "python",
+          "precision": "precise"
+        },
+        "file": "py/entry_py/server.py"
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "sha256:5bb7ecc35e867845f9bb0fc72585bd9a8f260a7b5504f3b25260c1448b747b0a",
+          "before": "sha256:b6774f5ca671daa1217031ae416fcc4e3e26a8861d6a414b08e16dd4e856b5f0",
+          "change": "changed",
+          "name": "content_hash"
+        }
+      ],
+      "group": "files",
+      "hints": [],
+      "id": "file:py/entry_py/server.py",
+      "identity": "py/entry_py/server.py",
+      "impact_count": null,
+      "kind": "file",
+      "labels": [],
+      "name": "py/entry_py/server.py",
+      "provenance": null,
+      "reason": null,
+      "record": "file",
+      "row": "C1",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "confidence": 1,
+          "provenance": "fact"
+        },
+        "file": "go/main.go",
+        "span": {
+          "end_column": 10,
+          "end_line": 12,
+          "start_column": 1,
+          "start_line": 12
+        }
+      },
+      "before": null,
+      "cause": "code",
+      "change": "added",
+      "confidence": 1,
+      "fields": [],
+      "group": "other",
+      "hints": [],
+      "id": "edge:[\"calls\",\"function:go/main.go#runServe\",\"function:go/main.go#newRoot\"]",
+      "identity": "[\"calls\",\"function:go/main.go#runServe\",\"function:go/main.go#newRoot\"]",
+      "impact_count": null,
+      "kind": "calls",
+      "labels": [],
+      "name": "function:go/main.go#runServe -\u003e function:go/main.go#newRoot",
+      "provenance": "fact",
+      "reason": null,
+      "record": "edge",
+      "row": "C16",
+      "test": false,
+      "wording": null
+    }
+  ],
+  "repository": "fixture",
+  "summary": {
+    "base": {
+      "dirty": null,
+      "extractor": {
+        "name": "graphvein",
+        "version": "extractors-68"
+      },
+      "finished_at": "\u003ctime-1\u003e",
+      "gaps": [],
+      "gaps_truncated": false,
+      "kind": "run",
+      "partial": false,
+      "partial_reasons": [],
+      "repository": "fixture",
+      "run": "\u003crun-1\u003e"
+    },
+    "contract_version": "T019-r10",
+    "extractor_changed": false,
+    "extractor_recheck": null,
+    "file_metadata_only": 0,
+    "groups": [
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "routes",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "client_calls",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "api_operations",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "ipc",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "server_actions",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {
+          "code": 10
+        },
+        "changes": {
+          "added": 3,
+          "body_changed": 3,
+          "changed": 1,
+          "removed": 3
+        },
+        "context": 2,
+        "group": "cli_commands",
+        "hidden_tests": 0,
+        "items": 10,
+        "kinds": {
+          "cli_command": 6,
+          "exposes_cli_command": 2,
+          "has_subcommand": 2
+        },
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {
+          "code": 7
+        },
+        "changes": {
+          "added": 2,
+          "body_changed": 2,
+          "changed": 1,
+          "removed": 2
+        },
+        "context": 2,
+        "group": "mcp_tools",
+        "hidden_tests": 0,
+        "items": 7,
+        "kinds": {
+          "exposes_tool": 2,
+          "mcp_tool": 5
+        },
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "migration_tables",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "model_tables",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "migrations",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {
+          "code": 2
+        },
+        "changes": {
+          "body_changed": 2
+        },
+        "context": 0,
+        "group": "code",
+        "hidden_tests": 0,
+        "items": 2,
+        "kinds": {
+          "function": 2
+        },
+        "moves": 1,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "angular",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "react",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "architecture",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {
+          "code": 2
+        },
+        "changes": {
+          "changed": 2
+        },
+        "context": 2,
+        "group": "files",
+        "hidden_tests": 0,
+        "items": 2,
+        "kinds": {
+          "file": 2
+        },
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "gaps",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {
+          "code": 1
+        },
+        "changes": {
+          "added": 1
+        },
+        "context": 0,
+        "group": "other",
+        "hidden_tests": 0,
+        "items": 1,
+        "kinds": {
+          "calls": 1
+        },
+        "moves": 3,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "unclassified",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      }
+    ],
+    "head": {
+      "dirty": null,
+      "extractor": {
+        "name": "graphvein",
+        "version": "extractors-68"
+      },
+      "finished_at": "\u003ctime-2\u003e",
+      "gaps": [],
+      "gaps_truncated": false,
+      "kind": "current",
+      "partial": false,
+      "partial_reasons": [],
+      "repository": "fixture",
+      "run": "\u003crun-2\u003e"
+    },
+    "head_commit_differs": false,
+    "locations": 0,
+    "not_extracted": [
+      "architecture"
+    ],
+    "partial": false,
+    "total": 22
+  }
+}

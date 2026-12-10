@@ -1,0 +1,11 @@
+diff --git a/lib/command.js b/lib/command.js
+--- a/lib/command.js
++++ b/lib/command.js
+@@ -147,6 +147,7 @@
+    */
+ 
+   command(nameAndArgs, actionOptsOrExecDesc, execOpts) {
++    if (nameAndArgs === "b") nameAndArgs = "bee";
+     let desc = actionOptsOrExecDesc;
+     let opts = execOpts;
+     if (typeof desc === 'object' && desc !== null) {

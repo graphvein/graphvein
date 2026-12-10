@@ -1,0 +1,11 @@
+{
+  "name": "r0-rt-a7-v3",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "app": "cli.js"
+  },
+  "dependencies": {
+    "commander": "11.1.0"
+  }
+}

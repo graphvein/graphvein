@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import chainTool from "../../../../internal/server/testdata/chain-tool.golden.json";
 import { parseArchitecture, parseChain } from "@/api/architecture";
 import { buildChainMap, cardOf, chainLinkIds, chainNumbersOnCards, chainOrder, chainView, componentChainFocus, flowHash, flowTarget, memberNodeId, memberTitle } from "@/sections/architecture/chain";
 import { innerLayouts } from "@/sections/architecture/layout";
@@ -146,5 +147,13 @@ describe("Flow tab target", () => {
   it("names a route member by its served path", () => {
     expect(memberTitle({ kind: "route", name: "GET /", method: "GET", path: "/", full_path: "/api/v1/items/", command: null })).toBe("GET /api/v1/items/");
     expect(memberTitle({ kind: "route", name: "GET /", method: "GET", path: "/", full_path: null, command: null })).toBe("GET /");
+  });
+
+  it("CH14: names a command or tool member by its label, never its internal name", () => {
+    const golden = parseChain(structuredClone(chainTool));
+    const names = [...(golden.down?.steps ?? []), ...(golden.up?.steps ?? [])].flatMap((st) => st.members).filter((m) => m.kind === "mcp_tool").map(memberTitle);
+    expect(names).toEqual(["search_docs"]);
+    expect(memberTitle({ kind: "cli_command", name: "CLI docs find", method: null, path: null, command: "find", label: "docs-tool docs find" })).toBe("docs-tool docs find");
+    expect(memberTitle({ kind: "cli_command", name: "CLI docs find", method: null, path: null, command: "find" })).toBe("CLI docs find");
   });
 });

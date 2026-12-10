@@ -1,0 +1,15 @@
+{
+  "name": "r0-rt-a5-t1",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "cli": "ts-node -T cli.ts"
+  },
+  "dependencies": {
+    "yargs": "17.7.2"
+  },
+  "devDependencies": {
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "r0-ts5-self-cond-node",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "p": "cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "exports": {
+    "./reg": {
+      "node": "./reg-node.js",
+      "default": "./reg-other.js"
+    },
+    ".": "./cli.js"
+  }
+}

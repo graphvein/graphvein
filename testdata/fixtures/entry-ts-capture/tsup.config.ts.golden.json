@@ -1,0 +1,528 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Hoisted": true,
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "defineConfig"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            36
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          14,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "object",
+                "Obj": 1
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "defineConfig"
+            }
+          },
+          "Hash": "sha256:9ccda60a77f65178ce85378f06dae68bf011004270ec290939e7e7943268b82d",
+          "Span": [
+            5,
+            15,
+            13,
+            2
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            36
+          ]
+        },
+        {
+          "Span": [
+            5,
+            0,
+            13,
+            3
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        14,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "defineConfig",
+          "Span": [
+            5,
+            15,
+            5,
+            27
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          9,
+          10,
+          9,
+          54
+        ],
+        [
+          9,
+          46,
+          9,
+          48
+        ],
+        [
+          9,
+          51,
+          9,
+          53
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Kind": "then"
+        },
+        {
+          "Kind": "else"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            9,
+            26,
+            9,
+            54
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Name": "banner",
+      "Params": [
+        {
+          "Names": [
+            "format"
+          ],
+          "Pattern": {
+            "Args": [
+              {
+                "Kind": "pprop",
+                "Name": "format",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "format"
+                }
+              }
+            ],
+            "Kind": "opattern"
+          },
+          "Span": [
+            9,
+            11,
+            9,
+            21
+          ]
+        }
+      ],
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            9,
+            26,
+            9,
+            54
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Args": [
+                  {
+                    "Kind": "ident",
+                    "Name": "format"
+                  },
+                  {
+                    "Kind": "string",
+                    "Value": "esm"
+                  }
+                ],
+                "Kind": "binary",
+                "Name": "==="
+              },
+              {
+                "Kind": "object",
+                "Obj": 3
+              },
+              {
+                "Kind": "object",
+                "Obj": 4
+              }
+            ],
+            "Kind": "cond"
+          }
+        }
+      ],
+      "Shapes": [
+        {
+          "Form": "parameter",
+          "Span": [
+            9,
+            10,
+            9,
+            54
+          ]
+        }
+      ],
+      "Span": [
+        9,
+        10,
+        9,
+        54
+      ],
+      "Use": "stored",
+      "Uses": [
+        {
+          "Ctx": "compare",
+          "Name": "format",
+          "Span": [
+            9,
+            27,
+            9,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          10,
+          26,
+          12,
+          3
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            11,
+            4,
+            11,
+            26
+          ]
+        }
+      ],
+      "Kind": "method",
+      "Name": "esbuildOptions",
+      "Owner": -1,
+      "Params": [
+        {
+          "Names": [
+            "options"
+          ],
+          "Span": [
+            10,
+            17,
+            10,
+            24
+          ]
+        }
+      ],
+      "Parent": 1,
+      "Shapes": [
+        {
+          "Form": "assignment_expression",
+          "Span": [
+            11,
+            4,
+            11,
+            26
+          ]
+        }
+      ],
+      "Span": [
+        10,
+        2,
+        12,
+        3
+      ],
+      "Stores": [
+        {
+          "Op": "=",
+          "Span": [
+            11,
+            4,
+            11,
+            25
+          ],
+          "Target": {
+            "Kind": "member",
+            "Name": "bundle",
+            "Object": {
+              "Kind": "ident",
+              "Name": "options"
+            }
+          },
+          "Value": {
+            "Kind": "bool",
+            "Value": "true"
+          }
+        }
+      ],
+      "Use": "member",
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "options",
+          "Path": [
+            "bundle"
+          ],
+          "Span": [
+            11,
+            4,
+            11,
+            11
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "build",
+  "Module": true,
+  "Modules": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "defineConfig",
+          "Name": "defineConfig"
+        }
+      ],
+      "Source": "tsup",
+      "Span": [
+        1,
+        0,
+        1,
+        36
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "export_default",
+      "Span": [
+        5,
+        0,
+        13,
+        3
+      ],
+      "Value": {
+        "Kind": "ref",
+        "Ref": 1
+      }
+    }
+  ],
+  "Objects": [
+    {
+      "Keys": [
+        {
+          "Kind": "property",
+          "Name": "entry",
+          "Span": [
+            6,
+            2,
+            6,
+            30
+          ],
+          "Value": {
+            "Kind": "object",
+            "Obj": 2
+          }
+        },
+        {
+          "Kind": "property",
+          "Name": "format",
+          "Span": [
+            7,
+            2,
+            7,
+            17
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "esm"
+              }
+            ],
+            "Kind": "array"
+          }
+        },
+        {
+          "Kind": "property",
+          "Name": "outDir",
+          "Span": [
+            8,
+            2,
+            8,
+            16
+          ],
+          "Value": {
+            "Kind": "string",
+            "Value": "dist"
+          }
+        },
+        {
+          "Kind": "property",
+          "Name": "banner",
+          "Span": [
+            9,
+            2,
+            9,
+            54
+          ],
+          "Value": {
+            "Func": 2,
+            "Kind": "func"
+          }
+        },
+        {
+          "Func": 3,
+          "Kind": "method",
+          "Name": "esbuildOptions",
+          "Span": [
+            10,
+            2,
+            12,
+            3
+          ]
+        }
+      ],
+      "Span": [
+        5,
+        28,
+        13,
+        1
+      ]
+    },
+    {
+      "Keys": [
+        {
+          "Kind": "property",
+          "Name": "cli",
+          "Span": [
+            6,
+            11,
+            6,
+            28
+          ],
+          "Value": {
+            "Kind": "string",
+            "Value": "src/cli.ts"
+          }
+        }
+      ],
+      "Span": [
+        6,
+        9,
+        6,
+        30
+      ]
+    },
+    {
+      "Span": [
+        9,
+        46,
+        9,
+        48
+      ]
+    },
+    {
+      "Span": [
+        9,
+        51,
+        9,
+        53
+      ]
+    }
+  ]
+}

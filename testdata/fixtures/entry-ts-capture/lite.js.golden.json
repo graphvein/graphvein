@@ -1,0 +1,852 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Kind": "const",
+          "Names": [
+            "helper"
+          ],
+          "Span": [
+            1,
+            6,
+            1,
+            34
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        },
+        {
+          "Func": 2,
+          "Hoisted": true,
+          "Kind": "function",
+          "Names": [
+            "register"
+          ],
+          "Span": [
+            3,
+            0,
+            10,
+            1
+          ]
+        },
+        {
+          "Func": 4,
+          "Hoisted": true,
+          "Kind": "function",
+          "Names": [
+            "release"
+          ],
+          "Span": [
+            12,
+            0,
+            14,
+            1
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          17,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "./helper"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "require"
+            }
+          },
+          "Hash": "sha256:f436387e0fad4618ac3ee56d21ce958d6de4ed9ddd660d2d9d702fa7faaf162a",
+          "Span": [
+            1,
+            15,
+            1,
+            34
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            35
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            3,
+            0,
+            10,
+            1
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            12,
+            0,
+            14,
+            1
+          ]
+        },
+        {
+          "Span": [
+            16,
+            0,
+            16,
+            39
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        17,
+        0
+      ],
+      "Stores": [
+        {
+          "Op": "=",
+          "Span": [
+            16,
+            0,
+            16,
+            38
+          ],
+          "Target": {
+            "Kind": "member",
+            "Name": "exports",
+            "Object": {
+              "Kind": "ident",
+              "Name": "module"
+            }
+          },
+          "Value": {
+            "Kind": "object",
+            "Obj": 2
+          }
+        }
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "require",
+          "Span": [
+            1,
+            15,
+            1,
+            22
+          ]
+        },
+        {
+          "Ctx": "shorthand",
+          "Name": "register",
+          "Span": [
+            16,
+            19,
+            16,
+            27
+          ]
+        },
+        {
+          "Ctx": "shorthand",
+          "Name": "release",
+          "Span": [
+            16,
+            29,
+            16,
+            36
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "module",
+          "Path": [
+            "exports"
+          ],
+          "Span": [
+            16,
+            0,
+            16,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          3,
+          27,
+          10,
+          1
+        ],
+        [
+          5,
+          2,
+          7,
+          3
+        ],
+        [
+          5,
+          22,
+          7,
+          3
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Kind": "if"
+        },
+        {
+          "Kind": "then",
+          "Parent": 1
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "from-helper"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:b2774824f0a5791eff6f399e34461ca3c48a9aed81f3b5e6ffb4ac540c0526ac",
+          "Span": [
+            4,
+            2,
+            4,
+            32
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 2,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "number",
+                "Value": "0"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "exit",
+              "Object": {
+                "Kind": "ident",
+                "Name": "process"
+              }
+            }
+          },
+          "Hash": "sha256:f711052b4b74b545d1615a64e37b3caef217b2334bddea01deb00a66aaee2a87",
+          "Span": [
+            6,
+            4,
+            6,
+            19
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Func": 3,
+                "Kind": "func"
+              },
+              {
+                "Kind": "number",
+                "Value": "0"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "setTimeout"
+            }
+          },
+          "Hash": "sha256:db4105ede237ba4c91fd45710b63c6893c00c1b8ff8a93f052347a2a848fdd52",
+          "Span": [
+            8,
+            2,
+            8,
+            46
+          ],
+          "Statement": true
+        }
+      ],
+      "Exits": [
+        {
+          "Block": 2,
+          "Name": "process.exit",
+          "Span": [
+            6,
+            4,
+            6,
+            19
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            4,
+            2,
+            4,
+            33
+          ]
+        },
+        {
+          "Next": [
+            3,
+            4
+          ],
+          "Span": [
+            5,
+            2,
+            5,
+            22
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            6,
+            4,
+            6,
+            20
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            8,
+            2,
+            8,
+            47
+          ]
+        },
+        {
+          "Span": [
+            9,
+            2,
+            9,
+            17
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "register",
+      "Params": [
+        {
+          "Names": [
+            "program"
+          ],
+          "Span": [
+            3,
+            18,
+            3,
+            25
+          ]
+        }
+      ],
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            9,
+            2,
+            9,
+            17
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "program"
+          }
+        }
+      ],
+      "Shapes": [
+        {
+          "Form": "condition member_expression",
+          "Span": [
+            5,
+            2,
+            7,
+            3
+          ]
+        }
+      ],
+      "Span": [
+        3,
+        0,
+        10,
+        1
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            4,
+            2,
+            4,
+            9
+          ]
+        },
+        {
+          "Block": 1,
+          "Name": "process",
+          "Path": [
+            "env",
+            "CI"
+          ],
+          "Span": [
+            5,
+            6,
+            5,
+            13
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "callee",
+          "Name": "process",
+          "Path": [
+            "exit"
+          ],
+          "Span": [
+            6,
+            4,
+            6,
+            11
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "setTimeout",
+          "Span": [
+            8,
+            2,
+            8,
+            12
+          ]
+        },
+        {
+          "Name": "program",
+          "Span": [
+            9,
+            9,
+            9,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          8,
+          13,
+          8,
+          42
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 3,
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "late"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:b54e4510bafb3227b83cd44c1c487ae231dff3e6101dbcb4eab07cea38792cc1",
+          "Span": [
+            8,
+            19,
+            8,
+            42
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            8,
+            19,
+            8,
+            42
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 2,
+      "Returns": [
+        {
+          "Span": [
+            8,
+            19,
+            8,
+            42
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "Span": [
+        8,
+        13,
+        8,
+        42
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            8,
+            19,
+            8,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "Async": true,
+      "BlockSpans": [
+        [
+          12,
+          36,
+          14,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "return 1"
+              },
+              {
+                "Kind": "object",
+                "Obj": 1
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "eval",
+              "Object": {
+                "Kind": "ident",
+                "Name": "client"
+              }
+            }
+          },
+          "Hash": "sha256:0fe98dea18213e602a369a083809e64e3cb30bd142293077033e18f4195f7adf",
+          "Span": [
+            13,
+            9,
+            13,
+            49
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            13,
+            2,
+            13,
+            50
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "release",
+      "Params": [
+        {
+          "Names": [
+            "client"
+          ],
+          "Span": [
+            12,
+            23,
+            12,
+            29
+          ]
+        },
+        {
+          "Names": [
+            "key"
+          ],
+          "Span": [
+            12,
+            31,
+            12,
+            34
+          ]
+        }
+      ],
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            13,
+            2,
+            13,
+            50
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "Span": [
+        12,
+        0,
+        14,
+        1
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "client",
+          "Path": [
+            "eval"
+          ],
+          "Span": [
+            13,
+            9,
+            13,
+            15
+          ]
+        },
+        {
+          "Name": "key",
+          "Span": [
+            13,
+            42,
+            13,
+            45
+          ]
+        }
+      ]
+    }
+  ],
+  "Lite": true,
+  "Modules": [
+    {
+      "Func": 1,
+      "Kind": "require",
+      "Source": "./helper",
+      "Span": [
+        1,
+        15,
+        1,
+        34
+      ]
+    }
+  ],
+  "Objects": [
+    {
+      "Keys": [
+        {
+          "Kind": "property",
+          "Name": "keys",
+          "Span": [
+            13,
+            35,
+            13,
+            46
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "key"
+              }
+            ],
+            "Kind": "array"
+          }
+        }
+      ],
+      "Span": [
+        13,
+        33,
+        13,
+        48
+      ]
+    },
+    {
+      "Keys": [
+        {
+          "Kind": "shorthand",
+          "Name": "register",
+          "Span": [
+            16,
+            19,
+            16,
+            27
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "register"
+          }
+        },
+        {
+          "Kind": "shorthand",
+          "Name": "release",
+          "Span": [
+            16,
+            29,
+            16,
+            36
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "release"
+          }
+        }
+      ],
+      "Span": [
+        16,
+        17,
+        16,
+        38
+      ]
+    }
+  ]
+}

@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"html/template"
 	"net/url"
-	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -16,7 +15,7 @@ type pageData struct {
 	Title       string
 	Description string
 	URL         string
-	Nav         string // header entry marked current: home, docs, evidence, gaps, download
+	Nav         string // header entry marked current: home, features, docs, evidence, gaps, download
 	Public      bool
 	Repo        string
 	RepoSlug    string // owner/name, for the star button
@@ -25,6 +24,7 @@ type pageData struct {
 	Footer      string
 	Home        *homeView
 	Doc         *docView
+	Feature     *featurePageView
 	Text        map[string]template.HTML // named blocks of the small pages
 }
 
@@ -36,8 +36,7 @@ type homeView struct {
 	CardsTitle                    string
 	Cards                         []cardView
 	Reads                         reads
-	FeaturesTitle, FeaturesIntro  string
-	Features                      []featureView
+	Map                           *mapView
 	Install                       installView
 	Terminal                      terminalView
 	StatusIntro, StatusTable      template.HTML
@@ -51,11 +50,6 @@ type homeView struct {
 type shortView struct{ Text, Href string }
 
 type cardView struct{ Big, Baseline, Label, Text, Href, Link string }
-
-type featureView struct {
-	Title, Text, Href string
-	Shot              *mediaView
-}
 
 type verifiedView struct {
 	Title, Body, Href, LinkText string
@@ -82,6 +76,11 @@ type mediaView struct {
 	// DarkSrc and DarkFull are the dark-theme twin's image and whole
 	// screenshot; empty when the screenshot has no twin.
 	DarkSrc, DarkFull string
+	// SrcSet and DarkSrcSet list the WebP copies of Src and DarkSrc;
+	// Preview and DarkPreview are the largest WebP copy of the whole
+	// screenshot, which the lightbox shows until the PNG has loaded.
+	SrcSet, DarkSrcSet   template.Srcset
+	Preview, DarkPreview string
 }
 
 type docView struct {
@@ -180,6 +179,7 @@ func (s *site) media(name string, cropped bool) (*mediaView, error) {
 	}
 	m := &mediaView{Alt: f.Alt, Caption: f.Caption}
 	m.Src, m.Full = shownImage(f, cropped)
+	m.SrcSet, m.Preview = webpViews(f, cropped)
 	if f.Viewport.Width > 0 && f.DeviceScaleFactor > 0 {
 		m.Width, m.Height = f.Viewport.Width, f.Viewport.Height
 		if cropped && f.Crop != nil {
@@ -191,6 +191,7 @@ func (s *site) media(name string, cropped bool) (*mediaView, error) {
 	}
 	if d, ok := s.mediaEntry(f.Dark); ok && f.Dark != "" {
 		m.DarkSrc, m.DarkFull = shownImage(d, cropped)
+		m.DarkSrcSet, m.DarkPreview = webpViews(d, cropped)
 	} // a missing twin is reported by checkTwin
 	return m, nil
 }
@@ -212,6 +213,22 @@ func shownImage(f mediaFile, cropped bool) (src, full string) {
 		return "/media/" + cropName(f.File), full
 	}
 	return full, full
+}
+
+// webpViews returns the srcset of the WebP copies of the image a page
+// shows for a screenshot, and its largest copy of the whole screenshot
+// (the lightbox preview); empty without recorded copies (reported by
+// checkWebP).
+func webpViews(f mediaFile, cropped bool) (template.Srcset, string) {
+	if f.WebP == nil || len(f.WebP.Widths) == 0 {
+		return "", ""
+	}
+	full := "/media/" + f.File
+	preview := webpName(full, f.WebP.Widths[len(f.WebP.Widths)-1])
+	if cropped && f.Crop != nil {
+		return srcset("/media/"+cropName(f.File), f.WebP.CropWidths), preview
+	}
+	return srcset(full, f.WebP.Widths), preview
 }
 
 // pageHref is the site URL of a published page, or "" when it is not
@@ -240,7 +257,7 @@ func (s *site) renderHome() error {
 	}
 	v := &homeView{
 		Lead: x(h.Lead), Sublead: x(h.Sublead), Eyebrow: x(h.Eyebrow), StatusShort: x(h.StatusShort),
-		CardsTitle: x(h.CardsTitle), FeaturesTitle: x(h.FeatTitle), FeaturesIntro: x(h.FeatIntro),
+		CardsTitle:   x(h.CardsTitle),
 		GalleryTitle: x(h.Gallery),
 	}
 	var err error
@@ -264,22 +281,17 @@ func (s *site) renderHome() error {
 		}
 		v.Cards = append(v.Cards, cv)
 	}
-	v.Reads = reads{Title: x(h.Reads.Title), Note: x(h.Reads.Note), Link: x(h.Reads.Link)}
+	v.Reads = reads{Title: x(h.Reads.Title), Note: x(h.Reads.Note), Link: x(h.Reads.Link), Columns: expandAll(x, h.Reads.Columns)}
 	for _, l := range h.Reads.Languages {
-		v.Reads.Languages = append(v.Reads.Languages, language{Name: x(l.Name), Detail: x(l.Detail)})
+		if l.Span == "" && len(l.Cells) != len(h.Reads.Columns) {
+			s.fail("home.json: reads row %q has %d cells for %d columns", l.Name, len(l.Cells), len(h.Reads.Columns))
+		}
+		v.Reads.Languages = append(v.Reads.Languages, language{Name: x(l.Name), Note: x(l.Note), Cells: expandAll(x, l.Cells), Span: x(l.Span)})
 	}
 	v.Reads.Page = s.pageHref(h.Reads.Page)
-	for _, f := range h.Features {
-		fv := featureView{Title: x(f.Title), Text: x(f.Text), Href: s.pageHref(f.Page)}
-		if fv.Href == "" {
-			s.fail("home.json: feature %q cites %s, which is not published", f.Title, f.Page)
-		}
-		if f.Shot != "" {
-			if fv.Shot, err = s.media(f.Shot, true); err != nil {
-				return err
-			}
-		}
-		v.Features = append(v.Features, fv)
+	v.Map = s.featureMap(x)
+	if err := s.renderFeatures(v.Map); err != nil {
+		return err
 	}
 	in := h.Install
 	v.Install = installView{Note: x(in.Note), NoSource: x(in.NoSource), Clone: in.Clone, Build: in.Build, Run: in.Run,
@@ -293,18 +305,11 @@ func (s *site) renderHome() error {
 			v.Install.Then = x(in.ThenRelease)
 		}
 	}
-	term, err := os.ReadFile(filepath.Join(s.opt.Site, "media", s.c.Media.Terminal))
+	term, err := s.transcript(s.c.Media.Terminal)
 	if err != nil {
-		return fmt.Errorf("reading the terminal transcript: %w", err)
+		return err
 	}
-	for _, f := range s.c.Media.Files {
-		if f.File == s.c.Media.Terminal {
-			v.Terminal = terminalView{Command: f.Command, Output: strings.TrimRight(string(term), "\n"), Caption: f.Caption}
-		}
-	}
-	if v.Terminal.Command == "" {
-		s.fail("media.json: the terminal transcript %s has no entry with its command", s.c.Media.Terminal)
-	}
+	v.Terminal = *term
 	blocks, err := s.readmeBlocks()
 	if err != nil {
 		return err

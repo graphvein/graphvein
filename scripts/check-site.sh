@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Local layout check of the website (site/, ADR 0091); not run in CI.
 # Builds the site into a temporary folder and checks it with Playwright at
-# 1440, 900 and 390 px in light and dark: no horizontal overflow, the
+# 1440, 1100, 900 and 390 px in light and dark: no horizontal overflow, the
 # primary call to action above the fold at 1440 x 900, screenshots in the
 # theme opposite to the page's, the lightbox and the header theme switch.
 #

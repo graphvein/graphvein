@@ -1,0 +1,24 @@
+{
+  "name": "r0-cls-built-output",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "tsupcli": "bin/tsup.js",
+    "tsccli": "bin/tsc.js",
+    "esbcli": "bin/esb.js"
+  },
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json && esbuild src/esb.ts --bundle --platform=node --format=esm --packages=external --outfile=out/esb.js",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/tcli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.0",
+    "tsup": "8.5.1",
+    "typescript": "5.9.3"
+  }
+}

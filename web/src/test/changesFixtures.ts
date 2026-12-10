@@ -11,6 +11,7 @@ import pinRev1Rev3 from "../../../testdata/fixtures/change-impact.pin-rev1-rev3.
 import previousRev1Rev2 from "../../../testdata/fixtures/change-impact.previous-rev1-rev2.golden.json";
 import previousRev2Rev3 from "../../../testdata/fixtures/change-impact.previous-rev2-rev3.golden.json";
 import models from "../../../testdata/fixtures/change-impact.models.golden.json";
+import entryReached from "../../../testdata/fixtures/change-impact.entry-reached.golden.json";
 import refRev1Rev3 from "../../../testdata/fixtures/change-impact.ref-rev1-rev3.golden.json";
 
 import { ApiError } from "@/api/client";
@@ -36,6 +37,8 @@ export const CHANGE_GOLDENS = {
   "extractor-upgrade": extractorUpgrade,
   // T029 W2: models changed in FastAPI, Go and Express (relation I16).
   models,
+  // T104 row G9: a function a route, commands and a tool reach.
+  "entry-reached": entryReached,
 } as const;
 
 export type ChangeCase = keyof typeof CHANGE_GOLDENS;

@@ -11,7 +11,7 @@
 // back with replaceHash, so reloading or sharing the URL restores the view.
 
 import { CATEGORY_ORDER, type Category } from "@/api/categories";
-import { isTransport as isKnownTransport, type Transport } from "@/api/endpoints";
+import { isTransport as isKnownTransport, type EntryTransport, type Transport } from "@/api/endpoints";
 import { parseHashQuery } from "@/router";
 import { FILTER_TIERS, type FilterTier } from "@/sections/api/flow/tiers";
 
@@ -24,7 +24,17 @@ export interface Gap {
   category: GapCategory;
 }
 
-export type TransportFilter = "all" | Transport;
+export type TransportFilter = "all" | Transport | EntryTransport;
+
+/** EntrySub is the sub-tab of the CLI and MCP tools tabs (T104 D2,
+ * developer decision on mockup variant B): the fact records, or the
+ * inferred ones grouped by assumption. The hash keeps it (`sub`). */
+export type EntrySub = "facts" | "inferred";
+
+/** isEntryFilter says whether the transport filter is a CLI or MCP tab. */
+export function isEntryFilter(t: TransportFilter): t is EntryTransport {
+  return t === "cli" || t === "mcp";
+}
 
 /** The tabs of the detail pane (UQ3 B). Callers is the default: selecting
  * an endpoint answers "who calls this" first, as before the tabs. */
@@ -39,6 +49,8 @@ export const DEFAULT_TAB: DetailTab = "callers";
 
 export interface ApiParams {
   transport: TransportFilter;
+  /** CLI and MCP tools tabs: the sub-tab (default facts). */
+  sub: EntrySub;
   /** "Include tests": scope all instead of production. */
   tests: boolean;
   root: string | null;
@@ -76,6 +88,7 @@ export const FLOW_PEEK_CLOSED = "0";
 
 export const DEFAULT_PARAMS: ApiParams = {
   transport: "all",
+  sub: "facts",
   tests: false,
   root: null,
   sel: null,
@@ -134,7 +147,8 @@ export function parseApiParams(hash: string): ApiParams {
   const t = q.get("transport");
   const tab = q.get("tab");
   return {
-    transport: t !== null && isTransport(t) ? t : "all",
+    transport: t !== null && (isTransport(t) || t === "cli" || t === "mcp") ? t : "all",
+    sub: q.get("sub") === "inferred" ? "inferred" : "facts",
     tests: q.get("tests") === "1",
     root: q.get("root"),
     sel: q.get("sel") || null,
@@ -161,6 +175,7 @@ export function isGraphView(hash: string): boolean {
 export function apiHash(p: ApiParams): string {
   const q = new URLSearchParams();
   if (p.transport !== "all") q.set("transport", p.transport);
+  if (p.sub !== "facts" && isEntryFilter(p.transport)) q.set("sub", p.sub);
   if (p.tests) q.set("tests", "1");
   if (p.root !== null) q.set("root", p.root);
   if (p.sel !== null) q.set("sel", p.sel);

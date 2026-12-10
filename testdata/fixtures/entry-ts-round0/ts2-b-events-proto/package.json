@@ -1,0 +1,11 @@
+{
+  "name": "ts2-b-events-proto",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "p": "cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

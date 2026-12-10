@@ -1,0 +1,2084 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Hoisted": true,
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "Command"
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            36
+          ]
+        },
+        {
+          "Hoisted": true,
+          "Import": 2,
+          "Kind": "import",
+          "Names": [
+            "fileURLToPath",
+            "pathToFileURL"
+          ],
+          "Span": [
+            5,
+            0,
+            5,
+            56
+          ]
+        },
+        {
+          "Hoisted": true,
+          "Import": 3,
+          "Kind": "import",
+          "Names": [
+            "realpathSync"
+          ],
+          "Span": [
+            6,
+            0,
+            6,
+            39
+          ]
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "program"
+          ],
+          "Span": [
+            9,
+            6,
+            9,
+            29
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "g"
+          ],
+          "Span": [
+            19,
+            6,
+            19,
+            111
+          ],
+          "TDZ": true,
+          "Value": {
+            "Args": [
+              {
+                "Args": [
+                  {
+                    "Kind": "member",
+                    "Name": "url",
+                    "Object": {
+                      "Kind": "unknown",
+                      "Name": "meta_property"
+                    }
+                  },
+                  {
+                    "Kind": "member",
+                    "Name": "href",
+                    "Object": {
+                      "Kind": "ref",
+                      "Ref": 8
+                    }
+                  }
+                ],
+                "Kind": "binary",
+                "Name": "==="
+              },
+              {
+                "Kind": "ref",
+                "Ref": 9
+              },
+              {
+                "Kind": "ref",
+                "Ref": 10
+              }
+            ],
+            "Kind": "cond"
+          }
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "isMain"
+          ],
+          "Span": [
+            27,
+            6,
+            27,
+            38
+          ],
+          "TDZ": true,
+          "Value": {
+            "Args": [
+              {
+                "Kind": "member",
+                "Name": "main",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "require"
+                }
+              },
+              {
+                "Kind": "ident",
+                "Name": "module"
+              }
+            ],
+            "Kind": "binary",
+            "Name": "==="
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          33,
+          0
+        ],
+        [
+          10,
+          0,
+          10,
+          50
+        ],
+        [
+          10,
+          29,
+          10,
+          50
+        ],
+        [
+          11,
+          0,
+          15,
+          1
+        ],
+        [
+          11,
+          29,
+          13,
+          1
+        ],
+        [
+          13,
+          2,
+          15,
+          1
+        ],
+        [
+          16,
+          0,
+          16,
+          41
+        ],
+        [
+          16,
+          20,
+          16,
+          41
+        ],
+        [
+          17,
+          17,
+          17,
+          37
+        ],
+        [
+          18,
+          20,
+          18,
+          40
+        ],
+        [
+          19,
+          68,
+          19,
+          88
+        ],
+        [
+          19,
+          91,
+          19,
+          111
+        ],
+        [
+          20,
+          0,
+          20,
+          91
+        ],
+        [
+          20,
+          70,
+          20,
+          91
+        ],
+        [
+          21,
+          0,
+          21,
+          74
+        ],
+        [
+          21,
+          53,
+          21,
+          74
+        ],
+        [
+          22,
+          0,
+          26,
+          1
+        ],
+        [
+          22,
+          31,
+          22,
+          44
+        ],
+        [
+          22,
+          46,
+          24,
+          1
+        ],
+        [
+          24,
+          2,
+          26,
+          1
+        ],
+        [
+          28,
+          0,
+          28,
+          33
+        ],
+        [
+          28,
+          12,
+          28,
+          33
+        ],
+        [
+          29,
+          0,
+          29,
+          67
+        ],
+        [
+          29,
+          31,
+          29,
+          44
+        ],
+        [
+          29,
+          46,
+          29,
+          67
+        ],
+        [
+          30,
+          0,
+          30,
+          61
+        ],
+        [
+          30,
+          40,
+          30,
+          61
+        ],
+        [
+          31,
+          0,
+          31,
+          40
+        ],
+        [
+          31,
+          19,
+          31,
+          40
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Kind": "if"
+        },
+        {
+          "Guard": "require.main",
+          "Kind": "then",
+          "Parent": 1
+        },
+        {
+          "Kind": "if"
+        },
+        {
+          "Guard": "require.main",
+          "GuardNot": true,
+          "Kind": "then",
+          "Parent": 3
+        },
+        {
+          "Guard": "require.main",
+          "Kind": "else",
+          "Parent": 3
+        },
+        {
+          "Kind": "if"
+        },
+        {
+          "Guard": "module.parent",
+          "Kind": "then",
+          "Parent": 6
+        },
+        {
+          "Guard": "module.parent",
+          "Kind": "or"
+        },
+        {
+          "Guard": "import.meta.main",
+          "Kind": "and"
+        },
+        {
+          "Guard": "argv1:esm",
+          "Kind": "then"
+        },
+        {
+          "Guard": "argv1:esm",
+          "GuardNot": true,
+          "Kind": "else"
+        },
+        {
+          "Kind": "if"
+        },
+        {
+          "Guard": "argv1:esm",
+          "Kind": "then",
+          "Parent": 12
+        },
+        {
+          "Kind": "if"
+        },
+        {
+          "Guard": "argv1:esm",
+          "GuardNot": true,
+          "Kind": "then",
+          "Parent": 14
+        },
+        {
+          "Kind": "if"
+        },
+        {
+          "Guard": "require.main",
+          "Kind": "and",
+          "Parent": 16
+        },
+        {
+          "Guard": "require.main",
+          "GuardPart": true,
+          "Kind": "then",
+          "Parent": 16
+        },
+        {
+          "Guard": "read",
+          "Kind": "else",
+          "Parent": 16
+        },
+        {
+          "Kind": "if"
+        },
+        {
+          "Guard": "read",
+          "Kind": "then",
+          "Parent": 20
+        },
+        {
+          "Kind": "if"
+        },
+        {
+          "Guard": "require.main",
+          "GuardNot": true,
+          "Kind": "or",
+          "Parent": 22
+        },
+        {
+          "Guard": "read",
+          "Kind": "then",
+          "Parent": 22
+        },
+        {
+          "Kind": "if"
+        },
+        {
+          "Guard": "read",
+          "Kind": "then",
+          "Parent": 25
+        },
+        {
+          "Kind": "if"
+        },
+        {
+          "Kind": "then",
+          "Parent": 27
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "new",
+            "Object": {
+              "Kind": "ident",
+              "Name": "Command"
+            }
+          },
+          "Hash": "sha256:52140a632fe7b1bbd98b6fea9e7f387586933b8c6dd9f54c1d7ac628e2f050ef",
+          "Span": [
+            9,
+            16,
+            9,
+            29
+          ]
+        },
+        {
+          "Block": 2,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "a"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:7b4b5cf5f2b3003600e73b687678bbbd925d41b170509c992edadd5c4a29c12b",
+          "Span": [
+            10,
+            29,
+            10,
+            49
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 4,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "b"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:1a1d3e324ab35ab96e0adf13aff58e1a50d9a29a610f076bc16c96478482b539",
+          "Span": [
+            12,
+            2,
+            12,
+            22
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 5,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "c"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:91b7adace713e36bc15e4972df71377cce11a49bd1034b023c77282cd979534e",
+          "Span": [
+            14,
+            2,
+            14,
+            22
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 7,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "d"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:5c257160478c8b6168575de7fe9866b93a0a26332b4e3373388cd61f0b95c7b4",
+          "Span": [
+            16,
+            20,
+            16,
+            40
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 8,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "e"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:bdc5e34973db54a532204d5b00e6e7ac90e488c439f28011e521cafcc5a54633",
+          "Span": [
+            17,
+            17,
+            17,
+            37
+          ]
+        },
+        {
+          "Block": 9,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "f"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:ab865d852da29daf491349928f88c657931772f9cc3552709b26e45647533b67",
+          "Span": [
+            18,
+            20,
+            18,
+            40
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "member",
+                "Name": "1",
+                "Object": {
+                  "Kind": "member",
+                  "Name": "argv",
+                  "Object": {
+                    "Kind": "ident",
+                    "Name": "process"
+                  }
+                }
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "pathToFileURL"
+            }
+          },
+          "Hash": "sha256:acb4cbcbef8bd2c5eb2861f50ba3b9271e82837049e0ef692bc2fc5ccacc5f00",
+          "Span": [
+            19,
+            30,
+            19,
+            60
+          ]
+        },
+        {
+          "Block": 10,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "g"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:1dd12a2dd554149083020eb237725278589e01a43b4bd07683601dfe28cc82bb",
+          "Span": [
+            19,
+            68,
+            19,
+            88
+          ]
+        },
+        {
+          "Block": 11,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "h"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:ca9d79d9adc8abf544f75d1089723364d04ef642ed4eb5d0b7cb461eda69449a",
+          "Span": [
+            19,
+            91,
+            19,
+            111
+          ]
+        },
+        {
+          "Block": 12,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "member",
+                "Name": "url",
+                "Object": {
+                  "Kind": "unknown",
+                  "Name": "meta_property"
+                }
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "fileURLToPath"
+            }
+          },
+          "Hash": "sha256:fe09cb02231e621974446e011a4bc12ce81eaf34a3d663aa102d6b1c60e41586",
+          "Span": [
+            20,
+            4,
+            20,
+            34
+          ]
+        },
+        {
+          "Block": 12,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "member",
+                "Name": "1",
+                "Object": {
+                  "Kind": "member",
+                  "Name": "argv",
+                  "Object": {
+                    "Kind": "ident",
+                    "Name": "process"
+                  }
+                }
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "realpathSync"
+            }
+          },
+          "Hash": "sha256:4b68f9cc14d095911aed90b0036f33b966b6c10298be5bc56df701c824bd4469",
+          "Span": [
+            20,
+            39,
+            20,
+            68
+          ]
+        },
+        {
+          "Block": 13,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "i"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:821d722931a7e678172110e8dc7b31e10a5d2dbc1806bb65bf9b8fdb4eeba43d",
+          "Span": [
+            20,
+            70,
+            20,
+            90
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 15,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "j"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:8d2e39045d196a77a0c1ab3d666460ea8f93ec72184323ded5b928b2bd1bd84e",
+          "Span": [
+            21,
+            53,
+            21,
+            73
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 18,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "k"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:5b7ae49ce99f4d26e57ac2ba3e141258ff4dacce5e983c31d094676487d20ce9",
+          "Span": [
+            23,
+            2,
+            23,
+            22
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 19,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "l"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:4852fe81c017ecfd1093a354cf8f5994b3a0b55b263df3c9fb88b96cfe53eb06",
+          "Span": [
+            25,
+            2,
+            25,
+            22
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 21,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "m"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:dc371e1203b0a5679273f851e29529d0f91cd8075d3e9e4ad68646b7226466ea",
+          "Span": [
+            28,
+            12,
+            28,
+            32
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 24,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "n"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:c8c3913a14e1429b34352da0aebe6c8039f2d24585e75a4622b26aca08b283e7",
+          "Span": [
+            29,
+            46,
+            29,
+            66
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 25,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "cli.js"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "endsWith",
+              "Object": {
+                "Kind": "member",
+                "Name": "1",
+                "Object": {
+                  "Kind": "member",
+                  "Name": "argv",
+                  "Object": {
+                    "Kind": "ident",
+                    "Name": "process"
+                  }
+                }
+              }
+            }
+          },
+          "Hash": "sha256:f687235f4c17291e3f715ea3527592e7d06f3e9eab1c84aee4690da9951933fa",
+          "Span": [
+            30,
+            4,
+            30,
+            38
+          ]
+        },
+        {
+          "Block": 26,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "o"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:4dc3a764f31a62b6d2a533fde4bd7093fea4fe57f1f84a15b7c520ed32dd8f7e",
+          "Span": [
+            30,
+            40,
+            30,
+            60
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 28,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "p"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:eb7ece1f04f0c1a23471621fd25ce1090d363d5e9f578b3c851d087c163582ed",
+          "Span": [
+            31,
+            19,
+            31,
+            39
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "parse",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:6e53d0cedd038ff14e21aec7537faa88686ecb9c7a217315aa3978153064dca1",
+          "Span": [
+            32,
+            0,
+            32,
+            15
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            36
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            5,
+            0,
+            5,
+            56
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            6,
+            0,
+            6,
+            39
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            7,
+            0,
+            7,
+            41
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            8,
+            0,
+            8,
+            42
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            9,
+            0,
+            9,
+            30
+          ]
+        },
+        {
+          "Next": [
+            8,
+            9
+          ],
+          "Span": [
+            10,
+            0,
+            10,
+            29
+          ]
+        },
+        {
+          "Next": [
+            9
+          ],
+          "Span": [
+            10,
+            29,
+            10,
+            50
+          ]
+        },
+        {
+          "Next": [
+            10,
+            11
+          ],
+          "Span": [
+            11,
+            0,
+            11,
+            29
+          ]
+        },
+        {
+          "Next": [
+            12
+          ],
+          "Span": [
+            12,
+            2,
+            12,
+            23
+          ]
+        },
+        {
+          "Next": [
+            12
+          ],
+          "Span": [
+            14,
+            2,
+            14,
+            23
+          ]
+        },
+        {
+          "Next": [
+            13,
+            14
+          ],
+          "Span": [
+            16,
+            0,
+            16,
+            20
+          ]
+        },
+        {
+          "Next": [
+            14
+          ],
+          "Span": [
+            16,
+            20,
+            16,
+            41
+          ]
+        },
+        {
+          "Next": [
+            15
+          ],
+          "Span": [
+            17,
+            0,
+            17,
+            38
+          ]
+        },
+        {
+          "Next": [
+            16
+          ],
+          "Span": [
+            18,
+            0,
+            18,
+            41
+          ]
+        },
+        {
+          "Next": [
+            17
+          ],
+          "Span": [
+            19,
+            0,
+            19,
+            112
+          ]
+        },
+        {
+          "Next": [
+            18,
+            19
+          ],
+          "Span": [
+            20,
+            0,
+            20,
+            70
+          ]
+        },
+        {
+          "Next": [
+            19
+          ],
+          "Span": [
+            20,
+            70,
+            20,
+            91
+          ]
+        },
+        {
+          "Next": [
+            20,
+            21
+          ],
+          "Span": [
+            21,
+            0,
+            21,
+            53
+          ]
+        },
+        {
+          "Next": [
+            21
+          ],
+          "Span": [
+            21,
+            53,
+            21,
+            74
+          ]
+        },
+        {
+          "Next": [
+            22,
+            23
+          ],
+          "Span": [
+            22,
+            0,
+            22,
+            46
+          ]
+        },
+        {
+          "Next": [
+            24
+          ],
+          "Span": [
+            23,
+            2,
+            23,
+            23
+          ]
+        },
+        {
+          "Next": [
+            24
+          ],
+          "Span": [
+            25,
+            2,
+            25,
+            23
+          ]
+        },
+        {
+          "Next": [
+            25
+          ],
+          "Span": [
+            27,
+            0,
+            27,
+            39
+          ]
+        },
+        {
+          "Next": [
+            26,
+            27
+          ],
+          "Span": [
+            28,
+            0,
+            28,
+            12
+          ]
+        },
+        {
+          "Next": [
+            27
+          ],
+          "Span": [
+            28,
+            12,
+            28,
+            33
+          ]
+        },
+        {
+          "Next": [
+            28,
+            29
+          ],
+          "Span": [
+            29,
+            0,
+            29,
+            46
+          ]
+        },
+        {
+          "Next": [
+            29
+          ],
+          "Span": [
+            29,
+            46,
+            29,
+            67
+          ]
+        },
+        {
+          "Next": [
+            30,
+            31
+          ],
+          "Span": [
+            30,
+            0,
+            30,
+            40
+          ]
+        },
+        {
+          "Next": [
+            31
+          ],
+          "Span": [
+            30,
+            40,
+            30,
+            61
+          ]
+        },
+        {
+          "Next": [
+            32,
+            33
+          ],
+          "Span": [
+            31,
+            0,
+            31,
+            19
+          ]
+        },
+        {
+          "Next": [
+            33
+          ],
+          "Span": [
+            31,
+            19,
+            31,
+            40
+          ]
+        },
+        {
+          "Span": [
+            32,
+            0,
+            32,
+            16
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Shapes": [
+        {
+          "Form": "expression statement binary_expression",
+          "Span": [
+            17,
+            0,
+            17,
+            38
+          ]
+        },
+        {
+          "Form": "expression statement binary_expression",
+          "Span": [
+            18,
+            0,
+            18,
+            41
+          ]
+        },
+        {
+          "Form": "template_substitution",
+          "Span": [
+            21,
+            0,
+            21,
+            74
+          ]
+        },
+        {
+          "Form": "condition member_expression",
+          "Span": [
+            31,
+            0,
+            31,
+            40
+          ]
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        33,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "Command",
+          "Span": [
+            9,
+            20,
+            9,
+            27
+          ]
+        },
+        {
+          "Block": 1,
+          "Ctx": "compare",
+          "Name": "require",
+          "Path": [
+            "main"
+          ],
+          "Span": [
+            10,
+            4,
+            10,
+            11
+          ]
+        },
+        {
+          "Block": 1,
+          "Ctx": "compare",
+          "Name": "module",
+          "Span": [
+            10,
+            21,
+            10,
+            27
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            10,
+            29,
+            10,
+            36
+          ]
+        },
+        {
+          "Block": 3,
+          "Ctx": "compare",
+          "Name": "module",
+          "Span": [
+            11,
+            4,
+            11,
+            10
+          ]
+        },
+        {
+          "Block": 3,
+          "Ctx": "compare",
+          "Name": "require",
+          "Path": [
+            "main"
+          ],
+          "Span": [
+            11,
+            15,
+            11,
+            22
+          ]
+        },
+        {
+          "Block": 4,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            12,
+            2,
+            12,
+            9
+          ]
+        },
+        {
+          "Block": 5,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            14,
+            2,
+            14,
+            9
+          ]
+        },
+        {
+          "Block": 6,
+          "Name": "module",
+          "Path": [
+            "parent"
+          ],
+          "Span": [
+            16,
+            5,
+            16,
+            11
+          ]
+        },
+        {
+          "Block": 7,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            16,
+            20,
+            16,
+            27
+          ]
+        },
+        {
+          "Name": "module",
+          "Path": [
+            "parent"
+          ],
+          "Span": [
+            17,
+            0,
+            17,
+            6
+          ]
+        },
+        {
+          "Block": 8,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            17,
+            17,
+            17,
+            24
+          ]
+        },
+        {
+          "Block": 9,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            18,
+            20,
+            18,
+            27
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "pathToFileURL",
+          "Span": [
+            19,
+            30,
+            19,
+            43
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "process",
+          "Path": [
+            "argv",
+            "1"
+          ],
+          "Span": [
+            19,
+            44,
+            19,
+            51
+          ]
+        },
+        {
+          "Block": 10,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            19,
+            68,
+            19,
+            75
+          ]
+        },
+        {
+          "Block": 11,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            19,
+            91,
+            19,
+            98
+          ]
+        },
+        {
+          "Block": 12,
+          "Ctx": "callee",
+          "Name": "fileURLToPath",
+          "Span": [
+            20,
+            4,
+            20,
+            17
+          ]
+        },
+        {
+          "Block": 12,
+          "Ctx": "callee",
+          "Name": "realpathSync",
+          "Span": [
+            20,
+            39,
+            20,
+            51
+          ]
+        },
+        {
+          "Block": 12,
+          "Ctx": "arg",
+          "Name": "process",
+          "Path": [
+            "argv",
+            "1"
+          ],
+          "Span": [
+            20,
+            52,
+            20,
+            59
+          ]
+        },
+        {
+          "Block": 13,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            20,
+            70,
+            20,
+            77
+          ]
+        },
+        {
+          "Block": 14,
+          "Name": "process",
+          "Path": [
+            "argv",
+            "1"
+          ],
+          "Span": [
+            21,
+            34,
+            21,
+            41
+          ]
+        },
+        {
+          "Block": 15,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            21,
+            53,
+            21,
+            60
+          ]
+        },
+        {
+          "Block": 16,
+          "Ctx": "compare",
+          "Name": "require",
+          "Path": [
+            "main"
+          ],
+          "Span": [
+            22,
+            4,
+            22,
+            11
+          ]
+        },
+        {
+          "Block": 16,
+          "Ctx": "compare",
+          "Name": "module",
+          "Span": [
+            22,
+            21,
+            22,
+            27
+          ]
+        },
+        {
+          "Block": 17,
+          "Name": "process",
+          "Path": [
+            "env",
+            "X"
+          ],
+          "Span": [
+            22,
+            31,
+            22,
+            38
+          ]
+        },
+        {
+          "Block": 18,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            23,
+            2,
+            23,
+            9
+          ]
+        },
+        {
+          "Block": 19,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            25,
+            2,
+            25,
+            9
+          ]
+        },
+        {
+          "Ctx": "compare",
+          "Name": "require",
+          "Path": [
+            "main"
+          ],
+          "Span": [
+            27,
+            15,
+            27,
+            22
+          ]
+        },
+        {
+          "Ctx": "compare",
+          "Name": "module",
+          "Span": [
+            27,
+            32,
+            27,
+            38
+          ]
+        },
+        {
+          "Block": 20,
+          "Name": "isMain",
+          "Span": [
+            28,
+            4,
+            28,
+            10
+          ]
+        },
+        {
+          "Block": 21,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            28,
+            12,
+            28,
+            19
+          ]
+        },
+        {
+          "Block": 22,
+          "Ctx": "compare",
+          "Name": "require",
+          "Path": [
+            "main"
+          ],
+          "Span": [
+            29,
+            4,
+            29,
+            11
+          ]
+        },
+        {
+          "Block": 22,
+          "Ctx": "compare",
+          "Name": "module",
+          "Span": [
+            29,
+            21,
+            29,
+            27
+          ]
+        },
+        {
+          "Block": 23,
+          "Name": "process",
+          "Path": [
+            "env",
+            "Y"
+          ],
+          "Span": [
+            29,
+            31,
+            29,
+            38
+          ]
+        },
+        {
+          "Block": 24,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            29,
+            46,
+            29,
+            53
+          ]
+        },
+        {
+          "Block": 25,
+          "Ctx": "callee",
+          "Name": "process",
+          "Path": [
+            "argv",
+            "1",
+            "endsWith"
+          ],
+          "Span": [
+            30,
+            4,
+            30,
+            11
+          ]
+        },
+        {
+          "Block": 26,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            30,
+            40,
+            30,
+            47
+          ]
+        },
+        {
+          "Block": 27,
+          "Name": "process",
+          "Path": [
+            "env",
+            "Z"
+          ],
+          "Span": [
+            31,
+            4,
+            31,
+            11
+          ]
+        },
+        {
+          "Block": 28,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            31,
+            19,
+            31,
+            26
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "parse"
+          ],
+          "Span": [
+            32,
+            0,
+            32,
+            7
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "import",
+  "Libraries": [
+    "commander"
+  ],
+  "Module": true,
+  "Modules": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "Command",
+          "Name": "Command"
+        }
+      ],
+      "Source": "commander",
+      "Span": [
+        4,
+        0,
+        4,
+        36
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "fileURLToPath",
+          "Name": "fileURLToPath"
+        },
+        {
+          "Local": "pathToFileURL",
+          "Name": "pathToFileURL"
+        }
+      ],
+      "Source": "node:url",
+      "Span": [
+        5,
+        0,
+        5,
+        56
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "realpathSync",
+          "Name": "realpathSync"
+        }
+      ],
+      "Source": "node:fs",
+      "Span": [
+        6,
+        0,
+        6,
+        39
+      ]
+    }
+  ]
+}

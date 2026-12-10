@@ -233,6 +233,9 @@ func archCases() []apiCase {
 		// T104 EF: rows CK8 and CK9 on the entry point fixture.
 		{"architecture-component-cli", entryRepo, "/api/v0/architecture/component?id=go"},
 		{"architecture-entry", entryRepo, "/api/v0/architecture"},
+		// Rows CK10 and CK11: the same fixture with inferred records only.
+		{"architecture-entry-inferred", inferredOnlyRepo, "/api/v0/architecture"},
+		{"architecture-component-cli-inferred", inferredOnlyRepo, "/api/v0/architecture/component?id=go"},
 	}
 }
 
@@ -254,6 +257,7 @@ func archBodies(t *testing.T, tags map[string]bool, check bool) map[string]map[s
 		ingestArchStreams(t, w)
 		entryRoot := entryFixtureRoot(t)
 		ingestEntryFixture(t, entryRoot, w)
+		ingestInferredOnlyFixture(t, entryRoot, w)
 		empty := t.TempDir()
 		got := map[string]any{}
 		for _, tc := range archCases() {
@@ -261,9 +265,9 @@ func archBodies(t *testing.T, tags map[string]bool, check bool) map[string]map[s
 			base := root
 			switch tc.repo {
 			case "fixture":
-			case entryRepo:
+			case entryRepo, inferredOnlyRepo:
 				opt = testOptions(entryRoot, s)
-				opt.Repository = entryRepo
+				opt.Repository = tc.repo
 				base = entryRoot
 			default:
 				opt = testOptions(empty, s)

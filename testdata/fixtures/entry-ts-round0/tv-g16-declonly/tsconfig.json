@@ -1,0 +1,1 @@
+{ "include": ["src"], "compilerOptions": { "declaration": true, "emitDeclarationOnly": true, "outDir": "dist", "rootDir": "src", "module": "commonjs", "esModuleInterop": true } }

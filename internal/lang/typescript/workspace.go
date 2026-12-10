@@ -436,6 +436,29 @@ func (r *ModuleResolver) scannedPackageName(name string) bool {
 	return r.packageNames[name]
 }
 
+// IsFile reports a file of the scanned inventory (no link followed). The
+// entry pass's Node resolution (review TV2 A4) reads it.
+func (r *ModuleResolver) IsFile(p string) bool {
+	return r != nil && r.isFile(p)
+}
+
+// LinkedPackageDir returns the repository directory a workspace links as
+// package name in node_modules of an ancestor of the importing file (the
+// nearest), as Node's lookup of a bare specifier finds it.
+func (r *ModuleResolver) LinkedPackageDir(file, name string) (string, bool) {
+	if r == nil {
+		return "", false
+	}
+	for d := path.Dir(file); ; d = path.Dir(d) {
+		if dir, ok := r.links[path.Join(d, "node_modules", name)]; ok {
+			return dir, true
+		}
+		if d == "." || d == "/" {
+			return "", false
+		}
+	}
+}
+
 // linkedPackage reports whether a package name is linked in a workspace root
 // that is an ancestor of the importing file.
 func (r *ModuleResolver) linkedPackage(file, name string) bool {
@@ -476,4 +499,83 @@ func validPackageName(name string) bool {
 		return ok && part(scope) && part(rest)
 	}
 	return part(name)
+}
+
+// CompiledOutputs maps the JavaScript files `tsc -p cfgPath` writes to
+// their sources (output path to source path, repository-relative): the
+// configuration's program files below outDir, named as workspaceOutputs
+// names them (the TypeScript entry pass, toolchain row GTS-46). Only a
+// configuration Graphvein reads that emits JavaScript (no noEmit, no
+// outFile, no emitDeclarationOnly) with an outDir, and only when the
+// root the outputs are relative to is known: rootDir set, composite
+// (whose default rootDir is the configuration's directory), or the common
+// directory of the program's non-declaration files equal to the
+// configuration's directory (TypeScript 6.0's default rootDir is that
+// directory; 5.x computes the common directory, the same there). why
+// names the reason of an empty answer.
+func (r *ModuleResolver) CompiledOutputs(cfgPath string) (map[string]string, string) {
+	if !r.isFile(cfgPath) {
+		return nil, "configuration not in the inventory"
+	}
+	c := r.tsConfigAt(cfgPath)
+	if c.unread != "" {
+		return nil, c.unread
+	}
+	o := c.options
+	switch {
+	case o.noEmit:
+		return nil, "noEmit"
+	case o.outFile != "":
+		return nil, "outFile"
+	case o.emitDeclarationOnly:
+		return nil, "emitDeclarationOnly"
+	case o.outDir == "":
+		return nil, "no outDir"
+	}
+	var inputs []string
+	for _, f := range sortedKeys(r.programFilesOf(c)) {
+		if hasAnySuffix(f, declarationExtensions) || strings.HasSuffix(f, ".json") || isDeclarationLike(f) {
+			continue
+		}
+		if !hasAnySuffix(f, []string{".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"}) {
+			continue
+		}
+		inputs = append(inputs, f)
+	}
+	// Startup shapes, closed list 3e: the root is rootDir when set; under
+	// composite its default is the configuration's directory (every
+	// release since TypeScript 3.0); otherwise the default is the common
+	// directory of the inputs up to 5.x and the configuration's directory
+	// from 6.0, read only where the two agree.
+	common := o.rootDir
+	if common == "" && o.composite {
+		common = c.dir
+	}
+	if common == "" {
+		if len(inputs) == 0 {
+			return nil, "no program files"
+		}
+		common = path.Dir(inputs[0])
+		for _, f := range inputs[1:] {
+			for !within(common, f) && common != "." {
+				common = path.Dir(common)
+			}
+		}
+		if common != c.dir {
+			return nil, "rootDir unset and the program's common directory is not the configuration's"
+		}
+	}
+	out := map[string]string{}
+	for _, f := range inputs {
+		rel := relPath(common, f)
+		if strings.HasPrefix(rel, "../") {
+			return nil, "a program file outside rootDir"
+		}
+		p := path.Join(o.outDir, removeFileExtension(rel)+outputExtension(f, o))
+		if _, dup := out[p]; dup {
+			return nil, "two sources write " + p
+		}
+		out[p] = f
+	}
+	return out, ""
 }

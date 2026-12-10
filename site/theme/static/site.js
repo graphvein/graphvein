@@ -64,8 +64,10 @@
 })();
 
 // 2. Screenshot lightbox. Opens a feature screenshot in a lightbox: the
-// whole, full-resolution image over a dark backdrop, in the same theme
-// variant as the thumbnail that was clicked. Closes on Esc, the close
+// whole image over a dark backdrop, in the same theme variant as the
+// thumbnail that was clicked. It shows the largest WebP copy at once (the
+// link's data-preview) and swaps in the full-resolution PNG when that has
+// loaded. Closes on Esc, the close
 // button or a click outside the image, and returns focus to the link that
 // opened it. Without this script each screenshot is a plain link to the
 // image.
@@ -89,7 +91,11 @@
     var cap = document.createElement('figcaption');
     fig.appendChild(img);
     fig.appendChild(cap);
+    var state = document.createElement('p');
+    state.className = 'lb-state';
+    state.setAttribute('aria-live', 'polite');
     dialog.appendChild(close);
+    dialog.appendChild(state);
     dialog.appendChild(fig);
     dialog.addEventListener('click', function (e) {
       if (e.target === dialog || e.target === fig) dialog.close();
@@ -109,7 +115,23 @@
     opener = link;
     var thumb = link.querySelector('img');
     var img = dialog.querySelector('img');
-    img.src = link.getAttribute('href');
+    var state = dialog.querySelector('.lb-state');
+    var full = link.getAttribute('href');
+    var preview = link.getAttribute('data-preview');
+    img.src = preview || full;
+    state.textContent = '';
+    if (preview) {
+      state.textContent = 'Loading full quality…';
+      var hi = new Image();
+      hi.onload = function () {
+        // Unless the lightbox was closed or opened on another screenshot.
+        if (opener === link && dialog.open) {
+          img.src = full;
+          state.textContent = '';
+        }
+      };
+      hi.src = full;
+    }
     img.alt = thumb ? thumb.alt : '';
     var fig = link.closest('figure');
     var caption = fig && fig.querySelector('figcaption');

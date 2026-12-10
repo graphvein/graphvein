@@ -20,7 +20,7 @@ import {
 import type { ReactNode } from "react";
 
 import { CATEGORY_LABEL, CATEGORY_TONE, TRANSPORT_LABEL, categoryOf, rawLabel, type Category } from "@/api/categories";
-import type { EdgeRef, IdeLink, IdeStatus, PresentedNode, Transport } from "@/api/endpoints";
+import type { EdgeRef, EntryTransport, IdeLink, IdeStatus, PresentedNode, Transport } from "@/api/endpoints";
 import { EditorLink } from "@/components/EditorLink";
 import { IdeCaveat, IdeMark } from "@/components/IdeParts";
 import { EdgeChip, FactChip } from "@/components/precision/ProvChip";
@@ -39,6 +39,22 @@ const TRANSPORT_CLASS: Record<Transport, string> = {
 /** TRANSPORT_BAR is the accent colour of a transport (card tops, group
  * header edges, swatches). */
 export const TRANSPORT_BAR: Record<Transport, string> = { http: "bg-http-bar", tauri_ipc: "bg-ipc-bar", server_action: "bg-action-bar" };
+
+/** ENTRY_LABEL, ENTRY_BAR and ENTRY_CLASS are the CLI and MCP tools
+ * transports' tab label, accent and badge colours (T104, row EF-100). */
+export const ENTRY_LABEL: Record<EntryTransport, string> = { cli: "CLI", mcp: "MCP tools" };
+export const ENTRY_BAR: Record<EntryTransport, string> = { cli: "bg-cli-bar", mcp: "bg-mcp-bar" };
+export const ENTRY_CLASS: Record<EntryTransport, string> = { cli: "bg-cli-soft text-cli", mcp: "bg-mcp-soft text-mcp" };
+
+/** EntryBadge is the CLI or MCP tools tag with its colour swatch. */
+export function EntryBadge({ transport, label }: { transport: EntryTransport; label?: string }) {
+  return (
+    <span className={cn(BADGE, ENTRY_CLASS[transport])}>
+      <span aria-hidden="true" className="size-[7px] rounded-[2px] bg-current" />
+      {label ?? ENTRY_LABEL[transport]}
+    </span>
+  );
+}
 
 /** TransportBadge is M5's transport tag with its colour swatch. */
 export function TransportBadge({ transport }: { transport: Transport }) {

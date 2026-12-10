@@ -1,0 +1,10 @@
+{
+  "name": "r0-tf4-jobs-m2",
+  "version": "1.0.0",
+  "private": true,
+  "bin": { "imm": "imm.js", "timer": "timer.js", "late": "late.js" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "3.25.76"
+  }
+}

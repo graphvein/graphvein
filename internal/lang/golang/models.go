@@ -782,7 +782,14 @@ func reduce(n *parse.Node, depth int) facts.GoExpr { return reducer{}.reduce(n, 
 // (routes.go) reduces its trees: it then keeps function literals (row
 // RE-funclit) and the argument texts of router-named calls (row RE-text),
 // which the model payload does not read.
-type reducer struct{ route *routeCapture }
+//
+// entry is set while the entry point capture (entry.go) reduces its trees:
+// it then records function literals and the sites of qualified composite
+// literals (T104).
+type reducer struct {
+	route *routeCapture
+	entry *entryCapture
+}
 
 func (rd reducer) reduce(n *parse.Node, depth int) facts.GoExpr {
 	if n == nil {
@@ -843,11 +850,17 @@ func (rd reducer) reduce(n *parse.Node, depth int) facts.GoExpr {
 		if rd.route != nil {
 			return rd.route.funcLiteral(n)
 		}
+		if rd.entry != nil {
+			return rd.entry.funcLiteral(n)
+		}
 		e, row = facts.GoExpr{Kind: facts.GoUnknown}, "E-unknown"
 	case "type_conversion_expression":
 		e, row = facts.GoExpr{Kind: facts.GoCall, Callee: sub(n.Fields["type"]), Args: []facts.GoExpr{rd.reduce(n.Fields["operand"], depth+1)}}, "E-call"
 	case "composite_literal":
 		e, row = facts.GoExpr{Kind: facts.GoComposite, Type: sub(n.Fields["type"]), Elements: rd.elements(n.Fields["body"], depth)}, "E-composite"
+		if t := n.Fields["type"]; rd.entry != nil && t != nil && t.Kind == "qualified_type" {
+			e.Site = rd.entry.site(n)
+		}
 	case "literal_value":
 		e, row = facts.GoExpr{Kind: facts.GoComposite, Elements: rd.elements(n, depth)}, "E-composite"
 	case "unary_expression":

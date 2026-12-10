@@ -1,0 +1,394 @@
+{
+  "api_version": 0,
+  "caps": {
+    "depth": 10,
+    "fan_out": 200,
+    "members": 2000
+  },
+  "depth": 6,
+  "direction": "down",
+  "down": {
+    "caps": [],
+    "edges": [
+      {
+        "count": 1,
+        "dashed": false,
+        "entry_assumptions": [
+          {
+            "id": "EA-3",
+            "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+          }
+        ],
+        "evidence": [
+          {
+            "file": "main.go",
+            "span": {
+              "end_column": 1,
+              "end_line": 26,
+              "start_column": 0,
+              "start_line": 26
+            }
+          }
+        ],
+        "from": "cli_command:main.go#CLI%20docs",
+        "kind": "has_subcommand",
+        "row": "CH14",
+        "tier": "inferred 0.85",
+        "to": "cli_command:main.go#CLI%20docs%20find",
+        "wording": "may have subcommand"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "main.go",
+            "span": {
+              "end_column": 1,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            }
+          }
+        ],
+        "from": "cli_command:main.go#CLI%20docs",
+        "kind": "has_subcommand",
+        "row": "CH14",
+        "tier": "fact",
+        "to": "cli_command:main.go#CLI%20docs%20search",
+        "wording": "has subcommand"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "entry_assumptions": [
+          {
+            "id": "EA-3",
+            "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+          }
+        ],
+        "evidence": [
+          {
+            "file": "main.go",
+            "span": {
+              "end_column": 1,
+              "end_line": 26,
+              "start_column": 0,
+              "start_line": 26
+            }
+          }
+        ],
+        "from": "cli_command:main.go#CLI%20docs%20find",
+        "kind": "exposes_cli_command",
+        "row": "CH14",
+        "tier": "inferred 0.85",
+        "to": "function:main.go#runFind",
+        "wording": "may be handled by"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "main.go",
+            "span": {
+              "end_column": 1,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            }
+          }
+        ],
+        "from": "cli_command:main.go#CLI%20docs%20search",
+        "kind": "exposes_cli_command",
+        "row": "CH14",
+        "tier": "fact",
+        "to": "function:main.go#runSearch",
+        "wording": "handled by"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "main.go",
+            "span": {
+              "end_column": 23,
+              "end_line": 27,
+              "start_column": 9,
+              "start_line": 27
+            }
+          }
+        ],
+        "from": "function:main.go#runFind",
+        "kind": "calls",
+        "row": "CH1",
+        "tier": "fact",
+        "to": "function:main.go#search",
+        "wording": "calls"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "main.go",
+            "span": {
+              "end_column": 22,
+              "end_line": 17,
+              "start_column": 9,
+              "start_line": 17
+            }
+          }
+        ],
+        "from": "function:main.go#runSearch",
+        "kind": "calls",
+        "row": "CH1",
+        "tier": "fact",
+        "to": "function:main.go#search",
+        "wording": "calls"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "main.go",
+            "span": {
+              "end_column": 15,
+              "end_line": 32,
+              "start_column": 8,
+              "start_line": 32
+            }
+          }
+        ],
+        "from": "function:main.go#search",
+        "kind": "calls",
+        "row": "CH1",
+        "tier": "fact",
+        "to": "function:main.go#load",
+        "wording": "calls"
+      }
+    ],
+    "ends": [
+      {
+        "member": "function:main.go#load",
+        "row": "CH11",
+        "text": "? not modelled: no stored callee; main.go has 7 calls the indexer could not resolve, not followed (this function's calls may be among them)"
+      }
+    ],
+    "hidden_test": 0,
+    "members": 6,
+    "not_followed": {},
+    "steps": [
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "cli_command:main.go#CLI%20docs"
+          ]
+        },
+        "members": [
+          {
+            "command": "docs",
+            "component": ".",
+            "file": "main.go",
+            "id": "cli_command:main.go#CLI%20docs",
+            "kind": "cli_command",
+            "label": "docs-tool docs",
+            "line": 16,
+            "name": "CLI docs",
+            "parents": [],
+            "qualified_name": "CLI docs",
+            "record_tier": "fact",
+            "row": "",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 0
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "cli_command:main.go#CLI%20docs%20search",
+            "cli_command:main.go#CLI%20docs%20find"
+          ]
+        },
+        "members": [
+          {
+            "command": "search",
+            "component": ".",
+            "file": "main.go",
+            "id": "cli_command:main.go#CLI%20docs%20search",
+            "kind": "cli_command",
+            "label": "docs-tool docs search",
+            "line": 16,
+            "name": "CLI docs search",
+            "parents": [
+              "cli_command:main.go#CLI%20docs"
+            ],
+            "qualified_name": "CLI docs search",
+            "record_tier": "fact",
+            "row": "CH14",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "assumes": [
+              "EA-3"
+            ],
+            "command": "find",
+            "component": ".",
+            "file": "main.go",
+            "id": "cli_command:main.go#CLI%20docs%20find",
+            "kind": "cli_command",
+            "label": "docs-tool docs find",
+            "line": 26,
+            "name": "CLI docs find",
+            "parents": [
+              "cli_command:main.go#CLI%20docs"
+            ],
+            "qualified_name": "CLI docs find",
+            "record_tier": "inferred",
+            "row": "CH14",
+            "tier": "inferred 0.85",
+            "tier_step": 1
+          }
+        ],
+        "step": 1
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:main.go#runSearch",
+            "function:main.go#runFind"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "main.go",
+            "id": "function:main.go#runSearch",
+            "kind": "function",
+            "line": 16,
+            "name": "runSearch",
+            "parents": [
+              "cli_command:main.go#CLI%20docs%20search"
+            ],
+            "qualified_name": "runSearch",
+            "row": "CH14",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "component": ".",
+            "file": "main.go",
+            "id": "function:main.go#runFind",
+            "kind": "function",
+            "line": 26,
+            "name": "runFind",
+            "parents": [
+              "cli_command:main.go#CLI%20docs%20find"
+            ],
+            "qualified_name": "runFind",
+            "row": "CH14",
+            "tier": "inferred 0.85",
+            "tier_step": 1
+          }
+        ],
+        "step": 2
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:main.go#search"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "main.go",
+            "id": "function:main.go#search",
+            "kind": "function",
+            "line": 31,
+            "name": "search",
+            "parents": [
+              "function:main.go#runFind",
+              "function:main.go#runSearch"
+            ],
+            "qualified_name": "search",
+            "row": "CH1",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 3
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:main.go#load"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "main.go",
+            "id": "function:main.go#load",
+            "kind": "function",
+            "line": 35,
+            "name": "load",
+            "parents": [
+              "function:main.go#search"
+            ],
+            "qualified_name": "load",
+            "row": "CH1",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 4
+      }
+    ]
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-68"
+    }
+  },
+  "map": {
+    "folded": 0,
+    "open_in_flow": false,
+    "per_step": 5,
+    "shown": 7,
+    "steps": 3,
+    "total": 40
+  },
+  "repository": "entryshared",
+  "scope": "production",
+  "start": {
+    "id": "cli_command:main.go#CLI%20docs",
+    "kind": "cli_command",
+    "level": "node",
+    "record_tier": "fact"
+  },
+  "up": null
+}

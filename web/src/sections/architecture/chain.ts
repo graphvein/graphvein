@@ -360,12 +360,14 @@ function endpointOf(m: ChainMember): string | null {
 }
 
 /** memberTitle names a chain member: a route's method and path, an IPC
- * command, else its name. */
-export function memberTitle(m: { kind: string; name: string; method: string | null; path: string | null; full_path?: string | null; prefix_path?: string | null; command: string | null }): string {
+ * command, a CLI command's or MCP tool's label (what the user types:
+ * program and path, tool name; CH14), else its name. */
+export function memberTitle(m: { kind: string; name: string; method: string | null; path: string | null; full_path?: string | null; prefix_path?: string | null; command: string | null; label?: string | null }): string {
   // A path whose prefix the code does not fix keeps its "…" (T033 UP-33).
   const path = m.full_path ?? m.prefix_path ?? m.path;
   if (m.kind === "route" && path !== null) return `${m.method ?? ""} ${path}`.trim();
   if (m.kind === "ipc_command" && m.command !== null) return m.command;
+  if ((m.kind === "cli_command" || m.kind === "mcp_tool") && m.label !== undefined && m.label !== null && m.label !== "") return m.label;
   return m.name;
 }
 

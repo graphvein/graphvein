@@ -1,0 +1,1017 @@
+{
+  "Bin": true,
+  "Classes": [
+    {
+      "Func": 1,
+      "Members": [
+        {
+          "Func": 3,
+          "Kind": "field",
+          "Name": "made",
+          "Span": [
+            16,
+            2,
+            16,
+            22
+          ],
+          "Static": true
+        }
+      ],
+      "Name": "Late",
+      "Span": [
+        15,
+        0,
+        17,
+        1
+      ],
+      "Use": "declared"
+    }
+  ],
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Hoisted": true,
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "Command"
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            36
+          ]
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "program"
+          ],
+          "Span": [
+            6,
+            6,
+            6,
+            29
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 2
+          }
+        },
+        {
+          "Func": 2,
+          "Hoisted": true,
+          "Kind": "function",
+          "Names": [
+            "hoisted"
+          ],
+          "Span": [
+            8,
+            0,
+            10,
+            1
+          ]
+        },
+        {
+          "Hoisted": true,
+          "Kind": "var",
+          "Names": [
+            "later"
+          ],
+          "Span": [
+            12,
+            4,
+            12,
+            13
+          ],
+          "Value": {
+            "Kind": "number",
+            "Value": "1"
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "tdz"
+          ],
+          "Span": [
+            13,
+            4,
+            13,
+            11
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "number",
+            "Value": "2"
+          }
+        },
+        {
+          "Class": 1,
+          "Kind": "class",
+          "Names": [
+            "Late"
+          ],
+          "Span": [
+            15,
+            0,
+            17,
+            1
+          ],
+          "TDZ": true
+        },
+        {
+          "Func": 4,
+          "Hoisted": true,
+          "Kind": "function",
+          "Names": [
+            "make"
+          ],
+          "Span": [
+            19,
+            0,
+            21,
+            1
+          ]
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "lib"
+          ],
+          "Span": [
+            23,
+            6,
+            23,
+            39
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "await",
+            "Object": {
+              "Kind": "ref",
+              "Ref": 3
+            }
+          }
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "config"
+          ],
+          "Span": [
+            25,
+            6,
+            25,
+            33
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "await",
+            "Object": {
+              "Kind": "ref",
+              "Ref": 5
+            }
+          }
+        },
+        {
+          "Func": 5,
+          "Hoisted": true,
+          "Kind": "function",
+          "Names": [
+            "loadConfig"
+          ],
+          "Span": [
+            28,
+            0,
+            31,
+            1
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          32,
+          0
+        ],
+        [
+          15,
+          11,
+          17,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Kind": "class"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "hoisted"
+            }
+          },
+          "Hash": "sha256:70bc832f5201e316bb2ff89c225e99ff5b8b985b0d1d7f9e3555672b73bf5adb",
+          "Span": [
+            5,
+            0,
+            5,
+            9
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "new",
+            "Object": {
+              "Kind": "ident",
+              "Name": "Command"
+            }
+          },
+          "Hash": "sha256:52140a632fe7b1bbd98b6fea9e7f387586933b8c6dd9f54c1d7ac628e2f050ef",
+          "Span": [
+            6,
+            16,
+            6,
+            29
+          ]
+        },
+        {
+          "Awaited": true,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "./plugin.js"
+              }
+            ],
+            "Kind": "import"
+          },
+          "Hash": "sha256:9d6b9db308a1a71a6f89ca98df844a0816ba43a01ae6f9158c896459e99a54c9",
+          "Span": [
+            23,
+            18,
+            23,
+            39
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "register",
+              "Object": {
+                "Kind": "ident",
+                "Name": "lib"
+              }
+            }
+          },
+          "Hash": "sha256:67f7cb0df8f6a78731f5defa16109c9e802d54997ae16601985bdef32ac185f2",
+          "Span": [
+            24,
+            0,
+            24,
+            21
+          ],
+          "Statement": true
+        },
+        {
+          "Awaited": true,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "loadConfig"
+            }
+          },
+          "Hash": "sha256:34b3a44843fbe65daa6a1848f15f306b0f20e56fbd65fe75a03feae1afea1944",
+          "Span": [
+            25,
+            21,
+            25,
+            33
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "member",
+                "Name": "argv",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "process"
+                }
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "parse",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:8ea9667ad4dffc7b13a8db59dc4b4091d0e52ea55189228b77bbccc2a1ba1b9b",
+          "Span": [
+            26,
+            0,
+            26,
+            27
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            36
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            3,
+            0,
+            3,
+            26
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            5,
+            0,
+            5,
+            10
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            6,
+            0,
+            6,
+            30
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            8,
+            0,
+            10,
+            1
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            12,
+            0,
+            12,
+            14
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            13,
+            0,
+            13,
+            12
+          ]
+        },
+        {
+          "Next": [
+            9
+          ],
+          "Span": [
+            15,
+            0,
+            17,
+            1
+          ]
+        },
+        {
+          "Next": [
+            10
+          ],
+          "Span": [
+            19,
+            0,
+            21,
+            1
+          ]
+        },
+        {
+          "Next": [
+            11
+          ],
+          "Span": [
+            23,
+            0,
+            23,
+            40
+          ]
+        },
+        {
+          "Next": [
+            12
+          ],
+          "Span": [
+            24,
+            0,
+            24,
+            22
+          ]
+        },
+        {
+          "Next": [
+            13
+          ],
+          "Span": [
+            25,
+            0,
+            25,
+            34
+          ]
+        },
+        {
+          "Next": [
+            14
+          ],
+          "Span": [
+            26,
+            0,
+            26,
+            28
+          ]
+        },
+        {
+          "Span": [
+            28,
+            0,
+            31,
+            1
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Shapes": [
+        {
+          "Form": "static field",
+          "Span": [
+            15,
+            0,
+            17,
+            1
+          ]
+        },
+        {
+          "Form": "import()",
+          "Span": [
+            23,
+            0,
+            23,
+            40
+          ]
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        32,
+        0
+      ],
+      "Suspends": [
+        {
+          "Kind": "await",
+          "Span": [
+            23,
+            12,
+            23,
+            39
+          ]
+        },
+        {
+          "Kind": "await",
+          "Span": [
+            25,
+            15,
+            25,
+            33
+          ]
+        }
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "hoisted",
+          "Span": [
+            5,
+            0,
+            5,
+            7
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Command",
+          "Span": [
+            6,
+            20,
+            6,
+            27
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "lib",
+          "Path": [
+            "register"
+          ],
+          "Span": [
+            24,
+            0,
+            24,
+            3
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "program",
+          "Span": [
+            24,
+            13,
+            24,
+            20
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "loadConfig",
+          "Span": [
+            25,
+            21,
+            25,
+            31
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "parse"
+          ],
+          "Span": [
+            26,
+            0,
+            26,
+            7
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "process",
+          "Path": [
+            "argv"
+          ],
+          "Span": [
+            26,
+            14,
+            26,
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          8,
+          19,
+          10,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            9,
+            2,
+            9,
+            22
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "hoisted",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            9,
+            2,
+            9,
+            22
+          ],
+          "Value": {
+            "Kind": "unary",
+            "Name": "typeof",
+            "Object": {
+              "Kind": "ident",
+              "Name": "later"
+            }
+          }
+        }
+      ],
+      "Shapes": [
+        {
+          "Form": "unary typeof",
+          "Span": [
+            9,
+            2,
+            9,
+            22
+          ]
+        }
+      ],
+      "Span": [
+        8,
+        0,
+        10,
+        1
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "typeof",
+          "Name": "later",
+          "Span": [
+            9,
+            16,
+            9,
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "Block": 1,
+      "BlockSpans": [
+        [
+          16,
+          2,
+          16,
+          22
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "make"
+            }
+          },
+          "Hash": "sha256:351bdb1de5156935503831b74ea87df4ca7e7dd00d0f2945f3998ac57be1efd6",
+          "Span": [
+            16,
+            16,
+            16,
+            22
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            16,
+            16,
+            16,
+            22
+          ]
+        }
+      ],
+      "Kind": "field",
+      "Name": "made",
+      "Owner": 1,
+      "Parent": 1,
+      "Span": [
+        16,
+        2,
+        16,
+        22
+      ],
+      "Static": true,
+      "Use": "member",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "make",
+          "Span": [
+            16,
+            16,
+            16,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          19,
+          16,
+          21,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            20,
+            2,
+            20,
+            11
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "make",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            20,
+            2,
+            20,
+            11
+          ],
+          "Value": {
+            "Kind": "number",
+            "Value": "1"
+          }
+        }
+      ],
+      "Span": [
+        19,
+        0,
+        21,
+        1
+      ],
+      "Use": "declared"
+    },
+    {
+      "Async": true,
+      "BlockSpans": [
+        [
+          28,
+          28,
+          31,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            29,
+            2,
+            29,
+            13
+          ]
+        },
+        {
+          "Span": [
+            30,
+            2,
+            30,
+            12
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "loadConfig",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            30,
+            2,
+            30,
+            12
+          ],
+          "Value": {
+            "Kind": "object",
+            "Obj": 1
+          }
+        }
+      ],
+      "Shapes": [
+        {
+          "Form": "expression statement null",
+          "Span": [
+            29,
+            2,
+            29,
+            13
+          ]
+        }
+      ],
+      "Span": [
+        28,
+        0,
+        31,
+        1
+      ],
+      "Suspends": [
+        {
+          "Kind": "await",
+          "Span": [
+            29,
+            2,
+            29,
+            12
+          ]
+        }
+      ],
+      "Use": "declared"
+    }
+  ],
+  "Gate": "import",
+  "Libraries": [
+    "commander"
+  ],
+  "Module": true,
+  "Modules": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "Command",
+          "Name": "Command"
+        }
+      ],
+      "Source": "commander",
+      "Span": [
+        2,
+        0,
+        2,
+        36
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Source": "./side-effect.js",
+      "Span": [
+        3,
+        0,
+        3,
+        26
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "dynamic",
+      "Source": "./plugin.js",
+      "Span": [
+        23,
+        18,
+        23,
+        39
+      ]
+    }
+  ],
+  "Objects": [
+    {
+      "Span": [
+        30,
+        9,
+        30,
+        11
+      ]
+    }
+  ],
+  "TopLevelAwait": true
+}

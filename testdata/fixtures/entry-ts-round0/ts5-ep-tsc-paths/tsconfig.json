@@ -1,0 +1,1 @@
+{ "include": ["src"], "compilerOptions": { "outDir": "dist", "rootDir": "src", "module": "commonjs", "esModuleInterop": true, "baseUrl": ".", "paths": { "@app/*": ["src/*"] }, "target": "es2020" } }

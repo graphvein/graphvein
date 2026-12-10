@@ -53,6 +53,12 @@
   --color-action: hsl(var(--action));
   --color-action-soft: hsl(var(--action-soft));
   --color-action-bar: hsl(var(--action-bar));
+  --color-cli: hsl(var(--cli));
+  --color-cli-soft: hsl(var(--cli-soft));
+  --color-cli-bar: hsl(var(--cli-bar));
+  --color-mcp: hsl(var(--mcp));
+  --color-mcp-soft: hsl(var(--mcp-soft));
+  --color-mcp-bar: hsl(var(--mcp-bar));
   --color-linked: hsl(var(--linked));
   --color-linked-soft: hsl(var(--linked-soft));
   --color-linked-bar: hsl(var(--linked-bar));

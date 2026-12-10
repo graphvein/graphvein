@@ -1,0 +1,228 @@
+{
+  "api_version": 0,
+  "caps": {
+    "depth": 10,
+    "fan_out": 200,
+    "members": 2000
+  },
+  "depth": 6,
+  "direction": "down",
+  "down": {
+    "caps": [],
+    "edges": [
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "main.go",
+            "span": {
+              "end_column": 1,
+              "end_line": 21,
+              "start_column": 0,
+              "start_line": 21
+            }
+          }
+        ],
+        "from": "mcp_tool:main.go#TOOL%20search_docs",
+        "kind": "exposes_tool",
+        "row": "CH14",
+        "tier": "fact",
+        "to": "function:main.go#toolSearch",
+        "wording": "handled by"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "main.go",
+            "span": {
+              "end_column": 22,
+              "end_line": 22,
+              "start_column": 8,
+              "start_line": 22
+            }
+          }
+        ],
+        "from": "function:main.go#toolSearch",
+        "kind": "calls",
+        "row": "CH1",
+        "tier": "fact",
+        "to": "function:main.go#search",
+        "wording": "calls"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "main.go",
+            "span": {
+              "end_column": 15,
+              "end_line": 32,
+              "start_column": 8,
+              "start_line": 32
+            }
+          }
+        ],
+        "from": "function:main.go#search",
+        "kind": "calls",
+        "row": "CH1",
+        "tier": "fact",
+        "to": "function:main.go#load",
+        "wording": "calls"
+      }
+    ],
+    "ends": [
+      {
+        "member": "function:main.go#load",
+        "row": "CH11",
+        "text": "? not modelled: no stored callee; main.go has 7 calls the indexer could not resolve, not followed (this function's calls may be among them)"
+      }
+    ],
+    "hidden_test": 0,
+    "members": 3,
+    "not_followed": {},
+    "steps": [
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "mcp_tool:main.go#TOOL%20search_docs"
+          ]
+        },
+        "members": [
+          {
+            "command": "search_docs",
+            "component": ".",
+            "file": "main.go",
+            "id": "mcp_tool:main.go#TOOL%20search_docs",
+            "kind": "mcp_tool",
+            "label": "search_docs",
+            "line": 21,
+            "name": "TOOL search_docs",
+            "parents": [],
+            "qualified_name": "TOOL search_docs",
+            "record_tier": "fact",
+            "row": "",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 0
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:main.go#toolSearch"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "main.go",
+            "id": "function:main.go#toolSearch",
+            "kind": "function",
+            "line": 21,
+            "name": "toolSearch",
+            "parents": [
+              "mcp_tool:main.go#TOOL%20search_docs"
+            ],
+            "qualified_name": "toolSearch",
+            "row": "CH14",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 1
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:main.go#search"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "main.go",
+            "id": "function:main.go#search",
+            "kind": "function",
+            "line": 31,
+            "name": "search",
+            "parents": [
+              "function:main.go#toolSearch"
+            ],
+            "qualified_name": "search",
+            "row": "CH1",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 2
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:main.go#load"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "main.go",
+            "id": "function:main.go#load",
+            "kind": "function",
+            "line": 35,
+            "name": "load",
+            "parents": [
+              "function:main.go#search"
+            ],
+            "qualified_name": "load",
+            "row": "CH1",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 3
+      }
+    ]
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-68"
+    }
+  },
+  "map": {
+    "folded": 0,
+    "open_in_flow": false,
+    "per_step": 5,
+    "shown": 4,
+    "steps": 3,
+    "total": 40
+  },
+  "repository": "entryshared",
+  "scope": "production",
+  "start": {
+    "id": "mcp_tool:main.go#TOOL%20search_docs",
+    "kind": "mcp_tool",
+    "level": "node",
+    "record_tier": "fact"
+  },
+  "up": null
+}

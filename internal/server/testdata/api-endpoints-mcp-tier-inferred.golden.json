@@ -1,0 +1,116 @@
+{
+  "api_version": 0,
+  "assumptions": [
+    {
+      "id": "EA-3",
+      "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+    },
+    {
+      "id": "EA-4",
+      "text": "Middleware and hooks on the server pass calls to the registered handler, apart from calls they reject (for example failed authentication), and do not hide, rename or replace tools."
+    }
+  ],
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-68"
+    }
+  },
+  "premise": {
+    "id": "EP-1",
+    "text": "Assumes the committed program is valid for the runtime that starts it: it parses, its modules resolve and load, and its build and launch options are valid."
+  },
+  "repository": "entry",
+  "root": null,
+  "scope": "all",
+  "tier": "inferred",
+  "transports": [
+    {
+      "callers_precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "calls": {
+        "by_status": {},
+        "edges_from_unlinked": 0,
+        "linked_without_edge": 0,
+        "total": 0,
+        "unknown_scope": 0
+      },
+      "calls_modelled": false,
+      "endpoint_count": 2,
+      "endpoints": [
+        {
+          "adjudicated": 180,
+          "assumes": [
+            "EA-4"
+          ],
+          "destructive": null,
+          "evidence": "checked",
+          "file": "py/entry_py/server.py",
+          "flags": [],
+          "handler": "function",
+          "handler_id": "function:py/entry_py/server.py#search",
+          "id": "mcp_tool:py/entry_py/server.py#TOOL%20fetch",
+          "library": "fastmcp",
+          "line": 9,
+          "name": "TOOL fetch",
+          "read_only": null,
+          "scope": null,
+          "served_names": null,
+          "tier": "inferred",
+          "title": null,
+          "tool": "fetch",
+          "version_basis": null
+        },
+        {
+          "adds": {
+            "handler": "function",
+            "handler_identity": "function:py/entry_py/server.py#search"
+          },
+          "adjudicated": 13,
+          "assumes": [
+            "EA-3"
+          ],
+          "confidence": 0.9,
+          "destructive": null,
+          "evidence": "limited",
+          "file": "py/entry_py/server.py",
+          "flags": [],
+          "handler": "function",
+          "handler_id": "function:py/entry_py/server.py#search",
+          "id": "mcp_tool:py/entry_py/server.py#TOOL%20lookup",
+          "library": "fastmcp",
+          "line": 11,
+          "name": "TOOL lookup",
+          "read_only": null,
+          "refines": "mcp_tool:py/entry_py/server.py#TOOL%20lookup",
+          "scope": null,
+          "served_names": null,
+          "tier": "inferred",
+          "title": null,
+          "tool": "lookup",
+          "version_basis": null
+        }
+      ],
+      "fact_count": 3,
+      "frameworks": [
+        "fastmcp"
+      ],
+      "inferred_count": 1,
+      "never_called": null,
+      "openapi": null,
+      "precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "refined_count": 1,
+      "roots": [],
+      "transport": "mcp"
+    }
+  ]
+}

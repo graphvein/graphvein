@@ -358,12 +358,60 @@ function entryFramework(f: string): string {
   return f === "declared" ? "declared dispatch" : f;
 }
 
-/** entryLine is "3 command-line commands (cobra)" or "2 MCP tools
- * (fastmcp, mcp_python)" (row EF-41). */
+/** entryLine is "program gh with 3 commands (cobra)" or "2 MCP tools
+ * (fastmcp, mcp_python)" (row EF-41): fact records and the fact rows'
+ * frameworks only; the inferred ones follow as "+ M inferred (assumptions
+ * shown)", or alone when there is no fact record (T104 D2). A program's
+ * root command is the program, not one of its commands: the program is
+ * named ("program gh with N commands"; "P programs with N commands" for
+ * several), and N counts the commands below it (T104 review RG, D5; the
+ * API's program_count, row EF-23). */
 export function entryLine(t: EntrySummary): string {
-  const noun = t.transport === "cli" ? (t.endpoint_count === 1 ? "command-line command" : "command-line commands") : t.endpoint_count === 1 ? "MCP tool" : "MCP tools";
-  const frameworks = t.frameworks.length > 0 ? ` (${t.frameworks.map(entryFramework).join(", ")})` : "";
-  return `${formatCount(t.endpoint_count)} ${noun}${frameworks}`;
+  const noun = (k: number) => (t.transport === "cli" ? (k === 1 ? "command-line command" : "command-line commands") : k === 1 ? "MCP tool" : "MCP tools");
+  const fw = new Set<string>();
+  for (const r of t.endpoints) {
+    if (r.tier !== "fact") continue;
+    const f = r.transport === "cli" ? r.framework : r.library;
+    if (f !== null) fw.add(entryFramework(f));
+  }
+  const frameworks = fw.size > 0 ? ` (${[...fw].sort().join(", ")})` : "";
+  if (t.transport === "cli") {
+    const roots = (tier: "fact" | "inferred") => t.endpoints.filter((r) => r.transport === "cli" && r.tier === tier && r.path.length === 0);
+    const factRoots = roots("fact");
+    const inferredRoots = roots("inferred");
+    const n = t.fact_count - factRoots.length;
+    const m = t.inferred_count - inferredRoots.length;
+    const cmds = (k: number) => (k === 1 ? "command" : "commands");
+    const programs = (list: typeof factRoots) => {
+      const names = [...new Set(list.map((r) => (r.transport === "cli" ? r.program : null)).filter((p): p is string => p !== null))].sort();
+      if (list.length === 1 && names.length === 1) return `program ${names[0] ?? ""}`;
+      return `${formatCount(list.length)} programs`;
+    };
+    if (t.fact_count === 0 && t.inferred_count > 0) {
+      // A program with no inferred command below its root is named alone
+      // ("program mmdc (inferred, assumptions shown)"), never "with 0".
+      if (inferredRoots.length > 0 && m === 0) return `${programs(inferredRoots)} (inferred, assumptions shown)`;
+      const head = inferredRoots.length > 0 ? `${programs(inferredRoots)} with ` : "";
+      return `${head}${formatCount(m)} inferred ${head === "" ? noun(m) : cmds(m)} (assumptions shown)`;
+    }
+    const programWord = inferredRoots.length === 1 ? "program" : "programs";
+    const extra = inferredRoots.length > 0 ? `, ${formatCount(inferredRoots.length)} inferred ${programWord}` : "";
+    const added = m === 0 && inferredRoots.length > 0 ? `${formatCount(inferredRoots.length)} inferred ${programWord}` : `${formatCount(m)} inferred${extra}`;
+    const inferred = t.inferred_count > 0 ? ` + ${added} (assumptions shown)` : "";
+    if (factRoots.length === 0) return `${formatCount(n)} ${noun(n)}${frameworks}${refinedText(t)}${inferred}`;
+    return `${programs(factRoots)} with ${formatCount(n)} ${cmds(n)}${frameworks}${refinedText(t)}${inferred}`;
+  }
+  const n = t.fact_count;
+  if (n === 0 && t.inferred_count > 0) return `${formatCount(t.inferred_count)} inferred ${noun(t.inferred_count)} (assumptions shown)`;
+  const inferred = t.inferred_count > 0 ? ` + ${formatCount(t.inferred_count)} inferred (assumptions shown)` : "";
+  return `${formatCount(n)} ${noun(n)}${frameworks}${refinedText(t)}${inferred}`;
+}
+
+/** refinedText is ", R with inferred details" when fact records have
+ * inferred details (row EF-18): they are facts, counted above; their
+ * details hold only under assumptions and are shown on the API page. */
+function refinedText(t: EntrySummary): string {
+  return t.refined_count > 0 ? `, ${formatCount(t.refined_count)} with inferred details` : "";
 }
 
 /** ENTRY_CALLERS is the one line under the CLI and MCP numbers: their
@@ -374,7 +422,7 @@ export const ENTRY_CALLERS = "Invoked from outside the repository (shell, MCP cl
 /** EntryNumbers lists the CLI commands and MCP tools found, or nothing
  * when there are none (T104 EF). */
 function EntryNumbers({ entries }: { entries: EntrySummary[] }) {
-  const found = entries.filter((t) => t.endpoint_count > 0);
+  const found = entries.filter((t) => t.fact_count > 0 || t.inferred_count > 0);
   if (found.length === 0) return null;
   return (
     <div className="grid gap-1" data-testid="overview-entry-points">

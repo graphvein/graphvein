@@ -1,0 +1,187 @@
+// Added by scripts/oracle/entry_go/run.sh to a scratch copy of
+// github.com/modelcontextprotocol/go-sdk/mcp (never to the module cache or
+// the repository). NewServer and Server.Run are renamed in the copy and
+// wrapped here: every server built is remembered; Run (the root event)
+// lists and calls the server's tools over in-memory transports and
+// returns at once, as if the session ended; OracleDumpAll lists the
+// servers no Run listed. Tools are called with the zero value of every
+// required property; a handler answers with its own name.
+
+package mcp
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"sync"
+)
+
+var (
+	oracleMu      sync.Mutex
+	oracleServers []*Server
+	oracleDumped  = map[*Server]bool{}
+)
+
+// NewServer wraps the renamed constructor.
+func NewServer(impl *Implementation, options *ServerOptions) *Server {
+	s := oracleOrigNewServer(impl, options)
+	oracleMu.Lock()
+	oracleServers = append(oracleServers, s)
+	oracleMu.Unlock()
+	return s
+}
+
+// Run lists the server instead of serving it.
+func (s *Server) Run(ctx context.Context, t Transport) error {
+	OracleDumpServer(s, "run")
+	return nil
+}
+
+// OracleDumpAll lists every server built and not listed yet.
+func OracleDumpAll() {
+	oracleMu.Lock()
+	list := append([]*Server(nil), oracleServers...)
+	oracleMu.Unlock()
+	for _, s := range list {
+		OracleDumpServer(s, "built")
+	}
+}
+
+// OracleEvent appends one event to the file $ENTRY_ORACLE_EVENTS.
+func OracleEvent(ev map[string]any) {
+	name := os.Getenv("ENTRY_ORACLE_EVENTS")
+	if name == "" {
+		return
+	}
+	ev["probe"] = os.Getenv("ENTRY_ORACLE_PROBE")
+	ev["call"] = os.Getenv("ENTRY_ORACLE_CALL")
+	ev["mode"] = os.Getenv("ENTRY_ORACLE_MODE")
+	ev["run"] = os.Getenv("ENTRY_ORACLE_RUN")
+	ev["module"] = os.Getenv("ENTRY_ORACLE_MODULE")
+	ev["library_version"] = os.Getenv("ENTRY_ORACLE_GOSDK")
+	f, err := os.OpenFile(name, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	_ = json.NewEncoder(f).Encode(ev)
+}
+
+// oracleJSON round-trips v through JSON into a generic value, so that the
+// dump reads the wire form whatever the release's Go types are.
+func oracleJSON(v any) map[string]any {
+	data, _ := json.Marshal(v)
+	out := map[string]any{}
+	_ = json.Unmarshal(data, &out)
+	return out
+}
+
+// oracleArgs builds arguments with the zero value of every required
+// property of an input schema.
+func oracleArgs(schema any) map[string]any {
+	args := map[string]any{}
+	m, _ := schema.(map[string]any)
+	if m == nil {
+		m = oracleJSON(schema)
+	}
+	props, _ := m["properties"].(map[string]any)
+	req, _ := m["required"].([]any)
+	for _, r := range req {
+		name, _ := r.(string)
+		p, _ := props[name].(map[string]any)
+		switch t, _ := p["type"].(string); t {
+		case "string":
+			args[name] = ""
+		case "integer", "number":
+			args[name] = 0
+		case "boolean":
+			args[name] = false
+		case "array":
+			args[name] = []any{}
+		default:
+			args[name] = map[string]any{}
+		}
+	}
+	return args
+}
+
+// OracleDumpServer lists the server's tools and calls each one.
+func OracleDumpServer(s *Server, event string) {
+	oracleMu.Lock()
+	if oracleDumped[s] {
+		oracleMu.Unlock()
+		return
+	}
+	oracleDumped[s] = true
+	oracleMu.Unlock()
+	name := ""
+	if s.impl != nil {
+		name = s.impl.Name
+	}
+	ev := map[string]any{"event": event, "kind": "mcp_go", "server": name}
+	ctx := context.Background()
+	ct, st := NewInMemoryTransports()
+	ss, err := oracleConnectServer(ctx, s, st)
+	if err != nil {
+		ev["error"] = err.Error()
+		OracleEvent(ev)
+		return
+	}
+	defer ss.Close()
+	cs, err := oracleConnectClient(ctx, ct)
+	if err != nil {
+		ev["error"] = err.Error()
+		OracleEvent(ev)
+		return
+	}
+	defer cs.Close()
+	tools := []map[string]any{}
+	cursor := ""
+	for {
+		res, err := cs.ListTools(ctx, &ListToolsParams{Cursor: cursor})
+		if err != nil {
+			ev["error"] = err.Error()
+			break
+		}
+		for _, t := range res.Tools {
+			w := oracleJSON(t)
+			row := map[string]any{"name": w["name"], "title": w["title"]}
+			if a, ok := w["annotations"].(map[string]any); ok {
+				row["annotations_title"] = a["title"]
+				ro, _ := a["readOnlyHint"].(bool)
+				row["read_only"] = ro
+				if d, ok := a["destructiveHint"].(bool); ok {
+					row["destructive"] = d
+				}
+			}
+			row["handler"] = oracleCall(ctx, cs, t.Name, oracleArgs(w["inputSchema"]))
+			tools = append(tools, row)
+		}
+		if res.NextCursor == "" {
+			break
+		}
+		cursor = res.NextCursor
+	}
+	ev["tools"] = tools
+	OracleEvent(ev)
+}
+
+// oracleCall calls one tool and returns the text it answers (the
+// handler's name), or the error.
+func oracleCall(ctx context.Context, cs *ClientSession, name string, args map[string]any) string {
+	res, err := cs.CallTool(ctx, &CallToolParams{Name: name, Arguments: args})
+	if err != nil {
+		return "error: " + err.Error()
+	}
+	w := oracleJSON(res)
+	content, _ := w["content"].([]any)
+	text := ""
+	if len(content) > 0 {
+		c, _ := content[0].(map[string]any)
+		text, _ = c["text"].(string)
+	}
+	if e, _ := w["isError"].(bool); e {
+		return "error: " + text
+	}
+	return text
+}

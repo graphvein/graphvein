@@ -1,0 +1,17 @@
+{
+  "name": "r0-tf3-project",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "same": "ts-node --project tsconfig.run.json same.ts",
+    "other": "ts-node --project other/tsconfig.cjs.json other/cli.ts"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3",
+    "@types/node": "24.10.1"
+  }
+}

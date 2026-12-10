@@ -27,8 +27,9 @@ describe("change guards on the goldens", () => {
     // The golden's sides carry dirty: null and no commit (made outside git).
     expect(s.summary.base.dirty).toBeNull();
     expect(s.summary.base.commit).toBeNull();
-    // C13, and C19..C22 while no CLI or MCP language family is merged.
-    expect(s.summary.not_extracted).toEqual(["cli_commands", "mcp_tools", "architecture"]);
+    // C13; C19..C22 are read for the golden's TypeScript code (the
+    // TypeScript family is merged).
+    expect(s.summary.not_extracted).toEqual(["architecture"]);
   });
 
   it("keeps the head side's server-built editor link and the I8 access entry", () => {

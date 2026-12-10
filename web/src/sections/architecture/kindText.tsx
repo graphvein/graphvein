@@ -11,6 +11,14 @@ export function mainKind(c: Component): string {
   return c.kinds.find((k) => k !== "package") ?? c.kinds[0] ?? "unknown";
 }
 
+/** inferredOnly reports a component whose only role is inferred (rows
+ * CK10, CK11): it has an inferred kind and no fact kind but "package" or
+ * "unassigned_files". Its card is drawn dashed and named by the inferred
+ * kind. */
+export function inferredOnly(c: Component): boolean {
+  return c.inferred_kinds.length > 0 && c.kinds.every((k) => k === "package" || k === "unassigned_files");
+}
+
 const CK_ROWS = ["server", "tauri_core", "client", "schema_source", "binary", "docs_site", "unassigned_files", "cli", "mcp_server"];
 
 /** kindRow is the CK row of a kind (CK7 for the unassigned root's

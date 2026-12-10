@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	"net/http"
 	"net/url"
 	"path/filepath"
@@ -208,6 +209,29 @@ func chainBodies(t *testing.T, tags map[string]bool, check bool) map[string]map[
 			}
 			got[tc.name] = plain
 		}
+		// CH14 (T104): CLI commands and MCP tools in the chain, on the
+		// entry-shared fixture (a route, two commands and a tool sharing
+		// the function search; "docs find" is inferred).
+		restore := entrypoint.SetTransportsRead(entrypoint.TransportCLI, entrypoint.TransportMCP)
+		sroot := ingestSharedFixture(t, w)
+		for _, tc := range []chainCase{
+			{"chain-tool", sharedRepo, chainPath(sharedTool, "direction=down")},
+			{"chain-command-inferred", sharedRepo, chainPath(sharedFind)},
+			{"chain-command-parent", sharedRepo, chainPath(sharedDocs, "direction=down")},
+			{"chain-shared-function", sharedRepo, chainPath(sharedFunc, "direction=up")},
+		} {
+			opt := testOptions(sroot, s)
+			opt.Repository = sharedRepo
+			rec := get(t, opt, http.MethodGet, tc.path, nil)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("%s: status %d %s", tc.path, rec.Code, rec.Body.String())
+			}
+			v := normalizeAPI(t, rec.Body.Bytes())
+			if check {
+				golden.CheckRoot(t, filepath.Join("testdata", tc.name+".golden.json"), v, sroot)
+			}
+		}
+		restore()
 		// CH12 fan-out: hub's 201 callers, not a golden (too large).
 		opt := testOptions(empty, s)
 		opt.Repository = "chainsynth"

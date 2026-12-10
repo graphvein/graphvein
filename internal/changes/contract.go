@@ -13,8 +13,11 @@ package changes
 // (Revision 8, T029 W2: the model-type relation I16 and the uses_model
 // edges reported on their route, rows MT-13..MT-19) and Revision 9 (T104
 // EF, ADR 0103: CLI commands and MCP tools, rows C19..C22 and relations
-// I17..I20).
-const ContractVersion = "T019-r9"
+// I17..I20) and Revision 10 (T104 tiers, design record D2: C19 and C21
+// compare the tier, its assumptions and the release read, fold their
+// contains edges as other classified rows do, and an inferred I17..I19
+// step says "may" and carries its assumptions).
+const ContractVersion = "T019-r10"
 
 // Row is one row of the claim contract: a cross-cutting rule (G), a change
 // row (C) or the default branch (D). The table is data so that
@@ -37,6 +40,7 @@ var Rows = []Row{
 	{"G6", "", "consistency: a comparison is bound to its head run"},
 	{"G7", "", "test scope follows the Include tests switch; hidden counts shown"},
 	{"G8", "", "wording: no longer in the index; deleted only where a head tree proves it"},
+	{"G9", "", "entry points reached: every route, Tauri command, server action, CLI command and MCP tool an impact reaches, in one list ordered by kind"},
 	{"C1", GroupFiles, "file record"},
 	{"C2", GroupCode, "code symbol nodes, and their reads_table / writes_table edges (Revision 4)"},
 	{"C3", GroupRoutes, "route node; its exposes_route and uses_model edges"},

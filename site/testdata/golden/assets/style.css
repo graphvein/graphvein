@@ -117,17 +117,51 @@ h3 { line-height: 1.3; }
 .ev .base { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; white-space: nowrap; }
 .reads { margin-top: 20px; }
 .reads-t { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
-.langs { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.langs li { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 6px 12px; display: flex; flex-direction: column; min-width: 0; }
-.langs .ln { font-weight: 650; font-size: 14px; }
-.langs .ld { font-size: 12.5px; color: var(--muted); }
+/* What it reads: languages as rows, kinds of fact as columns of equal
+   width; at 390 px each language becomes a card of label: value lines. */
+.rmatrix { table-layout: fixed; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; border-collapse: separate; border-spacing: 0; overflow: hidden; font-size: 14px; }
+.rmatrix th, .rmatrix td { padding: 8px 12px; border-bottom: 1px solid var(--line); line-height: 1.4; }
+.rmatrix tbody tr:last-child th, .rmatrix tbody tr:last-child td { border-bottom: 0; }
+.rmatrix thead th { font-size: 12px; background: var(--surface); }
+.rmatrix thead th:first-child { width: 19%; }
+.rmatrix tbody th { font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--fg); font-weight: 650; }
+.rmatrix td { color: var(--fg); }
+.rmatrix td.rnone { color: var(--line); }
+/* A kind of fact that exists in the language but is not read yet: a gap,
+   shown quieter than what is read. */
+.rmatrix td.rgap { color: var(--muted); font-size: 13px; }
+.rmatrix td.rspan { font-style: italic; }
+.rnote { display: block; font-weight: 400; font-size: 12.5px; color: var(--muted); }
 .reads-n { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
 
-/* What it does */
-.frows { display: grid; gap: 40px; margin-top: 28px; }
-.frow { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 40px; align-items: center; }
-.frow:nth-child(even) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-.frow:nth-child(even) .ftext { order: 2; }
+/* What Graphvein answers: the map. Rows of two halves with a wider gap
+   between them (--pair-gap): a group of one or two cards (n1, n2) takes a
+   half, so two such groups sit side by side, each header over its own
+   pair; a larger group takes the row, and its third card starts after the
+   same wider gap, so every card lines up with the four of a full row.
+   Below 1100 px each group takes the row, in two columns, then one.
+   Cards are of equal width, each an icon, a bold label, the question and
+   at most one detail line. */
+.agroups { --pair-gap: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--pair-gap); row-gap: 26px; margin: 26px 0 0; }
+.agroup { grid-column: 1 / -1; min-width: 0; }
+.agroup.n1, .agroup.n2 { grid-column: span 1; }
+.agroup-t { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+.acards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.agroup:not(.n1):not(.n2) .acards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) calc(var(--pair-gap) - 28px) minmax(0, 1fr) minmax(0, 1fr); }
+.agroup:not(.n1):not(.n2) .acard:nth-child(4n+3) { grid-column-start: 4; }
+.acard { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; text-decoration: none; color: var(--fg); background: var(--bg); }
+.acard:hover { border-color: var(--accent); background: var(--surface); }
+.aicon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 9px; background: var(--surface-2); color: var(--accent); }
+:root[data-theme="dark"] .aicon { color: var(--link); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .aicon { color: var(--link); } }
+.atext { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.alabel { font-weight: 700; font-size: 16.5px; line-height: 1.3; }
+.aq { font-size: 14.5px; line-height: 1.4; }
+.ad { font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.badge-new { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--inf-fg); background: var(--inf-bg); border-radius: 999px; padding: 1px 8px; vertical-align: 2px; }
+
+/* Screenshots and the lightbox */
+picture { display: block; }
 .zoom { display: block; cursor: zoom-in; border-radius: 10px; }
 .lightbox { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; width: 96vw; height: 96vh; overflow: visible; }
 .lightbox::backdrop { background: rgba(8, 7, 15, .86); }
@@ -135,18 +169,12 @@ h3 { line-height: 1.3; }
 .lightbox img { max-width: 100%; max-height: calc(96vh - 100px); width: auto; height: auto; border-radius: 8px; }
 .lightbox figcaption { color: #e6e3f5; font-size: 14px; text-align: center; }
 .lightbox .lb-close { position: absolute; top: 0; right: 0; min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: #ffffffe6; color: #15131f; font: 600 15px/1 var(--font); padding: 0 14px; cursor: pointer; }
+.lightbox .lb-state { position: absolute; left: 0; top: 12px; margin: 0; font-size: 13px; color: #d0cbf0; }
 .lightbox .lb-close:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) {
   .lightbox[open] { animation: lb-in .15s ease-out; }
   @keyframes lb-in { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
 }
-.frow h3, .fcard h3 { margin: 0 0 8px; font-size: 19px; }
-.frow p, .fcard p { margin: 0 0 10px; }
-.frow .shot img { border: 1px solid var(--line); border-radius: 10px; max-height: 560px; width: auto; max-width: 100%; margin: 0 auto; }
-.fgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 40px 0 24px; }
-.fcard { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; background: var(--surface); display: flex; flex-direction: column; }
-.fcard h3 { font-size: 16px; }
-.fcard p { color: var(--muted); font-size: 15px; }
 .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 
 /* Quick start and terminal */
@@ -200,6 +228,34 @@ th { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: v
 .hero .sub { font-size: 19px; }
 .coming-wrap { padding-bottom: 72px; }
 
+/* Feature pages: the features by group on the side, the page in a
+   reading column (facts box, sections with screenshots, limits). */
+.fpage { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; padding-top: 36px; padding-bottom: 64px; }
+.fside { position: sticky; top: 76px; align-self: start; font-size: 14.5px; }
+.fside-t { font-weight: 650; margin: 0 0 4px; }
+.fside-t a { color: var(--fg); text-decoration: none; }
+.fside-g { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 4px; font-weight: 700; }
+.fside ul { list-style: none; margin: 0; padding: 0; }
+.fside li a { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; color: var(--muted); text-decoration: none; }
+.fside li a:hover { color: var(--fg); }
+.fside li a[aria-current="page"] { color: var(--fg); background: var(--surface-2); font-weight: 650; }
+.fside-i svg { display: block; width: 18px; height: 18px; }
+.fbody { min-width: 0; max-width: 900px; }
+.fgroup { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 6px; }
+.fbody h1 { font-family: var(--serif); font-weight: 600; font-size: 40px; margin: 0 0 12px; line-height: 1.15; }
+.flead { font-size: 18px; color: var(--muted); margin: 0 0 24px; }
+.ffacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 0 0 36px; }
+.ffacts div { background: var(--surface); padding: 12px 16px; }
+.ffacts dt { font-weight: 650; font-size: 14px; }
+.ffacts dd { margin: 2px 0 0; color: var(--muted); font-size: 14.5px; }
+.fbody section.fsec { padding: 0; margin: 0 0 40px; }
+.fsec h2, .flimits h2 { font-family: var(--serif); font-weight: 600; font-size: 26px; margin: 0 0 10px; }
+.fsec .shot { margin-top: 18px; }
+.fsec .shot img { border: 1px solid var(--line); border-radius: 8px; }
+.fsec .term { margin-top: 16px; max-height: 560px; overflow: auto; }
+.fbody section.flimits { border: 1px solid var(--line); border-radius: 10px; padding: 6px 22px 10px; background: var(--surface); margin: 0 0 24px; }
+.frel { font-size: 15px; }
+
 /* Footer */
 .site-footer { border-top: 1px solid var(--line); background: var(--surface); padding: 32px 0; }
 .fwrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; }
@@ -237,20 +293,41 @@ th { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: v
 
 @media (max-width: 1180px) { .docs { grid-template-columns: 220px minmax(0, 1fr); } .toc { display: none; } }
 @media (max-width: 1100px) {
-  .hero-grid, .split, .frow { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .frow:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
-  .frow:nth-child(even) .ftext { order: 0; }
-  .fgrid, .evgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-grid, .split { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .evgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .agroups { grid-template-columns: minmax(0, 1fr); }
+  .agroup:not(.n1):not(.n2) .acards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .agroup:not(.n1):not(.n2) .acard:nth-child(4n+3) { grid-column-start: auto; }
+}
+@media (max-width: 900px) {
+  .fpage { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 20px; }
+  .fside { position: static; }
+  .fside-g { display: none; }
+  .fside ul { display: inline; }
+  .fside li { display: inline-block; }
+  .fside .fside-t { margin-bottom: 4px; }
 }
 @media (max-width: 760px) {
   .wrap, .site-header .hwrap, .fwrap, .plainpage { padding-left: 16px; padding-right: 16px; }
   .site-header { position: static; }
   .site-header .hwrap { flex-wrap: wrap; gap: 8px 16px; }
-  .nav { order: 3; width: 100%; gap: 16px; font-size: 15px; }
+  .nav { order: 3; width: 100%; gap: 6px 11px; font-size: 14px; }
   .gh-t { display: none; }
   .hero { padding: 32px 0 40px; }
   .hero .sub { font-size: 16px; }
-  .evgrid, .fgrid, .dgrid, .gallery, .two { grid-template-columns: minmax(0, 1fr); }
+  .evgrid, .acards, .agroup:not(.n1):not(.n2) .acards, .dgrid, .gallery, .two, .ffacts { grid-template-columns: minmax(0, 1fr); }
+  .acards { gap: 10px; }
+  .acard { padding: 12px 14px; }
+  .fbody h1 { font-size: 30px; }
+  .rmatrix thead { position: absolute; left: -9999px; }
+  .rmatrix, .rmatrix tbody, .rmatrix tr, .rmatrix th, .rmatrix td { display: block; width: 100%; }
+  .rmatrix { border: 0; background: transparent; }
+  .rmatrix tr { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 8px; padding: 6px 0; background: var(--bg); }
+  .rmatrix th, .rmatrix td { border: 0; padding: 2px 12px; }
+  .rmatrix td { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 8px; }
+  .rmatrix td::before { content: attr(data-label); font-size: 12px; color: var(--muted); font-weight: 600; padding-top: 1px; }
+  .rmatrix td.rnone { display: none; }
+  .rmatrix td.rspan { display: block; }
   .verified { columns: 1; }
   h2 { font-size: 24px; }
   section { padding-top: 48px; }

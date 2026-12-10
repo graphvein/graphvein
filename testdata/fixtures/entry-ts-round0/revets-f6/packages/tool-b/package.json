@@ -1,0 +1,8 @@
+{
+  "name": "tool-b",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": {
+    "tool-b": "cli.js"
+  }
+}

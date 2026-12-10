@@ -1,0 +1,15 @@
+{
+  "name": "r0-cls-guard-cjs",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "cli": "cli.js"
+  },
+  "scripts": {
+    "lib": "node lib.js",
+    "lib:link": "ln -sf lib.js lnk.js && node lnk.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

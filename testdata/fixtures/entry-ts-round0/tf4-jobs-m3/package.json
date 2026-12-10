@@ -1,0 +1,10 @@
+{
+  "name": "r0-tf4-jobs-m3",
+  "version": "1.0.0",
+  "private": true,
+  "bin": { "catch": "catch.js", "handled": "handled.js", "sigint": "sigint.js", "listener": "listener.js" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "3.25.76"
+  }
+}

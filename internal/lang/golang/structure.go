@@ -333,6 +333,16 @@ func buildSelected(name string, lines []string, cgo bool) (selected, known bool)
 	return false, true
 }
 
+// BuildSelected reports whether some build configuration selects the
+// file (buildSelected over its base name and header build lines; cgo: the
+// file imports "C", so only configurations with cgo enabled count). known
+// is false when the constraint cannot be decided. The entry rows read it
+// so that a file no build selects (`//go:build !cgo` with `import "C"`,
+// `linux && windows`) is part of no program (T104 verification VF2, C1).
+func BuildSelected(file string, build []string, cgo bool) (selected, known bool) {
+	return buildSelected(path.Base(file), build, cgo)
+}
+
 // importsC reports whether the file imports "C" (a cgo file).
 func importsC(f facts.Facts) bool {
 	for _, imp := range f.Imports {

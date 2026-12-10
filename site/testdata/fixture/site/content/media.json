@@ -29,7 +29,22 @@
         "w": 4,
         "h": 3
       },
-      "dark": "hero-dark.png"
+      "dark": "hero-dark.png",
+      "webp": {
+        "png_sha256": "0ab515d41891fed5fb629693a174919959fc168c5d5d6a70e6a0553dbfa06020",
+        "widths": [
+          8
+        ],
+        "crop_from": {
+          "x": 1,
+          "y": 1,
+          "w": 4,
+          "h": 3
+        },
+        "crop_widths": [
+          4
+        ]
+      }
     },
     {
       "file": "hero-dark.png",
@@ -53,6 +68,21 @@
         "y": 1,
         "w": 4,
         "h": 3
+      },
+      "webp": {
+        "png_sha256": "2ab5972adfbbe3c67fa92f8ad75ecca27ddc8392070678ce0ec68e4795fc7a8f",
+        "widths": [
+          8
+        ],
+        "crop_from": {
+          "x": 1,
+          "y": 1,
+          "w": 4,
+          "h": 3
+        },
+        "crop_widths": [
+          4
+        ]
       }
     },
     {
