@@ -48,7 +48,13 @@ export function expandedHeight(rows: number | null): number {
 
 /** cardHeight is a collapsed component card's height without its fan. */
 export function cardHeight(n: Extract<MapNode, { type: "component" }>): number {
-  return CARD_H + (n.component.markers.length > 0 || n.component.ingress.length > 0 ? MARKER_H : 0) + (n.across !== null ? 2 * MARKER_H : 0);
+  return (
+    CARD_H +
+    (n.component.markers.length > 0 || n.component.ingress.length > 0 ? MARKER_H : 0) +
+    (n.across !== null ? 2 * MARKER_H : 0) +
+    // CK10, CK11: two dashed lines per inferred kind.
+    n.component.inferred_kinds.length * 2 * MARKER_H
+  );
 }
 
 /** nodeSize is a card's size; expandedRows is the expanded card's row

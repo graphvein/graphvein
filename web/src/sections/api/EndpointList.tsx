@@ -1,19 +1,22 @@
 // The endpoint list (left pane): one group per transport with a sticky
 // header, fixed-height rows in a windowed listbox, a filter box and a
-// footer with counts and the key hint.
+// footer with counts and the key hint. On the "All" tab the CLI commands
+// and MCP tools follow the call transports, fact records only (row
+// EF-125): the inferred ones stay on their own tabs, apart.
 
 import { CircleHelp, FlaskConical, GitBranch, Layers, ListFilter, Settings2, Unplug } from "lucide-react";
 import { useMemo } from "react";
 
 import { NO_LINKED_CALLER_HINT, POSSIBLY_CALLED, TRANSPORT_LABEL, endpointNoun, isNeverRow, isPossiblyCalledRow, neverCalledLabel } from "@/api/categories";
-import type { EndpointRow, Transport, TransportSummary } from "@/api/endpoints";
+import type { CliEndpointRow, EndpointRow, EntrySummary, McpEndpointRow, Transport, TransportSummary } from "@/api/endpoints";
 import { VirtualList, type VirtualItem } from "@/components/VirtualList";
 import { useLabelStyle } from "@/hooks/useLabels";
 import { label } from "@/lib/labels";
 import { NO_PATH_TITLE, NO_PATH_WORDS, noPathKind } from "@/lib/routePath";
 import { cn } from "@/lib/utils";
 import { filesWhere } from "@/sections/api/coverage";
-import { Method, PathText, TransportBadge } from "@/sections/api/parts";
+import { entryMatches, entryTypedName, FLAG_WORDS, handlerName, languageList, shownFlags, WARN_FLAGS } from "@/sections/api/entryParts";
+import { ENTRY_LABEL, EntryBadge, Method, PathText, TransportBadge } from "@/sections/api/parts";
 import type { ChangeItem } from "@/api/changes";
 import { itemsFor, markerTitle, VIEW_GROUPS } from "@/sections/changes/markers";
 import { groupHash } from "@/sections/changes/params";
@@ -23,9 +26,20 @@ import { useChangeMarkers } from "@/shell/markers";
 export const ROW_HEIGHT = 34;
 export const HEADER_HEIGHT = 36;
 
+type EntryRow = CliEndpointRow | McpEndpointRow;
+
 type ListItem =
-  | (VirtualItem & { kind: "header"; summary: TransportSummary; shown: number; never: number; possibly: number; assumed: number; quiet: boolean })
-  | (VirtualItem & { kind: "row"; row: EndpointRow; quiet: boolean });
+  | (VirtualItem & { kind: "header"; entry?: undefined; summary: TransportSummary; shown: number; never: number; possibly: number; assumed: number; quiet: boolean })
+  | (VirtualItem & { kind: "row"; entry?: undefined; row: EndpointRow; quiet: boolean })
+  | (VirtualItem & { kind: "header"; entry: EntrySummary; shown: number })
+  | (VirtualItem & { kind: "row"; entry: EntrySummary; row: EntryRow });
+
+/** entryAriaLabel is the accessible name of a CLI or MCP row in the "All"
+ * list: what the user types or sees, the handler, and that callers are
+ * not modelled (never a caller count). */
+export function entryAriaLabel(row: EntryRow): string {
+  return `${ENTRY_LABEL[row.transport]} ${entryTypedName(row)}, ${handlerName(row)}, callers not modelled`;
+}
 
 /** ASSUMED_ICON_SHARE is the share of a group's rows from which the
  * path-assumption icon leaves the rows (T071 question 9, T073): a mark on
@@ -323,8 +337,84 @@ function GroupAssumed({ count, of, noun }: { count: number; of: number; noun: st
   );
 }
 
+/** EntryHeader is a CLI or MCP group of the "All" list: the fact count,
+ * the frameworks, that callers are not modelled, the inferred records
+ * left to the transport's tab and, for a mixed repository, the server's
+ * partial sentence in the title (row EF-125). */
+function EntryHeader({ summary, shown, repository, filtered }: { summary: EntrySummary; shown: number; repository: string; filtered: boolean }) {
+  const t = summary.transport;
+  const noun = t === "cli" ? (summary.fact_count === 1 ? "command" : "commands") : summary.fact_count === 1 ? "tool" : "tools";
+  return (
+    <div
+      className={cn(
+        "@container/hdr flex h-full items-center gap-2 border-b bg-card pr-3 pl-[9px] text-[12.5px] whitespace-nowrap",
+        t === "cli" ? "shadow-[inset_3px_0_0_hsl(var(--cli-bar))]" : "shadow-[inset_3px_0_0_hsl(var(--mcp-bar))]",
+      )}
+      data-testid={`entry-group-${t}`}
+    >
+      <EntryBadge transport={t} />
+      <span className="truncate text-muted-foreground @max-[560px]/hdr:hidden">
+        {repository}
+        {summary.frameworks.length > 0 ? ` · ${summary.frameworks.join(", ")}` : ""}
+      </span>
+      <span className="ml-auto flex items-center gap-2.5 tabular-nums">
+        <span title={summary.partial === null ? undefined : `${summary.partial}.`}>
+          <b className="font-semibold">{shown}</b>
+          {filtered ? <span className="text-muted-foreground"> of {summary.fact_count}</span> : null} <span className="text-muted-foreground">{noun}</span>
+          {summary.partial !== null && summary.languages_read.length > 0 && <span className="text-muted-foreground"> in {languageList(summary.languages_read)} code</span>}
+        </span>
+        <span className="text-muted-foreground" title="Shells, scripts and MCP clients call these from outside the repository">
+          callers not modelled
+        </span>
+        {summary.inferred_count > 0 && (
+          <span className="text-dynamic" title={`${String(summary.inferred_count)} more hold only under named assumptions: listed apart on the ${ENTRY_LABEL[t]} tab, never in this list`} data-testid={`entry-group-inferred-${t}`}>
+            +{summary.inferred_count} inferred on the {ENTRY_LABEL[t]} tab
+          </span>
+        )}
+      </span>
+    </div>
+  );
+}
+
+/** EntryListRow is a fact CLI command or MCP tool in the "All" list: the
+ * name the user types or sees, its flags in words and its handler; no
+ * caller cell (callers are not modelled). */
+function EntryListRow({ row, selected }: { row: EntryRow; selected: boolean }) {
+  return (
+    <div
+      className={cn(
+        "group/row grid h-full cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 border-b border-border/70 px-3 text-[13px] hover:bg-accent/70",
+        selected && "bg-brand-soft shadow-[inset_2px_0_0_hsl(var(--brand))] hover:bg-brand-soft",
+      )}
+      title={entryTypedName(row)}
+      data-testid="all-entry-row"
+    >
+      <span className="min-w-0 truncate font-mono text-[12.5px]" data-testid="endpoint-path">
+        {entryTypedName(row)}
+      </span>
+      <span className="flex items-center gap-1">
+        {shownFlags(row).map((f) => (
+          <span
+            key={f}
+            className={cn(
+              "inline-flex h-[18px] flex-none items-center rounded-[5px] border px-1.5 text-[11px]",
+              WARN_FLAGS.has(f) ? "border-transparent bg-dynamic-soft text-dynamic" : "bg-muted text-muted-foreground",
+            )}
+          >
+            {FLAG_WORDS[f] ?? f}
+          </span>
+        ))}
+      </span>
+      <span className={cn("text-xs whitespace-nowrap", row.handler === "function" ? "font-mono text-foreground" : "text-muted-foreground")}>{handlerName(row)}</span>
+    </div>
+  );
+}
+
 export interface EndpointListProps {
   transports: TransportSummary[];
+  /** The CLI and MCP summaries listed after the call transports (the
+   * "All" tab, row EF-125): their fact rows only. */
+  entries?: EntrySummary[];
   repository: string;
   /** The scope the caller counts were read in (the endpoints answer's scope). */
   scope: string;
@@ -347,7 +437,7 @@ interface Mark {
 
 /** EndpointList renders the list card. */
 export function EndpointList(props: EndpointListProps) {
-  const { transports, query } = props;
+  const { transports, entries, query } = props;
   const markers = useChangeMarkers(VIEW_GROUPS.api);
   const markOf = (id: string): Mark | null => {
     if (markers.kind !== "ok") return null;
@@ -368,8 +458,14 @@ export function EndpointList(props: EndpointListProps) {
       out.push({ key: `h:${t.transport}`, kind: "header", summary: t, shown: rows.length, never: rows.filter((r) => isNeverRow(r) && !mayBeCalled(r)).length, possibly: rows.filter(isPossiblyCalledRow).length, assumed, quiet });
       for (const row of rows) out.push({ key: row.id, kind: "row", row, quiet });
     }
+    for (const e of entries ?? []) {
+      if (e.fact_count === 0) continue;
+      const rows = e.endpoints.filter((r) => r.tier === "fact" && entryMatches(r, query));
+      out.push({ key: `h:${e.transport}`, kind: "header", entry: e, shown: rows.length });
+      for (const row of rows) out.push({ key: row.id, kind: "row", entry: e, row });
+    }
     return out;
-  }, [transports, query]);
+  }, [transports, entries, query]);
   const shown = items.filter((i) => i.kind === "row").length;
   const groups = items.filter((i) => i.kind === "header").length;
   const emptyTransport = transports.length === 1 && transports[0]?.endpoints.length === 0 ? transports[0] : undefined;
@@ -401,14 +497,23 @@ export function EndpointList(props: EndpointListProps) {
         ariaLabel="Endpoints"
         optionLabel={(item) => {
           if (item.kind !== "row") return "";
+          if (item.entry !== undefined) return entryAriaLabel(item.row);
           const mark = markOf(item.row.id);
           return rowAriaLabel(item.row, props.scope) + (mark === null ? "" : `, ${markerTitle(mark.items, mark.baseText).replace(/: open in Changes$/, "")}`);
         }}
-        renderRow={(item, selected) => (item.kind === "row" ? <Row row={item.row} scope={props.scope} selected={selected} mark={markOf(item.row.id)} quiet={item.quiet} /> : null)}
+        renderRow={(item, selected) =>
+          item.kind !== "row" ? null : item.entry !== undefined ? (
+            <EntryListRow row={item.row} selected={selected} />
+          ) : (
+            <Row row={item.row} scope={props.scope} selected={selected} mark={markOf(item.row.id)} quiet={item.quiet} />
+          )
+        }
         renderHeader={(item) =>
-          item.kind === "header" ? (
+          item.kind !== "header" ? null : item.entry !== undefined ? (
+            <EntryHeader summary={item.entry} shown={item.shown} repository={props.repository} filtered={query !== ""} />
+          ) : (
             <Header summary={item.summary} shown={item.shown} never={item.never} possibly={item.possibly} assumed={item.assumed} quiet={item.quiet} repository={props.repository} scope={props.scope} filtered={query !== ""} />
-          ) : null
+          )
         }
         empty={
           <div className="px-4 py-8 text-center text-[13px] text-muted-foreground">
@@ -422,7 +527,7 @@ export function EndpointList(props: EndpointListProps) {
       />
       <div className="flex min-h-[30px] flex-none flex-wrap items-center gap-x-2.5 gap-y-0.5 border-t px-3 py-1.5 text-xs text-muted-foreground" data-testid="endpoints-footer">
         <span>
-          <b className="font-semibold text-foreground">{shown}</b> {query !== "" ? "matching" : "endpoints"}
+          <b className="font-semibold text-foreground">{shown}</b> {query !== "" ? "matching" : shown === 1 ? "endpoint" : "endpoints"}
         </span>
         <span>·</span>
         <span>

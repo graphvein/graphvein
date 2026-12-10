@@ -1,0 +1,9 @@
+{
+  "name": "r0-tf4-jobs-c1",
+  "version": "1.0.0",
+  "private": true,
+  "bin": { "late": "late.js", "sync": "sync.js", "timer": "timer.js" },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "esModuleInterop": true,
+    "outDir": "lib",
+    "rootDir": "src",
+    "types": [],
+    "lib": [
+      "es2019",
+      "dom"
+    ]
+  },
+  "include": [
+    "src"
+  ]
+}

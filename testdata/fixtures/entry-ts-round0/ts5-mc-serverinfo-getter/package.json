@@ -1,0 +1,13 @@
+{
+  "name": "r0-ts5-mc-serverinfo-getter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "s": "server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "3.25.76"
+  }
+}

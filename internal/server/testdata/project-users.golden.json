@@ -25,8 +25,8 @@
       {
         "checkout": true,
         "extractor": {
-          "current": "extractors-67",
-          "indexed": "extractors-67",
+          "current": "extractors-68",
+          "indexed": "extractors-68",
           "matches": true
         },
         "freshness": {
@@ -49,7 +49,7 @@
           "finished_at": "2026-11-03T14:32:05.123Z",
           "indexer": {
             "name": "graphvein",
-            "version": "extractors-67"
+            "version": "extractors-68"
           }
         },
         "links": {
@@ -69,8 +69,8 @@
       {
         "checkout": true,
         "extractor": {
-          "current": "extractors-67",
-          "indexed": "extractors-67",
+          "current": "extractors-68",
+          "indexed": "extractors-68",
           "matches": true
         },
         "freshness": {
@@ -93,7 +93,7 @@
           "finished_at": "2026-11-03T14:32:05.123Z",
           "indexer": {
             "name": "graphvein",
-            "version": "extractors-67"
+            "version": "extractors-68"
           }
         },
         "links": {
@@ -350,7 +350,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-67"
+        "version": "extractors-68"
       }
     },
     "model_tables": [],
@@ -694,6 +694,12 @@
         "link": "vscode://file/{ROOT}/backend/src/server.ts:6:1"
       }
     },
+    "shares_code": {
+      "capped": false,
+      "depth": 6,
+      "entries": [],
+      "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+    },
     "transport": "http"
   },
   "2-endpoints-backend": {
@@ -703,7 +709,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-67"
+        "version": "extractors-68"
       }
     },
     "repository": "backend",
@@ -857,7 +863,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-67"
+        "version": "extractors-68"
       }
     },
     "repository": "frontend",
@@ -1152,7 +1158,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-67"
+        "version": "extractors-68"
       }
     },
     "model_tables": [],
@@ -1489,6 +1495,12 @@
         "line": 6,
         "link": "vscode://file/{ROOT}/backend/src/server.ts:6:1"
       }
+    },
+    "shares_code": {
+      "capped": false,
+      "depth": 6,
+      "entries": [],
+      "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
     },
     "transport": "http"
   },
@@ -2780,7 +2792,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-67"
+        "version": "extractors-68"
       }
     },
     "may_also_use": [],
@@ -3538,7 +3550,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-67"
+        "version": "extractors-68"
       }
     },
     "repository": "frontend",
@@ -3815,7 +3827,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-67"
+        "version": "extractors-68"
       }
     },
     "repository": "frontend",
@@ -3835,6 +3847,17 @@
     "base": "previous",
     "caps": [],
     "depth": 4,
+    "entry_points": [
+      {
+        "claim": "depends on",
+        "confidence": 1,
+        "distance": 1,
+        "kind": "route",
+        "node": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+        "provenance": "fact",
+        "wording": "handled by the changed code"
+      }
+    ],
     "freshness": {
       "changed_count": 0,
       "changed_files": [],
@@ -3847,7 +3870,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-67"
+        "version": "extractors-68"
       }
     },
     "members": [
@@ -4377,8 +4400,8 @@
       {
         "checkout": true,
         "extractor": {
-          "current": "extractors-67",
-          "indexed": "extractors-67",
+          "current": "extractors-68",
+          "indexed": "extractors-68",
           "matches": true
         },
         "freshness": {
@@ -4401,7 +4424,7 @@
           "finished_at": "2026-11-03T14:32:05.123Z",
           "indexer": {
             "name": "graphvein",
-            "version": "extractors-67"
+            "version": "extractors-68"
           }
         },
         "links": {
@@ -4423,8 +4446,8 @@
       {
         "checkout": true,
         "extractor": {
-          "current": "extractors-67",
-          "indexed": "extractors-67",
+          "current": "extractors-68",
+          "indexed": "extractors-68",
           "matches": true
         },
         "freshness": {
@@ -4447,7 +4470,7 @@
           "finished_at": "2026-11-03T14:32:05.123Z",
           "indexer": {
             "name": "graphvein",
-            "version": "extractors-67"
+            "version": "extractors-68"
           }
         },
         "links": {

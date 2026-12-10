@@ -1,0 +1,16 @@
+{
+  "name": "r0-ts4-ea7-loader-free",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "n": "node --loader ts-node/esm cli.mjs"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3"
+  }
+}

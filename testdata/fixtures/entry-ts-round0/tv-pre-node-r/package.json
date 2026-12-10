@@ -1,0 +1,11 @@
+{
+  "name": "tv-pre-node-r",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "scripts": {
+    "cli": "node -r ./pre.js tool.js"
+  }
+}

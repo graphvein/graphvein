@@ -1,0 +1,11 @@
+{
+  "name": "r0-ts4-near-assign-getproto",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "c": "cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "r0-rt-a11",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "h1": "h1.js",
+    "h2": "h2.js",
+    "h3": "h3.js",
+    "h4": "h4.js",
+    "h5": "h5.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

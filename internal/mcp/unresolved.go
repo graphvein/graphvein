@@ -83,6 +83,11 @@ func unresolvedTool(ctx context.Context, s *Server, in unresolvedArgs, e *Envelo
 			summary["not_extracted"] = reason
 			e.unknown("MC-36", "not_extracted", reason, nil)
 		}
+		if reason, ok := t["partial"].(string); ok {
+			// API row EF-36: only the read languages' records are listed.
+			summary["partial"] = reason
+			e.unknown("MC-36", "languages_not_read", reason, nil)
+		}
 	}
 	e.Summary = summary
 	var entries []any

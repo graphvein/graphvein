@@ -1,0 +1,347 @@
+{
+  "api_version": 0,
+  "callers": [],
+  "callers_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "calls_modelled": true,
+  "endpoint": {
+    "attributes": {
+      "assumptions": [
+        "GR-V2"
+      ],
+      "framework": "net/http",
+      "handler": "function:main.go#handleSearch",
+      "handler_inline": false,
+      "method": "ANY",
+      "middleware": [],
+      "paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/docs/search"
+        }
+      ],
+      "pattern": "/docs/search",
+      "shape": {
+        "body": {
+          "items": [],
+          "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+          "state": "partial"
+        },
+        "cookie": {
+          "items": [],
+          "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+          "state": "partial"
+        },
+        "follow": {
+          "chains": [
+            {
+              "at": null,
+              "depth": 0,
+              "section": "query",
+              "start": {
+                "file": "main.go",
+                "function": "handleSearch",
+                "line": 11
+              },
+              "steps": [],
+              "stop": "ended"
+            }
+          ],
+          "depth_limit": 6
+        },
+        "header": {
+          "items": [],
+          "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+          "state": "partial"
+        },
+        "models": [],
+        "path": {
+          "items": [],
+          "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+          "state": "partial"
+        },
+        "query": {
+          "items": [
+            {
+              "access": "read_by_handler",
+              "name": "q",
+              "presence": "unknown",
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "main.go",
+                "kind": "read_in_handler",
+                "line": 12,
+                "rule": "SH-G6"
+              },
+              "schema": null
+            }
+          ],
+          "reason": "read from the handler and the calls followed from it; middleware is not read",
+          "state": "partial"
+        },
+        "responses": {
+          "items": [],
+          "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses; a body written with w.Write is not read",
+          "state": "partial"
+        },
+        "security": {
+          "items": [],
+          "state": "not_read"
+        },
+        "security_schemes": [],
+        "version": 1
+      }
+    },
+    "content_hash": "sha256:2fafd6852cd8c591cc9fe27cc0deac770268e50b5542e5d34a70181e06f65020",
+    "file": "main.go",
+    "file_state": "unchanged",
+    "ide": {
+      "column": 2,
+      "exact": true,
+      "line": 6,
+      "link": "vscode://file/{ROOT}/main.go:6:2"
+    },
+    "identity": "route:main.go#ANY%20%2Fdocs%2Fsearch",
+    "kind": "route",
+    "level": 4,
+    "name": "ANY /docs/search",
+    "qualified_name": "ANY /docs/search",
+    "span": {
+      "end_column": 46,
+      "end_line": 6,
+      "start_column": 1,
+      "start_line": 6
+    },
+    "type": "node"
+  },
+  "handler": {
+    "edge": {
+      "confidence": 1,
+      "kind": "exposes_route",
+      "provenance": "fact"
+    },
+    "expression": null,
+    "node": {
+      "attributes": {},
+      "content_hash": "sha256:d2ceb6a9aefa4f037a65e904cd009b09e9882e976bbba8a8577712f4e9770fd3",
+      "file": "main.go",
+      "file_state": "unchanged",
+      "ide": {
+        "column": 1,
+        "exact": true,
+        "line": 11,
+        "link": "vscode://file/{ROOT}/main.go:11:1"
+      },
+      "identity": "function:main.go#handleSearch",
+      "kind": "function",
+      "level": 4,
+      "name": "handleSearch",
+      "qualified_name": "handleSearch",
+      "span": {
+        "end_column": 1,
+        "end_line": 13,
+        "start_column": 0,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    "state": "resolved"
+  },
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-68"
+    }
+  },
+  "model_tables": [],
+  "near_misses": [],
+  "near_misses_incomplete": 0,
+  "openapi": {
+    "operations": [],
+    "specs": 0
+  },
+  "precision": {
+    "label": "precise",
+    "reason": null,
+    "row": "PL-F10",
+    "unverified": [
+      "handler",
+      "middleware",
+      "conditional",
+      "scope"
+    ]
+  },
+  "repository": "entryshared",
+  "root": null,
+  "scope": "production",
+  "shape": {
+    "body": {
+      "items": [],
+      "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+      "state": "partial"
+    },
+    "cookie": {
+      "items": [],
+      "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+      "state": "partial"
+    },
+    "follow": {
+      "chains": [
+        {
+          "at": null,
+          "depth": 0,
+          "section": "query",
+          "start": {
+            "file": "main.go",
+            "function": "handleSearch",
+            "line": 11
+          },
+          "steps": [],
+          "stop": "ended"
+        }
+      ],
+      "depth_limit": 6
+    },
+    "header": {
+      "items": [],
+      "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+      "state": "partial"
+    },
+    "models": [],
+    "path": {
+      "items": [],
+      "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+      "state": "partial"
+    },
+    "query": {
+      "items": [
+        {
+          "access": "read_by_handler",
+          "name": "q",
+          "presence": "unknown",
+          "provenance": {
+            "chain": [],
+            "confidence": 1,
+            "file": "main.go",
+            "kind": "read_in_handler",
+            "line": 12,
+            "rule": "SH-G6"
+          },
+          "schema": null
+        }
+      ],
+      "reason": "read from the handler and the calls followed from it; middleware is not read",
+      "state": "partial"
+    },
+    "responses": {
+      "items": [],
+      "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses; a body written with w.Write is not read",
+      "state": "partial"
+    },
+    "security": {
+      "items": [],
+      "state": "not_read"
+    },
+    "security_schemes": [],
+    "version": 1
+  },
+  "shape_links": {
+    "main.go:12": {
+      "column": 1,
+      "exact": true,
+      "line": 12,
+      "link": "vscode://file/{ROOT}/main.go:12:1"
+    },
+    "main.go:6": {
+      "column": 1,
+      "exact": true,
+      "line": 6,
+      "link": "vscode://file/{ROOT}/main.go:6:1"
+    }
+  },
+  "shares_code": {
+    "capped": false,
+    "depth": 6,
+    "entries": [
+      {
+        "confidence": 0.85,
+        "entry_assumptions": [
+          {
+            "id": "EA-3",
+            "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+          }
+        ],
+        "entry_tier": "inferred",
+        "file": "main.go",
+        "id": "cli_command:main.go#CLI%20docs%20find",
+        "kind": "cli_command",
+        "line": 26,
+        "name": "docs-tool docs find",
+        "shared": {
+          "file": "main.go",
+          "id": "function:main.go#search",
+          "line": 31,
+          "name": "search"
+        },
+        "steps_from_other": 2,
+        "steps_from_this": 2,
+        "tier": "inferred",
+        "transport": "cli"
+      },
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "main.go",
+        "id": "cli_command:main.go#CLI%20docs%20search",
+        "kind": "cli_command",
+        "line": 16,
+        "name": "docs-tool docs search",
+        "shared": {
+          "file": "main.go",
+          "id": "function:main.go#search",
+          "line": 31,
+          "name": "search"
+        },
+        "steps_from_other": 2,
+        "steps_from_this": 2,
+        "tier": "fact",
+        "transport": "cli"
+      },
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "main.go",
+        "id": "mcp_tool:main.go#TOOL%20search_docs",
+        "kind": "mcp_tool",
+        "line": 21,
+        "name": "search_docs",
+        "shared": {
+          "file": "main.go",
+          "id": "function:main.go#search",
+          "line": 31,
+          "name": "search"
+        },
+        "steps_from_other": 2,
+        "steps_from_this": 2,
+        "tier": "fact",
+        "transport": "mcp"
+      }
+    ],
+    "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+  },
+  "transport": "http"
+}

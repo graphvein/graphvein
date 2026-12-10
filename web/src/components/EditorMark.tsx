@@ -8,9 +8,12 @@
 //   small (button) size shows the monogram instead;
 // - Zed: the logomark in full black, or full white on the dark theme;
 // - Cursor: the 2D cube, the brand package's light-theme or dark-theme
-//   file (T016k2; cursor.com/brand states no clear space or minimum size).
-// Every other editor (VS Code Insiders, VSCodium, custom templates) gets a
-// neutral monogram tile. The attribution lines are on
+//   file (T016k2; cursor.com/brand states no clear space or minimum size);
+// - VSCodium: the project's icon (MIT, like the rest of its repository),
+//   unaltered, drawn like VS Code's with 25% clear space.
+// Every other editor (VS Code Insiders, whose green icon Microsoft's brand
+// page asks not to use, and custom templates) gets a neutral monogram
+// tile. The attribution lines are on
 // the third-party licences page only.
 //
 // The source marker and caveat badge never touch an official logo or its
@@ -24,6 +27,7 @@ import cursorDark from "@/assets/editor-logos/cursor-cube-2d-dark.svg";
 import cursorLight from "@/assets/editor-logos/cursor-cube-2d-light.svg";
 import intellijLogo from "@/assets/editor-logos/intellij-idea.svg";
 import vscodeLogo from "@/assets/editor-logos/vscode.svg";
+import vscodiumLogo from "@/assets/editor-logos/vscodium.svg";
 import zedBlack from "@/assets/editor-logos/zed-logomark-black.png";
 import zedWhite from "@/assets/editor-logos/zed-logomark-white.png";
 import { useTheme } from "@/hooks/useTheme";
@@ -55,7 +59,7 @@ export type MarkBadge = "warn" | "bad" | "info" | null;
 
 const SIZE = {
   // Provenance chips' icon-only buttons (T029): a bare 14 px box. VS Code
-  // keeps its 25% clear space (9 px icon, 2.5 px each side); IntelliJ IDEA
+  // and VSCodium keep 25% clear space (9 px icon, 2.5 px each side); IntelliJ IDEA
   // shows the monogram, which drops its angle brackets to fit.
   xs: { box: "h-[14px] w-[14px] rounded-[3px] text-[7.5px]", vscode: 9, zed: 11, intellij: 0, cursor: 11 },
   // Buttons: a bare 18 px box.
@@ -74,8 +78,10 @@ export const CURSOR_ASPECT = 466.73 / 532.09;
  * brand); IntelliJ IDEA half the black square's width around the square,
  * which in the 64-unit icon (square 12..52) reaches 8 units past the
  * icon's edge, 1/8; Zed states none (zed.dev/brand); Cursor states none
- * (cursor.com/brand and its asset package, T016k2). Exported for tests. */
-export const CLEAR_SPACE: Record<string, number> = { vscode: 0.25, jetbrains: 0.125, zed: 0, cursor: 0 };
+ * (cursor.com/brand and its asset package, T016k2); VSCodium states none
+ * (its repository and README), and is drawn with VS Code's 25%, Graphvein's
+ * choice so the two look alike. Exported for tests. */
+export const CLEAR_SPACE: Record<string, number> = { vscode: 0.25, vscodium: 0.25, jetbrains: 0.125, zed: 0, cursor: 0 };
 
 function Monogram({ letters, bare = false }: { letters: string; bare?: boolean }) {
   if (bare) return <span className="font-mono leading-none font-bold tracking-[-.04em]">{letters}</span>;
@@ -93,6 +99,8 @@ function Logo({ editor, size }: { editor: string; size: MarkSize }) {
   // The applied theme, not the OS setting: Appearance may override it.
   const dark = useTheme().applied === "dark";
   if (editor === "vscode") return <img src={vscodeLogo} alt="" width={s.vscode} height={s.vscode} draggable={false} data-testid="editor-logo" />;
+  // VSCodium at VS Code's size, so it keeps the same 25% clear space.
+  if (editor === "vscodium") return <img src={vscodiumLogo} alt="" width={s.vscode} height={s.vscode} draggable={false} data-testid="editor-logo" />;
   if (editor === "zed") {
     return <img src={dark ? zedWhite : zedBlack} alt="" width={s.zed} height={s.zed} draggable={false} data-testid="editor-logo" />;
   }
@@ -111,7 +119,7 @@ function Logo({ editor, size }: { editor: string; size: MarkSize }) {
 
 /** hasLogo says whether a preset shows its official logo at size. */
 export function hasLogo(editor: string, size: MarkSize): boolean {
-  return editor === "vscode" || editor === "zed" || editor === "cursor" || (editor === "jetbrains" && SIZE[size].intellij >= 24);
+  return editor === "vscode" || editor === "vscodium" || editor === "zed" || editor === "cursor" || (editor === "jetbrains" && SIZE[size].intellij >= 24);
 }
 
 /** EditorMark draws the tile with its marker and badge: on the tile's
@@ -167,7 +175,7 @@ export function EditorMark({
         (mark.kind === "custom" || mark.kind === "off") && "border-dashed bg-transparent",
         mark.kind === "off" && "text-muted-foreground",
         mark.kind === "none" && "border-unmatched/45 bg-unmatched-soft text-unmatched",
-        // The tile's border frames VS Code and Zed outside their clear
+        // The tile's border frames VS Code, VSCodium and Zed outside their clear
         // space; IntelliJ IDEA's clear space reaches the tile's edge, so its
         // tile has no visible border.
         size === "md" && logo && mark.editor !== "jetbrains" && "border-border bg-background",

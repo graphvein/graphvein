@@ -1,0 +1,215 @@
+{
+  "adjudicated": 6,
+  "api_version": 0,
+  "assumes": [
+    "EA-3"
+  ],
+  "assumptions": [
+    {
+      "id": "EA-3",
+      "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+    }
+  ],
+  "callers": [],
+  "callers_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "calls_modelled": false,
+  "endpoint": {
+    "attributes": {
+      "adjudicated": 6,
+      "aliases": [],
+      "assumes": [
+        "EA-3"
+      ],
+      "conditional": false,
+      "deprecated": false,
+      "evidence": "limited",
+      "framework": "cobra",
+      "handler": "function",
+      "handler_identity": "function:main.go#runFind",
+      "hidden": false,
+      "name": "find",
+      "path": [
+        "docs",
+        "find"
+      ],
+      "program": "docs-tool",
+      "runnable": true,
+      "tier": "inferred",
+      "transport": "cli"
+    },
+    "content_hash": "sha256:46c3ea88399e018ea7bd411c58b11edac1fff7f856cd066b17a0dbfd386b897f",
+    "file": "main.go",
+    "file_state": "unchanged",
+    "ide": {
+      "column": 1,
+      "exact": true,
+      "line": 26,
+      "link": "vscode://file/{ROOT}/main.go:26:1"
+    },
+    "identity": "cli_command:main.go#CLI%20docs%20find",
+    "kind": "cli_command",
+    "level": 4,
+    "name": "CLI docs find",
+    "qualified_name": "CLI docs find",
+    "span": {
+      "end_column": 1,
+      "end_line": 26,
+      "start_column": 0,
+      "start_line": 26
+    },
+    "type": "node"
+  },
+  "evidence": "limited",
+  "evidence_label": "limited evidence: checked on 6 claims",
+  "handler": {
+    "edge": {
+      "confidence": 0.85,
+      "kind": "exposes_cli_command",
+      "provenance": "inferred"
+    },
+    "expression": null,
+    "node": {
+      "attributes": {},
+      "content_hash": "sha256:b2f857ed34d0df3afca9b3728fea1fa524ebb0b97dc8ac6a07db2226908470cc",
+      "file": "main.go",
+      "file_state": "unchanged",
+      "ide": {
+        "column": 1,
+        "exact": true,
+        "line": 26,
+        "link": "vscode://file/{ROOT}/main.go:26:1"
+      },
+      "identity": "function:main.go#runFind",
+      "kind": "function",
+      "level": 4,
+      "name": "runFind",
+      "qualified_name": "runFind",
+      "span": {
+        "end_column": 1,
+        "end_line": 28,
+        "start_column": 0,
+        "start_line": 26
+      },
+      "type": "node"
+    },
+    "state": "resolved"
+  },
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-68"
+    }
+  },
+  "near_misses": [],
+  "near_misses_incomplete": 0,
+  "openapi": null,
+  "precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "premise": {
+    "id": "EP-1",
+    "text": "Assumes the committed program is valid for the runtime that starts it: it parses, its modules resolve and load, and its build and launch options are valid."
+  },
+  "repository": "entryshared",
+  "root": null,
+  "scope": "production",
+  "shares_code": {
+    "capped": false,
+    "depth": 6,
+    "entries": [
+      {
+        "confidence": 0.85,
+        "entry_tier": "fact",
+        "file": "main.go",
+        "id": "route:main.go#ANY%20%2Fdocs%2Fsearch",
+        "kind": "route",
+        "line": 6,
+        "name": "ANY /docs/search",
+        "self_assumptions": [
+          {
+            "id": "EA-3",
+            "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+          }
+        ],
+        "shared": {
+          "file": "main.go",
+          "id": "function:main.go#search",
+          "line": 31,
+          "name": "search"
+        },
+        "steps_from_other": 2,
+        "steps_from_this": 2,
+        "tier": "inferred",
+        "transport": "http"
+      },
+      {
+        "confidence": 0.85,
+        "entry_tier": "fact",
+        "file": "main.go",
+        "id": "cli_command:main.go#CLI%20docs%20search",
+        "kind": "cli_command",
+        "line": 16,
+        "name": "docs-tool docs search",
+        "self_assumptions": [
+          {
+            "id": "EA-3",
+            "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+          }
+        ],
+        "shared": {
+          "file": "main.go",
+          "id": "function:main.go#search",
+          "line": 31,
+          "name": "search"
+        },
+        "steps_from_other": 2,
+        "steps_from_this": 2,
+        "tier": "inferred",
+        "transport": "cli"
+      },
+      {
+        "confidence": 0.85,
+        "entry_tier": "fact",
+        "file": "main.go",
+        "id": "mcp_tool:main.go#TOOL%20search_docs",
+        "kind": "mcp_tool",
+        "line": 21,
+        "name": "search_docs",
+        "self_assumptions": [
+          {
+            "id": "EA-3",
+            "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+          }
+        ],
+        "shared": {
+          "file": "main.go",
+          "id": "function:main.go#search",
+          "line": 31,
+          "name": "search"
+        },
+        "steps_from_other": 2,
+        "steps_from_this": 2,
+        "tier": "inferred",
+        "transport": "mcp"
+      }
+    ],
+    "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+  },
+  "tier": "inferred",
+  "transport": "cli"
+}

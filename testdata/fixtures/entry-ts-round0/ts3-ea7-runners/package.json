@@ -1,0 +1,16 @@
+{
+  "name": "r0-ts3-ea7-runners",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "n": "node cli.mjs",
+    "t": "tsx cli.mjs"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "tsx": "4.21.0"
+  }
+}

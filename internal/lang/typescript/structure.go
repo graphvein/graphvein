@@ -166,8 +166,21 @@ func RefuseSyntaxError(f Facts) Facts {
 	if n == 0 {
 		n = 1
 	}
-	// Such a file counts no other form.
-	f.TypeScript = &facts.TypeScriptFacts{Rejected: true}
+	// Such a file counts no other form; its entry payload stays, marked
+	// rejected (grammar row TSG-237: the claim pass reads no claim from
+	// it).
+	refused := &facts.TypeScriptFacts{Rejected: true}
+	if f.TypeScript != nil {
+		refused.EntryVersion, refused.Entry = f.TypeScript.EntryVersion, f.TypeScript.Entry
+	}
+	f.TypeScript = refused
+	if e := f.TypeScript.Entry; e != nil && !e.Rejected {
+		e.Rejected = true
+		if len(e.Refusals) == 0 || !hasRefusal(e, "TSG-237") {
+			// A missing token the detached tree cannot show.
+			e.Refusals = append(e.Refusals, facts.TSEntryRefusal{Row: EntryRefuseRows["ERROR"], Kind: "MISSING", Func: 1, Span: e.Funcs[0].Span})
+		}
+	}
 	unread(&f, unreadSyntaxError, n)
 	return f
 }
@@ -217,4 +230,14 @@ func unreadDiagnostic(file string, counts map[string]int) []contract.Diagnostic 
 		parts[i] = fmt.Sprintf("%s=%d", form, counts[form])
 	}
 	return []contract.Diagnostic{{Type: "diagnostic", File: file, Severity: "info", Code: "ts_structure_unread", Message: fmt.Sprintf("%d TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (%s)", total, strings.Join(parts, ", "))}}
+}
+
+// hasRefusal reports a refusal marker of row in an entry payload.
+func hasRefusal(e *facts.TSEntry, row string) bool {
+	for _, r := range e.Refusals {
+		if r.Row == row {
+			return true
+		}
+	}
+	return false
 }

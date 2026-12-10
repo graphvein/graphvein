@@ -1,0 +1,9 @@
+{
+  "name": "r0-tf4-yargs-factory",
+  "version": "1.0.0",
+  "private": true,
+  "bin": { "req": "req.js", "single": "single.js" },
+  "dependencies": {
+    "yargs": "17.7.2"
+  }
+}

@@ -157,9 +157,9 @@ describe("ide.line_only", () => {
 
 describe("request paths", () => {
   it("encodes identities and roots as query values", () => {
-    expect(endpointsPath({ scope: "production", root: null })).toBe("/api/v0/api/endpoints?scope=production&transport=all");
+    expect(endpointsPath({ scope: "production", root: null })).toBe("/api/v0/api/endpoints?scope=production&transport=all&tier=all");
     expect(endpointsPath({ scope: "all", root: "src/frontend" })).toBe(
-      "/api/v0/api/endpoints?scope=all&transport=all&root=src%2Ffrontend",
+      "/api/v0/api/endpoints?scope=all&transport=all&root=src%2Ffrontend&tier=all",
     );
     expect(endpointPath({ id: "route:a.ts#GET%20%2Fx", scope: "all", root: "." })).toBe(
       "/api/v0/api/endpoint?id=route%3Aa.ts%23GET%2520%252Fx&scope=all&root=.",

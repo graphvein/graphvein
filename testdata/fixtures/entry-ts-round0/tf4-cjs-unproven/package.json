@@ -1,0 +1,20 @@
+{
+  "name": "r0-tf4-cjs-unproven",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "p1": "lib/p1.js",
+    "p2": "lib/p2.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "p1": "node lib/p1.js",
+    "p2": "node lib/p2.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

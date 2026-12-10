@@ -1,0 +1,1286 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Hoisted": true,
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "yargs"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            26
+          ]
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "cli"
+          ],
+          "Span": [
+            3,
+            6,
+            3,
+            40
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        },
+        {
+          "Func": 2,
+          "Hoisted": true,
+          "Kind": "function",
+          "Names": [
+            "neverCalled"
+          ],
+          "Span": [
+            5,
+            0,
+            7,
+            1
+          ]
+        },
+        {
+          "Func": 3,
+          "Hoisted": true,
+          "Kind": "function",
+          "Names": [
+            "early"
+          ],
+          "Span": [
+            9,
+            0,
+            12,
+            1
+          ]
+        },
+        {
+          "Func": 4,
+          "Hoisted": true,
+          "Kind": "function",
+          "Names": [
+            "thrower"
+          ],
+          "Span": [
+            15,
+            0,
+            18,
+            1
+          ]
+        },
+        {
+          "Block": 5,
+          "Kind": "const",
+          "Names": [
+            "cli"
+          ],
+          "Scope": 5,
+          "Span": [
+            27,
+            8,
+            27,
+            39
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "object",
+            "Obj": 1
+          }
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "closure"
+          ],
+          "Span": [
+            30,
+            6,
+            30,
+            60
+          ],
+          "TDZ": true,
+          "Value": {
+            "Func": 6,
+            "Kind": "func"
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          35,
+          0
+        ],
+        [
+          20,
+          0,
+          22,
+          1
+        ],
+        [
+          20,
+          11,
+          22,
+          1
+        ],
+        [
+          23,
+          0,
+          25,
+          1
+        ],
+        [
+          23,
+          14,
+          25,
+          1
+        ],
+        [
+          26,
+          0,
+          29,
+          1
+        ],
+        [
+          31,
+          0,
+          33,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Kind": "if"
+        },
+        {
+          "Kind": "never",
+          "Parent": 1
+        },
+        {
+          "Kind": "loop"
+        },
+        {
+          "Kind": "never",
+          "Parent": 3
+        },
+        {
+          "Kind": "block"
+        },
+        {
+          "Kind": "loop"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ref",
+                "Ref": 2
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "yargs"
+            }
+          },
+          "Hash": "sha256:acebb1b757492a25e4efaf763172761c6f72f62ecfff795c2a4210a64702b2b0",
+          "Span": [
+            3,
+            12,
+            3,
+            40
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "number",
+                "Value": "2"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "slice",
+              "Object": {
+                "Kind": "member",
+                "Name": "argv",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "process"
+                }
+              }
+            }
+          },
+          "Hash": "sha256:874ac5623d4dfa2754fc406e2d0881c03cb26d849f6e6cdfeede8710c3971d26",
+          "Span": [
+            3,
+            18,
+            3,
+            39
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "early"
+            }
+          },
+          "Hash": "sha256:1b663fd1fa44a2afd03336e277f6f2174284e6c5fd7ba6abd7d3a6dbec683275",
+          "Span": [
+            13,
+            0,
+            13,
+            7
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 2,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "if-false"
+              },
+              {
+                "Kind": "string",
+                "Value": "literal false"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:a30dd5bbccbda1f1ee1dbf8bef20c5ebd668b5e56d8d4dd122775751d7def21f",
+          "Span": [
+            21,
+            2,
+            21,
+            42
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 4,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "while-false"
+              },
+              {
+                "Kind": "string",
+                "Value": "literal false"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:2d8c92e479a1f543abbdd84a9ea75adf6cd826807b818e9d1a6eb7b584374544",
+          "Span": [
+            24,
+            2,
+            24,
+            45
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 5,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "shadowed"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:f4f9a9cc9aef568076a089428811834318498b2a7e612789935a68205ccd700d",
+          "Span": [
+            28,
+            2,
+            28,
+            25
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 6,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "loop"
+              },
+              {
+                "Kind": "string",
+                "Value": "forever"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:dc2ad95fd6358763cfd846e32869ea8b2d3545b300c9133cf1c38ba463744f44",
+          "Span": [
+            32,
+            2,
+            32,
+            32
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "parse",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:9414a23a483396e472a47f35e0ae9d6d5f6ebd5dcfa3209f117a6fecd3f95fea",
+          "Span": [
+            34,
+            0,
+            34,
+            11
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            26
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            3,
+            0,
+            3,
+            41
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            5,
+            0,
+            7,
+            1
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            9,
+            0,
+            12,
+            1
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            13,
+            0,
+            13,
+            8
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            15,
+            0,
+            18,
+            1
+          ]
+        },
+        {
+          "Next": [
+            9
+          ],
+          "Span": [
+            20,
+            0,
+            20,
+            11
+          ]
+        },
+        {
+          "Span": [
+            21,
+            2,
+            21,
+            43
+          ]
+        },
+        {
+          "Next": [
+            11
+          ],
+          "Span": [
+            23,
+            0,
+            23,
+            14
+          ]
+        },
+        {
+          "Next": [
+            9
+          ],
+          "Span": [
+            24,
+            2,
+            24,
+            46
+          ]
+        },
+        {
+          "Next": [
+            12
+          ],
+          "Span": [
+            27,
+            2,
+            27,
+            40
+          ]
+        },
+        {
+          "Next": [
+            13
+          ],
+          "Span": [
+            28,
+            2,
+            28,
+            26
+          ]
+        },
+        {
+          "Next": [
+            14
+          ],
+          "Span": [
+            30,
+            0,
+            30,
+            61
+          ]
+        },
+        {
+          "Next": [
+            15
+          ],
+          "Span": [
+            31,
+            0,
+            31,
+            13
+          ]
+        },
+        {
+          "Next": [
+            14
+          ],
+          "Span": [
+            32,
+            2,
+            32,
+            33
+          ]
+        },
+        {
+          "Span": [
+            34,
+            0,
+            34,
+            12
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Shapes": [
+        {
+          "Form": "while_statement",
+          "Span": [
+            23,
+            0,
+            25,
+            1
+          ]
+        },
+        {
+          "Form": "while_statement",
+          "Span": [
+            31,
+            0,
+            33,
+            1
+          ]
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        35,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "yargs",
+          "Span": [
+            3,
+            12,
+            3,
+            17
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "process",
+          "Path": [
+            "argv",
+            "slice"
+          ],
+          "Span": [
+            3,
+            18,
+            3,
+            25
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "early",
+          "Span": [
+            13,
+            0,
+            13,
+            5
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            21,
+            2,
+            21,
+            5
+          ]
+        },
+        {
+          "Block": 4,
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            24,
+            2,
+            24,
+            5
+          ]
+        },
+        {
+          "Block": 5,
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            28,
+            2,
+            28,
+            5
+          ]
+        },
+        {
+          "Block": 6,
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            32,
+            2,
+            32,
+            5
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "parse"
+          ],
+          "Span": [
+            34,
+            0,
+            34,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          5,
+          23,
+          7,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "never"
+              },
+              {
+                "Kind": "string",
+                "Value": "never called"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:40c8d9cc8b9384c43790f3a217da93c82467e65eaba31593ccf4fd0bc31bdfb5",
+          "Span": [
+            6,
+            2,
+            6,
+            38
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            6,
+            2,
+            6,
+            39
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "neverCalled",
+      "Parent": 1,
+      "Span": [
+        5,
+        0,
+        7,
+        1
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            6,
+            2,
+            6,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          9,
+          17,
+          12,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "after-return"
+              },
+              {
+                "Kind": "string",
+                "Value": "after return"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:4f6cc10467450e065bf83f7b88b841bf2086bfce21564463cca0c6d925681269",
+          "Span": [
+            11,
+            2,
+            11,
+            45
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            10,
+            2,
+            10,
+            9
+          ]
+        },
+        {
+          "Span": [
+            11,
+            2,
+            11,
+            46
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "early",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            10,
+            2,
+            10,
+            9
+          ]
+        }
+      ],
+      "Span": [
+        9,
+        0,
+        12,
+        1
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            11,
+            2,
+            11,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          15,
+          26,
+          18,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "stop"
+              }
+            ],
+            "Kind": "new",
+            "Object": {
+              "Kind": "ident",
+              "Name": "Error"
+            }
+          },
+          "Hash": "sha256:98d70763fe305edecbcb058d0e903786a300d84a0f1c2fd14ce7576e2cc40585",
+          "Span": [
+            16,
+            8,
+            16,
+            25
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "after-throw"
+              },
+              {
+                "Kind": "string",
+                "Value": "after throw"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:75c7a7d5ecee8dee6cccb8ad3f42f4553f80fbbd7ba2e9b71642defdb46ff4b4",
+          "Span": [
+            17,
+            2,
+            17,
+            43
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            16,
+            2,
+            16,
+            26
+          ]
+        },
+        {
+          "Span": [
+            17,
+            2,
+            17,
+            44
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "thrower",
+      "Parent": 1,
+      "Shapes": [
+        {
+          "Form": "throw_statement",
+          "Span": [
+            16,
+            2,
+            16,
+            26
+          ]
+        }
+      ],
+      "Span": [
+        15,
+        0,
+        18,
+        1
+      ],
+      "Throws": [
+        {
+          "Span": [
+            16,
+            2,
+            16,
+            26
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "Error",
+          "Span": [
+            16,
+            12,
+            16,
+            17
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            17,
+            2,
+            17,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "Block": 5,
+      "BlockSpans": [
+        [
+          27,
+          35,
+          27,
+          37
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Kind": "method",
+      "Name": "command",
+      "Owner": -1,
+      "Params": [
+        {
+          "Names": [
+            "_"
+          ],
+          "Span": [
+            27,
+            24,
+            27,
+            33
+          ]
+        }
+      ],
+      "Parent": 1,
+      "Span": [
+        27,
+        16,
+        27,
+        37
+      ],
+      "Use": "member"
+    },
+    {
+      "BlockSpans": [
+        [
+          30,
+          16,
+          30,
+          60
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "closure"
+              },
+              {
+                "Kind": "string",
+                "Value": "never called"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:a1041c3bbc40660def1d8476e6607780f43d1a8d195f3c8c7c63b6c8147385a2",
+          "Span": [
+            30,
+            22,
+            30,
+            60
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            30,
+            22,
+            30,
+            60
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Name": "closure",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            30,
+            22,
+            30,
+            60
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "Span": [
+        30,
+        16,
+        30,
+        60
+      ],
+      "Use": "stored",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            30,
+            22,
+            30,
+            25
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "import",
+  "Libraries": [
+    "yargs"
+  ],
+  "Module": true,
+  "Modules": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "yargs",
+          "Name": "default"
+        }
+      ],
+      "Source": "yargs",
+      "Span": [
+        1,
+        0,
+        1,
+        26
+      ]
+    }
+  ],
+  "Objects": [
+    {
+      "Keys": [
+        {
+          "Func": 5,
+          "Kind": "method",
+          "Name": "command",
+          "Span": [
+            27,
+            16,
+            27,
+            37
+          ]
+        }
+      ],
+      "Span": [
+        27,
+        14,
+        27,
+        39
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1256 @@
+{
+  "base": "previous",
+  "hidden_tests": 0,
+  "impacts": [
+    {
+      "impact": {
+        "caps": [
+          "depth"
+        ],
+        "depth": 3,
+        "entry_points": [
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 2,
+            "kind": "route",
+            "node": "route:main.go#ANY%20%2Fdocs%2Fsearch",
+            "provenance": "fact",
+            "wording": "handled by the changed code"
+          },
+          {
+            "assumptions": [
+              {
+                "id": "EA-3",
+                "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+              }
+            ],
+            "claim": "may depend on",
+            "confidence": 0.85,
+            "distance": 2,
+            "kind": "cli_command",
+            "label": "docs-tool docs find",
+            "node": "cli_command:main.go#CLI%20docs%20find",
+            "provenance": "inferred",
+            "record_tier": "inferred",
+            "wording": "may be handled by the changed code"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 2,
+            "kind": "cli_command",
+            "label": "docs-tool docs search",
+            "node": "cli_command:main.go#CLI%20docs%20search",
+            "provenance": "fact",
+            "record_tier": "fact",
+            "wording": "handled by the changed code"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 3,
+            "kind": "cli_command",
+            "label": "docs-tool docs",
+            "node": "cli_command:main.go#CLI%20docs",
+            "provenance": "fact",
+            "record_tier": "fact",
+            "wording": "has this subcommand"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 2,
+            "kind": "mcp_tool",
+            "label": "search_docs",
+            "node": "mcp_tool:main.go#TOOL%20search_docs",
+            "provenance": "fact",
+            "record_tier": "fact",
+            "wording": "handled by the changed code"
+          }
+        ],
+        "paths": [
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "function",
+            "node": "function:main.go#handleSearch",
+            "provenance": "fact",
+            "relation": "I1",
+            "seed": "function:main.go#search",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 53,
+                      "end_line": 12,
+                      "start_column": 23,
+                      "start_line": 12
+                    }
+                  }
+                ],
+                "kind": "calls",
+                "provenance": "fact",
+                "relation": "I1",
+                "removed": false,
+                "source": "function:main.go#handleSearch",
+                "target": "function:main.go#search",
+                "via": null
+              }
+            ],
+            "wording": "calls the changed code"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "function",
+            "node": "function:main.go#runFind",
+            "provenance": "fact",
+            "relation": "I1",
+            "seed": "function:main.go#search",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 23,
+                      "end_line": 27,
+                      "start_column": 9,
+                      "start_line": 27
+                    }
+                  }
+                ],
+                "kind": "calls",
+                "provenance": "fact",
+                "relation": "I1",
+                "removed": false,
+                "source": "function:main.go#runFind",
+                "target": "function:main.go#search",
+                "via": null
+              }
+            ],
+            "wording": "calls the changed code"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "function",
+            "node": "function:main.go#runSearch",
+            "provenance": "fact",
+            "relation": "I1",
+            "seed": "function:main.go#search",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 22,
+                      "end_line": 17,
+                      "start_column": 9,
+                      "start_line": 17
+                    }
+                  }
+                ],
+                "kind": "calls",
+                "provenance": "fact",
+                "relation": "I1",
+                "removed": false,
+                "source": "function:main.go#runSearch",
+                "target": "function:main.go#search",
+                "via": null
+              }
+            ],
+            "wording": "calls the changed code"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "function",
+            "node": "function:main.go#toolSearch",
+            "provenance": "fact",
+            "relation": "I1",
+            "seed": "function:main.go#search",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 22,
+                      "end_line": 22,
+                      "start_column": 8,
+                      "start_line": 22
+                    }
+                  }
+                ],
+                "kind": "calls",
+                "provenance": "fact",
+                "relation": "I1",
+                "removed": false,
+                "source": "function:main.go#toolSearch",
+                "target": "function:main.go#search",
+                "via": null
+              }
+            ],
+            "wording": "calls the changed code"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.85,
+            "distance": 2,
+            "kind": "cli_command",
+            "label": "docs-tool docs find",
+            "node": "cli_command:main.go#CLI%20docs%20find",
+            "provenance": "inferred",
+            "record_tier": "inferred",
+            "relation": "I17",
+            "seed": "function:main.go#search",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 23,
+                      "end_line": 27,
+                      "start_column": 9,
+                      "start_line": 27
+                    }
+                  }
+                ],
+                "kind": "calls",
+                "provenance": "fact",
+                "relation": "I1",
+                "removed": false,
+                "source": "function:main.go#runFind",
+                "target": "function:main.go#search",
+                "via": null
+              },
+              {
+                "confidence": 0.85,
+                "entry_assumptions": [
+                  {
+                    "id": "EA-3",
+                    "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+                  }
+                ],
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 1,
+                      "end_line": 26,
+                      "start_column": 0,
+                      "start_line": 26
+                    }
+                  }
+                ],
+                "kind": "exposes_cli_command",
+                "provenance": "inferred",
+                "relation": "I17",
+                "removed": false,
+                "source": "function:main.go#runFind",
+                "target": "cli_command:main.go#CLI%20docs%20find",
+                "via": null
+              }
+            ],
+            "wording": "may be handled by the changed code"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 2,
+            "kind": "cli_command",
+            "label": "docs-tool docs search",
+            "node": "cli_command:main.go#CLI%20docs%20search",
+            "provenance": "fact",
+            "record_tier": "fact",
+            "relation": "I17",
+            "seed": "function:main.go#search",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 22,
+                      "end_line": 17,
+                      "start_column": 9,
+                      "start_line": 17
+                    }
+                  }
+                ],
+                "kind": "calls",
+                "provenance": "fact",
+                "relation": "I1",
+                "removed": false,
+                "source": "function:main.go#runSearch",
+                "target": "function:main.go#search",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 1,
+                      "end_line": 16,
+                      "start_column": 0,
+                      "start_line": 16
+                    }
+                  }
+                ],
+                "kind": "exposes_cli_command",
+                "provenance": "fact",
+                "relation": "I17",
+                "removed": false,
+                "source": "function:main.go#runSearch",
+                "target": "cli_command:main.go#CLI%20docs%20search",
+                "via": null
+              }
+            ],
+            "wording": "handled by the changed code"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 2,
+            "kind": "mcp_tool",
+            "label": "search_docs",
+            "node": "mcp_tool:main.go#TOOL%20search_docs",
+            "provenance": "fact",
+            "record_tier": "fact",
+            "relation": "I18",
+            "seed": "function:main.go#search",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 22,
+                      "end_line": 22,
+                      "start_column": 8,
+                      "start_line": 22
+                    }
+                  }
+                ],
+                "kind": "calls",
+                "provenance": "fact",
+                "relation": "I1",
+                "removed": false,
+                "source": "function:main.go#toolSearch",
+                "target": "function:main.go#search",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 1,
+                      "end_line": 21,
+                      "start_column": 0,
+                      "start_line": 21
+                    }
+                  }
+                ],
+                "kind": "exposes_tool",
+                "provenance": "fact",
+                "relation": "I18",
+                "removed": false,
+                "source": "function:main.go#toolSearch",
+                "target": "mcp_tool:main.go#TOOL%20search_docs",
+                "via": null
+              }
+            ],
+            "wording": "handled by the changed code"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 2,
+            "kind": "route",
+            "node": "route:main.go#ANY%20%2Fdocs%2Fsearch",
+            "provenance": "fact",
+            "relation": "I4",
+            "route_paths": [
+              {
+                "scope": null,
+                "template": "/docs/search",
+                "trailing_slash": false
+              }
+            ],
+            "seed": "function:main.go#search",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 53,
+                      "end_line": 12,
+                      "start_column": 23,
+                      "start_line": 12
+                    }
+                  }
+                ],
+                "kind": "calls",
+                "provenance": "fact",
+                "relation": "I1",
+                "removed": false,
+                "source": "function:main.go#handleSearch",
+                "target": "function:main.go#search",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 46,
+                      "end_line": 6,
+                      "start_column": 1,
+                      "start_line": 6
+                    }
+                  }
+                ],
+                "kind": "exposes_route",
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:main.go#handleSearch",
+                "target": "route:main.go#ANY%20%2Fdocs%2Fsearch",
+                "via": null
+              }
+            ],
+            "wording": "handled by the changed code"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 3,
+            "kind": "cli_command",
+            "label": "docs-tool docs",
+            "node": "cli_command:main.go#CLI%20docs",
+            "provenance": "fact",
+            "record_tier": "fact",
+            "relation": "I19",
+            "seed": "function:main.go#search",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 22,
+                      "end_line": 17,
+                      "start_column": 9,
+                      "start_line": 17
+                    }
+                  }
+                ],
+                "kind": "calls",
+                "provenance": "fact",
+                "relation": "I1",
+                "removed": false,
+                "source": "function:main.go#runSearch",
+                "target": "function:main.go#search",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 1,
+                      "end_line": 16,
+                      "start_column": 0,
+                      "start_line": 16
+                    }
+                  }
+                ],
+                "kind": "exposes_cli_command",
+                "provenance": "fact",
+                "relation": "I17",
+                "removed": false,
+                "source": "function:main.go#runSearch",
+                "target": "cli_command:main.go#CLI%20docs%20search",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 1,
+                      "end_line": 16,
+                      "start_column": 0,
+                      "start_line": 16
+                    }
+                  }
+                ],
+                "kind": "has_subcommand",
+                "provenance": "fact",
+                "relation": "I19",
+                "removed": false,
+                "source": "cli_command:main.go#CLI%20docs",
+                "target": "cli_command:main.go#CLI%20docs%20search",
+                "via": null
+              }
+            ],
+            "wording": "has this subcommand"
+          }
+        ],
+        "seeds": [
+          "function:main.go#search"
+        ],
+        "table_uses": [],
+        "unknowns": {
+          "blind_spots": [],
+          "gap_nodes": [],
+          "near_misses": [],
+          "not_extracted": [
+            {
+              "nodes": [],
+              "relation": "I11"
+            },
+            {
+              "nodes": [
+                "cli_command:main.go#CLI%20docs",
+                "cli_command:main.go#CLI%20docs%20find",
+                "cli_command:main.go#CLI%20docs%20search",
+                "mcp_tool:main.go#TOOL%20search_docs"
+              ],
+              "relation": "I20"
+            }
+          ],
+          "untraversed": {
+            "contains": 9,
+            "exposes_cli_command": 2,
+            "exposes_route": 1,
+            "exposes_tool": 1
+          }
+        }
+      },
+      "seed": "function:main.go#search"
+    }
+  ],
+  "items": [
+    {
+      "after": {
+        "fields": {
+          "aliases": [],
+          "assumes": null,
+          "framework": "cobra",
+          "handler": "none",
+          "handler_identity": null,
+          "name": null,
+          "path": [],
+          "program": "docs-tool",
+          "releases_read": null,
+          "tier": "fact",
+          "version_read": null
+        },
+        "file": "main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 16,
+          "start_column": 0,
+          "start_line": 16
+        }
+      },
+      "before": {
+        "fields": {
+          "aliases": [],
+          "assumes": null,
+          "framework": "cobra",
+          "handler": "none",
+          "handler_identity": null,
+          "name": null,
+          "path": [],
+          "program": "docs-tool",
+          "releases_read": null,
+          "tier": "fact",
+          "version_read": null
+        },
+        "file": "main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 16,
+          "start_column": 0,
+          "start_line": 16
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "cli_commands",
+      "hints": [],
+      "id": "cli_command:main.go#CLI",
+      "identity": "cli_command:main.go#CLI",
+      "impact_count": null,
+      "kind": "cli_command",
+      "labels": [],
+      "name": "CLI",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C19",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "aliases": [],
+          "assumes": null,
+          "framework": "cobra",
+          "handler": "none",
+          "handler_identity": null,
+          "name": "docs",
+          "path": [
+            "docs"
+          ],
+          "program": "docs-tool",
+          "releases_read": null,
+          "tier": "fact",
+          "version_read": null
+        },
+        "file": "main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 16,
+          "start_column": 0,
+          "start_line": 16
+        }
+      },
+      "before": {
+        "fields": {
+          "aliases": [],
+          "assumes": null,
+          "framework": "cobra",
+          "handler": "none",
+          "handler_identity": null,
+          "name": "docs",
+          "path": [
+            "docs"
+          ],
+          "program": "docs-tool",
+          "releases_read": null,
+          "tier": "fact",
+          "version_read": null
+        },
+        "file": "main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 16,
+          "start_column": 0,
+          "start_line": 16
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "cli_commands",
+      "hints": [],
+      "id": "cli_command:main.go#CLI%20docs",
+      "identity": "cli_command:main.go#CLI%20docs",
+      "impact_count": null,
+      "kind": "cli_command",
+      "labels": [],
+      "name": "CLI docs",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C19",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "aliases": [],
+          "assumes": [
+            "EA-3"
+          ],
+          "framework": "cobra",
+          "handler": "function",
+          "handler_identity": "function:main.go#runFind",
+          "name": "find",
+          "path": [
+            "docs",
+            "find"
+          ],
+          "program": "docs-tool",
+          "releases_read": null,
+          "tier": "inferred",
+          "version_read": null
+        },
+        "file": "main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 26,
+          "start_column": 0,
+          "start_line": 26
+        }
+      },
+      "before": {
+        "fields": {
+          "aliases": [],
+          "assumes": [
+            "EA-3"
+          ],
+          "framework": "cobra",
+          "handler": "function",
+          "handler_identity": "function:main.go#runFind",
+          "name": "find",
+          "path": [
+            "docs",
+            "find"
+          ],
+          "program": "docs-tool",
+          "releases_read": null,
+          "tier": "inferred",
+          "version_read": null
+        },
+        "file": "main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 26,
+          "start_column": 0,
+          "start_line": 26
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "cli_commands",
+      "hints": [],
+      "id": "cli_command:main.go#CLI%20docs%20find",
+      "identity": "cli_command:main.go#CLI%20docs%20find",
+      "impact_count": null,
+      "kind": "cli_command",
+      "labels": [],
+      "name": "CLI docs find",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C19",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "aliases": [],
+          "assumes": null,
+          "framework": "cobra",
+          "handler": "function",
+          "handler_identity": "function:main.go#runSearch",
+          "name": "search",
+          "path": [
+            "docs",
+            "search"
+          ],
+          "program": "docs-tool",
+          "releases_read": null,
+          "tier": "fact",
+          "version_read": null
+        },
+        "file": "main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 16,
+          "start_column": 0,
+          "start_line": 16
+        }
+      },
+      "before": {
+        "fields": {
+          "aliases": [],
+          "assumes": null,
+          "framework": "cobra",
+          "handler": "function",
+          "handler_identity": "function:main.go#runSearch",
+          "name": "search",
+          "path": [
+            "docs",
+            "search"
+          ],
+          "program": "docs-tool",
+          "releases_read": null,
+          "tier": "fact",
+          "version_read": null
+        },
+        "file": "main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 16,
+          "start_column": 0,
+          "start_line": 16
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "cli_commands",
+      "hints": [],
+      "id": "cli_command:main.go#CLI%20docs%20search",
+      "identity": "cli_command:main.go#CLI%20docs%20search",
+      "impact_count": null,
+      "kind": "cli_command",
+      "labels": [],
+      "name": "CLI docs search",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C19",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "assumes": null,
+          "destructive": null,
+          "handler": "function",
+          "handler_identity": "function:main.go#toolSearch",
+          "library": "mcp_go",
+          "name": "search_docs",
+          "read_only": null,
+          "releases_read": null,
+          "served_names": null,
+          "tier": "fact",
+          "title": null,
+          "version_read": null
+        },
+        "file": "main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 21,
+          "start_column": 0,
+          "start_line": 21
+        }
+      },
+      "before": {
+        "fields": {
+          "assumes": null,
+          "destructive": null,
+          "handler": "function",
+          "handler_identity": "function:main.go#toolSearch",
+          "library": "mcp_go",
+          "name": "search_docs",
+          "read_only": null,
+          "releases_read": null,
+          "served_names": null,
+          "tier": "fact",
+          "title": null,
+          "version_read": null
+        },
+        "file": "main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 21,
+          "start_column": 0,
+          "start_line": 21
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "mcp_tools",
+      "hints": [],
+      "id": "mcp_tool:main.go#TOOL%20search_docs",
+      "identity": "mcp_tool:main.go#TOOL%20search_docs",
+      "impact_count": null,
+      "kind": "mcp_tool",
+      "labels": [],
+      "name": "TOOL search_docs",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C21",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {},
+        "file": "main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 33,
+          "start_column": 0,
+          "start_line": 31
+        }
+      },
+      "before": {
+        "fields": {},
+        "file": "main.go",
+        "span": {
+          "end_column": 1,
+          "end_line": 33,
+          "start_column": 0,
+          "start_line": 31
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "code",
+      "hints": [],
+      "id": "function:main.go#search",
+      "identity": "function:main.go#search",
+      "impact_count": 9,
+      "kind": "function",
+      "labels": [],
+      "name": "search",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C2",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "content_hash": "sha256:cd02f72a932c8b5d53b3f80353ff3c617954dfbcfa52e500f70ceaa8a99e7058",
+          "language": "go",
+          "precision": "precise"
+        },
+        "file": "main.go"
+      },
+      "before": {
+        "fields": {
+          "content_hash": "sha256:46c3ea88399e018ea7bd411c58b11edac1fff7f856cd066b17a0dbfd386b897f",
+          "language": "go",
+          "precision": "precise"
+        },
+        "file": "main.go"
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "sha256:cd02f72a932c8b5d53b3f80353ff3c617954dfbcfa52e500f70ceaa8a99e7058",
+          "before": "sha256:46c3ea88399e018ea7bd411c58b11edac1fff7f856cd066b17a0dbfd386b897f",
+          "change": "changed",
+          "name": "content_hash"
+        }
+      ],
+      "group": "files",
+      "hints": [],
+      "id": "file:main.go",
+      "identity": "main.go",
+      "impact_count": null,
+      "kind": "file",
+      "labels": [],
+      "name": "main.go",
+      "provenance": null,
+      "reason": null,
+      "record": "file",
+      "row": "C1",
+      "test": false,
+      "wording": null
+    }
+  ],
+  "repository": "fixture",
+  "summary": {
+    "base": {
+      "dirty": null,
+      "extractor": {
+        "name": "graphvein",
+        "version": "extractors-68"
+      },
+      "finished_at": "\u003ctime-1\u003e",
+      "gaps": [],
+      "gaps_truncated": false,
+      "kind": "run",
+      "partial": false,
+      "partial_reasons": [],
+      "repository": "fixture",
+      "run": "\u003crun-1\u003e"
+    },
+    "contract_version": "T019-r10",
+    "extractor_changed": false,
+    "extractor_recheck": null,
+    "file_metadata_only": 0,
+    "groups": [
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "routes",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "client_calls",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "api_operations",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "ipc",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "server_actions",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {
+          "code": 4
+        },
+        "changes": {
+          "body_changed": 4
+        },
+        "context": 0,
+        "group": "cli_commands",
+        "hidden_tests": 0,
+        "items": 4,
+        "kinds": {
+          "cli_command": 4
+        },
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {
+          "code": 1
+        },
+        "changes": {
+          "body_changed": 1
+        },
+        "context": 0,
+        "group": "mcp_tools",
+        "hidden_tests": 0,
+        "items": 1,
+        "kinds": {
+          "mcp_tool": 1
+        },
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "migration_tables",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "model_tables",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "migrations",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {
+          "code": 1
+        },
+        "changes": {
+          "body_changed": 1
+        },
+        "context": 0,
+        "group": "code",
+        "hidden_tests": 0,
+        "items": 1,
+        "kinds": {
+          "function": 1
+        },
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "angular",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "react",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "architecture",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {
+          "code": 1
+        },
+        "changes": {
+          "changed": 1
+        },
+        "context": 1,
+        "group": "files",
+        "hidden_tests": 0,
+        "items": 1,
+        "kinds": {
+          "file": 1
+        },
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "gaps",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "other",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 1,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "unclassified",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      }
+    ],
+    "head": {
+      "dirty": null,
+      "extractor": {
+        "name": "graphvein",
+        "version": "extractors-68"
+      },
+      "finished_at": "\u003ctime-2\u003e",
+      "gaps": [],
+      "gaps_truncated": false,
+      "kind": "current",
+      "partial": false,
+      "partial_reasons": [],
+      "repository": "fixture",
+      "run": "\u003crun-2\u003e"
+    },
+    "head_commit_differs": false,
+    "locations": 0,
+    "not_extracted": [
+      "architecture"
+    ],
+    "partial": false,
+    "total": 7
+  }
+}

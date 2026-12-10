@@ -1,0 +1,17 @@
+{
+  "name": "r0-ts3-ea7-babel",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "b": "babel-node --extensions .js,.ts cli.ts"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "@babel/core": "7.28.5",
+    "@babel/node": "7.28.0",
+    "@babel/preset-env": "7.28.5",
+    "@babel/preset-typescript": "7.28.5"
+  }
+}

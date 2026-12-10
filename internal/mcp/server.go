@@ -22,6 +22,7 @@ import (
 	"io"
 	"log/slog"
 	"net/url"
+	"strings"
 	"sync"
 	"time"
 
@@ -98,6 +99,8 @@ func New(opt Options) *Server {
 		so.Project = &server.ProjectOptions{Project: *opt.Project}
 	}
 	s := &Server{opt: opt, reader: server.NewReader(so)}
+	// MC-43: the instructions name the layers of an answer.
+	tagRow("MC-43")
 	s.sdk = sdk.NewServer(&sdk.Implementation{Name: "graphvein", Version: opt.Version}, &sdk.ServerOptions{
 		Instructions: instructions,
 		Logger:       logger,
@@ -116,10 +119,30 @@ func New(opt Options) *Server {
 // instructions is what a client may show its model about the server. It
 // names the questions the tools answer and asks the agent to look for the
 // tools first, because a client that defers MCP tools behind a tool search
-// (Codex 0.171.0 does) otherwise rarely finds them. It stays short: a
-// client sends it in every session. It states nothing the tools and the
-// envelope do not.
-const instructions = "Graphvein answers questions about this codebase from a stored index: routes and their handlers, the callers of a route or function, what a change or a node reaches, tables and the code that reads or writes them, and unresolved calls. Every answer carries the index freshness, its labels, unknowns, assumptions and the caps that bound it (an empty result with a bound cap means unknown beyond the cap, not none). Absence of a result is never proof of absence. For such questions about this repository, search for and use Graphvein's tools before reading files."
+// (Codex 0.171.0 does) otherwise rarely finds them, then names the layers
+// of an answer (row MC-43). It stays short: a client sends it in every
+// session. It states nothing the tools and the envelope do not.
+var instructions = instructionsBase + " Answers come in layers, each with its own selector; a fact answer names in omitted what another layer holds." + layerLines()
+
+const instructionsBase = "Graphvein answers questions about this codebase from a stored index: routes and their handlers, the callers of a route or function, what a change or a node reaches, tables and the code that reads or writes them, and unresolved calls. Every answer carries the index freshness, its labels, unknowns, assumptions and the caps that bound it (an empty result with a bound cap means unknown beyond the cap, not none). Absence of a result is never proof of absence. For such questions about this repository, search for and use Graphvein's tools before reading files."
+
+// instructionLayers are the layers of an answer, one line each with its
+// selector (row MC-43). A later layer (what the user declares, answers
+// that fill gaps) adds its own line here.
+var instructionLayers = []string{
+	"Facts: the default; a step that is not a fact says \"may\" and names what it rests on.",
+	"Inferred CLI commands and MCP tools, and inferred details of fact ones: endpoints with tier=inferred or tier=all; each names its assumptions and evidence band. Verify one with source.",
+}
+
+// layerLines is the layers as lines of the instructions.
+func layerLines() string {
+	var b strings.Builder
+	for _, l := range instructionLayers {
+		b.WriteString("\n- ")
+		b.WriteString(l)
+	}
+	return b.String()
+}
 
 // Close releases the views' background state.
 func (s *Server) Close() { s.reader.Close() }

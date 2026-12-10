@@ -4,6 +4,8 @@
 import componentApp from "../../../internal/server/testdata/architecture-component-app.golden.json";
 import components from "../../../internal/server/testdata/architecture-components.golden.json";
 import componentsAll from "../../../internal/server/testdata/architecture-components-all.golden.json";
+import entry from "../../../internal/server/testdata/architecture-entry.golden.json";
+import entryInferred from "../../../internal/server/testdata/architecture-entry-inferred.golden.json";
 import stale from "../../../internal/server/testdata/architecture-stale.golden.json";
 import synthetic from "../../../internal/server/testdata/architecture-synthetic.golden.json";
 import chainComponentFixture from "../../../internal/server/testdata/chain-component-fixture.golden.json";
@@ -27,7 +29,7 @@ export function chainGolden(id: string): ChainResponse {
   return parseChain(structuredClone(CHAIN_GOLDENS[id]));
 }
 
-export const ARCH_GOLDENS = { components, "components-all": componentsAll, stale, synthetic } as const;
+export const ARCH_GOLDENS = { components, "components-all": componentsAll, stale, synthetic, entry, "entry-inferred": entryInferred } as const;
 
 export type ArchGoldenName = keyof typeof ARCH_GOLDENS;
 

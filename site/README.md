@@ -2,7 +2,8 @@
 
 The static website of Graphvein: a home page and the public docs, built by
 a small Go program in this folder (its own module; the only dependency is
-goldmark). Design, hosting and checks: [ADR 0091](../docs/adr/0091-project-website.md).
+goldmark). Design, hosting and checks: [ADR 0091](../docs/adr/0091-project-website.md);
+feature pages and WebP screenshots: [ADR 0105](../docs/adr/0105-website-feature-pages-and-webp.md).
 
 ## Build
 
@@ -17,10 +18,15 @@ The build reads only files of the public snapshot (paths listed in
 `scripts/public-exclude.txt` are refused) and writes nothing when a check
 fails:
 
-- every number on the home, download, status and explanation pages comes from
+- every number on the home, feature, download, status and explanation pages comes from
   `content/numbers.json`, whose quotes must appear in their evidence files;
 - every image has an entry in `content/media.json`, and screenshots and
   transcripts carry the extractor version of `internal/index/index.go`;
+- every screenshot has its WebP copies (`tools/webp.py`) at the widths
+  recorded in its entry, made from the current PNG and crop box;
+- every feature page is in one group of the map, with a card label of one
+  to four words, two or more screenshots or transcripts and a "What it
+  does not do" list;
 - no page names a private path, an internal record (the pattern of
   `scripts/check-public-tree.sh`) or, in its prose (code is skipped), how
   the work behind the project is organised; docs pages that do are listed under `withheld` in
@@ -36,11 +42,13 @@ fails:
 |---|---|
 | `site.json` | the public-repository switch (`public_repository`, on since the first release) and the site address (`site_url`, the canonical address used for canonical links and the social image) |
 | `content/home.json` | every sentence of the home page; numbers only as `{id}` placeholders |
+| `content/features.json` | the map of what Graphvein answers (groups and cards) and the feature pages (`/features/<name>/`), checked like `home.json` |
 | `content/numbers.json` | the number registry: id, text shown, evidence file, exact quote |
 | `content/media.json` | the screenshot manifest: hero, social image, terminal transcript, gallery, every image |
 | `content/docs.json` | which docs become pages, the withheld pages, the docs sidebar |
-| `media/` | screenshots (PNG), the terminal transcript and the social preview image |
+| `media/` | screenshots (PNG) and their WebP copies, the transcripts and the social preview image |
 | `theme/` | templates, style sheet, `site.js` (theme switch and screenshot lightbox), the star-count script, logo and icons |
+| `tools/webp.py` | writes the WebP copies of every screenshot and records them in `content/media.json` (Python 3 with Pillow; Go has no WebP encoder) |
 | `tools/social.cjs` | renders `media/social.png` from the lead and the hero (Node and Playwright) |
 | `tools/check-layout.cjs` | the local layout check run by `scripts/check-site.sh` |
 | `testdata/fixture/` | a small repository and site for the tests (no ignore files, no renamed paths) |
@@ -48,6 +56,11 @@ fails:
 
 To swap the hero or add gallery images, add the file to `media/` with its
 manifest entry and change `hero` or `gallery` in `content/media.json`. A
+feature page names its screenshots in `content/features.json`. After
+adding or retaking a screenshot, run `python3 site/tools/webp.py` (the
+build fails until then): pages serve the WebP copies at 800, 1200 and
+1800 px with the PNG as fallback, and the lightbox shows the largest copy
+until the PNG has loaded. A
 `crop` box (x, y, w, h in source pixels) on an entry makes the build show
 that part in the feature rows, linked to the whole screenshot.
 Screenshots come in two themes: the light entry names its twin in

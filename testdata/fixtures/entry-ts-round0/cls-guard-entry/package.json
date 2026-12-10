@@ -1,0 +1,25 @@
+{
+  "name": "r0-cls-guard-entry",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "cli": "cli.js"
+  },
+  "scripts": {
+    "tsx": "tsx tool.ts",
+    "ts-node": "ts-node -T tool.ts",
+    "babel": "babel-node --extensions .ts esm.ts"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "@babel/core": "7.28.5",
+    "@babel/node": "7.28.0",
+    "@babel/preset-env": "7.28.5",
+    "@babel/preset-typescript": "7.28.5",
+    "ts-node": "10.9.2",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  }
+}

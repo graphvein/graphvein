@@ -1,0 +1,89 @@
+{
+  "api_version": 0,
+  "callers": [],
+  "callers_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "calls_modelled": false,
+  "endpoint": {
+    "attributes": {
+      "conditional": false,
+      "handler": "unproven",
+      "handler_identity": null,
+      "library": "fastmcp",
+      "name": "lookup",
+      "runtime_changed": false,
+      "task": false,
+      "tier": "fact",
+      "title": null,
+      "transport": "mcp"
+    },
+    "content_hash": "sha256:b6774f5ca671daa1217031ae416fcc4e3e26a8861d6a414b08e16dd4e856b5f0",
+    "file": "py/entry_py/server.py",
+    "file_state": "unchanged",
+    "ide": {
+      "column": 1,
+      "exact": false,
+      "line": 11,
+      "link": "vscode://file/{ROOT}/py/entry_py/server.py:11:1"
+    },
+    "identity": "mcp_tool:py/entry_py/server.py#TOOL%20lookup",
+    "kind": "mcp_tool",
+    "level": 4,
+    "name": "TOOL lookup",
+    "qualified_name": "TOOL lookup",
+    "span": {
+      "end_column": 1,
+      "end_line": 11,
+      "start_column": 0,
+      "start_line": 11
+    },
+    "type": "node"
+  },
+  "handler": {
+    "edge": null,
+    "expression": null,
+    "node": null,
+    "state": "unresolved"
+  },
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-68"
+    }
+  },
+  "near_misses": [],
+  "near_misses_incomplete": 0,
+  "openapi": null,
+  "precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "premise": {
+    "id": "EP-1",
+    "text": "Assumes the committed program is valid for the runtime that starts it: it parses, its modules resolve and load, and its build and launch options are valid."
+  },
+  "repository": "entry",
+  "root": null,
+  "scope": "production",
+  "shares_code": {
+    "capped": false,
+    "depth": 6,
+    "entries": [],
+    "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+  },
+  "tier": "fact",
+  "transport": "mcp"
+}

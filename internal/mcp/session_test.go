@@ -222,14 +222,56 @@ func TestSessionGoldens(t *testing.T) {
 		})
 		restore()
 		golden.Check(t, filepath.Join("testdata", "session-entry.golden.json"), entrySession)
-		// API row EF-30: with no family merged (this release), the same
-		// store answers not_extracted for both transports, never 0.
+		// T104 tiers (MC-38, MC-39): the synthetic inferred records.
+		troot := indexTieredEntryFixture(t, w, "entrytiers")
+		restore = entrypoint.SetTransportsRead(entrypoint.TransportCLI, entrypoint.TransportMCP)
+		tierSession := runSession(t, Options{Root: troot, Repository: "entrytiers", Store: s, Version: "test", Now: fixedNow, FreshnessReuse: time.Hour}, troot, []toolCall{
+			{"endpoints", args("transport", "cli", "tier", "all")},
+			{"endpoints", args("transport", "mcp", "tier", "inferred", "scope", "all")},
+			{"endpoints", args("transport", "cli")},
+			{"endpoints", args("transport", "mcp", "scope", "all")},
+			{"endpoints", args("transport", "cli", "tier", "facts")},
+			{"endpoints", args("transport", "http", "tier", "all")},
+			{"endpoint", args("target", "CLI serve debug")},
+			{"chain", args("target", "CLI serve debug")},
+			{"chain", args("target", "runServe", "direction", "up")},
+			{"endpoint", args("target", "CLI serve debug", "depth", 2)},
+			{"endpoint", args("target", "CLI serve", "depth", 11)},
+		})
+		restore()
+		golden.Check(t, filepath.Join("testdata", "session-entry-tiers.golden.json"), tierSession)
+		// MC-41, MC-42: a repository whose every command and tool is
+		// inferred: the fact answers are empty and name what they leave
+		// out; the overview has the inferred component kinds (CK10, CK11).
+		oroot := indexInferredOnlyEntryFixture(t, w, "entryinferred")
+		restore = entrypoint.SetTransportsRead(entrypoint.TransportCLI, entrypoint.TransportMCP)
+		inferredOnly := runSession(t, Options{Root: oroot, Repository: "entryinferred", Store: s, Version: "test", Now: fixedNow, FreshnessReuse: time.Hour}, oroot, []toolCall{
+			{"endpoints", args("transport", "cli")},
+			{"endpoints", args("transport", "mcp", "tier", "all")},
+			{"overview", args()},
+		})
+		restore()
+		golden.Check(t, filepath.Join("testdata", "session-entry-inferred-only.golden.json"), inferredOnly)
+		checkEntryImpactStep(t)
+		// API row EF-30: with no family merged (the override hides the
+		// merged Go family), the same store answers not_extracted for both
+		// transports, never 0.
+		restore = entrypoint.SetTransportsRead()
 		notExtracted := runSession(t, Options{Root: eroot, Repository: "entry", Store: s, Version: "test", Now: fixedNow, FreshnessReuse: time.Hour}, eroot, []toolCall{
 			{"endpoints", args("transport", "cli")},
 			{"endpoints", args("transport", "mcp")},
 			{"unresolved", args("transport", "mcp")},
 		})
+		restore()
 		golden.Check(t, filepath.Join("testdata", "session-entry-not-extracted.golden.json"), notExtracted)
+		// API row EF-36 with the Go family merged: the fixture holds Go
+		// code beside Python, Rust and JavaScript code, so the answers list
+		// the records and add the unknown languages_not_read (MC-34..MC-36).
+		mixed := runSession(t, Options{Root: eroot, Repository: "entry", Store: s, Version: "test", Now: fixedNow, FreshnessReuse: time.Hour}, eroot, []toolCall{
+			{"endpoints", args("transport", "cli")},
+			{"unresolved", args("transport", "mcp")},
+		})
+		golden.Check(t, filepath.Join("testdata", "session-entry-mixed.golden.json"), mixed)
 
 		// The change-impact fixture: schema (a sqlx migration set and a
 		// SQLModel model), code-to-table access (fact, inferred and
@@ -417,9 +459,19 @@ func gitIn(t *testing.T, dir string, args ...string) {
 }
 
 // TestInstructionsShort keeps the server instructions within the budget a
-// client pays in every session (the session goldens fix the text itself).
+// client pays in every session (the session goldens fix the text itself):
+// 600 bytes for the questions and the envelope, and 200 bytes per layer
+// line (row MC-43).
 func TestInstructionsShort(t *testing.T) {
-	if n := len(instructions); n > 600 {
-		t.Errorf("server instructions are %d bytes, want at most 600", n)
+	if n := len(instructionsBase); n > 600 {
+		t.Errorf("server instructions are %d bytes before the layers, want at most 600", n)
+	}
+	for _, l := range instructionLayers {
+		if len(l) > 200 {
+			t.Errorf("layer line %q is %d bytes, want at most 200", l, len(l))
+		}
+	}
+	if n, want := len(instructions), 700+200*len(instructionLayers); n > want {
+		t.Errorf("server instructions are %d bytes, want at most %d", n, want)
 	}
 }

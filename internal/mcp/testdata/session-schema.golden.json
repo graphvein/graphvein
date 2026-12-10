@@ -17,11 +17,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "state": "fresh"
         },
@@ -44,11 +44,11 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-67",
+              "extractor_current": "extractors-68",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-67"
+              "indexer_version": "extractors-68"
             },
             "indexed": true,
             "kind": "index",
@@ -89,11 +89,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -1123,11 +1123,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -1180,11 +1180,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -1385,11 +1385,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -1544,11 +1544,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -1599,11 +1599,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -1668,11 +1668,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -2107,11 +2107,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -2828,11 +2828,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -3014,7 +3014,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-67"
+              "version": "extractors-68"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [],
@@ -3025,7 +3025,7 @@
             "repository": "fixture",
             "run": "\u003crun-1\u003e"
           },
-          "contract_version": "T019-r9",
+          "contract_version": "T019-r10",
           "extractor_changed": false,
           "extractor_recheck": null,
           "file_metadata_only": 21,
@@ -3332,7 +3332,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-67"
+              "version": "extractors-68"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [
@@ -3348,8 +3348,6 @@
           "head_commit_differs": false,
           "locations": 0,
           "not_extracted": [
-            "cli_commands",
-            "mcp_tools",
             "architecture"
           ],
           "partial": true,
@@ -3367,8 +3365,6 @@
           },
           {
             "data": [
-              "cli_commands",
-              "mcp_tools",
               "architecture"
             ],
             "kind": "not_extracted",
@@ -3399,11 +3395,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -3557,7 +3553,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-67"
+              "version": "extractors-68"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [],
@@ -3568,7 +3564,7 @@
             "repository": "fixture",
             "run": "\u003crun-1\u003e"
           },
-          "contract_version": "T019-r9",
+          "contract_version": "T019-r10",
           "extractor_changed": false,
           "extractor_recheck": null,
           "file_metadata_only": 21,
@@ -3875,7 +3871,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-67"
+              "version": "extractors-68"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [
@@ -3891,8 +3887,6 @@
           "head_commit_differs": false,
           "locations": 0,
           "not_extracted": [
-            "cli_commands",
-            "mcp_tools",
             "architecture"
           ],
           "partial": true,
@@ -3910,8 +3904,6 @@
           },
           {
             "data": [
-              "cli_commands",
-              "mcp_tools",
               "architecture"
             ],
             "kind": "not_extracted",
@@ -3942,11 +3934,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -4129,7 +4121,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-67"
+              "version": "extractors-68"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [],
@@ -4141,7 +4133,7 @@
             "repository": "fixture",
             "run": "\u003crun-1\u003e"
           },
-          "contract_version": "T019-r9",
+          "contract_version": "T019-r10",
           "extractor_changed": false,
           "extractor_recheck": null,
           "file_metadata_only": 21,
@@ -4448,7 +4440,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-67"
+              "version": "extractors-68"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [
@@ -4464,8 +4456,6 @@
           "head_commit_differs": false,
           "locations": 0,
           "not_extracted": [
-            "cli_commands",
-            "mcp_tools",
             "architecture"
           ],
           "partial": true,
@@ -4483,8 +4473,6 @@
           },
           {
             "data": [
-              "cli_commands",
-              "mcp_tools",
               "architecture"
             ],
             "kind": "not_extracted",
@@ -4524,11 +4512,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -4585,11 +4573,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -4645,11 +4633,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -4731,6 +4719,7 @@
           }
         ],
         "summary": {
+          "entry_points": [],
           "seeds": [
             "function:server/items.ts#formatRow"
           ]
@@ -4821,11 +4810,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -4942,6 +4931,7 @@
           }
         ],
         "summary": {
+          "entry_points": [],
           "seeds": [
             "column:models/app/models.py#Hero.age"
           ]
@@ -5021,11 +5011,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -5068,11 +5058,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -5118,11 +5108,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -5413,11 +5403,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -5563,11 +5553,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -5732,11 +5722,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -5806,6 +5796,7 @@
         "repository": "fixture",
         "request": {
           "cursor": "",
+          "depth": 6,
           "detail": "compact",
           "limit": 50,
           "match": "served_path",
@@ -5947,6 +5938,12 @@
               },
               "security_schemes": []
             },
+            "shares_code": {
+              "capped": false,
+              "depth": 6,
+              "entries": [],
+              "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+            },
             "transport": "http"
           }
         ],
@@ -5957,6 +5954,11 @@
             "kind": "shape_partial",
             "row": "MC-12",
             "text": "responses: statuses read from code; errors thrown by called functions, error middleware and unread calls may add others"
+          },
+          {
+            "kind": "shares_code_lower_bound",
+            "row": "MC-40",
+            "text": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
           }
         ]
       },
@@ -5982,11 +5984,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -6043,6 +6045,7 @@
         "repository": "fixture",
         "request": {
           "cursor": "",
+          "depth": 6,
           "detail": "full",
           "limit": 50,
           "match": "served_path",
@@ -6271,6 +6274,12 @@
               "security_schemes": [],
               "version": 1
             },
+            "shares_code": {
+              "capped": false,
+              "depth": 6,
+              "entries": [],
+              "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+            },
             "transport": "http"
           }
         ],
@@ -6281,6 +6290,11 @@
             "kind": "shape_partial",
             "row": "MC-12",
             "text": "responses: statuses read from code; errors thrown by called functions, error middleware and unread calls may add others"
+          },
+          {
+            "kind": "shares_code_lower_bound",
+            "row": "MC-40",
+            "text": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
           }
         ]
       },
@@ -6314,11 +6328,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -6467,11 +6481,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -6565,7 +6579,7 @@
         "listChanged": true
       }
     },
-    "instructions": "Graphvein answers questions about this codebase from a stored index: routes and their handlers, the callers of a route or function, what a change or a node reaches, tables and the code that reads or writes them, and unresolved calls. Every answer carries the index freshness, its labels, unknowns, assumptions and the caps that bound it (an empty result with a bound cap means unknown beyond the cap, not none). Absence of a result is never proof of absence. For such questions about this repository, search for and use Graphvein's tools before reading files.",
+    "instructions": "Graphvein answers questions about this codebase from a stored index: routes and their handlers, the callers of a route or function, what a change or a node reaches, tables and the code that reads or writes them, and unresolved calls. Every answer carries the index freshness, its labels, unknowns, assumptions and the caps that bound it (an empty result with a bound cap means unknown beyond the cap, not none). Absence of a result is never proof of absence. For such questions about this repository, search for and use Graphvein's tools before reading files. Answers come in layers, each with its own selector; a fact answer names in omitted what another layer holds.\n- Facts: the default; a step that is not a fact says \"may\" and names what it rests on.\n- Inferred CLI commands and MCP tools, and inferred details of fact ones: endpoints with tier=inferred or tier=all; each names its assumptions and evidence band. Verify one with source.",
     "protocolVersion": "2025-06-18",
     "serverInfo": {
       "name": "graphvein",
@@ -6649,7 +6663,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "The full path from UI code and client calls through routes and handlers to tables, up (towards callers), down (towards callees and tables) or both, from a node or a component: members per step with the edge wording, row and tier (fact or inferred with the weakest confidence), table edges with their access verification. Depth default 6, at most 10; bound caps, '? not modelled' ends and edges not followed are reported. An end is never 'unused'.",
+      "description": "The full path from UI code and client calls through routes and handlers to tables, up (towards callers), down (towards callees and tables) or both, from a node or a component: members per step with the edge wording, row and tier (fact or inferred with the weakest confidence), table edges with their access verification. Depth default 6, at most 10; bound caps, '? not modelled' ends and edges not followed are reported. An end is never 'unused'. A step through an inferred CLI command or MCP tool says 'may' and names the assumptions to verify.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -6714,7 +6728,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "What a changed item (or group) reaches: paths 'depends on' (fact) or 'may depend on' (inferred, confidence = weakest step), never 'breaks', depth default 3, at most 10; blind spots, near misses, gaps, table uses (a lower bound) and caps; in project mode across repositories through stored links, each with its assumption.",
+      "description": "What a changed item (or group) reaches: paths 'depends on' (fact) or 'may depend on' (inferred, confidence = weakest step), never 'breaks', depth default 3, at most 10; blind spots, near misses, gaps, table uses (a lower bound) and caps; in project mode across repositories through stored links, each with its assumption. A step through an inferred CLI command or MCP tool names the assumptions to verify.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -6850,13 +6864,17 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "What does this route do? Handler, request and response shape by section state, callers with their stored edges and match, and near misses (candidates, never callers). target: identity, 'METHOD /path' as served, or a name.",
+      "description": "What does this route do? Handler, request and response shape by section state, callers with their stored edges and match, and near misses (candidates, never callers). target: identity, 'METHOD /path' as served, or a name. A CLI command or MCP tool states its tier first: fact, or inferred with the assumptions to verify; a fact one's inferred details come apart with theirs.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "cursor": {
             "description": "next_cursor of a previous page",
             "type": "string"
+          },
+          "depth": {
+            "description": "chain depth of shares_code, the other entry points whose handlers reach the same functions (1 to 10; default the repository's ui.chain_depth, else 6)",
+            "type": "integer"
           },
           "detail": {
             "description": "compact (default: shape states and field names and types) or full (every shape item with its provenance, OpenAPI operation attributes)",
@@ -6911,7 +6929,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead'.",
+      "description": "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead'. CLI commands and MCP tools come in tiers: fact (default) holds by the code alone, inferred only under named assumptions, each naming what to verify (assumption texts, evidence band); a fact answer counts what it leaves out in omitted.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -6943,8 +6961,12 @@
             "description": "production (default), test or all",
             "type": "string"
           },
+          "tier": {
+            "description": "cli and mcp only: fact (default: records that hold by the audited forms alone), inferred (records that hold only under the named assumptions, each with its assumption texts) or all (both, each row marked)",
+            "type": "string"
+          },
           "transport": {
-            "description": "http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools); cli and mcp are not extracted in this release (no CLI framework or MCP SDK is read)",
+            "description": "http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
             "type": "string"
           }
         },
@@ -7038,7 +7060,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "What depends on this code? Stored dependents up to depth (default 3; at most 10): 'depends on' for a fact path, 'may depend on' for an inferred one, never 'breaks'; blind spots are possibly missing callers, never results.",
+      "description": "What depends on this code? Stored dependents up to depth (default 3; at most 10): 'depends on' for a fact path, 'may depend on' for an inferred one, never 'breaks'; blind spots are possibly missing callers, never results. A path through an inferred CLI command or MCP tool names the assumptions to verify.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {

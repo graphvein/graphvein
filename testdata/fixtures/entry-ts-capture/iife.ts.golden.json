@@ -1,0 +1,726 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Hoisted": true,
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "Command"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            36
+          ]
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "stored"
+          ],
+          "Span": [
+            13,
+            6,
+            13,
+            38
+          ],
+          "TDZ": true,
+          "Value": {
+            "Func": 4,
+            "Kind": "func"
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          16,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Func": 2,
+              "Kind": "func"
+            }
+          },
+          "Hash": "sha256:0b90badaeb37a390a8fe66ca7cc6bf69d2cc6b7d1931103c1a4751bd35121a09",
+          "Span": [
+            3,
+            0,
+            7,
+            4
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Func": 3,
+              "Kind": "func"
+            }
+          },
+          "Hash": "sha256:d698bf89f92a485379be9b91aefe7b49a4e9e2daa30151e3ba25602c84b01b30",
+          "Span": [
+            9,
+            0,
+            11,
+            4
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Func": 5,
+                "Kind": "func"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "forEach",
+              "Object": {
+                "Args": [
+                  {
+                    "Kind": "number",
+                    "Value": "1"
+                  },
+                  {
+                    "Kind": "number",
+                    "Value": "2"
+                  }
+                ],
+                "Kind": "array"
+              }
+            }
+          },
+          "Hash": "sha256:c778282ebc678ca7422ec907800d6084c6274d54fee572ee98116a9b0269fac3",
+          "Span": [
+            14,
+            0,
+            14,
+            37
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            36
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            3,
+            0,
+            7,
+            5
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            9,
+            0,
+            11,
+            5
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            13,
+            0,
+            13,
+            39
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            14,
+            0,
+            14,
+            38
+          ]
+        },
+        {
+          "Span": [
+            15,
+            0,
+            15,
+            24
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        16,
+        0
+      ]
+    },
+    {
+      "Bindings": [
+        {
+          "Kind": "const",
+          "Names": [
+            "program"
+          ],
+          "Span": [
+            4,
+            8,
+            4,
+            31
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          3,
+          13,
+          7,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "new",
+            "Object": {
+              "Kind": "ident",
+              "Name": "Command"
+            }
+          },
+          "Hash": "sha256:52140a632fe7b1bbd98b6fea9e7f387586933b8c6dd9f54c1d7ac628e2f050ef",
+          "Span": [
+            4,
+            18,
+            4,
+            31
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "iife"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:637b1c8905437d978ab1802c58fb31378dbaa62f7a0ac38c415a0010bd23a241",
+          "Span": [
+            5,
+            2,
+            5,
+            25
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "parse",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:6e53d0cedd038ff14e21aec7537faa88686ecb9c7a217315aa3978153064dca1",
+          "Span": [
+            6,
+            2,
+            6,
+            17
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            4,
+            2,
+            4,
+            32
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            5,
+            2,
+            5,
+            26
+          ]
+        },
+        {
+          "Span": [
+            6,
+            2,
+            6,
+            18
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Parent": 1,
+      "Span": [
+        3,
+        1,
+        7,
+        1
+      ],
+      "Use": "called",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "Command",
+          "Span": [
+            4,
+            22,
+            4,
+            29
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            5,
+            2,
+            5,
+            9
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "parse"
+          ],
+          "Span": [
+            6,
+            2,
+            6,
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          9,
+          7,
+          11,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "new",
+            "Object": {
+              "Kind": "ident",
+              "Name": "Command"
+            }
+          },
+          "Hash": "sha256:52140a632fe7b1bbd98b6fea9e7f387586933b8c6dd9f54c1d7ac628e2f050ef",
+          "Span": [
+            10,
+            2,
+            10,
+            15
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "parse",
+              "Object": {
+                "Kind": "ref",
+                "Ref": 1
+              }
+            }
+          },
+          "Hash": "sha256:ad1efc0e2ee4f4a70d04adc57ba1f1446187213f93f9fe14c93bacdf01f676de",
+          "Span": [
+            10,
+            2,
+            10,
+            23
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            10,
+            2,
+            10,
+            24
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 1,
+      "Span": [
+        9,
+        1,
+        11,
+        1
+      ],
+      "Use": "called",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "Command",
+          "Span": [
+            10,
+            6,
+            10,
+            13
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          13,
+          36,
+          13,
+          38
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "stored",
+      "Parent": 1,
+      "Span": [
+        13,
+        15,
+        13,
+        38
+      ],
+      "Use": "stored"
+    },
+    {
+      "BlockSpans": [
+        [
+          14,
+          15,
+          14,
+          36
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 3,
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "n"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "log",
+              "Object": {
+                "Kind": "ident",
+                "Name": "console"
+              }
+            }
+          },
+          "Hash": "sha256:a797df503a5f58cd694d8ddbfa27ac1d1ead9c85c1819b6c72f0ead011bfecdc",
+          "Span": [
+            14,
+            22,
+            14,
+            36
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            14,
+            22,
+            14,
+            36
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Params": [
+        {
+          "Names": [
+            "n"
+          ],
+          "Span": [
+            14,
+            16,
+            14,
+            17
+          ]
+        }
+      ],
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            14,
+            22,
+            14,
+            36
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "Span": [
+        14,
+        15,
+        14,
+        36
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "console",
+          "Path": [
+            "log"
+          ],
+          "Span": [
+            14,
+            22,
+            14,
+            29
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "n",
+          "Span": [
+            14,
+            34,
+            14,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          15,
+          21,
+          15,
+          23
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 1,
+      "Span": [
+        15,
+        15,
+        15,
+        23
+      ],
+      "Use": "exported"
+    }
+  ],
+  "Gate": "import",
+  "Libraries": [
+    "commander"
+  ],
+  "Module": true,
+  "Modules": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "Command",
+          "Name": "Command"
+        }
+      ],
+      "Source": "commander",
+      "Span": [
+        1,
+        0,
+        1,
+        36
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "export_default",
+      "Span": [
+        15,
+        0,
+        15,
+        24
+      ],
+      "Value": {
+        "Func": 6,
+        "Kind": "func"
+      }
+    }
+  ]
+}

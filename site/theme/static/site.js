@@ -64,8 +64,10 @@
 })();
 
 // 2. Screenshot lightbox. Opens a feature screenshot in a lightbox: the
-// whole, full-resolution image over a dark backdrop, in the same theme
-// variant as the thumbnail that was clicked. Closes on Esc, the close
+// whole image over a dark backdrop, in the same theme variant as the
+// thumbnail that was clicked. It shows the largest WebP copy at once (the
+// link's data-preview) and swaps in the full-resolution PNG when that has
+// loaded. Closes on Esc, the close
 // button or a click outside the image, and returns focus to the link that
 // opened it. Without this script each screenshot is a plain link to the
 // image.
@@ -89,7 +91,11 @@
     var cap = document.createElement('figcaption');
     fig.appendChild(img);
     fig.appendChild(cap);
+    var state = document.createElement('p');
+    state.className = 'lb-state';
+    state.setAttribute('aria-live', 'polite');
     dialog.appendChild(close);
+    dialog.appendChild(state);
     dialog.appendChild(fig);
     dialog.addEventListener('click', function (e) {
       if (e.target === dialog || e.target === fig) dialog.close();
@@ -100,16 +106,43 @@
     document.body.appendChild(dialog);
   }
 
+  // imageURL returns a link's image address if it is one of the site's
+  // own images (a path on this site ending in .png or .webp, made only of
+  // letters, digits, '.', '_', '-' and '/'), else ''. The lightbox never
+  // loads an address read from the page that could name a script, another
+  // site or markup; such a link opens as a plain link.
+  function imageURL(value) {
+    if (!value || !/^\/(?!\/)[A-Za-z0-9._\/-]+\.(?:png|webp)$/.test(value)) return '';
+    return encodeURI(value);
+  }
+
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var link = e.target.closest && e.target.closest('a.zoom');
     if (!link) return;
+    var full = imageURL(link.getAttribute('href'));
+    if (!full) return;
+    var preview = imageURL(link.getAttribute('data-preview'));
     e.preventDefault();
     if (!dialog) build();
     opener = link;
     var thumb = link.querySelector('img');
     var img = dialog.querySelector('img');
-    img.src = link.getAttribute('href');
+    var state = dialog.querySelector('.lb-state');
+    img.src = preview || full;
+    state.textContent = '';
+    if (preview) {
+      state.textContent = 'Loading full quality…';
+      var hi = new Image();
+      hi.onload = function () {
+        // Unless the lightbox was closed or opened on another screenshot.
+        if (opener === link && dialog.open) {
+          img.src = full;
+          state.textContent = '';
+        }
+      };
+      hi.src = full;
+    }
     img.alt = thumb ? thumb.alt : '';
     var fig = link.closest('figure');
     var caption = fig && fig.querySelector('figcaption');

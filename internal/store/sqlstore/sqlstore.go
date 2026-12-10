@@ -494,7 +494,9 @@ func (t *transaction) Commit(ctx context.Context) error {
 		}
 	}
 	if !t.preserveFactCache {
-		if err := t.exec(ctx, "DELETE FROM fact_cache WHERE repository=$1 AND path NOT IN (SELECT path FROM files WHERE repository=$1)", t.run.Header.Repository); err != nil {
+		// Entries of link-time passes (store.LinkCachePath: a path that
+		// starts with "/", which no file has) have no file row and stay.
+		if err := t.exec(ctx, "DELETE FROM fact_cache WHERE repository=$1 AND path NOT LIKE '/%' AND path NOT IN (SELECT path FROM files WHERE repository=$1)", t.run.Header.Repository); err != nil {
 			return err
 		}
 	}

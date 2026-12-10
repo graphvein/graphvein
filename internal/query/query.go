@@ -39,6 +39,9 @@ type Result struct {
 	Path       []contract.Edge `json:"path"`
 	Provenance string          `json:"provenance,omitempty"`
 	Confidence *float64        `json:"confidence,omitempty"`
+	// EntryAssumptions are the assumptions of the inferred CLI commands
+	// and MCP tools the path's inferred steps rest on (EntryAssumption).
+	EntryAssumptions []EntryAssumption `json:"entry_assumptions,omitempty"`
 }
 
 // Response is the stable CLI JSON envelope, including unsuccessful target lookup.
@@ -313,6 +316,10 @@ func Execute(ctx context.Context, s store.Store, opt Options) (Response, error) 
 			}
 			if result.Provenance != "" {
 				result.Confidence = &confidence
+				result.EntryAssumptions = entryAssumptions(p, func(id string) (contract.Node, bool) {
+					n, ok := byID[id]
+					return n, ok
+				})
 			}
 			out.Results = append(out.Results, result)
 			files[n.File] = true

@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -111,37 +112,23 @@ func TestEntryPointGoldens(t *testing.T) {
 	}
 }
 
-// TestEntryNotExtracted is row EF-30: while no language family that reads
-// CLI commands or MCP tools is merged, transport=all leaves both out and
-// transport=cli or mcp answers not_extracted with a null count and no
-// rows, even with records in the store, never a count of 0.
+// TestEntryNotExtracted is row EF-30: while no language family reads CLI
+// commands or MCP tools (the override hides the merged Go family),
+// transport=all leaves both out and transport=cli or mcp answers
+// not_extracted with a null count and no rows, even with records in the
+// store, never a count of 0. With the Go and TypeScript families merged,
+// a repository with neither Go nor TypeScript or JavaScript code answers
+// the same (its Python and Rust code is not read), with the reason naming
+// the languages that are read.
 func TestEntryNotExtracted(t *testing.T) {
 	backends(t, func(t *testing.T, w, s store.Store) {
 		root := entryFixtureRoot(t)
 		ingestEntryFixture(t, root, w)
 		opt := testOptions(root, s)
 		opt.Repository = entryRepo
-		for _, path := range []string{"/api/v0/api/endpoints", "/api/v0/api/endpoints?transport=all&scope=all"} {
-			rec := get(t, opt, http.MethodGet, path, nil)
-			if rec.Code != http.StatusOK {
-				t.Fatalf("%s: status %d %s", path, rec.Code, rec.Body.String())
-			}
-			var body struct {
-				Transports []struct {
-					Transport string `json:"transport"`
-				} `json:"transports"`
-			}
-			if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
-				t.Fatal(err)
-			}
-			var names []string
-			for _, tr := range body.Transports {
-				names = append(names, tr.Transport)
-			}
-			if want := []string{"http", "tauri_ipc", "server_action"}; !slices.Equal(names, want) {
-				t.Errorf("%s: transports %v, want %v", path, names, want)
-			}
-		}
+		restore := entrypoint.SetTransportsRead()
+		defer restore()
+		checkEntryTransports(t, opt, []string{"http", "tauri_ipc", "server_action"})
 		for _, name := range []string{"cli", "mcp"} {
 			path := "/api/v0/api/endpoints?transport=" + name + "&scope=all"
 			rec := get(t, opt, http.MethodGet, path, nil)
@@ -150,7 +137,84 @@ func TestEntryNotExtracted(t *testing.T) {
 			}
 			golden.CheckRoot(t, filepath.Join("testdata", "api-endpoints-"+name+"-not-extracted.golden.json"), normalizeAPI(t, rec.Body.Bytes()), root)
 		}
+		restore()
+
+		// The Go and TypeScript families are merged; a repository without
+		// Go, TypeScript or JavaScript code.
+		noGo := t.TempDir()
+		if err := os.CopyFS(noGo, os.DirFS("../../testdata/fixtures/entry-manifests")); err != nil {
+			t.Fatal(err)
+		}
+		for _, dir := range []string{"go", "js"} {
+			if err := os.RemoveAll(filepath.Join(noGo, dir)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		const repo = "entry-nogo"
+		indexRepository(t, noGo, w, repo)
+		opt = testOptions(noGo, s)
+		opt.Repository = repo
+		checkEntryTransports(t, opt, []string{"http", "tauri_ipc", "server_action"})
+		for _, name := range []string{"cli", "mcp"} {
+			path := "/api/v0/api/endpoints?transport=" + name + "&scope=all"
+			rec := get(t, opt, http.MethodGet, path, nil)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("%s: status %d %s", path, rec.Code, rec.Body.String())
+			}
+			golden.CheckRoot(t, filepath.Join("testdata", "api-endpoints-"+name+"-not-extracted-no-go.golden.json"), normalizeAPI(t, rec.Body.Bytes()), noGo)
+		}
 	})
+}
+
+// TestEntryMixedRepository is row EF-36: with the Go and TypeScript
+// families merged, a repository with Go and JavaScript code beside Python
+// and Rust code lists its records (here the fixture's synthetic ones,
+// which stand for them), counts them in transport=all, and names the
+// languages its list leaves out (languages_not_read, partial), so a count
+// is never a bare "none" for the code that is not read.
+func TestEntryMixedRepository(t *testing.T) {
+	backends(t, func(t *testing.T, w, s store.Store) {
+		root := entryFixtureRoot(t)
+		ingestEntryFixture(t, root, w)
+		opt := testOptions(root, s)
+		opt.Repository = entryRepo
+		checkEntryTransports(t, opt, []string{"http", "tauri_ipc", "server_action", "cli", "mcp"})
+		for _, name := range []string{"cli", "mcp"} {
+			path := "/api/v0/api/endpoints?transport=" + name + "&scope=all"
+			rec := get(t, opt, http.MethodGet, path, nil)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("%s: status %d %s", path, rec.Code, rec.Body.String())
+			}
+			golden.CheckRoot(t, filepath.Join("testdata", "api-endpoints-"+name+"-mixed.golden.json"), normalizeAPI(t, rec.Body.Bytes()), root)
+		}
+	})
+}
+
+// checkEntryTransports checks the transports of transport=all (and of no
+// transport parameter).
+func checkEntryTransports(t *testing.T, opt Options, want []string) {
+	t.Helper()
+	for _, path := range []string{"/api/v0/api/endpoints", "/api/v0/api/endpoints?transport=all&scope=all"} {
+		rec := get(t, opt, http.MethodGet, path, nil)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s: status %d %s", path, rec.Code, rec.Body.String())
+		}
+		var body struct {
+			Transports []struct {
+				Transport string `json:"transport"`
+			} `json:"transports"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		var names []string
+		for _, tr := range body.Transports {
+			names = append(names, tr.Transport)
+		}
+		if !slices.Equal(names, want) {
+			t.Errorf("%s: transports %v, want %v", path, names, want)
+		}
+	}
 }
 
 // TestEntryServerRows keeps the server and web sections of the entry point
@@ -168,6 +232,27 @@ func TestEntryServerRows(t *testing.T) {
 	for _, id := range entrytest.SectionRows(t, doc, "### Web rows") {
 		if !strings.Contains(string(web), id) {
 			t.Errorf("web row %s is named by no web test", id)
+		}
+	}
+	// The API page's CLI and MCP tabs (EF-100..EF-149): every row is named
+	// by a test of EntryView.test.tsx, and no test names a row the table
+	// does not list.
+	tabs, err := os.ReadFile(filepath.Join(entrytest.RepoRoot(t), "web", "src", "sections", "api", "EntryView.test.tsx"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pageRows := entrytest.SectionRows(t, doc, "### API page rows")
+	if len(pageRows) == 0 {
+		t.Fatal("no API page rows in the document")
+	}
+	for _, id := range pageRows {
+		if !strings.Contains(string(tabs), `"`+id+`:`) {
+			t.Errorf("API page row %s is named by no test", id)
+		}
+	}
+	for _, m := range regexp.MustCompile(`"(EF-1[0-4][0-9]):`).FindAllStringSubmatch(string(tabs), -1) {
+		if !slices.Contains(pageRows, m[1]) {
+			t.Errorf("a web test names %s, which the API page rows do not list", m[1])
 		}
 	}
 }

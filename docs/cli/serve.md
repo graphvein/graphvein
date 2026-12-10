@@ -806,7 +806,13 @@ component <name>"; "may also use" names the database card), with a CSV of
 the rows shown. A card's deploy line shows its AT2 ingress ("TLS as
 configured", never the link's TLS) and its markers; the inspector shows
 each marker's `basis` and each ingress with its router settings as
-written. In project mode (TOP-2 of 2026-11-18) another member reached by the
+written. A component whose CLI commands or MCP tools are all inferred
+(CK10, CK11) has a dashed line in the inferred style: the kind's icon,
+"1 program with 3 commands, all inferred", the assumption chip and the
+evidence band, the kind and every assumption text in its tooltip; when no
+fact kind but `package` holds, the card itself is dashed and named by the
+inferred kind, and the inspector lists the assumptions with their texts
+and says the kind is not part of the fact kinds or counts. In project mode (TOP-2 of 2026-11-18) another member reached by the
 stored project links is a muted dashed card "<repo> · other repository";
 a component's calls the pass links there read "n linked across
 repositories" with "repository alone: m not linked" as secondary text
@@ -1196,11 +1202,11 @@ choice is per browser profile and per server address: `127.0.0.1:7420` and
 repositories shares it, as intended for a personal setting. Other browsers,
 other addresses and the CLI keep using the repository default.
 
-Editor marks: the official logos of VS Code, IntelliJ IDEA (24 px and
+Editor marks: the official logos of VS Code, VSCodium, IntelliJ IDEA (24 px and
 larger only; buttons show its monogram), Zed (full black, full white on
 the dark theme) and Cursor (the 2D cube, its light-theme or dark-theme
-file; both follow the applied theme, not the operating system), under their brand conditions; neutral monograms for VS Code
-Insiders, VSCodium and custom templates. The attribution is on
+file; both follow the applied theme, not the operating system), under their owners' conditions; neutral monograms for VS Code
+Insiders, VSCodium Insiders and custom templates. The attribution is on
 `/third-party-licenses.txt` only.
 
 ### Labels
@@ -1823,13 +1829,55 @@ zero calls and no roots, their rows have no `caller_count`, and
 `/api/v0/api/calls` refuses them (400). Every other transport has
 `calls_modelled: true`.
 
-No CLI framework or MCP SDK is read in this release: the language
-families that would read them are not merged, so `cli` and `mcp` are not
-extracted (row EF-30). `transport=all` leaves them out, and
-`transport=cli` or `transport=mcp` answers a summary with
-`endpoint_count: null`, no rows and a `not_extracted` reason, never a
-count of 0. The libraries they would read are listed as
+`cli` and `mcp` are read in Go code (the Go family: Cobra, the MCP Go
+SDK and mcp-go) and in TypeScript and JavaScript code (the TypeScript
+family: commander, also with `@commander-js/extra-typings`, yargs, and
+the MCP TypeScript SDK v1 and v2 server package); a merged family
+declares its transports with `entry.MarkTransportRead`. For a repository
+with no code in those languages they are not extracted (row EF-30):
+`transport=all` leaves them out, and `transport=cli` or `transport=mcp`
+answers a summary with `endpoint_count: null`, no rows and a
+`not_extracted` reason, never a count of 0. A repository with Go,
+TypeScript or JavaScript code beside Python or Rust code (row EF-36)
+gets the records read with `languages_not_read` (the families not read,
+e.g. `["python"]`), `languages_read` (the families that read the
+transport, e.g. `["go", "typescript"]`, so a view can say "none in Go"
+instead of "none") and `partial`, a sentence saying the list may be
+incomplete for that code. The Python and Rust libraries are listed as
 [frameworks found, not read](../extract/frameworks-not-read.md).
+
+**Tiers** (rows EF-31..EF-34). A CLI command or MCP tool is a **fact**
+(it holds by the audited forms alone) or **inferred** (it holds only under
+the assumptions its `assumes` attribute names, EA-1..EA-7). The lists take
+`tier` = `fact` (default) | `inferred` | `all`; any other value is a 400.
+A fact answer holds fact records and fact counts only (no `tier` on the
+rows). `inferred` and `all` mark every row with `tier`; an inferred row
+also has `assumes` and, for EA-2, `version_read` (`<module>@<release>`;
+`releases_read`, a list of `{library, release}`, when it read more than one
+library's release: one EA-2 text per library);
+the summary adds `fact_count` and `inferred_count` (records in scope by
+tier; `endpoint_count` counts the rows listed), and the answer lists
+`assumptions` (`{id, text}`) for every id its rows name. The answer echoes
+`tier` whenever it holds an extracted `cli` or `mcp` transport.
+`/endpoint` and `/flow` of a command or tool begin with `tier` and, when
+inferred, `assumes`, `version_read` and `assumptions`; they take `tier`
+too (default `all`), and a record outside the requested tier is 404.
+
+**Shares code with** (rows EF-34, EF-35). `/endpoint` of every transport
+answers `shares_code`: the other routes, Tauri commands, server actions,
+CLI commands and MCP tools whose handlers reach a repository function this
+endpoint's handler reaches through stored `calls` edges, each with its
+`name` as the user types or sees it (a command's program and path, a
+tool's name, a route's method and path), the pair's `tier`, the entry's
+own `entry_tier`, the first shared function and the steps from both sides
+(handler edge included). `depth` (1 to 10) bounds both paths; it defaults to
+`ui.chain_depth` of `graphvein.yaml`, else 6, and the answer echoes it.
+The list is a lower bound (calls not linked are not followed). An entry
+whose shortest pair of paths has an inferred step, or an inferred CLI or
+MCP record, is `inferred`; the endpoint's own assumptions
+(`self_assumptions`) and the entry's (`entry_assumptions`) are kept apart,
+so an inferred endpoint's assumptions are never given as an entry's;
+`tier=fact` leaves it out.
 
 Server action calls (T024b, ADR 0077, [server actions](../extract/server-actions.md))
 are stored only when proven, so their one documented status is `linked`.
@@ -1877,8 +1925,10 @@ and must treat any status they do not know as "other", never as linked.
 
 `transport` = `all` (default) | `http` | `tauri_ipc` | `server_action` |
 `cli` | `mcp`; with `all` every extracted transport is present, also when
-empty (`cli` and `mcp` are not extracted in this release and are left
-out, row EF-30).
+empty (`cli` and `mcp` are left out while no family that reads them is
+merged, row EF-30). `tier` = `fact` (default) | `inferred` | `all` selects
+the CLI and MCP records by tier (rows EF-31, EF-32; the call transports
+have no tiers).
 
 ```json
 {
@@ -3360,8 +3410,18 @@ family. The response:
   that holds the files under no manifest, CM-R1), `manifests[]` (`file`,
   `package` identity, `ecosystem`, `name`, or `unread` with the reason),
   `kinds[]` (`server`, `tauri_core`, `client`, `schema_source`, `binary`,
-  `docs_site`, `package`, `unassigned_files` for the unassigned root (CK7,
-  never folded), `unknown`), `frameworks[]` (of its routes),
+  `docs_site`, `cli` and `mcp_server` from fact CLI commands and MCP tools
+  (CK8, CK9), `package`, `unassigned_files` for the unassigned root (CK7,
+  never folded), `unknown`), `inferred_kinds[]` when the component's
+  non-test CLI commands (or MCP tools) are all inferred (CK10, CK11; omitted
+  otherwise, never in `kinds` or `counts`): `kind` (`cli`, `mcp_server`),
+  `row`, `tier` `inferred`, `records` (for `cli` also `programs`, root
+  commands, and `commands`), `text` ("2 commands, all inferred"),
+  `assumes` and `assumptions` (`{id, text}`, the union over the records),
+  `evidence`, `adjudicated` and `evidence_label` (the weakest band among
+  them, null when a record states none; the map draws such a kind dashed
+  with its assumption chip, a package with one is shown rather than
+  folded), `frameworks[]` (of its routes),
   `visibility` (`shown`, `folded` (the map's libraries band), `hidden`) with
   `hidden_by` (`tests`, `docs`, `configured`), `rows[]` (the CK and CV rows
   that applied), `markers[]` (`kind` `dockerfile`, `tauri_app` or
@@ -3535,6 +3595,13 @@ lists it; neither: 404 `not_found`. `direction` is `up`, `down` or `both`
   callback, call not modelled", T026). Up follows the same edges
   backwards; an inner function reaches its enclosing function (CH7) only
   when it has no stored caller.
+- CLI commands and MCP tools (CH14, T104): down from a command or tool to
+  its handler and from a command to its subcommands; up from a function to
+  the commands and tools it handles, beside its routes, and from a command
+  to its parent. A command or tool member has `record_tier` (and `assumes`
+  when inferred); a CLI or MCP start has `record_tier` and `assumptions`.
+  A step resting on an inferred record is inferred, says "may" ("may be
+  handled by", "may handle command", ...) and carries `entry_assumptions`.
 - A file start (CH9) walks from every node of the file at once (step 0
   holds them); a component start (CH9) walks the component links of
   `/architecture` (CE1-CE4 and the SQL links to `database:<set>` cards)

@@ -49,6 +49,13 @@ var claimRows = []claimRow{
 	{"MC-35", "endpoints: MCP tools"},
 	{"MC-36", "endpoints without a stored caller: CLI and MCP excluded"},
 	{"MC-37", "endpoint: a CLI command or MCP tool"},
+	{"MC-38", "CLI and MCP tiers"},
+	{"MC-39", "change impact through inferred CLI and MCP records"},
+	{"MC-40", "endpoint: shares code with"},
+	{"MC-41", "tier omissions"},
+	{"MC-42", "overview: inferred component kinds"},
+	{"MC-43", "layers in the instructions and tool descriptions"},
+	{"MC-44", "standing premise of CLI and MCP records"},
 	{"MC-D", "default"},
 }
 

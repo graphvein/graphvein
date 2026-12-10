@@ -906,7 +906,30 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 	extractShapes(root, &out)
 	extractNext(file, root, &out)
 	extractActions(source, root, &out)
+	extractEntry(file, source, root, &out)
 	return out
+}
+
+// extractEntry attaches the entry point payload (T104, facts.TSEntry) and
+// its version, which every extracted file carries (a cache of another
+// version is a miss).
+func extractEntry(file string, source []byte, root *parse.Node, out *Facts) {
+	if out.TypeScript == nil {
+		out.TypeScript = &facts.TypeScriptFacts{}
+	}
+	out.TypeScript.EntryVersion = facts.TSEntryVersion
+	defer func() {
+		if v := recover(); v != nil {
+			// A capture failure keeps the file's other facts: its entry
+			// payload is a refusal the claim pass reads (AGENTS.md: one
+			// failure never stops the others).
+			s := facts.TSSpanOf(span(root))
+			out.TypeScript.Entry = &facts.TSEntry{Lite: true, Rejected: true,
+				Funcs:    []facts.TSEntryFunc{{Kind: facts.TSFuncModule, Span: s, Blocks: []facts.TSBlock{{Kind: facts.TSBlockBody}}, BlockSpans: []facts.TSSpan{s}, Flow: []facts.TSFlow{{}}}},
+				Refusals: []facts.TSEntryRefusal{{Row: "capture_failed", Kind: fmt.Sprint(v), Func: 1, Span: s}}}
+		}
+	}()
+	out.TypeScript.Entry = CaptureEntry(file, source, root, false)
 }
 
 // boundField marks a function node that a variable declarator names (row

@@ -1,0 +1,1 @@
+{ "include": ["src"], "compilerOptions": { "outFile": "dist/cli.js", "outDir": "dist", "rootDir": "src", "module": "commonjs" } }

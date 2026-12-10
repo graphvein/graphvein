@@ -1,0 +1,61 @@
+{
+  "map_title": "What it answers",
+  "map_intro": "Start from a question.",
+  "groups": [
+    {
+      "title": "Understand",
+      "pages": [
+        "/features/callers/"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "url": "/features/callers/",
+      "icon": "api",
+      "label": "Callers",
+      "question": "Which calls hit this route?",
+      "detail": "Linked at {rank}.",
+      "new": true,
+      "title": "Routes and callers",
+      "lead": "Routes and the calls matched to them.",
+      "facts": [
+        {
+          "term": "Labels",
+          "text": "A fact is {rank}."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "The callers",
+          "paras": [
+            "Pick a route."
+          ],
+          "points": [],
+          "shots": [
+            "hero.png"
+          ],
+          "transcript": ""
+        },
+        {
+          "heading": "In the terminal",
+          "paras": [],
+          "points": [
+            "The same answer."
+          ],
+          "shots": [],
+          "transcript": "term.txt"
+        }
+      ],
+      "limits": [
+        "It does not run the code."
+      ],
+      "related": [
+        {
+          "text": "Known gaps",
+          "page": "docs/known-gaps.md"
+        }
+      ]
+    }
+  ]
+}

@@ -37,16 +37,34 @@ missing the site silently.
 
 ## Payload
 
-`facts.Facts.Go` (JSON `Go`), type `facts.GoFacts`, version 9
+`facts.Facts.Go` (JSON `Go`), type `facts.GoFacts`, version 19
 (`facts.GoModelsVersion`; version 2 adds the structure fields below,
 version 3 the router fields of `docs/lang/go-routes.md`, version 4 two
 router filter forms of that payload, version 5 its net/http serving
 syntax, version 6 its wrappers, request helpers and `x.Handler = v`
 bindings, version 7 its generated-server record and entry calls, version 8 the
 forwarding proof of a function literal, version 9 its escape records,
-deciding statements and request reads, T023 GR8). Every Go file
-carries it (a `_test.go` file only its version among the GORM fields);
-other languages do not. Lines are 1-based.
+deciding statements and request reads, T023 GR8; version 10 the request
+and response syntax of handlers, version 11 their local type names
+(`docs/contract/claims/route-shape-go.md`), version 12 the router syntax
+of echo v4 and gorilla/mux; versions 13 to 19 the entry point syntax of
+cobra and the Go MCP SDKs, `Entry`, T104,
+`docs/contract/claims/entry-go.md`: version 13 adds it, 14 to 17 widen
+its gate and add name occurrences, store targets, ending and blocking
+statements and flag-set files, and version 18 adds each captured body's
+control-flow graph (`GoEntryFunc.Flow`: one node per statement or
+statement header, with the nodes control may pass to) and the spans of
+its blocks (`GoEntryFunc.BlockSpans`: the scopes of its local names), and
+keeps the callee syntax of every other non-test Go file that declares a
+function (`GoEntry.Lite`: function records without occurrences or
+package-level vars, read only to classify the calls of those
+functions), and version 19 puts the right operand of `&&` and `||` in a
+block of its own (`short`, or `never` behind the literal that decides the
+result) and a `go` or `defer` statement's function value and arguments
+in the enclosing block). The version is the cache key of the whole payload: a
+change to the entry syntax invalidates the GORM fields too. Every Go
+file carries it (a `_test.go` file only its version among the GORM
+fields); other languages do not. Lines are 1-based.
 
 - `Version`; `Structs`: package-level struct type declarations in source
   order (`Name`, `Line`, `EndLine`, `TypeParams`, `Fields`); each field

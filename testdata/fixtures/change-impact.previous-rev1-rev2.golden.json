@@ -8,6 +8,7 @@
           "depth"
         ],
         "depth": 3,
+        "entry_points": [],
         "paths": [
           {
             "claim": "depends on",
@@ -394,6 +395,17 @@
       "impact": {
         "caps": [],
         "depth": 3,
+        "entry_points": [
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "route",
+            "node": "route:server/app.ts#GET%20%2Fapi%2Fitems",
+            "provenance": "fact",
+            "wording": "handled by the changed code"
+          }
+        ],
         "paths": [
           {
             "claim": "may depend on",
@@ -628,6 +640,7 @@
       "impact": {
         "caps": [],
         "depth": 3,
+        "entry_points": [],
         "paths": [],
         "seeds": [
           "route:server/router.ts#GET%20%2Fitems%2F%3Aid"
@@ -655,6 +668,7 @@
       "impact": {
         "caps": [],
         "depth": 3,
+        "entry_points": [],
         "paths": [
           {
             "claim": "depends on",
@@ -772,6 +786,7 @@
       "impact": {
         "caps": [],
         "depth": 3,
+        "entry_points": [],
         "paths": [
           {
             "claim": "depends on",
@@ -1014,6 +1029,7 @@
       "impact": {
         "caps": [],
         "depth": 3,
+        "entry_points": [],
         "paths": [
           {
             "claim": "may depend on",
@@ -4148,7 +4164,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-67"
+        "version": "extractors-68"
       },
       "finished_at": "\u003ctime-1\u003e",
       "gaps": [],
@@ -4159,7 +4175,7 @@
       "repository": "fixture",
       "run": "\u003crun-1\u003e"
     },
-    "contract_version": "T019-r9",
+    "contract_version": "T019-r10",
     "extractor_changed": false,
     "extractor_recheck": null,
     "file_metadata_only": 0,
@@ -4466,7 +4482,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-67"
+        "version": "extractors-68"
       },
       "finished_at": "\u003ctime-2\u003e",
       "gaps": [
@@ -4482,8 +4498,6 @@
     "head_commit_differs": false,
     "locations": 0,
     "not_extracted": [
-      "cli_commands",
-      "mcp_tools",
       "architecture"
     ],
     "partial": true,

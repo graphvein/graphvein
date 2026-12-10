@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -11,6 +12,7 @@ import (
 	"github.com/graphvein/graphvein/internal/changes"
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
+	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/testscope"
 	"github.com/graphvein/graphvein/internal/traverse"
@@ -29,7 +31,7 @@ import (
 // chainRows are the rows of the chain contract, in table order.
 var chainRows = []archRow{
 	{ID: "CH1"}, {ID: "CH2"}, {ID: "CH3"}, {ID: "CH4"}, {ID: "CH5"}, {ID: "CH6"},
-	{ID: "CH7"}, {ID: "CH8"}, {ID: "CH9"}, {ID: "CH10"}, {ID: "CH11"}, {ID: "CH12"}, {ID: "CH13"}, {ID: "CHD"},
+	{ID: "CH7"}, {ID: "CH8"}, {ID: "CH9"}, {ID: "CH10"}, {ID: "CH11"}, {ID: "CH12"}, {ID: "CH13"}, {ID: "CH14"}, {ID: "CHD"},
 }
 
 // Kinds a chain rule follows from or to.
@@ -59,6 +61,11 @@ var chainDown = append([]traverse.Rule{
 	chainRule("CH6", nil, "reads_table", store.Outgoing, []string{"table"}),
 	chainRule("CH6", nil, "writes_table", store.Outgoing, []string{"table"}),
 	chainRule("CH7", chainFunctions, "contains", store.Outgoing, chainFunctions),
+	// CH14 (T104): a CLI command or MCP tool down to its handler, as CH4
+	// for a route, and a command to its subcommands.
+	chainRule("CH14", []string{"cli_command"}, "exposes_cli_command", store.Incoming, chainFunctions),
+	chainRule("CH14", []string{"mcp_tool"}, "exposes_tool", store.Incoming, chainFunctions),
+	chainRule("CH14", []string{"cli_command"}, "has_subcommand", store.Outgoing, []string{"cli_command"}),
 }, bridgeRules(store.Outgoing)...)
 
 // chainUp is the relation table of an upstream chain (towards callers,
@@ -74,6 +81,11 @@ var chainUp = append([]traverse.Rule{
 	chainRule("CH6", []string{"table"}, "reads_table", store.Incoming, nil),
 	chainRule("CH6", []string{"table"}, "writes_table", store.Incoming, nil),
 	chainRule("CH7", chainFunctions, "contains", store.Incoming, chainFunctions),
+	// CH14 up: a handler to the commands and tools it handles, beside
+	// CH4's routes; a subcommand to its parent command.
+	chainRule("CH14", chainFunctions, "exposes_cli_command", store.Outgoing, []string{"cli_command"}),
+	chainRule("CH14", chainFunctions, "exposes_tool", store.Outgoing, []string{"mcp_tool"}),
+	chainRule("CH14", []string{"cli_command"}, "has_subcommand", store.Incoming, []string{"cli_command"}),
 }, bridgeRules(store.Incoming)...)
 
 func bridgeRules(dir store.Direction) []traverse.Rule {
@@ -107,13 +119,14 @@ const (
 // direction; CH6's depends on the edge (chainAccessWording).
 var chainWording = map[string]map[string][2]string{
 	// [down, up]
-	"CH1": {"calls": {"calls", "called by"}},
-	"CH2": {"contains": {"makes request", "made in"}},
-	"CH3": {"calls_route": {"calls route", "called by client call"}},
-	"CH4": {"exposes_route": {"handled by", "handles route"}},
-	"CH5": {"invokes_command": {"invokes command", "invoked by IPC call"}, "exposes_command": {"handled by", "handles command"}},
-	"CH7": {"contains": {"contains, not a call", "enclosed by, not a call"}},
-	"CH8": {"renders": {"renders", "rendered by"}, "injects": {"injects", "injected by"}, "routes_to": {"routes to", "routed to by"}, "loads_children": {"loads children", "loaded by"}, "passes_function": {"passed as callback, call not modelled", "passed as callback by, call not modelled"}},
+	"CH1":  {"calls": {"calls", "called by"}},
+	"CH2":  {"contains": {"makes request", "made in"}},
+	"CH3":  {"calls_route": {"calls route", "called by client call"}},
+	"CH4":  {"exposes_route": {"handled by", "handles route"}},
+	"CH5":  {"invokes_command": {"invokes command", "invoked by IPC call"}, "exposes_command": {"handled by", "handles command"}},
+	"CH7":  {"contains": {"contains, not a call", "enclosed by, not a call"}},
+	"CH14": {"exposes_cli_command": {"handled by", "handles command"}, "exposes_tool": {"handled by", "handles tool"}, "has_subcommand": {"has subcommand", "subcommand of"}},
+	"CH8":  {"renders": {"renders", "rendered by"}, "injects": {"injects", "injected by"}, "routes_to": {"routes to", "routed to by"}, "loads_children": {"loads children", "loaded by"}, "passes_function": {"passed as callback, call not modelled", "passed as callback by, call not modelled"}},
 }
 
 // chainMember is one member of a chain step.
@@ -142,6 +155,15 @@ type chainMember struct {
 	// Repository names the other project member of a CH13 member (serve
 	// --project): a node of that repository, drawn in its muted card.
 	Repository *string `json:"repository,omitempty"`
+	// RecordTier and Assumes (CLI commands and MCP tools, CH14): the
+	// record's own tier and, when inferred, the assumption ids it holds
+	// under (texts on the edges that reach it); absent for other kinds.
+	RecordTier string   `json:"record_tier,omitempty"`
+	Assumes    []string `json:"assumes,omitempty"`
+	// Label (CLI commands and MCP tools, CH14) is what a user types or
+	// sees (entrypoint.DisplayName): a command's program and path, a
+	// tool's name; Name stays the node's internal name.
+	Label string `json:"label,omitempty"`
 	// Row is the CH row of the edge that first reached the member.
 	Row string `json:"row"`
 	// Tier is the weakest edge on the member's first path from the start;
@@ -177,7 +199,11 @@ type chainEdge struct {
 	// be the server (LF-1) and the unknown-prefix ones (UP-V1, UP-V2);
 	// absent when there is none and on every other row.
 	Assumptions []clients.LinkAssumption `json:"assumptions,omitempty"`
-	stepOfFrom  int
+	// EntryAssumptions are the assumptions a CH14 edge holds under when
+	// either end is an inferred CLI command or MCP tool (T104 tiers): the
+	// edge is inferred and says "may"; absent otherwise.
+	EntryAssumptions []assumptionDoc `json:"entry_assumptions,omitempty"`
+	stepOfFrom       int
 }
 
 // chainEnd is a row CH11 end line under a member.
@@ -245,6 +271,10 @@ type chainStart struct {
 	Kind  string `json:"kind"`
 	Level string `json:"level"`
 	Row   string `json:"row,omitempty"`
+	// RecordTier and Assumptions: a CLI command or MCP tool start's tier
+	// and, when inferred, its assumptions with their texts (CH14).
+	RecordTier  string          `json:"record_tier,omitempty"`
+	Assumptions []assumptionDoc `json:"assumptions,omitempty"`
 }
 
 type chainResponse struct {
@@ -331,6 +361,9 @@ func computeArchitectureChain(h *apiHandler, q url.Values) (readFunc, error) {
 				return nil, &apiError{404, "not_found", "no node " + id}
 			}
 			out.Start = chainStart{ID: id, Kind: n.Kind, Level: "node"}
+			if n.Kind == "cli_command" || n.Kind == "mcp_tool" {
+				out.Start.RecordTier, out.Start.Assumptions = nodeTier(n), assumptionDocs(nodeAssumes(n), releasesRead(n.Attributes))
+			}
 			seeds := []contract.Node{n}
 			if n.Kind == "file" {
 				// CH9: a file's chain is the union of its nodes' chains.
@@ -460,6 +493,10 @@ func (w *chainWalk) addMember(n contract.Node, step int, row string) *chainMembe
 			card := "database:" + *set
 			cm.Database = &card
 		}
+	case "cli_command", "mcp_tool":
+		cm.Command = stringAttr(n, "name")
+		cm.RecordTier, cm.Assumes = nodeTier(n), nodeAssumes(n)
+		cm.Label = entrypoint.DisplayName(n)
 	}
 	w.member[n.Identity] = cm
 	w.order = append(w.order, n.Identity)
@@ -609,8 +646,9 @@ func (w *chainWalk) seen(c traverse.Candidate) {
 		e.Count++
 		return
 	}
+	w.strengthen(c)
 	tagRow(c.Rule.ID)
-	tier, _ := tierOf(c.Edge)
+	tier, _ := w.edgeTier(c)
 	evidence := c.Edge.Evidence
 	if evidence == nil {
 		evidence = []contract.Evidence{}
@@ -626,7 +664,54 @@ func (w *chainWalk) seen(c traverse.Candidate) {
 			edge.Assumptions = linkAssumptions(call, c.Edge.Target)
 		}
 	}
+	if c.Rule.ID == "CH14" {
+		if ids, inferred := w.entryAssumed(c); inferred {
+			tagRow("CH14/inferred")
+			edge.EntryAssumptions = assumptionDocs(ids, nil)
+		}
+	}
 	w.edges[key] = edge
+}
+
+// entryAssumed reports whether a CH14 edge rests on an inferred record
+// (its stored provenance, or an inferred command or tool at either end)
+// and the assumption ids of its ends.
+func (w *chainWalk) entryAssumed(c traverse.Candidate) ([]string, bool) {
+	inferred := c.Edge.Provenance != "fact"
+	var ids []string
+	for _, id := range []string{c.Edge.Source, c.Edge.Target} {
+		n, ok := w.nodes[id]
+		if !ok || (n.Kind != "cli_command" && n.Kind != "mcp_tool") {
+			continue
+		}
+		// A refined fact record (row EF-18) is a fact: a fact edge to it
+		// stays a fact step; an inferred edge at it (its refinement's
+		// handler edge) rests on the refinement's assumptions.
+		if nodeTier(n) == tierFact && !(c.Edge.Provenance != "fact" && hasRefinement(n)) {
+			continue
+		}
+		inferred = true
+		ids0, _ := edgeAssumes(n)
+		for _, a := range ids0 {
+			if !slices.Contains(ids, a) {
+				ids = append(ids, a)
+			}
+		}
+	}
+	return ids, inferred
+}
+
+// edgeTier is the tier of a followed edge: the stored one (tierOf), and
+// for a CH14 edge to an inferred record that a family stored as a fact,
+// "inferred" (never a fact step).
+func (w *chainWalk) edgeTier(c traverse.Candidate) (string, float64) {
+	tier, confidence := tierOf(c.Edge)
+	if c.Rule.ID == "CH14" && tier == "fact" {
+		if _, inferred := w.entryAssumed(c); inferred {
+			return "inferred", confidence
+		}
+	}
+	return tier, confidence
 }
 
 func (w *chainWalk) wording(c traverse.Candidate) string {
@@ -635,10 +720,18 @@ func (w *chainWalk) wording(c traverse.Candidate) string {
 		return chainAccessWording(owner, c.Edge, w.dir == chainDirUp)
 	}
 	pair := chainWording[c.Rule.ID][c.Edge.Kind]
+	word := pair[0]
 	if w.dir == chainDirUp {
-		return pair[1]
+		word = pair[1]
 	}
-	return pair[0]
+	if c.Rule.ID == "CH14" {
+		if _, inferred := w.entryAssumed(c); inferred {
+			// An inferred step says "may", as CH6 does for inferred table
+			// access (ADR 0056 I8).
+			return mayWording(word)
+		}
+	}
+	return word
 }
 
 // chainAccessWording is row CH6's wording, ADR 0056 I8's: "reads" or
@@ -678,9 +771,9 @@ func chainAccessWording(owner contract.Node, e contract.Edge, up bool) string {
 func (w *chainWalk) reach(c traverse.Candidate, d int) {
 	parent := w.member[c.From]
 	cm := w.addMember(w.nodes[c.To], d, c.Rule.ID)
-	tier, confidence := tierOf(c.Edge)
+	tier, confidence := w.edgeTier(c)
 	cm.Tier, cm.TierStep, cm.confidence = parent.Tier, parent.TierStep, parent.confidence
-	if confidence < parent.confidence {
+	if confidence < parent.confidence || (parent.Tier == "fact" && tier != "fact") {
 		cm.Tier, cm.TierStep, cm.confidence = tier, d, confidence
 	}
 }
@@ -1175,4 +1268,42 @@ func applyMapBudget(out *chainResponse) {
 		}
 	}
 	out.Map.OpenInFlow = out.Map.Folded > 0
+}
+
+// strengthen gives a member reached at the next step through another,
+// stronger edge (a fact path beside an inferred one to the same member,
+// T104 CH14: a command reached through both a fact and an inferred
+// subcommand) the stronger tier: the tier names the weakest edge on the
+// member's strongest shortest path, so a fact is never shown as inferred
+// only because the walk met the inferred path first.
+func (w *chainWalk) strengthen(c traverse.Candidate) {
+	cm, parent := w.member[c.To], w.member[c.From]
+	if cm == nil || parent == nil || cm.step != parent.step+1 || cm.Tier == "fact" {
+		return
+	}
+	tier, confidence := w.edgeTier(c)
+	pt, pstep, pc := parent.Tier, parent.TierStep, parent.confidence
+	if tier != "fact" && (pt == "fact" || confidence < pc) {
+		pt, pstep, pc = tier, cm.step, confidence
+	}
+	if pt == "fact" || (pc > cm.confidence) {
+		cm.Tier, cm.TierStep, cm.confidence = pt, pstep, pc
+	}
+}
+
+// mayWording turns a CH14 wording into its inferred form.
+func mayWording(word string) string {
+	switch word {
+	case "handled by":
+		return "may be handled by"
+	case "handles command":
+		return "may handle command"
+	case "handles tool":
+		return "may handle tool"
+	case "has subcommand":
+		return "may have subcommand"
+	case "subcommand of":
+		return "may be subcommand of"
+	}
+	return "may: " + word
 }

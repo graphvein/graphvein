@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import cursorDark from "@/assets/editor-logos/cursor-cube-2d-dark.svg";
 import cursorLight from "@/assets/editor-logos/cursor-cube-2d-light.svg";
+import vscodiumLogo from "@/assets/editor-logos/vscodium.svg";
 import { CLEAR_SPACE, CURSOR_ASPECT, EditorMark, type MarkBadge, type SourceMarker } from "@/components/EditorMark";
 import { writeTheme } from "@/lib/themeChoice";
 
@@ -13,7 +14,7 @@ describe("EditorMark", () => {
   const markers: SourceMarker[] = ["yours", "repo", null];
   const badges: MarkBadge[] = ["warn", "bad", "info", null];
 
-  it.each(["vscode", "jetbrains", "zed", "cursor"])("keeps marker and badge out of the %s logo tile", (editor) => {
+  it.each(["vscode", "vscodium", "jetbrains", "zed", "cursor"])("keeps marker and badge out of the %s logo tile", (editor) => {
     for (const marker of markers) {
       for (const badge of badges) {
         const { unmount } = render(<EditorMark mark={{ kind: "preset", editor }} marker={marker} badge={badge} />);
@@ -39,7 +40,7 @@ describe("EditorMark", () => {
   });
 
   it("keeps the corner overlay on monograms and the small IntelliJ monogram", () => {
-    for (const mark of [{ kind: "preset", editor: "vscodium" }, { kind: "custom", letters: "Su" }, { kind: "off" }] as const) {
+    for (const mark of [{ kind: "preset", editor: "vscode-insiders" }, { kind: "custom", letters: "Su" }, { kind: "off" }] as const) {
       const { unmount } = render(<EditorMark mark={mark} marker="yours" badge="warn" />);
       const tile = screen.getByTestId("editor-tile");
       expect(tile.querySelector('[data-testid="editor-marker"]')).not.toBeNull();
@@ -52,8 +53,24 @@ describe("EditorMark", () => {
     expect(screen.queryByTestId("editor-logo")).toBeNull();
   });
 
+  // VSCodium's icon is drawn at VS Code's size at every size, so it keeps
+  // the same 25% clear space inside the same tile.
+  it.each(["xs", "sm", "md"] as const)("draws the VSCodium icon like VS Code's at size %s", (size) => {
+    const { unmount } = render(<EditorMark mark={{ kind: "preset", editor: "vscode" }} size={size} />);
+    const want = screen.getByTestId<HTMLImageElement>("editor-logo").getAttribute("width");
+    const tile = screen.getByTestId("editor-tile").className;
+    unmount();
+    render(<EditorMark mark={{ kind: "preset", editor: "vscodium" }} size={size} />);
+    expect(screen.getByTestId("editor-mark").getAttribute("data-logo")).toBe("true");
+    const img = screen.getByTestId<HTMLImageElement>("editor-logo");
+    expect(img.getAttribute("src")).toBe(vscodiumLogo);
+    expect(img.getAttribute("width")).toBe(want);
+    expect(img.getAttribute("height")).toBe(want);
+    expect(screen.getByTestId("editor-tile").className).toBe(tile);
+  });
+
   it("records a clear-space rule for every logo", () => {
-    expect(CLEAR_SPACE).toEqual({ vscode: 0.25, jetbrains: 0.125, zed: 0, cursor: 0 });
+    expect(CLEAR_SPACE).toEqual({ vscode: 0.25, vscodium: 0.25, jetbrains: 0.125, zed: 0, cursor: 0 });
   });
 
   // T016k2: Cursor shows its official 2D cube at both sizes (the picker and

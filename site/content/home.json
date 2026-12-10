@@ -39,112 +39,79 @@
   ],
   "reads": {
     "title": "What it reads",
-    "note": "Structure is Precise in Go, Python, Rust and TypeScript/JavaScript; calls are Best effort in every language.",
+    "note": "Structure is Precise in Go, Python, Rust and TypeScript/JavaScript; calls are Best effort in every language. Client calls are read in TypeScript/JavaScript; the outgoing HTTP calls of Go, Python and Rust code are not read yet. CLI commands and MCP tools are facts in Go (some details inferred) and inferred in TypeScript.",
     "link": "Full status →",
     "page": "/status/",
+    "columns": [
+      "HTTP routes",
+      "Client calls",
+      "Schema and ORMs",
+      "CLI and MCP"
+    ],
     "languages": [
       {
         "name": "TypeScript / JavaScript",
-        "detail": "Express, Next.js, Angular and its HttpClient, fetch, axios, hey-api and Orval generated clients, the Supabase JS client, Prisma, Drizzle, Sequelize, TypeORM"
-      },
-      {
-        "name": "Python",
-        "detail": "FastAPI, SQLModel"
+        "note": "",
+        "cells": [
+          "Express, Next.js",
+          "fetch, axios, Angular HttpClient, hey-api, Orval, Supabase JS",
+          "Prisma, Drizzle, Sequelize, TypeORM, Supabase types",
+          "commander, yargs, MCP SDK (inferred)"
+        ],
+        "span": ""
       },
       {
         "name": "Go",
-        "detail": "net/http, chi, gin, echo, gorilla/mux, GORM"
+        "note": "",
+        "cells": [
+          "net/http, chi, gin, echo, gorilla/mux",
+          "not read yet",
+          "GORM",
+          "cobra, MCP Go SDK, mcp-go"
+        ],
+        "span": ""
+      },
+      {
+        "name": "Python",
+        "note": "",
+        "cells": [
+          "FastAPI",
+          "not read yet",
+          "SQLModel",
+          "not read yet"
+        ],
+        "span": ""
       },
       {
         "name": "Rust",
-        "detail": "Axum, Tauri commands, Diesel"
+        "note": "",
+        "cells": [
+          "Axum, Tauri commands",
+          "not read yet",
+          "Diesel",
+          "not read yet"
+        ],
+        "span": ""
       },
       {
         "name": "SQL",
-        "detail": "migrations, judged under Postgres rules"
+        "note": "",
+        "cells": [
+          "",
+          "",
+          "migrations, under Postgres rules",
+          ""
+        ],
+        "span": ""
       },
       {
         "name": "Java, C#, Dart",
-        "detail": "structure only, Best effort"
+        "note": "",
+        "cells": [],
+        "span": "Structure only, Best effort"
       }
     ]
   },
-  "features_title": "What it does",
-  "features_intro": "Every view links down to the exact line.",
-  "features": [
-    {
-      "title": "Overview",
-      "text": "Start from one page: the parts, the interfaces, the data and what it couldn't read.",
-      "page": "docs/guide/2-sections.md",
-      "shot": "overview-owncast-light.png"
-    },
-    {
-      "title": "API",
-      "text": "List every route found and the calls matched to it.",
-      "page": "docs/guide/2-sections.md",
-      "shot": "api-owncast-callers-light.png"
-    },
-    {
-      "title": "Flow",
-      "text": "Draw a route’s callers, its handler and the tables it may read or write.",
-      "page": "docs/guide/2-sections.md",
-      "shot": "flow-axum-downstream-light.png"
-    },
-    {
-      "title": "Changes",
-      "text": "See what a change reaches across the stack.",
-      "page": "docs/guide/2-sections.md",
-      "shot": "changes-langflow-impact-light.png"
-    },
-    {
-      "title": "Architecture",
-      "text": "Map the components and the links between them.",
-      "page": "docs/guide/2-sections.md",
-      "shot": "architecture-axum-link-light.png"
-    },
-    {
-      "title": "Schema",
-      "text": "Read tables from SQL migrations and ORM models, with their assumptions.",
-      "page": "docs/guide/2-sections.md",
-      "shot": "schema-axum-article-light.png"
-    },
-    {
-      "title": "Explorer",
-      "text": "Generate OpenAPI docs with a guarded Try it out.",
-      "page": "docs/guide/2-sections.md",
-      "shot": "explorer-axum-try-it-light.png"
-    },
-    {
-      "title": "Project",
-      "text": "Link calls in one repository to routes in another.",
-      "page": "docs/guide/2-sections.md",
-      "shot": "project-axum-cross-repo-callers-light.png"
-    },
-    {
-      "title": "MCP server",
-      "text": "Serve the same facts to coding agents, read-only.",
-      "page": "docs/guide/3-beyond.md",
-      "shot": ""
-    },
-    {
-      "title": "Couldn’t read",
-      "text": "List the routes, calls and files it could not read or resolve.",
-      "page": "docs/guide/2-sections.md",
-      "shot": "unread-langflow-light.png"
-    },
-    {
-      "title": "Precision labels",
-      "text": "Label each area Precise or Best effort, with the reason.",
-      "page": "docs/known-gaps.md",
-      "shot": ""
-    },
-    {
-      "title": "Jump to",
-      "text": "Find any route, table, symbol or file by name.",
-      "page": "docs/guide/2-sections.md",
-      "shot": ""
-    }
-  ],
   "install": {
     "note": "Build from source with Go {go-version} (an installed Go {go-minimum} or newer downloads it) and Bash (Git Bash on Windows).",
     "no_source": "The source is published with the first preview.",

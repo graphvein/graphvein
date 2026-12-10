@@ -247,7 +247,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-67"
+      "version": "extractors-68"
     }
   },
   "model_tables": [],
@@ -335,6 +335,298 @@
       "line": 31,
       "link": "vscode://file/{ROOT}/server/api.go:31:1"
     }
+  },
+  "shares_code": {
+    "capped": false,
+    "depth": 6,
+    "entries": [
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "server/api.go",
+        "id": "route:server/api.go#GET%20%2F%7Borg%7D%2Fupb%2Fsettings",
+        "kind": "route",
+        "line": 22,
+        "name": "GET /{org}/upb/settings",
+        "shared": {
+          "file": "server/api.go",
+          "id": "function:server/api.go#h",
+          "line": 9,
+          "name": "h"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "http"
+      },
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "server/api.go",
+        "id": "route:server/api.go#GET%20%2Fapp%2F%2A",
+        "kind": "route",
+        "line": 76,
+        "name": "GET /app/*",
+        "shared": {
+          "file": "server/api.go",
+          "id": "function:server/api.go#h",
+          "line": 9,
+          "name": "h"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "http"
+      },
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "server/api.go",
+        "id": "route:server/api.go#GET%20%2Fdaily",
+        "kind": "route",
+        "line": 21,
+        "name": "GET /daily",
+        "shared": {
+          "file": "server/api.go",
+          "id": "function:server/api.go#h",
+          "line": 9,
+          "name": "h"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "http"
+      },
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "server/api.go",
+        "id": "route:server/api.go#GET%20%2Fupb%2Ffiles%2F",
+        "kind": "route",
+        "line": 23,
+        "name": "GET /upb/files/",
+        "shared": {
+          "file": "server/api.go",
+          "id": "function:server/api.go#h",
+          "line": 9,
+          "name": "h"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "http"
+      },
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "server/api.go",
+        "id": "route:server/api.go#GET%20%2Fupb%2Fknown%2Fitems",
+        "kind": "route",
+        "line": 24,
+        "name": "GET /upb/known/items",
+        "shared": {
+          "file": "server/api.go",
+          "id": "function:server/api.go#h",
+          "line": 9,
+          "name": "h"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "http"
+      },
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "server/api.go",
+        "id": "route:server/api.go#GET%20%2Fupb%2Fknown%2Fitems%402",
+        "kind": "route",
+        "line": 40,
+        "name": "GET /upb/known/items@2",
+        "shared": {
+          "file": "server/api.go",
+          "id": "function:server/api.go#h",
+          "line": 9,
+          "name": "h"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "http"
+      },
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "server/api.go",
+        "id": "route:server/api.go#GET%20%2Fupb%2Forders%2F%7Bid%7D",
+        "kind": "route",
+        "line": 16,
+        "name": "GET /upb/orders/{id}",
+        "shared": {
+          "file": "server/api.go",
+          "id": "function:server/api.go#h",
+          "line": 9,
+          "name": "h"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "http"
+      },
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "server/api.go",
+        "id": "route:server/api.go#GET%20%2Fupb%2Freports%2F%7Bid%7D",
+        "kind": "route",
+        "line": 50,
+        "name": "GET /upb/reports/{id}",
+        "shared": {
+          "file": "server/api.go",
+          "id": "function:server/api.go#h",
+          "line": 9,
+          "name": "h"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "http"
+      },
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "server/api.go",
+        "id": "route:server/api.go#GET%20%2Fupb%2Fshared%2Flist",
+        "kind": "route",
+        "line": 19,
+        "name": "GET /upb/shared/list",
+        "shared": {
+          "file": "server/api.go",
+          "id": "function:server/api.go#h",
+          "line": 9,
+          "name": "h"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "http"
+      },
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "server/api.go",
+        "id": "route:server/api.go#GET%20%2Fupb%2Fshared%2Flist%402",
+        "kind": "route",
+        "line": 27,
+        "name": "GET /upb/shared/list@2",
+        "shared": {
+          "file": "server/api.go",
+          "id": "function:server/api.go#h",
+          "line": 9,
+          "name": "h"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "http"
+      },
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "server/api.go",
+        "id": "route:server/api.go#GET%20%2Fupb%2Fstats%2Fdaily",
+        "kind": "route",
+        "line": 20,
+        "name": "GET /upb/stats/daily",
+        "shared": {
+          "file": "server/api.go",
+          "id": "function:server/api.go#h",
+          "line": 9,
+          "name": "h"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "http"
+      },
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "server/api.go",
+        "id": "route:server/api.go#GET%20%2Fupb%2Fwidgets%2Flist",
+        "kind": "route",
+        "line": 69,
+        "name": "GET /upb/widgets/list",
+        "shared": {
+          "file": "server/api.go",
+          "id": "function:server/api.go#h",
+          "line": 9,
+          "name": "h"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "http"
+      },
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "server/api.go",
+        "id": "route:server/api.go#GET%20%2Fupbping",
+        "kind": "route",
+        "line": 18,
+        "name": "GET /upbping",
+        "shared": {
+          "file": "server/api.go",
+          "id": "function:server/api.go#h",
+          "line": 9,
+          "name": "h"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "http"
+      },
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "server/api.go",
+        "id": "route:server/api.go#POST%20%2Fupb%2Forders",
+        "kind": "route",
+        "line": 17,
+        "name": "POST /upb/orders",
+        "shared": {
+          "file": "server/api.go",
+          "id": "function:server/api.go#h",
+          "line": 9,
+          "name": "h"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "http"
+      },
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "server/api_test.go",
+        "id": "route:server/api_test.go#GET%20%2Fupb%2Ftestonly%2Fitems",
+        "kind": "route",
+        "line": 15,
+        "name": "GET /upb/testonly/items",
+        "shared": {
+          "file": "server/api.go",
+          "id": "function:server/api.go#h",
+          "line": 9,
+          "name": "h"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "http"
+      }
+    ],
+    "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
   },
   "transport": "http"
 }

@@ -1,0 +1,12 @@
+{
+  "name": "r0-cls-compiled-output",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "r0-cls-compiled-output": "lib/cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

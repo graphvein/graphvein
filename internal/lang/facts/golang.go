@@ -25,8 +25,50 @@ import "github.com/graphvein/graphvein/internal/contract"
 // Marshalers, T029 SH-G; docs/contract/claims/route-shape-go.md);
 // version 11 adds the local type names of handlers (GoShapeFunc.LocalTypes,
 // T029 W2); version 12 gates and keeps the router syntax of echo v4 and
-// gorilla/mux (T098).
-const GoModelsVersion = 12
+// gorilla/mux (T098); version 13 adds the entry point syntax of cobra and
+// the Go MCP SDKs (Entry, T104; docs/contract/claims/entry-go.md);
+// version 14 also keeps Entry on a file without a library import that
+// stores to a command field, calls a registration method or assigns a
+// package-level name (T104 EGO Revision 1, P4); version 15 records the
+// occurrences of names the entry rows do not read from calls, stores and
+// returns (GoEntryUse), every store target that is not a name (tuple,
+// index and `*p` stores), and captures every non-test file of a module
+// that may write to a command or server by the cheapest syntactic test
+// (T104 EGO Revision 2, P1' and P2'); version 16 adds the statements of
+// the Go grammar audit that may end or block a body although they are no
+// kept call, and the refused kinds (GoEntryFunc.Holds, T104 resumed);
+// version 17 also keeps Entry on a file that names a command's flag sets
+// (Flags, PersistentFlags) or imports github.com/spf13/pflag: a flag
+// definition is a startup check the link pass reads (T104 dependency
+// audit); version 18 adds the control-flow graph of every captured body
+// (GoEntryFunc.Flow) and the spans of its blocks (GoEntryFunc.BlockSpans),
+// and keeps the callee syntax of every other non-test file (GoEntry.Lite:
+// function records without occurrences, read only to classify calls of
+// module functions; T104 resumed, grammar rows GG-92, GG-124, GG-149);
+// version 19 puts the right operand of && and || in a block of its own
+// (GoBlockShort, GoBlockNever: it runs only when the left operand does not
+// decide the result) and the function value and arguments of a go or
+// defer statement's call in the enclosing block (they are evaluated where
+// the statement is written; T104 RG findings A1 and C1, grammar rows
+// GG-96, GG-97, GG-116); version 20 reads a parenthesized function literal
+// as the callee it is (`(func() {..})()` called where it is written, a
+// deferred or started `(func() {..})` running later; T104 verification VF,
+// C3 and A7); version 21 records the local type names of every entry
+// record (GoEntryFunc.LocalTypes: type parameters and types declared in a
+// body, which may shadow a package type a schema inference reads), marks
+// the occurrences only read where they stand (GoEntryUse.Read), and
+// captures a file passing or returning a selector named like a touch
+// name (os.Args) (T104 second review RG2, A1 and A4..A6); version 22
+// records the predeclared identifiers every Go file declares at package
+// level (Predeclared: a builtin, a basic type or a predeclared constant
+// shadowed in the package block), and captures the targets of a range
+// clause, a select receive and an increment or decrement that are not
+// names as stores (GoEntryStore), never as reads (T104 verification VF2,
+// A1 and A2); version 23 reads true, false, nil and iota on the left of
+// := and = and in a range clause or a type switch's alias as the names
+// they are there (a local of that name, GoBinding; never a store), since
+// the grammar gives them node kinds of their own (T104 unit GF9).
+const GoModelsVersion = 23
 
 // GoMaxDepth bounds a reduced Go expression tree, as the TypeScript model
 // payload bounds its trees: deeper nodes are kind unknown.
@@ -128,6 +170,15 @@ type GoFacts struct {
 	// imported package). A router factory is read only when every call of
 	// its name is a call the router linker reads and no other use exists.
 	Names map[string]GoNameUse `json:",omitempty"`
+	// Predeclared lists, in every Go file (test files included), the
+	// predeclared identifiers (Go specification, "Predeclared
+	// identifiers": the builtin functions, the basic types, any, error,
+	// comparable, true, false, iota and nil) the file declares at package
+	// level as a var, const, type or func name, sorted, each once. A
+	// declaration in the package block shadows the universe block in every
+	// file of the package (T104 verification VF2, A1): a call of len in
+	// such a package is no call of the builtin.
+	Predeclared []string `json:",omitempty"`
 
 	// The fields below are the request and response syntax of task
 	// T029 (docs/contract/claims/route-shape-go.md, section
@@ -148,6 +199,210 @@ type GoFacts struct {
 	// or response schema built from such a type (or one that embeds it)
 	// is unknown.
 	Marshalers []GoMarshaler `json:",omitempty"`
+
+	// Entry is the entry point syntax of task T104 (ADR 0103,
+	// docs/contract/claims/entry-go.md, section "Payload"): set on a file
+	// that imports cobra, the go-sdk mcp package or a mark3labs/mcp-go
+	// package, test files included, and on any other Go file that stores
+	// to a command field, calls a registration or removal method or
+	// assigns a package-level name (a file of an entry package that
+	// changes its objects); absent on every other file. It is syntax only:
+	// which value is a command or a server, and which package is an entry
+	// package, is decided at link time.
+	Entry *GoEntry `json:",omitempty"`
+}
+
+// GoEntry is the entry point syntax of one captured file.
+type GoEntry struct {
+	// Vars are the file's package-level var specs.
+	Vars []GoEntryVar `json:",omitempty"`
+	// Funcs are the function declarations with a body and every function
+	// literal of the file; a literal's record follows the record that
+	// encloses it (Parent), and a literal in a package-level var has
+	// Parent 0.
+	Funcs []GoEntryFunc `json:",omitempty"`
+	// Sites are the spans and content hashes of the composite literals
+	// with a qualified type (pkg.T{...}) the reduced trees hold: a
+	// composite's GoExpr.Site is 1 + its index here.
+	Sites []GoEntrySite `json:",omitempty"`
+	// Uses are the occurrences of names in the package-level var specs'
+	// values (outside function literals).
+	Uses []GoEntryUse `json:",omitempty"`
+	// Lite marks the callee syntax of a file that passes neither the
+	// import gate nor the touch test: its function records without
+	// occurrences (Uses) and without package-level vars. The link pass
+	// reads it only to classify calls of the module functions it declares
+	// (grammar row GG-149: whether a call may exit or block), never as part
+	// of the closed world: for that the file stays uncaptured.
+	Lite bool `json:",omitempty"`
+}
+
+// GoEntryUse is one occurrence of a name that the entry payload does not
+// keep as a method call's receiver, a selector store's target, a captured
+// call's direct argument or a direct return value (T104 EGO Revision 2,
+// P1'): `y := x`, `&x`, `x.F` read, a method value `x.M`, an element, a
+// comparison, a send, ... The link pass reads it as an occurrence of the
+// object the name holds, if any. Name is the root identifier (for pkg.X
+// the package name, with X first in Path); Path the selector names after
+// it. Call marks a selector chain called where the call is not captured
+// (package level); Key and Type give the keyed element and composite type
+// when the occurrence is a keyed element's value. Uses of a local the
+// capture proves to hold no object (a constant, a result past the first,
+// a range variable) are not recorded.
+type GoEntryUse struct {
+	Name string
+	Path []string `json:",omitempty"`
+	Call bool     `json:",omitempty"`
+	Addr bool     `json:",omitempty"`
+	// Cmp marks an operand of == or != (a comparison reads no field).
+	Cmp bool `json:",omitempty"`
+	// Read marks an occurrence whose value is only read where it stands
+	// (payload version 21): the operand of an index expression whose
+	// element is read (not assigned to, not addressed), or the operand of
+	// a range clause. Every other occurrence (a slice of it, a value bound
+	// to a name, a conversion, a send, ...) may share or write it.
+	Read bool    `json:",omitempty"`
+	Key  string  `json:",omitempty"`
+	Type *GoExpr `json:",omitempty"`
+	Span contract.Span
+}
+
+// GoEntryVar is one package-level var spec of a gated file.
+type GoEntryVar struct {
+	Names  []string
+	Type   *GoExpr  `json:",omitempty"`
+	Values []GoExpr `json:",omitempty"`
+	Span   contract.Span
+}
+
+// GoEntrySite is where a composite literal is written.
+type GoEntrySite struct {
+	Span contract.Span
+	Hash string
+}
+
+// GoEntryFunc is one function declaration or function literal of a gated
+// file: the router record shape (GoRouteFunc) without the router-only
+// parts, plus the selector stores.
+type GoEntryFunc struct {
+	// Name is the declared name; empty for a function literal.
+	Name     string    `json:",omitempty"`
+	Receiver *GoParam  `json:",omitempty"`
+	Params   []GoParam `json:",omitempty"`
+	Results  []GoParam `json:",omitempty"`
+	Span     contract.Span
+	// Parent is 1 + the index of the record enclosing a literal, Block the
+	// parent's block where the literal is written.
+	Parent int `json:",omitempty"`
+	Block  int `json:",omitempty"`
+	// LocalTypes are the type names a record declares besides the
+	// package's (payload version 21): its type parameters and those of
+	// its receiver's type, and the types declared in its body at any
+	// depth. A type named in the record's signature or body, or in a
+	// literal it encloses, may be one of them rather than the package's.
+	LocalTypes []string `json:",omitempty"`
+	// Blocks are the lexical scopes of the body; Blocks[0] is the body.
+	Blocks []GoBlock `json:",omitempty"`
+	// BlockSpans are the spans of Blocks, by index: the syntax that opens
+	// each scope (the body, a { } block, the whole if, for or switch
+	// statement, a case clause, a then or else branch, a go or defer
+	// statement). A name declared in a block is in scope from the end of
+	// its declaration to the end of the block's span (Go specification,
+	// "Declarations and scope"; grammar rows GG-56, GG-124).
+	BlockSpans []contract.Span `json:",omitempty"`
+	// Bindings declare or assign names (identifier targets; a target that
+	// is not an identifier is "").
+	Bindings []GoBinding `json:",omitempty"`
+	// Stores are the assignments to a target that is not a name: a
+	// selector (x.F = v, x.F += v), an index (x.F[i] = v) or a pointer
+	// indirection (*p = v), also inside a tuple assignment (the value
+	// unknown when the counts differ), and the same targets of a range
+	// clause (value unknown), of a select case's receive and of x.F++ and
+	// x.F-- (Op "++", "--"; payload version 22).
+	Stores []GoEntryStore `json:",omitempty"`
+	// Calls are the calls whose callee is a name, a selector or an
+	// instantiation of one (f[T]), each with its whole tree (nested calls
+	// repeated), in source order.
+	Calls []GoEntryCall `json:",omitempty"`
+	// Returns are the body's return statements outside nested literals.
+	Returns []GoRouteReturn `json:",omitempty"`
+	// Uses are the other occurrences of names in the body (GoEntryUse).
+	Uses []GoEntryUse `json:",omitempty"`
+	// Holds are the body's statements the grammar audit reads as ending
+	// or blocking what follows (a loop without condition, a select, a
+	// receive, a call of a callee that is no name or selector) and the
+	// kinds it refuses (a goto, a kind outside the audit), in source
+	// order (GoEntryHold).
+	Holds []GoEntryHold `json:",omitempty"`
+	// Flow is the body's control-flow graph (GoFlow): Flow[0] is the
+	// entry (a zero span), every other node one statement or statement
+	// header in source order. It holds the language's control flow only
+	// (labels, goto, break and continue with or without a label,
+	// fallthrough, return, if, for with and without a condition, switch
+	// with and without a matching case, select with and without cases):
+	// calls that end the program are decided at link time.
+	Flow []GoFlow `json:",omitempty"`
+}
+
+// GoFlow is one node of a body's control-flow graph: a simple statement,
+// or the header of a compound one (an if's initializer and condition, a
+// for's clause, a switch's initializer and tag, a case's expressions, a
+// select case's communication, a label), with the nodes control may pass
+// to next (none: a return, or a path that never goes on). Span covers
+// only what the node evaluates: a call whose span lies in it runs there.
+type GoFlow struct {
+	Span contract.Span
+	Next []int `json:",omitempty"`
+}
+
+// Go entry hold kinds (GoEntryHold.Kind), rows of the Go grammar audit
+// (docs/contract/claims/entry-go.md, section "Grammar audit").
+const (
+	// GoHoldForever: `for {}` (no condition, no range) whose body holds
+	// no break targeting it, goto, return or call, or `select {}`: what
+	// follows never runs.
+	GoHoldForever = "forever"
+	// GoHoldMayBlock: a loop without condition that may end (a break,
+	// goto, return or call in its body), a select with cases, a receive
+	// `<-ch`: what follows may not run.
+	GoHoldMayBlock = "may_block"
+	// GoHoldCall: a call whose callee is no name or selector (`f()()`,
+	// `m[k]()`, `x.(func())()`), a call of an unknown function.
+	GoHoldCall = "call"
+	// GoHoldGoto: a goto statement: the body has no proven order.
+	GoHoldGoto = "goto"
+	// GoHoldRefused: a kind the audit refuses or does not list
+	// (Detail names it): the body has no proven order.
+	GoHoldRefused = "refused"
+)
+
+// GoEntryHold is one statement of a body the grammar audit reads as
+// ending or blocking what follows, or a refused kind.
+type GoEntryHold struct {
+	Kind   string
+	Detail string `json:",omitempty"`
+	Block  int    `json:",omitempty"`
+	Span   contract.Span
+}
+
+// GoEntryStore is one assignment to a target that is not a name.
+type GoEntryStore struct {
+	Target GoExpr
+	// Op is the assignment operator ("=", "+=", ...; "++" and "--" for
+	// an increment or decrement).
+	Op    string
+	Value GoExpr
+	Block int `json:",omitempty"`
+	Span  contract.Span
+}
+
+// GoEntryCall is one call with its tree, block, span and the content hash
+// of its text.
+type GoEntryCall struct {
+	Call  GoExpr
+	Block int `json:",omitempty"`
+	Span  contract.Span
+	Hash  string
 }
 
 // Go carrier roles (GoShapeParam.Carrier): the request values a handler
@@ -420,6 +675,14 @@ const (
 	GoBlockCase   = "case"   // one case or default clause of a switch, type switch or select
 	GoBlockGo     = "go"     // a go statement
 	GoBlockDefer  = "defer"  // a defer statement
+	// GoBlockShort is the right operand of && or ||: it runs only when
+	// the left operand does not decide the result (entry capture,
+	// grammar row GG-116).
+	GoBlockShort = "short"
+	// GoBlockNever is the right operand of && or || whose left operand
+	// is the literal that decides the result (false &&, true ||): it
+	// never runs.
+	GoBlockNever = "never"
 )
 
 // GoBlock is one lexical scope: Parent is the index of the enclosing block
@@ -760,6 +1023,9 @@ type GoExpr struct {
 	// one that may serve a request through the routers it
 	// uses.
 	Request bool `json:",omitempty"`
+	// Site is 1 + the index in GoEntry.Sites of a composite literal with a
+	// qualified type in the entry payload (T104); 0 elsewhere.
+	Site int `json:",omitempty"`
 }
 
 // GoForward is the forwarding proof of a function literal (row RE-forward,
@@ -793,7 +1059,7 @@ var (
 	goNestings  = map[string]bool{GoUnconditional: true, GoIfHeader: true, GoConditional: true, GoClosure: true}
 	goLocals    = map[string]bool{"var": true, "define": true, "assign": true}
 	goStmts     = map[string]bool{"call": true, "define": true, "assign": true, "return": true, "if": true}
-	goBlocks    = map[string]bool{GoBlockBody: true, GoBlockPlain: true, GoBlockIf: true, GoBlockThen: true, GoBlockElse: true, GoBlockFor: true, GoBlockSwitch: true, GoBlockCase: true, GoBlockGo: true, GoBlockDefer: true}
+	goBlocks    = map[string]bool{GoBlockBody: true, GoBlockPlain: true, GoBlockIf: true, GoBlockThen: true, GoBlockElse: true, GoBlockFor: true, GoBlockSwitch: true, GoBlockCase: true, GoBlockGo: true, GoBlockDefer: true, GoBlockShort: true, GoBlockNever: true}
 	goBindings  = map[string]bool{GoBindVar: true, GoBindDefine: true, GoBindAssign: true, GoBindConst: true, GoBindRange: true, GoBindRangeAssign: true, GoBindTypeSwitch: true, GoBindHandler: true}
 	goCalls     = map[string]bool{GoCallRouter: true, GoCallPlain: true}
 	goEscapes   = map[string]bool{GoEscapeStore: true, GoEscapeComposite: true, GoEscapeArgument: true, GoEscapeSend: true, GoEscapeMethod: true, GoEscapeReturn: true}
@@ -889,7 +1155,89 @@ func (g *GoFacts) ModelsValid() bool {
 			return false
 		}
 	}
-	return g.Routes.valid()
+	return g.Routes.valid() && g.Entry.valid()
+}
+
+// valid checks the entry payload: records, block trees, kinds, indexes,
+// spans and hashes; a literal's parent precedes it.
+func (e *GoEntry) valid() bool {
+	if e == nil {
+		return true
+	}
+	span := func(s contract.Span) bool {
+		return s.StartLine > 0 && s.StartColumn >= 0 && s.EndColumn >= 0 && (s.EndLine > s.StartLine || s.EndLine == s.StartLine && s.EndColumn >= s.StartColumn)
+	}
+	for _, s := range e.Sites {
+		if !span(s.Span) || s.Hash == "" {
+			return false
+		}
+	}
+	for _, v := range e.Vars {
+		if len(v.Names) == 0 || !span(v.Span) || v.Type != nil && !v.Type.valid(0) || !validGoExprs(v.Values) {
+			return false
+		}
+	}
+	for i, f := range e.Funcs {
+		if !span(f.Span) || f.Parent < 0 || f.Parent > i || f.Block < 0 || f.Parent > 0 && f.Block >= len(e.Funcs[f.Parent-1].Blocks) || f.Parent == 0 && f.Block != 0 {
+			return false
+		}
+		if f.Receiver != nil && !f.Receiver.Type.valid(0) {
+			return false
+		}
+		for _, p := range append(append([]GoParam(nil), f.Params...), f.Results...) {
+			if !p.Type.valid(0) {
+				return false
+			}
+		}
+		if len(f.Blocks) == 0 || f.Blocks[0].Kind != GoBlockBody || f.Blocks[0].Parent != 0 {
+			return false
+		}
+		for j, b := range f.Blocks[1:] {
+			if !goBlocks[b.Kind] || b.Kind == GoBlockBody || b.Parent < 0 || b.Parent > j {
+				return false
+			}
+		}
+		block := func(b int) bool { return b >= 0 && b < len(f.Blocks) }
+		for _, b := range f.Bindings {
+			if !goBindings[b.Kind] || len(b.Names) == 0 || !block(b.Block) || !span(b.Span) || b.Type != nil && !b.Type.valid(0) || !validGoExprs(b.Values) {
+				return false
+			}
+		}
+		for _, s := range f.Stores {
+			if s.Op == "" || !block(s.Block) || !span(s.Span) || !s.Target.valid(0) || !s.Value.valid(0) {
+				return false
+			}
+		}
+		for _, c := range f.Calls {
+			if c.Call.Kind != GoCall || !block(c.Block) || !span(c.Span) || c.Hash == "" || !c.Call.valid(0) {
+				return false
+			}
+		}
+		for _, r := range f.Returns {
+			if !block(r.Block) || !span(r.Span) || !validGoExprs(r.Values) {
+				return false
+			}
+		}
+		if !validGoUses(f.Uses, span) {
+			return false
+		}
+	}
+	return validGoUses(e.Uses, span)
+}
+
+// validGoUses checks entry uses: a name, non-empty path elements, a span.
+func validGoUses(uses []GoEntryUse, span func(contract.Span) bool) bool {
+	for _, u := range uses {
+		if u.Name == "" || !span(u.Span) || u.Type != nil && !u.Type.valid(0) {
+			return false
+		}
+		for _, p := range u.Path {
+			if p == "" {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // validPasses checks request passes: a name or a selector of a name, a

@@ -1,0 +1,15 @@
+{
+  "name": "r0-rt-a6-g3b",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "g3b": "dist/cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "24.10.1"
+  }
+}

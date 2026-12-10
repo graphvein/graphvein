@@ -1,0 +1,14 @@
+{
+  "name": "r0-cls-loop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "loop": "cli.js",
+    "loop-push": "push.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.1.12"
+  }
+}

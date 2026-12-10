@@ -1,0 +1,207 @@
+{
+  "api_version": 0,
+  "assumptions": [
+    {
+      "id": "EA-2",
+      "text": "The library code the program is built with (installed, vendored or replaced) behaves like the release that was read."
+    },
+    {
+      "id": "EA-3",
+      "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+    },
+    {
+      "id": "EA-5",
+      "text": "Calls Graphvein cannot follow (into dependencies, or through function values and interface methods) return normally and do not register, rename or replace commands, tools or handlers."
+    },
+    {
+      "id": "EA-6",
+      "text": "Nothing outside the repository changes the program's arguments before it parses them."
+    }
+  ],
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-68"
+    }
+  },
+  "premise": {
+    "id": "EP-1",
+    "text": "Assumes the committed program is valid for the runtime that starts it: it parses, its modules resolve and load, and its build and launch options are valid."
+  },
+  "repository": "entry",
+  "root": null,
+  "scope": "production",
+  "tier": "all",
+  "transports": [
+    {
+      "callers_precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "calls": {
+        "by_status": {},
+        "edges_from_unlinked": 0,
+        "linked_without_edge": 0,
+        "total": 0,
+        "unknown_scope": 0
+      },
+      "calls_modelled": false,
+      "endpoint_count": 5,
+      "endpoints": [
+        {
+          "aliases": [],
+          "command": null,
+          "file": "go/main.go",
+          "flags": [
+            "not_runnable"
+          ],
+          "framework": "cobra",
+          "handler": "none",
+          "handler_id": null,
+          "id": "cli_command:go/main.go#newRoot.CLI",
+          "line": 7,
+          "name": "CLI",
+          "path": [],
+          "program": "entry-tool",
+          "scope": null,
+          "tier": "fact",
+          "version_basis": null
+        },
+        {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-6"
+          ],
+          "command": "export",
+          "evidence": "unchecked",
+          "file": "go/main.go",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "cobra",
+          "handler": "inline",
+          "handler_id": null,
+          "id": "cli_command:go/main.go#newRoot.CLI%20export",
+          "line": 13,
+          "name": "CLI export",
+          "path": [
+            "export"
+          ],
+          "program": "entry-tool",
+          "scope": null,
+          "tier": "inferred",
+          "version_basis": "manifest_range",
+          "version_read": "github.com/spf13/cobra@v1.10.2"
+        },
+        {
+          "aliases": [
+            "s"
+          ],
+          "command": "serve",
+          "file": "go/main.go",
+          "flags": [],
+          "framework": "cobra",
+          "handler": "function",
+          "handler_id": "function:go/main.go#runServe",
+          "id": "cli_command:go/main.go#newRoot.CLI%20serve",
+          "line": 8,
+          "name": "CLI serve",
+          "path": [
+            "serve"
+          ],
+          "program": "entry-tool",
+          "scope": null,
+          "tier": "fact",
+          "version_basis": "manifest_range"
+        },
+        {
+          "aliases": [],
+          "command": "api",
+          "file": "go/main.go",
+          "flags": [
+            "hidden",
+            "registered_conditionally"
+          ],
+          "framework": "cobra",
+          "handler": "function",
+          "handler_id": "function:go/main.go#runAPI",
+          "id": "cli_command:go/main.go#newRoot.CLI%20serve%20api",
+          "line": 9,
+          "name": "CLI serve api",
+          "path": [
+            "serve",
+            "api"
+          ],
+          "program": "entry-tool",
+          "refinement": {
+            "adds": {
+              "conditional": false
+            },
+            "adjudicated": 146,
+            "assumes": [
+              "EA-5"
+            ],
+            "confidence": 0.9,
+            "evidence": "checked",
+            "evidence_label": "checked on 146 claims",
+            "flags": [
+              "hidden"
+            ],
+            "handler": "function",
+            "handler_id": "function:go/main.go#runAPI",
+            "tier": "inferred"
+          },
+          "scope": null,
+          "tier": "fact",
+          "version_basis": null
+        },
+        {
+          "adjudicated": 6,
+          "aliases": [],
+          "assumes": [
+            "EA-3"
+          ],
+          "command": "debug",
+          "evidence": "limited",
+          "file": "go/main.go",
+          "flags": [],
+          "framework": "cobra",
+          "handler": "function",
+          "handler_id": "function:go/main.go#runServe",
+          "id": "cli_command:go/main.go#newRoot.CLI%20serve%20debug",
+          "line": 12,
+          "name": "CLI serve debug",
+          "path": [
+            "serve",
+            "debug"
+          ],
+          "program": "entry-tool",
+          "scope": null,
+          "tier": "inferred",
+          "version_basis": null
+        }
+      ],
+      "fact_count": 3,
+      "frameworks": [
+        "cobra"
+      ],
+      "inferred_count": 2,
+      "never_called": null,
+      "openapi": null,
+      "precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "program_count": 1,
+      "refined_count": 1,
+      "roots": [],
+      "transport": "cli"
+    }
+  ]
+}

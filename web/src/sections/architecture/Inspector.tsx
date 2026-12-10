@@ -29,14 +29,15 @@ import { shownRoutePath } from "@/lib/routePath";
 import { label } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { wrapperTitle } from "@/sections/architecture/countWords";
-import { KindTextPlain, mainKind } from "@/sections/architecture/kindText";
+import { KindTextPlain, inferredOnly, mainKind } from "@/sections/architecture/kindText";
 import { CellLine, FAMILY_TEXT, Glyph, Strip } from "@/sections/architecture/Glyph";
 import { databaseTitle, endpointName, type MapEdge, type MapModel, type MapNode, type ShowOptions } from "@/sections/architecture/model";
 import { rowText, rowTitle } from "@/sections/architecture/Cards";
 import { memberTitle } from "@/sections/architecture/chain";
 import { arrangeNotProven, notProvenCount, type NotProvenItem } from "@/sections/architecture/notProven";
 import type { DetailState } from "@/sections/architecture/useDetails";
-import { AcrossLine } from "@/sections/architecture/Cards";
+import { AcrossLine, inferredKindTitle } from "@/sections/architecture/Cards";
+import { AssumptionChip } from "@/sections/api/entryParts";
 
 export interface InspectorProps {
   data: ArchitectureResponse;
@@ -334,6 +335,28 @@ function ComponentView({ data, c, model, detail, expanded, onSelectEdge, onExpan
           ))}{" "}
           <Rows rows={c.rows} />
         </Kv>
+        {c.inferred_kinds.map((ik) => (
+          <Kv key={ik.kind} k="Inferred kind">
+            <span className="block rounded-md border border-dashed border-dynamic/70 bg-dynamic-soft/40 p-2" data-testid="inspector-inferred-kind" title={inferredKindTitle(ik)}>
+              <span className="flex flex-wrap items-center gap-1.5">
+                <KindTextPlain c={c} kind={ik.kind} className="italic text-dynamic" />
+                <span className="text-xs">{ik.text}</span>
+                <AssumptionChip assumptions={ik.assumptions} />
+              </span>
+              <span className="mt-1 block text-xs font-medium">Holds only if:</span>
+              <ul className="grid gap-0.5 text-xs">
+                {ik.assumptions.map((a) => (
+                  <li key={a.id}>
+                    <span className="font-mono">{a.id}</span> {a.text}
+                  </li>
+                ))}
+              </ul>
+              <span className="mt-1 block text-xs text-muted-foreground">
+                Evidence: {ik.evidence_label ?? "not known (a record states no band)"}. Not part of the fact kinds or counts.
+              </span>
+            </span>
+          </Kv>
+        ))}
         {c.markers.length > 0 && (
           <Kv k="Deploy">
             {c.markers.map((m) => {
@@ -744,9 +767,15 @@ function NodeInspector(p: InspectorProps & { n: Extract<MapNode, { type: "compon
           title={
             <>
               <span className="min-w-0 truncate">{c.name}</span>
-              <span className="rounded-md border px-1.5 py-0.5 text-xs font-medium">
-                <KindTextPlain c={c} kind={mainKind(c)} className="" />
-              </span>
+              {inferredOnly(c) ? (
+                <span className="rounded-md border border-dashed border-dynamic/70 px-1.5 py-0.5 text-xs font-medium text-dynamic" title="inferred: holds only under the assumptions below">
+                  <KindTextPlain c={c} kind={c.inferred_kinds[0]?.kind ?? mainKind(c)} className="italic" />
+                </span>
+              ) : (
+                <span className="rounded-md border px-1.5 py-0.5 text-xs font-medium">
+                  <KindTextPlain c={c} kind={mainKind(c)} className="" />
+                </span>
+              )}
             </>
           }
           extra={<span className="font-mono text-xs text-muted-foreground">{c.directory === "." ? "./" : `${c.directory}/`}</span>}

@@ -1,0 +1,165 @@
+{
+  "adjudicated": 6,
+  "api_version": 0,
+  "assumes": [
+    "EA-3"
+  ],
+  "assumptions": [
+    {
+      "id": "EA-3",
+      "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+    }
+  ],
+  "callers": [],
+  "callers_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "calls_modelled": false,
+  "endpoint": {
+    "attributes": {
+      "adjudicated": 6,
+      "aliases": [],
+      "assumes": [
+        "EA-3"
+      ],
+      "conditional": false,
+      "deprecated": false,
+      "evidence": "limited",
+      "framework": "cobra",
+      "handler": "function",
+      "handler_identity": "function:go/main.go#runServe",
+      "hidden": false,
+      "name": "debug",
+      "path": [
+        "serve",
+        "debug"
+      ],
+      "program": "entry-tool",
+      "runnable": true,
+      "tier": "inferred",
+      "transport": "cli"
+    },
+    "content_hash": "sha256:c762d6102f014eef10e38628e3e2b43e9c25916b667b3c3ad4e61766fc793ec0",
+    "file": "go/main.go",
+    "file_state": "unchanged",
+    "ide": {
+      "column": 1,
+      "exact": false,
+      "line": 12,
+      "link": "vscode://file/{ROOT}/go/main.go:12:1"
+    },
+    "identity": "cli_command:go/main.go#newRoot.CLI%20serve%20debug",
+    "kind": "cli_command",
+    "level": 4,
+    "name": "CLI serve debug",
+    "qualified_name": "newRoot.CLI serve debug",
+    "span": {
+      "end_column": 1,
+      "end_line": 12,
+      "start_column": 0,
+      "start_line": 12
+    },
+    "type": "node"
+  },
+  "evidence": "limited",
+  "evidence_label": "limited evidence: checked on 6 claims",
+  "handler": {
+    "edge": {
+      "confidence": 0.85,
+      "kind": "exposes_cli_command",
+      "provenance": "inferred"
+    },
+    "expression": null,
+    "node": {
+      "attributes": {},
+      "content_hash": "sha256:44235f0b14e84eb876916078bac046d8d73277f74fbec8ff2c6bd19209febaed",
+      "file": "go/main.go",
+      "file_state": "unchanged",
+      "ide": {
+        "column": 1,
+        "exact": true,
+        "line": 11,
+        "link": "vscode://file/{ROOT}/go/main.go:11:1"
+      },
+      "identity": "function:go/main.go#runServe",
+      "kind": "function",
+      "level": 4,
+      "name": "runServe",
+      "qualified_name": "runServe",
+      "span": {
+        "end_column": 18,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    "state": "resolved"
+  },
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-68"
+    }
+  },
+  "near_misses": [],
+  "near_misses_incomplete": 0,
+  "openapi": null,
+  "precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "premise": {
+    "id": "EP-1",
+    "text": "Assumes the committed program is valid for the runtime that starts it: it parses, its modules resolve and load, and its build and launch options are valid."
+  },
+  "repository": "entry",
+  "root": null,
+  "scope": "production",
+  "shares_code": {
+    "capped": false,
+    "depth": 6,
+    "entries": [
+      {
+        "confidence": 0.85,
+        "entry_tier": "fact",
+        "file": "go/main.go",
+        "id": "cli_command:go/main.go#newRoot.CLI%20serve",
+        "kind": "cli_command",
+        "line": 8,
+        "name": "entry-tool serve",
+        "self_assumptions": [
+          {
+            "id": "EA-3",
+            "text": "The committed program starts: its own startup code and the library's checks at startup run without error."
+          }
+        ],
+        "shared": {
+          "file": "go/main.go",
+          "id": "function:go/main.go#runServe",
+          "line": 11,
+          "name": "runServe"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "inferred",
+        "transport": "cli"
+      }
+    ],
+    "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+  },
+  "tier": "inferred",
+  "transport": "cli"
+}

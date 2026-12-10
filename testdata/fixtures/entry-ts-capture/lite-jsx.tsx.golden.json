@@ -1,0 +1,591 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Hoisted": true,
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "Props"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            37
+          ]
+        },
+        {
+          "Hoisted": true,
+          "Import": 2,
+          "Kind": "import",
+          "Names": [
+            "Theme",
+            "render"
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            42
+          ]
+        },
+        {
+          "Func": 2,
+          "Hoisted": true,
+          "Kind": "function",
+          "Names": [
+            "Banner"
+          ],
+          "Span": [
+            4,
+            7,
+            7,
+            1
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          10,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ref",
+                "Ref": 2
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "render"
+            }
+          },
+          "Hash": "sha256:a68ab7e7ca27f225892d66fe3fffa8b40fd292a04197735b18e37c77a27270fc",
+          "Span": [
+            9,
+            0,
+            9,
+            40
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "jsx",
+            "Name": "Banner"
+          },
+          "Span": [
+            9,
+            7,
+            9,
+            39
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            37
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            42
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            4,
+            0,
+            7,
+            1
+          ]
+        },
+        {
+          "Span": [
+            9,
+            0,
+            9,
+            41
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Shapes": [
+        {
+          "Form": "jsx_self_closing_element",
+          "Span": [
+            9,
+            0,
+            9,
+            41
+          ]
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        10,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "render",
+          "Span": [
+            9,
+            0,
+            9,
+            6
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "Banner",
+          "Span": [
+            9,
+            8,
+            9,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "Bindings": [
+        {
+          "Kind": "const",
+          "Names": [
+            "theme"
+          ],
+          "Span": [
+            5,
+            8,
+            5,
+            39
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          4,
+          37,
+          7,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "member",
+                "Name": "mode",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "props"
+                }
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "pick"
+            }
+          },
+          "Hash": "sha256:0984b62358b61ec0cff624dd618c6d5ed0343e2e20a4fc7706738f338c78616e",
+          "Span": [
+            5,
+            23,
+            5,
+            39
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "jsx",
+            "Name": "div"
+          },
+          "Span": [
+            6,
+            9,
+            6,
+            93
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "member",
+                "Name": "title",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "props"
+                }
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "format"
+            }
+          },
+          "Hash": "sha256:ceda25713e62e54e695021cc4b4d542c8349f72e6603546f8d0c1f39d36a353c",
+          "Span": [
+            6,
+            67,
+            6,
+            86
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            5,
+            2,
+            5,
+            40
+          ]
+        },
+        {
+          "Span": [
+            6,
+            2,
+            6,
+            94
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "Banner",
+      "Params": [
+        {
+          "Names": [
+            "props"
+          ],
+          "Span": [
+            4,
+            23,
+            4,
+            35
+          ]
+        }
+      ],
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            6,
+            2,
+            6,
+            94
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 2
+          }
+        }
+      ],
+      "Shapes": [
+        {
+          "Form": "jsx_element",
+          "Span": [
+            6,
+            2,
+            6,
+            94
+          ]
+        }
+      ],
+      "Span": [
+        4,
+        7,
+        7,
+        1
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "pick",
+          "Span": [
+            5,
+            23,
+            5,
+            27
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "props",
+          "Path": [
+            "mode"
+          ],
+          "Span": [
+            5,
+            28,
+            5,
+            33
+          ]
+        },
+        {
+          "Name": "theme",
+          "Path": [
+            "name"
+          ],
+          "Span": [
+            6,
+            25,
+            6,
+            30
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "format",
+          "Span": [
+            6,
+            67,
+            6,
+            73
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "props",
+          "Path": [
+            "title"
+          ],
+          "Span": [
+            6,
+            74,
+            6,
+            79
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          6,
+          46,
+          6,
+          64
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 2,
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "click"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "log"
+            }
+          },
+          "Hash": "sha256:296f55f677b47c204039ca2b5c8b141a84cfeb29485d39e9df48076bab803fac",
+          "Span": [
+            6,
+            52,
+            6,
+            64
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            6,
+            52,
+            6,
+            64
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 2,
+      "Returns": [
+        {
+          "Span": [
+            6,
+            52,
+            6,
+            64
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "Span": [
+        6,
+        46,
+        6,
+        64
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "log",
+          "Span": [
+            6,
+            52,
+            6,
+            55
+          ]
+        }
+      ]
+    }
+  ],
+  "Lite": true,
+  "Module": true,
+  "Modules": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "Props",
+          "Name": "Props"
+        }
+      ],
+      "Source": "./types",
+      "Span": [
+        1,
+        0,
+        1,
+        37
+      ],
+      "TypeOnly": true
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "Theme",
+          "Name": "Theme",
+          "TypeOnly": true
+        },
+        {
+          "Local": "render",
+          "Name": "render"
+        }
+      ],
+      "Source": "./ui",
+      "Span": [
+        2,
+        0,
+        2,
+        42
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "export_decl",
+      "Names": [
+        {
+          "Local": "Banner",
+          "Name": "Banner"
+        }
+      ],
+      "Span": [
+        4,
+        0,
+        7,
+        1
+      ]
+    }
+  ]
+}

@@ -75,6 +75,17 @@ func FixtureRecords(revision int, fn func(file, name string) string, hash func(f
 // stream's own function nodes (of the given revision), so the plumbing is
 // tested end to end without a language pass.
 func WithFixtureRecords(in io.Reader, revision int) (io.Reader, error) {
+	return withRecords(in, func(fn func(file, name string) string, hash func(file string) string) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
+		return FixtureRecords(revision, fn, hash)
+	})
+}
+
+// recordsFunc makes synthetic records over a stream's function
+// identities and file hashes.
+type recordsFunc func(fn func(file, name string) string, hash func(file string) string) ([]contract.Node, []contract.Edge, []contract.Diagnostic)
+
+// withRecords copies an index stream and adds the records make returns.
+func withRecords(in io.Reader, build recordsFunc) (io.Reader, error) {
 	r := contract.NewReader(in)
 	// The stream keeps its order: header and files, nodes, edges, then
 	// diagnostics; the new records join their own groups.
@@ -107,7 +118,7 @@ func WithFixtureRecords(in io.Reader, revision int) (io.Reader, error) {
 			head = append(head, ev.Record)
 		}
 	}
-	nodes, edges, diags := FixtureRecords(revision, func(file, name string) string { return functions[[2]string{file, name}] }, func(file string) string { return hashes[file] })
+	nodes, edges, diags := build(func(file, name string) string { return functions[[2]string{file, name}] }, func(file string) string { return hashes[file] })
 	for _, n := range nodes {
 		nodeRecs = append(nodeRecs, n)
 	}

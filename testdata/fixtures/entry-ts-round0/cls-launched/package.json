@@ -1,0 +1,16 @@
+{
+  "name": "r0-cls-launched",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "main": "cli.js"
+  },
+  "scripts": {
+    "deflake": "node scripts/deflake.js",
+    "start": "node scripts/start.js"
+  },
+  "dependencies": {
+    "yargs": "18.2.0"
+  }
+}

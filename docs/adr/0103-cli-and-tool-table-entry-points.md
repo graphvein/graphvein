@@ -324,3 +324,391 @@ them out, `transport=cli` and `transport=mcp` answer with the unknown
 The Decision, Consequences and Revision 1 describe the families as
 designed; until a family merges, read them as the design, not as what
 Graphvein reads.
+
+## Revision 4 (2026-12-07): two tiers, audits, and the Go family read
+
+**Status of this revision:** Proposed
+
+The work resumed under two developer decisions (2026-12-03): the merge
+bar is zero known *confident* wrong facts, and claims that hold only
+under a named assumption are allowed when they are shown as such. Each
+language is closed by three finite audits before code, and Go, the
+family with the closest-to-closed surface, is the first to be read. The
+TypeScript, Python and Rust families stay as Revision 3 left them.
+
+### Two tiers
+
+- **Fact** (confidence 1): what the audited forms alone prove. A record
+  without a `tier` attribute is a fact, so every record written before
+  this revision reads as one.
+- **Inferred**: a `cli_command` or `mcp_tool` record with `tier:
+  inferred`, `assumes` (the assumption ids it needs, in id order) and,
+  for EA-2, `version_read` (`<module>@<release>`, the audited release
+  whose behaviour it states). A record is inferred when the fact tier
+  does not claim the registration at all (its existence holds only under
+  an assumption, as for library code the repository holds: EA-2); a fact
+  record never carries an attribute that needs an assumption (it is left
+  out with its `_unknown` marker instead). Its `exposes_cli_command`,
+  `exposes_tool` and `has_subcommand` edges are `provenance: inferred`
+  at the family's confidence (for `has_subcommand` the lower of the
+  inferred ends'); an edge is never more certain than its weaker end.
+  The `contains` edge stays a fact. Optional attributes on extensible
+  kinds: contract v1 is unchanged (`docs/contract/v1.md`).
+- **Confidence and evidence bands (design rule D3; bands by developer
+  decision 2026-12-08, shared by every family).** Per family and
+  assumption set, all adjudicated claims correct (every changed claim
+  plus a seeded sample over the corpora): 30 or more adjudicated claims,
+  band `checked`, the lower bound of the 95% Wilson interval of the
+  correct share capped at 0.9; 5 to 29, band `limited` ("limited
+  evidence: checked on N claims"), the bound capped at 0.6; 0 to 4, band
+  `unchecked` ("not yet checked on real code", or "checked on N claims"
+  for 1 to 4), a fixed 0.3; rounded down to 0.05. A record naming
+  several sets takes the lowest confidence and the weakest band
+  (`evidence`, `adjudicated`); a set with an adjudicated wrong claim whose
+  assumption held emits no inferred records until fixed. (Before the
+  bands, fewer than 30 adjudicated claims emitted nothing.) The Decision's "all facts at confidence 1" is
+  amended for the inferred tier only. The Go table (`entry.GoInferred`)
+  has one row per family and admitted assumption set: a record is
+  inferred only when every set it names is admitted for its family, at
+  the lowest confidence of those sets; a part of a record resting on a
+  set not admitted stays as the fact tier states it (counted per family:
+  the checks, middleware and registration patterns the sets cover are
+  library specific). A test override switches every set on for fixtures
+  and round 0.
+- **Fact records with inferred details (developer decision 2026-12-08,
+  shared by every family; row EF-18).** Before, a command or tool one of
+  whose parts needed an assumption was one inferred record, so its
+  proven parts (existence, name, path, aliases, hidden, deprecated,
+  runnable, framework, program, title, hints, conditional as the fact
+  tier states it) left every fact answer (cli/cli: 1 fact command, 109
+  inferred). Now each pass runs twice when it made an inferred record:
+  as shipped and as the fact tier (no set admitted). A registration the
+  fact tier claims is one fact record with exactly the fact tier's
+  attributes and edges; what the inferred tier states beyond it (an
+  unconditional registration, a handler, `handler: none`, the implicit
+  commands of a root, an attribute) is the record's refinement, the
+  attribute `refinement` (`tier`, `assumes`, `version_read`,
+  `confidence`, `evidence`, `adjudicated`, `adds`, `removes`); a part is
+  never in both. The inferred tier's edges the fact tier does not hold
+  (a handler edge) keep `provenance: inferred` and attach to the same
+  identity; an edge the fact tier holds (a `has_subcommand` edge between
+  two fact records) stays a fact. Options considered: a second node with
+  its own identity and a `refines` attribute naming the fact record
+  (every node consumer, the component kinds, search, the explorer and
+  change items, would see two records of one registration and need to
+  skip one), an edge `refines` between two nodes (the same, plus a new
+  edge kind), and the refinement as an attribute of the fact record
+  (chosen: one node per registration as before, its identity rule
+  unchanged, the views read the refinement where they show inferred
+  details). The API presents a refinement as a row of its own only in
+  an inferred answer, marked by `refines`; an answer of both tiers
+  attaches it to its fact row. A refinement never turns a fact answer
+  or count into an inferred one; an inferred step through its handler
+  edge stays "may" with the refinement's assumptions.
+- Forms the audits prove wrong refuse in both tiers; a form whose
+  violation is visible in the repository's code is never covered by an
+  assumption; nothing is promoted silently.
+
+### Assumptions
+
+Each inferred record names only the assumptions it needs, and every view
+shows each with its text (`entry.Assumptions`):
+
+| id | text |
+|---|---|
+| EA-1 | "The program does not change its commands, tools or the library's objects through reflection or code built at run time." |
+| EA-2 | "The library code the program is built with (installed, vendored or replaced) behaves like release <x.y.z> that was read." (each record's view names its release, `version_read`; a list of records reads "the release that was read") |
+| EA-3 | "The committed program starts: its own startup code and the library's checks at startup run without error." |
+| EA-4 | "Middleware and hooks on the server pass calls to the registered handler, apart from calls they reject (for example failed authentication), and do not hide, rename or replace tools." |
+| EA-5 | "Calls Graphvein cannot follow (into dependencies, or through function values and interface methods) return normally and do not register, rename or replace commands, tools or handlers." |
+| EA-6 | "Nothing outside the repository changes the program's arguments before it parses them." |
+| EA-7 | "The program runs as its source reads: its build steps, module loading and launchers do not change which code runs or in what order." |
+
+#### The standing premise EP-1
+
+Every record, fact and inferred, in every language (Go and TypeScript
+now, Python and Rust when their families are read), rests on one
+standing premise (developer decision 2026-12-09, Proposed text):
+
+| id | text |
+|---|---|
+| EP-1 | "Assumes the committed program is valid for the runtime that starts it: it parses, its modules resolve and load, and its build and launch options are valid." |
+
+The premise is not an assumption of the inferred tier: no record names
+it in `assumes`, it never makes a record inferred and it is not counted
+in an evidence band. It is shown once, not per record: on the CLI and
+MCP tabs a line under the tab's strip (as the Schema page states its
+assumptions), in the API's endpoints answers for the `cli` and `mcp`
+transports and in `/endpoint` and `/flow` of one record (`premise`,
+`{id, text}`: entry-points row EF-38), and in the envelope assumptions
+of Graphvein's MCP tools whose answers include a CLI command or MCP tool
+(mcp-server row MC-44). Its id cannot collide with an EA-n id.
+
+Why: the TypeScript verification of 2026-12-09 (review TV2) found wrong
+facts whose only cause was a program its runtime rejects before any of
+its code runs: an early error the grammar accepts (a redeclared `let`,
+a legacy octal literal in an ES module), syntax Node's type stripping
+refuses, a module that does not resolve or load as written, an invalid
+value of a launcher option, a build that writes nothing. Each is a
+property of the program's validity, not of what a valid program does;
+deciding them all would mean reimplementing each runtime's parser,
+loader and option checks. Under the premise a claim on such a program
+breaks only the premise, and the claim files list, per language, what
+Graphvein leaves to it (section "Standing premise": what is not
+checked). The premise adds no refusal and removes none: what a pass
+proves (a program it proves never loads claims nothing) stays as it
+was, and a program that does run but differently from what the pass
+reads (module resolution conditions, the module format Node picks, code
+a bundler drops) is not covered by it: those are read exactly or
+refused.
+
+EA-7 was added on 2026-12-09 (developer decision, Proposed text). A
+program whose bin names output that a build step the rows do not read
+writes (a repository build script, a bundler or a bundler configuration
+the toolchain audit does not read), or that a way of starting it the
+rows do not read (an unread runner, an unread runner option, several
+runners) may run in another order or format, was refused in both tiers;
+it is now read as its source reads, every claim of it inferred under
+EA-7. What a build or runner the rows do read proves stays as it is
+(a read build that does not write the target, read runners that
+disagree, a compilation ts-node would refuse); a repository preload
+keeps its own treatment (EA-3, dispatch unproven). The TypeScript claim
+file gives the forms (closed lists 3d and 3e); the Go family has no
+claim that rests on it (its claim file, "Assumptions").
+
+EA-7 was widened on 2026-12-10 (developer decision, Proposed text, all
+languages): it read "The program runs as its source reads: build steps
+and launchers Graphvein did not read compile and start it without
+changing the order or meaning of its code." and now also covers module
+loading, whether or not the rows read the build or launcher: "The program
+runs as its source reads: its build steps, module loading and launchers
+do not change which code runs or in what order." (chip label "build and
+loading change nothing"). Why: the TypeScript verification of 2026-12-10
+(review TV3) found wrong facts where a program that loads and runs takes
+other code than its source reads: a build or runner eliding an import
+used only as a type, a bundle dropping a module whose binding only dead
+code reads, a loader preferring a `.js` file beside a `.ts` file, a
+dependency a bundler leaves external, Node's directory and URL rules for
+specifiers, the module format of compiled output.
+
+**TypeScript has no fact tier in v0.4.0** (developer decision 2026-12-10).
+Every TypeScript `cli_command` and `mcp_tool` record and its edges are
+inferred: each names EA-3 and EA-7, plus every other assumption the pass
+names for it (EA-1, EA-2, EA-5, EA-6). What the pass refuses still
+refuses (forms proven wrong, the built-in refusals of row TSS-B, link
+errors, re-export cycles); what it read as a fact is inferred with the
+same content, and a fact record's refinement (row EF-18) is folded into
+its record, so no TypeScript record carries one. The evidence bands are
+recomputed from the adjudicated claims with their widened sets (every
+claim names EA-3 and EA-7; each was correct with its assumptions held):
+EA-3 and EA-7 are `checked` at 0.90 for commander (118 claims), yargs
+(82) and mcp-typescript (75); the other sets keep their bands. A fact
+tier for TypeScript is not offered: the fact tier's code stays in place
+behind a switch (`entry.SetTypeScriptFactTier`, off as shipped), and
+round 0 and the behaviour-line oracle check still run it, beside a check
+that no TypeScript record is a fact as shipped. Options considered:
+keeping the fact tier and fixing each finding of review TV3 (each class
+needs another runtime's rules reimplemented, and the review rounds kept
+finding new ones), and refusing the families (losing every claim the
+adjudication found correct). The views need no new rule: the CLI and MCP
+tabs of a TypeScript repository show the empty fact state of row EF-126
+("no fact" with the inferred count), the Overview "M inferred ...
+(assumptions shown)", and the architecture view its inferred-only
+component boxes. The TypeScript claim file ("Tiers and assumptions")
+gives the detail.
+
+EA-3 was reworded on 2026-12-09 (developer decision, Proposed text):
+it read "The committed program starts: the library's checks at startup
+pass." and now also covers the program's own startup code: the fact
+tier claims a command or tool only when everything that runs before it
+is a form of a closed list of audited startup forms (the TypeScript
+claim file's rows TSS-*); a command or tool after any other step rests
+on EA-3. Go's and TypeScript's existing uses of EA-3 (startup checks the
+pass cannot decide) are covered by the new text unchanged.
+
+EA-2 and EA-4 were reworded on 2026-12-08 (developer decision): EA-2
+read "The installed version of the library behaves like the release that
+was read; the repository does not lock the exact version." and now also
+covers library code the repository holds or names (a vendor directory, a
+`replace`), whose claims leave the fact tier; EA-4 read "Middleware and
+hooks on the server pass each call to the registered handler and do not
+hide tools." and now names the calls middleware rejects (the
+adjudication read that meaning, so its counts stand).
+
+EA-5 was widened on 2026-12-07 (developer decision): it covered
+dependencies outside the repository only ("Dependencies the repository
+does not contain return normally and do not register, rename or replace
+commands, tools or handlers on objects they receive."); it now also
+covers calls through function values and interface methods that the
+pass cannot resolve to repository code. The fact tier is unchanged by
+the widening. The per-language detail of each assumption is in the
+language's claim file (`docs/contract/claims/entry-go.md`, "Assumptions").
+
+### Audits and round 0
+
+Every language is implemented against three audits, each a table in the
+code that a test keeps equal to its public summary; a form no audit row
+covers is refused, never claimed, and a review finding that maps to no
+row stops the round for a rethink instead of a patch.
+
+- **Grammar audit**: every named node kind of the bundled tree-sitter
+  grammar classified read, refuse or inert; the capture walks the syntax
+  tree with exact lexing and sends any kind the table does not list to
+  its refuse handler. Go (tree-sitter-go v0.25.0): 94 read, 4 refuse, 14
+  inert, with the body's control-flow graph (labels, `goto`, `break`,
+  `continue`, `fallthrough`, `switch`, `select`).
+- **Library API audit**: every public symbol of the libraries at every
+  admitted release, classified read, refuse or no effect, generated from
+  the release archives (read, never run). Admitted releases are exactly
+  the audited set; a release inside an audited behaviour line that was
+  not read is EA-2. Go: cobra v1.0.0 to v1.10.2, go-sdk v1.8.0-pre.1 to
+  v1.9.1, mark3labs/mcp-go v0.44.0 to v1.8.0, every release in those
+  ranges (go-sdk v1.9.1 and mcp-go v1.8.0 joined after the review RG:
+  their diffs change nothing the rows read); a dependency audit adds the calls a program makes before a
+  registration (the go1.27.4 standard library, pflag v1.0.3 to v1.1.0,
+  the read packages): returns, exits, blocks, or runs a startup check.
+- **Toolchain audit**: the build tool's rules that decide which files and
+  which library version make the program, each handled, refused or an
+  environment row (Go: rows GT-1..GT-24: build constraints, file name
+  suffixes, cgo, test files, module boundaries, `go.mod` directives with
+  module graph pruning, `go.work` by MVS, vendor agreement, the checksum
+  database, GOFLAGS/GOWORK as a standing environment row).
+- **Round 0**: the run-confirmed probes of every earlier review are
+  committed fixtures with their run-time truth, checked in both tiers
+  before any review: a fact claim equals the truth, an inferred claim
+  equals it or names the assumption the probe breaks (only probes tagged
+  so), everything else refuses. Go: 107 probes (the 59 of the shelved
+  reviews and CF1-CF48 of the fix rounds, CF38-CF48 for the independent
+  review RG), confirmed by the Go oracle at every admitted release it
+  builds (CF48, a `replace` with a directory, by a direct run).
+
+### Presentation
+
+- **API** (`/api/v0/api/endpoints?transport=cli|mcp`): parameter `tier`
+  (`fact` by default, `inferred`, `all`). A fact answer holds fact
+  records and fact counts only; `all` rows carry `tier`, `assumes` and
+  `version_read`, the summary `fact_count` and `inferred_count`, and the
+  envelope `assumptions` (`{id, text}`) for every id shown. `/endpoint`
+  and `/flow` of an inferred record show the tier and the assumption
+  texts first. A fact record with inferred details (row EF-37) is a fact
+  row in every answer, its `refinement` attached in `all` (never a row of
+  its own), a row with `refines` in `inferred`; the summary adds
+  `refined_count`, and `inferred_count` counts the inferred records
+  only. Its `/endpoint` keeps the fact handler and adds
+  `inferred_handler` and the `refinement` with its texts.
+- **Graphvein MCP server**: `endpoints` takes the same `tier` (default
+  `fact`); every inferred record carries its assumption texts and its
+  evidence band; `impact` (and the CLI's `graphvein impact`), `chain` and
+  `endpoint` follow inferred edges only as inferred steps ("may") with
+  their assumption ids and texts, never inside a fact answer.
+- **UI**: the API page gets the "CLI" and "MCP tools" tabs, with fact
+  counts and "+M inferred"; "Facts" and "Inferred" sub-tabs (inferred rows
+  grouped by assumption, each with a chip in plain words and the full
+  text in its tooltip and details), or one combined list (fact rows, then
+  a separate "Inferred: holds if ..." group) chosen with a switch and
+  remembered per browser. The detail of a command or tool states the
+  tier first. Commands and tools are named as the user types or sees
+  them (program and path, tool name), never by the node's internal name.
+  The Overview's Interfaces card reads "program gh with N commands
+  (cobra)" (the root command is the program, not one of N; the API's
+  `program_count`), ", R with inferred details" when fact records have a
+  refinement and, when there are any, "+ M inferred". The Inferred
+  sub-tab groups the inferred records by evidence band, the weakest last,
+  and the detail states the band in words. Facts lists every fact
+  record; a refined row keeps its fact text with a small "inferred
+  details" marker; each band of the Inferred sub-tab has two parts,
+  "Inferred details of fact records" (what is added, such as "always
+  registered" or "handler X", with the assumption chip) and "Inferred
+  only"; the combined list shows a fact row's details beneath it; the
+  detail shows the fact parts first, then an "Inferred details" box with
+  what is added, the assumption texts, the band and the confidence.
+- **Architecture** (developer decision 2026-12-09; rows CK10 and CK11 of
+  `docs/contract/claims/architecture-graph.md`): a component whose
+  non-test CLI commands (or MCP tools) are all inferred has the kind
+  `cli` (or `mcp_server`) as inferred, in `inferred_kinds` apart from its
+  fact `kinds` and `counts`: the union of the records' assumptions with
+  their texts, the weakest evidence band among them and the count in words
+  ("2 commands, all inferred"); the map draws it dashed with the
+  assumption chip (the whole card when no fact kind but `package` holds).
+  A component with any fact record keeps the fact kind (CK8, CK9)
+  unchanged. Options considered: the kind in `kinds` with a tier per kind
+  (every reader of `kinds` would have to skip it to stay fact only), and a
+  separate list (chosen).
+- **What else exists** (developer decision 2026-12-09; rows MC-41 to MC-43
+  of `docs/contract/claims/mcp-server.md`): a fact answer of the MCP
+  `endpoints` tool names in `omitted` how many inferred records and
+  refinements it left out and how to get them; the server instructions
+  name the layers of an answer, one line each with its selector, so a
+  later layer adds one line; the tools that answer both tiers say in their
+  descriptions that an inferred answer names what to verify.
+- **Chain** (row CH14): CLI commands and MCP tools are chain starts and
+  steps (handler, subcommands, parent; up from a handler beside its
+  routes); inferred steps say "may" and carry their assumptions.
+- **"Shares code with"** on the detail of commands, tools, routes, Tauri
+  commands and server actions: the entry points whose handlers reach the
+  same functions within the chain depth (configurable: this browser's
+  choice, else `ui.chain_depth`; "Show more" raises it to 10 for one
+  view); a pair resting on anything inferred "may share", with the
+  endpoint's own and the entry's own assumptions kept apart.
+- **Change impact** (row G9): every entry point a change reaches in one
+  list ordered by kind (routes, Tauri commands, server actions, CLI
+  commands, MCP tools); inferred records and edges are followed with
+  "may" wording and their assumptions, as ADR 0056 I8 does for inferred
+  table access. Changes C19 and C21 compare `tier`, `assumes`,
+  `version_read` and `refinement`, fold their `contains` edges, and start
+  an impact traversal.
+
+### The Go family as read
+
+Claimed (claim table `docs/contract/claims/entry-go.md`, rows ECB- and
+EMG-): cobra commands of proven command objects (literals and factories)
+reached from a root whose `Execute*` serves, with their names, paths,
+literal aliases, `hidden`, `deprecated`, runnable state, handler (a
+function with its edge, inline, none or unproven), the implicit `help`
+and `completion` as the root's `default_commands` per release line,
+duplicates, prefix and case matching, and conditional registration
+(branches, early exits, build constraints, cgo); tools of go-sdk and
+mark3labs/mcp-go servers (`AddTool`, `AddTools`, `AddTaskTool(s)`) with
+their names, titles, literal hints, task tools, handlers, the run-time
+changes of the tool set (`runtime_changed`) and conditional registration;
+registration-time and startup checks evaluated from literal syntax
+(proven passing: fact; proven failing: refused in both tiers; not
+evaluated: unproven in the fact tier, EA-3 in the inferred tier); the
+selected library version per the toolchain rows (library code the
+repository holds or names, `vendor/` or a `replace` with a directory or
+another module: every claim under EA-2, none as a fact). The Go family declares
+both transports read (`entry.MarkTransportRead("go", "cli", "mcp")`), so
+a repository with Go code gets counts instead of `not_extracted`; a
+repository with no Go code keeps the `not_extracted` answers of Revision
+3; a repository with Go beside TypeScript, JavaScript, Python or Rust
+code lists its Go records and names the languages its list leaves out
+(`languages_not_read`, `partial`), never a bare "none". Cobra, the MCP Go
+SDK and mcp-go leave the frameworks found, not read table (rows
+FN-F80..FN-F82 retired) and join the read list.
+
+Known gaps (Go): commands and tools registered through wrappers,
+inventories or generated tables (github-mcp-server's registry, gh's
+`RunE` wrappers) are not claimed or keep `handler: unproven`; a check or
+call the audits do not cover leaves registrations conditional in the
+fact tier (cli/cli's commands follow calls of `heredoc` and module
+interfaces); a flag definition in a helper called once is not evaluated;
+a panic a caller might recover keeps what follows conditional
+(xiaohongshu-mcp); the unproven-check guard is per module, not per
+program; mcp-go `/v2`, urfave/cli and other Go CLI libraries are not
+read; flags, arguments and input schemas are not part of the nodes. The
+inferred tier is shown in evidence bands: sets with few adjudicated
+claims appear as "limited evidence" or "not yet checked on real code",
+apart from the fact answers.
+
+### Corrections to the design record
+
+- rmcp's default router changed at rmcp-macros 1.4.0, not at 1.0 (the
+  Context's and Revision 1's version notes on rmcp's default router).
+- The Go SDKs (go-sdk and mark3labs/mcp-go) keep the last registration
+  of a duplicate tool name (the later registration replaces the earlier
+  one); Revision 1's duplicate rule already says so, and the Go claim
+  table's EMG-P1 states it with its source line.
+- The dead arm of a declared dispatch (Decision, "a later unguarded
+  duplicate is a dead arm") is reported with the shared info diagnostic
+  code `cli_dispatch_dead_arm` (row EF-10 of
+  `docs/contract/claims/entry-points.md`).

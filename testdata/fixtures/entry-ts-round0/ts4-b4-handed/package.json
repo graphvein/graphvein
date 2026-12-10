@@ -1,0 +1,12 @@
+{
+  "name": "r0-ts4-b4-handed",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "c": "cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0",
+    "mnemonist": "0.40.3"
+  }
+}

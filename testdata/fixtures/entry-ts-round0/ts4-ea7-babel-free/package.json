@@ -1,0 +1,16 @@
+{
+  "name": "r0-ts4-ea7-babel-free",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "b": "babel-node cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "@babel/core": "7.28.5",
+    "@babel/node": "7.28.0",
+    "@babel/preset-env": "7.28.5"
+  }
+}

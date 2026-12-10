@@ -1,0 +1,18 @@
+{
+  "name": "r0-tf4-cjs-tsc",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "c": "lib/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "c": "node lib/cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

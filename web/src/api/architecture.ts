@@ -19,6 +19,7 @@ import {
   str,
   strOrNull,
   version,
+  type EntryAssumption,
   type IndexRun,
   type JSONObject,
   type PresentedNode,
@@ -91,6 +92,30 @@ export interface ComponentCounts {
   tables: number;
 }
 
+/** InferredKind is a component kind whose every record holds only under
+ * named assumptions (rows CK10, CK11): a component whose CLI commands (or
+ * MCP tools) are all inferred. Never one of the component's kinds or
+ * counts. */
+export interface InferredKind {
+  kind: string;
+  row: string;
+  tier: string;
+  records: number;
+  /** CLI: the root commands among the records and the commands below
+   * them (a program is not one of its commands, row EF-41). */
+  programs: number;
+  commands: number;
+  /** The count in words: "2 commands, all inferred". */
+  text: string;
+  assumes: string[];
+  assumptions: EntryAssumption[];
+  /** The weakest evidence band among the records (row EF-17); null when
+   * a record states none (not known, never a band). */
+  evidence: string | null;
+  adjudicated: number | null;
+  evidence_label: string | null;
+}
+
 export interface Component {
   id: string;
   directory: string;
@@ -105,6 +130,9 @@ export interface Component {
   rows: string[];
   markers: Marker[];
   ingress: Ingress[];
+  /** Kinds the component has only under assumptions (CK10, CK11); empty
+   * from a server without them. */
+  inferred_kinds: InferredKind[];
   counts: ComponentCounts;
 }
 
@@ -455,6 +483,9 @@ function parseComponent(value: unknown, path: string): Component {
         certResolver: optStr(w, "cert_resolver", `${gp}.as_written`),
       };
     }),
+    inferred_kinds: (obj.inferred_kinds === undefined || obj.inferred_kinds === null ? [] : array(obj.inferred_kinds, `${path}.inferred_kinds`)).map((k, i) =>
+      parseInferredKind(k, `${path}.inferred_kinds[${String(i)}]`),
+    ),
     counts: {
       files: numAt(c, "files", cp, 0),
       test_files: numAt(c, "test_files", cp, 0),
@@ -468,6 +499,28 @@ function parseComponent(value: unknown, path: string): Component {
       ipc_wrapper_calls: numAt(c, "ipc_wrapper_calls", cp, 0),
       tables: numAt(c, "tables", cp, 0),
     },
+  };
+}
+
+function parseInferredKind(value: unknown, path: string): InferredKind {
+  const o = object(value, path);
+  return {
+    kind: str(o, "kind", path),
+    row: str(o, "row", path),
+    tier: str(o, "tier", path),
+    records: numAt(o, "records", path),
+    programs: numAt(o, "programs", path, 0),
+    commands: numAt(o, "commands", path, 0),
+    text: str(o, "text", path),
+    assumes: strList(o.assumes, `${path}.assumes`),
+    assumptions: (o.assumptions === undefined || o.assumptions === null ? [] : array(o.assumptions, `${path}.assumptions`)).map((a, i) => {
+      const ap = `${path}.assumptions[${String(i)}]`;
+      const ao = object(a, ap);
+      return { id: str(ao, "id", ap), text: str(ao, "text", ap) };
+    }),
+    evidence: optStr(o, "evidence", path),
+    adjudicated: optNum(o, "adjudicated", path),
+    evidence_label: optStr(o, "evidence_label", path),
   };
 }
 
@@ -720,6 +773,10 @@ export interface ChainMember {
   prefix_path: string | null;
   command: string | null;
   status: string | null;
+  /** CH14: a CLI command's or MCP tool's name as the user types or sees
+   * it (program and path, tool name); null for other kinds and from an
+   * older server. */
+  label: string | null;
   /** The CH row of the edge that first reached it ("" for the start). */
   row: string;
   /** The weakest edge on its first path and the step of that edge. */
@@ -834,6 +891,7 @@ function parseChainSide(value: unknown, path: string): ChainSide | null {
             prefix_path: optStr(mo, "prefix_path", p),
             command: optStr(mo, "command", p),
             status: optStr(mo, "status", p),
+            label: optStr(mo, "label", p),
             row: optStr(mo, "row", p) ?? "",
             tier: optStr(mo, "tier", p) ?? "fact",
             tier_step: numAt(mo, "tier_step", p, 0),
@@ -861,7 +919,9 @@ function parseChainSide(value: unknown, path: string): ChainSide | null {
         dashed: eo.dashed === true,
         tier: optStr(eo, "tier", ep) ?? "fact",
         count: numAt(eo, "count", ep, 1),
-        assumptions: parseLinkAssumptions(eo.assumptions, `${ep}.assumptions`),
+        // A CH3 link's assumptions, and a CH14 step's (an inferred CLI
+        // command or MCP tool, T104): shown alike, never a plain step.
+        assumptions: [...parseLinkAssumptions(eo.assumptions, `${ep}.assumptions`), ...parseLinkAssumptions(eo.entry_assumptions, `${ep}.entry_assumptions`)],
         evidence: (eo.evidence === undefined || eo.evidence === null ? [] : array(eo.evidence, `${ep}.evidence`)).map((v, j) => {
           const vp = `${ep}.evidence[${String(j)}]`;
           const vo = object(v, vp);

@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 
 	"github.com/graphvein/graphvein/internal/contract"
@@ -548,6 +549,27 @@ func fixed(names ...string) func(*nodeRec) []string {
 
 func isNull(_ string, v any) bool { return v == nil || v == "unknown" }
 
+// withRefinement lists the fields of a CLI command or MCP tool, with
+// "refinement" (row EF-18 of the entry points: the inferred details of a
+// fact record) when either side's record has one, so a record that has
+// none on both sides lists no such field.
+func withRefinement(names ...string) func(*nodeRec) []string {
+	return func(r *nodeRec) []string {
+		for _, n := range r.side {
+			if n != nil {
+				if _, ok := n.Attributes["refinement"]; ok {
+					return append(slices.Clone(names), "refinement")
+				}
+			}
+		}
+		return names
+	}
+}
+
+// entryNull is isNull for a CLI command's or MCP tool's fields, except
+// that a refinement absent on one side is "none", not unknown.
+func entryNull(name string, v any) bool { return name != "refinement" && isNull(name, v) }
+
 // value reads a field: content_hash is the record's, completeness is the
 // table's under the Schema rule, everything else an attribute.
 func (c *classifier) value(n *contract.Node, name string) any {
@@ -556,6 +578,16 @@ func (c *classifier) value(n *contract.Node, name string) any {
 		return n.ContentHash
 	case "completeness":
 		return c.completeness(n)
+	case "tier":
+		// A CLI command or MCP tool without a tier is a fact (T104 design
+		// record D1), so an index that starts writing "fact" changes
+		// nothing.
+		if v, ok := n.Attributes[name]; ok && v != nil {
+			return v
+		}
+		if n.Kind == "cli_command" || n.Kind == "mcp_tool" {
+			return "fact"
+		}
 	}
 	return n.Attributes[name]
 }
@@ -822,17 +854,17 @@ func (c *classifier) actionEdge(r *edgeRec) {
 }
 
 // C19: CLI commands (T104 EF) by name, path, aliases, program, framework
-// and handler (kind and identity).
+// and handler (kind and identity), tier and refinement.
 func (c *classifier) cliCommand(r *nodeRec) {
 	c.add(c.classifyNode(r, nodeSpec{row: "C19", group: GroupCLI,
-		names: fixed("name", "path", "aliases", "program", "framework", "handler", "handler_identity"), unknown: isNull}))
+		names: withRefinement("name", "path", "aliases", "program", "framework", "handler", "handler_identity", "tier", "assumes", "version_read", "releases_read"), unknown: entryNull}))
 }
 
 // C21: MCP tools (T104 EF) by name, served names, title, hints, library
 // and handler.
 func (c *classifier) mcpTool(r *nodeRec) {
 	c.add(c.classifyNode(r, nodeSpec{row: "C21", group: GroupMCP,
-		names: fixed("name", "served_names", "title", "read_only", "destructive", "library", "handler", "handler_identity"), unknown: isNull}))
+		names: withRefinement("name", "served_names", "title", "read_only", "destructive", "library", "handler", "handler_identity", "tier", "assumes", "version_read", "releases_read"), unknown: entryNull}))
 }
 
 // C8: migration-defined tables. Removed only when the head set's table
@@ -1364,7 +1396,7 @@ func (c *classifier) presence(r *edgeRec) {
 var (
 	structuralEdges = map[string]bool{"contains": true, "imports": true}
 	classifiedRows  = map[string]bool{"C3": true, "C4": true, "C5": true, "C6": true, "C7": true, "C8": true,
-		"C9": true, "C10": true, "C11": true, "C12": true, "C17": true, "C18": true}
+		"C9": true, "C10": true, "C11": true, "C12": true, "C17": true, "C18": true, "C19": true, "C21": true}
 )
 
 // foreignKey: C9 and C11 foreign keys, added or removed only when the
@@ -1600,16 +1632,35 @@ func fileState(f *contract.File) *State {
 }
 
 // C13: architecture facts are not extracted yet. CLI commands and MCP
-// tools (C19..C22) are not extracted either while no language family
-// that reads them is merged (ADR 0103 Revision 3): their groups would
-// otherwise read "0 changed" for a repository whose commands and tools
-// were never read.
+// tools (C19..C22) are not extracted either for a repository with no code
+// in a language a merged family reads (ADR 0103 Revisions 3 and 4): their
+// groups would otherwise read "0 changed" for a repository whose commands
+// and tools were never read.
+//
+// Whether a family reads them is decided per repository
+// (entrypoint.TransportReadIn): the languages of the files stored for the
+// head and, when it is a ref snapshot of its own, the base. A repository
+// with no code in a language a merged family reads (TypeScript, Python
+// or Rust while only Go is merged) keeps both groups under not_extracted.
 func (c *classifier) architecture() error {
+	languages := map[string]bool{}
+	for _, graph := range c.cmp.graph {
+		if graph == "" {
+			continue
+		}
+		files, err := c.s.Files(c.ctx, graph)
+		if err != nil {
+			return fmt.Errorf("reading the files of %s: %w", graph, err)
+		}
+		for _, f := range files {
+			languages[f.Language] = true
+		}
+	}
 	var groups []string
-	if !entrypoint.TransportRead(entrypoint.TransportCLI) {
+	if read, _ := entrypoint.TransportReadIn(entrypoint.TransportCLI, languages); !read {
 		groups = append(groups, GroupCLI)
 	}
-	if !entrypoint.TransportRead(entrypoint.TransportMCP) {
+	if read, _ := entrypoint.TransportReadIn(entrypoint.TransportMCP, languages); !read {
 		groups = append(groups, GroupMCP)
 	}
 	c.cmp.Summary.NotExtracted = append(groups, GroupArchitecture)

@@ -5,10 +5,12 @@ import (
 	"net/url"
 	"path"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
+	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/packages"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/testscope"
@@ -37,7 +39,7 @@ type archRow struct {
 // order (the indexer rows CM-M1..CM-U1 are internal/extract/packages').
 var componentRows = []archRow{
 	{ID: "CM-A1"}, {ID: "CM-R1"},
-	{ID: "CK1"}, {ID: "CK2"}, {ID: "CK3"}, {ID: "CK4"}, {ID: "CK5"}, {ID: "CK6"}, {ID: "CK7"}, {ID: "CK8"}, {ID: "CK9"}, {ID: "CKD"},
+	{ID: "CK1"}, {ID: "CK2"}, {ID: "CK3"}, {ID: "CK4"}, {ID: "CK5"}, {ID: "CK6"}, {ID: "CK7"}, {ID: "CK8"}, {ID: "CK9"}, {ID: "CK10"}, {ID: "CK11"}, {ID: "CKD"},
 	{ID: "CV1"}, {ID: "CV2"}, {ID: "CV3"}, {ID: "CV4"}, {ID: "CVD"},
 	{ID: "CD1"}, {ID: "CD2"}, {ID: "CD3"}, {ID: "CD4"}, {ID: "CDD"},
 }
@@ -150,10 +152,47 @@ type archComponent struct {
 	Rows       []string       `json:"rows"`
 	Markers    []archMarker   `json:"markers"`
 	Ingress    []archIngress  `json:"ingress,omitempty"`
-	Counts     archCounts     `json:"counts"`
+	// InferredKinds are the kinds the component has only under named
+	// assumptions (rows CK10 and CK11): never part of Kinds or Counts;
+	// omitted when empty.
+	InferredKinds []archInferredKind `json:"inferred_kinds,omitempty"`
+	Counts        archCounts         `json:"counts"`
 
 	packages     []contract.Node
 	dependencies map[string][]string // dependency name -> manifests declaring it
+}
+
+// archInferredKind is a component kind whose every record holds only
+// under named assumptions (rows CK10 and CK11; ADR 0103 Revision 4 tiers):
+// a component whose non-test CLI commands (or MCP tools) are all inferred
+// is a command-line program (or an MCP server) only under those
+// assumptions. It names the union of the records' assumptions with their
+// texts, the weakest evidence band among them (row EF-17 of
+// docs/contract/claims/entry-points.md) and how many records it rests on;
+// a component with any fact record of the kind has the fact kind (CK8,
+// CK9) instead.
+type archInferredKind struct {
+	Kind string `json:"kind"`
+	Row  string `json:"row"`
+	// Tier is always "inferred".
+	Tier string `json:"tier"`
+	// Records counts the non-test inferred records; Programs, for the
+	// CLI, how many of them are a program's root command (a program is
+	// not one of its commands, row EF-41), so Commands is Records minus
+	// Programs.
+	Records  int `json:"records"`
+	Programs int `json:"programs,omitempty"`
+	Commands int `json:"commands,omitempty"`
+	// Text is the count in words: "2 commands, all inferred".
+	Text        string          `json:"text"`
+	Assumes     []string        `json:"assumes"`
+	Assumptions []assumptionDoc `json:"assumptions"`
+	// Evidence and Adjudicated are the weakest band among the records and
+	// that band's smallest adjudicated count, EvidenceLabel its words;
+	// nil and empty when a record states no band (an older index).
+	Evidence      *string `json:"evidence"`
+	Adjudicated   *int    `json:"adjudicated"`
+	EvidenceLabel string  `json:"evidence_label,omitempty"`
 }
 
 // archModel is the component model of one request.
@@ -371,10 +410,13 @@ func componentName(c *archComponent) string {
 	return path.Base(c.Directory)
 }
 
-// kinds applies rows CK1..CK9 and CKD.
+// kinds applies rows CK1..CK11 and CKD.
 func (m *archModel) kinds(c *archComponent, hashes map[string]string) {
 	has := map[string]bool{}
 	frameworks := map[string]bool{}
+	// inferred are the non-test CLI commands and MCP tools that hold only
+	// under assumptions, by node kind (rows CK10 and CK11).
+	inferred := map[string][]contract.Node{}
 	for _, kind := range []string{"route", "client_call", "ipc_command", "ipc_call", "table", "cli_command", "mcp_tool"} {
 		for _, n := range m.nodesByKind[kind] {
 			if m.componentOfFile(n.File) != c.Directory {
@@ -407,6 +449,18 @@ func (m *archModel) kinds(c *archComponent, hashes map[string]string) {
 				case "table":
 					c.Counts.Tables++
 				}
+			}
+			// CK8 and CK9 read fact records only: a command or tool that
+			// holds only under assumptions (tier inferred, T104 design
+			// record D2) never makes a component a command-line program
+			// or an MCP server; CK10 and CK11 name such a kind as
+			// inferred when no fact record holds it. A fact record with a
+			// refinement (row EF-18) is a fact record.
+			if (kind == "cli_command" || kind == "mcp_tool") && nodeTier(n) != tierFact {
+				if !test {
+					inferred[kind] = append(inferred[kind], n)
+				}
+				continue
 			}
 			// CK4 reads any table node; the others only non-test ones.
 			if kind == "table" || !test {
@@ -454,6 +508,18 @@ func (m *archModel) kinds(c *archComponent, hashes map[string]string) {
 	if has["mcp_tool"] {
 		add("CK9", kindMCPServer)
 	}
+	// CK10 and CK11: a component whose commands (tools) are all inferred
+	// has the kind only as inferred, apart from Kinds and Counts.
+	if !has["cli_command"] && len(inferred["cli_command"]) > 0 {
+		tagRow("CK10")
+		c.Rows = append(c.Rows, "CK10")
+		c.InferredKinds = append(c.InferredKinds, newInferredKind("CK10", kindCLI, inferred["cli_command"]))
+	}
+	if !has["mcp_tool"] && len(inferred["mcp_tool"]) > 0 {
+		tagRow("CK11")
+		c.Rows = append(c.Rows, "CK11")
+		c.InferredKinds = append(c.InferredKinds, newInferredKind("CK11", kindMCPServer, inferred["mcp_tool"]))
+	}
 	switch {
 	case len(c.Kinds) == 0 && c.State == componentUnassigned:
 		// CK7 (review fix): the CM-R1 root holds files under no
@@ -462,6 +528,72 @@ func (m *archModel) kinds(c *archComponent, hashes map[string]string) {
 	case len(c.Kinds) == 0:
 		add("CKD", kindPackage)
 	}
+}
+
+// newInferredKind is rows CK10 and CK11 over a component's inferred
+// records of one kind: their count in words, the union of their
+// assumptions (texts for a list of records: EA-2's names "the release
+// that was read") and the weakest evidence band among them.
+func newInferredKind(row, kind string, nodes []contract.Node) archInferredKind {
+	out := archInferredKind{Kind: kind, Row: row, Tier: tierInferred, Records: len(nodes), Assumes: []string{}}
+	var ids []string
+	weakest, known := -1, true
+	for _, n := range nodes {
+		ids = append(ids, nodeAssumes(n)...)
+		if kind == kindCLI && len(stringList(n.Attributes["path"])) == 0 {
+			out.Programs++
+		}
+		band, count := nodeEvidence(n)
+		if band == nil {
+			known = false
+			continue
+		}
+		rank := entrypoint.EvidenceRank(*band)
+		c := 0
+		if count != nil {
+			c = *count
+		}
+		if rank > weakest || rank == weakest && out.Adjudicated != nil && c < *out.Adjudicated {
+			weakest = rank
+			b := *band
+			out.Evidence, out.Adjudicated = &b, &c
+		}
+	}
+	if !known || out.Evidence == nil {
+		// A record without a band: the weakest band is not known.
+		out.Evidence, out.Adjudicated = nil, nil
+	} else {
+		out.EvidenceLabel = entrypoint.EvidenceLabel(*out.Evidence, *out.Adjudicated)
+	}
+	out.Assumptions = assumptionDocs(ids, nil)
+	if out.Assumptions == nil {
+		out.Assumptions = []assumptionDoc{}
+	}
+	for _, a := range out.Assumptions {
+		out.Assumes = append(out.Assumes, a.ID)
+	}
+	if kind == kindCLI {
+		out.Commands = out.Records - out.Programs
+		switch {
+		case out.Programs == 0:
+			out.Text = countWords(out.Commands, "command", "commands") + ", all inferred"
+		case out.Commands == 0:
+			out.Text = countWords(out.Programs, "program", "programs") + ", all inferred"
+		default:
+			out.Text = countWords(out.Programs, "program", "programs") + " with " + countWords(out.Commands, "command", "commands") + ", all inferred"
+		}
+	} else {
+		out.Text = countWords(out.Records, "tool", "tools") + ", all inferred"
+	}
+	return out
+}
+
+// countWords is n with the singular or plural noun.
+func countWords(n int, one, many string) string {
+	if n == 1 {
+		return "1 " + one
+	}
+	return strconv.Itoa(n) + " " + many
 }
 
 // binary is row CK5 over the component's package nodes and stored files.
@@ -545,7 +677,9 @@ func (m *archModel) visibility(c *archComponent, cfg config.Config) {
 		hide("CV2", "docs")
 	case cfg.Architecture.HideGiven && hiddenByConfig(c.Directory, cfg.Architecture.Hide):
 		hide("CV4", "configured")
-	case len(c.Kinds) == 1 && c.Kinds[0] == kindPackage:
+	case len(c.Kinds) == 1 && c.Kinds[0] == kindPackage && len(c.InferredKinds) == 0:
+		// A package with an inferred kind (CK10, CK11) is shown: its
+		// card names the kind as inferred.
 		tagRow("CV3")
 		c.Rows = append(c.Rows, "CV3")
 		c.Visibility = visibleFolded

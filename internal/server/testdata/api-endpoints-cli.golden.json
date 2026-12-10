@@ -5,12 +5,17 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-67"
+      "version": "extractors-68"
     }
+  },
+  "premise": {
+    "id": "EP-1",
+    "text": "Assumes the committed program is valid for the runtime that starts it: it parses, its modules resolve and load, and its build and launch options are valid."
   },
   "repository": "entry",
   "root": null,
   "scope": "production",
+  "tier": "fact",
   "transports": [
     {
       "callers_precision": {
@@ -99,6 +104,7 @@
         "reason": "default_branch",
         "row": "D"
       },
+      "program_count": 1,
       "roots": [],
       "transport": "cli"
     }

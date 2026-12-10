@@ -8,6 +8,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
+	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -66,13 +67,16 @@ const (
 )
 
 type flowResponse struct {
-	APIVersion   int             `json:"api_version"`
-	Repository   string          `json:"repository"`
-	Index        *lastRun        `json:"index"`
-	Scope        string          `json:"scope"`
-	Root         *string         `json:"root"`
-	IDE          ideStatus       `json:"ide"`
-	Transport    string          `json:"transport"`
+	APIVersion int       `json:"api_version"`
+	Repository string    `json:"repository"`
+	Index      *lastRun  `json:"index"`
+	Scope      string    `json:"scope"`
+	Root       *string   `json:"root"`
+	IDE        ideStatus `json:"ide"`
+	Transport  string    `json:"transport"`
+	// RecordTier: a CLI command's or MCP tool's tier and assumptions
+	// before the endpoint (row EF-33); absent for the call transports.
+	*RecordTier
 	Endpoint     presentedNode   `json:"endpoint"`
 	Handler      handlerInfo     `json:"handler"`
 	Counts       flowCounts      `json:"counts"`
@@ -176,6 +180,10 @@ func computeFlow(h *apiHandler, q url.Values) (readFunc, error) {
 	if err != nil {
 		return nil, err
 	}
+	tier, err := tierParam(q, tierAll)
+	if err != nil {
+		return nil, err
+	}
 	return func(ctx context.Context, rd *reader, runs []store.Run) (any, error) {
 		found, err := rd.byIdentity([]string{id})
 		if err != nil {
@@ -185,6 +193,10 @@ func computeFlow(h *apiHandler, q url.Values) (readFunc, error) {
 		if !ok {
 			return nil, &apiError{http.StatusNotFound, "not_found", "no API endpoint with identity " + id}
 		}
+		head, err := recordTier(t, endpoint, tier)
+		if err != nil {
+			return nil, err
+		}
 		hashes, err := rd.fileHashes()
 		if err != nil {
 			return nil, err
@@ -192,12 +204,20 @@ func computeFlow(h *apiHandler, q url.Values) (readFunc, error) {
 		p := h.newPresenter(hashes, editor)
 		out := flowResponse{
 			Repository: h.opt.Repository, Index: indexOf(runs), Scope: scope, Root: root, IDE: p.ide,
-			Transport: t.Name, Endpoint: p.node(endpoint), Candidates: []flowCandidate{},
+			Transport: t.Name, RecordTier: head, Endpoint: p.node(tierNode(endpoint, tier)), Candidates: []flowCandidate{},
 		}
 		out.Precision, out.CallersPrecision = endpointLabels(runs, t, []contract.Node{endpoint})
 		run, _ := precisionRun(runs)
 		out.CodeCallsPrecision = codeCallsLabel(run)
-		handler, handlerNode, exposes, err := handlerWithEdge(rd, p, t, endpoint)
+		// The flow draws the handler as the requested tier states it: a
+		// refined fact record (row EF-18) whose refinement adds one draws
+		// that handler with its inferred edge, unless the answer is fact
+		// only.
+		drawn := endpoint
+		if _, refined := refinementOf(endpoint); refined && tier != tierFact {
+			drawn, _ = entrypoint.InferredView(endpoint)
+		}
+		handler, handlerNode, exposes, err := handlerWithEdge(rd, p, t, drawn)
 		if err != nil {
 			return nil, err
 		}

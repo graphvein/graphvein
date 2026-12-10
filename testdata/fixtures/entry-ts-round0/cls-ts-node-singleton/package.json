@@ -1,0 +1,23 @@
+{
+  "name": "r0-cls-ts-node-singleton",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "cli": "ts-node --transpile-only -r dotenv/config cli.ts",
+    "parse": "ts-node -T parse.ts",
+    "noint": "ts-node -T -P tsconfig.noint.json noint.ts",
+    "mix": "ts-node -T mix.ts",
+    "mix:node": "node mix.ts",
+    "req": "node req.js",
+    "tsx": "tsx tsxrun.ts"
+  },
+  "dependencies": {
+    "yargs": "17.7.2"
+  },
+  "devDependencies": {
+    "dotenv": "16.6.1",
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3",
+    "tsx": "4.21.0"
+  }
+}

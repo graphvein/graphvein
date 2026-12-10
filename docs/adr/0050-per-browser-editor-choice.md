@@ -141,6 +141,17 @@ choice: `config.Load` set `IDE.Editor` to `vscode` either way.
   size; the page says only "Resources to represent Cursor consistently and
   accurately." Bundling is no more confirmed than for the other logos.
   Record: the T016k2 task record (internal).
+- VSCodium logo (developer request 2026-12-10): VSCodium shows its
+  project's icon (`icons/stable/codium_cnl.svg` from
+  github.com/VSCodium/vscodium at commit 822731d0), unaltered, under the
+  repository's MIT licence, which no file or README there narrows for the
+  icon; the project states no usage rules, and the icon is drawn like VS
+  Code's with 25% clear space. VSCodium Insiders keeps its monogram.
+- VS Code Insiders (developer decision 2026-12-10 to add its logo): not
+  done. Microsoft's brand page lists the green Insiders icon under "The
+  wrong icons" ("Do not use the green icon (VS Code Insiders)"), and the
+  official icon package (version 2021-06-21) holds only the stable and
+  alternate icons, so it keeps its monogram.
 - When `/api/v0/ide` fails, the UI sends no editor and cannot show preset
   caveats on the buttons (the repository default's label is still the
   server's); a stored `off` still holds. With the list failed the picker

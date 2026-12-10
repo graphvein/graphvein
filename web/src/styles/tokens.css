@@ -35,6 +35,8 @@
   --http: 196 90% 30%; --http-soft: 196 85% 94.5%; --http-bar: 196 85% 42%;
   --ipc: 322 68% 40%; --ipc-soft: 322 80% 96%; --ipc-bar: 322 65% 52%;
   --action: 176 85% 24%; --action-soft: 176 70% 93%; --action-bar: 176 95% 56%;
+  --cli: 262 50% 42%; --cli-soft: 262 60% 95%; --cli-bar: 262 52% 58%;
+  --mcp: 172 60% 26%; --mcp-soft: 172 50% 93%; --mcp-bar: 172 56% 38%;
   /* call status */
   --linked: 142 72% 26%; --linked-soft: 141 70% 93.5%; --linked-bar: 142 60% 40%;
   --unmatched: 0 72% 43%; --unmatched-soft: 0 86% 96%; --unmatched-bar: 0 72% 51%;
@@ -72,6 +74,8 @@
   --http: 192 85% 64%; --http-soft: 196 60% 15%; --http-bar: 194 80% 52%;
   --ipc: 322 85% 77%; --ipc-soft: 322 40% 17%; --ipc-bar: 322 70% 62%;
   --action: 176 75% 62%; --action-soft: 176 50% 14%; --action-bar: 176 95% 58%;
+  --cli: 262 85% 80%; --cli-soft: 262 35% 19%; --cli-bar: 262 70% 66%;
+  --mcp: 170 60% 62%; --mcp-soft: 172 45% 14%; --mcp-bar: 170 55% 46%;
   --linked: 145 60% 60%; --linked-soft: 148 45% 13%; --linked-bar: 146 55% 46%;
   --unmatched: 2 92% 74%; --unmatched-soft: 0 50% 16%; --unmatched-bar: 2 80% 62%;
   --dynamic: 40 95% 63%; --dynamic-soft: 34 60% 14%; --dynamic-bar: 38 92% 54%;

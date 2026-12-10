@@ -598,6 +598,20 @@ replaces it (for example `GOMEMLIMIT=5GiB`), and `GOMEMLIMIT=off`
 disables it. The chosen limit is logged at debug level only; normal
 output does not mention it.
 
+While an index run is in progress (`graphvein index`, a project index,
+the server's re-index and the runs of `graphvein changes`), graphvein
+also lowers the collector's target (`GOGC`) from Go's default of 100, so
+the heap grows less over the live data before the collector runs: to 25
+for a first index (a run that parses at least half of the files it
+scans) and to 50 for a re-index, which replays most files from the fact
+cache. The server returns to its previous target when the run ends. This
+lowers the peak memory of large index runs by about a quarter to two
+fifths, for some extra indexing time
+([ADR 0094](adr/0094-default-soft-memory-limit.md), revision 1). A
+`GOGC` value replaces it (`GOGC=100` restores Go's default), and so does
+any `GOMEMLIMIT` value: with a memory limit of your own, the target stays
+Go's default.
+
 ## Explorer
 
 ```yaml

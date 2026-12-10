@@ -1,0 +1,14 @@
+{
+  "name": "r0-cls-main-guard",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "dump": "dump.js"
+  },
+  "scripts": {
+    "restore": "node lib.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

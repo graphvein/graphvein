@@ -1,0 +1,11 @@
+{
+  "name": "r0-ts4-b3-setproto-call",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "c": "cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

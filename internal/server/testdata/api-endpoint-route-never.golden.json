@@ -142,7 +142,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-67"
+      "version": "extractors-68"
     }
   },
   "model_tables": [],
@@ -217,6 +217,32 @@
       "line": 19,
       "link": "vscode://file/{ROOT}/server/app.ts:19:1"
     }
+  },
+  "shares_code": {
+    "capped": false,
+    "depth": 6,
+    "entries": [
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "server/app.ts",
+        "id": "route:server/app.ts#GET%20%2Ft016d-orphan",
+        "kind": "route",
+        "line": 26,
+        "name": "GET /t016d-orphan",
+        "shared": {
+          "file": "server/app.ts",
+          "id": "function:server/app.ts#never",
+          "line": 11,
+          "name": "never"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "http"
+      }
+    ],
+    "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
   },
   "transport": "http"
 }

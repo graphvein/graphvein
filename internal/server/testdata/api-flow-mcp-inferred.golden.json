@@ -1,0 +1,248 @@
+{
+  "adjudicated": 180,
+  "api_version": 0,
+  "assumes": [
+    "EA-4"
+  ],
+  "assumptions": [
+    {
+      "id": "EA-4",
+      "text": "Middleware and hooks on the server pass calls to the registered handler, apart from calls they reject (for example failed authentication), and do not hide, rename or replace tools."
+    }
+  ],
+  "callers_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "candidates": [],
+  "code_calls_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "counts": {
+    "callers": 0,
+    "near_misses": 0,
+    "near_misses_incomplete": 0
+  },
+  "edges": [
+    {
+      "confidence": 0.85,
+      "evidence": [
+        {
+          "file": "py/entry_py/server.py",
+          "span": {
+            "end_column": 1,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "exposes_tool",
+      "provenance": "inferred",
+      "source": "function:py/entry_py/server.py#search",
+      "target": "mcp_tool:py/entry_py/server.py#TOOL%20fetch"
+    }
+  ],
+  "endpoint": {
+    "attributes": {
+      "adjudicated": 180,
+      "assumes": [
+        "EA-4"
+      ],
+      "conditional": false,
+      "evidence": "checked",
+      "handler": "function",
+      "handler_identity": "function:py/entry_py/server.py#search",
+      "library": "fastmcp",
+      "name": "fetch",
+      "runtime_changed": false,
+      "task": false,
+      "tier": "inferred",
+      "title": null,
+      "transport": "mcp"
+    },
+    "content_hash": "sha256:b6774f5ca671daa1217031ae416fcc4e3e26a8861d6a414b08e16dd4e856b5f0",
+    "file": "py/entry_py/server.py",
+    "file_state": "unchanged",
+    "ide": {
+      "column": 1,
+      "exact": true,
+      "line": 9,
+      "link": "vscode://file/{ROOT}/py/entry_py/server.py:9:1"
+    },
+    "identity": "mcp_tool:py/entry_py/server.py#TOOL%20fetch",
+    "kind": "mcp_tool",
+    "level": 4,
+    "name": "TOOL fetch",
+    "qualified_name": "TOOL fetch",
+    "span": {
+      "end_column": 1,
+      "end_line": 9,
+      "start_column": 0,
+      "start_line": 9
+    },
+    "type": "node"
+  },
+  "evidence": "checked",
+  "evidence_label": "checked on 180 claims",
+  "handler": {
+    "edge": {
+      "confidence": 0.85,
+      "kind": "exposes_tool",
+      "provenance": "inferred"
+    },
+    "expression": null,
+    "node": {
+      "attributes": {},
+      "content_hash": "sha256:5554d068a003ae763da61e888205609605ddc6685c6a6cbd0ebf6d3158fa0bce",
+      "file": "py/entry_py/server.py",
+      "file_state": "unchanged",
+      "ide": {
+        "column": 1,
+        "exact": true,
+        "line": 1,
+        "link": "vscode://file/{ROOT}/py/entry_py/server.py:1:1"
+      },
+      "identity": "function:py/entry_py/server.py#search",
+      "kind": "function",
+      "level": 4,
+      "name": "search",
+      "qualified_name": "search",
+      "span": {
+        "end_column": 18,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    "state": "resolved"
+  },
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-68"
+    }
+  },
+  "may_also_use": [],
+  "nodes": [
+    {
+      "hop": 0,
+      "node": {
+        "attributes": {
+          "adjudicated": 180,
+          "assumes": [
+            "EA-4"
+          ],
+          "conditional": false,
+          "evidence": "checked",
+          "handler": "function",
+          "handler_identity": "function:py/entry_py/server.py#search",
+          "library": "fastmcp",
+          "name": "fetch",
+          "runtime_changed": false,
+          "task": false,
+          "tier": "inferred",
+          "title": null,
+          "transport": "mcp"
+        },
+        "content_hash": "sha256:b6774f5ca671daa1217031ae416fcc4e3e26a8861d6a414b08e16dd4e856b5f0",
+        "file": "py/entry_py/server.py",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 9,
+          "link": "vscode://file/{ROOT}/py/entry_py/server.py:9:1"
+        },
+        "identity": "mcp_tool:py/entry_py/server.py#TOOL%20fetch",
+        "kind": "mcp_tool",
+        "level": 4,
+        "name": "TOOL fetch",
+        "qualified_name": "TOOL fetch",
+        "span": {
+          "end_column": 1,
+          "end_line": 9,
+          "start_column": 0,
+          "start_line": 9
+        },
+        "type": "node"
+      },
+      "omitted": {
+        "callees": 0,
+        "callers": 0
+      },
+      "roles": [
+        "endpoint"
+      ]
+    },
+    {
+      "hop": 0,
+      "node": {
+        "attributes": {},
+        "content_hash": "sha256:5554d068a003ae763da61e888205609605ddc6685c6a6cbd0ebf6d3158fa0bce",
+        "file": "py/entry_py/server.py",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 1,
+          "link": "vscode://file/{ROOT}/py/entry_py/server.py:1:1"
+        },
+        "identity": "function:py/entry_py/server.py#search",
+        "kind": "function",
+        "level": 4,
+        "name": "search",
+        "qualified_name": "search",
+        "span": {
+          "end_column": 18,
+          "end_line": 2,
+          "start_column": 0,
+          "start_line": 1
+        },
+        "type": "node"
+      },
+      "omitted": {
+        "callees": 0,
+        "callers": 0
+      },
+      "roles": [
+        "handler"
+      ]
+    }
+  ],
+  "precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "premise": {
+    "id": "EP-1",
+    "text": "Assumes the committed program is valid for the runtime that starts it: it parses, its modules resolve and load, and its build and launch options are valid."
+  },
+  "repository": "entry",
+  "root": null,
+  "scope": "production",
+  "skipped_edges": 0,
+  "tables_beyond": {
+    "functions": 0,
+    "hop": 3,
+    "may_also_use": 0,
+    "tables": 0
+  },
+  "tier": "inferred",
+  "transport": "mcp",
+  "truncated": null
+}

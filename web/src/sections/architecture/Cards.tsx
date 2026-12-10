@@ -38,9 +38,11 @@ import { label } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { useMapActions } from "@/sections/architecture/context";
 import { callChips, type CountChip } from "@/sections/architecture/countWords";
-import { KindTextPlain, mainKind } from "@/sections/architecture/kindText";
+import { AssumptionChip } from "@/sections/api/entryParts";
+import type { InferredKind } from "@/api/architecture";
+import { KindTextPlain, inferredOnly, mainKind } from "@/sections/architecture/kindText";
 import { FAMILY_TEXT, Glyph } from "@/sections/architecture/Glyph";
-import { BAND_FOOT_H, EXP_HEADER, FAN_H, FILTER_H, FOOTER_H, LIST_ROWS_H } from "@/sections/architecture/layout";
+import { BAND_FOOT_H, EXP_HEADER, FAN_H, FILTER_H, FOOTER_H, LIST_ROWS_H, MARKER_H } from "@/sections/architecture/layout";
 import { databaseTitle, type BandRow, type MapNode } from "@/sections/architecture/model";
 import { CONTAINER_HEAD } from "@/sections/architecture/layout";
 import { memberPath, memberTitle } from "@/sections/architecture/chain";
@@ -168,18 +170,20 @@ function ComponentCard({ node, dim, selected }: { node: Extract<MapNode, { type:
   const a = useMapActions();
   const style = useLabelStyle();
   const c = node.component;
-  const kind = mainKind(c);
+  const dashed = inferredOnly(c);
+  const kind = dashed ? (c.inferred_kinds[0]?.kind ?? mainKind(c)) : mainKind(c);
   const Icon = KIND_ICON[kind] ?? Package;
   const manifests = c.manifests.map((m) => m.file.split("/").pop() ?? m.file);
   const dir = c.directory === "." ? "./" : `${c.directory}/`;
   const stub = node.stub;
   const stubText = stub !== null ? label(style, "stub", { text: stub.text, row: stub.row }) : null;
   return (
-    <Frame id={node.id} name={`Component ${c.name}`} dim={dim} selected={selected} onSelect={() => { a.selectNode(node.id); }}>
+    <Frame id={node.id} name={`Component ${c.name}${dashed ? ", inferred" : ""}`} dim={dim} selected={selected} dashed={dashed} onSelect={() => { a.selectNode(node.id); }}>
       <Head
         icon={Icon}
         name={c.name}
-        right={node.narrow ? null : <KindText c={c} kind={kind} />}
+        {...(dashed ? { tone: "bg-dynamic-soft text-dynamic" } : {})}
+        right={node.narrow ? null : <KindText c={c} kind={kind} className={dashed ? "italic" : ""} />}
         extra={
           <button
             type="button"
@@ -245,7 +249,51 @@ function ComponentCard({ node, dim, selected }: { node: Extract<MapNode, { type:
       </div>
       {(c.markers.length > 0 || c.ingress.length > 0) && <CardMarkers c={c} />}
       {node.across !== null && <AcrossLine across={node.across} />}
+      {c.inferred_kinds.map((k) => (
+        <InferredKindLine key={k.kind} c={c} k={k} />
+      ))}
     </Frame>
+  );
+}
+
+/** inferredKindTitle is the tooltip of an inferred kind (rows CK10,
+ * CK11): what it rests on, the evidence band and that it is apart from
+ * the fact kinds and counts. */
+export function inferredKindTitle(k: InferredKind): string {
+  return [
+    `${label("plain", "archKind", { kind: k.kind, framework: null, row: k.row }).text}, inferred: ${k.text}. Holds only if:`,
+    ...k.assumptions.map((a) => `${a.id}: ${a.text}`),
+    `Evidence: ${k.evidence_label ?? "not known (a record states no band)"}`,
+    "Not part of the fact kinds or counts.",
+  ].join("\n");
+}
+
+/** InferredKindLine is a card's two lines for a kind its component has
+ * only under assumptions (rows CK10, CK11), in the inferred style
+ * (dashed, italic): the kind's icon and the count in words (the kind in
+ * words in the tooltip and the accessible name), then the assumption chip
+ * and the evidence band. */
+function InferredKindLine({ c, k }: { c: Component; k: InferredKind }) {
+  const style = useLabelStyle();
+  const kl = label(style, "archKind", { kind: k.kind, framework: null, row: k.row });
+  const KindIcon = KIND_ICON[k.kind] ?? Package;
+  return (
+    <div
+      className="grid min-w-0 gap-0.5 rounded-[5px] border border-dashed border-dynamic/70 px-1.5 py-0.5 text-xs text-dynamic"
+      style={{ height: 2 * MARKER_H - 4 }}
+      data-testid="card-inferred-kind"
+      title={inferredKindTitle(k)}
+      aria-label={`${c.name}: ${kl.text}, inferred: ${k.text}`}
+    >
+      <span className="flex min-w-0 items-center gap-1">
+        <KindIcon aria-hidden="true" className="size-3 flex-none" />
+        <span className="min-w-0 truncate italic">{k.text}</span>
+      </span>
+      <span className="flex min-w-0 items-center gap-1.5">
+        <AssumptionChip assumptions={k.assumptions} className="h-[17px]" />
+        <span className="min-w-0 truncate text-[11px] text-muted-foreground">{k.evidence_label ?? "evidence not known"}</span>
+      </span>
+    </div>
   );
 }
 
@@ -394,7 +442,8 @@ function ExpandedCard({ node, dim, selected }: { node: Extract<MapNode, { type: 
   const a = useMapActions();
   const style = useLabelStyle();
   const c = node.component;
-  const kind = mainKind(c);
+  const dashed = inferredOnly(c);
+  const kind = dashed ? (c.inferred_kinds[0]?.kind ?? mainKind(c)) : mainKind(c);
   const Icon = KIND_ICON[kind] ?? Package;
   const [q, setQ] = useState("");
   const st = a.expandedRows;

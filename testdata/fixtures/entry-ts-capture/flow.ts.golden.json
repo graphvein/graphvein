@@ -1,0 +1,1585 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Hoisted": true,
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "Command"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            36
+          ]
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "program"
+          ],
+          "Span": [
+            3,
+            6,
+            3,
+            29
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        },
+        {
+          "Func": 2,
+          "Hoisted": true,
+          "Kind": "function",
+          "Names": [
+            "branches"
+          ],
+          "Span": [
+            5,
+            0,
+            40,
+            1
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          44,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "new",
+            "Object": {
+              "Kind": "ident",
+              "Name": "Command"
+            }
+          },
+          "Hash": "sha256:52140a632fe7b1bbd98b6fea9e7f387586933b8c6dd9f54c1d7ac628e2f050ef",
+          "Span": [
+            3,
+            16,
+            3,
+            29
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "number",
+                "Value": "2"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "branches"
+            }
+          },
+          "Hash": "sha256:5b35d53178a01e8c8026b4332ecb476c6a51577487a05cb7983c710b4c8c081c",
+          "Span": [
+            42,
+            0,
+            42,
+            11
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "parse",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:6e53d0cedd038ff14e21aec7537faa88686ecb9c7a217315aa3978153064dca1",
+          "Span": [
+            43,
+            0,
+            43,
+            15
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            36
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            3,
+            0,
+            3,
+            30
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            5,
+            0,
+            40,
+            1
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            42,
+            0,
+            42,
+            12
+          ]
+        },
+        {
+          "Span": [
+            43,
+            0,
+            43,
+            16
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        44,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "Command",
+          "Span": [
+            3,
+            20,
+            3,
+            27
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "branches",
+          "Span": [
+            42,
+            0,
+            42,
+            8
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "parse"
+          ],
+          "Span": [
+            43,
+            0,
+            43,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "Bindings": [
+        {
+          "Block": 7,
+          "Kind": "let",
+          "Names": [
+            "i"
+          ],
+          "Scope": 7,
+          "Span": [
+            13,
+            18,
+            13,
+            23
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "number",
+            "Value": "0"
+          }
+        },
+        {
+          "Block": 8,
+          "Kind": "assign",
+          "Names": [
+            "i"
+          ],
+          "Op": "++",
+          "Scope": 8,
+          "Span": [
+            13,
+            32,
+            13,
+            35
+          ]
+        },
+        {
+          "Block": 9,
+          "Decl": "const",
+          "IterSpan": [
+            14,
+            20,
+            14,
+            26
+          ],
+          "Iterable": {
+            "Args": [
+              {
+                "Kind": "number",
+                "Value": "1"
+              },
+              {
+                "Kind": "number",
+                "Value": "2"
+              }
+            ],
+            "Kind": "array"
+          },
+          "Jumps": true,
+          "Kind": "loop",
+          "Names": [
+            "k"
+          ],
+          "Of": true,
+          "Scope": 9,
+          "Span": [
+            14,
+            15,
+            14,
+            16
+          ]
+        },
+        {
+          "Block": 12,
+          "Kind": "assign",
+          "Names": [
+            "x"
+          ],
+          "Op": "--",
+          "Scope": 12,
+          "Span": [
+            19,
+            7,
+            19,
+            10
+          ]
+        },
+        {
+          "Block": 20,
+          "Kind": "catch",
+          "Names": [
+            "err"
+          ],
+          "Scope": 20,
+          "Span": [
+            31,
+            11,
+            31,
+            14
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          5,
+          29,
+          40,
+          1
+        ],
+        [
+          6,
+          2,
+          12,
+          3
+        ],
+        [
+          6,
+          13,
+          8,
+          3
+        ],
+        [
+          8,
+          4,
+          12,
+          3
+        ],
+        [
+          8,
+          9,
+          12,
+          3
+        ],
+        [
+          8,
+          16,
+          10,
+          3
+        ],
+        [
+          10,
+          4,
+          12,
+          3
+        ],
+        [
+          13,
+          9,
+          18,
+          3
+        ],
+        [
+          13,
+          32,
+          13,
+          35
+        ],
+        [
+          14,
+          4,
+          17,
+          5
+        ],
+        [
+          15,
+          6,
+          15,
+          28
+        ],
+        [
+          15,
+          13,
+          15,
+          28
+        ],
+        [
+          19,
+          2,
+          19,
+          28
+        ],
+        [
+          20,
+          2,
+          28,
+          3
+        ],
+        [
+          21,
+          9,
+          21,
+          10
+        ],
+        [
+          21,
+          4,
+          22,
+          30
+        ],
+        [
+          23,
+          9,
+          23,
+          10
+        ],
+        [
+          23,
+          4,
+          25,
+          12
+        ],
+        [
+          26,
+          4,
+          27,
+          31
+        ],
+        [
+          29,
+          6,
+          31,
+          3
+        ],
+        [
+          31,
+          4,
+          33,
+          3
+        ],
+        [
+          33,
+          4,
+          35,
+          3
+        ],
+        [
+          36,
+          9,
+          38,
+          3
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Kind": "if"
+        },
+        {
+          "Kind": "then",
+          "Parent": 1
+        },
+        {
+          "Kind": "else",
+          "Parent": 1
+        },
+        {
+          "Kind": "if",
+          "Parent": 3
+        },
+        {
+          "Kind": "then",
+          "Parent": 4
+        },
+        {
+          "Kind": "else",
+          "Parent": 4
+        },
+        {
+          "Kind": "loop",
+          "Label": "outer"
+        },
+        {
+          "Kind": "step",
+          "Parent": 7
+        },
+        {
+          "Kind": "loop",
+          "Parent": 7
+        },
+        {
+          "Kind": "if",
+          "Parent": 9
+        },
+        {
+          "Kind": "then",
+          "Parent": 10
+        },
+        {
+          "Kind": "loop"
+        },
+        {
+          "Kind": "switch"
+        },
+        {
+          "Kind": "test",
+          "Parent": 13
+        },
+        {
+          "Kind": "case",
+          "Parent": 13
+        },
+        {
+          "Kind": "test",
+          "Parent": 13
+        },
+        {
+          "Kind": "case",
+          "Parent": 13
+        },
+        {
+          "Kind": "case",
+          "Parent": 13
+        },
+        {
+          "Kind": "try"
+        },
+        {
+          "Kind": "catch"
+        },
+        {
+          "Kind": "finally"
+        },
+        {
+          "Kind": "block",
+          "Label": "block"
+        }
+      ],
+      "Calls": [
+        {
+          "Block": 2,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "a"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:97c9656f6213e3d9768e943db2b70665ebbd84f158ba203fcad7359b9fdc3966",
+          "Span": [
+            7,
+            4,
+            7,
+            24
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 5,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "b"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:8a426545643fa345964216839be0e447ac7ddd6a6b6ddbd1573dd9f0a5d7ff92",
+          "Span": [
+            9,
+            4,
+            9,
+            24
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 15,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "zero"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:f8bb37957ba2f6ae33814ac362f068b4bd9b51cd762267d4f7d3a3979d47bd66",
+          "Span": [
+            22,
+            6,
+            22,
+            29
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 17,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "one"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:880618edd1d31e9a085941ade703cc5dbeb3a49ab8850d43292462a0f30349ca",
+          "Span": [
+            24,
+            6,
+            24,
+            28
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 18,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "other"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:aa30564123cef0a829f3efab2552e81b02064dbc2181e29930abd4773a733a41",
+          "Span": [
+            27,
+            6,
+            27,
+            30
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 19,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "try"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:a1a1c9c931c799d77ec1b70c2f60f57127e4682191e44c990773e1e5ccbe4dc8",
+          "Span": [
+            30,
+            4,
+            30,
+            26
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 21,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "finally"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:ef8f5cc73a083db436c2e858fe9513c13152b6170e4a79cf02629e051f756952",
+          "Span": [
+            34,
+            4,
+            34,
+            30
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2,
+            3
+          ],
+          "Span": [
+            6,
+            2,
+            6,
+            13
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            7,
+            4,
+            7,
+            25
+          ]
+        },
+        {
+          "Next": [
+            4,
+            5
+          ],
+          "Span": [
+            8,
+            9,
+            8,
+            16
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            9,
+            4,
+            9,
+            25
+          ]
+        },
+        {
+          "Span": [
+            11,
+            4,
+            11,
+            11
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            13,
+            2,
+            13,
+            7
+          ]
+        },
+        {
+          "Next": [
+            9,
+            13
+          ],
+          "Span": [
+            13,
+            9,
+            13,
+            37
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            13,
+            32,
+            13,
+            35
+          ]
+        },
+        {
+          "Next": [
+            10,
+            8
+          ],
+          "Span": [
+            14,
+            4,
+            14,
+            28
+          ]
+        },
+        {
+          "Next": [
+            11,
+            12
+          ],
+          "Span": [
+            15,
+            6,
+            15,
+            13
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            15,
+            13,
+            15,
+            28
+          ]
+        },
+        {
+          "Next": [
+            13
+          ],
+          "Span": [
+            16,
+            6,
+            16,
+            18
+          ]
+        },
+        {
+          "Next": [
+            15
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            13,
+            16
+          ],
+          "Span": [
+            19,
+            20,
+            19,
+            27
+          ]
+        },
+        {
+          "Next": [
+            14
+          ],
+          "Span": [
+            19,
+            7,
+            19,
+            11
+          ]
+        },
+        {
+          "Next": [
+            18
+          ],
+          "Span": [
+            20,
+            2,
+            20,
+            13
+          ]
+        },
+        {
+          "Next": [
+            22
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            17,
+            20
+          ],
+          "Span": [
+            21,
+            9,
+            21,
+            10
+          ]
+        },
+        {
+          "Next": [
+            23
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            19,
+            21
+          ],
+          "Span": [
+            23,
+            9,
+            23,
+            10
+          ]
+        },
+        {
+          "Next": [
+            25
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            23
+          ],
+          "Span": [
+            22,
+            6,
+            22,
+            30
+          ]
+        },
+        {
+          "Next": [
+            24
+          ],
+          "Span": [
+            24,
+            6,
+            24,
+            29
+          ]
+        },
+        {
+          "Next": [
+            26
+          ],
+          "Span": [
+            25,
+            6,
+            25,
+            12
+          ]
+        },
+        {
+          "Next": [
+            26
+          ],
+          "Span": [
+            27,
+            6,
+            27,
+            31
+          ]
+        },
+        {
+          "Next": [
+            27,
+            28
+          ],
+          "Span": [
+            29,
+            2,
+            29,
+            6
+          ]
+        },
+        {
+          "Next": [
+            28,
+            30
+          ],
+          "Span": [
+            30,
+            4,
+            30,
+            27
+          ]
+        },
+        {
+          "Next": [
+            29
+          ],
+          "Span": [
+            31,
+            4,
+            31,
+            16
+          ]
+        },
+        {
+          "Next": [
+            30
+          ],
+          "Span": [
+            32,
+            4,
+            32,
+            14
+          ]
+        },
+        {
+          "Next": [
+            31
+          ],
+          "Span": [
+            33,
+            4,
+            33,
+            12
+          ]
+        },
+        {
+          "Next": [
+            32
+          ],
+          "Span": [
+            34,
+            4,
+            34,
+            31
+          ]
+        },
+        {
+          "Next": [
+            33
+          ],
+          "Span": [
+            36,
+            2,
+            36,
+            7
+          ]
+        },
+        {
+          "Next": [
+            34
+          ],
+          "Span": [
+            37,
+            4,
+            37,
+            16
+          ]
+        },
+        {
+          "Span": [
+            39,
+            2,
+            39,
+            17
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "branches",
+      "Params": [
+        {
+          "Names": [
+            "x"
+          ],
+          "Span": [
+            5,
+            18,
+            5,
+            27
+          ]
+        }
+      ],
+      "Parent": 1,
+      "Returns": [
+        {
+          "Block": 6,
+          "Span": [
+            11,
+            4,
+            11,
+            11
+          ]
+        },
+        {
+          "Span": [
+            39,
+            2,
+            39,
+            17
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "program"
+          }
+        }
+      ],
+      "Shapes": [
+        {
+          "Form": "binary \u003e",
+          "Span": [
+            6,
+            2,
+            12,
+            3
+          ]
+        },
+        {
+          "Form": "labeled_statement",
+          "Span": [
+            13,
+            2,
+            18,
+            3
+          ]
+        },
+        {
+          "Form": "for_statement",
+          "Span": [
+            13,
+            9,
+            18,
+            3
+          ]
+        },
+        {
+          "Block": 7,
+          "Form": "for_in_statement",
+          "Span": [
+            14,
+            4,
+            17,
+            5
+          ]
+        },
+        {
+          "Block": 11,
+          "Form": "continue_statement",
+          "Span": [
+            15,
+            13,
+            15,
+            28
+          ]
+        },
+        {
+          "Block": 9,
+          "Form": "break_statement",
+          "Span": [
+            16,
+            6,
+            16,
+            18
+          ]
+        },
+        {
+          "Form": "do_statement",
+          "Span": [
+            19,
+            2,
+            19,
+            28
+          ]
+        },
+        {
+          "Block": 12,
+          "Form": "expression statement update_expression",
+          "Span": [
+            19,
+            7,
+            19,
+            11
+          ]
+        },
+        {
+          "Form": "switch_statement",
+          "Span": [
+            20,
+            2,
+            28,
+            3
+          ]
+        },
+        {
+          "Block": 17,
+          "Form": "break_statement",
+          "Span": [
+            25,
+            6,
+            25,
+            12
+          ]
+        },
+        {
+          "Form": "try_statement",
+          "Span": [
+            29,
+            2,
+            35,
+            3
+          ]
+        },
+        {
+          "Block": 20,
+          "Form": "throw_statement",
+          "Span": [
+            32,
+            4,
+            32,
+            14
+          ]
+        },
+        {
+          "Form": "labeled_statement",
+          "Span": [
+            36,
+            2,
+            38,
+            3
+          ]
+        },
+        {
+          "Block": 22,
+          "Form": "break_statement",
+          "Span": [
+            37,
+            4,
+            37,
+            16
+          ]
+        }
+      ],
+      "Span": [
+        5,
+        0,
+        40,
+        1
+      ],
+      "Throws": [
+        {
+          "Block": 20,
+          "Span": [
+            32,
+            4,
+            32,
+            14
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "err"
+          }
+        }
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Block": 1,
+          "Name": "x",
+          "Span": [
+            6,
+            6,
+            6,
+            7
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            7,
+            4,
+            7,
+            11
+          ]
+        },
+        {
+          "Block": 4,
+          "Name": "x",
+          "Span": [
+            8,
+            13,
+            8,
+            14
+          ]
+        },
+        {
+          "Block": 5,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            9,
+            4,
+            9,
+            11
+          ]
+        },
+        {
+          "Block": 7,
+          "Name": "i",
+          "Span": [
+            13,
+            25,
+            13,
+            26
+          ]
+        },
+        {
+          "Block": 7,
+          "Name": "x",
+          "Span": [
+            13,
+            29,
+            13,
+            30
+          ]
+        },
+        {
+          "Block": 8,
+          "Ctx": "target",
+          "Name": "i",
+          "Span": [
+            13,
+            32,
+            13,
+            33
+          ]
+        },
+        {
+          "Block": 10,
+          "Name": "k",
+          "Span": [
+            15,
+            10,
+            15,
+            11
+          ]
+        },
+        {
+          "Block": 12,
+          "Name": "x",
+          "Span": [
+            19,
+            21,
+            19,
+            22
+          ]
+        },
+        {
+          "Block": 12,
+          "Ctx": "target",
+          "Name": "x",
+          "Span": [
+            19,
+            7,
+            19,
+            8
+          ]
+        },
+        {
+          "Block": 13,
+          "Name": "x",
+          "Span": [
+            20,
+            10,
+            20,
+            11
+          ]
+        },
+        {
+          "Block": 15,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            22,
+            6,
+            22,
+            13
+          ]
+        },
+        {
+          "Block": 17,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            24,
+            6,
+            24,
+            13
+          ]
+        },
+        {
+          "Block": 18,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            27,
+            6,
+            27,
+            13
+          ]
+        },
+        {
+          "Block": 19,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            30,
+            4,
+            30,
+            11
+          ]
+        },
+        {
+          "Block": 20,
+          "Name": "err",
+          "Span": [
+            32,
+            10,
+            32,
+            13
+          ]
+        },
+        {
+          "Block": 21,
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            34,
+            4,
+            34,
+            11
+          ]
+        },
+        {
+          "Name": "program",
+          "Span": [
+            39,
+            9,
+            39,
+            16
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "import",
+  "Libraries": [
+    "commander"
+  ],
+  "Module": true,
+  "Modules": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "Command",
+          "Name": "Command"
+        }
+      ],
+      "Source": "commander",
+      "Span": [
+        1,
+        0,
+        1,
+        36
+      ]
+    }
+  ]
+}

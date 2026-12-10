@@ -1,0 +1,204 @@
+// Added by scripts/oracle/entry_go/run.sh to a scratch copy of
+// github.com/mark3labs/mcp-go/server (never to the module cache or the
+// repository). NewMCPServer, StdioServer.Listen, SSEServer.Start and
+// StreamableHTTPServer.Start are renamed in the copy and wrapped here:
+// every server built is remembered; serving (the root events) lists and
+// calls the server's tools through HandleMessage and returns at once;
+// OracleDumpAll lists the servers nothing served. Tools are called with
+// the zero value of every required property; a handler answers with its
+// own name; a task tool is listed, not called.
+
+package server
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"sync"
+)
+
+var (
+	oracleMu      sync.Mutex
+	oracleServers []*MCPServer
+	oracleNames   = map[*MCPServer]string{}
+	oracleDumped  = map[*MCPServer]bool{}
+)
+
+// NewMCPServer wraps the renamed constructor.
+func NewMCPServer(name, version string, opts ...ServerOption) *MCPServer {
+	s := oracleOrigNewMCPServer(name, version, opts...)
+	oracleMu.Lock()
+	oracleServers = append(oracleServers, s)
+	oracleNames[s] = name
+	oracleMu.Unlock()
+	return s
+}
+
+// Listen lists the server instead of serving it.
+func (s *StdioServer) Listen(ctx context.Context, stdin io.Reader, stdout io.Writer) error {
+	OracleDumpServer(s.server, "listen")
+	return nil
+}
+
+// Start lists the server instead of serving it.
+func (s *SSEServer) Start(addr string) error {
+	OracleDumpServer(s.server, "start")
+	return nil
+}
+
+// Start lists the server instead of serving it.
+func (s *StreamableHTTPServer) Start(addr string) error {
+	OracleDumpServer(s.server, "start")
+	return nil
+}
+
+// OracleDumpAll lists every server built and not listed yet.
+func OracleDumpAll() {
+	oracleMu.Lock()
+	list := append([]*MCPServer(nil), oracleServers...)
+	oracleMu.Unlock()
+	for _, s := range list {
+		OracleDumpServer(s, "built")
+	}
+}
+
+// OracleEvent appends one event to the file $ENTRY_ORACLE_EVENTS.
+func OracleEvent(ev map[string]any) {
+	name := os.Getenv("ENTRY_ORACLE_EVENTS")
+	if name == "" {
+		return
+	}
+	ev["probe"] = os.Getenv("ENTRY_ORACLE_PROBE")
+	ev["call"] = os.Getenv("ENTRY_ORACLE_CALL")
+	ev["mode"] = os.Getenv("ENTRY_ORACLE_MODE")
+	ev["run"] = os.Getenv("ENTRY_ORACLE_RUN")
+	ev["module"] = os.Getenv("ENTRY_ORACLE_MODULE")
+	ev["library_version"] = os.Getenv("ENTRY_ORACLE_M3")
+	f, err := os.OpenFile(name, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	_ = json.NewEncoder(f).Encode(ev)
+}
+
+// oracleRequest sends one JSON-RPC request and returns its decoded
+// result, or the error.
+func oracleRequest(ctx context.Context, s *MCPServer, id int, method string, params any) (map[string]any, string) {
+	req, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": id, "method": method, "params": params})
+	resp := s.HandleMessage(ctx, req)
+	data, _ := json.Marshal(resp)
+	var out struct {
+		Result map[string]any `json:"result"`
+		Error  any            `json:"error"`
+	}
+	_ = json.Unmarshal(data, &out)
+	if out.Error != nil {
+		return nil, fmt.Sprint(out.Error)
+	}
+	return out.Result, ""
+}
+
+func oracleArgs(schema any) map[string]any {
+	args := map[string]any{}
+	m, _ := schema.(map[string]any)
+	props, _ := m["properties"].(map[string]any)
+	req, _ := m["required"].([]any)
+	for _, r := range req {
+		name, _ := r.(string)
+		p, _ := props[name].(map[string]any)
+		switch t, _ := p["type"].(string); t {
+		case "string":
+			args[name] = ""
+		case "integer", "number":
+			args[name] = 0
+		case "boolean":
+			args[name] = false
+		case "array":
+			args[name] = []any{}
+		default:
+			args[name] = map[string]any{}
+		}
+	}
+	return args
+}
+
+// OracleDumpServer lists the server's tools and calls each one.
+func OracleDumpServer(s *MCPServer, event string) {
+	oracleMu.Lock()
+	if oracleDumped[s] {
+		oracleMu.Unlock()
+		return
+	}
+	oracleDumped[s] = true
+	name := oracleNames[s]
+	oracleMu.Unlock()
+	ev := map[string]any{"event": event, "kind": "mcp_go_mark3labs", "server": name}
+	ctx := context.Background()
+	if _, e := oracleRequest(ctx, s, 1, "initialize", map[string]any{"protocolVersion": "2025-06-18", "capabilities": map[string]any{}, "clientInfo": map[string]any{"name": "oracle", "version": "1"}}); e != "" {
+		ev["initialize_error"] = e
+	}
+	tools := []map[string]any{}
+	cursor := ""
+	id := 2
+	for {
+		params := map[string]any{}
+		if cursor != "" {
+			params["cursor"] = cursor
+		}
+		res, e := oracleRequest(ctx, s, id, "tools/list", params)
+		id++
+		if e != "" {
+			ev["error"] = e
+			break
+		}
+		list, _ := res["tools"].([]any)
+		for _, x := range list {
+			w, _ := x.(map[string]any)
+			row := map[string]any{"name": w["name"], "title": w["title"]}
+			if a, ok := w["annotations"].(map[string]any); ok {
+				row["annotations_title"] = a["title"]
+				if ro, ok := a["readOnlyHint"].(bool); ok {
+					row["read_only"] = ro
+				}
+				if d, ok := a["destructiveHint"].(bool); ok {
+					row["destructive"] = d
+				}
+			}
+			if ex, ok := w["execution"].(map[string]any); ok && ex["taskSupport"] != nil && ex["taskSupport"] != "forbidden" {
+				row["task"] = true
+				row["handler"] = "task"
+			} else {
+				out, e := oracleRequest(ctx, s, id, "tools/call", map[string]any{"name": w["name"], "arguments": oracleArgs(w["inputSchema"])})
+				id++
+				row["handler"] = oracleText(out, e)
+			}
+			tools = append(tools, row)
+		}
+		next, _ := res["nextCursor"].(string)
+		if next == "" {
+			break
+		}
+		cursor = next
+	}
+	ev["tools"] = tools
+	OracleEvent(ev)
+}
+
+func oracleText(res map[string]any, e string) string {
+	if e != "" {
+		return "error: " + e
+	}
+	content, _ := res["content"].([]any)
+	text := ""
+	if len(content) > 0 {
+		c, _ := content[0].(map[string]any)
+		text, _ = c["text"].(string)
+	}
+	if isErr, _ := res["isError"].(bool); isErr {
+		return "error: " + text
+	}
+	return text
+}

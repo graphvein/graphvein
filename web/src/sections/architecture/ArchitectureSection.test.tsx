@@ -69,7 +69,7 @@ function setHash(h: string) {
   window.history.replaceState(null, "", h);
 }
 
-function renderSection(name: "components" | "synthetic", style?: "technical") {
+function renderSection(name: "components" | "synthetic" | "entry" | "entry-inferred", style?: "technical") {
   const requests: string[] = [];
   const ui = <ArchitectureSection status={LOADING} client={fakeArchClient(name, requests, name === "components" ? "components-all" : name)} elk={elk} />;
   render(style === undefined ? ui : <LabelProvider fetcher={() => Promise.resolve({ api_version: 0, labels: style, error: null })}>{ui}</LabelProvider>);
@@ -232,6 +232,26 @@ describe("ArchitectureSection", { timeout: 20_000 }, () => {
     expect(document.querySelector('[data-arch-card="c:svc"] [data-testid="card-markers"]')?.textContent).toContain("Dockerfile svc/Dockerfile");
     const lines = [...document.querySelectorAll("[data-arch-line]")].map((l) => l.getAttribute("data-type"));
     expect(lines.filter((t) => t === "link")).toHaveLength(5);
+  });
+
+  it("draws an inferred-only CLI and MCP server as dashed inferred lines with the assumption chip (CK10, CK11)", async () => {
+    renderSection("entry-inferred");
+    await waitFor(() => {
+      expect(document.querySelector('[data-arch-card="c:go"] [data-testid="card-inferred-kind"]')).not.toBeNull();
+    }, SLOW);
+    const line = document.querySelector('[data-arch-card="c:go"] [data-testid="card-inferred-kind"]');
+    expect(line?.textContent).toContain("2 commands, all inferred");
+    expect(line?.getAttribute("title")).toContain("EA-3: The committed program starts");
+    expect(line?.querySelector('[data-testid="assumption-chip"]')).not.toBeNull();
+    expect(document.querySelector('[data-arch-card="c:py"] [data-testid="card-inferred-kind"]')?.textContent).toContain("1 tool, all inferred");
+  });
+
+  it("fact CLI and MCP components have no inferred line", async () => {
+    renderSection("entry");
+    await waitFor(() => {
+      expect(document.querySelector('[data-arch-card="c:go"]')).not.toBeNull();
+    }, SLOW);
+    expect(document.querySelector('[data-testid="card-inferred-kind"]')).toBeNull();
   });
 
   it("expands a component in place with its rows and selects a row", async () => {

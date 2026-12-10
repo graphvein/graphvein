@@ -203,9 +203,40 @@ func componentOf(e *Envelope, c any) map[string]any {
 		manifests = []any{}
 	}
 	out["manifests"] = manifests
+	if list := listOf(m["inferred_kinds"]); len(list) > 0 {
+		out["inferred_kinds"] = inferredKinds(e, list)
+	}
 	e.label("component", str(m["state"]))
 	if st := str(m["state"]); st != "read" {
 		e.unknown("MC-28", "component_"+st, "component "+str(m["id"])+" is "+st+": "+str(m["reason"]), nil)
+	}
+	return out
+}
+
+// inferredKinds is row MC-42: a component kind that rests on inferred CLI
+// commands or MCP tools only (architecture rows CK10, CK11), never in the
+// component's kinds or counts, with its count in words, the assumptions
+// (ids and texts, also in the envelope's assumptions under MC-42) and the
+// weakest evidence band.
+func inferredKinds(e *Envelope, list []any) []any {
+	tagRow("MC-42")
+	var out []any
+	for _, raw := range list {
+		m, _ := raw.(map[string]any)
+		k := e.mapKeys("components.inferred_kinds", m, inferredKindKeys, map[string]string{"assumptions": ""})
+		texts := map[string]string{}
+		var ids []any
+		for _, a := range listOf(m["assumptions"]) {
+			am, _ := a.(map[string]any)
+			texts[str(am["id"])] = str(am["text"])
+			ids = append(ids, am["id"])
+		}
+		k["assumption_texts"] = entryAssumed(e, ids, texts, "MC-42")
+		e.label("record_tier", str(m["tier"]))
+		if band := str(m["evidence"]); band != "" {
+			e.label("evidence", band)
+		}
+		out = append(out, k)
 	}
 	return out
 }
@@ -323,11 +354,14 @@ func factCounts(e *Envelope, what string, v any) any {
 // The overview's known view keys (R7): kept, or left out with how; any
 // other key is MC-D.
 var (
-	componentKeys = keySet("id", "directory", "name", "state", "reason", "kinds", "frameworks", "visibility", "hidden_by", "rows", "markers", "ingress", "counts", "manifests")
-	manifestKeys  = keySet("file", "package", "ecosystem", "name", "unread")
-	databaseKeys  = keySet("id", "set", "tool", "tables", "engine", "accessors")
-	linkKeys      = keySet("id", "family", "row", "source", "target", "count", "back_count", "by_kind", "tiers", "weakest", "cells", "repository", "assumptions", "assumes", "stale_reasons")
-	linkOmitted   = map[string]string{
+	componentKeys = keySet("id", "directory", "name", "state", "reason", "kinds", "frameworks", "visibility", "hidden_by", "rows", "markers", "ingress", "counts", "manifests", "inferred_kinds")
+	// inferredKindKeys are an inferred kind's keys (MC-42); its
+	// assumptions become assumption_texts.
+	inferredKindKeys = keySet("kind", "row", "tier", "records", "programs", "commands", "text", "assumes", "evidence", "adjudicated", "evidence_label")
+	manifestKeys     = keySet("file", "package", "ecosystem", "name", "unread")
+	databaseKeys     = keySet("id", "set", "tool", "tables", "engine", "accessors")
+	linkKeys         = keySet("id", "family", "row", "source", "target", "count", "back_count", "by_kind", "tiers", "weakest", "cells", "repository", "assumptions", "assumes", "stale_reasons")
+	linkOmitted      = map[string]string{
 		"members": "each link's members and evidence: call chain with a component, or GET /api/v0/architecture (graphvein serve)",
 		"methods": "each link's HTTP methods: call chain with a component, or GET /api/v0/architecture (graphvein serve)",
 		"origins": "each link's origins: call chain with a component, or GET /api/v0/architecture (graphvein serve)",

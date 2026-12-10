@@ -1,0 +1,15 @@
+{
+  "name": "tv-g16-outfile",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "p": "dist/cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "24.10.1"
+  }
+}

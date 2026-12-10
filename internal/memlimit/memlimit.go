@@ -9,6 +9,10 @@
 // available memory makes the GC collect harder as the heap nears it, so
 // such a run finishes. The limit only steers the GC: a live heap above it
 // still grows, so a repository too large for the machine is still killed.
+//
+// The package also lowers the GC target while an index run is in
+// progress (BeginIndexRun, ADR 0094 revision 1), because a soft limit near
+// the machine's memory does not engage while memory is to spare.
 package memlimit
 
 import (

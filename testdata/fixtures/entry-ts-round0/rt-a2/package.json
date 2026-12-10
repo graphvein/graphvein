@@ -1,0 +1,17 @@
+{
+  "name": "r0-rt-a2",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "c14": "c14.js",
+    "c16": "c16.js",
+    "c18": "c18.js",
+    "c19": "c19.js",
+    "c20": "c20.js",
+    "each": "each.js",
+    "ok": "ok.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

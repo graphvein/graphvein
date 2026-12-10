@@ -30,6 +30,7 @@
   <div class="hwrap">
     <a class="brand" href="/"><img src="/assets/logo.svg" width="28" height="28" alt=""><span>Graphvein</span></a>
     <nav class="nav" aria-label="Main">
+      <a href="/#answers"{{if eq .Nav "features"}} aria-current="page"{{end}}>Features</a>
       <a href="/docs/"{{if eq .Nav "docs"}} aria-current="page"{{end}}>Docs</a>
       <a href="/docs/evidence/"{{if eq .Nav "evidence"}} aria-current="page"{{end}}>Evidence</a>
       <a href="/docs/known-gaps/"{{if eq .Nav "gaps"}} aria-current="page"{{end}}>Known gaps</a>

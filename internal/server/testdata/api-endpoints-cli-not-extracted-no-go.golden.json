@@ -1,0 +1,44 @@
+{
+  "api_version": 0,
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-68"
+    }
+  },
+  "repository": "entry-nogo",
+  "root": null,
+  "scope": "all",
+  "transports": [
+    {
+      "callers_precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "calls": {
+        "by_status": {},
+        "edges_from_unlinked": 0,
+        "linked_without_edge": 0,
+        "total": 0,
+        "unknown_scope": 0
+      },
+      "calls_modelled": false,
+      "endpoint_count": null,
+      "endpoints": [],
+      "frameworks": [],
+      "never_called": null,
+      "not_extracted": "CLI commands are not extracted for this repository: this version of Graphvein reads them in Go and TypeScript and JavaScript code only and the repository has none, so an empty list is not \"no CLI commands\"",
+      "openapi": null,
+      "precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "roots": [],
+      "transport": "cli"
+    }
+  ]
+}

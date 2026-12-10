@@ -1,0 +1,1911 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Kind": "const",
+          "Names": [
+            "Command"
+          ],
+          "Pattern": {
+            "Args": [
+              {
+                "Kind": "pprop",
+                "Name": "Command",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "Command"
+                }
+              }
+            ],
+            "Kind": "opattern"
+          },
+          "Span": [
+            1,
+            6,
+            1,
+            40
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "program"
+          ],
+          "Span": [
+            2,
+            6,
+            2,
+            29
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 2
+          }
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "program2"
+          ],
+          "Span": [
+            4,
+            6,
+            4,
+            24
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ident",
+            "Name": "program"
+          }
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "opts"
+          ],
+          "Span": [
+            9,
+            6,
+            21,
+            1
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "object",
+            "Obj": 1
+          }
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "commands",
+            "rest"
+          ],
+          "Pattern": {
+            "Args": [
+              {
+                "Kind": "pprop",
+                "Name": "commands",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "commands"
+                }
+              },
+              {
+                "Kind": "rest",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "rest"
+                }
+              }
+            ],
+            "Kind": "opattern"
+          },
+          "Span": [
+            24,
+            6,
+            24,
+            37
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ident",
+            "Name": "program"
+          }
+        },
+        {
+          "Func": 5,
+          "Hoisted": true,
+          "Kind": "function",
+          "Names": [
+            "sloppy"
+          ],
+          "Span": [
+            36,
+            0,
+            39,
+            1
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          41,
+          0
+        ],
+        [
+          26,
+          0,
+          28,
+          1
+        ],
+        [
+          26,
+          15,
+          28,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Kind": "block"
+        },
+        {
+          "Kind": "block",
+          "Parent": 1
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "commander"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "require"
+            }
+          },
+          "Hash": "sha256:f50d3fca5c55a271e45047b79bc7ba759bdf70ce17aa85d1aca4631439e6b25c",
+          "Span": [
+            1,
+            20,
+            1,
+            40
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "new",
+            "Object": {
+              "Kind": "ident",
+              "Name": "Command"
+            }
+          },
+          "Hash": "sha256:52140a632fe7b1bbd98b6fea9e7f387586933b8c6dd9f54c1d7ac628e2f050ef",
+          "Span": [
+            2,
+            16,
+            2,
+            29
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "escaped"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program2"
+              }
+            }
+          },
+          "Hash": "sha256:0e46548cc0bdbd02f9b5bc2f9080907368df7c7281ad6c153588a2677b7df148",
+          "Span": [
+            5,
+            0,
+            5,
+            27
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "string-key"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:23ad5f3ece1acc5513f15246eed644a467122cb323f0e09938560ad992547c0c",
+          "Span": [
+            6,
+            0,
+            6,
+            32
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "computed"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Index": {
+                "Kind": "ident",
+                "Name": "method"
+              },
+              "Kind": "index",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:747e7acbf51a7e01c69bd635c3e59a56cc88dbb0b570141d4977f950e34aed24",
+          "Span": [
+            7,
+            0,
+            7,
+            27
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "program"
+              },
+              {
+                "Kind": "ident",
+                "Name": "opts"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "assign",
+              "Object": {
+                "Kind": "ident",
+                "Name": "Object"
+              }
+            }
+          },
+          "Hash": "sha256:30fb1419e9d8816a165601a6ec1d5e6ca638f45857ef3c4bb8ac3cf8a821bae1",
+          "Span": [
+            22,
+            0,
+            22,
+            28
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "program"
+              },
+              {
+                "Kind": "string",
+                "Value": "name"
+              },
+              {
+                "Kind": "object",
+                "Obj": 2
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "defineProperty",
+              "Object": {
+                "Kind": "ident",
+                "Name": "Object"
+              }
+            }
+          },
+          "Hash": "sha256:618951d68df68bf6d19230d076e3874a3710bc5bb837f3ede17188ec19d16afe",
+          "Span": [
+            23,
+            0,
+            23,
+            54
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 2,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "with"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "command"
+            }
+          },
+          "Hash": "sha256:f96e32ad11b98ea439b0f0a06d63bb25f88fe7c4f6e2da08305ccfecee1438e8",
+          "Span": [
+            27,
+            2,
+            27,
+            17
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "program.command(\"eval\")"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "eval"
+            }
+          },
+          "Hash": "sha256:bebc0a3e8651900408e606f7f823e27b675712b9a9d9dc0ea2a306249210c0b6",
+          "Span": [
+            29,
+            0,
+            29,
+            31
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "1"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Args": [
+                {
+                  "Kind": "number",
+                  "Value": "0"
+                },
+                {
+                  "Kind": "ident",
+                  "Name": "eval"
+                }
+              ],
+              "Kind": "sequence"
+            }
+          },
+          "Hash": "sha256:811a56bf8d92f923cc8baeedd901ad8c7594a935899120eb246c88d791ae47b2",
+          "Span": [
+            30,
+            0,
+            30,
+            14
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "2"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "eval",
+              "Object": {
+                "Kind": "ident",
+                "Name": "globalThis"
+              }
+            }
+          },
+          "Hash": "sha256:c061b2716517fa2cb62e7e46d68fc3db5a71137d4ba82a538a07ffc91d32285f",
+          "Span": [
+            31,
+            0,
+            31,
+            20
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "return 1"
+              },
+              {
+                "Kind": "number",
+                "Value": "0"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "eval",
+              "Object": {
+                "Kind": "ident",
+                "Name": "redis"
+              }
+            }
+          },
+          "Hash": "sha256:07cb2afc719afd54a27797935f4fcc8b2a51a73b3f4945643aca0a985f726e6b",
+          "Span": [
+            32,
+            0,
+            32,
+            25
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "return 1"
+              }
+            ],
+            "Kind": "new",
+            "Object": {
+              "Kind": "ident",
+              "Name": "Function"
+            }
+          },
+          "Hash": "sha256:c8688f61767f55cb0ea88453d2e1c0a94ffcf5e6c482ccda6f3dd9e1cd976c86",
+          "Span": [
+            33,
+            0,
+            33,
+            24
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ref",
+              "Ref": 13
+            }
+          },
+          "Hash": "sha256:f91af93eb483150e7045e76a9ee46e61607d92a8a20e36e086e13e4bd832c713",
+          "Span": [
+            33,
+            0,
+            33,
+            26
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "program"
+              },
+              {
+                "Kind": "string",
+                "Value": "call"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "call",
+              "Object": {
+                "Kind": "member",
+                "Name": "command",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "program"
+                }
+              }
+            }
+          },
+          "Hash": "sha256:da23c6faa7933156b134f42548c8c36d4c5df5a2913e97869e05ccf2447cb424",
+          "Span": [
+            35,
+            0,
+            35,
+            37
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "parse",
+              "Object": {
+                "Kind": "ident",
+                "Name": "program"
+              }
+            }
+          },
+          "Hash": "sha256:6e53d0cedd038ff14e21aec7537faa88686ecb9c7a217315aa3978153064dca1",
+          "Span": [
+            40,
+            0,
+            40,
+            15
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            41
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            30
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            25
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            5,
+            0,
+            5,
+            28
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            6,
+            0,
+            6,
+            33
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            7,
+            0,
+            7,
+            28
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            8,
+            0,
+            8,
+            20
+          ]
+        },
+        {
+          "Next": [
+            9
+          ],
+          "Span": [
+            9,
+            0,
+            21,
+            2
+          ]
+        },
+        {
+          "Next": [
+            10
+          ],
+          "Span": [
+            22,
+            0,
+            22,
+            29
+          ]
+        },
+        {
+          "Next": [
+            11
+          ],
+          "Span": [
+            23,
+            0,
+            23,
+            55
+          ]
+        },
+        {
+          "Next": [
+            12
+          ],
+          "Span": [
+            24,
+            0,
+            24,
+            38
+          ]
+        },
+        {
+          "Next": [
+            13
+          ],
+          "Span": [
+            25,
+            0,
+            25,
+            24
+          ]
+        },
+        {
+          "Next": [
+            14
+          ],
+          "Span": [
+            26,
+            0,
+            26,
+            15
+          ]
+        },
+        {
+          "Next": [
+            15
+          ],
+          "Span": [
+            27,
+            2,
+            27,
+            18
+          ]
+        },
+        {
+          "Next": [
+            16
+          ],
+          "Span": [
+            29,
+            0,
+            29,
+            32
+          ]
+        },
+        {
+          "Next": [
+            17
+          ],
+          "Span": [
+            30,
+            0,
+            30,
+            15
+          ]
+        },
+        {
+          "Next": [
+            18
+          ],
+          "Span": [
+            31,
+            0,
+            31,
+            21
+          ]
+        },
+        {
+          "Next": [
+            19
+          ],
+          "Span": [
+            32,
+            0,
+            32,
+            26
+          ]
+        },
+        {
+          "Next": [
+            20
+          ],
+          "Span": [
+            33,
+            0,
+            33,
+            27
+          ]
+        },
+        {
+          "Next": [
+            21
+          ],
+          "Span": [
+            34,
+            0,
+            34,
+            29
+          ]
+        },
+        {
+          "Next": [
+            22
+          ],
+          "Span": [
+            35,
+            0,
+            35,
+            38
+          ]
+        },
+        {
+          "Next": [
+            23
+          ],
+          "Span": [
+            36,
+            0,
+            39,
+            1
+          ]
+        },
+        {
+          "Span": [
+            40,
+            0,
+            40,
+            16
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Shapes": [
+        {
+          "Form": "computed member",
+          "Span": [
+            7,
+            0,
+            7,
+            28
+          ]
+        },
+        {
+          "Form": "assignment_expression",
+          "Span": [
+            8,
+            0,
+            8,
+            20
+          ]
+        },
+        {
+          "Form": "__proto__",
+          "Span": [
+            9,
+            0,
+            21,
+            2
+          ]
+        },
+        {
+          "Form": "pattern",
+          "Span": [
+            24,
+            0,
+            24,
+            38
+          ]
+        },
+        {
+          "Form": "expression statement unary_expression",
+          "Span": [
+            25,
+            0,
+            25,
+            24
+          ]
+        },
+        {
+          "Form": "with_statement",
+          "Span": [
+            26,
+            0,
+            28,
+            1
+          ]
+        },
+        {
+          "Form": "sequence_expression",
+          "Span": [
+            30,
+            0,
+            30,
+            15
+          ]
+        },
+        {
+          "Form": "assignment_expression",
+          "Span": [
+            34,
+            0,
+            34,
+            29
+          ]
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        41,
+        0
+      ],
+      "Stores": [
+        {
+          "Op": "=",
+          "Span": [
+            8,
+            0,
+            8,
+            19
+          ],
+          "Target": {
+            "Kind": "member",
+            "Name": "default",
+            "Object": {
+              "Kind": "ident",
+              "Name": "program"
+            }
+          },
+          "Value": {
+            "Kind": "number",
+            "Value": "1"
+          }
+        },
+        {
+          "Op": "delete",
+          "Span": [
+            25,
+            0,
+            25,
+            23
+          ],
+          "Target": {
+            "Kind": "member",
+            "Name": "commands",
+            "Object": {
+              "Kind": "ident",
+              "Name": "program"
+            }
+          }
+        },
+        {
+          "Op": "=",
+          "Span": [
+            34,
+            0,
+            34,
+            28
+          ],
+          "Target": {
+            "Kind": "member",
+            "Name": "program",
+            "Object": {
+              "Kind": "ident",
+              "Name": "globalThis"
+            }
+          },
+          "Value": {
+            "Kind": "ident",
+            "Name": "program"
+          }
+        }
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "require",
+          "Span": [
+            1,
+            20,
+            1,
+            27
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Command",
+          "Span": [
+            2,
+            20,
+            2,
+            27
+          ]
+        },
+        {
+          "Name": "program",
+          "Span": [
+            4,
+            17,
+            4,
+            24
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "program2",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            5,
+            0,
+            5,
+            8
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command"
+          ],
+          "Span": [
+            6,
+            0,
+            6,
+            7
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "[]"
+          ],
+          "Span": [
+            7,
+            0,
+            7,
+            7
+          ]
+        },
+        {
+          "Name": "method",
+          "Span": [
+            7,
+            8,
+            7,
+            14
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "program",
+          "Path": [
+            "default"
+          ],
+          "Span": [
+            8,
+            0,
+            8,
+            7
+          ]
+        },
+        {
+          "Name": "base",
+          "Span": [
+            10,
+            13,
+            10,
+            17
+          ]
+        },
+        {
+          "Name": "key",
+          "Span": [
+            11,
+            3,
+            11,
+            6
+          ]
+        },
+        {
+          "Ctx": "spread",
+          "Name": "extra",
+          "Span": [
+            18,
+            5,
+            18,
+            10
+          ]
+        },
+        {
+          "Ctx": "shorthand",
+          "Name": "shorthand",
+          "Span": [
+            19,
+            2,
+            19,
+            11
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Object",
+          "Path": [
+            "assign"
+          ],
+          "Span": [
+            22,
+            0,
+            22,
+            6
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "program",
+          "Span": [
+            22,
+            14,
+            22,
+            21
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "opts",
+          "Span": [
+            22,
+            23,
+            22,
+            27
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Object",
+          "Path": [
+            "defineProperty"
+          ],
+          "Span": [
+            23,
+            0,
+            23,
+            6
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "program",
+          "Span": [
+            23,
+            22,
+            23,
+            29
+          ]
+        },
+        {
+          "Name": "program",
+          "Span": [
+            24,
+            30,
+            24,
+            37
+          ]
+        },
+        {
+          "Ctx": "delete",
+          "Name": "program",
+          "Path": [
+            "commands"
+          ],
+          "Span": [
+            25,
+            7,
+            25,
+            14
+          ]
+        },
+        {
+          "Block": 1,
+          "Name": "program",
+          "Span": [
+            26,
+            6,
+            26,
+            13
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "callee",
+          "Name": "command",
+          "Span": [
+            27,
+            2,
+            27,
+            9
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "eval",
+          "Span": [
+            29,
+            0,
+            29,
+            4
+          ]
+        },
+        {
+          "Name": "eval",
+          "Span": [
+            30,
+            4,
+            30,
+            8
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "globalThis",
+          "Path": [
+            "eval"
+          ],
+          "Span": [
+            31,
+            0,
+            31,
+            10
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "redis",
+          "Path": [
+            "eval"
+          ],
+          "Span": [
+            32,
+            0,
+            32,
+            5
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Function",
+          "Span": [
+            33,
+            4,
+            33,
+            12
+          ]
+        },
+        {
+          "Name": "program",
+          "Span": [
+            34,
+            21,
+            34,
+            28
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "globalThis",
+          "Path": [
+            "program"
+          ],
+          "Span": [
+            34,
+            0,
+            34,
+            10
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "command",
+            "call"
+          ],
+          "Span": [
+            35,
+            0,
+            35,
+            7
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "program",
+          "Span": [
+            35,
+            21,
+            35,
+            28
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "program",
+          "Path": [
+            "parse"
+          ],
+          "Span": [
+            40,
+            0,
+            40,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          16,
+          15,
+          16,
+          31
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            16,
+            17,
+            16,
+            29
+          ]
+        }
+      ],
+      "Kind": "getter",
+      "Name": "hidden",
+      "Owner": -1,
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            16,
+            17,
+            16,
+            29
+          ],
+          "Value": {
+            "Kind": "bool",
+            "Value": "true"
+          }
+        }
+      ],
+      "Span": [
+        16,
+        2,
+        16,
+        31
+      ],
+      "Use": "member"
+    },
+    {
+      "BlockSpans": [
+        [
+          17,
+          16,
+          17,
+          18
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Kind": "setter",
+      "Name": "hidden",
+      "Owner": -1,
+      "Params": [
+        {
+          "Names": [
+            "v"
+          ],
+          "Span": [
+            17,
+            13,
+            17,
+            14
+          ]
+        }
+      ],
+      "Parent": 1,
+      "Span": [
+        17,
+        2,
+        17,
+        18
+      ],
+      "Use": "member"
+    },
+    {
+      "BlockSpans": [
+        [
+          20,
+          11,
+          20,
+          13
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Kind": "method",
+      "Name": "method",
+      "Owner": -1,
+      "Parent": 1,
+      "Span": [
+        20,
+        2,
+        20,
+        13
+      ],
+      "Use": "member"
+    },
+    {
+      "BlockSpans": [
+        [
+          36,
+          19,
+          39,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            37,
+            2,
+            37,
+            22
+          ]
+        },
+        {
+          "Span": [
+            38,
+            2,
+            38,
+            11
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "sloppy",
+      "Params": [
+        {
+          "Names": [
+            "p"
+          ],
+          "Span": [
+            36,
+            16,
+            36,
+            17
+          ]
+        }
+      ],
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            38,
+            2,
+            38,
+            11
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "p"
+          }
+        }
+      ],
+      "Shapes": [
+        {
+          "Form": "assignment_expression",
+          "Span": [
+            37,
+            2,
+            37,
+            22
+          ]
+        }
+      ],
+      "Span": [
+        36,
+        0,
+        39,
+        1
+      ],
+      "Stores": [
+        {
+          "Op": "=",
+          "Span": [
+            37,
+            2,
+            37,
+            21
+          ],
+          "Target": {
+            "Kind": "member",
+            "Name": "0",
+            "Object": {
+              "Kind": "ident",
+              "Name": "arguments"
+            }
+          },
+          "Value": {
+            "Kind": "null"
+          }
+        }
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "arguments",
+          "Path": [
+            "0"
+          ],
+          "Span": [
+            37,
+            2,
+            37,
+            11
+          ]
+        },
+        {
+          "Name": "p",
+          "Span": [
+            38,
+            9,
+            38,
+            10
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "import",
+  "Libraries": [
+    "commander"
+  ],
+  "Modules": [
+    {
+      "Func": 1,
+      "Kind": "require",
+      "Source": "commander",
+      "Span": [
+        1,
+        20,
+        1,
+        40
+      ]
+    }
+  ],
+  "Objects": [
+    {
+      "Keys": [
+        {
+          "Kind": "proto",
+          "Name": "__proto__",
+          "Span": [
+            10,
+            2,
+            10,
+            17
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "base"
+          }
+        },
+        {
+          "Computed": true,
+          "Key": {
+            "Kind": "ident",
+            "Name": "key"
+          },
+          "Kind": "property",
+          "Span": [
+            11,
+            2,
+            11,
+            10
+          ],
+          "Value": {
+            "Kind": "number",
+            "Value": "1"
+          }
+        },
+        {
+          "Computed": true,
+          "Kind": "property",
+          "Name": "lit",
+          "Span": [
+            12,
+            2,
+            12,
+            12
+          ],
+          "Value": {
+            "Kind": "number",
+            "Value": "2"
+          }
+        },
+        {
+          "Kind": "property",
+          "Name": "quoted-key",
+          "Span": [
+            13,
+            2,
+            13,
+            17
+          ],
+          "Value": {
+            "Kind": "number",
+            "Value": "3"
+          }
+        },
+        {
+          "Kind": "property",
+          "Name": "42",
+          "Span": [
+            14,
+            2,
+            14,
+            7
+          ],
+          "Value": {
+            "Kind": "number",
+            "Value": "4"
+          }
+        },
+        {
+          "Kind": "property",
+          "Name": "delete",
+          "Span": [
+            15,
+            2,
+            15,
+            11
+          ],
+          "Value": {
+            "Kind": "number",
+            "Value": "5"
+          }
+        },
+        {
+          "Func": 2,
+          "Kind": "getter",
+          "Name": "hidden",
+          "Span": [
+            16,
+            2,
+            16,
+            31
+          ]
+        },
+        {
+          "Func": 3,
+          "Kind": "setter",
+          "Name": "hidden",
+          "Span": [
+            17,
+            2,
+            17,
+            18
+          ]
+        },
+        {
+          "Kind": "spread",
+          "Span": [
+            18,
+            2,
+            18,
+            10
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "extra"
+          }
+        },
+        {
+          "Kind": "shorthand",
+          "Name": "shorthand",
+          "Span": [
+            19,
+            2,
+            19,
+            11
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "shorthand"
+          }
+        },
+        {
+          "Func": 4,
+          "Kind": "method",
+          "Name": "method",
+          "Span": [
+            20,
+            2,
+            20,
+            13
+          ]
+        }
+      ],
+      "Span": [
+        9,
+        13,
+        21,
+        1
+      ]
+    },
+    {
+      "Keys": [
+        {
+          "Kind": "property",
+          "Name": "value",
+          "Span": [
+            23,
+            41,
+            23,
+            51
+          ],
+          "Value": {
+            "Kind": "string",
+            "Value": "x"
+          }
+        }
+      ],
+      "Span": [
+        23,
+        39,
+        23,
+        53
+      ]
+    }
+  ],
+  "Refusals": [
+    {
+      "Func": 1,
+      "Kind": "pair",
+      "Row": "TSG-223",
+      "Span": [
+        10,
+        2,
+        10,
+        17
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "computed_property_name",
+      "Row": "TSG-224",
+      "Span": [
+        11,
+        2,
+        11,
+        7
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "with_statement",
+      "Row": "TSG-193",
+      "Span": [
+        26,
+        0,
+        28,
+        1
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "eval",
+      "Row": "TSG-196",
+      "Span": [
+        29,
+        0,
+        29,
+        31
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "eval",
+      "Row": "TSG-197",
+      "Span": [
+        30,
+        0,
+        30,
+        14
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "eval",
+      "Row": "TSG-197",
+      "Span": [
+        31,
+        0,
+        31,
+        20
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "Function",
+      "Row": "TSG-197",
+      "Span": [
+        33,
+        0,
+        33,
+        24
+      ]
+    }
+  ]
+}

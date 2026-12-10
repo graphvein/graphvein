@@ -3,13 +3,13 @@
     "id": "links-correct",
     "show": "766 of 766",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, extractors-67 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
+    "quote": "| all three, extractors-68 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
   },
   {
     "id": "links-total",
     "show": "766",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, extractors-67 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
+    "quote": "| all three, extractors-68 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
   },
   {
     "id": "false-links",
@@ -21,13 +21,13 @@
     "id": "precision",
     "show": "100.0%",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, extractors-67 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
+    "quote": "| all three, extractors-68 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
   },
   {
     "id": "precision-low",
     "show": "99.5%",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, extractors-67 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
+    "quote": "| all three, extractors-68 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
   },
   {
     "id": "precision-first",
@@ -76,6 +76,36 @@
     "show": "93.5%",
     "file": "docs/evidence/link-precision.md",
     "quote": "| seerr | `src/`, `server/`, `public/` | 172 | 12 | 93.5% (all adjudicated) |"
+  },
+  {
+    "id": "recall-app-owncast-declared",
+    "show": "34.6%",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "| owncast, with the `fetchData` declaration | `web/` | 28 | 53 | 34.6% (all adjudicated) |"
+  },
+  {
+    "id": "owncast-declared-calls",
+    "show": "57",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "owncast has 57 more client calls and 3 more links"
+  },
+  {
+    "id": "owncast-declared-unlinked",
+    "show": "51",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "The declaration makes 51 hidden misses visible rather than linking them"
+  },
+  {
+    "id": "owncast-declared-base",
+    "show": "38",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "38 build their URL as `${NEXT_PUBLIC_API_HOST}api/admin/...`"
+  },
+  {
+    "id": "owncast-declared-ambiguous",
+    "show": "13",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "13 are `ambiguous` between the two registrations of the plugin routes"
   },
   {
     "id": "wrong-edges",
@@ -193,9 +223,9 @@
   },
   {
     "id": "release-version",
-    "show": "v0.3.1",
+    "show": "v0.4.0",
     "file": "README.md",
-    "quote": "**Preview release (v0.3.1); contributions welcome**"
+    "quote": "**Preview release (v0.4.0); contributions welcome**"
   },
   {
     "id": "go-version",

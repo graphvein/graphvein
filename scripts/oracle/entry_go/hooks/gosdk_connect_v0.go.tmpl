@@ -1,0 +1,14 @@
+// Connection helpers of the oracle hook for go-sdk v0 (Connect takes no
+// session options).
+
+package mcp
+
+import "context"
+
+func oracleConnectServer(ctx context.Context, s *Server, t Transport) (*ServerSession, error) {
+	return s.Connect(ctx, t)
+}
+
+func oracleConnectClient(ctx context.Context, t Transport) (*ClientSession, error) {
+	return NewClient(&Implementation{Name: "oracle", Version: "1"}, nil).Connect(ctx, t)
+}

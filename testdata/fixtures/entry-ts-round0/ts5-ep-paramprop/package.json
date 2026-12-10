@@ -1,0 +1,12 @@
+{
+  "name": "r0-ts5-ep-paramprop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "p": "cli.ts"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

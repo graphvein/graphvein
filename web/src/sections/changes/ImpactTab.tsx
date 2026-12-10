@@ -109,8 +109,9 @@ function PathRow({ p, home }: { p: ImpactPath; home: string | null }) {
   const loc = pathLocation(p);
   const route = p.kind === "route" ? routeTitle(shortName(p.node), p.route_paths ?? undefined, p.prefix_unknown_paths, p.route_shadowed, p.route_withheld) : null;
   // A step through a calls_route link carries the link's assumptions (an
-  // origin nothing proves, UP-V1, UP-V2; T033): never a plain link.
-  const linkAssumed = distinctAssumptions(p.steps.map((s) => s.link_assumptions));
+  // origin nothing proves, UP-V1, UP-V2; T033): never a plain link. A step
+  // to an inferred CLI command or MCP tool carries the record's (T104).
+  const linkAssumed = distinctAssumptions(p.steps.flatMap((s) => [s.link_assumptions, s.entry_assumptions]));
   const access = p.steps.filter((s) => s.access !== null);
   // Only the path's own last step: a longer path through a model step
   // repeats it on the row of the route it reached.
@@ -126,7 +127,7 @@ function PathRow({ p, home }: { p: ImpactPath; home: string | null }) {
       <span className="font-mono text-[11px] text-muted-foreground">hop {p.distance}</span>
       {p.repository !== null && p.repository !== home && <RepoBadge repository={p.repository} />}
       <span className="min-w-0 font-mono [overflow-wrap:anywhere]" title={route !== null ? `${route.title}\n${p.node}` : p.node}>
-        {route !== null ? <RouteName route={route} /> : shortName(p.node)}
+        {route !== null ? <RouteName route={route} /> : (p.label ?? shortName(p.node))}
       </span>
       <span className="text-[11px] text-muted-foreground" title={kind.title}>
         {kind.text}
@@ -237,6 +238,15 @@ function UnknownTag({ children }: { children: string }) {
 }
 
 /** ImpactBody renders a loaded traversal (exported for tests). */
+/** ENTRY_KIND_WORD names the kinds of row G9's list. */
+const ENTRY_KIND_WORD: Record<string, string> = {
+  route: "HTTP route",
+  ipc_command: "Tauri command",
+  server_action: "Server action",
+  cli_command: "CLI command",
+  mcp_tool: "MCP tool",
+};
+
 export function ImpactBody({ data, paths, more, item }: { data: ChangesImpact; paths: ImpactPath[]; more: ReactNode; item?: ChangeItem }) {
   const groups = groupPaths(paths);
   const footnote = useLabel("impactFootnote", null);
@@ -261,6 +271,25 @@ export function ImpactBody({ data, paths, more, item }: { data: ChangesImpact; p
         <GroupView key={g.key} g={g} home={data.repository} />
       ))}
       {more}
+      {data.entry_points.length > 0 && (
+        <section aria-label="Entry points reached" data-testid="entry-points-reached">
+          <Head note="routes, commands and tools, by kind">Entry points reached</Head>
+          <ul className="grid grid-cols-[minmax(0,1fr)]">
+            {data.entry_points.map((e) => (
+              <li key={e.node} className="flex flex-wrap items-center gap-1.5 border-b py-1 text-[12.5px]" data-testid="entry-point-reached" data-kind={e.kind}>
+                <span className="w-[92px] flex-none text-[11.5px] text-muted-foreground">{ENTRY_KIND_WORD[e.kind] ?? e.kind}</span>
+                <span className={cn("min-w-0 font-mono [overflow-wrap:anywhere]", e.record_tier === "inferred" && "italic")} title={e.node}>
+                  {e.label ?? shortName(e.node)}
+                </span>
+                <span className={cn("text-[11.5px]", e.claim === "depends on" ? "font-medium" : "italic")}>{e.claim}</span>
+                <span className="text-muted-foreground">{e.wording}</span>
+                <ProvChip provenance={e.provenance} confidence={e.confidence} />
+                {e.assumptions.length > 0 && <LinkAssumptions list={e.assumptions} />}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {data.table_uses.length > 0 && (
         <section aria-label="Table users" data-testid="table-uses">
           <Head note="a lower bound, never “no users”">Table users</Head>

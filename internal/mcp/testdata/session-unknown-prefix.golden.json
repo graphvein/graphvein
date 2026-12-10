@@ -30,11 +30,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "state": "fresh"
         },
@@ -103,6 +103,7 @@
         "repository": "next",
         "request": {
           "cursor": "",
+          "depth": 6,
           "detail": "compact",
           "limit": 50,
           "match": "identity",
@@ -264,6 +265,12 @@
               },
               "security_schemes": []
             },
+            "shares_code": {
+              "capped": false,
+              "depth": 6,
+              "entries": [],
+              "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+            },
             "transport": "http"
           }
         ],
@@ -274,6 +281,11 @@
             "kind": "shape_partial",
             "row": "MC-12",
             "text": "responses: statuses read from returned responses; thrown errors, middleware and unread calls may add others"
+          },
+          {
+            "kind": "shares_code_lower_bound",
+            "row": "MC-40",
+            "text": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
           }
         ]
       },
@@ -309,11 +321,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -497,11 +509,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "state": "fresh"
         },
@@ -670,11 +682,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -734,6 +746,7 @@
         "repository": "order",
         "request": {
           "cursor": "",
+          "depth": 6,
           "detail": "compact",
           "limit": 50,
           "match": "identity",
@@ -838,12 +851,23 @@
               },
               "security_schemes": []
             },
+            "shares_code": {
+              "capped": false,
+              "depth": 6,
+              "entries": [],
+              "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+            },
             "transport": "http"
           }
         ],
         "summary": null,
         "tool": "endpoint",
         "unknowns": [
+          {
+            "kind": "shares_code_lower_bound",
+            "row": "MC-40",
+            "text": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+          },
           {
             "kind": "no_stored_caller",
             "row": "MC-12",
@@ -874,11 +898,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "state": "fresh"
         },
@@ -1065,11 +1089,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "state": "fresh"
         },
@@ -1523,6 +1547,11 @@
             "id": "UP-V2",
             "row": "MC-12",
             "text": "The call's unknown base and the route's unknown prefix are the same value (for example both read from the same configuration)."
+          },
+          {
+            "id": "EP-1",
+            "row": "MC-44",
+            "text": "Assumes the committed program is valid for the runtime that starts it: it parses, its modules resolve and load, and its build and launch options are valid."
           }
         ],
         "bounds": [],
@@ -1535,11 +1564,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -1556,6 +1585,7 @@
           "precision:precise": "no fact outside the claim contract of its scope; not a claim of completeness",
           "provenance:fact": "a stored fact: every edge of the path was read from the code",
           "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
+          "record_tier:fact": "the CLI command or MCP tool holds by the audited forms alone",
           "shape:not_read": "this part of the request or response was not read: no claim either way",
           "shape:partial": "the items listed are facts; others may exist"
         },
@@ -1605,6 +1635,7 @@
         "repository": "up",
         "request": {
           "cursor": "",
+          "depth": 6,
           "detail": "compact",
           "limit": 50,
           "match": "identity",
@@ -1801,6 +1832,279 @@
               },
               "security_schemes": []
             },
+            "shares_code": {
+              "capped": false,
+              "depth": 6,
+              "entries": [
+                {
+                  "confidence": null,
+                  "entry_tier": "fact",
+                  "file": "server/api.go",
+                  "id": "route:server/api.go#GET%20%2F%7Borg%7D%2Fupb%2Fsettings",
+                  "kind": "route",
+                  "line": 22,
+                  "name": "GET /{org}/upb/settings",
+                  "shared": {
+                    "file": "server/api.go",
+                    "id": "function:server/api.go#h",
+                    "line": 9,
+                    "name": "h"
+                  },
+                  "steps_from_other": 1,
+                  "steps_from_this": 1,
+                  "tier": "fact",
+                  "transport": "http"
+                },
+                {
+                  "confidence": null,
+                  "entry_tier": "fact",
+                  "file": "server/api.go",
+                  "id": "route:server/api.go#GET%20%2Fapp%2F%2A",
+                  "kind": "route",
+                  "line": 76,
+                  "name": "GET /app/*",
+                  "shared": {
+                    "file": "server/api.go",
+                    "id": "function:server/api.go#h",
+                    "line": 9,
+                    "name": "h"
+                  },
+                  "steps_from_other": 1,
+                  "steps_from_this": 1,
+                  "tier": "fact",
+                  "transport": "http"
+                },
+                {
+                  "confidence": null,
+                  "entry_tier": "fact",
+                  "file": "server/api.go",
+                  "id": "route:server/api.go#GET%20%2Fdaily",
+                  "kind": "route",
+                  "line": 21,
+                  "name": "GET /daily",
+                  "shared": {
+                    "file": "server/api.go",
+                    "id": "function:server/api.go#h",
+                    "line": 9,
+                    "name": "h"
+                  },
+                  "steps_from_other": 1,
+                  "steps_from_this": 1,
+                  "tier": "fact",
+                  "transport": "http"
+                },
+                {
+                  "confidence": null,
+                  "entry_tier": "fact",
+                  "file": "server/api.go",
+                  "id": "route:server/api.go#GET%20%2Fupb%2Ffiles%2F",
+                  "kind": "route",
+                  "line": 23,
+                  "name": "GET /upb/files/",
+                  "shared": {
+                    "file": "server/api.go",
+                    "id": "function:server/api.go#h",
+                    "line": 9,
+                    "name": "h"
+                  },
+                  "steps_from_other": 1,
+                  "steps_from_this": 1,
+                  "tier": "fact",
+                  "transport": "http"
+                },
+                {
+                  "confidence": null,
+                  "entry_tier": "fact",
+                  "file": "server/api.go",
+                  "id": "route:server/api.go#GET%20%2Fupb%2Finner%2F%7Bname%7D",
+                  "kind": "route",
+                  "line": 31,
+                  "name": "GET /upb/inner/{name}",
+                  "shared": {
+                    "file": "server/api.go",
+                    "id": "function:server/api.go#h",
+                    "line": 9,
+                    "name": "h"
+                  },
+                  "steps_from_other": 1,
+                  "steps_from_this": 1,
+                  "tier": "fact",
+                  "transport": "http"
+                },
+                {
+                  "confidence": null,
+                  "entry_tier": "fact",
+                  "file": "server/api.go",
+                  "id": "route:server/api.go#GET%20%2Fupb%2Fknown%2Fitems",
+                  "kind": "route",
+                  "line": 24,
+                  "name": "GET /upb/known/items",
+                  "shared": {
+                    "file": "server/api.go",
+                    "id": "function:server/api.go#h",
+                    "line": 9,
+                    "name": "h"
+                  },
+                  "steps_from_other": 1,
+                  "steps_from_this": 1,
+                  "tier": "fact",
+                  "transport": "http"
+                },
+                {
+                  "confidence": null,
+                  "entry_tier": "fact",
+                  "file": "server/api.go",
+                  "id": "route:server/api.go#GET%20%2Fupb%2Fknown%2Fitems%402",
+                  "kind": "route",
+                  "line": 40,
+                  "name": "GET /upb/known/items@2",
+                  "shared": {
+                    "file": "server/api.go",
+                    "id": "function:server/api.go#h",
+                    "line": 9,
+                    "name": "h"
+                  },
+                  "steps_from_other": 1,
+                  "steps_from_this": 1,
+                  "tier": "fact",
+                  "transport": "http"
+                },
+                {
+                  "confidence": null,
+                  "entry_tier": "fact",
+                  "file": "server/api.go",
+                  "id": "route:server/api.go#GET%20%2Fupb%2Freports%2F%7Bid%7D",
+                  "kind": "route",
+                  "line": 50,
+                  "name": "GET /upb/reports/{id}",
+                  "shared": {
+                    "file": "server/api.go",
+                    "id": "function:server/api.go#h",
+                    "line": 9,
+                    "name": "h"
+                  },
+                  "steps_from_other": 1,
+                  "steps_from_this": 1,
+                  "tier": "fact",
+                  "transport": "http"
+                },
+                {
+                  "confidence": null,
+                  "entry_tier": "fact",
+                  "file": "server/api.go",
+                  "id": "route:server/api.go#GET%20%2Fupb%2Fshared%2Flist",
+                  "kind": "route",
+                  "line": 19,
+                  "name": "GET /upb/shared/list",
+                  "shared": {
+                    "file": "server/api.go",
+                    "id": "function:server/api.go#h",
+                    "line": 9,
+                    "name": "h"
+                  },
+                  "steps_from_other": 1,
+                  "steps_from_this": 1,
+                  "tier": "fact",
+                  "transport": "http"
+                },
+                {
+                  "confidence": null,
+                  "entry_tier": "fact",
+                  "file": "server/api.go",
+                  "id": "route:server/api.go#GET%20%2Fupb%2Fshared%2Flist%402",
+                  "kind": "route",
+                  "line": 27,
+                  "name": "GET /upb/shared/list@2",
+                  "shared": {
+                    "file": "server/api.go",
+                    "id": "function:server/api.go#h",
+                    "line": 9,
+                    "name": "h"
+                  },
+                  "steps_from_other": 1,
+                  "steps_from_this": 1,
+                  "tier": "fact",
+                  "transport": "http"
+                },
+                {
+                  "confidence": null,
+                  "entry_tier": "fact",
+                  "file": "server/api.go",
+                  "id": "route:server/api.go#GET%20%2Fupb%2Fstats%2Fdaily",
+                  "kind": "route",
+                  "line": 20,
+                  "name": "GET /upb/stats/daily",
+                  "shared": {
+                    "file": "server/api.go",
+                    "id": "function:server/api.go#h",
+                    "line": 9,
+                    "name": "h"
+                  },
+                  "steps_from_other": 1,
+                  "steps_from_this": 1,
+                  "tier": "fact",
+                  "transport": "http"
+                },
+                {
+                  "confidence": null,
+                  "entry_tier": "fact",
+                  "file": "server/api.go",
+                  "id": "route:server/api.go#GET%20%2Fupb%2Fwidgets%2Flist",
+                  "kind": "route",
+                  "line": 69,
+                  "name": "GET /upb/widgets/list",
+                  "shared": {
+                    "file": "server/api.go",
+                    "id": "function:server/api.go#h",
+                    "line": 9,
+                    "name": "h"
+                  },
+                  "steps_from_other": 1,
+                  "steps_from_this": 1,
+                  "tier": "fact",
+                  "transport": "http"
+                },
+                {
+                  "confidence": null,
+                  "entry_tier": "fact",
+                  "file": "server/api.go",
+                  "id": "route:server/api.go#GET%20%2Fupbping",
+                  "kind": "route",
+                  "line": 18,
+                  "name": "GET /upbping",
+                  "shared": {
+                    "file": "server/api.go",
+                    "id": "function:server/api.go#h",
+                    "line": 9,
+                    "name": "h"
+                  },
+                  "steps_from_other": 1,
+                  "steps_from_this": 1,
+                  "tier": "fact",
+                  "transport": "http"
+                },
+                {
+                  "confidence": null,
+                  "entry_tier": "fact",
+                  "file": "server/api.go",
+                  "id": "route:server/api.go#POST%20%2Fupb%2Forders",
+                  "kind": "route",
+                  "line": 17,
+                  "name": "POST /upb/orders",
+                  "shared": {
+                    "file": "server/api.go",
+                    "id": "function:server/api.go#h",
+                    "line": 9,
+                    "name": "h"
+                  },
+                  "steps_from_other": 1,
+                  "steps_from_this": 1,
+                  "tier": "fact",
+                  "transport": "http"
+                }
+              ],
+              "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+            },
             "transport": "http"
           }
         ],
@@ -1836,6 +2140,11 @@
             "kind": "shape_partial",
             "row": "MC-12",
             "text": "responses: read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses"
+          },
+          {
+            "kind": "shares_code_lower_bound",
+            "row": "MC-40",
+            "text": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
           }
         ]
       },
@@ -1871,11 +2180,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -2126,11 +2435,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -2299,11 +2608,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -2461,11 +2770,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -3056,11 +3365,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",
@@ -3220,11 +3529,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-67",
+            "extractor_current": "extractors-68",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-67"
+            "indexer_version": "extractors-68"
           },
           "reused": true,
           "state": "fresh",

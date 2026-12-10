@@ -1,0 +1,16 @@
+{
+  "name": "r0-cls-guard-esm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "cli": "cli.js"
+  },
+  "scripts": {
+    "own": "node own.js",
+    "own:link": "ln -sf own.js lnk.js && node lnk.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

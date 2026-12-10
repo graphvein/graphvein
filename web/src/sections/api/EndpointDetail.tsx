@@ -579,6 +579,9 @@ export interface EndpointDetailProps {
   flow?: ReactNode;
   /** Controls at the right end of the tab row (the Flow tab's). */
   tabAside?: ReactNode;
+  /** "Shares code with" (rows EF-34, EF-120..EF-124), on the Overview tab
+   * under the handler; the API section owns its depth. */
+  shares?: ReactNode;
 }
 
 const TAB_LABEL: Record<DetailTab, string> = { overview: "Overview", callers: "Callers", flow: "Flow" };
@@ -645,7 +648,7 @@ function TabStrip({ tab, onTab, callers, projectCallers = 0, aside }: { tab: Det
 }
 
 /** EndpointDetailView renders a loaded endpoint. */
-export function EndpointDetailView({ detail: d, summary, openGap, peek = null, onPeek, tab = DEFAULT_TAB, onTab, flow, tabAside }: EndpointDetailProps) {
+export function EndpointDetailView({ detail: d, summary, openGap, peek = null, onPeek, tab = DEFAULT_TAB, onTab, flow, tabAside, shares }: EndpointDetailProps) {
   // The header is a flag group only while the switch is on (markup unchanged off).
   const flags = useReport().url !== null;
   const near = shownNearMisses(d.transport, d.near_misses);
@@ -695,6 +698,7 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
       {tab === "overview" && (
         <>
           <HandlerSection d={d} peek={peek} onPeek={onPeek} />
+          {shares}
           <ShapeSection d={d} />
           <OpenApiSection d={d} />
         </>

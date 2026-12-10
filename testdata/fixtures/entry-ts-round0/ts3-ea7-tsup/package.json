@@ -1,0 +1,19 @@
+{
+  "name": "r0-ts3-ea7-tsup",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "c": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsup",
+    "c": "node dist/cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "tsup": "8.5.1"
+  }
+}

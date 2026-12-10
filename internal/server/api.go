@@ -17,6 +17,7 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/routeshape"
 	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/store"
+	"github.com/graphvein/graphvein/internal/traverse"
 )
 
 // This file holds the API section endpoints (ADR 0042, docs/cli/serve.md):
@@ -184,6 +185,21 @@ func (rd *reader) edges(ids []string, kind string, dir store.Direction) ([]contr
 		return nil, fmt.Errorf("reading %s %s edges: %w", dir, kind, err)
 	}
 	return edges, nil
+}
+
+// languages is the set of the stored files' languages, which decides
+// whether a CLI or MCP transport is read for this repository
+// (entrypoint.TransportReadIn, rows EF-30 and EF-36).
+func (rd *reader) languages() (map[string]bool, error) {
+	files, err := rd.s.Files(rd.ctx, rd.repo)
+	if err != nil {
+		return nil, fmt.Errorf("reading files: %w", err)
+	}
+	out := map[string]bool{}
+	for _, f := range files {
+		out[f.Language] = true
+	}
+	return out, nil
 }
 
 func (rd *reader) fileHashes() (map[string]string, error) {
@@ -428,12 +444,23 @@ func indexOf(runs []store.Run) *lastRun { return latestRun(runs) }
 // GET /api/v0/api/endpoints
 
 type endpointsResponse struct {
-	APIVersion int                `json:"api_version"`
-	Repository string             `json:"repository"`
-	Index      *lastRun           `json:"index"`
-	Scope      string             `json:"scope"`
-	Root       *string            `json:"root"`
+	APIVersion int      `json:"api_version"`
+	Repository string   `json:"repository"`
+	Index      *lastRun `json:"index"`
+	Scope      string   `json:"scope"`
+	Root       *string  `json:"root"`
+	// Tier echoes the tier parameter (row EF-31) when the answer holds a
+	// CLI or MCP transport that is extracted; the call transports have no
+	// tiers.
+	Tier       string             `json:"tier,omitempty"`
 	Transports []transportSummary `json:"transports"`
+	// Assumptions lists, with its text, every assumption id an inferred
+	// row of the answer names (row EF-32); absent when no row is inferred.
+	Assumptions []assumptionDoc `json:"assumptions,omitempty"`
+	// Premise is the standing premise of every CLI and MCP record, fact
+	// and inferred (row EF-38): present once when the answer holds the
+	// CLI or MCP transport read for the repository, absent otherwise.
+	Premise *assumptionDoc `json:"premise,omitempty"`
 }
 
 type transportSummary struct {
@@ -443,10 +470,38 @@ type transportSummary struct {
 	// (NotExtracted): 0 would read as "none".
 	EndpointCount *int `json:"endpoint_count"`
 	// NotExtracted, when set, says why the transport's records are not
-	// extracted by this version (T104 row EF-30): no language family that
-	// reads CLI commands or MCP tools is merged. The count is null and the
-	// endpoints list is empty, which is not "none".
+	// extracted (T104 row EF-30): no merged language family reads the
+	// transport in a language of this repository (only Go is merged). The
+	// count is null and the endpoints list is empty, which is not "none".
 	NotExtracted *string `json:"not_extracted,omitempty"`
+	// LanguagesNotRead names, for a CLI or MCP transport that is read,
+	// the language families of the repository's code that do not read it
+	// (row EF-36: TypeScript, Python and Rust while only Go is merged),
+	// and Partial says what that means for the list: the count covers the
+	// read languages only, so it is not "none" for the others. Both are
+	// absent when every language of the repository that has a family is
+	// read.
+	LanguagesNotRead []string `json:"languages_not_read,omitempty"`
+	// LanguagesRead names, beside LanguagesNotRead, the families that do
+	// read the transport (row EF-36), so a view can say where a 0 was
+	// looked for ("none in Go") instead of a bare "none".
+	LanguagesRead []string `json:"languages_read,omitempty"`
+	Partial       *string  `json:"partial,omitempty"`
+	// FactCount and InferredCount split a CLI or MCP transport's records
+	// in scope by tier (row EF-31); set only in an answer that is not fact
+	// only, so a fact answer holds fact counts alone. EndpointCount counts
+	// the rows of the requested tier.
+	// InferredCount counts the inferred records (those the fact tier does
+	// not claim at all) and RefinedCount the fact records with an inferred
+	// refinement (row EF-18), which FactCount counts as facts.
+	FactCount     *int `json:"fact_count,omitempty"`
+	InferredCount *int `json:"inferred_count,omitempty"`
+	RefinedCount  *int `json:"refined_count,omitempty"`
+	// ProgramCount is, for the CLI transport, how many of the listed
+	// commands are a program's root (empty path): the program itself, not
+	// one of its commands (T104 review RG, D5; row EF-23). EndpointCount
+	// minus ProgramCount is the number of commands below the programs.
+	ProgramCount *int `json:"program_count,omitempty"`
 	// CallsModelled is false for the transports whose callers are not
 	// modelled (CLI commands and MCP tools, T104 row EF-22); their
 	// NeverCalled is null and their calls are all zero.
@@ -602,27 +657,52 @@ func computeEndpoints(h *apiHandler, q url.Values) (readFunc, error) {
 	if err != nil {
 		return nil, err
 	}
-	if name == "all" {
-		// Row EF-30: a transport no merged family reads is not in "all".
-		selected = slices.DeleteFunc(slices.Clone(selected), func(t transport) bool { return !transportExtracted(t) })
+	tier, err := tierParam(q, tierFact)
+	if err != nil {
+		return nil, err
 	}
 	root, err := rootParam(q)
 	if err != nil {
 		return nil, err
 	}
 	return func(ctx context.Context, rd *reader, runs []store.Run) (any, error) {
+		languages, err := rd.languages()
+		if err != nil {
+			return nil, err
+		}
+		selected := selected
+		if name == "all" {
+			// Row EF-30: a transport no merged family reads for this
+			// repository's languages is not in "all".
+			selected = slices.DeleteFunc(slices.Clone(selected), func(t transport) bool {
+				read, _ := transportExtracted(t, languages)
+				return !read
+			})
+		}
 		hashes, err := rd.fileHashes()
 		if err != nil {
 			return nil, err
 		}
 		roots := newRootFinder(hashes)
 		out := endpointsResponse{Repository: h.opt.Repository, Index: indexOf(runs), Scope: scope, Root: root, Transports: []transportSummary{}}
+		var assumed []string
 		for _, t := range selected {
-			if !transportExtracted(t) {
+			read, unread := transportExtracted(t, languages)
+			if !read {
 				out.Transports = append(out.Transports, notExtractedSummary(runs, t))
 				continue
 			}
-			summary, err := summarize(rd, t, scope, root, roots)
+			if t.NoCalls {
+				out.Tier = tier
+				out.Premise = premiseDoc()
+			}
+			summary, ids, err := summarize(rd, t, scope, root, roots, tier)
+			if len(unread) > 0 {
+				text := partialText(t, unread)
+				summary.LanguagesNotRead, summary.Partial = unread, &text
+				summary.LanguagesRead = entrypoint.TransportFamilies(t.Name)
+			}
+			assumed = append(assumed, ids...)
 			if err != nil {
 				return nil, err
 			}
@@ -689,19 +769,29 @@ func computeEndpoints(h *apiHandler, q url.Values) (readFunc, error) {
 			}
 			out.Transports = append(out.Transports, summary)
 		}
+		out.Assumptions = assumptionDocs(assumed, nil)
 		return out, nil
 	}, nil
 }
 
-// summarize counts one transport and lists its endpoints.
-func summarize(rd *reader, t transport, scope string, root *string, roots *rootFinder) (transportSummary, error) {
+// summarize counts one transport and lists its endpoints. For a CLI or
+// MCP transport it lists the rows of the requested tier and returns the
+// assumption ids its inferred rows name.
+func summarize(rd *reader, t transport, scope string, root *string, roots *rootFinder, tier string) (transportSummary, []string, error) {
 	endpoints, err := rd.nodes(t.EndpointKind)
 	if err != nil {
-		return transportSummary{}, err
+		return transportSummary{}, nil, err
 	}
 	if t.NoCalls {
-		return summarizeEntry(t, endpoints, scope, roots), nil
+		summary, assumed := summarizeEntry(t, endpoints, scope, roots, tier)
+		return summary, assumed, nil
 	}
+	summary, err := summarizeCalls(rd, t, endpoints, scope, root, roots)
+	return summary, nil, err
+}
+
+// summarizeCalls is summarize for a transport whose calls are modelled.
+func summarizeCalls(rd *reader, t transport, endpoints []contract.Node, scope string, root *string, roots *rootFinder) (transportSummary, error) {
 	calls, err := rd.nodes(t.CallKind)
 	if err != nil {
 		return transportSummary{}, err
@@ -788,19 +878,65 @@ func summarize(rd *reader, t transport, scope string, root *string, roots *rootF
 }
 
 // transportExtracted reports whether the transport's records are
-// extracted by this version: every call transport is, a CLI or MCP
-// transport only once a language family that reads it is merged
-// (entrypoint.TransportRead).
-func transportExtracted(t transport) bool {
-	return !t.NoCalls || entrypoint.TransportRead(t.Name)
+// extracted by this version for a repository whose files have the given
+// languages: every call transport is, a CLI or MCP transport only when a
+// merged language family reads it in one of those languages
+// (entrypoint.TransportReadIn). unread names the families of the
+// repository's other languages that do not read it (row EF-36).
+func transportExtracted(t transport, languages map[string]bool) (read bool, unread []string) {
+	if !t.NoCalls {
+		return true, nil
+	}
+	return entrypoint.TransportReadIn(t.Name, languages)
 }
 
-// notExtractedText is row EF-30's reason, per transport.
+// notExtractedText is row EF-30's reason, per transport: no merged family
+// reads it at all, or none reads a language of this repository.
 func notExtractedText(t transport) string {
+	what, lib := "CLI commands", "CLI framework"
 	if t.Name == mcpTransport.Name {
-		return "MCP tools are not extracted: no MCP SDK is read by this version of Graphvein, so an empty list is not \"no MCP tools\""
+		what, lib = "MCP tools", "MCP SDK"
 	}
-	return "CLI commands are not extracted: no CLI framework is read by this version of Graphvein, so an empty list is not \"no CLI commands\""
+	var read []string
+	if entrypoint.TransportRead(t.Name) {
+		for _, f := range entrypoint.TransportFamilies(t.Name) {
+			if n, ok := familyLanguageName[f]; ok {
+				read = append(read, n)
+			}
+		}
+	}
+	if len(read) == 0 {
+		return fmt.Sprintf("%s are not extracted: no %s is read by this version of Graphvein, so an empty list is not \"no %s\"", what, lib, what)
+	}
+	return fmt.Sprintf("%s are not extracted for this repository: this version of Graphvein reads them in %s code only and the repository has none, so an empty list is not \"no %s\"", what, strings.Join(read, " and "), what)
+}
+
+// familyLanguageName is the language a family's name stands for, as the
+// partial text names it.
+var familyLanguageName = map[string]string{"go": "Go", "python": "Python", "rust": "Rust", "typescript": "TypeScript and JavaScript"}
+
+// partialText is row EF-36's text: which of the repository's languages the
+// transport's list leaves out.
+func partialText(t transport, unread []string) string {
+	names := make([]string, 0, len(unread))
+	for _, f := range unread {
+		if n, ok := familyLanguageName[f]; ok {
+			names = append(names, n)
+		} else {
+			names = append(names, f)
+		}
+	}
+	what := "CLI commands"
+	if t.Name == mcpTransport.Name {
+		what = "MCP tools"
+	}
+	read := make([]string, 0, 2)
+	for _, f := range entrypoint.TransportFamilies(t.Name) {
+		if n, ok := familyLanguageName[f]; ok {
+			read = append(read, n)
+		}
+	}
+	return fmt.Sprintf("%s are read in %s code only: this repository's %s code is not read for them, so the list may be incomplete", what, strings.Join(read, " and "), strings.Join(names, ", "))
 }
 
 // notExtractedSummary is row EF-30: the summary of a CLI or MCP transport
@@ -817,31 +953,67 @@ func notExtractedSummary(runs []store.Run, t transport) transportSummary {
 }
 
 // summarizeEntry is the summary of a transport whose callers are not
-// modelled (T104 rows EF-22..EF-26): the endpoints in scope as CLI or MCP
-// rows, calls_modelled false, never_called null, no calls and no roots.
-// The root parameter restricts calls only, so it changes nothing here.
-func summarizeEntry(t transport, endpoints []contract.Node, scope string, roots *rootFinder) transportSummary {
+// modelled (T104 rows EF-22..EF-26): the endpoints in scope and in the
+// requested tier (row EF-31) as CLI or MCP rows, calls_modelled false,
+// never_called null, no calls and no roots. The frameworks are those of
+// the listed rows, so a fact answer names no framework only inferred
+// records use. The root parameter restricts calls only, so it changes
+// nothing here. It returns the assumption ids the listed rows name.
+func summarizeEntry(t transport, endpoints []contract.Node, scope string, roots *rootFinder, tier string) (transportSummary, []string) {
 	cov := countCoverage(endpoints, nil, nil, scope, nil, roots)
+	facts, inferred, refined := 0, 0, 0
+	listed := make([]contract.Node, 0, len(cov.Endpoints))
+	var assumed []string
+	for _, n := range cov.Endpoints {
+		_, isRefined := refinementOf(n)
+		switch {
+		case nodeTier(n) != tierFact:
+			inferred++
+		case isRefined:
+			facts++
+			refined++
+		default:
+			facts++
+		}
+		if inTier(n, tier) {
+			listed = append(listed, n)
+			if tier != tierFact {
+				ids, _ := edgeAssumes(n)
+				assumed = append(assumed, ids...)
+			}
+		}
+	}
+	// The frameworks of the listed rows: a refinement states no framework
+	// its fact record does not.
 	out := transportSummary{
-		Transport: t.Name, Frameworks: frameworksOf(cov.Endpoints, t.FrameworkAttr), EndpointCount: newPtr(len(cov.Endpoints)),
+		Transport: t.Name, Frameworks: frameworksOf(listed, t.FrameworkAttr), EndpointCount: newPtr(len(listed)),
 		Calls: cov.Calls, Roots: cov.Roots,
 	}
+	if tier != tierFact {
+		out.FactCount, out.InferredCount, out.RefinedCount = &facts, &inferred, &refined
+	}
 	if t.Name == cliTransport.Name {
-		rows := make([]cliRow, 0, len(cov.Endpoints))
-		for _, n := range cov.Endpoints {
-			rows = append(rows, newCLIRow(n))
+		rows := make([]cliRow, 0, len(listed))
+		programs := 0
+		for _, n := range listed {
+			row := newCLIRow(n, tier)
+			if len(row.Path) == 0 {
+				programs++
+			}
+			rows = append(rows, row)
 		}
 		sortCLI(rows)
 		out.Endpoints = rows
-		return out
+		out.ProgramCount = &programs
+		return out, assumed
 	}
-	rows := make([]mcpRow, 0, len(cov.Endpoints))
-	for _, n := range cov.Endpoints {
-		rows = append(rows, newMCPRow(n))
+	rows := make([]mcpRow, 0, len(listed))
+	for _, n := range listed {
+		rows = append(rows, newMCPRow(n, tier))
 	}
 	sortMCP(rows)
 	out.Endpoints = rows
-	return out
+	return out, assumed
 }
 
 // sortRoutes orders routes by display path (null last, then pattern),
@@ -916,19 +1088,33 @@ func sortCommands(rows []commandRow) {
 // GET /api/v0/api/endpoint
 
 type endpointResponse struct {
-	APIVersion int           `json:"api_version"`
-	Repository string        `json:"repository"`
-	Index      *lastRun      `json:"index"`
-	Scope      string        `json:"scope"`
-	Root       *string       `json:"root"`
-	IDE        ideStatus     `json:"ide"`
-	Endpoint   presentedNode `json:"endpoint"`
-	Transport  string        `json:"transport"`
+	APIVersion int       `json:"api_version"`
+	Repository string    `json:"repository"`
+	Index      *lastRun  `json:"index"`
+	Scope      string    `json:"scope"`
+	Root       *string   `json:"root"`
+	IDE        ideStatus `json:"ide"`
+	// RecordTier (CLI commands and MCP tools, row EF-33) comes before the
+	// endpoint: its tier and, when inferred, the assumptions it holds
+	// under, with their texts. Absent for the call transports.
+	*RecordTier
+	Endpoint  presentedNode `json:"endpoint"`
+	Transport string        `json:"transport"`
 	// CallsModelled is false for a CLI command or MCP tool (T104 row
 	// EF-27): callers and near misses are empty because they are not
 	// modelled, never because none was found.
-	CallsModelled        bool            `json:"calls_modelled"`
-	Handler              handlerInfo     `json:"handler"`
+	CallsModelled bool        `json:"calls_modelled"`
+	Handler       handlerInfo `json:"handler"`
+	// InferredHandler is, for a refined fact record whose refinement
+	// adds a handler (row EF-18), that handler as the inferred tier
+	// states it, with its inferred edge; absent in a fact answer and for
+	// every other record. Handler stays the fact record's.
+	InferredHandler *handlerInfo `json:"inferred_handler,omitempty"`
+	// SharesCode lists the other entry points whose handlers reach the
+	// same repository functions within the chain depth (rows EF-34,
+	// EF-35): routes, Tauri commands, server actions, CLI commands and
+	// MCP tools, each with the first shared function.
+	SharesCode           *sharesCode     `json:"shares_code"`
 	OpenAPI              *openAPIDetail  `json:"openapi"`
 	Callers              []callerEntry   `json:"callers"`
 	NearMisses           []nearMissEntry `json:"near_misses"`
@@ -1049,7 +1235,15 @@ func computeEndpoint(h *apiHandler, q url.Values) (readFunc, error) {
 	if err != nil {
 		return nil, err
 	}
+	tier, err := tierParam(q, tierAll)
+	if err != nil {
+		return nil, err
+	}
 	editor, err := editorParam(q)
+	if err != nil {
+		return nil, err
+	}
+	depth, err := intParam(q, "depth", 1, traverse.MaxDepth)
 	if err != nil {
 		return nil, err
 	}
@@ -1062,17 +1256,36 @@ func computeEndpoint(h *apiHandler, q url.Values) (readFunc, error) {
 		if !ok {
 			return nil, &apiError{http.StatusNotFound, "not_found", "no API endpoint with identity " + id}
 		}
+		depth := depth
+		if depth == 0 {
+			// Row EF-34: the configured chain depth (graphvein.yaml
+			// ui.chain_depth), else the built-in one.
+			depth = traverse.ChainDefaultDepth
+			if cfg, err := h.opt.loadConfig(); err == nil && cfg.UI.ChainDepth != 0 {
+				depth = cfg.UI.ChainDepth
+			}
+		}
 		hashes, err := rd.fileHashes()
+		if err != nil {
+			return nil, err
+		}
+		head, err := recordTier(t, endpoint, tier)
 		if err != nil {
 			return nil, err
 		}
 		p := h.newPresenter(hashes, editor)
 		out := endpointResponse{
-			Repository: h.opt.Repository, Index: indexOf(runs), Scope: scope, Root: root, IDE: p.ide,
-			Endpoint: p.node(endpoint), Transport: t.Name, CallsModelled: !t.NoCalls, Callers: []callerEntry{}, NearMisses: []nearMissEntry{},
+			Repository: h.opt.Repository, Index: indexOf(runs), Scope: scope, Root: root, IDE: p.ide, RecordTier: head,
+			Endpoint: p.node(tierNode(endpoint, tier)), Transport: t.Name, CallsModelled: !t.NoCalls, Callers: []callerEntry{}, NearMisses: []nearMissEntry{},
 		}
 		out.Precision, out.CallersPrecision = endpointLabels(runs, t, []contract.Node{endpoint})
 		if out.Handler, err = handlerOf(rd, p, t, endpoint); err != nil {
+			return nil, err
+		}
+		if out.InferredHandler, err = inferredHandlerOf(rd, p, t, endpoint, tier); err != nil {
+			return nil, err
+		}
+		if out.SharesCode, err = computeShares(rd, t, endpoint, depth, scope, tier); err != nil {
 			return nil, err
 		}
 		if t.Name == httpTransport.Name {
@@ -1281,6 +1494,29 @@ func linkedMatch(c contract.Node, id string) *string {
 
 // handlerOf reports how the endpoint's handler is known, from its stored
 // attributes and the exposes edge from that handler.
+// inferredHandlerOf is the handler a refined fact record's refinement
+// adds (row EF-18), read from the record as the inferred tier states it;
+// nil in a fact answer, for a record without a refinement and for a
+// refinement that leaves the handler as the fact record states it.
+func inferredHandlerOf(rd *reader, p *presenter, t transport, endpoint contract.Node, tier string) (*handlerInfo, error) {
+	r, ok := refinementOf(endpoint)
+	if !ok || tier == tierFact {
+		return nil, nil
+	}
+	adds, _ := r[entrypoint.RefinementAdds].(map[string]any)
+	if _, changed := adds["handler"]; !changed {
+		if _, changed := adds["handler_identity"]; !changed {
+			return nil, nil
+		}
+	}
+	view, _ := entrypoint.InferredView(endpoint)
+	info, err := handlerOf(rd, p, t, view)
+	if err != nil {
+		return nil, err
+	}
+	return &info, nil
+}
+
 func handlerOf(rd *reader, p *presenter, t transport, endpoint contract.Node) (handlerInfo, error) {
 	info, _, _, err := handlerWithEdge(rd, p, t, endpoint)
 	return info, err

@@ -19,4 +19,11 @@ describe("LinkAssumptions", () => {
     render(<LinkAssumptions list={[{ id: "versioned_docs", text }]} />);
     expect(screen.getByText("versioned docs").getAttribute("title")).toBe(text);
   });
+  it("names an inferred CLI command's or MCP tool's assumption by its plain label, the full text in the tooltip (T104 tiers)", () => {
+    const text = "The committed program starts: its own startup code and the library's checks at startup run without error.";
+    expect(assumptionWord({ id: "EA-3", text })).toBe("startup checks pass");
+    expect(assumptionWord({ id: "EA-9", text: "x" })).toBe("EA-9");
+    render(<LinkAssumptions list={[{ id: "EA-3", text }]} />);
+    expect(screen.getByText("startup checks pass").getAttribute("title")).toBe(text);
+  });
 });

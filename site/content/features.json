@@ -1,0 +1,567 @@
+{
+  "map_title": "What Graphvein answers",
+  "map_intro": "Start from your question. Each page shows the views that answer it, on real repositories, and what they do not cover.",
+  "groups": [
+    {
+      "title": "Understand a codebase",
+      "pages": [
+        "/features/apis-and-callers/",
+        "/features/architecture-and-flows/",
+        "/features/schema-and-data/",
+        "/features/cli-and-mcp/"
+      ]
+    },
+    {
+      "title": "Change it safely",
+      "pages": [
+        "/features/change-impact/",
+        "/features/projects/"
+      ]
+    },
+    {
+      "title": "Check the answers, use them from an agent",
+      "pages": [
+        "/features/precision-and-evidence/",
+        "/features/mcp-server/"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "url": "/features/apis-and-callers/",
+      "icon": "api",
+      "label": "API callers",
+      "question": "Which calls reach this route?",
+      "detail": "Routes, callers, and the calls not linked.",
+      "title": "APIs and their callers",
+      "lead": "Every route Graphvein found, the client calls matched to it, and every call it could not link, counted by reason.",
+      "facts": [
+        {
+          "term": "Routes",
+          "text": "Express, Next.js, FastAPI, Axum, Tauri commands, and Go's net/http, chi, gin, echo and gorilla/mux."
+        },
+        {
+          "term": "Client calls",
+          "text": "fetch, axios, Angular HttpClient, hey-api and Orval generated clients, the Supabase JS client."
+        },
+        {
+          "term": "Labels",
+          "text": "A route is a fact {rank-fact}. A matched call is inferred: {rank-exact} for an exact path, {rank-assumed} when its base URL is assumed, {rank-suffix} for a path suffix."
+        },
+        {
+          "term": "Unlinked calls",
+          "text": "Counted as unmatched, dynamic or behind a wrapper. Select a count to list the calls behind it."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Every route, and the calls matched to it",
+          "paras": [
+            "The API section lists the routes of a repository. Pick one to see the calls matched to it, each with the rule that matched it and the line it is on. Where several callers rest on the same assumption, it is stated once above them."
+          ],
+          "shots": [
+            "api-owncast-callers-light.png"
+          ]
+        },
+        {
+          "heading": "Routes and commands in one list",
+          "paras": [
+            "HTTP routes, CLI commands and MCP tools are listed together, each group with its own counts. Commands and tools have no callers in the repository, so the list says callers are not modelled instead of showing an empty list."
+          ],
+          "shots": [
+            "api-memos-all-light.png"
+          ]
+        },
+        {
+          "heading": "API docs, with a guarded Try it out",
+          "paras": [
+            "The Explorer turns the routes into API documentation and an OpenAPI document. Try it out sends a request only to an environment you configured, always through Graphvein's server: without one, nothing is sent."
+          ],
+          "shots": [
+            "explorer-axum-try-it-light.png"
+          ]
+        }
+      ],
+      "limits": [
+        "It does not run your code: a URL built at run time stays dynamic and unlinked.",
+        "A call through a wrapper it cannot prove links only once you declare the wrapper.",
+        "A frontend in another repository is linked only in a project of both repositories."
+      ],
+      "related": [
+        {
+          "text": "The sections of the app",
+          "page": "docs/guide/2-sections.md"
+        },
+        {
+          "text": "Link precision",
+          "page": "docs/evidence/link-precision.md"
+        }
+      ]
+    },
+    {
+      "url": "/features/architecture-and-flows/",
+      "icon": "architecture",
+      "label": "Architecture",
+      "question": "How do the parts connect?",
+      "detail": "Components, links, a route's path to its tables.",
+      "title": "Architecture and flows",
+      "lead": "The parts of a codebase and the links between them, and a route's callers, handler and the tables it may read or write.",
+      "facts": [
+        {
+          "term": "Components",
+          "text": "Servers, clients, programs and databases, each with what it holds: routes, client calls, commands, tables."
+        },
+        {
+          "term": "Links",
+          "text": "Each link says what is proven, what is taken as written in the code, and what is unknown."
+        },
+        {
+          "term": "Flow",
+          "text": "From a route's callers to its handler and the tables it reaches, one hop at a time."
+        },
+        {
+          "term": "Depth",
+          "text": "You choose how far a chain is followed; a walk that stops at its cap says so."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "The map, and what each link rests on",
+          "paras": [
+            "Architecture draws the components and the links between them. Select a link to see its protocol, its authentication as written in the code (never claimed to be checked) and what is unknown, such as TLS."
+          ],
+          "shots": [
+            "architecture-axum-link-light.png"
+          ]
+        },
+        {
+          "heading": "Programs beside the services they use",
+          "paras": [
+            "A command-line program or MCP server is drawn as its own component. When every tool it registers is inferred, the box says so, with the assumptions it rests on."
+          ],
+          "shots": [
+            "architecture-umami-mcp-light.png"
+          ]
+        },
+        {
+          "heading": "From a route to its tables",
+          "paras": [
+            "The Flow tab draws a route's handler, the functions it calls and the tables they read or write, each edge with its label. Only stored edges are drawn, so the picture is a lower bound."
+          ],
+          "shots": [
+            "flow-axum-downstream-light.png"
+          ]
+        }
+      ],
+      "limits": [
+        "It does not trace calls it cannot bind: calls are Best effort in every language, and an unresolved call ends a path.",
+        "It does not read deployment files such as Kubernetes or reverse-proxy configs.",
+        "Authentication and TLS are shown as written or unknown, never as checked."
+      ],
+      "related": [
+        {
+          "text": "The sections of the app",
+          "page": "docs/guide/2-sections.md"
+        },
+        {
+          "text": "Known gaps",
+          "page": "docs/known-gaps.md"
+        }
+      ]
+    },
+    {
+      "url": "/features/schema-and-data/",
+      "icon": "schema",
+      "label": "Schema",
+      "question": "Which tables does this code use?",
+      "detail": "From SQL migrations and ORM models.",
+      "title": "Schema and data",
+      "lead": "Tables built from SQL migrations and ORM models, column by column, with the assumptions each rests on and the code that uses them.",
+      "facts": [
+        {
+          "term": "Migrations",
+          "text": "SQL migrations, judged under Postgres rules."
+        },
+        {
+          "term": "Models",
+          "text": "Prisma, Drizzle, Sequelize, TypeORM, SQLModel, Diesel, GORM, and Supabase generated types."
+        },
+        {
+          "term": "Assumptions",
+          "text": "Listed per table, for example that the committed migrations apply in order, or that the ORM version is the one pinned."
+        },
+        {
+          "term": "Checked",
+          "text": "Where a real Postgres compared a form, the fact says so; other databases are mapped, not checked."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Tables, keys and cascades from the migrations",
+          "paras": [
+            "Each table shows its columns with types, nulls, defaults and keys, its related tables, and whether the set of migrations was read completely."
+          ],
+          "shots": [
+            "schema-axum-article-light.png"
+          ]
+        },
+        {
+          "heading": "Tables from ORM models",
+          "paras": [
+            "Model files are read the same way: each table names the model it comes from and the tool version it assumes."
+          ],
+          "shots": [
+            "schema-umami-prisma-light.png"
+          ]
+        },
+        {
+          "heading": "What a table rests on",
+          "paras": [
+            "The Assumptions tab lists what the schema facts depend on, so a table that looks complete says what would make it wrong."
+          ],
+          "shots": [
+            "schema-axum-assumptions-light.png"
+          ]
+        }
+      ],
+      "limits": [
+        "It does not evaluate existing data: a NOT NULL added to a table with rows shows as may fail.",
+        "Extensions, function bodies and triggers are opaque; tables after them are marked partial.",
+        "Alembic and Diesel migrations and SQLAlchemy tables are found, not read.",
+        "MySQL, SQL Server and CockroachDB facts are mapped, not checked against a real database."
+      ],
+      "related": [
+        {
+          "text": "Schema: what is read",
+          "page": "docs/extract/schema.md"
+        },
+        {
+          "text": "Known gaps: schema",
+          "page": "docs/known-gaps.md"
+        }
+      ]
+    },
+    {
+      "url": "/features/cli-and-mcp/",
+      "icon": "cli",
+      "label": "CLI & MCP",
+      "question": "Which commands and tools does it expose?",
+      "detail": "Go and TypeScript, with their handlers.",
+      "new": true,
+      "title": "CLI commands and MCP tools",
+      "lead": "The command-line commands and MCP tools a program registers, in Go and TypeScript: each one, its handler where the code proves it, and the other entry points that share code with it.",
+      "facts": [
+        {
+          "term": "Read now",
+          "text": "Go: cobra, the MCP Go SDK and mcp-go. TypeScript and JavaScript: commander, yargs and the MCP TypeScript SDK."
+        },
+        {
+          "term": "Not read yet",
+          "text": "Python and Rust. Their command and MCP libraries are listed as found, not read."
+        },
+        {
+          "term": "Callers",
+          "text": "Not modelled: shells, scripts and MCP clients start commands and tools from outside the repository."
+        },
+        {
+          "term": "Stated once",
+          "text": "Every command and tool assumes the committed program is valid for the runtime that starts it. The view says so once, not on every row."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "A program's commands as one tree",
+          "paras": [
+            "The CLI tab lists each program's commands as a tree, with aliases, hidden and deprecated commands, and whether a command is registered on every run. A handler is named only when the code proves which function runs; otherwise the row says handler not proven."
+          ],
+          "shots": [
+            "cli-gh-tree-light.png"
+          ]
+        },
+        {
+          "heading": "Facts and inferred details, kept apart",
+          "paras": [
+            "A fact holds by what Graphvein read, with nothing assumed. Where a claim needs more, for example that middleware passes calls through to the handler, it is an inferred detail: the assumption in words, and how many claims on real repositories it was checked against. Inferred details never enter the fact counts.",
+            "Shares code with lists the routes, commands and tools whose handlers reach the same function. Calls it could not link are not followed, so the list is a lower bound."
+          ],
+          "shots": [
+            "mcp-slack-shares-light.png"
+          ]
+        },
+        {
+          "heading": "TypeScript: inferred only, for now",
+          "paras": [
+            "TypeScript and JavaScript commands and tools have no fact tier in this release. Each one is shown as inferred, with the assumptions it rests on, such as that the program's startup checks pass. Go has both tiers."
+          ],
+          "shots": [
+            "mcp-kaneo-inferred-light.png"
+          ]
+        }
+      ],
+      "limits": [
+        "It does not model who runs a command or calls a tool: no list of callers says anything about use.",
+        "It does not read Python or Rust programs yet.",
+        "It does not claim a handler chosen at run time; the row says handler not proven.",
+        "It does not build or run the program."
+      ],
+      "related": [
+        {
+          "text": "Entry points: the claim table",
+          "page": "docs/contract/claims/entry-points.md"
+        },
+        {
+          "text": "Known gaps",
+          "page": "docs/known-gaps.md"
+        }
+      ]
+    },
+    {
+      "url": "/features/change-impact/",
+      "icon": "impact",
+      "label": "Change impact",
+      "question": "What does this change reach?",
+      "detail": "Routes, calls, tables and commands, before merge.",
+      "title": "Change impact",
+      "lead": "What changed in the facts between two index runs, and what each change may reach across the stack, before it is merged.",
+      "facts": [
+        {
+          "term": "Compare with",
+          "text": "The previous index, a pinned index or a branch."
+        },
+        {
+          "term": "Reaches",
+          "text": "A path exists in the facts, labelled by its weakest step. Graphvein does not run your code, so it cannot tell whether behaviour changes."
+        },
+        {
+          "term": "Unknowns",
+          "text": "Files whose facts are unknown on either side are named, never counted as no change."
+        },
+        {
+          "term": "Depth",
+          "text": "You choose how many steps it follows; a walk that stops at its cap says so."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "From a changed function to everything that may depend on it",
+          "paras": [
+            "The Impact tab follows the paths from a changed fact: the route it handles, the documentation of that route, and the client calls that call it, each with its label."
+          ],
+          "shots": [
+            "changes-langflow-impact-light.png"
+          ]
+        },
+        {
+          "heading": "Across the stack",
+          "paras": [
+            "A change in a backend handler reaches the frontend code that calls its route: the generated client method, and the components that use it."
+          ],
+          "shots": [
+            "changes-fastapi-impact-light.png"
+          ]
+        }
+      ],
+      "limits": [
+        "Impact is a lower bound: calls it could not resolve are counted as possible missing callers, not followed.",
+        "It does not tell an extractor upgrade from a code change between two runs; both are shown.",
+        "The change journal is not branch-aware."
+      ],
+      "related": [
+        {
+          "text": "Change impact: the claim table",
+          "page": "docs/contract/claims/change-impact.md"
+        },
+        {
+          "text": "Known gaps: change impact",
+          "page": "docs/known-gaps.md"
+        }
+      ]
+    },
+    {
+      "url": "/features/projects/",
+      "icon": "repos",
+      "label": "Across repos",
+      "question": "Which repositories call this service?",
+      "detail": "Calls linked to routes in another repository.",
+      "title": "Projects across repositories",
+      "lead": "Several repositories indexed together as one project: calls in one member linked to routes in another, each labelled with the assumption it rests on.",
+      "facts": [
+        {
+          "term": "Members",
+          "text": "Each repository keeps its own index and identities; the project adds the links between them."
+        },
+        {
+          "term": "Links",
+          "text": "Always inferred, matched by path, with the assumption shown."
+        },
+        {
+          "term": "Ambiguous",
+          "text": "A call more than one member could serve stays ambiguous until a consumes declaration settles it."
+        },
+        {
+          "term": "Suggestions",
+          "text": "Base URLs read from env files, Compose files, dev-server proxies and build-time defines."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Callers from another repository",
+          "paras": [
+            "A route with no caller in its own repository can show the calls of other members that are linked to it, each with the assumption it rests on."
+          ],
+          "shots": [
+            "project-axum-cross-repo-callers-light.png"
+          ]
+        },
+        {
+          "heading": "The project and its links",
+          "paras": [
+            "The Project view lists the members, how fresh each index is, and the links between them."
+          ],
+          "shots": [
+            "project-conduit-view-light.png"
+          ]
+        }
+      ],
+      "limits": [
+        "Links without declarations rest on path matching: a frontend that also calls a third-party API with similar paths can link wrongly, and the link says what it assumes.",
+        "Kubernetes and reverse-proxy configs are not read for base URLs.",
+        "A repository renamed on disk is not recognised until it is forgotten and added again."
+      ],
+      "related": [
+        {
+          "text": "graphvein project",
+          "page": "docs/cli/project.md"
+        },
+        {
+          "text": "Known gaps: project mode",
+          "page": "docs/known-gaps.md"
+        }
+      ]
+    },
+    {
+      "url": "/features/precision-and-evidence/",
+      "icon": "precision",
+      "label": "Precision",
+      "question": "How sure is each answer?",
+      "detail": "Labels, unknowns, and what it could not read.",
+      "title": "Precision and evidence",
+      "lead": "Every answer carries a label that says how it was found; what Graphvein could not read is counted, not hidden; and the precision claims are measured on real repositories.",
+      "facts": [
+        {
+          "term": "Fact {rank-fact}",
+          "text": "Read straight from the code, for example a route registration."
+        },
+        {
+          "term": "Inferred",
+          "text": "Matched by a rule with a fixed rank, not a probability."
+        },
+        {
+          "term": "Unknown",
+          "text": "Listed, never guessed, never counted as zero."
+        },
+        {
+          "term": "Measured",
+          "text": "{links-correct} caller links judged correct on three open-source repositories."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "What it could not read, counted up front",
+          "paras": [
+            "Calls whose target is not known, routes without a full path, route shapes with parts not read and files with no fact stored are counted and listed, each linked to its code."
+          ],
+          "shots": [
+            "unread-langflow-light.png"
+          ]
+        },
+        {
+          "heading": "The gaps beside the summary",
+          "paras": [
+            "The Overview opens with the parts and interfaces of a repository, and beside them what Graphvein could not read. A count it does not have is left out, never shown as zero."
+          ],
+          "shots": [
+            "overview-owncast-light.png"
+          ]
+        }
+      ],
+      "limits": [
+        "Precise never means complete: it means the forms read are read exactly.",
+        "Calls are Best effort in every language; there is no type checker.",
+        "Java, C# and Dart are read for structure only."
+      ],
+      "related": [
+        {
+          "text": "How Graphvein decides",
+          "page": "/how-graphvein-decides/"
+        },
+        {
+          "text": "Link precision",
+          "page": "docs/evidence/link-precision.md"
+        },
+        {
+          "text": "Known gaps",
+          "page": "docs/known-gaps.md"
+        }
+      ]
+    },
+    {
+      "url": "/features/mcp-server/",
+      "icon": "agent",
+      "label": "For agents",
+      "question": "Can my coding agent ask too?",
+      "detail": "A read-only MCP server over the same index.",
+      "title": "For coding agents: the MCP server",
+      "lead": "graphvein mcp serves the same facts to coding agents over MCP, read-only, with the same labels, unknowns and assumptions as the app.",
+      "facts": [
+        {
+          "term": "Tools",
+          "text": "Routes, callers, call chains, tables, changes and their impact, search, source and an overview."
+        },
+        {
+          "term": "Read-only",
+          "text": "It never indexes and never changes your code; it opens no listener and no network connection."
+        },
+        {
+          "term": "Every answer",
+          "text": "Says how fresh the index is, what bounded it, what is unknown, and what it left out and how to get it."
+        },
+        {
+          "term": "Measured",
+          "text": "Claude Code answered {claude-base} of {bench-runs} benchmark runs right without it and {claude-mcp} with it."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "A route, as an agent asks for it",
+          "paras": [
+            "The agent names a route as it is served. The answer gives its handler as a fact, its caller as inferred with the rule that matched it, and what it did not read, such as statuses from exception handlers."
+          ],
+          "transcript": "mcp-endpoint-fastapi.txt"
+        },
+        {
+          "heading": "What a change reaches",
+          "paras": [
+            "Asked for a name that two functions share, the server refuses and lists both instead of picking one. Asked again with one identity, it answers with the same walk as the app: each step labelled, the cap it stopped at, and the unknowns."
+          ],
+          "transcript": "mcp-impact-fastapi.txt"
+        }
+      ],
+      "limits": [
+        "It does not index: run graphvein index first, and again when an answer reports a stale index.",
+        "Table use is over-reported where code is unbound: such sites are listed as may also be used, never missed.",
+        "A freshness check is reused for two seconds."
+      ],
+      "related": [
+        {
+          "text": "graphvein mcp",
+          "page": "docs/cli/mcp.md"
+        },
+        {
+          "text": "Benchmark results",
+          "page": "docs/evidence/benchmark/results-2026-11-24.md"
+        }
+      ]
+    }
+  ]
+}

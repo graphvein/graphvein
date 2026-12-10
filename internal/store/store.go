@@ -194,7 +194,12 @@ type Store interface {
 	// this file" with it, without decoding every node through Dump.
 	FactFiles(ctx context.Context, repository string) (map[string]bool, error)
 	Close() error
+	// FactCache returns the cached facts of a file (repository, path,
+	// content hash, extractor version), or nil. A path from LinkCachePath
+	// holds a link-time pass's output instead, under its input key.
 	FactCache(context.Context, string, string, string, string) ([]byte, error)
+	// SaveFactCache replaces the cached facts of a path. Ingestion drops
+	// the entries of files no longer stored, but never LinkCachePath's.
 	SaveFactCache(context.Context, string, string, string, string, []byte) error
 
 	// ChangeRuns lists the journal runs still kept for repository, oldest
@@ -268,3 +273,11 @@ type IndexLease interface {
 	// Release gives the lock up. It is safe to call more than once.
 	Release() error
 }
+
+// LinkCachePath returns the fact cache path under which a link-time pass's
+// output is kept between index runs (ADR 0006 Revision 1: the entry point
+// passes). It starts with "/", which no scanned path does (they are
+// relative), so it never names a file and ingestion's pruning of the
+// entries of removed files keeps it. One entry per pass and repository:
+// saving replaces the previous output.
+func LinkCachePath(pass string) string { return "/link/" + pass }

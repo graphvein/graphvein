@@ -115,6 +115,13 @@ func (s *site) extractorVersion() (string, error) {
 	return string(m[1]), nil
 }
 
+// picView is one image of a screenshot as the "pic" template draws it.
+type picView struct {
+	Src string
+	Set template.Srcset
+	M   *mediaView
+}
+
 func (s *site) loadTemplates() error {
 	t, err := template.New("site").Funcs(template.FuncMap{
 		"num": func(id string) (string, error) { return s.c.expand("{" + id + "}") },
@@ -123,6 +130,10 @@ func (s *site) loadTemplates() error {
 		// drops ordinary comments, so they are passed as trusted HTML.
 		"nocheck":  func() template.HTML { return "<!--nocheck-->" },
 		"endcheck": func() template.HTML { return "<!--/nocheck-->" },
+		// pic bundles one theme variant of a screenshot for the "pic"
+		// template: its image, the srcset of its WebP copies, and the
+		// view for size and alt text.
+		"pic": func(src string, set template.Srcset, m *mediaView) picView { return picView{src, set, m} },
 	}).ParseGlob(filepath.Join(s.opt.Theme, "templates", "*.tmpl"))
 	if err != nil {
 		return fmt.Errorf("parsing templates: %w", err)

@@ -1,0 +1,42 @@
+{
+  "diagnostics": [],
+  "edges": [
+    "contains file:gt19/gen.go#gt19%2Fgen.go -\u003e cli_command:gt19/gen.go#CLI @11",
+    "contains function:gt11/gt11.go#Execute -\u003e cli_command:gt11/gt11.go#Execute.CLI @10",
+    "contains function:gt11/gt11.go#Execute -\u003e cli_command:gt11/gt11.go#Execute.CLI%20child @11",
+    "contains function:gt16/gt16.go#Execute -\u003e cli_command:gt16/gt16.go#Execute.CLI @10",
+    "contains function:gt16/gt16.go#Execute -\u003e cli_command:gt16/gt16.go#Execute.CLI%20child @11",
+    "contains function:gt17/gt17.go#Execute -\u003e cli_command:gt17/gt17.go#Execute.CLI @10",
+    "contains function:gt17/gt17.go#Execute -\u003e cli_command:gt17/gt17.go#Execute.CLI%20child @11",
+    "contains function:gt18/gt18.go#Execute -\u003e cli_command:gt18/gt18.go#Execute.CLI @10",
+    "contains function:gt18/gt18.go#Execute -\u003e cli_command:gt18/gt18.go#Execute.CLI%20child @11",
+    "contains function:gt19/gen.go#init -\u003e cli_command:gt19/gen.go#init.CLI%20generated @8",
+    "contains function:gt19/gt19.go#Execute -\u003e cli_command:gt19/gt19.go#Execute.CLI @10",
+    "contains function:gt19/gt19.go#Execute -\u003e cli_command:gt19/gt19.go#Execute.CLI%20child @11",
+    "contains function:gt24/gt24.go#Execute -\u003e cli_command:gt24/gt24.go#Execute.CLI @10",
+    "contains function:gt24/gt24.go#Execute -\u003e cli_command:gt24/gt24.go#Execute.CLI%20child @11",
+    "has_subcommand cli_command:gt11/gt11.go#Execute.CLI -\u003e cli_command:gt11/gt11.go#Execute.CLI%20child @11",
+    "has_subcommand cli_command:gt16/gt16.go#Execute.CLI -\u003e cli_command:gt16/gt16.go#Execute.CLI%20child @11",
+    "has_subcommand cli_command:gt17/gt17.go#Execute.CLI -\u003e cli_command:gt17/gt17.go#Execute.CLI%20child @11",
+    "has_subcommand cli_command:gt18/gt18.go#Execute.CLI -\u003e cli_command:gt18/gt18.go#Execute.CLI%20child @11",
+    "has_subcommand cli_command:gt19/gen.go#CLI -\u003e cli_command:gt19/gen.go#init.CLI%20generated @8",
+    "has_subcommand cli_command:gt19/gt19.go#Execute.CLI -\u003e cli_command:gt19/gt19.go#Execute.CLI%20child @11",
+    "has_subcommand cli_command:gt24/gt24.go#Execute.CLI -\u003e cli_command:gt24/gt24.go#Execute.CLI%20child @11"
+  ],
+  "nodes": [
+    "cli_command:gt11/gt11.go#Execute.CLI 10:10 {\"aliases\":[],\"conditional\":false,\"default_commands\":[\"help\",\"completion\"],\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":null,\"path\":[],\"program\":\"gt11\",\"runnable_unknown\":true,\"transport\":\"cli\",\"version_basis\":\"manifest_range\"}",
+    "cli_command:gt11/gt11.go#Execute.CLI%20child 11:11 {\"aliases\":[],\"conditional\":false,\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":\"child\",\"path\":[\"child\"],\"program\":\"gt11\",\"runnable_unknown\":true,\"transport\":\"cli\"}",
+    "cli_command:gt16/gt16.go#Execute.CLI 10:10 {\"aliases\":[],\"conditional\":false,\"default_commands\":[\"help\",\"completion\"],\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":null,\"path\":[],\"program\":\"gt16\",\"runnable_unknown\":true,\"transport\":\"cli\",\"version_basis\":\"manifest_range\"}",
+    "cli_command:gt16/gt16.go#Execute.CLI%20child 11:11 {\"aliases\":[],\"conditional\":false,\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":\"child\",\"path\":[\"child\"],\"program\":\"gt16\",\"runnable_unknown\":true,\"transport\":\"cli\"}",
+    "cli_command:gt17/gt17.go#Execute.CLI 10:10 {\"aliases\":[],\"conditional\":false,\"default_commands\":[\"help\",\"completion\"],\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":null,\"path\":[],\"program\":\"gt17\",\"runnable_unknown\":true,\"transport\":\"cli\",\"version_basis\":\"manifest_range\"}",
+    "cli_command:gt17/gt17.go#Execute.CLI%20child 11:11 {\"aliases\":[],\"conditional\":false,\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":\"child\",\"path\":[\"child\"],\"program\":\"gt17\",\"runnable_unknown\":true,\"transport\":\"cli\"}",
+    "cli_command:gt18/gt18.go#Execute.CLI 10:10 {\"aliases\":[],\"conditional\":false,\"default_commands\":[\"help\",\"completion\"],\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":null,\"path\":[],\"program\":\"gt18\",\"runnable_unknown\":true,\"transport\":\"cli\",\"version_basis\":\"manifest_range\"}",
+    "cli_command:gt18/gt18.go#Execute.CLI%20child 11:11 {\"aliases\":[],\"conditional\":false,\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":\"child\",\"path\":[\"child\"],\"program\":\"gt18\",\"runnable_unknown\":true,\"transport\":\"cli\"}",
+    "cli_command:gt19/gen.go#CLI 11:11 {\"aliases\":[],\"conditional\":false,\"default_commands\":[\"help\",\"completion\"],\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":null,\"path\":[],\"program\":\"gt19gen\",\"runnable_unknown\":true,\"transport\":\"cli\",\"version_basis\":\"manifest_range\"}",
+    "cli_command:gt19/gen.go#init.CLI%20generated 8:8 {\"aliases\":[],\"conditional\":false,\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":\"generated\",\"path\":[\"generated\"],\"program\":\"gt19gen\",\"runnable_unknown\":true,\"transport\":\"cli\"}",
+    "cli_command:gt19/gt19.go#Execute.CLI 10:10 {\"aliases\":[],\"conditional\":false,\"default_commands\":[\"help\",\"completion\"],\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":null,\"path\":[],\"program\":\"gt19\",\"runnable_unknown\":true,\"transport\":\"cli\",\"version_basis\":\"manifest_range\"}",
+    "cli_command:gt19/gt19.go#Execute.CLI%20child 11:11 {\"aliases\":[],\"conditional\":false,\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":\"child\",\"path\":[\"child\"],\"program\":\"gt19\",\"runnable_unknown\":true,\"transport\":\"cli\"}",
+    "cli_command:gt24/gt24.go#Execute.CLI 10:10 {\"aliases\":[],\"conditional\":false,\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":null,\"path\":[],\"program\":\"gt24\",\"runnable_unknown\":true,\"transport\":\"cli\",\"version_basis\":\"unknown\"}",
+    "cli_command:gt24/gt24.go#Execute.CLI%20child 11:11 {\"aliases\":[],\"conditional\":false,\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":\"child\",\"path\":[\"child\"],\"program\":\"gt24\",\"runnable_unknown\":true,\"transport\":\"cli\"}"
+  ]
+}

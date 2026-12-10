@@ -24,11 +24,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-67",
+          "extractor_current": "extractors-68",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-67"
+          "indexer_version": "extractors-68"
         },
         "state": "fresh"
       },
@@ -89,6 +89,7 @@
       "repository": "lpa",
       "request": {
         "cursor": "",
+        "depth": 6,
         "detail": "compact",
         "limit": 50,
         "match": "identity",
@@ -229,12 +230,24 @@
             },
             "security_schemes": []
           },
+          "shares_code": {
+            "capped": false,
+            "depth": 6,
+            "entries": [],
+            "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+          },
           "transport": "http"
         }
       ],
       "summary": null,
       "tool": "endpoint",
-      "unknowns": []
+      "unknowns": [
+        {
+          "kind": "shares_code_lower_bound",
+          "row": "MC-40",
+          "text": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+        }
+      ]
     },
     "is_error": false
   },
@@ -263,11 +276,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-67",
+          "extractor_current": "extractors-68",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-67"
+          "indexer_version": "extractors-68"
         },
         "reused": true,
         "state": "fresh",
@@ -458,11 +471,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-67",
+          "extractor_current": "extractors-68",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-67"
+          "indexer_version": "extractors-68"
         },
         "reused": true,
         "state": "fresh",
@@ -654,11 +667,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-67",
+          "extractor_current": "extractors-68",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-67"
+          "indexer_version": "extractors-68"
         },
         "reused": true,
         "state": "fresh",
@@ -877,11 +890,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-67",
+          "extractor_current": "extractors-68",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-67"
+          "indexer_version": "extractors-68"
         },
         "reused": true,
         "state": "fresh",
@@ -1046,11 +1059,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-67",
+          "extractor_current": "extractors-68",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-67"
+          "indexer_version": "extractors-68"
         },
         "reused": true,
         "state": "fresh",

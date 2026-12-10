@@ -1,0 +1,13 @@
+{
+  "name": "r0-rt-a10-m7",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "m7": "server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "3.25.76"
+  }
+}

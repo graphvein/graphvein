@@ -194,3 +194,133 @@ indexers and IDE coordinate conversion remain in their later tasks.
 - The retained-tree memory issue noted after T009 is resolved by ADR 0012
   (bounded parse/extract pipeline), which amends this ADR's parsing section
   for result lifetime only.
+
+## Revision 1 (2026-12-10): the entry point passes' output cache
+
+**Status of this revision:** Proposed
+
+### Context
+
+The Decision above caches per-file extraction and relinks everything on
+every run, so a re-index of an unchanged repository still runs every
+linker. The TypeScript CLI and MCP entry point pass (ADR 0103, T104) is
+an evaluator, not a lookup: it runs each program of the repository, and
+on opencollective-api it made a re-index of an unchanged repository about
+12 s slower than v0.3.1 and its peak RSS about 11% higher (measured
+before the cache, three interleaved pairs: 36 against 22 s, 1,419 against 1,284 MiB). Most
+of the memory was not the evaluation but its input: the entry point
+payloads (`TypeScriptFacts.Entry`) of the 2,173 captured files, 90 MB of
+the 311 MB of cached JSON, held as Go values through the whole run
+although only the entry point passes read them.
+
+### Options considered
+
+1. **Cache each program's output**, keyed by what the program reads.
+   Not exact without tracing the evaluator: a program reads files it
+   resolves at run time, shares memoised answers with the programs before
+   it (the resolution memo, the prepared per-file tables) and reads
+   repository-wide answers (global and prototype writes in every file,
+   GTS-41's search of every source). A key that cannot be computed exactly
+   means no cache.
+2. **Cache each pass's output** (chosen), keyed by a digest of everything
+   the pass can read.
+3. **Keep relinking and only make the pass cheaper.** Leaves the payloads
+   in memory and the evaluation's time on every run.
+
+### Decision
+
+- **One cache entry per pass and repository.** `entry.Link` gives each
+  pass a view of the input (`pass.view`) and runs it on that view alone,
+  so what the view leaves out cannot change its output. The key
+  (`entry.cacheKey`) is a SHA-256 over the view and the pass's own data:
+  the cache format, a digest of the running executable (a pass whose code
+  changed never replays an earlier build's output, version bump or not),
+  the extractor version with its file-size bound, the pass's payload
+  version, library audit table and inferred tier table with its bands,
+  the switches (TypeScript fact tier, fact-only, inferred override), the
+  test rules, every path of each facts map with the content hash,
+  language and extraction state (parsed or replayed, or not: a file that
+  failed to parse holds placeholder facts a later run may replace) of the
+  family's own files, the resolvers present, the unread paths, every
+  source path with its content hash (or "blank"), the vendor files and
+  the package nodes when the view holds them. A pass whose key matches
+  the stored entry is not run: its records, edges and diagnostics are
+  replayed. A pass that ran and did not fail stores its output; a failure
+  is not stored. A test hook (`SetTagHook`, `SetAPIHook`, the TypeScript
+  trace), a missing digest map or version, or an unreadable executable
+  means no key and no cache.
+- **Views.** TypeScript: the TypeScript facts of every file (the module
+  resolver reads the non-entry facts too), the resolver and its unread
+  paths, every source path, the bytes of every source except those of the
+  other language families' code, HTML, CSS, Markdown, SQL, TOML and shell
+  files and the Go module files, which no TypeScript row reads (closed
+  lists 3c to 3f and the GTS rows read package.json, lockfiles, package
+  manager, compiler and bundler configurations, workflows, Dockerfiles,
+  Procfiles and the program's modules); a source of those that holds a
+  text GTS-41 searches for stays in the view. Go: the Go facts, the
+  go.mod, go.work and vendor/modules.txt sources, the vendor files next to
+  each go.mod or go.work, and the test rules. The Python, Rust and
+  declared stubs read nothing and have no view: a pass without a view
+  runs on every run and is never cached. A family that merges gives its
+  pass the view of what it reads and the data it depends on (and, if its
+  payload is large, defers it as below).
+- **Storage.** The entry is a fact cache row (no schema change) at the
+  reserved path `store.LinkCachePath(pass)`, `/link/<pass>`, with the key
+  in `content_hash`. No scanned path starts with `/`, so it names no file,
+  and ingestion's pruning of the entries of removed files skips it. Saving
+  replaces the pass's previous entry. A ref run (ADR 0056) reads the main
+  repository's entry first, as for file facts, and writes its own.
+- **Deferred payloads.** The cache phase decodes a replayed file's
+  entry without its entry point payload (TypeScript or Go): a field that
+  shadows the payload notes only that there is one. The payload version
+  is still checked there; the payload itself is checked where the
+  TypeScript pass reads it (`EntryValid`), as before, and a file whose
+  payload fails that check holds the same payload when parsed again, so
+  replaying it changes nothing. When a pass must run, the index reads the
+  payloads of the files in its view back from the same fact cache rows
+  (same path, content hash and version; the index lock keeps other runs
+  out) and decodes only that field; a row that no longer holds it, or
+  whose payload does not decode, fails the run.
+- **Parallel decoding.** The cache phase reads entries in file order on
+  the emitting goroutine and decodes them on up to GOMAXPROCS goroutines,
+  at most 64 waiting, then applies them in file order: the run's state is
+  what decoding each file in turn made. A decode panic is raised again on
+  the emitting goroutine.
+
+### Consequences
+
+- A re-index whose entry point inputs did not change runs no entry point
+  pass and holds no entry point payload. Measured against v0.3.1 in ADR
+  0094 Revision 1, "Measurements at v0.4.0".
+- The TypeScript pass releases each program's evaluator state and the
+  per-file tables it prepared once the program is emitted (they were held
+  to the end of the pass: about 50 MB on opencollective-api); a later
+  program that evaluates the same file prepares its tables again, which
+  made the pass about a fifth slower there (12 to 14-15 s, two pairs).
+- No output changes. The `--emit` snapshots of a first index and of the
+  re-index after it were byte-identical after the header to those of the
+  v0.4.0 candidate (`9f144d0b`) on langflow and the 22 TypeScript corpora
+  of T104 (opencollective-api, kaneo, gemini-cli, shadcn, umami and 17
+  more).
+- A change to any input of a pass reruns the whole pass and reads the
+  payloads of its files back: a TypeScript edit reruns every TypeScript
+  program, and reading back costs one more partial decode of the
+  replayed TypeScript files' cache rows. A change to a file no pass reads
+  the bytes of (a Python file, Markdown) reruns none, but adding,
+  removing or renaming any file reruns the TypeScript pass (its view
+  holds every path).
+- The store holds one more row per cached pass and repository (two
+  today: TypeScript and Go).
+- The audit of what the TypeScript pass reads is part of the view: a row
+  that starts reading the bytes of a blanked language must widen the
+  view in the same change (the corpus emits would show the difference,
+  since the pass runs on the view in every run, cached or not).
+
+### Known gaps
+
+- Per-program granularity is not exact (option 1) and is not offered.
+- The executable digest makes every new build a cache miss for every
+  pass, also when no pass changed; the next run after an upgrade runs
+  them all once.
+- The blanked languages are an audit of today's rows, checked by the
+  emits of the corpora, not by a test that a row cannot read them.

@@ -473,8 +473,9 @@ export function changeTotals(groups: readonly GroupCount[]): [string, number][] 
 // Impact ----------------------------------------------------------------------
 
 /** SEED_ROWS are the rows whose node items start a traversal (T019 "Impact
- * relation rows": C2 to C13, C16, C17 and C18). */
-const SEED_ROWS = new Set(["C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C16", "C17", "C18"]);
+ * relation rows": C2 to C13, C16 to C19 and C21; the CLI command and MCP
+ * tool rows C19 and C21 since T104). */
+const SEED_ROWS = new Set(["C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C16", "C17", "C18", "C19", "C21"]);
 
 export function isSeed(item: Pick<ChangeItem, "record" | "row">): boolean {
   return item.record === "node" && SEED_ROWS.has(item.row);

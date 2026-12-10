@@ -123,6 +123,12 @@ type TypeScriptFacts struct {
 	// react-router rows (T026, docs/lang/typescript-bridges.md);
 	// the linker resolves it against the current inventory.
 	Bridges *BridgeSyntax `json:",omitempty"`
+	// EntryVersion is TSEntryVersion on every extracted file, captured or
+	// not: a cached file of another version is a cache miss (EntryValid).
+	EntryVersion int `json:",omitempty"`
+	// Entry is the entry point syntax of T104 (TSEntry); absent when the
+	// file has none to keep.
+	Entry *TSEntry `json:",omitempty"`
 }
 
 // BridgeSyntax keeps the per-file sites the bridge rows read. Nothing in it

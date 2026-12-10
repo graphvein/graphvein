@@ -1,0 +1,10 @@
+{
+  "name": "r0-cls-mcp-in-command",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "commander": "15.1.0"
+  }
+}

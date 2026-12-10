@@ -171,6 +171,11 @@ func queryCommand(command string, args []string, stdout, stderr io.Writer) int {
 				label = " inferred confidence=" + contract.ConfidenceText(*r.Confidence)
 			}
 			fmt.Fprintf(stdout, "%d %s%s%s\n", r.Distance, r.Node.Identity, link, label)
+			for _, a := range r.EntryAssumptions {
+				// An inferred CLI command or MCP tool on the path: the
+				// step holds only if its assumptions do.
+				fmt.Fprintf(stdout, "  holds if %s: %s\n", a.ID, a.Text)
+			}
 			for _, e := range r.Path {
 				fmt.Fprintf(stdout, "  %s %s -> %s %s confidence=%s\n", e.Kind, e.Source, e.Target, e.Provenance, contract.ConfidenceText(e.Confidence))
 				for _, v := range e.Evidence {

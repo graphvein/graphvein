@@ -1,0 +1,13 @@
+{
+  "name": "r0-cls-tdz",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "fn": "fn.js",
+    "typeof": "typeof.mjs",
+    "branch": "branch.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

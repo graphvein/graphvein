@@ -1,0 +1,12 @@
+{
+  "name": "r0-rt-a3-y1",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "y1": "cli.js"
+  },
+  "dependencies": {
+    "yargs": "18.2.0"
+  }
+}

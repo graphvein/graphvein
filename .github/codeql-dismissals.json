@@ -178,5 +178,11 @@
     "path": "internal/server/workspace_store.go",
     "reason": "false positive",
     "comment": "False positive: the path is the folder the local user types to keep or move an index, which is the feature; it comes only from a loopback peer with the session token, is absolute, links resolved, and refused for system, home, .git and registered folders (ADR 0093)."
+  },
+  {
+    "rule": "go/reflected-xss",
+    "path": "testdata/fixtures/entry-shared/main.go",
+    "reason": "used in tests",
+    "comment": "Used in tests: fixture input, indexed and never executed; handleSearch writes search(q) back so that a route reaches the shared function (README.md; goldens TestEntryReachedGolden and the internal/server chain tests pin main.go's lines and columns)"
   }
 ]

@@ -1,0 +1,20 @@
+{
+  "name": "r0-ts5-ep-build-fails",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "p": "dist/cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "24.10.1",
+    "tsup": "8.5.1",
+    "esbuild": "0.27.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}

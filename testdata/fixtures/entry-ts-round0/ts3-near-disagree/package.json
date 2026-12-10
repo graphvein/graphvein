@@ -1,0 +1,17 @@
+{
+  "name": "r0-ts3-near-disagree",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "c": "ts-node cli.ts",
+    "t": "tsx cli.ts"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "ts-node": "10.9.2",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  }
+}

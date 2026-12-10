@@ -10,8 +10,8 @@ its evidence, so each verdict can be checked again.
 
 ## Headline
 
-Current state: extractor version `extractors-67`, the same three corpora at
-the same pins (see "Re-measurement at extractors-67" below; the method is
+Current state: extractor version `extractors-68`, the same three corpora at
+the same pins (see "Re-measurement at extractors-68" below; the method is
 that of "Re-measurement at extractors-65"). Every link and every unlinked
 production client call was adjudicated; no figure on this page for this
 state is sampled.
@@ -21,9 +21,11 @@ state is sampled.
 | langflow | 567 | 567 | 0 | 100.0% [99.3%, 100.0%] | 0.0% [0.0%, 0.7%] |
 | owncast | 25 | 25 | 0 | 100.0% [86.7%, 100.0%] | 0.0% [0.0%, 13.3%] |
 | seerr | 174 | 174 | 0 | 100.0% [97.8%, 100.0%] | 0.0% [0.0%, 2.2%] |
-| all three, extractors-67 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |
+| all three, extractors-68 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |
 
-All 766 links are in the `exact-0.9` tier. Since the extractors-65 state
+All 766 links are in the `exact-0.9` tier. The extractors-68 state equals
+the extractors-67 state link for link and call for call (see
+"Re-measurement at extractors-68"). Since the extractors-65 state
 (765 links, langflow 566) one langflow call lost its link and another got
 its two links back; owncast and seerr are unchanged, link for link. Every
 link was adjudicated correct, and the application-code recall of each
@@ -47,8 +49,8 @@ that `build/web/build.sh` writes from `web/`, plus service-worker
 libraries); seerr `src/` (frontend), `server/` (backend) and `public/`
 (its service worker `sw.js`). Left out are documentation (langflow
 `docs/`, seerr `gen-docs/`), tooling scripts (seerr `bin/`) and committed
-build output. Current state, from the `-extractors-67` data files, every
-call adjudicated (the same figures as at extractors-65):
+build output. Current state, from the `-extractors-68` data files, every
+call adjudicated (the same figures as at extractors-65 and extractors-67):
 
 | corpus | areas | production calls with a correct link | estimated missed calls | recall estimate [conservative 95%] |
 |---|---|---|---|---|
@@ -132,10 +134,10 @@ The printout:
 
 ```bash
 python3 scripts/linkprecision/link_precision.py stats \
-  docs/evidence/data/link-precision-{langflow,owncast,seerr}-extractors-67.jsonl \
+  docs/evidence/data/link-precision-{langflow,owncast,seerr}-extractors-68.jsonl \
   --areas langflow=src --areas owncast=web --areas seerr=src,server,public
 python3 scripts/linkprecision/link_precision.py stats \
-  docs/evidence/data/link-precision-owncast-extractors-67-declared.jsonl --areas owncast=web
+  docs/evidence/data/link-precision-owncast-extractors-68-declared.jsonl --areas owncast=web
 ```
 
 The pooled row of the first table takes both intervals from the same
@@ -143,6 +145,46 @@ script's Wilson function:
 `python3 -c 'import sys; sys.path.insert(0, "scripts/linkprecision"); import link_precision as lp; print(lp.interval(766, 766), lp.interval(0, 766))'`.
 The hidden-call bounds are 170 / (172 + 2), 25 / (27 + 61) and
 28 / (81 + 4).
+
+## Re-measurement at extractors-68
+
+Method. The three corpora were indexed at their pins the same way as at
+extractors-65 and extractors-67 (`GRAPHVEIN_SQLITE_PATH=<scratch>/<corpus>.db
+graphvein index --repository <corpus> .` from the corpus root, fresh store,
+no `graphvein.yaml`), with extractor version `extractors-68`, built from
+Graphvein commit `625b1609cef1a16323f03af80d3c99d728a81451`, and owncast once
+more from a scratch copy whose `graphvein.yaml` declares `fetchData` as
+before. Index exit 0 for all four runs; `git status --porcelain --ignored`
+of each corpus checkout was empty after the runs; no corpus code was
+executed. Every stored `calls_route` edge and every unlinked production
+client call was exported again and compared with the `-extractors-67` data
+files, link by link and call by call, on every exported field.
+
+What changed in the product since extractors-67: command line commands and
+MCP tools are read for Go, TypeScript and JavaScript (new node and edge
+kinds of their own, apart from client calls and routes), and the garbage
+collector's target is lower during index runs. Neither reaches client
+calls, routes or their links.
+
+Result: no difference. Every link keeps its id, call, route, tier,
+template and every other exported field, every unlinked production call
+keeps its identity, status and fields, and the status counts of every
+corpus equal those of extractors-67, also in the run with the `fetchData`
+declaration (28 links, 255 client calls). Every verdict is carried, so
+every figure on this page is unchanged: 766 of 766 links correct, and
+application-code recall langflow 98.8%, owncast 92.6% (34.6% with the
+declaration), seerr 93.5%. The hidden helper invocations, counted again
+from the stored `calls` edges, are the same: langflow 2
+(`performStreamingRequest`), owncast 57 `fetchData`, 1 `fetchText`, 2
+`getUnauthedData`, and `removeServer` used only as a value.
+
+Data files: [langflow](data/link-precision-langflow-extractors-68.jsonl),
+[owncast](data/link-precision-owncast-extractors-68.jsonl),
+[seerr](data/link-precision-seerr-extractors-68.jsonl) and
+[owncast, declared](data/link-precision-owncast-extractors-68-declared.jsonl),
+in the format of the `-extractors-65` files; each carried verdict says so
+in its `adjudication` field and keeps the earlier text after "there:". The
+`-extractors-67` files stay as the record of that state.
 
 ## Re-measurement at extractors-67
 
@@ -492,7 +534,7 @@ such as kftray was considered and left out: its links are IPC commands
    under a feature flag, or a test whose browser mock answers the request,
    still counts as `correct`, with a note. A FastAPI trailing-slash
    redirect would also have counted as served, but no link needed it, in
-   this measurement or at extractors-65 and extractors-67 (see those sections).
+   this measurement or at extractors-65, extractors-67 and extractors-68 (see those sections).
 4. **Recall side.** Production client calls without a link (status
    `dynamic`, `unmatched` or `ambiguous`; test-scope calls left out) were
    exported with `link_precision.py unlinked` and stratified by their
@@ -603,7 +645,7 @@ One JSON object per line, sorted keys:
 - `record: "unlinked"`: one per sampled unlinked call, with `stratum`,
   `status`, `templates`, `verdict` and `note`.
 
-The `-extractors-65` and `-extractors-67` files also carry `adjudication` on every link and
+The `-extractors-65`, `-extractors-67` and `-extractors-68` files also carry `adjudication` on every link and
 unlinked call (how its verdict was reached) and `hidden_invocations` in
 the summary (helpers that are no client calls: function, file, production
 and test invocation sites, note); there every unlinked production call is
@@ -720,7 +762,7 @@ included) and every adjudicated unlinked call, in the format above; a
 ## Limitations
 
 - Three corpora: about 400 links in the first measurement, 765 at
-  extractors-65 and 766 at extractors-67. The intervals are wide for the 0.7 tier (first
+  extractors-65 and 766 at extractors-67 and extractors-68. The intervals are wide for the 0.7 tier (first
   measurement only) and for owncast. No corpus produced a suffix-tier link, so the
   `suffix-0.6` tier is not measured here.
 - One adjudicator, reading the source. No program was run, so runtime
@@ -738,7 +780,7 @@ included) and every adjudicated unlinked call, in the format above; a
   application code" above).
 - Recall counts only recognised client calls. Calls through helpers
   Graphvein does not recognise are counted separately (owncast 61,
-  langflow 2 at extractors-65 and extractors-67) and bound the application-code figures
+  langflow 2 at extractors-65, extractors-67 and extractors-68) and bound the application-code figures
   from below; they are not in any recall row.
 - Owncast's committed build output repeats the same frontend modules in
   several chunks. Its links and misses are counted once per chunk, as

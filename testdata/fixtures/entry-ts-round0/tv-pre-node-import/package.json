@@ -1,0 +1,11 @@
+{
+  "name": "tv-pre-node-import",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "scripts": {
+    "cli": "node --import ./pre.mjs tool.js"
+  }
+}

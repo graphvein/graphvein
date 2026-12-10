@@ -338,5 +338,11 @@
   "repository": "statuses",
   "root": null,
   "scope": "all",
+  "shares_code": {
+    "capped": false,
+    "depth": 6,
+    "entries": [],
+    "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+  },
   "transport": "tauri_ipc"
 }

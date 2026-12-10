@@ -1,0 +1,11 @@
+{
+  "name": "r0-ts3-b2-setproto-lib",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "p": "cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

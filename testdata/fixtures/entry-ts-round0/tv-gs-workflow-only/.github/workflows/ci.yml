@@ -1,0 +1,6 @@
+on: push
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - run: npx tsx cli.ts x

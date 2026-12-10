@@ -35,7 +35,7 @@ graphvein mcp --project MANIFEST [--structured-only]
 |---|---|---|
 | `status` | Is the index current, what can be trusted? Also whether `graphvein.yaml`'s index settings changed since the last run (`settings`, MC-33) | `limit`, `cursor` (the changed files) |
 | `find` | Where is X defined? | `term`; `kind`, `file`, `limit`, `cursor` |
-| `endpoints` | Which routes exist? | `transport` (`http`), `method`, `path_prefix` (any served path), `scope` (`production`), `detail` (`compact`, `full`), `limit`, `cursor` |
+| `endpoints` | Which routes exist? | `transport` (`http`; `cli`, `mcp`), `tier` (`fact`, `inferred`, `all`; cli and mcp), `method`, `path_prefix` (any served path), `scope` (`production`), `detail` (`compact`, `full`), `limit`, `cursor` |
 | `endpoint` | What does this route do, who calls it? | `target` (identity, `METHOD /path` as served, or a name), `scope`, `detail` (`compact`, `full`), `limit`, `cursor` (the callers) |
 | `source` | Show me the lines | `target`, `context` (8, at most 50) |
 | `callers` | Who calls this? | `target`, `depth` (1; a route 2; at most 10), `scope` (`production`, `all`), `limit`, `cursor`, `unknowns_limit`, `unknowns_cursor` |
@@ -88,6 +88,21 @@ whose source no code-to-table row covers says its users are not
 extracted, never zero); `changes` names the changed fields.
 `detail: "full"` returns the views' own detail; nothing is left out
 silently.
+
+CLI commands and MCP tools come in two tiers (ADR 0103 Revision 4): a
+fact holds by the audited forms of the code alone, an inferred record
+only under the assumptions it names. `endpoints` with `transport` `cli`
+or `mcp` answers facts by default; that answer names in `omitted` what
+it left out, only when there is any: `inferred_records` ("2 records hold
+only under named assumptions: call endpoints with tier=all (each row
+marked) or tier=inferred; ...") and `refinements` ("the inferred details
+of 1 fact record (handler): call endpoints with tier=all ... or
+tier=inferred ..."). `endpoint`, `chain`, `impact` and `change_impact`
+answer both tiers, each inferred step marked "may" with its assumptions,
+and their descriptions say so. `overview` lists a component whose
+commands or tools are all inferred with `inferred_kinds` (architecture
+rows CK10, CK11: "2 commands, all inferred", the assumptions and the
+weakest evidence band), never in its `kinds` or counts (row MC-42).
 
 `callers` and `impact` answer in production scope by default, as
 `chain` and `table` do, by the same test-scope rule (the chain view's: a
@@ -185,8 +200,15 @@ agent: which questions the tools answer (routes and their handlers,
 callers, what a change reaches, tables and the code that uses them,
 unresolved calls), that every answer carries freshness, labels, unknowns
 and caps, and that for such questions the agent should look for and use
-the Graphvein tools before reading files. Whether a client shows them to
-its model is up to the client.
+the Graphvein tools before reading files. They end with the layers of an
+answer, one line each with its selector (row MC-43 of
+[the claim contract](../contract/claims/mcp-server.md)): facts are the
+default, and a step that is not a fact says "may" and names what it rests
+on; inferred CLI commands and MCP tools, and the inferred details of fact
+ones, come with `endpoints` `tier: "inferred"` or `"all"`, each naming its
+assumptions and evidence band, to be verified with `source`. A later
+layer adds one line. Whether a client shows them to its model is up to
+the client.
 
 ### Codex and tool search
 

@@ -1,7 +1,8 @@
 # Frameworks found, not read
 
 T084, ADR 0095, widened by T096 and by T104 (areas `cli` and `mcp`,
-extractors-66; ADR 0103 Revisions 1 and 3); extractors-65; contract v1 unchanged (a new info
+extractors-66; ADR 0103 Revisions 1 and 3; the Go family read since
+extractors-68, ADR 0103 Revision 4); extractors-65; contract v1 unchanged (a new info
 diagnostic code and an open `file` node attribute, both additive). The code
 tables are `Forms`, `Frameworks` and `Read` in `internal/extract/notread`
 (`TestNotReadContract` keeps them equal to the tables below, and checks
@@ -82,13 +83,18 @@ frameworks) and `mcp` (MCP server libraries). The `cli` and `mcp` rows
 (T104, from extractors-66) list only libraries that no Graphvein reader
 reads; a CLI library is often a dependency of a build script or of
 another library, so the notice says "declared", never "the CLI uses".
-No reader of CLI commands or MCP tools is part of this release (ADR 0103
-Revision 3): rows FN-F46..FN-F69 are libraries no reader was designed
-for, and rows FN-F70..FN-F88 are the libraries the planned language
-readers were designed to read (Commander.js, yargs, the MCP TypeScript
-SDK, Click, Typer, the MCP Python SDK, FastMCP, Cobra, the MCP Go SDK,
-mcp-go, clap, rmcp). They are found, not read until a reader for them
-ships; the change that ships one moves its packages to the read list.
+The Go reader of CLI commands and MCP tools (Cobra, the MCP Go SDK,
+mcp-go) is part of this release (ADR 0103 Revision 4); its packages are
+on the read list and rows FN-F80..FN-F82 are retired. The TypeScript
+reader (Commander.js with its typed wrapper, yargs, the MCP TypeScript SDK
+v1 and v2; [entry-typescript.md](../contract/claims/entry-typescript.md))
+is part of it too: its packages are on the read list and rows
+FN-F70..FN-F74 are retired. Rows FN-F46..FN-F69
+are libraries no reader was designed for, and rows FN-F75..FN-F79 and
+FN-F83..FN-F88 are the libraries the planned Python and Rust
+readers were designed to read (Click, Typer, the MCP Python SDK, FastMCP,
+clap, rmcp; ADR 0103 Revision 3). They are found, not read until a reader for them ships; the
+change that ships one moves its packages to the read list.
 
 | Row | Ecosystem | Package | Framework | Area |
 |---|---|---|---|---|
@@ -160,19 +166,11 @@ ships; the change that ships one moves its packages to the read list.
 | FN-F67 | go | `github.com/metoro-io/mcp-golang` | mcp-golang | mcp |
 | FN-F68 | go | `github.com/ThinkInAIXYZ/go-mcp` | go-mcp | mcp |
 | FN-F69 | cargo | `rust-mcp-sdk` | rust-mcp-sdk | mcp |
-| FN-F70 | npm | `commander` | Commander.js | cli |
-| FN-F71 | npm | `@commander-js/extra-typings` | Commander.js | cli |
-| FN-F72 | npm | `yargs` | yargs | cli |
-| FN-F73 | npm | `@modelcontextprotocol/sdk` | MCP TypeScript SDK | mcp |
-| FN-F74 | npm | `@modelcontextprotocol/server` | MCP TypeScript SDK | mcp |
 | FN-F75 | python | `click` | Click | cli |
 | FN-F76 | python | `typer` | Typer | cli |
 | FN-F77 | python | `mcp` | MCP Python SDK | mcp |
 | FN-F78 | python | `fastmcp` | FastMCP (Python) | mcp |
 | FN-F79 | python | `fastmcp-slim` | FastMCP (Python) | mcp |
-| FN-F80 | go | `github.com/spf13/cobra` | Cobra | cli |
-| FN-F81 | go | `github.com/modelcontextprotocol/go-sdk` | MCP Go SDK | mcp |
-| FN-F82 | go | `github.com/mark3labs/mcp-go` | mcp-go | mcp |
 | FN-F83 | cargo | `clap` | clap | cli |
 | FN-F84 | cargo | `clap_derive` | clap | cli |
 | FN-F85 | cargo | `clap_builder` | clap | cli |
@@ -188,15 +186,16 @@ three ecosystems); the server groups them by label and area.
 Packages whose framework a Graphvein reader reads, in whole or in part,
 from `docs/extract/routes.md`, `clients.md`, `schema*.md`,
 `table-access.md`, `server-actions.md`, `tauri-commands.md`,
-`angular-*.md` and `docs/known-gaps.md`. A partly read framework is here
+`angular-*.md`, `docs/contract/claims/entry-go.md` and
+`docs/known-gaps.md`. A partly read framework is here
 too: it has its own "not read" labels where it applies (SQLAlchemy,
 Alembic, GORM v1), and a second notice would contradict what is read.
 
 | Ecosystem | Packages |
 |---|---|
-| npm | `express`, `express-promise-router`, `next`, `@angular/core`, `@angular/router`, `@angular/common`, `@tauri-apps/api`, `axios`, `swr`, `@hey-api/client-fetch`, `orval`, `@supabase/supabase-js`, `prisma`, `@prisma/client`, `drizzle-orm`, `drizzle-kit`, `sequelize`, `typeorm`, `@nestjs/typeorm` |
+| npm | `express`, `express-promise-router`, `next`, `@angular/core`, `@angular/router`, `@angular/common`, `@tauri-apps/api`, `axios`, `swr`, `@hey-api/client-fetch`, `orval`, `@supabase/supabase-js`, `prisma`, `@prisma/client`, `drizzle-orm`, `drizzle-kit`, `sequelize`, `typeorm`, `@nestjs/typeorm`, `commander`, `@commander-js/extra-typings`, `yargs`, `@modelcontextprotocol/sdk`, `@modelcontextprotocol/server` |
 | python | `fastapi`, `starlette`, `sqlmodel`, `sqlalchemy`, `alembic`, `pydantic` |
-| go | `github.com/go-chi/chi`, `github.com/gin-gonic/gin`, `github.com/labstack/echo/v4`, `github.com/gorilla/mux`, `gorm.io/gorm`, `github.com/jinzhu/gorm` |
+| go | `github.com/go-chi/chi`, `github.com/gin-gonic/gin`, `github.com/labstack/echo/v4`, `github.com/gorilla/mux`, `gorm.io/gorm`, `github.com/jinzhu/gorm`, `github.com/spf13/cobra`, `github.com/modelcontextprotocol/go-sdk`, `github.com/mark3labs/mcp-go` |
 | cargo | `axum`, `tauri`, `diesel`, `sqlx` |
 
 gorilla/mux left the framework table in T098 (row FN-F29 is retired, not
@@ -205,6 +204,20 @@ read and on the read list; FN-F28 keeps every other echo module path
 (`github.com/labstack/echo` before v4, `+incompatible` versions included,
 and `/v5`), whose routes are not read (T108; an import of one is also
 counted in `go_routes_unread`, `unsupported_module`).
+
+Cobra (`github.com/spf13/cobra`), the MCP Go SDK
+(`github.com/modelcontextprotocol/go-sdk`) and mcp-go
+(`github.com/mark3labs/mcp-go`) left the framework table in T104
+(extractors-68, ADR 0103 Revision 4; rows FN-F80..FN-F82 are retired, not
+reused): their commands and tools are read (`docs/contract/claims/entry-go.md`).
+Other module paths of them (mcp-go `/v2`, `cobra-cli`) were never in the
+table and are not read.
+
+Commander.js (`commander`, `@commander-js/extra-typings`), yargs and the
+MCP TypeScript SDK (`@modelcontextprotocol/sdk`,
+`@modelcontextprotocol/server`) left the framework table in T104 (unit
+TB2; rows FN-F70..FN-F74 are retired, not reused): their commands and
+tools are read (`docs/contract/claims/entry-typescript.md`).
 
 `@nestjs/typeorm` is listed because TypeORM models declared through Nest
 are read; NestJS controllers are not (row FN-F3 is `@nestjs/core`).

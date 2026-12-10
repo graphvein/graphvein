@@ -9,6 +9,100 @@ Unreleased.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-10
+
+### Added
+
+- CLI commands and MCP tools as entry points. Go: Cobra commands and the
+  tools of the MCP Go SDK and mcp-go are read as facts; which handler
+  runs a command, and some other details, are inferred under named
+  assumptions and shown beneath the fact row. TypeScript and JavaScript:
+  commander (also with `@commander-js/extra-typings`) and yargs commands
+  and the tools of the MCP TypeScript SDK v1 (`@modelcontextprotocol/sdk`)
+  and v2 server (`@modelcontextprotocol/server`) are read and shown as
+  inferred only, because TypeScript's builds, module loading and
+  launchers vary too much to state facts about which code runs; all 275
+  TypeScript claims checked against the source of 19 public repositories
+  were correct. The API section has CLI and MCP tools tabs, the Overview
+  names the programs and tools, a command's or tool's detail shows its
+  handler and what it calls, "Shares code with" lists the other entry
+  points (any kind) whose handlers reach the same repository code, and
+  change impact lists the commands and tools a change may reach and those
+  added, removed or changed. The command line and the MCP server give the
+  same answers.
+- Fact and inferred tiers for commands and tools. An inferred claim names
+  the assumptions it rests on (EA-1 reflection or code built at run time,
+  EA-2 the library release read, EA-3 the program starts, EA-4 middleware
+  and hooks, EA-5 calls Graphvein cannot follow, EA-6 the program's
+  arguments, EA-7 builds, module loading and launchers) and an evidence
+  band per library and assumption: "checked on N claims" (30 or more, all
+  correct), "limited evidence" (5 to 29) or "not yet checked on real
+  code". Inferred claims are never part of a fact answer or count. Every
+  command and tool also rests on the standing premise EP-1, stated once
+  per answer: the committed program is valid for the runtime that starts
+  it.
+- Callers of commands and tools are not modelled: no view reports one as
+  "never called"; the answers say callers are not modelled.
+- Architecture: a component whose commands or tools are all inferred gets
+  a dashed "command line" or "MCP server" box with its assumptions and
+  evidence band.
+- Graphvein's MCP server: a fact answer for CLI commands or MCP tools says
+  how many inferred records and inferred details it leaves out and how to
+  get them (`tier=all` or `tier=inferred`); inferred rows carry their
+  assumption texts and evidence band; the instructions and tool
+  descriptions explain the tiers.
+- A cache for the entry point passes: a re-index whose entry point inputs
+  did not change replays the CLI and MCP passes' stored output and does
+  not load the data they read. The output is unchanged; the first run of
+  a new build runs the passes once (ADR 0006 Revision 1).
+- Website: a page per feature with screenshots or transcripts on real
+  repositories and "What it does not do", a map of what Graphvein answers
+  on the home page, and screenshots served as WebP copies sized to the
+  screen with the PNG as fallback (ADR 0105).
+- VSCodium has its own icon in the editor picker and the Open in buttons;
+  NOTICE lists it.
+
+### Changed
+
+- Lower memory during index runs: the GC target is 50 during an index
+  run and 25 for a run that parses at least half of the files it scanned;
+  a `GOGC` or `GOMEMLIMIT` value of your own replaces this (ADR 0094
+  Revision 1). Against v0.3.1, peak memory: langflow first index -31%
+  (3,189 to 2,193 MiB), re-index -16%; opencollective-api first index
+  -12% (1,511 to 1,339 MiB), re-index -19%. Time: re-index -3% and -10%.
+  The cost: a first index takes longer, +9% on langflow and +37% on
+  opencollective-api (the lower GC target, and the new TypeScript CLI and
+  MCP reading, which runs on every first index). Rule of thumb in known
+  gaps: a first index peaks at about 0.45 GB plus 0.25 GB per 1,000
+  parsed files (up to 0.45 GB per 1,000 for TypeScript code with many
+  routes or command-line programs); an unchanged re-index about four
+  fifths of that.
+- commander, `@commander-js/extra-typings`, yargs, the MCP TypeScript SDK
+  and its v2 server package, Cobra, the MCP Go SDK and mcp-go moved from
+  "found, not read" to read.
+- The Inferred sub-tab of a language without a fact tier says its
+  commands and tools are shown with the assumptions they rest on; a
+  program whose only inferred record is its root reads "program NAME
+  (inferred, assumptions shown)" on the Overview, without a count.
+- The extractor version is `extractors-68`: the first index after
+  upgrading parses every file again and rebuilds the caches.
+
+### Known limits
+
+- TypeScript and JavaScript commands and tools are inferred only; a fact
+  tier for TypeScript is not offered.
+- Most Go command handlers are inferred details under EA-6, not facts;
+  where the repository writes `os.Args` or calls `SetArgs`, that
+  program's handlers are unproven in both tiers.
+- Python and Rust commands and MCP tools are not read: Click, Typer,
+  clap and the Python and Rust MCP SDKs are only named as found, not
+  read.
+- Some evidence bands are limited or not yet checked on real code; the
+  band is shown on every claim.
+- A first index takes longer than in v0.3.1 (above). Any TypeScript
+  change, or adding, removing or renaming any file, reruns the whole
+  TypeScript CLI and MCP pass.
+
 ## [0.3.1] - 2026-12-04
 
 ### Added
@@ -575,7 +669,8 @@ Unreleased.
   by platform, so they are compared exactly only on the platform they were
   generated on, and as inclusions elsewhere. Indexing is unchanged.
 
-[Unreleased]: https://github.com/graphvein/graphvein/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/graphvein/graphvein/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/graphvein/graphvein/releases/tag/v0.4.0
 [0.3.1]: https://github.com/graphvein/graphvein/releases/tag/v0.3.1
 [0.3.0]: https://github.com/graphvein/graphvein/releases/tag/v0.3.0
 [0.2.1]: https://github.com/graphvein/graphvein/releases/tag/v0.2.1

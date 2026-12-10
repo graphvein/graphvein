@@ -1,0 +1,13 @@
+{
+  "name": "r0-rt-a12-nimp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "nimp": "server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.1.12"
+  }
+}

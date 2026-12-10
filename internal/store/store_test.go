@@ -712,3 +712,84 @@ func TestAttributePrecision(t *testing.T) {
 		}
 	})
 }
+
+// TestLinkCacheAcrossBackends checks that the entry point passes' cache
+// entries (store.LinkCachePath, ADR 0006 Revision 1) are kept by
+// ingestion, which drops the fact cache entries of removed files, and are
+// replaced, not added to, when a pass's key changes.
+func TestLinkCacheAcrossBackends(t *testing.T) {
+	backends(t, func(t *testing.T, s store.Store, db *sql.DB) {
+		ctx := context.Background()
+		root := t.TempDir()
+		write := func(name, source string) {
+			t.Helper()
+			if err := os.WriteFile(filepath.Join(root, name), []byte(source), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		write("package.json", `{"name":"tool","dependencies":{"commander":"^12.0.0"}}`)
+		write("cli.ts", "import { Command } from 'commander';\nconst program = new Command();\nprogram.command('serve').action(() => {});\nprogram.parse();\n")
+		write("extra.ts", "export const x = 1;\n")
+		opt := index.Options{Repository: "linkcache", GeneratedAt: "2026-12-10T00:00:00Z", Parser: parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")}}
+		run := func() []byte {
+			t.Helper()
+			var stream bytes.Buffer
+			if _, err := index.Emit(ctx, root, s, &stream, opt); err != nil {
+				t.Fatal(err)
+			}
+			if err := ingest.Stream(ctx, bytes.NewReader(stream.Bytes()), s); err != nil {
+				t.Fatal(err)
+			}
+			return stream.Bytes()
+		}
+		rows := func() map[string]string {
+			t.Helper()
+			r, err := db.QueryContext(ctx, "SELECT path, content_hash FROM fact_cache WHERE repository='linkcache'")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer r.Close()
+			out := map[string]string{}
+			for r.Next() {
+				var path, hash string
+				if err := r.Scan(&path, &hash); err != nil {
+					t.Fatal(err)
+				}
+				out[path] = hash
+			}
+			if err := r.Err(); err != nil {
+				t.Fatal(err)
+			}
+			return out
+		}
+		first := run()
+		cached := rows()
+		key := cached[store.LinkCachePath("typescript")]
+		if key == "" || cached["cli.ts"] == "" || cached["extra.ts"] == "" {
+			t.Fatalf("fact cache rows after the first index: %v", cached)
+		}
+		if again := run(); !bytes.Equal(again, first) || rows()[store.LinkCachePath("typescript")] != key {
+			t.Fatal("an unchanged re-index changed the snapshot or the entry point cache")
+		}
+		if err := os.Remove(filepath.Join(root, "extra.ts")); err != nil {
+			t.Fatal(err)
+		}
+		run()
+		cached = rows()
+		if _, ok := cached["extra.ts"]; ok {
+			t.Fatal("the fact cache entry of a removed file was kept")
+		}
+		var links int
+		for path, hash := range cached {
+			if strings.HasPrefix(path, store.LinkCachePath("")) {
+				links++
+				if path == store.LinkCachePath("typescript") && (hash == "" || hash == key) {
+					t.Fatalf("the TypeScript entry was not replaced after a file was removed: %q", hash)
+				}
+			}
+		}
+		if links != 2 {
+			t.Fatalf("%d entry point cache rows, want one per cached pass (TypeScript, Go): %v", links, cached)
+		}
+	})
+}

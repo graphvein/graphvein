@@ -299,7 +299,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-67"
+      "version": "extractors-68"
     }
   },
   "near_misses": [],
@@ -313,5 +313,11 @@
   "repository": "fixture",
   "root": null,
   "scope": "production",
+  "shares_code": {
+    "capped": false,
+    "depth": 6,
+    "entries": [],
+    "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+  },
   "transport": "server_action"
 }

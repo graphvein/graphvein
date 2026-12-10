@@ -1,0 +1,11 @@
+{
+  "name": "tv-ln-star-ambiguous",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "p": "cli.mjs"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

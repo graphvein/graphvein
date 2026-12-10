@@ -1,0 +1,2461 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Hoisted": true,
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "McpServer"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            68
+          ]
+        },
+        {
+          "Kind": "const",
+          "Names": [
+            "server"
+          ],
+          "Span": [
+            3,
+            6,
+            3,
+            64
+          ],
+          "TDZ": true,
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        },
+        {
+          "Func": 12,
+          "Hoisted": true,
+          "Kind": "function",
+          "Names": [
+            "later"
+          ],
+          "Span": [
+            11,
+            0,
+            14,
+            1
+          ]
+        },
+        {
+          "Func": 14,
+          "Hoisted": true,
+          "Kind": "function",
+          "Names": [
+            "gen"
+          ],
+          "Span": [
+            17,
+            0,
+            19,
+            1
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          28,
+          0
+        ],
+        [
+          22,
+          0,
+          25,
+          1
+        ],
+        [
+          22,
+          21,
+          25,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Kind": "if"
+        },
+        {
+          "Kind": "then",
+          "Parent": 1
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "object",
+                "Obj": 1
+              }
+            ],
+            "Kind": "new",
+            "Object": {
+              "Kind": "ident",
+              "Name": "McpServer"
+            }
+          },
+          "Hash": "sha256:b6eb4b4cc2a1f61e46e6db07f2a1f63ca560f227b76174366e8a1ed6b14f9ef3",
+          "Span": [
+            3,
+            15,
+            3,
+            64
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "resolve",
+              "Object": {
+                "Kind": "ident",
+                "Name": "Promise"
+              }
+            }
+          },
+          "Hash": "sha256:9b8874eb7ffebcf300217391f3fb4a9d53d078bccf4ed67e3253de0dd1f14116",
+          "Span": [
+            5,
+            0,
+            5,
+            17
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Func": 2,
+                "Kind": "func"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "then",
+              "Object": {
+                "Kind": "ref",
+                "Ref": 2
+              }
+            }
+          },
+          "Hash": "sha256:cc1b1a28d60c6ec7c72ca784d6a6ad9a8b6ddbdfc1e97e5e647257b56122d265",
+          "Span": [
+            5,
+            0,
+            5,
+            80
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Func": 4,
+                "Kind": "func"
+              },
+              {
+                "Kind": "number",
+                "Value": "0"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "setTimeout"
+            }
+          },
+          "Hash": "sha256:fbca766bc48c5d4b6650ee4520226bdb9c5970238568bfc46a03d83087df3ed4",
+          "Span": [
+            6,
+            0,
+            6,
+            72
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Func": 6,
+                "Kind": "func"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "nextTick",
+              "Object": {
+                "Kind": "ident",
+                "Name": "process"
+              }
+            }
+          },
+          "Hash": "sha256:81e99a1f43d4e95eccdce1d59e31ad86bf7edd2b8d908b85ae63824a69114b65",
+          "Span": [
+            7,
+            0,
+            7,
+            74
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Func": 8,
+                "Kind": "func"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "queueMicrotask"
+            }
+          },
+          "Hash": "sha256:2b3cd3760d1fbcd0186490383f7555c39cc1363651b3423e1d5290491dd2534c",
+          "Span": [
+            8,
+            0,
+            8,
+            73
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "SIGINT"
+              },
+              {
+                "Func": 10,
+                "Kind": "func"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "on",
+              "Object": {
+                "Kind": "ident",
+                "Name": "process"
+              }
+            }
+          },
+          "Hash": "sha256:916c3ad11e350c5fc748c95e712a0f0671edd63c8bb1498a21c50360b7abc29b",
+          "Span": [
+            9,
+            0,
+            9,
+            82
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "later"
+            }
+          },
+          "Hash": "sha256:7fca65ba4a1daa2030d7da0baf47dc6bf4aad6bff3685ff1e959757ac68790ec",
+          "Span": [
+            15,
+            0,
+            15,
+            7
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "gen"
+            }
+          },
+          "Hash": "sha256:561e17df952fb367aa537a1f8a588327c6e22ce4acea6f503380bc4b9f9dc6f1",
+          "Span": [
+            20,
+            0,
+            20,
+            5
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 2,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "number",
+                "Value": "1"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "exit",
+              "Object": {
+                "Kind": "ident",
+                "Name": "process"
+              }
+            }
+          },
+          "Hash": "sha256:cbde29b17391173a37b567489736f1b627b8c1762b9d4f788a69d409c67a75ef",
+          "Span": [
+            23,
+            2,
+            23,
+            17
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 2,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "after-exit"
+              },
+              {
+                "Func": 16,
+                "Kind": "func"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "tool",
+              "Object": {
+                "Kind": "ident",
+                "Name": "server"
+              }
+            }
+          },
+          "Hash": "sha256:d10a1bcfc01d06d6c5e1097c9718da3a6e3902e01bbae0b5c5ba460aee12e655",
+          "Span": [
+            24,
+            2,
+            24,
+            58
+          ],
+          "Statement": true
+        },
+        {
+          "Awaited": true,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "transport"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "connect",
+              "Object": {
+                "Kind": "ident",
+                "Name": "server"
+              }
+            }
+          },
+          "Hash": "sha256:f5be69a5e598dff02187b2a152b32175fdba148beb01cebbf388dc6267d9c04f",
+          "Span": [
+            26,
+            6,
+            26,
+            31
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "after-connect"
+              },
+              {
+                "Func": 17,
+                "Kind": "func"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "tool",
+              "Object": {
+                "Kind": "ident",
+                "Name": "server"
+              }
+            }
+          },
+          "Hash": "sha256:24a9097eeef6f2caa8216e4e33f9d7af0b6b164e08d3baeca8a3f9a935c13ecc",
+          "Span": [
+            27,
+            0,
+            27,
+            59
+          ],
+          "Statement": true
+        }
+      ],
+      "Exits": [
+        {
+          "Block": 2,
+          "Name": "process.exit",
+          "Span": [
+            23,
+            2,
+            23,
+            17
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            68
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            3,
+            0,
+            3,
+            65
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            5,
+            0,
+            5,
+            81
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            6,
+            0,
+            6,
+            73
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            7,
+            0,
+            7,
+            75
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            8,
+            0,
+            8,
+            74
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            9,
+            0,
+            9,
+            83
+          ]
+        },
+        {
+          "Next": [
+            9
+          ],
+          "Span": [
+            11,
+            0,
+            14,
+            1
+          ]
+        },
+        {
+          "Next": [
+            10
+          ],
+          "Span": [
+            15,
+            0,
+            15,
+            8
+          ]
+        },
+        {
+          "Next": [
+            11
+          ],
+          "Span": [
+            17,
+            0,
+            19,
+            1
+          ]
+        },
+        {
+          "Next": [
+            12
+          ],
+          "Span": [
+            20,
+            0,
+            20,
+            6
+          ]
+        },
+        {
+          "Next": [
+            13,
+            15
+          ],
+          "Span": [
+            22,
+            0,
+            22,
+            21
+          ]
+        },
+        {
+          "Next": [
+            14
+          ],
+          "Span": [
+            23,
+            2,
+            23,
+            18
+          ]
+        },
+        {
+          "Next": [
+            15
+          ],
+          "Span": [
+            24,
+            2,
+            24,
+            59
+          ]
+        },
+        {
+          "Next": [
+            16
+          ],
+          "Span": [
+            26,
+            0,
+            26,
+            32
+          ]
+        },
+        {
+          "Span": [
+            27,
+            0,
+            27,
+            60
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Shapes": [
+        {
+          "Form": "condition member_expression",
+          "Span": [
+            22,
+            0,
+            25,
+            1
+          ]
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        28,
+        0
+      ],
+      "Suspends": [
+        {
+          "Kind": "await",
+          "Span": [
+            26,
+            0,
+            26,
+            31
+          ]
+        }
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "McpServer",
+          "Span": [
+            3,
+            19,
+            3,
+            28
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Promise",
+          "Path": [
+            "resolve"
+          ],
+          "Span": [
+            5,
+            0,
+            5,
+            7
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "setTimeout",
+          "Span": [
+            6,
+            0,
+            6,
+            10
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "process",
+          "Path": [
+            "nextTick"
+          ],
+          "Span": [
+            7,
+            0,
+            7,
+            7
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "queueMicrotask",
+          "Span": [
+            8,
+            0,
+            8,
+            14
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "process",
+          "Path": [
+            "on"
+          ],
+          "Span": [
+            9,
+            0,
+            9,
+            7
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "later",
+          "Span": [
+            15,
+            0,
+            15,
+            5
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "gen",
+          "Span": [
+            20,
+            0,
+            20,
+            3
+          ]
+        },
+        {
+          "Block": 1,
+          "Name": "process",
+          "Path": [
+            "env",
+            "OK"
+          ],
+          "Span": [
+            22,
+            5,
+            22,
+            12
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "callee",
+          "Name": "process",
+          "Path": [
+            "exit"
+          ],
+          "Span": [
+            23,
+            2,
+            23,
+            9
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "callee",
+          "Name": "server",
+          "Path": [
+            "tool"
+          ],
+          "Span": [
+            24,
+            2,
+            24,
+            8
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "server",
+          "Path": [
+            "connect"
+          ],
+          "Span": [
+            26,
+            6,
+            26,
+            12
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "transport",
+          "Span": [
+            26,
+            21,
+            26,
+            30
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "server",
+          "Path": [
+            "tool"
+          ],
+          "Span": [
+            27,
+            0,
+            27,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          5,
+          23,
+          5,
+          79
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 3,
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "then"
+              },
+              {
+                "Func": 3,
+                "Kind": "func"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "tool",
+              "Object": {
+                "Kind": "ident",
+                "Name": "server"
+              }
+            }
+          },
+          "Hash": "sha256:8ee4aa9ce6647f9ba8678398060af8c9b71727b9e9f190da49023cf4ec1421d8",
+          "Span": [
+            5,
+            29,
+            5,
+            79
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            5,
+            29,
+            5,
+            79
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            5,
+            29,
+            5,
+            79
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "Span": [
+        5,
+        23,
+        5,
+        79
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "server",
+          "Path": [
+            "tool"
+          ],
+          "Span": [
+            5,
+            29,
+            5,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "Arg": 1,
+      "Async": true,
+      "BlockSpans": [
+        [
+          5,
+          49,
+          5,
+          78
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 1,
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            5,
+            61,
+            5,
+            78
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 2,
+      "Returns": [
+        {
+          "Span": [
+            5,
+            61,
+            5,
+            78
+          ],
+          "Value": {
+            "Kind": "object",
+            "Obj": 2
+          }
+        }
+      ],
+      "Span": [
+        5,
+        49,
+        5,
+        78
+      ],
+      "Use": "argument"
+    },
+    {
+      "BlockSpans": [
+        [
+          6,
+          11,
+          6,
+          68
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 4,
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "timer"
+              },
+              {
+                "Func": 5,
+                "Kind": "func"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "tool",
+              "Object": {
+                "Kind": "ident",
+                "Name": "server"
+              }
+            }
+          },
+          "Hash": "sha256:fafc02904a45fabc84ca5746021cd5dc6ae70b84ea6c01e9ac365908ce4c9576",
+          "Span": [
+            6,
+            17,
+            6,
+            68
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            6,
+            17,
+            6,
+            68
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            6,
+            17,
+            6,
+            68
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "Span": [
+        6,
+        11,
+        6,
+        68
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "server",
+          "Path": [
+            "tool"
+          ],
+          "Span": [
+            6,
+            17,
+            6,
+            23
+          ]
+        }
+      ]
+    },
+    {
+      "Arg": 1,
+      "Async": true,
+      "BlockSpans": [
+        [
+          6,
+          38,
+          6,
+          67
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 1,
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            6,
+            50,
+            6,
+            67
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 4,
+      "Returns": [
+        {
+          "Span": [
+            6,
+            50,
+            6,
+            67
+          ],
+          "Value": {
+            "Kind": "object",
+            "Obj": 3
+          }
+        }
+      ],
+      "Span": [
+        6,
+        38,
+        6,
+        67
+      ],
+      "Use": "argument"
+    },
+    {
+      "BlockSpans": [
+        [
+          7,
+          17,
+          7,
+          73
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 5,
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "tick"
+              },
+              {
+                "Func": 7,
+                "Kind": "func"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "tool",
+              "Object": {
+                "Kind": "ident",
+                "Name": "server"
+              }
+            }
+          },
+          "Hash": "sha256:78ff2c86575727d13f2d0ddeb215ac0217144a471656a92e01c2d1bf4c8c605a",
+          "Span": [
+            7,
+            23,
+            7,
+            73
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            7,
+            23,
+            7,
+            73
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            7,
+            23,
+            7,
+            73
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "Span": [
+        7,
+        17,
+        7,
+        73
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "server",
+          "Path": [
+            "tool"
+          ],
+          "Span": [
+            7,
+            23,
+            7,
+            29
+          ]
+        }
+      ]
+    },
+    {
+      "Arg": 1,
+      "Async": true,
+      "BlockSpans": [
+        [
+          7,
+          43,
+          7,
+          72
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 1,
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            7,
+            55,
+            7,
+            72
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 6,
+      "Returns": [
+        {
+          "Span": [
+            7,
+            55,
+            7,
+            72
+          ],
+          "Value": {
+            "Kind": "object",
+            "Obj": 4
+          }
+        }
+      ],
+      "Span": [
+        7,
+        43,
+        7,
+        72
+      ],
+      "Use": "argument"
+    },
+    {
+      "BlockSpans": [
+        [
+          8,
+          15,
+          8,
+          72
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 6,
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "micro"
+              },
+              {
+                "Func": 9,
+                "Kind": "func"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "tool",
+              "Object": {
+                "Kind": "ident",
+                "Name": "server"
+              }
+            }
+          },
+          "Hash": "sha256:fb7ba1ccba038c4f45f04a394c73e96bbe15d4c636f282362036d1364d688885",
+          "Span": [
+            8,
+            21,
+            8,
+            72
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            8,
+            21,
+            8,
+            72
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            8,
+            21,
+            8,
+            72
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "Span": [
+        8,
+        15,
+        8,
+        72
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "server",
+          "Path": [
+            "tool"
+          ],
+          "Span": [
+            8,
+            21,
+            8,
+            27
+          ]
+        }
+      ]
+    },
+    {
+      "Arg": 1,
+      "Async": true,
+      "BlockSpans": [
+        [
+          8,
+          42,
+          8,
+          71
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 1,
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            8,
+            54,
+            8,
+            71
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 8,
+      "Returns": [
+        {
+          "Span": [
+            8,
+            54,
+            8,
+            71
+          ],
+          "Value": {
+            "Kind": "object",
+            "Obj": 5
+          }
+        }
+      ],
+      "Span": [
+        8,
+        42,
+        8,
+        71
+      ],
+      "Use": "argument"
+    },
+    {
+      "Arg": 1,
+      "BlockSpans": [
+        [
+          9,
+          21,
+          9,
+          81
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 7,
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "listener"
+              },
+              {
+                "Func": 11,
+                "Kind": "func"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "tool",
+              "Object": {
+                "Kind": "ident",
+                "Name": "server"
+              }
+            }
+          },
+          "Hash": "sha256:e7aa6b984bf8643a9e3a029031bce0f2ea4b2ea2bc652175262fb100b2c5638e",
+          "Span": [
+            9,
+            27,
+            9,
+            81
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            9,
+            27,
+            9,
+            81
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            9,
+            27,
+            9,
+            81
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "Span": [
+        9,
+        21,
+        9,
+        81
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "server",
+          "Path": [
+            "tool"
+          ],
+          "Span": [
+            9,
+            27,
+            9,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "Arg": 1,
+      "Async": true,
+      "BlockSpans": [
+        [
+          9,
+          51,
+          9,
+          80
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 1,
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            9,
+            63,
+            9,
+            80
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 10,
+      "Returns": [
+        {
+          "Span": [
+            9,
+            63,
+            9,
+            80
+          ],
+          "Value": {
+            "Kind": "object",
+            "Obj": 6
+          }
+        }
+      ],
+      "Span": [
+        9,
+        51,
+        9,
+        80
+      ],
+      "Use": "argument"
+    },
+    {
+      "Async": true,
+      "BlockSpans": [
+        [
+          11,
+          23,
+          14,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Awaited": true,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "resolve",
+              "Object": {
+                "Kind": "ident",
+                "Name": "Promise"
+              }
+            }
+          },
+          "Hash": "sha256:9b8874eb7ffebcf300217391f3fb4a9d53d078bccf4ed67e3253de0dd1f14116",
+          "Span": [
+            12,
+            8,
+            12,
+            25
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "after-await"
+              },
+              {
+                "Func": 13,
+                "Kind": "func"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "tool",
+              "Object": {
+                "Kind": "ident",
+                "Name": "server"
+              }
+            }
+          },
+          "Hash": "sha256:95c3f6574ad7c485b59eaa1a2202aa68c7bf7492cf2f137ea40c857de329ca2a",
+          "Span": [
+            13,
+            2,
+            13,
+            59
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            12,
+            2,
+            12,
+            26
+          ]
+        },
+        {
+          "Span": [
+            13,
+            2,
+            13,
+            60
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "later",
+      "Parent": 1,
+      "Span": [
+        11,
+        0,
+        14,
+        1
+      ],
+      "Suspends": [
+        {
+          "Kind": "await",
+          "Span": [
+            12,
+            2,
+            12,
+            25
+          ]
+        }
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "Promise",
+          "Path": [
+            "resolve"
+          ],
+          "Span": [
+            12,
+            8,
+            12,
+            15
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "server",
+          "Path": [
+            "tool"
+          ],
+          "Span": [
+            13,
+            2,
+            13,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "Arg": 1,
+      "Async": true,
+      "BlockSpans": [
+        [
+          13,
+          29,
+          13,
+          58
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 2,
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            13,
+            41,
+            13,
+            58
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 12,
+      "Returns": [
+        {
+          "Span": [
+            13,
+            41,
+            13,
+            58
+          ],
+          "Value": {
+            "Kind": "object",
+            "Obj": 7
+          }
+        }
+      ],
+      "Span": [
+        13,
+        29,
+        13,
+        58
+      ],
+      "Use": "argument"
+    },
+    {
+      "BlockSpans": [
+        [
+          17,
+          16,
+          19,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "generator"
+              },
+              {
+                "Func": 15,
+                "Kind": "func"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "member",
+              "Name": "tool",
+              "Object": {
+                "Kind": "ident",
+                "Name": "server"
+              }
+            }
+          },
+          "Hash": "sha256:666cb8dc51a553cf15ca02ec4052c128c64415585003c270cdaa78c546046605",
+          "Span": [
+            18,
+            8,
+            18,
+            63
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            18,
+            2,
+            18,
+            64
+          ]
+        }
+      ],
+      "Generator": true,
+      "Kind": "generator",
+      "Name": "gen",
+      "Parent": 1,
+      "Shapes": [
+        {
+          "Form": "expression statement yield_expression",
+          "Span": [
+            18,
+            2,
+            18,
+            64
+          ]
+        }
+      ],
+      "Span": [
+        17,
+        0,
+        19,
+        1
+      ],
+      "Suspends": [
+        {
+          "Kind": "yield",
+          "Span": [
+            18,
+            2,
+            18,
+            63
+          ]
+        }
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "server",
+          "Path": [
+            "tool"
+          ],
+          "Span": [
+            18,
+            8,
+            18,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "Arg": 1,
+      "Async": true,
+      "BlockSpans": [
+        [
+          18,
+          33,
+          18,
+          62
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 1,
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            18,
+            45,
+            18,
+            62
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 14,
+      "Returns": [
+        {
+          "Span": [
+            18,
+            45,
+            18,
+            62
+          ],
+          "Value": {
+            "Kind": "object",
+            "Obj": 8
+          }
+        }
+      ],
+      "Span": [
+        18,
+        33,
+        18,
+        62
+      ],
+      "Use": "argument"
+    },
+    {
+      "Arg": 1,
+      "Async": true,
+      "Block": 2,
+      "BlockSpans": [
+        [
+          24,
+          28,
+          24,
+          57
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 11,
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            24,
+            40,
+            24,
+            57
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            24,
+            40,
+            24,
+            57
+          ],
+          "Value": {
+            "Kind": "object",
+            "Obj": 9
+          }
+        }
+      ],
+      "Span": [
+        24,
+        28,
+        24,
+        57
+      ],
+      "Use": "argument"
+    },
+    {
+      "Arg": 1,
+      "Async": true,
+      "BlockSpans": [
+        [
+          27,
+          29,
+          27,
+          58
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 13,
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            27,
+            41,
+            27,
+            58
+          ]
+        }
+      ],
+      "Kind": "arrow",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            27,
+            41,
+            27,
+            58
+          ],
+          "Value": {
+            "Kind": "object",
+            "Obj": 10
+          }
+        }
+      ],
+      "Span": [
+        27,
+        29,
+        27,
+        58
+      ],
+      "Use": "argument"
+    }
+  ],
+  "Gate": "import",
+  "Libraries": [
+    "@modelcontextprotocol/sdk"
+  ],
+  "Module": true,
+  "Modules": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "McpServer",
+          "Name": "McpServer"
+        }
+      ],
+      "Source": "@modelcontextprotocol/sdk/server/mcp.js",
+      "Span": [
+        1,
+        0,
+        1,
+        68
+      ]
+    }
+  ],
+  "Objects": [
+    {
+      "Keys": [
+        {
+          "Kind": "property",
+          "Name": "name",
+          "Span": [
+            3,
+            31,
+            3,
+            43
+          ],
+          "Value": {
+            "Kind": "string",
+            "Value": "demo"
+          }
+        },
+        {
+          "Kind": "property",
+          "Name": "version",
+          "Span": [
+            3,
+            45,
+            3,
+            61
+          ],
+          "Value": {
+            "Kind": "string",
+            "Value": "1.0.0"
+          }
+        }
+      ],
+      "Span": [
+        3,
+        29,
+        3,
+        63
+      ]
+    },
+    {
+      "Keys": [
+        {
+          "Kind": "property",
+          "Name": "content",
+          "Span": [
+            5,
+            64,
+            5,
+            75
+          ],
+          "Value": {
+            "Kind": "array"
+          }
+        }
+      ],
+      "Span": [
+        5,
+        62,
+        5,
+        77
+      ]
+    },
+    {
+      "Keys": [
+        {
+          "Kind": "property",
+          "Name": "content",
+          "Span": [
+            6,
+            53,
+            6,
+            64
+          ],
+          "Value": {
+            "Kind": "array"
+          }
+        }
+      ],
+      "Span": [
+        6,
+        51,
+        6,
+        66
+      ]
+    },
+    {
+      "Keys": [
+        {
+          "Kind": "property",
+          "Name": "content",
+          "Span": [
+            7,
+            58,
+            7,
+            69
+          ],
+          "Value": {
+            "Kind": "array"
+          }
+        }
+      ],
+      "Span": [
+        7,
+        56,
+        7,
+        71
+      ]
+    },
+    {
+      "Keys": [
+        {
+          "Kind": "property",
+          "Name": "content",
+          "Span": [
+            8,
+            57,
+            8,
+            68
+          ],
+          "Value": {
+            "Kind": "array"
+          }
+        }
+      ],
+      "Span": [
+        8,
+        55,
+        8,
+        70
+      ]
+    },
+    {
+      "Keys": [
+        {
+          "Kind": "property",
+          "Name": "content",
+          "Span": [
+            9,
+            66,
+            9,
+            77
+          ],
+          "Value": {
+            "Kind": "array"
+          }
+        }
+      ],
+      "Span": [
+        9,
+        64,
+        9,
+        79
+      ]
+    },
+    {
+      "Keys": [
+        {
+          "Kind": "property",
+          "Name": "content",
+          "Span": [
+            13,
+            44,
+            13,
+            55
+          ],
+          "Value": {
+            "Kind": "array"
+          }
+        }
+      ],
+      "Span": [
+        13,
+        42,
+        13,
+        57
+      ]
+    },
+    {
+      "Keys": [
+        {
+          "Kind": "property",
+          "Name": "content",
+          "Span": [
+            18,
+            48,
+            18,
+            59
+          ],
+          "Value": {
+            "Kind": "array"
+          }
+        }
+      ],
+      "Span": [
+        18,
+        46,
+        18,
+        61
+      ]
+    },
+    {
+      "Keys": [
+        {
+          "Kind": "property",
+          "Name": "content",
+          "Span": [
+            24,
+            43,
+            24,
+            54
+          ],
+          "Value": {
+            "Kind": "array"
+          }
+        }
+      ],
+      "Span": [
+        24,
+        41,
+        24,
+        56
+      ]
+    },
+    {
+      "Keys": [
+        {
+          "Kind": "property",
+          "Name": "content",
+          "Span": [
+            27,
+            44,
+            27,
+            55
+          ],
+          "Value": {
+            "Kind": "array"
+          }
+        }
+      ],
+      "Span": [
+        27,
+        42,
+        27,
+        57
+      ]
+    }
+  ],
+  "TopLevelAwait": true
+}

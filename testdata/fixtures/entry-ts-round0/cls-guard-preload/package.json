@@ -1,0 +1,12 @@
+{
+  "name": "r0-cls-guard-preload",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "withpre": "node -r ./pre.js cli.js",
+    "withimport": "node --import ./pre.js cli.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}

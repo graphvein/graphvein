@@ -41,6 +41,24 @@ Each item links to the decision record (ADR) that describes it in full.
   of them are unresolved or external
   ([ADR 0071](adr/0071-rust-structure-contract.md),
   [ADR 0068](adr/0068-go-structure-contract.md)).
+- **Rust calls next to a macro Graphvein has not reviewed stay
+  unresolved.** A macro can add or change the items a call reaches, so
+  only the macros and derives of a reviewed list, at the versions read,
+  are read (among them macros of `log`, `tracing`, `serde_json`, `anyhow`,
+  `insta` and `claims`, and serde's and clap's derives); calls next to
+  any other macro, such as googletest's `assert_that!`, are refused
+  ([ADR 0102](adr/0102-rust-method-calls-by-receiver-type.md),
+  [Rust method calls](lang/rust-method-calls.md)).
+- **Rust code under `cfg` refuses the calls it could change.** Graphvein
+  does not evaluate `cfg`: the features, target and `test` setting of a
+  build are not known. A Rust call or import whose target could change
+  with code under `#[cfg(..)]` or `#[cfg_attr(..)]` (the method itself, or
+  an item, `use` or module the lookup passes through) stays unresolved,
+  even when the build configuration in use would pick one target. A
+  configured module that encloses the call, such as `#[cfg(test)] mod
+  tests`, does not refuse the calls inside it
+  ([ADR 0102](adr/0102-rust-method-calls-by-receiver-type.md),
+  [Rust method calls](lang/rust-method-calls.md)).
 - **Python import roots are an assumption.** Graphvein assumes the program
   starts from the parent of its top-level package. A project that starts
   from another directory may import different files; ambiguous cases are
@@ -83,11 +101,30 @@ Each item links to the decision record (ADR) that describes it in full.
   declared only elsewhere (peer dependencies, `setup.py`, Maven, Gradle),
   still shows nothing; Spring is not detected
   ([ADR 0095](adr/0095-frameworks-found-not-read.md)).
-- **CLI commands and MCP tools are not read yet.** No command-line
-  framework or MCP server library is read in this release: Commander.js,
-  yargs, Click, Typer, Cobra, clap and the MCP SDKs are only named as
-  found, not read, like the frameworks above
-  ([ADR 0103](adr/0103-cli-and-tool-table-entry-points.md), Revision 3).
+- **CLI commands and MCP tools are read in Go, TypeScript and JavaScript
+  only.** Go: Cobra commands and the tools of the MCP Go SDK and mcp-go.
+  TypeScript and JavaScript: commander (also with
+  `@commander-js/extra-typings`) and yargs commands, and the tools of the
+  MCP TypeScript SDK v1 (`@modelcontextprotocol/sdk`) and of its v2
+  server package (`@modelcontextprotocol/server`)
+  ([ADR 0103](adr/0103-cli-and-tool-table-entry-points.md), Revision 4).
+  Python and Rust are not read yet: Click, Typer, clap and the Python and
+  Rust MCP SDKs are only named as found, not read. A repository without code in those languages shows its
+  commands and tools as not extracted, and one with them beside other
+  languages says which languages its list covers. Commands and tools that
+  hold only under a named assumption (the inferred tier) are shown with
+  that assumption, separately from the fact answers.
+- **TypeScript and JavaScript CLI commands and MCP tools are shown as
+  inferred in this release.** Every commander and yargs command and every
+  MCP TypeScript SDK tool is shown as inferred with its assumptions: each
+  names that the program starts (EA-3) and that it runs as its source
+  reads, its build steps, module loading and launchers changing neither
+  which code runs nor in what order (EA-7), besides the assumptions its
+  own code needs. None of them is part of a fact answer or a fact count,
+  so a TypeScript repository's CLI and MCP tabs say "no fact" beside the
+  inferred count. A fact tier for TypeScript is not offered
+  ([ADR 0103](adr/0103-cli-and-tool-table-entry-points.md), Revision 4;
+  developer decision 2026-12-10).
 - **Some route paths are not known.** A router mounted through a form
   Graphvein cannot follow (a variable prefix, a wrapper function, an app
   started from a command line Graphvein does not read) keeps its route
@@ -98,7 +135,9 @@ Each item links to the decision record (ADR) that describes it in full.
   that nothing mounts, nothing shows whether it is served at all. A
   FastAPI route registered or included inside a function that nothing is
   proven to start (a test function, or an app factory started only from
-  a CI workflow, a Makefile line with variables or `fastapi run`) keeps
+  a CI workflow, a Playwright `webServer` command, a Makefile line with
+  variables, `fastapi run`, uvicorn without `--factory`, or a
+  `functools.partial` factory) keeps
   its path, marked conditional
   ([ADR 0096](adr/0096-fastapi-router-factories.md)).
 - **Route order is not modelled.** When two routes can answer the same
@@ -110,6 +149,15 @@ Each item links to the decision record (ADR) that describes it in full.
   through local variables are not evaluated. Such calls are marked dynamic and do
   not link ([ADR 0018](adr/0018-client-calls-and-cross-boundary-linking.md),
   [ADR 0020](adr/0020-bounded-client-url-evaluation.md)).
+- **A `NEXT_PUBLIC_*` base stays unknown.** Graphvein does not read the
+  variable's value from `.env` files when it evaluates a URL. A base
+  followed by a slash is an unresolved base and is matched on the path
+  after it; a base joined without a slash, as in
+  `${NEXT_PUBLIC_API_HOST}api/...`, makes the call dynamic, so it does not
+  link ([client calls](extract/clients.md)).
+- **`fetch` values known only at run time are not checked.** Header values
+  and URL pieces whose text is only known at run time can still make a
+  request throw for some values.
 - **Path matching is case-sensitive**, even for Express routes that the
   framework matches without regard to case
   ([ADR 0018](adr/0018-client-calls-and-cross-boundary-linking.md)).
@@ -117,6 +165,14 @@ Each item links to the decision record (ADR) that describes it in full.
   generators and plugins are not, and their calls stay unresolved or
   dynamic ([ADR 0025](adr/0025-hey-api-generated-clients.md),
   [ADR 0027](adr/0027-orval-generated-clients.md)).
+- **A declared wrapper is taken on your word.** For a function declared
+  in `clients.wrappers`, Graphvein checks that the function exists and
+  does not write its URL parameter, not that it sends the request the
+  declaration describes: a declared function that sends nothing, or sends
+  to another URL, gives calls the source does not support. Every such call
+  and link says it rests on the declaration. A function that forwards to
+  a declared wrapper is not a wrapper itself and needs its own declaration
+  ([ADR 0097](adr/0097-user-declared-client-wrappers.md)).
 - **Supabase**: `.rpc`, storage, auth and realtime calls are not modelled
   ([ADR 0077](adr/0077-nextjs-and-supabase.md)).
 - **The generated OpenAPI document leaves things out.** Routes behind
@@ -214,6 +270,35 @@ Each item links to the decision record (ADR) that describes it in full.
   team mode a teammate's run on another branch appears like any run.
 - **React components wrapped in `memo` or `forwardRef`** are not followed
   by impact.
+
+## Indexing
+
+- **Very large TypeScript monorepos can run out of memory.** An index run
+  holds the facts of every file until it links them, so the repository's
+  live data must fit in memory. Every graphvein command sets a soft memory
+  limit: 70% of the cgroup memory limit on Linux (a container's limit,
+  for example) or of physical memory, whichever is smaller. A
+  `GOMEMLIMIT` value replaces it and `GOMEMLIMIT=off` disables it. On
+  Windows and macOS a memory limit set on the process (a job object or a
+  process limit) is not read; physical memory is the bound. The limit is soft: a repository whose live data
+  does not fit is still killed by the operating system. During an index
+  run the garbage collector's target is also lowered (`GOGC` 25 for a
+  first index, 50 for a re-index; a `GOGC` or `GOMEMLIMIT` value of your
+  own replaces it). How much memory a run needs grows with the number of
+  source files it parses. A first index peaks at about 0.45 GB plus
+  0.25 GB per 1,000 parsed source files (about 3 GB for 10,000 files),
+  and up to about 0.45 GB per 1,000 files for TypeScript code with many
+  routes or command-line programs; a re-index of an unchanged repository
+  needs about four fifths of that (measured on Linux with four workers;
+  other systems may differ somewhat). Excluding vendored and
+  generated folders in `.graphveinignore` reduces what is held: one
+  TypeScript monorepo of about 28,000 files, most of them in one vendored
+  folder, finished within a 7 GiB memory cap once that folder was
+  excluded (about 9,000 files left); with the folder, it did not finish
+  within 12 GiB. A repository made of independent parts can also be
+  indexed as a project (`graphvein index --project`), which indexes each
+  member on its own ([ADR 0094](adr/0094-default-soft-memory-limit.md),
+  [ADR 0075](adr/0075-multi-repository-projects.md)).
 
 ## Workspace and settings
 

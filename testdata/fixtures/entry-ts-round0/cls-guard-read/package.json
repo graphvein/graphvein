@@ -1,0 +1,14 @@
+{
+  "name": "r0-cls-guard-read",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "cli": "cli.js"
+  },
+  "scripts": {
+    "lib": "node lib.js"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  }
+}
