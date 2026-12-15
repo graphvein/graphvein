@@ -1,0 +1,996 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Kind": "let",
+          "Names": [
+            "cli"
+          ],
+          "Span": [
+            6,
+            4,
+            6,
+            57
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "args"
+          ],
+          "Span": [
+            7,
+            4,
+            7,
+            59
+          ],
+          "Type": {
+            "Args": [
+              {
+                "Kind": "type",
+                "Name": "String"
+              }
+            ],
+            "Kind": "type",
+            "Name": "Vec"
+          },
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 3
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "m"
+          ],
+          "Span": [
+            9,
+            4,
+            9,
+            83
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 8
+          }
+        },
+        {
+          "Block": 2,
+          "Kind": "arm",
+          "Names": [
+            "sub"
+          ],
+          "Pattern": {
+            "Args": [
+              {
+                "Args": [
+                  {
+                    "Kind": "string",
+                    "Value": "run"
+                  },
+                  {
+                    "Kind": "bind",
+                    "Name": "sub"
+                  }
+                ],
+                "Kind": "tuple"
+              }
+            ],
+            "Kind": "tstruct",
+            "Name": "Some"
+          },
+          "Scope": 2,
+          "Span": [
+            11,
+            8,
+            11,
+            26
+          ]
+        },
+        {
+          "Block": 3,
+          "Kind": "arm",
+          "Names": [
+            "name"
+          ],
+          "Pattern": {
+            "Args": [
+              {
+                "Args": [
+                  {
+                    "Kind": "bind",
+                    "Name": "name"
+                  }
+                ],
+                "Kind": "tuple"
+              }
+            ],
+            "Kind": "tstruct",
+            "Name": "Some"
+          },
+          "Scope": 3,
+          "Span": [
+            12,
+            8,
+            12,
+            23
+          ]
+        },
+        {
+          "Block": 4,
+          "Kind": "arm",
+          "Names": [
+            "None"
+          ],
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "None"
+          },
+          "Scope": 4,
+          "Span": [
+            13,
+            8,
+            13,
+            12
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          5,
+          0,
+          15,
+          1
+        ],
+        [
+          10,
+          4,
+          14,
+          5
+        ],
+        [
+          11,
+          8,
+          11,
+          39
+        ],
+        [
+          12,
+          8,
+          12,
+          39
+        ],
+        [
+          13,
+          8,
+          13,
+          18
+        ],
+        [
+          13,
+          16,
+          13,
+          18
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Cond": {
+            "Kind": "ref_call",
+            "Ref": 9
+          },
+          "Kind": "match"
+        },
+        {
+          "Cond": {
+            "Args": [
+              {
+                "Args": [
+                  {
+                    "Kind": "string",
+                    "Value": "run"
+                  },
+                  {
+                    "Kind": "bind",
+                    "Name": "sub"
+                  }
+                ],
+                "Kind": "tuple"
+              }
+            ],
+            "Kind": "tstruct",
+            "Name": "Some"
+          },
+          "Kind": "arm",
+          "Parent": 1
+        },
+        {
+          "Cond": {
+            "Args": [
+              {
+                "Args": [
+                  {
+                    "Kind": "bind",
+                    "Name": "name"
+                  }
+                ],
+                "Kind": "tuple"
+              }
+            ],
+            "Kind": "tstruct",
+            "Name": "Some"
+          },
+          "Kind": "arm",
+          "Parent": 1
+        },
+        {
+          "Cond": {
+            "Kind": "bind",
+            "Name": "None"
+          },
+          "Irrefutable": true,
+          "Kind": "arm",
+          "Parent": 1
+        },
+        {
+          "Kind": "block",
+          "Parent": 4
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Args": [
+                  {
+                    "Kind": "string",
+                    "Value": "tool"
+                  },
+                  {
+                    "Kind": "string",
+                    "Value": "--flag"
+                  },
+                  {
+                    "Kind": "string",
+                    "Value": "run"
+                  }
+                ],
+                "Kind": "array"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "Cli::parse_from"
+            }
+          },
+          "Hash": "sha256:10fea28e5ed30e945b3fa2a9d2176338e790fd129a5b4e746a576a11db12b866",
+          "Span": [
+            6,
+            14,
+            6,
+            56
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "std::env::args"
+            }
+          },
+          "Hash": "sha256:59cad555616265f80b6a3fe997a73d0be51980176c3f9fdc2166f0406adb3da8",
+          "Span": [
+            7,
+            32,
+            7,
+            48
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "method",
+            "Name": "collect",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 2
+            }
+          },
+          "Hash": "sha256:3d048963b67dd1654c051daf8bdd232599852b7e67d3cd54f54e7c0de60df0fd",
+          "Span": [
+            7,
+            32,
+            7,
+            58
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "int",
+                "Value": "1"
+              },
+              {
+                "Kind": "ref_call",
+                "Ref": 5
+              }
+            ],
+            "Kind": "method",
+            "Name": "insert",
+            "Object": {
+              "Kind": "ident",
+              "Name": "args"
+            }
+          },
+          "Hash": "sha256:72ce09f4f114faa58b34ccd77b6a04a3f083888abd9615c9fd62c1fea7c815b1",
+          "Span": [
+            8,
+            4,
+            8,
+            37
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "method",
+            "Name": "to_string",
+            "Object": {
+              "Kind": "string",
+              "Value": "run"
+            }
+          },
+          "Hash": "sha256:014561ae2267b6249627ecc06d5014df39adf74363482a3df6b5cc79038720c0",
+          "Span": [
+            8,
+            19,
+            8,
+            36
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "Cli::command"
+            }
+          },
+          "Hash": "sha256:ad22aa1e1c62ba40e9c207248ccbf7a6dd250b98badc8c7323e0d959964d25cb",
+          "Span": [
+            9,
+            12,
+            9,
+            26
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "args"
+              }
+            ],
+            "Kind": "method",
+            "Name": "try_get_matches_from",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 6
+            }
+          },
+          "Hash": "sha256:0e114f300280046b851210a25f420bfe53385e35553754c3e6519341d139b51b",
+          "Span": [
+            9,
+            12,
+            9,
+            53
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "closure",
+                "Ref": 2
+              }
+            ],
+            "Kind": "method",
+            "Name": "unwrap_or_else",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 7
+            }
+          },
+          "Hash": "sha256:dea6d1009802165c11bc4901f1ff94e8fd87a58bf5f338a344fa6ba3f9526a16",
+          "Span": [
+            9,
+            12,
+            9,
+            82
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "method",
+            "Name": "subcommand",
+            "Object": {
+              "Kind": "ident",
+              "Name": "m"
+            }
+          },
+          "Hash": "sha256:53b252bde8d5e226a64ee9461c15f160ade19c1716d9d2da2a76b596dd6f9501",
+          "Span": [
+            10,
+            10,
+            10,
+            24
+          ]
+        },
+        {
+          "Block": 2,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "sub"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "run"
+            }
+          },
+          "Hash": "sha256:583b57cf57be587307e165ab9c76cf58800113f3edc7393807c061bbf6ec9abc",
+          "Span": [
+            11,
+            30,
+            11,
+            38
+          ]
+        },
+        {
+          "Block": 3,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "name"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "other"
+            }
+          },
+          "Hash": "sha256:31675c5f7891204aede0fb3f8d653d2b7e94e11aef57f4f83da1fad508a48779",
+          "Span": [
+            12,
+            27,
+            12,
+            38
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            6,
+            4,
+            6,
+            57
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            7,
+            4,
+            7,
+            59
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            8,
+            4,
+            8,
+            37
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            9,
+            4,
+            9,
+            83
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            10,
+            4,
+            10,
+            25
+          ]
+        },
+        {
+          "Next": [
+            7,
+            8
+          ],
+          "Span": [
+            11,
+            8,
+            11,
+            30
+          ]
+        },
+        {
+          "Span": [
+            11,
+            30,
+            11,
+            38
+          ]
+        },
+        {
+          "Next": [
+            9,
+            10
+          ],
+          "Span": [
+            12,
+            8,
+            12,
+            27
+          ]
+        },
+        {
+          "Span": [
+            12,
+            27,
+            12,
+            38
+          ]
+        },
+        {
+          "Span": [
+            13,
+            8,
+            13,
+            16
+          ]
+        }
+      ],
+      "Item": 2,
+      "Kind": "function",
+      "Matches": [
+        {
+          "Arms": [
+            {
+              "Arm": 2,
+              "Pattern": {
+                "Args": [
+                  {
+                    "Args": [
+                      {
+                        "Kind": "string",
+                        "Value": "run"
+                      },
+                      {
+                        "Kind": "bind",
+                        "Name": "sub"
+                      }
+                    ],
+                    "Kind": "tuple"
+                  }
+                ],
+                "Kind": "tstruct",
+                "Name": "Some"
+              },
+              "Span": [
+                11,
+                8,
+                11,
+                39
+              ],
+              "Value": {
+                "Kind": "ref_call",
+                "Ref": 10
+              }
+            },
+            {
+              "Arm": 3,
+              "Pattern": {
+                "Args": [
+                  {
+                    "Args": [
+                      {
+                        "Kind": "bind",
+                        "Name": "name"
+                      }
+                    ],
+                    "Kind": "tuple"
+                  }
+                ],
+                "Kind": "tstruct",
+                "Name": "Some"
+              },
+              "Span": [
+                12,
+                8,
+                12,
+                39
+              ],
+              "Value": {
+                "Kind": "ref_call",
+                "Ref": 11
+              }
+            },
+            {
+              "Arm": 4,
+              "Pattern": {
+                "Kind": "bind",
+                "Name": "None"
+              },
+              "Span": [
+                13,
+                8,
+                13,
+                18
+              ],
+              "Value": {
+                "Kind": "block",
+                "Name": "block",
+                "Ref": 6
+              }
+            }
+          ],
+          "Span": [
+            10,
+            4,
+            14,
+            5
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 9
+          }
+        }
+      ],
+      "Name": "inputs",
+      "Span": [
+        5,
+        0,
+        15,
+        1
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "Cli::parse_from",
+          "Span": [
+            6,
+            14,
+            6,
+            29
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "std::env::args",
+          "Span": [
+            7,
+            32,
+            7,
+            46
+          ]
+        },
+        {
+          "Ctx": "recv",
+          "Name": "args",
+          "Span": [
+            8,
+            4,
+            8,
+            8
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Cli::command",
+          "Span": [
+            9,
+            12,
+            9,
+            24
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "args",
+          "Span": [
+            9,
+            48,
+            9,
+            52
+          ]
+        },
+        {
+          "Ctx": "recv",
+          "Name": "m",
+          "Span": [
+            10,
+            10,
+            10,
+            11
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "struct",
+          "Name": "Some",
+          "Span": [
+            11,
+            8,
+            11,
+            12
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "callee",
+          "Name": "run",
+          "Span": [
+            11,
+            30,
+            11,
+            33
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "arg",
+          "Name": "sub",
+          "Span": [
+            11,
+            34,
+            11,
+            37
+          ]
+        },
+        {
+          "Block": 3,
+          "Ctx": "struct",
+          "Name": "Some",
+          "Span": [
+            12,
+            8,
+            12,
+            12
+          ]
+        },
+        {
+          "Block": 3,
+          "Ctx": "callee",
+          "Name": "other",
+          "Span": [
+            12,
+            27,
+            12,
+            32
+          ]
+        },
+        {
+          "Block": 3,
+          "Ctx": "arg",
+          "Name": "name",
+          "Span": [
+            12,
+            33,
+            12,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "Bindings": [
+        {
+          "Kind": "param",
+          "Names": [
+            "e"
+          ],
+          "Span": [
+            9,
+            70,
+            9,
+            71
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          9,
+          69,
+          9,
+          81
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 8,
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "method",
+            "Name": "exit",
+            "Object": {
+              "Kind": "ident",
+              "Name": "e"
+            }
+          },
+          "Hash": "sha256:a57e9d088c2042e50d33772384b5c3912e7b9a62af97ef800e2f0d2ca28f43f6",
+          "Span": [
+            9,
+            73,
+            9,
+            81
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            9,
+            73,
+            9,
+            81
+          ]
+        }
+      ],
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            9,
+            73,
+            9,
+            81
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "Kind": "closure",
+      "Params": [
+        {
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "e"
+          },
+          "Span": [
+            9,
+            70,
+            9,
+            71
+          ]
+        }
+      ],
+      "Parent": 1,
+      "Span": [
+        9,
+        69,
+        9,
+        81
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Ctx": "recv",
+          "Name": "e",
+          "Span": [
+            9,
+            73,
+            9,
+            74
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "library",
+  "Items": [
+    {
+      "Kind": "use",
+      "Span": [
+        3,
+        0,
+        3,
+        35
+      ],
+      "Use": {
+        "Group": true,
+        "List": [
+          {
+            "Path": "CommandFactory"
+          },
+          {
+            "Path": "Parser"
+          }
+        ],
+        "Path": "clap"
+      }
+    },
+    {
+      "Kind": "fn",
+      "Name": "inputs",
+      "Record": 1,
+      "Span": [
+        5,
+        0,
+        15,
+        1
+      ]
+    }
+  ],
+  "Libraries": [
+    "clap"
+  ]
+}

@@ -65,6 +65,9 @@ export function cards(c: UnreadCounts, notAvailable: Record<string, string[]> = 
   const wrapper = n(c.wrapper_calls);
   const calls: string[] = [];
   if (dynamic !== null && wrapper !== null) calls.push(`${formatCount(dynamic)} with a URL or method not known statically · ${formatCount(wrapper)} through a wrapper`);
+  // Row CR-45: paths sent as written with // or a dot segment.
+  const asSent = n(c.calls_path_as_sent);
+  if (asSent !== null && asSent > 0) calls.push(`${plural(asSent, "call sends", "calls send")} a path with // or a dot segment as written (the server decides the route; not linked)`);
   const ext = n(c.unresolved_calls_external);
   const unk = n(c.unresolved_calls_unknown);
   const counted = n(c.files_counted);
@@ -90,7 +93,7 @@ export function cards(c: UnreadCounts, notAvailable: Record<string, string[]> = 
   const structure = n(c.files_structure_outside_contract);
   if (structure !== null && structure > 0) files.push(`${plural(structure, "file", "files")} with TypeScript structure outside the contract`);
 
-  const both = dynamic !== null && wrapper !== null ? dynamic + wrapper : null;
+  const both = dynamic !== null && wrapper !== null ? dynamic + wrapper + (asSent ?? 0) : null;
   return [
     { id: "route-paths", value: n(c.unplaced_routes), title: "routes without a full path", lines: routes, missing: missing(["unplaced_routes"]) },
     { id: "calls", value: both, title: "client calls not resolved", lines: calls, missing: missing(["dynamic_calls", "wrapper_calls"]) },
@@ -258,6 +261,7 @@ export function pageText(p: UnreadPage): string[] {
   const cc = p.client_calls;
   out.push(...listLines("Client calls with a URL or method not known statically", cc.dynamic.total, cc.dynamic.truncated, cc.dynamic.items.map((c) => `${c.name} at ${where(c.file, c.line)}`)));
   out.push(...listLines("Client calls through a wrapper", cc.wrapper.total, cc.wrapper.truncated, cc.wrapper.items.map((c) => `${c.name} at ${where(c.file, c.line)}`)));
+  out.push(...listLines(PATH_AS_SENT_TITLE, cc.path_as_sent.total, cc.path_as_sent.truncated, cc.path_as_sent.items.map((c) => `${c.name} at ${where(c.file, c.line)}: sends ${c.path} (${pathReasonText(c.reason)})`)));
   const sh = p.shapes;
   out.push(...listLines("Routes without a stored shape", sh.without_shape.total, sh.without_shape.truncated, sh.without_shape.items.map((r) => `${r.method ?? "?"} ${r.label} at ${where(r.file, r.line)}`)));
   out.push(...listLines("Routes with shape sections not read", sh.sections_not_read.total, sh.sections_not_read.truncated, sh.sections_not_read.items.map((r) => `${r.method ?? "?"} ${r.label} (${r.sections.join(", ")}) at ${where(r.file, r.line)}`)));
@@ -375,3 +379,13 @@ export function pathsSentence(p: UnreadPage): { opening: string; gaps: PathsGap[
 
 /** COPY_HEADER opens the copied text. */
 export const COPY_HEADER = "What Graphvein couldn't read. Facts behind these items are shown as unknown in the other views, never as absent.";
+
+/** PATH_AS_SENT_TITLE titles row CR-45's list. */
+export const PATH_AS_SENT_TITLE = "Calls whose path is sent as written with // or a dot segment (the server decides the route; not linked)";
+
+/** pathReasonText words a row CR-45 reason. */
+export function pathReasonText(reason: string): string {
+  if (reason === "path_double_slash") return "the path holds //";
+  if (reason === "path_dot_segment") return "the path holds a . or .. segment";
+  return reason;
+}

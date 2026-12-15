@@ -1,0 +1,14 @@
+[project]
+name = "p-revepy2-g1"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["click==8.5.1"]
+
+[project.scripts]
+c01 = "p.c01:cli"
+c02 = "p.c02:cli"
+c10 = "p.c10:cli"
+c11 = "p.c11:cli"
+c12 = "p.c12:cli"
+c14 = "p.c14:cli"
+c19 = "p.c19:cli"

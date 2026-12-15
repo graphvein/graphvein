@@ -1,0 +1,142 @@
+{
+  "Funcs": [
+    {
+      "BlockSpans": [
+        [
+          4,
+          0,
+          6,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "x"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "Command::new"
+            }
+          },
+          "Hash": "sha256:deaf7993ec0a1fd5a6af73714f7f3da10831d0b7c3ca77caa34f6203ff8a8874",
+          "Span": [
+            5,
+            4,
+            5,
+            21
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            5,
+            4,
+            5,
+            21
+          ]
+        }
+      ],
+      "Item": 2,
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            5,
+            4,
+            5,
+            21
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "Kind": "function",
+      "Name": "broken",
+      "Span": [
+        4,
+        0,
+        6,
+        1
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "Command::new",
+          "Span": [
+            5,
+            4,
+            5,
+            16
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "library",
+  "Items": [
+    {
+      "Kind": "use",
+      "Span": [
+        2,
+        0,
+        2,
+        18
+      ],
+      "Use": {
+        "Path": "clap::Command"
+      }
+    },
+    {
+      "Kind": "fn",
+      "Name": "broken",
+      "Record": 1,
+      "Span": [
+        4,
+        0,
+        6,
+        1
+      ]
+    }
+  ],
+  "Libraries": [
+    "clap"
+  ],
+  "Refusals": [
+    {
+      "Kind": "syntax_error",
+      "Row": "RSG-215",
+      "Span": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "Rejected": true
+}

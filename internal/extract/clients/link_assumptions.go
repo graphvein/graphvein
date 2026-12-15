@@ -3,6 +3,7 @@ package clients
 import (
 	"encoding/json"
 
+	"github.com/graphvein/graphvein/internal/extract/outbound"
 	"github.com/graphvein/graphvein/internal/extract/routes"
 )
 
@@ -68,6 +69,20 @@ func LinkAssumptions(attrs map[string]any, route string) []LinkAssumption {
 	if text := DeclaredWrapperText(attrs); text != "" {
 		out = append(out, LinkAssumption{AssumeUserDeclaredWrapper, text})
 	}
+	// Row HR-22: a call whose base graphvein.yaml declares rests on that
+	// declaration, whatever it links.
+	if text := DeclaredEnvBaseText(attrs); text != "" {
+		out = append(out, LinkAssumption{AssumeUserDeclaredEnvBase, text})
+	}
+	// Rows SI-D, SI-D2 and clients.request_helpers (ADR 0108): a
+	// server-side call a declaration of graphvein.yaml made rests on it,
+	// whatever it links; the text names the declaration.
+	for _, a := range declaredOutbound(attrs) {
+		if !seen[a] {
+			seen[a] = true
+			out = append(out, a)
+		}
+	}
 	// Row VD-L1: a call in a versioned documentation copy is matched
 	// against today's routes; its copy documents an older server.
 	if text := VersionedDocsText(attrs); text != "" {
@@ -81,7 +96,8 @@ func LinkAssumptions(attrs map[string]any, route string) []LinkAssumption {
 // the matched route path entry (routes.PathAssumptionText); "" for any
 // other id.
 func AssumptionText(id string) string {
-	if id == AssumeUserDeclaredWrapper || id == AssumeVersionedDocs {
+	if id == AssumeUserDeclaredWrapper || id == AssumeVersionedDocs || id == AssumeUserDeclaredEnvBase ||
+		id == outbound.AssumeDeclaredExternal || id == outbound.AssumeDeclaredExample || id == outbound.AssumeDeclaredHelper || id == outbound.AssumeDeclaredService {
 		// Their texts name the declaration or the copy:
 		// DeclaredWrapperText, VersionedDocsText.
 		return ""
@@ -150,4 +166,37 @@ func containsString(list []string, s string) bool {
 		}
 	}
 	return false
+}
+
+// declaredOutbound is the declarations a server-side call rests on (rows
+// SI-D, SI-D2, clients.request_helpers): from the call's attributes and
+// its path entries, each once, with the text naming the declaration.
+func declaredOutbound(attrs map[string]any) []LinkAssumption {
+	var out []LinkAssumption
+	add := func(m map[string]any) {
+		if key, _ := m["declared_base"].(string); key != "" {
+			if value, _ := m["declared_service"].(string); value != "" {
+				// Row SI-D3: declared one of the project's services.
+				out = append(out, LinkAssumption{outbound.AssumeDeclaredService, outbound.DeclaredServiceText(key, value)})
+				return
+			}
+			id := outbound.AssumeDeclaredExternal
+			if si, _ := m["service_identity"].(map[string]any); si != nil && si["row"] == outbound.RowDeclaredExample {
+				id = outbound.AssumeDeclaredExample
+			} else if si == nil && m["status"] != outbound.CallStatusExternal {
+				id = ""
+			}
+			if text := outbound.DeclaredText(id, key); text != "" {
+				out = append(out, LinkAssumption{id, text})
+			}
+		}
+		if helper, _ := m["declared_request_helper"].(string); helper != "" {
+			out = append(out, LinkAssumption{outbound.AssumeDeclaredHelper, outbound.DeclaredText(outbound.AssumeDeclaredHelper, helper)})
+		}
+	}
+	add(attrs)
+	for _, p := range objectList(attrs["paths"]) {
+		add(p)
+	}
+	return out
 }

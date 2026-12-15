@@ -49,6 +49,7 @@ var postPaths = map[string]bool{
 	projectManifestPath:   true,
 	tryItEnvironmentsPath: true, tryItSelectPath: true, tryItAuthPath: true, tryItPreparePath: true, tryItSendPath: true,
 	explorerValuesPath: true, configPath: true,
+	questionsPreviewPath: true, ignorePath: true,
 	workspaceCheckPath: true, workspaceAddPath: true, workspaceRemovePath: true,
 	storeCheckPath: true, storeMovePath: true, storeDefaultPath: true,
 }

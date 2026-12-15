@@ -10,7 +10,7 @@ import { BaseEdge, EdgeLabelRenderer, type Edge, type EdgeProps } from "@xyflow/
 import { formatCount } from "@/lib/count";
 import { useLabelStyle } from "@/hooks/useLabels";
 import type { LabelStyle } from "@/lib/labelChoice";
-import { label } from "@/lib/labels";
+import { confidenceNumber, label } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { roundedPath } from "@/sections/api/flow/FlowEdge";
 import { useMapActions } from "@/sections/architecture/context";
@@ -117,8 +117,42 @@ function ChainLine({ id, data }: EdgeProps<LineEdge>) {
   );
 }
 
+/** ExternalLine is a caller's line to an external system card (row CE9):
+ * solid when some of its calls are facts (a literal public host, SI-E1),
+ * dashed when every one is inferred (SI-E2, or a branch the code picks). */
+function ExternalLine({ id, data }: EdgeProps<LineEdge>) {
+  const a = useMapActions();
+  if (data === undefined) return null;
+  const { edge } = data;
+  const x = edge.external;
+  const pts = data.points.map((p) => ({ ...p }));
+  const dim = a.focus !== null && !a.focus.edges.has(id);
+  const color = "hsl(var(--edge))";
+  const heads = [];
+  const last = pts[pts.length - 1];
+  const prev = pts[pts.length - 2];
+  if (last !== undefined && prev !== undefined) {
+    const h = arrow(last, prev, color, 7);
+    heads.push(<g key="end">{h.path}</g>);
+    pts[pts.length - 1] = h.base;
+  }
+  const dashed = x !== undefined && x.facts === 0 && x.inferred > 0;
+  const title =
+    x === undefined
+      ? ""
+      : `${formatCount(x.calls)} ${x.calls === 1 ? "call" : "calls"} to an external system${x.inferred > 0 ? `; ${formatCount(x.inferred)} inferred (weakest confidence ${confidenceNumber(x.weakest)})` : ""}`;
+  return (
+    <g opacity={dim ? 0.2 : 1} data-arch-line={id} data-type="external" data-dashed={dashed ? "true" : undefined}>
+      <title>{title}</title>
+      <BaseEdge id={id} path={roundedPath(pts)} interactionWidth={10} style={{ stroke: color, strokeWidth: 1.6, strokeDasharray: dashed ? "6 4" : undefined }} />
+      {heads}
+    </g>
+  );
+}
+
 /** MapLine renders one line; React Flow's edge type "line". */
 export function MapLine(props: EdgeProps<LineEdge>) {
+  if (props.data?.edge.type === "external") return <ExternalLine {...props} />;
   if (props.data?.edge.type === "chain" || props.data?.edge.type === "fold") return <ChainLine {...props} />;
   if (props.data?.edge.band !== undefined) return <BandLine {...props} />;
   return <BundleLine {...props} />;

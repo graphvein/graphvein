@@ -78,13 +78,6 @@
       "type": "diagnostic"
     },
     {
-      "code": "framework_not_read",
-      "file": "app13/Cargo.toml",
-      "message": "app13/Cargo.toml declares clap (clap, command line); Graphvein does not read this framework, so nothing from it is shown (this does not say it is used)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
       "code": "unresolved_calls",
       "file": "app13/src/clean.rs",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
@@ -99,13 +92,6 @@
       "type": "diagnostic"
     },
     {
-      "code": "framework_not_read",
-      "file": "app14/Cargo.toml",
-      "message": "app14/Cargo.toml declares clap (clap, command line); Graphvein does not read this framework, so nothing from it is shown (this does not say it is used)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
       "code": "unresolved_calls",
       "file": "app14/src/lib.rs",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
@@ -113,23 +99,9 @@
       "type": "diagnostic"
     },
     {
-      "code": "framework_not_read",
-      "file": "app15/Cargo.toml",
-      "message": "app15/Cargo.toml declares clap (clap, command line); Graphvein does not read this framework, so nothing from it is shown (this does not say it is used)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
       "code": "unresolved_calls",
       "file": "app15/src/user.rs",
       "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "framework_not_read",
-      "file": "app16/Cargo.toml",
-      "message": "app16/Cargo.toml declares clap (clap, command line), clap_derive (clap, command line); Graphvein does not read these frameworks, so nothing from them is shown (this does not say they are used)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -176,20 +148,6 @@
       "type": "diagnostic"
     },
     {
-      "code": "framework_not_read",
-      "file": "app17/Cargo.toml",
-      "message": "app17/Cargo.toml declares clap (clap, command line); Graphvein does not read this framework, so nothing from it is shown (this does not say it is used)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "framework_not_read",
-      "file": "app18/Cargo.toml",
-      "message": "app18/Cargo.toml declares clap (clap, command line); Graphvein does not read this framework, so nothing from it is shown (this does not say it is used)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
       "code": "unresolved_calls",
       "file": "app18/src/bare.rs",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
@@ -200,13 +158,6 @@
       "code": "unresolved_calls",
       "file": "app18/src/path.rs",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "framework_not_read",
-      "file": "app19/Cargo.toml",
-      "message": "app19/Cargo.toml declares clap (clap, command line); Graphvein does not read this framework, so nothing from it is shown (this does not say it is used)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -24717,13 +24668,6 @@
     },
     {
       "attributes": {
-        "frameworks_not_read": [
-          {
-            "area": "cli",
-            "framework": "clap",
-            "package": "clap"
-          }
-        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -24866,13 +24810,6 @@
     },
     {
       "attributes": {
-        "frameworks_not_read": [
-          {
-            "area": "cli",
-            "framework": "clap",
-            "package": "clap"
-          }
-        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -24928,13 +24865,6 @@
     },
     {
       "attributes": {
-        "frameworks_not_read": [
-          {
-            "area": "cli",
-            "framework": "clap",
-            "package": "clap"
-          }
-        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -25088,18 +25018,6 @@
     },
     {
       "attributes": {
-        "frameworks_not_read": [
-          {
-            "area": "cli",
-            "framework": "clap",
-            "package": "clap"
-          },
-          {
-            "area": "cli",
-            "framework": "clap",
-            "package": "clap_derive"
-          }
-        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -25430,13 +25348,6 @@
     },
     {
       "attributes": {
-        "frameworks_not_read": [
-          {
-            "area": "cli",
-            "framework": "clap",
-            "package": "clap"
-          }
-        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -25547,13 +25458,6 @@
     },
     {
       "attributes": {
-        "frameworks_not_read": [
-          {
-            "area": "cli",
-            "framework": "clap",
-            "package": "clap"
-          }
-        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -25708,13 +25612,6 @@
     },
     {
       "attributes": {
-        "frameworks_not_read": [
-          {
-            "area": "cli",
-            "framework": "clap",
-            "package": "clap"
-          }
-        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,

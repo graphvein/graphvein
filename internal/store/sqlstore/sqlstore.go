@@ -1298,6 +1298,33 @@ func (s *DB) FactCache(ctx context.Context, repo, path, hash, version string) ([
 	return []byte(data), nil
 }
 
+// PromoteFactCache changes the version of the listed entries in one
+// transaction, so a promotion is all or nothing and costs one commit.
+func (s *DB) PromoteFactCache(ctx context.Context, repo, from, to string, entries []store.FactCacheKey) error {
+	if len(entries) == 0 {
+		return nil
+	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("promoting fact cache: %w", err)
+	}
+	defer tx.Rollback()
+	stmt, err := tx.PrepareContext(ctx, "UPDATE fact_cache SET version=$1 WHERE repository=$2 AND path=$3 AND content_hash=$4 AND version=$5")
+	if err != nil {
+		return fmt.Errorf("promoting fact cache: %w", err)
+	}
+	defer stmt.Close()
+	for _, e := range entries {
+		if _, err := stmt.ExecContext(ctx, to, repo, e.Path, e.ContentHash, from); err != nil {
+			return fmt.Errorf("promoting fact cache for %s: %w", e.Path, err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("promoting fact cache: %w", err)
+	}
+	return nil
+}
+
 // SaveFactCache bounds retained revisions to the most recent extraction per path.
 func (s *DB) SaveFactCache(ctx context.Context, repo, path, hash, version string, data []byte) error {
 	_, err := s.db.ExecContext(ctx, "INSERT INTO fact_cache(repository,path,content_hash,version,payload) VALUES($1,$2,$3,$4,$5) ON CONFLICT(repository,path) DO UPDATE SET content_hash=excluded.content_hash,version=excluded.version,payload=excluded.payload", repo, path, hash, version, string(data))

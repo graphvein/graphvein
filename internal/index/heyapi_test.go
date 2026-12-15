@@ -206,12 +206,19 @@ function itemURL() { return '/t012c/hey-items'; }
 				t.Fatal("anonymous arrow parameter proof", n)
 			}
 		case 4:
-			if p["template"] != "/t012c/new/https:/other/t012c/hey-items" || p["origin"] != nil {
+			if p["template"] != "/t012c/new/https://other/t012c/hey-items" || p["origin"] != nil || p["unplaced_reason"] != "path_double_slash" {
 				t.Fatal("absolute URL must be a concatenated path", n)
 			}
 		case 5:
-			if p["template"] != "/t012c/new/other/t012c/hey-items" || p["origin"] != nil {
+			// Row OB-A10: the concatenated `//` is sent as written, so the
+			// path is recorded with it and never matched.
+			if p["template"] != "/t012c/new//other/t012c/hey-items" || p["origin"] != nil || p["status"] != "unplaced" || p["unplaced_reason"] != "path_double_slash" {
 				t.Fatal("base must not discard protocol-relative host", n)
+			}
+			// The call itself is unplaced with the reason: none of its
+			// paths is linked, so it is never labelled linked.
+			if n.Attributes["status"] != "unplaced" || n.Attributes["unplaced_reason"] != "path_double_slash" {
+				t.Fatal("a call whose only path is sent with // is unplaced", n.Attributes["status"], n.Attributes["unplaced_reason"])
 			}
 		case 7:
 			if p["template"] != "/t012c/per-call/t012c/hey-items" || p["status"] != "linked" || p["resolution"] != "evaluated" || n.Attributes["helpers"] == nil || n.Attributes["base"] != "constant" {

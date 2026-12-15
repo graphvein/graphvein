@@ -57,8 +57,10 @@ already tested is not re-run. Implemented:
    public repository the `main` job's matrix is always
    `["windows-2025", "macos-15"]` and `scripts/ci-changes.sh` sets
    `windows=true` for every event, so both legs run on every run that is
-   not skipped, with no marker. Nothing is skipped there: no merge skip
-   and no site-only skip of the Windows leg.
+   not skipped, with no marker. There is no site-only skip of the Windows
+   leg, and the only skip is that of a push to `main` whose exact tree
+   already passed the full matrix on its pull request (the merge skip
+   below).
 2. **Postgres job unchanged.** `postgres` stays the only Linux test job: the
    full suite with `GRAPHVEIN_TEST_POSTGRES_URL` and
    `GRAPHVEIN_REQUIRE_POSTGRES=1`, the Python structure oracle, the web
@@ -82,10 +84,10 @@ already tested is not re-run. Implemented:
    drift; the schedule branch of `scripts/ci-changes.sh` exists for it (it
    skips when no code changed in eight days).
 6. **Fork pull requests.** `permissions: contents: read`. The `changes`
-   job's `gh api` calls happen only for the merge skip, which never runs in
-   the public repository, so a fork's token is never used; the job keeps
-   `actions: read` for the working repository. No secrets are needed for
-   tests.
+   job's `gh api` calls happen only for the merge skip, which runs on
+   pushes to `main` only, so a fork's token is never used; the job has
+   `actions: read` and `pull-requests: read` for those lookups. No secrets
+   are needed for tests.
 7. **CLA (to do).** Install CLA Assistant (the hosted GitHub App, or its
    GitHub Action on `pull_request_target`, which never checks out the pull
    request code) with the texts in `docs/public/cla/`, in force as
@@ -145,14 +147,19 @@ or already carrying its comment. Its permissions are `contents: read` and
   public cases: a branch push and a pull request without a marker select
   Windows, a site-only push to `main` keeps it, and a fork's repository
   name keeps the marker rule.
-- **Merge skip: never in the public repository.** With required,
-  up-to-date pull request checks, a push to `main` re-runs what the pull
-  request already ran; that costs minutes, which are free, and buys a check
-  of the real `main` tree. The offline test checks that a merge the
-  working repository would skip runs in the public repository and calls
-  `gh` not at all. If queue time on `main` becomes a problem, a public skip
-  needs the condition "the merged pull request's head run concluded
-  `success` for every required job" and its cases.
+- **Merge skip in the public repository: only for a tree that already
+  passed.** The working repository's merge skip (a tested branch commit
+  with a successful `postgres` job) never applies here. A push to `main`
+  skips the test jobs only when `scripts/ci-tested-tree.sh HEAD` answers
+  `tested=true`: a run of `ci.yml` in which each required job concluded
+  `success` tested exactly the pushed tree, as the last head of the pull
+  request merged as that commit (same tree, main before the merge
+  contained in the head, every pull request of that head based on
+  `main`), or as an earlier push run of the same commit. Any other answer,
+  and any failure of the script or the API, runs everything. The offline
+  test (`scripts/test-t005a.sh`) checks that a merge the working
+  repository would skip runs here when the script finds no such run, and
+  is skipped when it does.
 - **`spike` and `web` filters: unchanged**, with their cases.
 - **Schedule branch: unchanged** (used only if item 5 is adopted).
 
@@ -256,15 +263,14 @@ expected time from the tag push to the draft is about 3 to 4 minutes, and
 about 8 to 9 minutes when the tests must run. The pull request run is
 unchanged; it is what verifies the tree.
 
-**The `main` push run.** It still runs the full matrix on every merge,
-though a squash-merge of an up-to-date branch gives the tree its pull
-request run tested. The release no longer waits for it, so skipping it
-would save runner time, not release time. A skip would use the same
-check (`scripts/ci-tested-tree.sh` on the pushed commit) in the `changes`
-job; the required checks are evaluated on pull requests, and a skipped
-job counts as passed there, so the skip would not change what can be
-merged. It is not adopted: the push run is the only check of `main`
-after a merge that was not up to date, or of a commit pushed directly.
+**The `main` push run.** A squash-merge of an up-to-date branch gives the
+tree its pull request run tested, so the push run skips its test jobs when
+`scripts/ci-tested-tree.sh` on the pushed commit finds that run (the merge
+skip above); this saves runner time, not release time, since the release
+does not wait for it. The required checks are evaluated on pull requests,
+so the skip does not change what can be merged. The push run still runs
+the full matrix after a merge that was not up to date, after a commit
+pushed directly, and whenever the lookup fails.
 
 ## Export and import (Model B′)
 
@@ -281,12 +287,12 @@ scan and the privacy check (`scripts/check-public-privacy.sh`) on it and on
 the commit message, and creates branch `export/<task-id>` in a local clone
 of the public repository with one commit whose tree is the snapshot. The
 whole tree is replaced, so deletions propagate. The script never pushes: it
-prints the next steps and the pull request description, which names only
-the task id and public facts. GitHub shows a commit message and a pull
-request description with every line break kept, so both are written with
-one line per paragraph and per list item (`scripts/unwrap-markdown.awk`
-joins the hard-wrapped lines of the `--body` notes and of the template;
-blank lines, headings, code blocks and list structure stay). The export
+prints the next steps and the pull request description. The commit
+message and the pull request description are a changelog entry: the subject
+as title and the `--body` notes, one to six short `- ` bullets, with no
+process text (the process is explained in `CONTRIBUTING.md`). GitHub shows
+both with every line break kept, so `scripts/unwrap-markdown.awk` joins each
+bullet's hard-wrapped lines into one line. The export
 commit reaches the public repository from the maintainer's checkout,
 through the public pre-push guard (`scripts/hooks/pre-push-public`), which
 refuses any commit holding a private path; the pull request is opened from that branch. The first

@@ -32,11 +32,11 @@ type cacheDecoded struct {
 }
 
 // entryMark records whether a cached entry holds an entry point payload
-// (TypeScriptFacts.Entry, GoFacts.Entry) without decoding it: only the
+// (TypeScriptFacts.Entry, GoFacts.Entry, PythonFacts.Entry, RustFacts.Entry) without decoding it: only the
 // entry point passes read the payload, and on a re-index whose passes are
 // replayed (entry.Cache) they do not run. entryCache.restore decodes it
-// from the same fact cache row when a pass runs; the TypeScript pass
-// checks it (EntryValid) as it did when the cache phase did, and a file
+// from the same fact cache row when a pass runs; the TypeScript and Python
+// passes check it (EntryValid) as the cache phase did, and a file
 // whose payload the check refuses holds the same payload when parsed
 // again, so replaying it changes nothing.
 type entryMark bool
@@ -62,6 +62,16 @@ type lazyGoFacts struct {
 	Entry entryMark `json:",omitempty"`
 }
 
+type lazyPyFacts struct {
+	facts.PythonFacts
+	Entry entryMark `json:",omitempty"`
+}
+
+type lazyRustFacts struct {
+	facts.RustFacts
+	Entry entryMark `json:",omitempty"`
+}
+
 type lazyCachedFacts struct {
 	typescript.CachedFacts
 	TypeScript *lazyTSFacts `json:",omitempty"`
@@ -70,8 +80,10 @@ type lazyCachedFacts struct {
 
 type lazyFacts struct {
 	facts.Facts
-	TypeScript *lazyTSFacts `json:",omitempty"`
-	Go         *lazyGoFacts `json:",omitempty"`
+	TypeScript *lazyTSFacts   `json:",omitempty"`
+	Go         *lazyGoFacts   `json:",omitempty"`
+	Python     *lazyPyFacts   `json:",omitempty"`
+	Rust       *lazyRustFacts `json:",omitempty"`
 }
 
 // plain returns the decoded facts without the payload, and whether the
@@ -83,11 +95,25 @@ func (l *lazyTSFacts) plain() (*facts.TypeScriptFacts, bool) {
 	return &l.TypeScriptFacts, bool(l.Entry)
 }
 
+func (l *lazyPyFacts) plain() (*facts.PythonFacts, bool) {
+	if l == nil {
+		return nil, false
+	}
+	return &l.PythonFacts, bool(l.Entry)
+}
+
 func (l *lazyGoFacts) plain() (*facts.GoFacts, bool) {
 	if l == nil {
 		return nil, false
 	}
 	return &l.GoFacts, bool(l.Entry)
+}
+
+func (l *lazyRustFacts) plain() (*facts.RustFacts, bool) {
+	if l == nil {
+		return nil, false
+	}
+	return &l.RustFacts, bool(l.Entry)
 }
 
 // decodeCached decodes and validates one cached entry for f, leaving its
@@ -129,11 +155,16 @@ func decodeCached(f scan.File, data []byte) (out cacheDecoded) {
 		return out
 	}
 	cached := lazy.Facts
-	var tsEntry, goEntry bool
+	var tsEntry, goEntry, pyEntry, rsEntry bool
 	cached.TypeScript, tsEntry = lazy.TypeScript.plain()
 	cached.Go, goEntry = lazy.Go.plain()
-	if cached.Exports != nil && cached.Tauri.Valid() && cached.Python.ModelsValid() && cached.Python.ShapeValid() && cached.Rust.QueriesValid() && cached.Rust.ShapeValid() && cached.Go.ModelsValid() && (f.Record.Language != "go" || cached.Go != nil && cached.Go.LoneCR == f.LoneCR) && (f.Record.Language != "rust" || cached.Rust != nil && cached.Rust.LoneCR == f.LoneCR) && (!bestEffort(f.Record.Language) || cached.BestEffort.Valid()) {
-		out.facts, out.deferred = &cached, tsEntry || goEntry
+	cached.Python, pyEntry = lazy.Python.plain()
+	cached.Rust, rsEntry = lazy.Rust.plain()
+	// The Python and Rust payloads' versions are checked here
+	// (EntryVersion), the payloads themselves (EntryValid) when their passes
+	// read them.
+	if cached.Exports != nil && cached.Tauri.Valid() && cached.Python.ModelsValid() && cached.Python.ShapeValid() && (f.Record.Language != "python" || cached.Python != nil && cached.Python.EntryVersion == facts.PyEntryVersion) && cached.Rust.QueriesValid() && cached.Rust.ShapeValid() && cached.Rust.OutboundValid() && cached.Go.ModelsValid() && (f.Record.Language != "go" || cached.Go != nil && cached.Go.LoneCR == f.LoneCR) && (f.Record.Language != "rust" || cached.Rust != nil && cached.Rust.LoneCR == f.LoneCR) && (f.Record.Language != "rust" || cached.Rust.EntryVersion == facts.RsEntryVersion) && (!bestEffort(f.Record.Language) || cached.BestEffort.Valid()) {
+		out.facts, out.deferred = &cached, tsEntry || goEntry || pyEntry || rsEntry
 	}
 	return out
 }
@@ -171,6 +202,11 @@ func newCacheDecoder() *cacheDecoder {
 // decode starts decoding data for f; it blocks while cacheWindow entries
 // wait.
 func (d *cacheDecoder) decode(f scan.File, data []byte, servedBy string) *cacheLookup {
+	return d.decodeWith(f, data, servedBy, decodeCached)
+}
+
+// decodeWith is decode with another pure decoding function (decodeStaged).
+func (d *cacheDecoder) decodeWith(f scan.File, data []byte, servedBy string, decodeEntry func(scan.File, []byte) cacheDecoded) *cacheLookup {
 	l := &cacheLookup{servedBy: servedBy, done: make(chan struct{})}
 	d.window <- struct{}{}
 	d.wg.Add(1)
@@ -185,7 +221,7 @@ func (d *cacheDecoder) decode(f scan.File, data []byte, servedBy string) *cacheL
 			<-d.window
 			close(l.done)
 		}()
-		l.result = decodeCached(f, data)
+		l.result = decodeEntry(f, data)
 	}()
 	return l
 }

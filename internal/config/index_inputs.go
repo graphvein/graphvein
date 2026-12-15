@@ -81,6 +81,26 @@ func IndexInputsOf(data []byte) (IndexInputs, error) {
 		if wrappers := canonicalWrappers(c.Clients.Wrappers); len(wrappers) > 0 {
 			in.values[WrappersInputKey] = wrappers
 		}
+		// The declarations of ADR 0108, recorded only when set (as
+		// clients.wrappers).
+		if prefixes := canonicalPrefixes(c.Routes.Prefixes); len(prefixes) > 0 {
+			in.values[RoutePrefixesInputKey] = prefixes
+		}
+		if bases := canonicalEnvBases(c.Clients.EnvBases); len(bases) > 0 {
+			in.values[EnvBasesInputKey] = bases
+		}
+		if external := canonicalList(c.Clients.ExternalBases); len(external) > 0 {
+			in.values[ExternalBasesInputKey] = external
+		}
+		if examples := canonicalList(c.Clients.ExampleBases); len(examples) > 0 {
+			in.values[ExampleBasesInputKey] = examples
+		}
+		if helpers := canonicalList(c.Clients.RequestHelpers); len(helpers) > 0 {
+			in.values[RequestHelpersKey] = helpers
+		}
+		if services := canonicalServiceBases(c.Clients.ServiceBases); len(services) > 0 {
+			in.values[ServiceBasesInputKey] = services
+		}
 	}
 	return in, nil
 }
@@ -252,14 +272,18 @@ func CompareIndexInputs(record string, current IndexInputs) IndexSettings {
 			out.ChangedKeys = append(out.ChangedKeys, key)
 		}
 	}
-	// clients.wrappers: absent on both sides is no declaration on both.
-	stored, recorded := r.Values[WrappersInputKey]
-	now, declared := current.values[WrappersInputKey]
-	if recorded || declared {
-		data, _ := json.Marshal(now)
-		var compact bytes.Buffer
-		if !recorded || !declared || json.Compact(&compact, stored) != nil || !bytes.Equal(compact.Bytes(), data) {
-			out.ChangedKeys = append(out.ChangedKeys, WrappersInputKey)
+	// The declarations outside the form (clients.wrappers, ADR 0097;
+	// routes.prefixes, clients.env_bases, clients.external_bases, ADR
+	// 0108): absent on both sides is no declaration on both.
+	for _, key := range declarationKeys {
+		stored, recorded := r.Values[key]
+		now, declared := current.values[key]
+		if recorded || declared {
+			data, _ := json.Marshal(now)
+			var compact bytes.Buffer
+			if !recorded || !declared || json.Compact(&compact, stored) != nil || !bytes.Equal(compact.Bytes(), data) {
+				out.ChangedKeys = append(out.ChangedKeys, key)
+			}
 		}
 	}
 	switch {
@@ -307,16 +331,32 @@ func UnknownIndexSettings(record, reason string) IndexSettings {
 }
 
 // WrappersChanged reports whether two graphvein.yaml texts, both of which
-// load, differ in their clients.wrappers index input (ADR 0097): an edit
-// that changes the declarations needs a re-index although it changes no
+// load, differ in an index-input declaration outside the Settings form
+// (clients.wrappers, ADR 0097; routes.prefixes and clients.env_bases, ADR
+// 0108): an edit that changes one needs a re-index although it changes no
 // form key.
 func WrappersChanged(before, after []byte) bool {
+	return len(DeclarationsChanged(before, after)) > 0
+}
+
+// DeclarationsChanged names the index-input declarations outside the
+// Settings form (clients.wrappers, routes.prefixes, clients.env_bases)
+// whose canonical value differs between two texts; every one when either
+// does not load.
+func DeclarationsChanged(before, after []byte) []string {
+	keys := declarationKeys
 	a, errA := IndexInputsOf(before)
 	b, errB := IndexInputsOf(after)
 	if errA != nil || errB != nil {
-		return true
+		return keys
 	}
-	x, _ := json.Marshal(a.values[WrappersInputKey])
-	y, _ := json.Marshal(b.values[WrappersInputKey])
-	return !bytes.Equal(x, y)
+	var out []string
+	for _, k := range keys {
+		x, _ := json.Marshal(a.values[k])
+		y, _ := json.Marshal(b.values[k])
+		if !bytes.Equal(x, y) {
+			out = append(out, k)
+		}
+	}
+	return out
 }

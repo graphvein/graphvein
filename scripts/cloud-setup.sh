@@ -25,7 +25,7 @@ set -u
 # Keep in sync with web/.nvmrc.
 NODE_VERSION=24.22.2
 # Keep in sync with the toolchain directive in go.mod.
-GO_TOOLCHAIN=go1.27.4
+GO_TOOLCHAIN=go1.27.5
 PG_MAJOR=17
 # Fingerprint of the apt.postgresql.org signing key (ACCC4CF8). The key is
 # downloaded over HTTPS and must match this before apt trusts it.

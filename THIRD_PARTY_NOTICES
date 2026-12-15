@@ -35,7 +35,7 @@ web/package-lock.json. Do not edit by hand.
   modernc.org/libc v1.80.1: BSD-3-Clause AND MIT
   modernc.org/mathutil v1.7.1: BSD-3-Clause
   modernc.org/memory v1.12.1: BSD-3-Clause
-  modernc.org/sqlite v1.63.0: BSD-3-Clause AND blessing AND MIT
+  modernc.org/sqlite v1.64.0: BSD-3-Clause AND blessing AND MIT
 
 2. Tree-sitter grammars (WebAssembly modules in internal/parse/grammars)
 
@@ -2068,7 +2068,7 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------
-modernc.org/sqlite v1.63.0
+modernc.org/sqlite v1.64.0
 Licence: BSD-3-Clause AND blessing AND MIT
 
 --- AUTHORS ---
@@ -2083,8 +2083,10 @@ Licence: BSD-3-Clause AND blessing AND MIT
 #
 # Please keep the list sorted.
 
+andig <cpuidle@gmail.com>
 Angus Dippenaar <angusdippenaar@gmail.com>
 Artyom Pervukhin <github@artyom.dev>
+Ashton Kinslow <github@ashtonkinslow.com>
 Chris Gianelloni <wolf31o2@blinklabs.io>
 Dan Kortschak <dan@kortschak.io>
 Dan Peterson <danp@danp.net>

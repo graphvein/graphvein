@@ -527,6 +527,7 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 	visit(root, walkCtx{caller: facts.ID("file", file, file)})
 	out.Rust = syntax(file, source, root, out)
 	out.Rust.Methods = captureMethods(root, out.Nodes)
+	out.Rust.Outbound = captureOutbound(file, source, root, out.Nodes)
 	if len(unread) > 0 {
 		out.Rust.Unread = unread
 	}
@@ -534,6 +535,7 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 	out.Rust.Shape = safeCaptureShape(source, root, out, out.Rust.Scopes)
 	queries.finish(out.Imports, out.Rust)
 	out.Tauri = captureTauri(file, source, root, out)
+	extractEntry(file, source, root, out.Rust)
 	// Second numbering pass (rows RS-D9, RS-D10), after the syntax scopes
 	// and the Tauri capture, which read module items only: an item in a
 	// function body binds no scope name and gives a Tauri command no

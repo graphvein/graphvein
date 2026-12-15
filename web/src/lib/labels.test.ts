@@ -140,7 +140,8 @@ describe("label table (T025b)", () => {
     // T073: the quieter API list, route header, callers and legend strip.
     expect(pair(69)).toEqual(["0 linked", "never_called"]);
     expect(byRow.get(69)?.plain.title).toBe("No linked caller in production. Graphvein found no call it could link; unresolved calls may still reach it.");
-    expect(pair(70)).toEqual(["266 path assumed", "266 path_assumed"]);
+    // T117 A': the legend entry under the list (the icon is on every row).
+    expect(pair(70)).toEqual(["path rests on an assumption · 266 of 273", "path_assumed · 266 of 273"]);
     expect(pair(71)).toEqual(["Both callers rest on one assumption.", "path_assumed on 2 callers:"]);
     expect(label("plain", "sharedAssumption", { count: 3, code: "path_assumed" }).text).toBe("All 3 callers rest on one assumption.");
     expect(pair(72)).toEqual(["4 parts unverified", "unverified: handler, middleware, conditional, scope"]);

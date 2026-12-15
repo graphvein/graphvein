@@ -5,11 +5,12 @@
 // full badge otherwise. Rows are buttons (click selects, Up/Down move);
 // above 200 rows the list is windowed (VirtualList).
 
-import { ListFilter } from "lucide-react";
+import { Check, ListFilter } from "lucide-react";
 import { useRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 
 import type { SchemaGroup, SchemaTable } from "@/api/schema";
 import { VirtualList, type VirtualItem } from "@/components/VirtualList";
+import { countWords } from "@/lib/markers";
 import { cn } from "@/lib/utils";
 import { Kbd } from "@/sections/api/EndpointList";
 import { completenessBadge } from "@/sections/schema/cells";
@@ -51,10 +52,19 @@ export function listItems(groups: readonly SchemaGroup[], q: string): Item[] {
   return out;
 }
 
-function StateMark({ t, group }: { t: SchemaTable; group: SchemaGroup }) {
+/** quietState is the quiet glyph a row shows (its group's common state),
+ * or null when the row shows the full badge. */
+function quietState(t: SchemaTable, group: SchemaGroup): "complete" | "in_source" | null {
   const c = completenessBadge(t.completeness, t.node.attributes);
   const common = commonState(group.tables);
-  if ((c.tone === "complete" && common === "complete") || (c.tone === "in_source" && common === "complete_in_source")) return <QuietGlyph c={c} />;
+  if (c.tone === "complete" && common === "complete") return "complete";
+  if (c.tone === "in_source" && common === "complete_in_source") return "in_source";
+  return null;
+}
+
+function StateMark({ t, group }: { t: SchemaTable; group: SchemaGroup }) {
+  const c = completenessBadge(t.completeness, t.node.attributes);
+  if (quietState(t, group) !== null) return <QuietGlyph c={c} />;
   return <CompletenessBadge c={c.tone === "in_source" ? { ...c, text: c.text.replace(/ · .*$/, "") } : c} />;
 }
 
@@ -175,8 +185,13 @@ export function TableList({ filterRef, map, ...props }: TableListProps) {
   const items = listItems(groups, query);
   const rows = items.filter((i) => i.kind === "row");
   const boxRef = useRef<HTMLDivElement>(null);
-  const anyComplete = groups.some((g) => commonState(g.tables) === "complete");
-  const anyInSource = groups.some((g) => commonState(g.tables) === "complete_in_source");
+  // The footer is the glyphs' legend (T117 A'): each glyph once, with
+  // the count of listed tables that show it.
+  const quiet = rows.map((r) => quietState(r.table, r.group));
+  const nComplete = quiet.filter((q) => q === "complete").length;
+  const nInSource = quiet.filter((q) => q === "in_source").length;
+  const anyComplete = nComplete > 0;
+  const anyInSource = nInSource > 0;
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
@@ -279,11 +294,15 @@ export function TableList({ filterRef, map, ...props }: TableListProps) {
       {list}
       <div className="flex h-[30px] flex-none items-center gap-3 overflow-hidden border-t px-3 text-xs whitespace-nowrap text-muted-foreground">
         {anyInSource && (
-          <span className="inline-flex items-center gap-1">
-            <HalfCircle /> = complete as far as the migrations show
+          <span className="inline-flex items-center gap-1" data-testid="legend-in-source">
+            <HalfCircle className="text-foreground" /> complete as far as the migrations show · {countWords(nInSource, rows.length, nInSource === rows.length)}
           </span>
         )}
-        {anyComplete && <span>✓ = complete</span>}
+        {anyComplete && (
+          <span className="inline-flex items-center gap-1" data-testid="legend-complete">
+            <Check aria-hidden="true" className="size-3.5 text-linked" /> complete · {countWords(nComplete, rows.length, nComplete === rows.length)}
+          </span>
+        )}
         <span className="flex-1" />
         <span>
           <Kbd>↑</Kbd> <Kbd>↓</Kbd> move

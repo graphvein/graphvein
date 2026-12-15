@@ -214,6 +214,33 @@ export interface Accessor {
   may_also_use: number;
 }
 
+/** ExternalCaller is one component's calls to an external system (row
+ * CE9): facts are calls to a literal public host (SI-E1), inferred ones
+ * rest on assumptions (SI-E2, or a branch the code picks). */
+export interface ExternalCaller {
+  component: string;
+  calls: number;
+  facts: number;
+  inferred: number;
+  /** The lowest confidence among its inferred calls (0: all facts). */
+  weakest: number;
+}
+
+/** ExternalSystem is one CE9 card: an external host the repository's
+ * server-side calls reach, with its callers. */
+export interface ExternalSystem {
+  id: string;
+  host: string;
+  row: string;
+  calls: number;
+  facts: number;
+  inferred: number;
+  /** Calls a clients.external_bases declaration made external (row
+   * SI-D): declared by you. */
+  declared: number;
+  callers: ExternalCaller[];
+}
+
 export interface Database {
   id: string;
   set: string;
@@ -346,6 +373,8 @@ export interface ArchitectureResponse {
   components: Component[];
   links: Link[];
   databases: Database[];
+  /** CE9: one card per external host; absent when none. */
+  external_systems?: ExternalSystem[];
   stubs: Stub[];
   ghosts: Ghost[];
   documents: DocumentsEntry[];
@@ -635,6 +664,30 @@ export function parseArchitecture(value: unknown): ArchitectureResponse {
             writes: numAt(ao, "writes", ap, 0),
             builds: numAt(ao, "builds", ap, 0),
             may_also_use: numAt(ao, "may_also_use", ap, 0),
+          };
+        }),
+      };
+    }),
+    external_systems: list("external_systems").map((x, i) => {
+      const xp = `${p}.external_systems[${String(i)}]`;
+      const o = object(x, xp);
+      return {
+        id: str(o, "id", xp),
+        host: str(o, "host", xp),
+        row: optStr(o, "row", xp) ?? "CE9",
+        calls: numAt(o, "calls", xp, 0),
+        facts: numAt(o, "facts", xp, 0),
+        inferred: numAt(o, "inferred", xp, 0),
+        declared: numAt(o, "declared", xp, 0),
+        callers: (o.callers === undefined || o.callers === null ? [] : array(o.callers, `${xp}.callers`)).map((c, j) => {
+          const cp = `${xp}.callers[${String(j)}]`;
+          const co = object(c, cp);
+          return {
+            component: str(co, "component", cp),
+            calls: numAt(co, "calls", cp, 0),
+            facts: numAt(co, "facts", cp, 0),
+            inferred: numAt(co, "inferred", cp, 0),
+            weakest: numAt(co, "weakest", cp, 0),
           };
         }),
       };

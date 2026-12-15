@@ -1,0 +1,10 @@
+name: req
+virtual_hosts:
+- name: all
+  domains: ["*"]
+  routes:
+  - {match: {prefix: "/h", headers: [{name: x-t, string_match: {exact: "1"}}]}, route: {cluster: c1}}
+  - {match: {prefix: "/h"}, route: {cluster: c2}}
+  - {match: {prefix: "/q", query_parameters: [{name: m, string_match: {exact: "true"}}]}, route: {cluster: c3}}
+  - {match: {prefix: "/q"}, route: {cluster: c4}}
+  - {match: {prefix: "/"}, route: {cluster: c6}}

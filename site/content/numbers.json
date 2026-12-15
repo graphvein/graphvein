@@ -1,9 +1,9 @@
 [
   {
     "id": "links-correct",
-    "show": "766 of 766",
+    "show": "1,138",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, extractors-68 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
+    "quote": "| all three, extractors-69 | 1,138 | 1,138 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |"
   },
   {
     "id": "links-total",
@@ -28,6 +28,18 @@
     "show": "99.5%",
     "file": "docs/evidence/link-precision.md",
     "quote": "| all three, extractors-68 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
+  },
+  {
+    "id": "precision-low-current",
+    "show": "99.7%",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "| all three, extractors-69 | 1,138 | 1,138 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |"
+  },
+  {
+    "id": "links-python-docs",
+    "show": "372",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "| langflow, Python documentation links | 372 | 372 | 0 | 100.0% [99.0%, 100.0%] |"
   },
   {
     "id": "precision-first",
@@ -223,21 +235,21 @@
   },
   {
     "id": "release-version",
-    "show": "v0.4.0",
+    "show": "v0.4.1",
     "file": "README.md",
-    "quote": "**Preview release (v0.4.0); contributions welcome**"
+    "quote": "**Preview release (v0.4.1); contributions welcome**"
   },
   {
     "id": "go-version",
-    "show": "1.27.4",
+    "show": "1.27.5",
     "file": "README.md",
-    "quote": "Requires Go **1.27.4** (the `toolchain` line in `go.mod`; an installed Go 1.21 or"
+    "quote": "Requires Go **1.27.5** (the `toolchain` line in `go.mod`; an installed Go 1.21 or"
   },
   {
     "id": "go-minimum",
     "show": "1.21",
     "file": "README.md",
-    "quote": "Requires Go **1.27.4** (the `toolchain` line in `go.mod`; an installed Go 1.21 or"
+    "quote": "Requires Go **1.27.5** (the `toolchain` line in `go.mod`; an installed Go 1.21 or"
   },
   {
     "id": "serve-address",
@@ -256,5 +268,35 @@
     "show": "1:1",
     "file": "docs/contract/claims/README.md",
     "quote": "The contract tests keep the code tables and these tables 1:1."
+  },
+  {
+    "id": "mcp-python-checked",
+    "show": "104",
+    "file": "docs/contract/claims/entry-python.md",
+    "quote": "| mcp-python | EA-3 | 104 | 0 | checked | 0.90 |"
+  },
+  {
+    "id": "openwebui-before",
+    "show": "2",
+    "file": "docs/lang/typescript-sveltekit.md",
+    "quote": "went from 2 to 503"
+  },
+  {
+    "id": "openwebui-linked",
+    "show": "503",
+    "file": "docs/lang/typescript-sveltekit.md",
+    "quote": "went from 2 to 503"
+  },
+  {
+    "id": "python-claims",
+    "show": "266",
+    "file": "docs/contract/claims/entry-python.md",
+    "quote": "266 claims (159 typer, 104 mcp-python, 3 click)"
+  },
+  {
+    "id": "rust-claims",
+    "show": "66",
+    "file": "docs/contract/claims/entry-rust.md",
+    "quote": "66 claims of\nsix repositories, all correct"
   }
 ]

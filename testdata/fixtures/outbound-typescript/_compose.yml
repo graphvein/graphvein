@@ -1,0 +1,33 @@
+# Compose project (inert name: restored as compose.yml).
+services:
+  orders:
+    build: orders
+    environment:
+      USERS_URL: http://users:3000
+      USERS_API: http://users:3000/api
+      STRIPE_URL: https://api.stripe.com/v1
+      ORDERS_TOKEN: planted-compose-token-4410
+    env_file: orders.env
+    ports:
+      - "8080:3000"
+  users:
+    build: users
+    expose:
+      - "3000"
+  inventory:
+    build: inventory
+    expose:
+      - "4000"
+  legacy:
+    build: legacy
+    environment:
+      USERS_URL: http://users:3000
+  cart:
+    build: cart
+    environment:
+      USERS_URL: http://users:3000
+  web:
+    build: web
+    environment:
+      USERS_URL: http://users:3000
+      ORDERS_URL: http://orders:3000

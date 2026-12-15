@@ -197,7 +197,7 @@ indexers and IDE coordinate conversion remain in their later tasks.
 
 ## Revision 1 (2026-12-10): the entry point passes' output cache
 
-**Status of this revision:** Proposed
+**Status of this revision:** Accepted (delegated review, 2026-12-13; released in v0.4.0, export pull request graphvein/graphvein#47, CI green)
 
 ### Context
 

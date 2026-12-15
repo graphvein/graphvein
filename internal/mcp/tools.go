@@ -48,6 +48,8 @@ var tools = []tool{
 		description: "What Graphvein could not link: the calls of a transport by status (dynamic, unmatched, ambiguous, ...) with their reasons, never links, and the endpoints with no stored caller in this scope, worded only so ('no stored caller', never 'dead')."},
 	{name: "overview", title: "Repository overview", project: true, register: toolFor(overviewTool),
 		description: "What the repository is made of: components (paged) with kinds, frameworks and counts, links by family with their weakest tier and cell states, databases, the schema summary and the precision summary (rules, labels, file counts). Unread components and unknown cells are unknowns."},
+	{name: "unknowns", title: "Questions that help Graphvein read more", project: true, register: toolFor(questionsTool),
+		description: "Which unknowns could the user answer so Graphvein reads more? The questions of the couldn't-read page (route prefixes, client wrappers, environment bases, outside services, folders to leave out), each with its evidence, the answer presets found while indexing, the gain and any declaration already written, ranked by gain. Read-only: answers are previewed and confirmed in the web UI, never here."},
 	{name: "link_changes", title: "Project link changes", project: true, register: toolFor(linkChangesTool),
 		description: "Project mode only: which cross-repository links changed between two kept link passes (the pass before the newest by default, or pass:N): links added, removed or changed with their kind and ends, paged. It reads the stored link journal only and never links or indexes; a single-repository server refuses it."},
 }

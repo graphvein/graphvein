@@ -25,6 +25,11 @@ const (
 	StatusTestOnly     = "test_only"
 	StatusAmbiguous    = "ambiguous"
 	StatusUnknown      = "unknown"
+	// StatusUnplaced and StatusExternal are the outcomes of server-side
+	// calls (ADR 0107): the base is not resolved, or it is an external
+	// system.
+	StatusUnplaced = "unplaced"
+	StatusExternal = "external"
 )
 
 // Link kinds of the first slice (ADR 0075).
@@ -43,6 +48,9 @@ const (
 	RowInRepository      = "PL-R1"
 	RowDynamic           = "PL-R2"
 	RowAlternatives      = "PL-R3"
+	RowServerExternal    = "PL-R16"
+	RowServerGateway     = "PL-R15"
+	RowServerUnplaced    = "PL-R14"
 	RowLiteralOrigin     = "PL-R5"
 	RowNotDeclared       = "PL-R6"
 	RowServerSpec        = "PL-R12"
@@ -52,6 +60,8 @@ const (
 	RowTestOnly          = "PL-R9"
 	RowProviderAmbiguous = "PL-R10"
 	RowSeveralProviders  = "PL-R11"
+	RowAcrossMembers     = "PL-L8"
+	RowDeclaredMember    = "PL-L9"
 	RowCallDefault       = "PL-L1"
 	RowCallUnknownPrefix = "PL-L7"
 	RowCallDeclared      = "PL-L2"
@@ -71,6 +81,9 @@ var Rows = []Row{
 	{ID: RowInRepository, Status: StatusInRepository},
 	{ID: RowDynamic, Status: StatusDynamic},
 	{ID: RowAlternatives, Status: StatusUnproven},
+	{ID: RowServerExternal, Status: StatusExternal},
+	{ID: RowServerGateway, Status: StatusUnplaced},
+	{ID: RowServerUnplaced, Status: StatusUnplaced},
 	{ID: RowLiteralOrigin, Status: StatusUnmatched},
 	{ID: RowNotDeclared, Status: StatusUnmatched},
 	{ID: RowServerSpec, Status: StatusUnmatched},
@@ -80,6 +93,8 @@ var Rows = []Row{
 	{ID: RowTestOnly, Status: StatusTestOnly},
 	{ID: RowProviderAmbiguous, Status: StatusAmbiguous},
 	{ID: RowSeveralProviders, Status: StatusAmbiguous},
+	{ID: RowAcrossMembers, Status: StatusLinked, Kind: KindCallsRoute},
+	{ID: RowDeclaredMember, Status: StatusLinked, Kind: KindCallsRoute},
 	{ID: RowCallDefault, Status: StatusLinked, Kind: KindCallsRoute},
 	{ID: RowCallUnknownPrefix, Status: StatusLinked, Kind: KindCallsRoute},
 	{ID: RowCallDeclared, Status: StatusLinked, Kind: KindCallsRoute},

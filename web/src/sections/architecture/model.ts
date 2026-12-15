@@ -19,7 +19,7 @@
 // - a component the toggles hide is counted in the Hidden note, so a gap on
 //   the map is never presented as an absence.
 
-import type { Across, ArchitectureResponse, Cell, ChainEdge, ChainMember, Component, Database, Ghost, Link, RemoteMember, Stub } from "@/api/architecture";
+import type { Across, ArchitectureResponse, Cell, ChainEdge, ChainMember, Component, Database, ExternalCaller, ExternalSystem, Ghost, Link, RemoteMember, Stub } from "@/api/architecture";
 import type { HiddenParts } from "@/lib/labels";
 
 /** ShowOptions are the Show toggles. Libraries (the band, AG4 as revised
@@ -47,6 +47,8 @@ export const libraryNodeId = (id: string) => `lib:${id}`;
 /** Database endpoints are named database:<set> by the server; the node id
  * is that name. */
 export const databaseNodeId = (id: string) => id;
+/** externalNodeId is an external system card's node id (row CE9). */
+export const externalNodeId = (host: string) => `ext:${host}`;
 
 export type MapNode =
   // across: the component's calls the project links into another member
@@ -56,6 +58,8 @@ export type MapNode =
   // map uses above NARROW_CARDS cards (kind on the second line).
   | { type: "component"; id: string; component: Component; ghosts: Ghost[]; expanded: boolean; across: Across | null; stub: Stub | null; fan: Fan | null; narrow: boolean }
   | { type: "database"; id: string; database: Database }
+  // external: a CE9 card, one per external host the calls reach.
+  | { type: "external"; id: string; system: ExternalSystem }
   // The libraries band (one per map) and its chips.
   | { type: "band"; id: string; band: Band }
   | { type: "library"; id: string; component: Component; users: number; display: string; row: number }
@@ -82,7 +86,7 @@ export interface MapEdge {
   id: string;
   /** link: bundled links; chain: stored edges between two drawn chain
    * members; fold: a drawn member to its step's fold. */
-  type: "link" | "chain" | "fold";
+  type: "link" | "chain" | "fold" | "external";
   /** Lines into the libraries band (routed by the band, not ELK): card, a
    * card-library pair (always drawn); between, a library-library pair
    * (drawn while one of its ends is selected). */
@@ -101,6 +105,9 @@ export interface MapEdge {
    * both members sit in one opened card (a compact chip). */
   chain?: ChainEdge[];
   inner?: boolean;
+  /** external lines (CE9): one caller's calls to an external system;
+   * dashed when every one is inferred (SI-E2 or a branch). */
+  external?: ExternalCaller;
 }
 
 export interface MapModel {
@@ -234,7 +241,8 @@ export function buildMap(r: ArchitectureResponse, show: ShowOptions, expanded: s
     else hidden.configured++;
   }
   if (r.scope === "production") hidden.testEdges = Object.values(r.hidden.test_edges).reduce((a, b) => a + b, 0);
-  const cardCount = cards.length + r.databases.length + (r.project?.members.length ?? 0);
+  const externals = r.external_systems ?? [];
+  const cardCount = cards.length + r.databases.length + externals.length + (r.project?.members.length ?? 0);
   const narrow = cardCount > NARROW_CARDS;
   for (const c of cards) where.set(c.id, componentNodeId(c.id));
   for (const c of libs) where.set(c.id, libraryNodeId(c.id));
@@ -312,6 +320,17 @@ export function buildMap(r: ArchitectureResponse, show: ShowOptions, expanded: s
     nodes.push({ type: "component", id, component: c, ghosts: r.ghosts.filter((g) => g.component === c.id), expanded: expanded === c.id, across: r.project?.across.find((a) => a.component === c.id) ?? null, stub: stubs.get(c.id) ?? null, fan, narrow });
   }
   for (const d of r.databases) nodes.push({ type: "database", id: databaseNodeId(d.id), database: d });
+  // CE9: one card per external host, a line from each drawn caller (a
+  // caller in the band or hidden draws none).
+  for (const x of externals) {
+    const id = externalNodeId(x.host);
+    nodes.push({ type: "external", id, system: x });
+    for (const c of x.callers) {
+      const source = where.get(c.component);
+      if (source === undefined || isBand(source)) continue;
+      edges.push({ id: `x:${source}|${id}`, type: "external", source, target: id, links: [], count: c.calls, both: false, families: [], cells: linkCells([]), external: c });
+    }
+  }
   for (const m of r.project?.members ?? []) nodes.push({ type: "repository", id: m.id, member: m, assumptions: r.project?.assumptions ?? [] });
   if (band !== null) {
     nodes.push({ type: "band", id: BAND_ID, band: band.model });

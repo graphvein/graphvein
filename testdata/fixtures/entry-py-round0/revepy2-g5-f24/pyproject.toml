@@ -1,0 +1,5 @@
+[project]
+name = "p-revepy2-g5-f24"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["fastmcp==2.14.7"]

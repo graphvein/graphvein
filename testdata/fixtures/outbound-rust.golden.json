@@ -1,0 +1,1463 @@
+{
+  "Diagnostics": [
+    {
+      "code": "outbound_calls_unread",
+      "file": "caller/src/clients.rs",
+      "message": "outbound HTTP calls not read (row OB-U): builder_not_sent=1, client_not_read=1, hyper_uri_not_literal=1",
+      "severity": "info",
+      "type": "diagnostic"
+    }
+  ],
+  "Edges": [
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "caller/src/clients.rs",
+          "span": {
+            "end_column": 60,
+            "end_line": 69,
+            "start_column": 12,
+            "start_line": 69
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "inferred",
+      "source": "client_call:caller/src/clients.rs#charges.GET%20format%21%28%22%7Bbase%7D%2Fv1%2Fcharges%22%29",
+      "target": "external_system:.#api.stripe.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/clients.rs",
+          "span": {
+            "end_column": 32,
+            "end_line": 31,
+            "start_column": 4,
+            "start_line": 31
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "fact",
+      "source": "client_call:caller/src/clients.rs#releases.GET%20RELEASES",
+      "target": "external_system:.#api.github.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/clients.rs",
+          "span": {
+            "end_column": 41,
+            "end_line": 37,
+            "start_column": 4,
+            "start_line": 37
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "fact",
+      "source": "client_call:caller/src/clients.rs#status.GET%20url.as_str%28%29",
+      "target": "external_system:.#status.rust-lang.org",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "caller/src/services.rs",
+          "span": {
+            "end_column": 49,
+            "end_line": 39,
+            "start_column": 4,
+            "start_line": 39
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "inferred",
+      "source": "client_call:caller/src/services.rs#ledger.GET%20base.join%28%22%2Fv1%2Fbalance%22%29%3F",
+      "target": "external_system:.#api.stripe.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "caller/src/clients.rs",
+          "span": {
+            "end_column": 70,
+            "end_line": 25,
+            "start_column": 8,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:caller/src/clients.rs#Inventory.item.GET%20format%21%28%22%7B%7D%2Fitems%2F%7B%7D%22%2C%20base%2C%20id%29",
+      "target": "route:inventory/src/main.rs#GET%20%2Fitems%2F%7Bid%7D",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "caller/src/clients.rs",
+          "span": {
+            "end_column": 116,
+            "end_line": 56,
+            "start_column": 14,
+            "start_line": 56
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:caller/src/clients.rs#create.POST%20%22http%3A%2F%2Finventory%3A8080%2Fitems%22",
+      "target": "route:inventory/src/main.rs#POST%20%2Fitems",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "caller/src/clients.rs",
+          "span": {
+            "end_column": 53,
+            "end_line": 43,
+            "start_column": 4,
+            "start_line": 43
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:caller/src/clients.rs#health.GET%20%22http%3A%2F%2Finventory%3A8080%2Fhealth%22",
+      "target": "route:inventory/src/main.rs#GET%20%2Fhealth",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "caller/src/services.rs",
+          "span": {
+            "end_column": 70,
+            "end_line": 6,
+            "start_column": 12,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:caller/src/services.rs#build_info.GET%20concat%21%28%22http%3A%2F%2Finventory%3A8080%22%2C%20%22%2Fhealth%22%29",
+      "target": "route:inventory/src/main.rs#GET%20%2Fhealth",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "caller/src/services.rs",
+          "span": {
+            "end_column": 64,
+            "end_line": 12,
+            "start_column": 12,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:caller/src/services.rs#dots.GET%20%22http%3A%2F%2Finventory%3A8080%2Fapi%2F..%2Fhealth%22",
+      "target": "route:inventory/src/main.rs#GET%20%2Fhealth",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/clients.rs",
+          "span": {
+            "end_column": 83,
+            "end_line": 50,
+            "start_column": 12,
+            "start_line": 50
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:caller/src/clients.rs#charge",
+      "target": "client_call:caller/src/clients.rs#charge.POST%20%26format%21%28%22http%3A%2F%2Fpayments%3A9000%2Fcharge%2F%7B%7D%22%2C%20id%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/clients.rs",
+          "span": {
+            "end_column": 60,
+            "end_line": 69,
+            "start_column": 12,
+            "start_line": 69
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:caller/src/clients.rs#charges",
+      "target": "client_call:caller/src/clients.rs#charges.GET%20format%21%28%22%7Bbase%7D%2Fv1%2Fcharges%22%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/clients.rs",
+          "span": {
+            "end_column": 116,
+            "end_line": 56,
+            "start_column": 14,
+            "start_line": 56
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:caller/src/clients.rs#create",
+      "target": "client_call:caller/src/clients.rs#create.POST%20%22http%3A%2F%2Finventory%3A8080%2Fitems%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/clients.rs",
+          "span": {
+            "end_column": 53,
+            "end_line": 43,
+            "start_column": 4,
+            "start_line": 43
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:caller/src/clients.rs#health",
+      "target": "client_call:caller/src/clients.rs#health.GET%20%22http%3A%2F%2Finventory%3A8080%2Fhealth%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/clients.rs",
+          "span": {
+            "end_column": 32,
+            "end_line": 31,
+            "start_column": 4,
+            "start_line": 31
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:caller/src/clients.rs#releases",
+      "target": "client_call:caller/src/clients.rs#releases.GET%20RELEASES",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/clients.rs",
+          "span": {
+            "end_column": 94,
+            "end_line": 75,
+            "start_column": 18,
+            "start_line": 75
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:caller/src/clients.rs#remove",
+      "target": "client_call:caller/src/clients.rs#remove.DELETE%20format%21%28%22%7B%7D%2Fitems%2F%7B%7D%22%2C%20std%3A%3Aenv%3A%3Avar%28%22INVENTORY_URL%22%29.unwrap%28%29%2C%207%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/clients.rs",
+          "span": {
+            "end_column": 41,
+            "end_line": 37,
+            "start_column": 4,
+            "start_line": 37
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:caller/src/clients.rs#status",
+      "target": "client_call:caller/src/clients.rs#status.GET%20url.as_str%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/services.rs",
+          "span": {
+            "end_column": 70,
+            "end_line": 6,
+            "start_column": 12,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:caller/src/services.rs#build_info",
+      "target": "client_call:caller/src/services.rs#build_info.GET%20concat%21%28%22http%3A%2F%2Finventory%3A8080%22%2C%20%22%2Fhealth%22%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/services.rs",
+          "span": {
+            "end_column": 64,
+            "end_line": 5,
+            "start_column": 12,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:caller/src/services.rs#build_info",
+      "target": "client_call:caller/src/services.rs#build_info.GET%20format%21%28%22%7B%7D%2Finfo%22%2C%20env%21%28%22BUILD_API%22%29%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/services.rs",
+          "span": {
+            "end_column": 74,
+            "end_line": 23,
+            "start_column": 12,
+            "start_line": 23
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:caller/src/services.rs#debug_format",
+      "target": "client_call:caller/src/services.rs#debug_format.GET%20format%21%28%22http%3A%2F%2Finventory%3A8080%2Fitems%2F%7B%3A%3F%7D%22%2C%20id%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/services.rs",
+          "span": {
+            "end_column": 64,
+            "end_line": 12,
+            "start_column": 12,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:caller/src/services.rs#dots",
+      "target": "client_call:caller/src/services.rs#dots.GET%20%22http%3A%2F%2Finventory%3A8080%2Fapi%2F..%2Fhealth%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/services.rs",
+          "span": {
+            "end_column": 67,
+            "end_line": 13,
+            "start_column": 12,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:caller/src/services.rs#dots",
+      "target": "client_call:caller/src/services.rs#dots.GET%20%22http%3A%2F%2Finventory%3A8080%2Fapi%2F..%2Fhealth%22%402",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/services.rs",
+          "span": {
+            "end_column": 72,
+            "end_line": 18,
+            "start_column": 12,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:caller/src/services.rs#double_slash",
+      "target": "client_call:caller/src/services.rs#double_slash.GET%20format%21%28%22%7B%7D%2Fusers%22%2C%20%22http%3A%2F%2Finventory%3A8080%2F%22%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/services.rs",
+          "span": {
+            "end_column": 49,
+            "end_line": 39,
+            "start_column": 4,
+            "start_line": 39
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:caller/src/services.rs#ledger",
+      "target": "client_call:caller/src/services.rs#ledger.GET%20base.join%28%22%2Fv1%2Fbalance%22%29%3F",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/services.rs",
+          "span": {
+            "end_column": 83,
+            "end_line": 29,
+            "start_column": 12,
+            "start_line": 29
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:caller/src/services.rs#planted",
+      "target": "client_call:caller/src/services.rs#planted.GET%20%22https%3A%2F%2F%7Bredacted%7D%40api.example.net%2Fprivate%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/services.rs",
+          "span": {
+            "end_column": 56,
+            "end_line": 31,
+            "start_column": 12,
+            "start_line": 31
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:caller/src/services.rs#planted",
+      "target": "client_call:caller/src/services.rs#planted.GET%20format%21%28%22%7B%7D%2Fv1%2Fcheck%22%2C%20token%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/clients.rs",
+          "span": {
+            "end_column": 70,
+            "end_line": 25,
+            "start_column": 8,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "method:caller/src/clients.rs#Inventory.item",
+      "target": "client_call:caller/src/clients.rs#Inventory.item.GET%20format%21%28%22%7B%7D%2Fitems%2F%7B%7D%22%2C%20base%2C%20id%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "caller/src/clients.rs",
+          "span": {
+            "end_column": 80,
+            "end_line": 19,
+            "start_column": 8,
+            "start_line": 19
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "method:caller/src/clients.rs#Inventory.orders",
+      "target": "client_call:caller/src/clients.rs#Inventory.orders.POST%20format%21%28%22%7B%7D%2Forders%22%2C%20self.base%29",
+      "type": "edge"
+    }
+  ],
+  "Nodes": [
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "INVENTORY_URL",
+        "base_env_default": "http://inventory:8080",
+        "base_expression": "std::env::var(\"INVENTORY_URL\")",
+        "language": "rust",
+        "library": "reqwest",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:inventory/src/main.rs#GET%20%2Fitems%2F%7Bid%7D"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "linked",
+            "template": "/items/{}"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)",
+            "the environment variable `INVENTORY_URL` has the value Compose file `compose.yml` sets for service `caller` (`inventory`), naming service `inventory`"
+          ],
+          "endpoint": "inventory",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:6"
+        },
+        "status": "linked",
+        "url_expression": "format!(\"{}/items/{}\", base, id)",
+        "wrapper": null
+      },
+      "content_hash": "sha256:06269a2b0d7594332165c64f6e70b9e25d259618105902d7779d7b4172525500",
+      "file": "caller/src/clients.rs",
+      "identity": "client_call:caller/src/clients.rs#Inventory.item.GET%20format%21%28%22%7B%7D%2Fitems%2F%7B%7D%22%2C%20base%2C%20id%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET format!(\"{}/items/{}\", base, id)",
+      "qualified_name": "Inventory.item.GET format!(\"{}/items/{}\", base, id)",
+      "span": {
+        "end_column": 70,
+        "end_line": 25,
+        "start_column": 8,
+        "start_line": 25
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "self.base",
+        "language": "rust",
+        "library": "reqwest",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/orders"
+          }
+        ],
+        "service_identity": {
+          "reason": "base_not_read",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "base_not_read",
+        "url_expression": "format!(\"{}/orders\", self.base)",
+        "wrapper": null
+      },
+      "content_hash": "sha256:c094dc9121e75f67e1b283bd70341d5182d9633ed897e3db5030497e6361f4da",
+      "file": "caller/src/clients.rs",
+      "identity": "client_call:caller/src/clients.rs#Inventory.orders.POST%20format%21%28%22%7B%7D%2Forders%22%2C%20self.base%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST format!(\"{}/orders\", self.base)",
+      "qualified_name": "Inventory.orders.POST format!(\"{}/orders\", self.base)",
+      "span": {
+        "end_column": 80,
+        "end_line": 19,
+        "start_column": 8,
+        "start_line": 19
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "rust",
+        "library": "ureq",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "http://payments:9000",
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/charge/{}"
+          }
+        ],
+        "service_identity": {
+          "reason": "host_not_a_service",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "host_not_a_service",
+        "url_expression": "\u0026format!(\"http://payments:9000/charge/{}\", id)",
+        "wrapper": null
+      },
+      "content_hash": "sha256:769d1a6cfd1922cd7ebba951e15b71f66e468fe6a5c604610b9c6e7db9ffe94f",
+      "file": "caller/src/clients.rs",
+      "identity": "client_call:caller/src/clients.rs#charge.POST%20%26format%21%28%22http%3A%2F%2Fpayments%3A9000%2Fcharge%2F%7B%7D%22%2C%20id%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST \u0026format!(\"http://payments:9000/charge/{}\", id)",
+      "qualified_name": "charge.POST \u0026format!(\"http://payments:9000/charge/{}\", id)",
+      "span": {
+        "end_column": 83,
+        "end_line": 50,
+        "start_column": 12,
+        "start_line": 50
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "rust",
+        "library": "reqwest",
+        "may_call_one_of": 2,
+        "method": "GET",
+        "paths": [
+          {
+            "base": "none",
+            "branch": {
+              "arm": 1,
+              "arms": 2,
+              "line": 68
+            },
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": true,
+            "external_host": "api.stripe.com",
+            "match": null,
+            "origin": "https://api.stripe.com",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V19"
+              ],
+              "assumption_texts": [
+                "the branch at `caller/src/clients.rs:68` that picks `api.stripe.com` runs on some executions"
+              ],
+              "identity": "external_literal",
+              "row": "SI-E1"
+            },
+            "status": "external",
+            "template": "/v1/charges"
+          },
+          {
+            "base": "none",
+            "branch": {
+              "arm": 2,
+              "arms": 2,
+              "line": 68
+            },
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": true,
+            "match": null,
+            "origin": "http://inventory:8080",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V19"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)",
+                "the branch at `caller/src/clients.rs:68` that picks `inventory` runs on some executions"
+              ],
+              "endpoint": "inventory",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "unmatched",
+            "template": "/v1/charges"
+          }
+        ],
+        "status": "external",
+        "url_expression": "format!(\"{base}/v1/charges\")",
+        "wrapper": null
+      },
+      "content_hash": "sha256:72e20e37f13d5903bd40c8d744685b7512bc9ad8c09c0eace5af1b0ca65e291a",
+      "file": "caller/src/clients.rs",
+      "identity": "client_call:caller/src/clients.rs#charges.GET%20format%21%28%22%7Bbase%7D%2Fv1%2Fcharges%22%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET format!(\"{base}/v1/charges\")",
+      "qualified_name": "charges.GET format!(\"{base}/v1/charges\")",
+      "span": {
+        "end_column": 60,
+        "end_line": 69,
+        "start_column": 12,
+        "start_line": 69
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "rust",
+        "library": "hyper",
+        "method": "POST",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:inventory/src/main.rs#POST%20%2Fitems"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "match": "exact",
+            "origin": "http://inventory:8080",
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/items"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)"
+          ],
+          "endpoint": "inventory",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "\"http://inventory:8080/items\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:ee3cfa845867f85f97db67ddf66bffeab43b4665875866f7199caed5332c8c9a",
+      "file": "caller/src/clients.rs",
+      "identity": "client_call:caller/src/clients.rs#create.POST%20%22http%3A%2F%2Finventory%3A8080%2Fitems%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST \"http://inventory:8080/items\"",
+      "qualified_name": "create.POST \"http://inventory:8080/items\"",
+      "span": {
+        "end_column": 116,
+        "end_line": 56,
+        "start_column": 14,
+        "start_line": 56
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "rust",
+        "library": "ureq",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:inventory/src/main.rs#GET%20%2Fhealth"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "match": "exact",
+            "origin": "http://inventory:8080",
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/health"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)"
+          ],
+          "endpoint": "inventory",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "\"http://inventory:8080/health\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:6cc4c32daac7b7e0e9cc0671f065274a135ddc263a526c3962541e4871559b0b",
+      "file": "caller/src/clients.rs",
+      "identity": "client_call:caller/src/clients.rs#health.GET%20%22http%3A%2F%2Finventory%3A8080%2Fhealth%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET \"http://inventory:8080/health\"",
+      "qualified_name": "health.GET \"http://inventory:8080/health\"",
+      "span": {
+        "end_column": 53,
+        "end_line": 43,
+        "start_column": 4,
+        "start_line": 43
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "external_host": "api.github.com",
+        "language": "rust",
+        "library": "reqwest",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "https://api.github.com",
+            "resolution": "constant",
+            "status": "external",
+            "template": "/repos/graphvein/graphvein/releases"
+          }
+        ],
+        "service_identity": {
+          "identity": "external_literal",
+          "row": "SI-E1"
+        },
+        "status": "external",
+        "url_expression": "RELEASES",
+        "wrapper": null
+      },
+      "content_hash": "sha256:2d5f7dbc791c323a8ec2c7f26358455b7af5272d81b494d8fb1d2b10e236b05c",
+      "file": "caller/src/clients.rs",
+      "identity": "client_call:caller/src/clients.rs#releases.GET%20RELEASES",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET RELEASES",
+      "qualified_name": "releases.GET RELEASES",
+      "span": {
+        "end_column": 32,
+        "end_line": 31,
+        "start_column": 4,
+        "start_line": 31
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "INVENTORY_URL",
+        "base_expression": "std::env::var(\"INVENTORY_URL\")",
+        "language": "rust",
+        "library": "reqwest",
+        "method": "DELETE",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "unmatched",
+            "template": "/items/7"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)",
+            "the environment variable `INVENTORY_URL` has the value Compose file `compose.yml` sets for service `caller` (`inventory`), naming service `inventory`"
+          ],
+          "endpoint": "inventory",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:6"
+        },
+        "status": "unmatched",
+        "url_expression": "format!(\"{}/items/{}\", std::env::var(\"INVENTORY_URL\").unwrap(), 7)",
+        "wrapper": null
+      },
+      "content_hash": "sha256:4e7d9e1676888c2e936072730d0d90ba9c8c0bcd26d68fb2ff313aacb4d8c7f2",
+      "file": "caller/src/clients.rs",
+      "identity": "client_call:caller/src/clients.rs#remove.DELETE%20format%21%28%22%7B%7D%2Fitems%2F%7B%7D%22%2C%20std%3A%3Aenv%3A%3Avar%28%22INVENTORY_URL%22%29.unwrap%28%29%2C%207%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DELETE format!(\"{}/items/{}\", std::env::var(\"INVENTORY_URL\").unwrap(), 7)",
+      "qualified_name": "remove.DELETE format!(\"{}/items/{}\", std::env::var(\"INVENTORY_URL\").unwrap(), 7)",
+      "span": {
+        "end_column": 94,
+        "end_line": 75,
+        "start_column": 18,
+        "start_line": 75
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "external_host": "status.rust-lang.org",
+        "language": "rust",
+        "library": "reqwest",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "https://status.rust-lang.org",
+            "resolution": "evaluated",
+            "status": "external",
+            "template": "/api/v2/summary.json"
+          }
+        ],
+        "service_identity": {
+          "identity": "external_literal",
+          "row": "SI-E1"
+        },
+        "status": "external",
+        "url_expression": "url.as_str()",
+        "wrapper": null
+      },
+      "content_hash": "sha256:67f26d7c804448a1cced0914d59be334251c98bc78f9e97b3b13e0234a4a74ac",
+      "file": "caller/src/clients.rs",
+      "identity": "client_call:caller/src/clients.rs#status.GET%20url.as_str%28%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET url.as_str()",
+      "qualified_name": "status.GET url.as_str()",
+      "span": {
+        "end_column": 41,
+        "end_line": 37,
+        "start_column": 4,
+        "start_line": 37
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "rust",
+        "library": "reqwest",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:inventory/src/main.rs#GET%20%2Fhealth"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "match": "exact",
+            "origin": "http://inventory:8080",
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/health"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)"
+          ],
+          "endpoint": "inventory",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "concat!(\"http://inventory:8080\", \"/health\")",
+        "wrapper": null
+      },
+      "content_hash": "sha256:c3c51f0ead12e25311b44858c790f7de2757015bd6d0c9aa68ff3b8642257554",
+      "file": "caller/src/services.rs",
+      "identity": "client_call:caller/src/services.rs#build_info.GET%20concat%21%28%22http%3A%2F%2Finventory%3A8080%22%2C%20%22%2Fhealth%22%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET concat!(\"http://inventory:8080\", \"/health\")",
+      "qualified_name": "build_info.GET concat!(\"http://inventory:8080\", \"/health\")",
+      "span": {
+        "end_column": 70,
+        "end_line": 6,
+        "start_column": 12,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "BUILD_API",
+        "base_expression": "env!(\"BUILD_API\")",
+        "language": "rust",
+        "library": "reqwest",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/info"
+          }
+        ],
+        "service_identity": {
+          "reason": "env_value_not_found",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "env_value_not_found",
+        "url_expression": "format!(\"{}/info\", env!(\"BUILD_API\"))",
+        "wrapper": null
+      },
+      "content_hash": "sha256:1d2ee0d0d01ebe16f97a748ab7e7b283971a7d36ebcfea8206ef2fe105ccd285",
+      "file": "caller/src/services.rs",
+      "identity": "client_call:caller/src/services.rs#build_info.GET%20format%21%28%22%7B%7D%2Finfo%22%2C%20env%21%28%22BUILD_API%22%29%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET format!(\"{}/info\", env!(\"BUILD_API\"))",
+      "qualified_name": "build_info.GET format!(\"{}/info\", env!(\"BUILD_API\"))",
+      "span": {
+        "end_column": 64,
+        "end_line": 5,
+        "start_column": 12,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "rust",
+        "library": "reqwest",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "format!(\"http://inventory:8080/items/{:?}\", id)",
+        "wrapper": null
+      },
+      "content_hash": "sha256:5c9d86650bfaa094ea4d0f1e22bb3a9d83c4fccdf3002ec4dafb209956eb0e11",
+      "file": "caller/src/services.rs",
+      "identity": "client_call:caller/src/services.rs#debug_format.GET%20format%21%28%22http%3A%2F%2Finventory%3A8080%2Fitems%2F%7B%3A%3F%7D%22%2C%20id%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET format!(\"http://inventory:8080/items/{:?}\", id)",
+      "qualified_name": "debug_format.GET format!(\"http://inventory:8080/items/{:?}\", id)",
+      "span": {
+        "end_column": 74,
+        "end_line": 23,
+        "start_column": 12,
+        "start_line": 23
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "rust",
+        "library": "reqwest",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:inventory/src/main.rs#GET%20%2Fhealth"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "match": "exact",
+            "origin": "http://inventory:8080",
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/health"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)"
+          ],
+          "endpoint": "inventory",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "\"http://inventory:8080/api/../health\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:72977d76f863a6c0c37b6dba4b6dc67c2567f6ade0dc2d6f300eb833a063965b",
+      "file": "caller/src/services.rs",
+      "identity": "client_call:caller/src/services.rs#dots.GET%20%22http%3A%2F%2Finventory%3A8080%2Fapi%2F..%2Fhealth%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET \"http://inventory:8080/api/../health\"",
+      "qualified_name": "dots.GET \"http://inventory:8080/api/../health\"",
+      "span": {
+        "end_column": 64,
+        "end_line": 12,
+        "start_column": 12,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "rust",
+        "library": "ureq",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "\"http://inventory:8080/api/../health\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:5669480475695b2f23492155cae916c005c0b4f393c4a29c972dcb9b56129fec",
+      "file": "caller/src/services.rs",
+      "identity": "client_call:caller/src/services.rs#dots.GET%20%22http%3A%2F%2Finventory%3A8080%2Fapi%2F..%2Fhealth%22%402",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET \"http://inventory:8080/api/../health\"",
+      "qualified_name": "dots.GET \"http://inventory:8080/api/../health\"@2",
+      "span": {
+        "end_column": 67,
+        "end_line": 13,
+        "start_column": 12,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "rust",
+        "library": "reqwest",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "http://inventory:8080",
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "//users"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)"
+          ],
+          "endpoint": "inventory",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "path_double_slash",
+        "url_expression": "format!(\"{}/users\", \"http://inventory:8080/\")",
+        "wrapper": null
+      },
+      "content_hash": "sha256:aa6097db5a4147d07fe5408ea034b920c23d27611ba15ec19768025fd7a1e79c",
+      "file": "caller/src/services.rs",
+      "identity": "client_call:caller/src/services.rs#double_slash.GET%20format%21%28%22%7B%7D%2Fusers%22%2C%20%22http%3A%2F%2Finventory%3A8080%2F%22%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET format!(\"{}/users\", \"http://inventory:8080/\")",
+      "qualified_name": "double_slash.GET format!(\"{}/users\", \"http://inventory:8080/\")",
+      "span": {
+        "end_column": 72,
+        "end_line": 18,
+        "start_column": 12,
+        "start_line": 18
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "LEDGER_URL",
+        "base_expression": "std::env::var(\"LEDGER_URL\")",
+        "external_host": "api.stripe.com",
+        "language": "rust",
+        "library": "reqwest",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "external",
+            "template": "/v1/balance"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V12"
+          ],
+          "assumption_texts": [
+            "the environment variable `LEDGER_URL` has the value `compose.yml` gives it, naming external host `api.stripe.com`"
+          ],
+          "identity": "external_resolved",
+          "row": "SI-E2",
+          "source": "compose.yml:7"
+        },
+        "status": "external",
+        "url_expression": "base.join(\"/v1/balance\")?",
+        "wrapper": null
+      },
+      "content_hash": "sha256:91069e57534f0c2986910543206005a013eed506ad01ea8c718dad77772d0455",
+      "file": "caller/src/services.rs",
+      "identity": "client_call:caller/src/services.rs#ledger.GET%20base.join%28%22%2Fv1%2Fbalance%22%29%3F",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET base.join(\"/v1/balance\")?",
+      "qualified_name": "ledger.GET base.join(\"/v1/balance\")?",
+      "span": {
+        "end_column": 49,
+        "end_line": 39,
+        "start_column": 4,
+        "start_line": 39
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "rust",
+        "library": "reqwest",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "https://api.example.net",
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/private"
+          }
+        ],
+        "service_identity": {
+          "reason": "placeholder_host",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "placeholder_host",
+        "url_expression": "\"https://{redacted}@api.example.net/private\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:b19fd40ec16e2b786b738ba1d18a81387675b84b224d03a53233c71b81f8fbd1",
+      "file": "caller/src/services.rs",
+      "identity": "client_call:caller/src/services.rs#planted.GET%20%22https%3A%2F%2F%7Bredacted%7D%40api.example.net%2Fprivate%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET \"https://{redacted}@api.example.net/private\"",
+      "qualified_name": "planted.GET \"https://{redacted}@api.example.net/private\"",
+      "span": {
+        "end_column": 83,
+        "end_line": 29,
+        "start_column": 12,
+        "start_line": 29
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "API_TOKEN_URL",
+        "base_expression": "std::env::var(\"API_TOKEN_URL\")",
+        "language": "rust",
+        "library": "reqwest",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "unplaced",
+            "template": "/v1/check"
+          }
+        ],
+        "service_identity": {
+          "reason": "env_value_not_found",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "env_value_not_found",
+        "url_expression": "format!(\"{}/v1/check\", token)",
+        "wrapper": null
+      },
+      "content_hash": "sha256:ecfc014f940eb1e628f5a2918ffb54b65087ca211307ca20714f3b075996664a",
+      "file": "caller/src/services.rs",
+      "identity": "client_call:caller/src/services.rs#planted.GET%20format%21%28%22%7B%7D%2Fv1%2Fcheck%22%2C%20token%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET format!(\"{}/v1/check\", token)",
+      "qualified_name": "planted.GET format!(\"{}/v1/check\", token)",
+      "span": {
+        "end_column": 56,
+        "end_line": 31,
+        "start_column": 12,
+        "start_line": 31
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "host": "api.github.com"
+      },
+      "content_hash": "sha256:6028893ee9c8b0d600de0e7a62afe46ad8601218101625db09df6dc56884b52d",
+      "file": ".",
+      "identity": "external_system:.#api.github.com",
+      "kind": "external_system",
+      "level": 1,
+      "name": "api.github.com",
+      "qualified_name": "api.github.com",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "host": "api.stripe.com"
+      },
+      "content_hash": "sha256:628187c5d070372151dc90bae36d273e1555021c7775d4cf81deab67203dcd58",
+      "file": ".",
+      "identity": "external_system:.#api.stripe.com",
+      "kind": "external_system",
+      "level": 1,
+      "name": "api.stripe.com",
+      "qualified_name": "api.stripe.com",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "host": "status.rust-lang.org"
+      },
+      "content_hash": "sha256:49ac00abc4175bbc7818fe4aedfc9486b59ca2a93afc159575a38b454efd105e",
+      "file": ".",
+      "identity": "external_system:.#status.rust-lang.org",
+      "kind": "external_system",
+      "level": 1,
+      "name": "status.rust-lang.org",
+      "qualified_name": "status.rust-lang.org",
+      "type": "node"
+    }
+  ]
+}

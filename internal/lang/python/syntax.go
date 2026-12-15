@@ -306,6 +306,9 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 	// handler registrations in every file.
 	shape := newShapeCapture(p, out.Imports)
 	queries := newQueryCapture(out.Imports)
+	// Gates OG and OL: outbound HTTP call syntax (ADR 0107).
+	outbound := newOutboundCapture(out.Imports)
+	outbound.prepare(root)
 	// constants maps a module-level assignment's span to the constant node
 	// the extractor emitted for it: the owner of a query in its initialiser.
 	constants := map[contract.Span]string{}
@@ -380,6 +383,18 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 							queries.parameter(child, c)
 						}
 					}
+					if !class {
+						switch c.Kind {
+						case "keyword_separator", "list_splat_pattern":
+							// The parameters after a bare `*` or `*args` are
+							// keyword-only.
+							if p.Scopes[child].KeywordOnlyAt == 0 {
+								p.Scopes[child].KeywordOnlyAt = len(p.Scopes[child].Parameters) + 1
+							}
+						case "positional_separator":
+							p.Scopes[child].PositionalOnly = len(p.Scopes[child].Parameters)
+						}
+					}
 					if !class && p.FastAPIDependencies {
 						if d, ok := dependencyParameter(c); ok {
 							p.Scopes[child].Dependencies = append(p.Scopes[child].Dependencies, d)
@@ -449,6 +464,7 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 				models.assign(n, scope)
 			}
 			shape.assign(n, scope)
+			outbound.assign(n, scope, conditional, scope > 0 && !p.Scopes[scope].Class && p.Scopes[p.Scopes[scope].Parent].Class)
 		case "augmented_assignment", "named_expression", "for_statement", "for_in_clause":
 			left := n.Fields["left"]
 			if left == nil {
@@ -477,6 +493,7 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 			for _, name := range helperTargetNames(n.Fields["alias"]) {
 				bind(scope, name, facts.PythonBinding{})
 			}
+			outbound.with(n, scope, conditional)
 		case "global_statement":
 			if globals[scope] == nil {
 				globals[scope] = map[string]bool{}
@@ -500,6 +517,7 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 				models.call(n, scope, mctx)
 			}
 			queries.call(n, scope, mctx.owner)
+			outbound.call(n, scope, owner, ownerName, conditional || lazy > 0)
 			callee := n.Fields["function"]
 			if callee != nil && (callee.Kind == "identifier" || callee.Kind == "attribute") {
 				e := helperCallExpression(n)
@@ -576,6 +594,7 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 		p.Models = models.finish()
 	}
 	p.Shape = shape.finish()
+	p.Outbound = outbound.finish()
 	if found, annotations, ok := queries.finish(models != nil, p.Scopes); ok {
 		if p.Models == nil {
 			p.Models = &facts.PythonModels{Version: facts.PythonModelsVersion}

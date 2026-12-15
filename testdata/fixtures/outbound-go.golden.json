@@ -1,0 +1,1600 @@
+{
+  "Diagnostics": [
+    {
+      "code": "outbound_calls_unread",
+      "file": "proxy/proxy.go",
+      "message": "outbound HTTP calls not read (row OB-U): proxy_director_changed=1",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "outbound_calls_unread",
+      "file": "services/calls.go",
+      "message": "outbound HTTP calls not read (row OB-U): do_receiver_unknown=1, request_not_sent=1, request_not_stored=1",
+      "severity": "info",
+      "type": "diagnostic"
+    }
+  ],
+  "Edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 39,
+            "end_line": 85,
+            "start_column": 14,
+            "start_line": 85
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "fact",
+      "source": "client_call:services/calls.go#Items.GET%20u",
+      "target": "external_system:.#api.github.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 198,
+            "start_column": 8,
+            "start_line": 198
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "inferred",
+      "source": "client_call:services/calls.go#Mirror.GET%20u",
+      "target": "external_system:.#api.github.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 80,
+            "end_line": 208,
+            "start_column": 13,
+            "start_line": 208
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "inferred",
+      "source": "client_call:services/calls.go#Region.GET%20%22https%3A%2F%2Feu.api.github.com%2Fx%22",
+      "target": "external_system:.#eu.api.github.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 26,
+            "end_line": 29,
+            "start_column": 8,
+            "start_line": 29
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "fact",
+      "source": "client_call:services/calls.go#Releases.GET%20releases",
+      "target": "external_system:.#api.github.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 128,
+            "end_line": 107,
+            "start_column": 8,
+            "start_line": 107
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "fact",
+      "source": "client_call:services/calls.go#Webhook.POST%20%22https%3A%2F%2Fhooks.chat-relay.net%2Fservices%2FT0PLANT03%2FB0PLANT04%2F%7Bredacted%7D%22",
+      "target": "external_system:.#hooks.chat-relay.net",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "proxy/proxy.go",
+          "span": {
+            "end_column": 50,
+            "end_line": 17,
+            "start_column": 8,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:proxy/proxy.go#Routes",
+      "target": "client_call:proxy/proxy.go#Routes.PROXY%20target",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 34,
+            "end_line": 156,
+            "start_column": 8,
+            "start_line": 156
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Credentials",
+      "target": "client_call:services/calls.go#Credentials.GET%20db%2B%22%2Fv1%2Fadmin%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 117,
+            "start_column": 8,
+            "start_line": 117
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Fetch",
+      "target": "client_call:services/calls.go#Fetch.GET%20u",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 84,
+            "end_line": 222,
+            "start_column": 13,
+            "start_line": 222
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Handoff",
+      "target": "client_call:services/calls.go#Handoff.POST%20%22https%3A%2F%2Fapi.github.com%2Fhandoff%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 49,
+            "end_line": 94,
+            "start_column": 8,
+            "start_line": 94
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Health",
+      "target": "client_call:services/calls.go#Health.HEAD%20%22http%3A%2F%2Flocalhost%3A8080%2Fhealth%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 39,
+            "end_line": 85,
+            "start_column": 14,
+            "start_line": 85
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Items",
+      "target": "client_call:services/calls.go#Items.GET%20u",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 41,
+            "end_line": 182,
+            "start_column": 14,
+            "start_line": 182
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Late",
+      "target": "client_call:services/calls.go#Late.GET%20base%2B%22%2Fv1%2Flate%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 75,
+            "end_line": 172,
+            "start_column": 14,
+            "start_line": 172
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Local",
+      "target": "client_call:services/calls.go#Local.POST%20%22https%3A%2F%2Fhooks.example.com%2Fnotify%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 198,
+            "start_column": 8,
+            "start_line": 198
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Mirror",
+      "target": "client_call:services/calls.go#Mirror.GET%20u",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 77,
+            "end_line": 38,
+            "start_column": 8,
+            "start_line": 38
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Orders",
+      "target": "client_call:services/calls.go#Orders.POST%20base%2BordersPath",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 69,
+            "end_line": 112,
+            "start_column": 8,
+            "start_line": 112
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Payment",
+      "target": "client_call:services/calls.go#Payment.GET%20%22http%3A%2F%2F%22%2Bos.Getenv%28%22PAYMENT_HOST%22%29%2B%22%3A8080%2Fpay%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 70,
+            "end_line": 122,
+            "start_column": 8,
+            "start_line": 122
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Quoted",
+      "target": "client_call:services/calls.go#Quoted.GET%20fmt.Sprintf%28%22https%3A%2F%2Fapi.github.com%2Fusers%2F%25q%22%2Cname%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 80,
+            "end_line": 208,
+            "start_column": 13,
+            "start_line": 208
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Region",
+      "target": "client_call:services/calls.go#Region.GET%20%22https%3A%2F%2Feu.api.github.com%2Fx%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 79,
+            "end_line": 210,
+            "start_column": 13,
+            "start_line": 210
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Region",
+      "target": "client_call:services/calls.go#Region.GET%20os.Getenv%28%22REGION_URL%22%29%2B%22%2Fx%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 26,
+            "end_line": 29,
+            "start_column": 8,
+            "start_line": 29
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Releases",
+      "target": "client_call:services/calls.go#Releases.GET%20releases",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 34,
+            "end_line": 147,
+            "start_column": 8,
+            "start_line": 147
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Secret",
+      "target": "client_call:services/calls.go#Secret.GET%20key%2B%22%2Fv1%2Fping%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 107,
+            "end_line": 47,
+            "start_column": 13,
+            "start_line": 47
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Ship",
+      "target": "client_call:services/calls.go#Ship.POST%20fmt.Sprintf%28%22%25s%2Fship%2F%25d%22%2Cshipping%2Cid%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 128,
+            "end_line": 107,
+            "start_column": 8,
+            "start_line": 107
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Webhook",
+      "target": "client_call:services/calls.go#Webhook.POST%20%22https%3A%2F%2Fhooks.chat-relay.net%2Fservices%2FT0PLANT03%2FB0PLANT04%2F%7Bredacted%7D%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 72,
+            "end_line": 100,
+            "start_column": 8,
+            "start_line": 100
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/calls.go#Withheld",
+      "target": "client_call:services/calls.go#Withheld.GET%20%22https%3A%2F%2F%7Bredacted%7D%40api.example.net%2Fprivate%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 76,
+            "end_line": 62,
+            "start_column": 13,
+            "start_line": 62
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "method:services/calls.go#Client.Inventory",
+      "target": "client_call:services/calls.go#Client.Inventory.GET%20%22http%3A%2F%2Finventory%3A9000%2Fstock%2F%22%2Bsku",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 51,
+            "end_line": 75,
+            "start_column": 8,
+            "start_line": 75
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "method:services/calls.go#Client.Status",
+      "target": "client_call:services/calls.go#Client.Status.GET%20c.settings.BaseURL%2B%22%2Fv1%2Fstatus%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/calls.go",
+          "span": {
+            "end_column": 80,
+            "end_line": 133,
+            "start_column": 13,
+            "start_line": 133
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "method:services/calls.go#Client.ThroughDoer",
+      "target": "client_call:services/calls.go#Client.ThroughDoer.DELETE%20%22https%3A%2F%2Fapi.github.com%2Fx%22",
+      "type": "edge"
+    }
+  ],
+  "Nodes": [
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "gateway_route": {
+          "forwarded_prefix": "/base/",
+          "pattern": "/api/",
+          "route": "route:proxy/proxy.go#ANY%20%2Fapi%2F",
+          "row": "OB-GO6",
+          "strip_prefix": "/api"
+        },
+        "language": "go",
+        "library": "net/http/httputil",
+        "method": null,
+        "method_expression": "(any)",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "http://backend:8080",
+            "resolution": "evaluated",
+            "status": "unplaced",
+            "template": "/base/{*}"
+          }
+        ],
+        "service_identity": {
+          "reason": "host_not_a_service",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "host_not_a_service",
+        "url_expression": "target",
+        "wrapper": null
+      },
+      "content_hash": "sha256:f545eb044619b428e3540aac9fb2a17c861ca3dbf72cdbe729a0d76a65e2ff67",
+      "file": "proxy/proxy.go",
+      "identity": "client_call:proxy/proxy.go#Routes.PROXY%20target",
+      "kind": "client_call",
+      "level": 4,
+      "name": "PROXY target",
+      "qualified_name": "Routes.PROXY target",
+      "span": {
+        "end_column": 50,
+        "end_line": 17,
+        "start_column": 8,
+        "start_line": 17
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "http://inventory:9000",
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/stock/{}"
+          }
+        ],
+        "service_identity": {
+          "reason": "host_not_a_service",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "host_not_a_service",
+        "url_expression": "\"http://inventory:9000/stock/\"+sku",
+        "wrapper": null
+      },
+      "content_hash": "sha256:f4f1a56eb9b1b65af85a678b6a4b88cdaca04431e585afe581fd148b4a91d8d1",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Client.Inventory.GET%20%22http%3A%2F%2Finventory%3A9000%2Fstock%2F%22%2Bsku",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET \"http://inventory:9000/stock/\"+sku",
+      "qualified_name": "Client.Inventory.GET \"http://inventory:9000/stock/\"+sku",
+      "span": {
+        "end_column": 76,
+        "end_line": 62,
+        "start_column": 13,
+        "start_line": 62
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "c.settings.BaseURL",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/v1/status"
+          }
+        ],
+        "service_identity": {
+          "reason": "base_not_read",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "base_not_read",
+        "url_expression": "c.settings.BaseURL+\"/v1/status\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:2f08867658bc19c970dedd05b98660ba387729c5a7ca268b5f9590705c946e54",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Client.Status.GET%20c.settings.BaseURL%2B%22%2Fv1%2Fstatus%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET c.settings.BaseURL+\"/v1/status\"",
+      "qualified_name": "Client.Status.GET c.settings.BaseURL+\"/v1/status\"",
+      "span": {
+        "end_column": 51,
+        "end_line": 75,
+        "start_column": 8,
+        "start_line": 75
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "client_expression": "c.doer",
+        "language": "go",
+        "library": "net/http",
+        "method": "DELETE",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "https://api.github.com",
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/x"
+          }
+        ],
+        "service_identity": {
+          "reason": "client_not_read",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "client_not_read",
+        "url_expression": "\"https://api.github.com/x\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:d87b283f50c222c57e96ef49313ce5fabbafc1aa92fd34e2b1647935a6da5e6c",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Client.ThroughDoer.DELETE%20%22https%3A%2F%2Fapi.github.com%2Fx%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DELETE \"https://api.github.com/x\"",
+      "qualified_name": "Client.ThroughDoer.DELETE \"https://api.github.com/x\"",
+      "span": {
+        "end_column": 80,
+        "end_line": 133,
+        "start_column": 13,
+        "start_line": 133
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "ADMIN_URL",
+        "base_env_default": "http://{redacted}@admin:9000",
+        "base_expression": "os.Getenv(\"ADMIN_URL\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "unplaced",
+            "template": "/v1/admin"
+          }
+        ],
+        "service_identity": {
+          "reason": "env_value_not_found",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "env_value_not_found",
+        "url_expression": "db+\"/v1/admin\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:f3c6a230bcea927789020daa32da855c8d6877c62cf44ef246088aaaf0e76215",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Credentials.GET%20db%2B%22%2Fv1%2Fadmin%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET db+\"/v1/admin\"",
+      "qualified_name": "Credentials.GET db+\"/v1/admin\"",
+      "span": {
+        "end_column": 34,
+        "end_line": 156,
+        "start_column": 8,
+        "start_line": 156
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "u",
+        "wrapper": null
+      },
+      "content_hash": "sha256:abe7749e4dc8e14f32e5e12b352578f8e8a270bf24d1e658cbab24831f22898a",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Fetch.GET%20u",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET u",
+      "qualified_name": "Fetch.GET u",
+      "span": {
+        "end_column": 19,
+        "end_line": 117,
+        "start_column": 8,
+        "start_line": 117
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "helper": "send",
+        "language": "go",
+        "library": "net/http",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "https://api.github.com",
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/handoff"
+          }
+        ],
+        "service_identity": {
+          "reason": "request_passed_to_helper",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "request_passed_to_helper",
+        "url_expression": "\"https://api.github.com/handoff\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:78801684e168a33e4dd845b613bbd3ba1ea0e91f0dba69a84c23b5c31c5da24e",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Handoff.POST%20%22https%3A%2F%2Fapi.github.com%2Fhandoff%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST \"https://api.github.com/handoff\"",
+      "qualified_name": "Handoff.POST \"https://api.github.com/handoff\"",
+      "span": {
+        "end_column": 84,
+        "end_line": 222,
+        "start_column": 13,
+        "start_line": 222
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "go",
+        "library": "net/http",
+        "method": "HEAD",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "http://localhost:8080",
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/health"
+          }
+        ],
+        "service_identity": {
+          "reason": "local_port_not_unique",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "local_port_not_unique",
+        "url_expression": "\"http://localhost:8080/health\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:fbc0516b7960ac60fc163acc5e7030cd33edd2b2065022323cb937ba0e0b3a2d",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Health.HEAD%20%22http%3A%2F%2Flocalhost%3A8080%2Fhealth%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "HEAD \"http://localhost:8080/health\"",
+      "qualified_name": "Health.HEAD \"http://localhost:8080/health\"",
+      "span": {
+        "end_column": 49,
+        "end_line": 94,
+        "start_column": 8,
+        "start_line": 94
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "external_host": "api.github.com",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "https://api.github.com",
+            "resolution": "evaluated",
+            "status": "external",
+            "template": "/api/v2/items"
+          }
+        ],
+        "service_identity": {
+          "identity": "external_literal",
+          "row": "SI-E1"
+        },
+        "status": "external",
+        "url_expression": "u",
+        "wrapper": null
+      },
+      "content_hash": "sha256:1025fc3b7bd28d5346eca431c429a27c7616f365cf22eab4246481c4b9ebec17",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Items.GET%20u",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET u",
+      "qualified_name": "Items.GET u",
+      "span": {
+        "end_column": 39,
+        "end_line": 85,
+        "start_column": 14,
+        "start_line": 85
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "base",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/v1/late"
+          }
+        ],
+        "service_identity": {
+          "reason": "base_not_read",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "base_not_read",
+        "url_expression": "base+\"/v1/late\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:8a1043e08b208986d2cb00d003e46ae0bb50f1dc40df6f41d7e7aaef9ab55212",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Late.GET%20base%2B%22%2Fv1%2Flate%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET base+\"/v1/late\"",
+      "qualified_name": "Late.GET base+\"/v1/late\"",
+      "span": {
+        "end_column": 41,
+        "end_line": 182,
+        "start_column": 14,
+        "start_line": 182
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "go",
+        "library": "net/http",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "https://hooks.example.com",
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/notify"
+          }
+        ],
+        "service_identity": {
+          "reason": "placeholder_host",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "placeholder_host",
+        "url_expression": "\"https://hooks.example.com/notify\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:b12923b85eef5902a08fae68520382591431261d1b0aaf1239202b61e52dd421",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Local.POST%20%22https%3A%2F%2Fhooks.example.com%2Fnotify%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST \"https://hooks.example.com/notify\"",
+      "qualified_name": "Local.POST \"https://hooks.example.com/notify\"",
+      "span": {
+        "end_column": 75,
+        "end_line": 172,
+        "start_column": 14,
+        "start_line": 172
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "base": "none",
+            "branch": {
+              "arm": 1,
+              "arms": 2,
+              "line": 193
+            },
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": true,
+            "external_host": "api.github.com",
+            "match": null,
+            "origin": "https://api.github.com",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V19"
+              ],
+              "assumption_texts": [
+                "the branch at `services/calls.go:193` that picks `api.github.com` runs on some executions"
+              ],
+              "identity": "external_literal",
+              "row": "SI-E1"
+            },
+            "status": "external",
+            "template": "/fast"
+          },
+          {
+            "base": "unresolved",
+            "base_env": "MIRROR_URL",
+            "base_expression": "os.Getenv(\"MIRROR_URL\")",
+            "branch": {
+              "arm": 2,
+              "arms": 2,
+              "line": 193
+            },
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": true,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "reason": "env_value_not_found",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "template": "/slow",
+            "unplaced_reason": "env_value_not_found"
+          }
+        ],
+        "status": "external",
+        "url_expression": "u",
+        "wrapper": null
+      },
+      "content_hash": "sha256:abe7749e4dc8e14f32e5e12b352578f8e8a270bf24d1e658cbab24831f22898a",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Mirror.GET%20u",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET u",
+      "qualified_name": "Mirror.GET u",
+      "span": {
+        "end_column": 19,
+        "end_line": 198,
+        "start_column": 8,
+        "start_line": 198
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "ORDERS_URL",
+        "base_env_default": "http://orders:8080",
+        "base_expression": "os.Getenv(\"ORDERS_URL\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "unplaced",
+            "template": "/v1/orders"
+          }
+        ],
+        "service_identity": {
+          "reason": "env_value_not_found",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "env_value_not_found",
+        "url_expression": "base+ordersPath",
+        "wrapper": null
+      },
+      "content_hash": "sha256:9104d8423d91599ea798aa86d5a9593006f512fd38df53aad3d748070f4f8843",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Orders.POST%20base%2BordersPath",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST base+ordersPath",
+      "qualified_name": "Orders.POST base+ordersPath",
+      "span": {
+        "end_column": 77,
+        "end_line": 38,
+        "start_column": 8,
+        "start_line": 38
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "composed",
+        "authority_host_env": "PAYMENT_HOST",
+        "authority_port": "8080",
+        "base": "unresolved",
+        "base_expression": "http://{os.Getenv(\"PAYMENT_HOST\")}:8080",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/pay"
+          }
+        ],
+        "service_identity": {
+          "reason": "env_value_not_found",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "env_value_not_found",
+        "url_expression": "\"http://\"+os.Getenv(\"PAYMENT_HOST\")+\":8080/pay\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:aeae5d78ddff6a9863e8909603c0a7aa7466d8f42195c9f656c59b67bfb64a34",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Payment.GET%20%22http%3A%2F%2F%22%2Bos.Getenv%28%22PAYMENT_HOST%22%29%2B%22%3A8080%2Fpay%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET \"http://\"+os.Getenv(\"PAYMENT_HOST\")+\":8080/pay\"",
+      "qualified_name": "Payment.GET \"http://\"+os.Getenv(\"PAYMENT_HOST\")+\":8080/pay\"",
+      "span": {
+        "end_column": 69,
+        "end_line": 112,
+        "start_column": 8,
+        "start_line": 112
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "fmt.Sprintf(\"https://api.github.com/users/%q\",name)",
+        "wrapper": null
+      },
+      "content_hash": "sha256:749541b32172847e760e7b7cecf5933516c37b6e1f1256276fa7511220600d0e",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Quoted.GET%20fmt.Sprintf%28%22https%3A%2F%2Fapi.github.com%2Fusers%2F%25q%22%2Cname%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET fmt.Sprintf(\"https://api.github.com/users/%q\",name)",
+      "qualified_name": "Quoted.GET fmt.Sprintf(\"https://api.github.com/users/%q\",name)",
+      "span": {
+        "end_column": 70,
+        "end_line": 122,
+        "start_column": 8,
+        "start_line": 122
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "external_host": "eu.api.github.com",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "base": "none",
+            "branch": {
+              "arm": 1,
+              "arms": 2,
+              "line": 206
+            },
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": true,
+            "external_host": "eu.api.github.com",
+            "match": null,
+            "origin": "https://eu.api.github.com",
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "SI-V19"
+              ],
+              "assumption_texts": [
+                "the branch at `services/calls.go:206` that picks `eu.api.github.com` runs on some executions"
+              ],
+              "identity": "external_literal",
+              "row": "SI-E1"
+            },
+            "status": "external",
+            "template": "/x"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V19"
+          ],
+          "assumption_texts": [
+            "the branch at `services/calls.go:206` that picks `eu.api.github.com` runs on some executions"
+          ],
+          "identity": "external_literal",
+          "row": "SI-E1"
+        },
+        "status": "external",
+        "url_expression": "\"https://eu.api.github.com/x\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:e9db02b8ace224a982baed4ccf7494dc5be237ccbed4488487453dab2ba00a6c",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Region.GET%20%22https%3A%2F%2Feu.api.github.com%2Fx%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET \"https://eu.api.github.com/x\"",
+      "qualified_name": "Region.GET \"https://eu.api.github.com/x\"",
+      "span": {
+        "end_column": 80,
+        "end_line": 208,
+        "start_column": 13,
+        "start_line": 208
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "REGION_URL",
+        "base_expression": "os.Getenv(\"REGION_URL\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "base": "unresolved",
+            "base_env": "REGION_URL",
+            "base_expression": "os.Getenv(\"REGION_URL\")",
+            "branch": {
+              "arm": 2,
+              "arms": 2,
+              "line": 206
+            },
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": true,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "reason": "env_value_not_found",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "template": "/x",
+            "unplaced_reason": "env_value_not_found"
+          }
+        ],
+        "service_identity": {
+          "reason": "env_value_not_found",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "env_value_not_found",
+        "url_expression": "os.Getenv(\"REGION_URL\")+\"/x\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:f8b3a1e3597835ef3985c53cb9271188506be24d12e5553ab9c0ccfb069970f0",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Region.GET%20os.Getenv%28%22REGION_URL%22%29%2B%22%2Fx%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET os.Getenv(\"REGION_URL\")+\"/x\"",
+      "qualified_name": "Region.GET os.Getenv(\"REGION_URL\")+\"/x\"",
+      "span": {
+        "end_column": 79,
+        "end_line": 210,
+        "start_column": 13,
+        "start_line": 210
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "external_host": "api.github.com",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "https://api.github.com",
+            "resolution": "constant",
+            "status": "external",
+            "template": "/repos/acme/app/releases"
+          }
+        ],
+        "service_identity": {
+          "identity": "external_literal",
+          "row": "SI-E1"
+        },
+        "status": "external",
+        "url_expression": "releases",
+        "wrapper": null
+      },
+      "content_hash": "sha256:526b3f9c673fdac57bd98f72aed9edeac2fec5f223793b1c892f43c1f23c1415",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Releases.GET%20releases",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET releases",
+      "qualified_name": "Releases.GET releases",
+      "span": {
+        "end_column": 26,
+        "end_line": 29,
+        "start_column": 8,
+        "start_line": 29
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "SERVICE_API_KEY",
+        "base_expression": "os.Getenv(\"SERVICE_API_KEY\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "unplaced",
+            "template": "/v1/ping"
+          }
+        ],
+        "service_identity": {
+          "reason": "env_value_not_found",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "env_value_not_found",
+        "url_expression": "key+\"/v1/ping\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:b658179de4f9afd3991213d85d841949cac1491d934d3bfd4afbd60cf8456300",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Secret.GET%20key%2B%22%2Fv1%2Fping%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET key+\"/v1/ping\"",
+      "qualified_name": "Secret.GET key+\"/v1/ping\"",
+      "span": {
+        "end_column": 34,
+        "end_line": 147,
+        "start_column": 8,
+        "start_line": 147
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "SHIPPING_ADDR",
+        "base_env_default": "http://shipping:7000",
+        "base_expression": "os.LookupEnv(\"SHIPPING_ADDR\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "unplaced",
+            "template": "/ship/{}"
+          }
+        ],
+        "service_identity": {
+          "reason": "env_value_not_found",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "env_value_not_found",
+        "url_expression": "fmt.Sprintf(\"%s/ship/%d\",shipping,id)",
+        "wrapper": null
+      },
+      "content_hash": "sha256:14a16cca2fbe50b208b14d4f608686612743448f4a188ca6dfd9a6b6a3d16f6d",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Ship.POST%20fmt.Sprintf%28%22%25s%2Fship%2F%25d%22%2Cshipping%2Cid%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST fmt.Sprintf(\"%s/ship/%d\",shipping,id)",
+      "qualified_name": "Ship.POST fmt.Sprintf(\"%s/ship/%d\",shipping,id)",
+      "span": {
+        "end_column": 107,
+        "end_line": 47,
+        "start_column": 13,
+        "start_line": 47
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "external_host": "hooks.chat-relay.net",
+        "language": "go",
+        "library": "net/http",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "https://hooks.chat-relay.net",
+            "resolution": "literal",
+            "status": "external",
+            "template": "/services/T0PLANT03/B0PLANT04/{redacted}"
+          }
+        ],
+        "service_identity": {
+          "identity": "external_literal",
+          "row": "SI-E1"
+        },
+        "status": "external",
+        "url_expression": "\"https://hooks.chat-relay.net/services/T0PLANT03/B0PLANT04/{redacted}\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:b5898196a20b083aae910ffada1c3bace66a311c760be3a4cf7d52eaf568717b",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Webhook.POST%20%22https%3A%2F%2Fhooks.chat-relay.net%2Fservices%2FT0PLANT03%2FB0PLANT04%2F%7Bredacted%7D%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST \"https://hooks.chat-relay.net/services/T0PLANT03/B0PLANT04/{redacted}\"",
+      "qualified_name": "Webhook.POST \"https://hooks.chat-relay.net/services/T0PLANT03/B0PLANT04/{redacted}\"",
+      "span": {
+        "end_column": 128,
+        "end_line": 107,
+        "start_column": 8,
+        "start_line": 107
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "https://api.example.net",
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/private"
+          }
+        ],
+        "service_identity": {
+          "reason": "placeholder_host",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "placeholder_host",
+        "url_expression": "\"https://{redacted}@api.example.net/private\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:fa909a85763ac34b7a46d03ad28f5b6df00fe2afb5f9d79d95ae6a2345f2b044",
+      "file": "services/calls.go",
+      "identity": "client_call:services/calls.go#Withheld.GET%20%22https%3A%2F%2F%7Bredacted%7D%40api.example.net%2Fprivate%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET \"https://{redacted}@api.example.net/private\"",
+      "qualified_name": "Withheld.GET \"https://{redacted}@api.example.net/private\"",
+      "span": {
+        "end_column": 72,
+        "end_line": 100,
+        "start_column": 8,
+        "start_line": 100
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "host": "api.github.com"
+      },
+      "content_hash": "sha256:6028893ee9c8b0d600de0e7a62afe46ad8601218101625db09df6dc56884b52d",
+      "file": ".",
+      "identity": "external_system:.#api.github.com",
+      "kind": "external_system",
+      "level": 1,
+      "name": "api.github.com",
+      "qualified_name": "api.github.com",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "host": "eu.api.github.com"
+      },
+      "content_hash": "sha256:05821d0c40354228d90a349090fe7dfd801a20efcc221bf053f3f32526ecb577",
+      "file": ".",
+      "identity": "external_system:.#eu.api.github.com",
+      "kind": "external_system",
+      "level": 1,
+      "name": "eu.api.github.com",
+      "qualified_name": "eu.api.github.com",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "host": "hooks.chat-relay.net"
+      },
+      "content_hash": "sha256:7279492ffdace7a8f88d3511a8a207c95147070a8adbeae614f4506ad99ed822",
+      "file": ".",
+      "identity": "external_system:.#hooks.chat-relay.net",
+      "kind": "external_system",
+      "level": 1,
+      "name": "hooks.chat-relay.net",
+      "qualified_name": "hooks.chat-relay.net",
+      "type": "node"
+    }
+  ]
+}

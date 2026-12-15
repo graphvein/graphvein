@@ -1,0 +1,2137 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "importlib"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            16
+          ]
+        },
+        {
+          "Import": 2,
+          "Kind": "import",
+          "Names": [
+            "gc"
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            9
+          ]
+        },
+        {
+          "Import": 3,
+          "Kind": "import",
+          "Names": [
+            "sys"
+          ],
+          "Span": [
+            3,
+            0,
+            3,
+            10
+          ]
+        },
+        {
+          "Import": 4,
+          "Kind": "import",
+          "Names": [
+            "click"
+          ],
+          "Span": [
+            5,
+            0,
+            5,
+            12
+          ]
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "cli"
+          ],
+          "Op": "=",
+          "Span": [
+            7,
+            0,
+            7,
+            19
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "plugin"
+          ],
+          "Op": "=",
+          "Span": [
+            18,
+            0,
+            18,
+            31
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 14
+          }
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "frame"
+          ],
+          "Op": "=",
+          "Span": [
+            20,
+            0,
+            20,
+            24
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 16
+          }
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "Command"
+          ],
+          "Op": "=",
+          "Span": [
+            23,
+            0,
+            23,
+            58
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 18
+          }
+        },
+        {
+          "Func": 2,
+          "Kind": "function",
+          "Names": [
+            "__getattr__"
+          ],
+          "Span": [
+            29,
+            0,
+            30,
+            33
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          31,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "Group",
+              "Object": {
+                "Kind": "ident",
+                "Name": "click"
+              }
+            }
+          },
+          "Hash": "sha256:800cc15126ed68939a5c753060ff661c4b57685fb58ba1de1a35c024ff298f46",
+          "Span": [
+            7,
+            6,
+            7,
+            19
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "cli.add_command(x)"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "exec"
+            }
+          },
+          "Hash": "sha256:391cafb5e280c6e339f026995a62f145ac7e5d15c512bf58bf4e58a3badece4d",
+          "Span": [
+            8,
+            0,
+            8,
+            26
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "source"
+              },
+              {
+                "Args": [
+                  {
+                    "Args": [
+                      {
+                        "Kind": "string",
+                        "Value": "cli"
+                      },
+                      {
+                        "Kind": "ident",
+                        "Name": "cli"
+                      }
+                    ],
+                    "Kind": "pair"
+                  }
+                ],
+                "Kind": "dict"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "eval"
+            }
+          },
+          "Hash": "sha256:fbeeeb82ce51b01a3fc19354a06d3464faafca0d387bd724cfb376f4b0b14e3a",
+          "Span": [
+            9,
+            0,
+            9,
+            26
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "code"
+              },
+              {
+                "Kind": "ref",
+                "Ref": 5
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "exec"
+            }
+          },
+          "Hash": "sha256:52feec3121a94327aeeb3466252944013890d6f991025ebc1fcacf0848b3357a",
+          "Span": [
+            10,
+            0,
+            10,
+            21
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "globals"
+            }
+          },
+          "Hash": "sha256:00c40beb73034e4af6ee0074f0e3a6e96735510c01896968d92ec654e8fc9c68",
+          "Span": [
+            10,
+            11,
+            10,
+            20
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "cli"
+              },
+              {
+                "Kind": "ident",
+                "Name": "name"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "getattr"
+            }
+          },
+          "Hash": "sha256:3a8c3411e1d67c0004c1364115459b15041fec652462af23f31e37c74b8d7308",
+          "Span": [
+            11,
+            0,
+            11,
+            18
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "command"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ref",
+              "Ref": 6
+            }
+          },
+          "Hash": "sha256:7cedf9923df0a280a041002d5e14ae23b9a27eb38ce9407f641a9283487ea2d8",
+          "Span": [
+            11,
+            0,
+            11,
+            27
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "cli"
+              },
+              {
+                "Kind": "string",
+                "Value": "add_command"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "getattr"
+            }
+          },
+          "Hash": "sha256:2ae0ef5d3cf1b78abc1dd13c38cbb351199d5c69e5832c6a6d6c9326fefca647",
+          "Span": [
+            12,
+            0,
+            12,
+            27
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "command"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ref",
+              "Ref": 8
+            }
+          },
+          "Hash": "sha256:a7d95de0dbd53e5340e00ae8dc5eeb125a6ad3d729045fee338b71802dddad22",
+          "Span": [
+            12,
+            0,
+            12,
+            36
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Index": {
+                  "Kind": "ident",
+                  "Name": "__name__"
+                },
+                "Kind": "index",
+                "Object": {
+                  "Kind": "attr",
+                  "Name": "modules",
+                  "Object": {
+                    "Kind": "ident",
+                    "Name": "sys"
+                  }
+                }
+              },
+              {
+                "Kind": "string",
+                "Value": "cli"
+              },
+              {
+                "Kind": "ident",
+                "Name": "other"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "setattr"
+            }
+          },
+          "Hash": "sha256:495b79745d68395571eeaba42a138d5225a8633134319a53752eb0d87ed665b7",
+          "Span": [
+            13,
+            0,
+            13,
+            44
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "globals"
+            }
+          },
+          "Hash": "sha256:00c40beb73034e4af6ee0074f0e3a6e96735510c01896968d92ec654e8fc9c68",
+          "Span": [
+            14,
+            0,
+            14,
+            9
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "module"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "vars"
+            }
+          },
+          "Hash": "sha256:edb5fb03164d99f85ef87fbbec5370e397cc1daa976a84d63f05ab8c26fb105b",
+          "Span": [
+            15,
+            0,
+            15,
+            12
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Args": [
+                  {
+                    "Kind": "string",
+                    "Value": "p.plugins."
+                  },
+                  {
+                    "Kind": "ident",
+                    "Name": "name"
+                  }
+                ],
+                "Kind": "binary",
+                "Name": "+"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "import_module",
+              "Object": {
+                "Kind": "ident",
+                "Name": "importlib"
+              }
+            }
+          },
+          "Hash": "sha256:e2b77713f722e8f1df5de96651620cf7205162dbc6c06a3507d51d79a8c13b21",
+          "Span": [
+            17,
+            0,
+            17,
+            44
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "p.plugin"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "__import__"
+            }
+          },
+          "Hash": "sha256:7fac22e0efe7824d9be7273193d98c105ec1a7a42695f8229f3adf95869bc16b",
+          "Span": [
+            18,
+            9,
+            18,
+            31
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "module"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "reload",
+              "Object": {
+                "Kind": "ident",
+                "Name": "importlib"
+              }
+            }
+          },
+          "Hash": "sha256:653705b6aba12eca2f5bcdaf6d0f98d4725ad75e75b9e8599f92d1fcc4f1364e",
+          "Span": [
+            19,
+            0,
+            19,
+            24
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "number",
+                "Value": "1"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "_getframe",
+              "Object": {
+                "Kind": "ident",
+                "Name": "sys"
+              }
+            }
+          },
+          "Hash": "sha256:f0988fd60e14c5936c39c130ebd69ac6ff076859d1c52622f830bc1b0d6d4db7",
+          "Span": [
+            20,
+            8,
+            20,
+            24
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "get_objects",
+              "Object": {
+                "Kind": "ident",
+                "Name": "gc"
+              }
+            }
+          },
+          "Hash": "sha256:9c028805aa49c05431fccb1dfd43f4177f48c1f0827ba0c1d25330f47a0014d6",
+          "Span": [
+            22,
+            0,
+            22,
+            16
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "Command"
+              },
+              {
+                "Args": [
+                  {
+                    "Kind": "attr",
+                    "Name": "Command",
+                    "Object": {
+                      "Kind": "ident",
+                      "Name": "click"
+                    }
+                  }
+                ],
+                "Kind": "tuple"
+              },
+              {
+                "Args": [
+                  {
+                    "Args": [
+                      {
+                        "Kind": "string",
+                        "Value": "name"
+                      },
+                      {
+                        "Kind": "string",
+                        "Value": "x"
+                      }
+                    ],
+                    "Kind": "pair"
+                  }
+                ],
+                "Kind": "dict"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "type"
+            }
+          },
+          "Hash": "sha256:9f9575c414c31814ab6035e32b65c6fc843f3fa33ef4415cf23500258fd7fb7e",
+          "Span": [
+            23,
+            10,
+            23,
+            58
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "x"
+              },
+              {
+                "Kind": "string",
+                "Value": "f"
+              },
+              {
+                "Kind": "string",
+                "Value": "exec"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "compile"
+            }
+          },
+          "Hash": "sha256:082ae707d3e0c422641cc0bf5017b342bc55f766e13bf109db80bbfba1eca3cf",
+          "Span": [
+            25,
+            0,
+            25,
+            25
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "/elsewhere"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "append",
+              "Object": {
+                "Kind": "ident",
+                "Name": "__path__"
+              }
+            }
+          },
+          "Hash": "sha256:ffaee19164bd4ed3c8c1ea7232f55c18b7a259baacbd79d1c5926d8e92ebfa29",
+          "Span": [
+            26,
+            0,
+            26,
+            29
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            16
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            9
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            3,
+            0,
+            3,
+            10
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            5,
+            0,
+            5,
+            12
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            7,
+            0,
+            7,
+            19
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            8,
+            0,
+            8,
+            26
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            9,
+            0,
+            9,
+            26
+          ]
+        },
+        {
+          "Next": [
+            9
+          ],
+          "Span": [
+            10,
+            0,
+            10,
+            21
+          ]
+        },
+        {
+          "Next": [
+            10
+          ],
+          "Span": [
+            11,
+            0,
+            11,
+            27
+          ]
+        },
+        {
+          "Next": [
+            11
+          ],
+          "Span": [
+            12,
+            0,
+            12,
+            36
+          ]
+        },
+        {
+          "Next": [
+            12
+          ],
+          "Span": [
+            13,
+            0,
+            13,
+            44
+          ]
+        },
+        {
+          "Next": [
+            13
+          ],
+          "Span": [
+            14,
+            0,
+            14,
+            24
+          ]
+        },
+        {
+          "Next": [
+            14
+          ],
+          "Span": [
+            15,
+            0,
+            15,
+            25
+          ]
+        },
+        {
+          "Next": [
+            15
+          ],
+          "Span": [
+            16,
+            0,
+            16,
+            24
+          ]
+        },
+        {
+          "Next": [
+            16
+          ],
+          "Span": [
+            17,
+            0,
+            17,
+            44
+          ]
+        },
+        {
+          "Next": [
+            17
+          ],
+          "Span": [
+            18,
+            0,
+            18,
+            31
+          ]
+        },
+        {
+          "Next": [
+            18
+          ],
+          "Span": [
+            19,
+            0,
+            19,
+            24
+          ]
+        },
+        {
+          "Next": [
+            19
+          ],
+          "Span": [
+            20,
+            0,
+            20,
+            24
+          ]
+        },
+        {
+          "Next": [
+            20
+          ],
+          "Span": [
+            21,
+            0,
+            21,
+            30
+          ]
+        },
+        {
+          "Next": [
+            21
+          ],
+          "Span": [
+            22,
+            0,
+            22,
+            16
+          ]
+        },
+        {
+          "Next": [
+            22
+          ],
+          "Span": [
+            23,
+            0,
+            23,
+            58
+          ]
+        },
+        {
+          "Next": [
+            23
+          ],
+          "Span": [
+            24,
+            0,
+            24,
+            29
+          ]
+        },
+        {
+          "Next": [
+            24
+          ],
+          "Span": [
+            25,
+            0,
+            25,
+            25
+          ]
+        },
+        {
+          "Next": [
+            25
+          ],
+          "Span": [
+            26,
+            0,
+            26,
+            29
+          ]
+        },
+        {
+          "Span": [
+            29,
+            0,
+            30,
+            33
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        31,
+        0
+      ],
+      "Stores": [
+        {
+          "Op": "=",
+          "Span": [
+            14,
+            0,
+            14,
+            24
+          ],
+          "Target": {
+            "Index": {
+              "Kind": "string",
+              "Value": "cli"
+            },
+            "Kind": "index",
+            "Object": {
+              "Kind": "ref",
+              "Ref": 11
+            }
+          },
+          "Value": {
+            "Kind": "ident",
+            "Name": "other"
+          }
+        },
+        {
+          "Op": "=",
+          "Span": [
+            15,
+            0,
+            15,
+            25
+          ],
+          "Target": {
+            "Index": {
+              "Kind": "ident",
+              "Name": "key"
+            },
+            "Kind": "index",
+            "Object": {
+              "Kind": "ref",
+              "Ref": 12
+            }
+          },
+          "Value": {
+            "Kind": "ident",
+            "Name": "value"
+          }
+        },
+        {
+          "Op": "del",
+          "Span": [
+            16,
+            0,
+            16,
+            24
+          ],
+          "Target": {
+            "Index": {
+              "Kind": "string",
+              "Value": "p.cli"
+            },
+            "Kind": "index",
+            "Object": {
+              "Kind": "attr",
+              "Name": "modules",
+              "Object": {
+                "Kind": "ident",
+                "Name": "sys"
+              }
+            }
+          }
+        },
+        {
+          "Op": "=",
+          "Span": [
+            21,
+            0,
+            21,
+            30
+          ],
+          "Target": {
+            "Index": {
+              "Kind": "string",
+              "Value": "cli"
+            },
+            "Kind": "index",
+            "Object": {
+              "Kind": "attr",
+              "Name": "f_globals",
+              "Object": {
+                "Kind": "ident",
+                "Name": "frame"
+              }
+            }
+          },
+          "Value": {
+            "Kind": "ident",
+            "Name": "other"
+          }
+        },
+        {
+          "Op": "=",
+          "Span": [
+            24,
+            0,
+            24,
+            29
+          ],
+          "Target": {
+            "Index": {
+              "Kind": "string",
+              "Value": "commands"
+            },
+            "Kind": "index",
+            "Object": {
+              "Kind": "attr",
+              "Name": "__dict__",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Value": {
+            "Kind": "dict"
+          }
+        }
+      ],
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "importlib",
+          "Span": [
+            1,
+            0,
+            1,
+            16
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "gc",
+          "Span": [
+            2,
+            0,
+            2,
+            9
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "sys",
+          "Span": [
+            3,
+            0,
+            3,
+            10
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "click",
+          "Span": [
+            5,
+            0,
+            5,
+            12
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "click",
+          "Path": [
+            "Group"
+          ],
+          "Span": [
+            7,
+            6,
+            7,
+            11
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "cli",
+          "Span": [
+            7,
+            0,
+            7,
+            3
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "exec",
+          "Span": [
+            8,
+            0,
+            8,
+            4
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "eval",
+          "Span": [
+            9,
+            0,
+            9,
+            4
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "source",
+          "Span": [
+            9,
+            5,
+            9,
+            11
+          ]
+        },
+        {
+          "Name": "cli",
+          "Span": [
+            9,
+            21,
+            9,
+            24
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "exec",
+          "Span": [
+            10,
+            0,
+            10,
+            4
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "code",
+          "Span": [
+            10,
+            5,
+            10,
+            9
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "globals",
+          "Span": [
+            10,
+            11,
+            10,
+            18
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "getattr",
+          "Span": [
+            11,
+            0,
+            11,
+            7
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "cli",
+          "Span": [
+            11,
+            8,
+            11,
+            11
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "name",
+          "Span": [
+            11,
+            13,
+            11,
+            17
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "command",
+          "Span": [
+            11,
+            19,
+            11,
+            26
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "getattr",
+          "Span": [
+            12,
+            0,
+            12,
+            7
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "cli",
+          "Span": [
+            12,
+            8,
+            12,
+            11
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "command",
+          "Span": [
+            12,
+            28,
+            12,
+            35
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "setattr",
+          "Span": [
+            13,
+            0,
+            13,
+            7
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "sys",
+          "Path": [
+            "modules",
+            "[]"
+          ],
+          "Span": [
+            13,
+            8,
+            13,
+            11
+          ]
+        },
+        {
+          "Name": "__name__",
+          "Span": [
+            13,
+            20,
+            13,
+            28
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "other",
+          "Span": [
+            13,
+            38,
+            13,
+            43
+          ]
+        },
+        {
+          "Name": "other",
+          "Span": [
+            14,
+            19,
+            14,
+            24
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "globals",
+          "Span": [
+            14,
+            0,
+            14,
+            7
+          ]
+        },
+        {
+          "Name": "value",
+          "Span": [
+            15,
+            20,
+            15,
+            25
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "vars",
+          "Span": [
+            15,
+            0,
+            15,
+            4
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "module",
+          "Span": [
+            15,
+            5,
+            15,
+            11
+          ]
+        },
+        {
+          "Name": "key",
+          "Span": [
+            15,
+            13,
+            15,
+            16
+          ]
+        },
+        {
+          "Ctx": "delete",
+          "Name": "sys",
+          "Path": [
+            "modules",
+            "[p.cli]"
+          ],
+          "Span": [
+            16,
+            4,
+            16,
+            7
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "importlib",
+          "Path": [
+            "import_module"
+          ],
+          "Span": [
+            17,
+            0,
+            17,
+            9
+          ]
+        },
+        {
+          "Name": "name",
+          "Span": [
+            17,
+            39,
+            17,
+            43
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "__import__",
+          "Span": [
+            18,
+            9,
+            18,
+            19
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "plugin",
+          "Span": [
+            18,
+            0,
+            18,
+            6
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "importlib",
+          "Path": [
+            "reload"
+          ],
+          "Span": [
+            19,
+            0,
+            19,
+            9
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "module",
+          "Span": [
+            19,
+            17,
+            19,
+            23
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "sys",
+          "Path": [
+            "_getframe"
+          ],
+          "Span": [
+            20,
+            8,
+            20,
+            11
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "frame",
+          "Span": [
+            20,
+            0,
+            20,
+            5
+          ]
+        },
+        {
+          "Name": "other",
+          "Span": [
+            21,
+            25,
+            21,
+            30
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "frame",
+          "Path": [
+            "f_globals",
+            "[cli]"
+          ],
+          "Span": [
+            21,
+            0,
+            21,
+            5
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "gc",
+          "Path": [
+            "get_objects"
+          ],
+          "Span": [
+            22,
+            0,
+            22,
+            2
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "type",
+          "Span": [
+            23,
+            10,
+            23,
+            14
+          ]
+        },
+        {
+          "Name": "click",
+          "Path": [
+            "Command"
+          ],
+          "Span": [
+            23,
+            27,
+            23,
+            32
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "Command",
+          "Span": [
+            23,
+            0,
+            23,
+            7
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "cli",
+          "Path": [
+            "__dict__",
+            "[commands]"
+          ],
+          "Span": [
+            24,
+            0,
+            24,
+            3
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "compile",
+          "Span": [
+            25,
+            0,
+            25,
+            7
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "__path__",
+          "Path": [
+            "append"
+          ],
+          "Span": [
+            26,
+            0,
+            26,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          30,
+          4,
+          30,
+          33
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "keyword",
+                "Name": "name",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "name"
+                }
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "Group",
+              "Object": {
+                "Kind": "ident",
+                "Name": "click"
+              }
+            }
+          },
+          "Hash": "sha256:09601d80b7bedbadcb207e31566b230e58b64bc97bbf3ba099f24e3084b0d6ea",
+          "Span": [
+            30,
+            11,
+            30,
+            33
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            30,
+            4,
+            30,
+            33
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "__getattr__",
+      "Params": [
+        {
+          "Kind": "positional",
+          "Name": "name",
+          "Span": [
+            29,
+            16,
+            29,
+            20
+          ]
+        }
+      ],
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            30,
+            4,
+            30,
+            33
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "Span": [
+        29,
+        0,
+        30,
+        33
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "click",
+          "Path": [
+            "Group"
+          ],
+          "Span": [
+            30,
+            11,
+            30,
+            16
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "name",
+          "Span": [
+            30,
+            28,
+            30,
+            32
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "import",
+  "Imports": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "importlib",
+          "Name": "importlib"
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        1,
+        16
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "gc",
+          "Name": "gc"
+        }
+      ],
+      "Span": [
+        2,
+        0,
+        2,
+        9
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "sys",
+          "Name": "sys"
+        }
+      ],
+      "Span": [
+        3,
+        0,
+        3,
+        10
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "click",
+          "Name": "click"
+        }
+      ],
+      "Span": [
+        5,
+        0,
+        5,
+        12
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "dynamic",
+      "Span": [
+        17,
+        0,
+        17,
+        44
+      ],
+      "Value": {
+        "Args": [
+          {
+            "Kind": "string",
+            "Value": "p.plugins."
+          },
+          {
+            "Kind": "ident",
+            "Name": "name"
+          }
+        ],
+        "Kind": "binary",
+        "Name": "+"
+      }
+    },
+    {
+      "Func": 1,
+      "Kind": "dynamic",
+      "Module": "p.plugin",
+      "Span": [
+        18,
+        9,
+        18,
+        31
+      ]
+    }
+  ],
+  "Libraries": [
+    "click"
+  ],
+  "Refusals": [
+    {
+      "Func": 1,
+      "Kind": "exec",
+      "Row": "PYG-305",
+      "Span": [
+        8,
+        0,
+        8,
+        26
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "eval",
+      "Row": "PYG-306",
+      "Span": [
+        9,
+        0,
+        9,
+        26
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "globals",
+      "Row": "PYG-308",
+      "Span": [
+        10,
+        11,
+        10,
+        20
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "exec",
+      "Row": "PYG-305",
+      "Span": [
+        10,
+        0,
+        10,
+        21
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "getattr",
+      "Row": "PYG-307",
+      "Span": [
+        11,
+        0,
+        11,
+        18
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "sys.modules",
+      "Row": "PYG-308",
+      "Span": [
+        13,
+        8,
+        13,
+        29
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "globals",
+      "Row": "PYG-308",
+      "Span": [
+        14,
+        0,
+        14,
+        9
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "subscript",
+      "Row": "PYG-313",
+      "Span": [
+        14,
+        0,
+        14,
+        16
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "vars",
+      "Row": "PYG-308",
+      "Span": [
+        15,
+        0,
+        15,
+        12
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "subscript",
+      "Row": "PYG-313",
+      "Span": [
+        15,
+        0,
+        15,
+        17
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "sys.modules",
+      "Row": "PYG-308",
+      "Span": [
+        16,
+        4,
+        16,
+        24
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "subscript",
+      "Row": "PYG-313",
+      "Span": [
+        16,
+        4,
+        16,
+        24
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "importlib.import_module",
+      "Row": "PYG-309",
+      "Span": [
+        17,
+        0,
+        17,
+        44
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "__import__",
+      "Row": "PYG-309",
+      "Span": [
+        18,
+        9,
+        18,
+        31
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "importlib.reload",
+      "Row": "PYG-309",
+      "Span": [
+        19,
+        0,
+        19,
+        24
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "sys._getframe",
+      "Row": "PYG-310",
+      "Span": [
+        20,
+        8,
+        20,
+        24
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "f_globals",
+      "Row": "PYG-308",
+      "Span": [
+        21,
+        0,
+        21,
+        15
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "gc.get_objects",
+      "Row": "PYG-310",
+      "Span": [
+        22,
+        0,
+        22,
+        16
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "type",
+      "Row": "PYG-320",
+      "Span": [
+        23,
+        10,
+        23,
+        58
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "__dict__",
+      "Row": "PYG-308",
+      "Span": [
+        24,
+        0,
+        24,
+        12
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "subscript",
+      "Row": "PYG-313",
+      "Span": [
+        24,
+        0,
+        24,
+        24
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "compile",
+      "Row": "PYG-306",
+      "Span": [
+        25,
+        0,
+        25,
+        25
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "__path__.append",
+      "Row": "PYG-332",
+      "Span": [
+        26,
+        0,
+        26,
+        29
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "__getattr__",
+      "Row": "PYG-331",
+      "Span": [
+        29,
+        0,
+        30,
+        33
+      ]
+    }
+  ]
+}

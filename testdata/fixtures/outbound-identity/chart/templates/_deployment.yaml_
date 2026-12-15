@@ -1,0 +1,13 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-payment
+spec:
+  template:
+    spec:
+      containers:
+        - name: payment
+          image: "{{ .Values.image }}"
+          env:
+            - name: HELM_ONLY_URL
+              value: {{ .Values.helmOnlyUrl | quote }}

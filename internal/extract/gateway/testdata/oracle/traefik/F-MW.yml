@@ -1,0 +1,25 @@
+http:
+  services:
+    U1: {loadBalancer: {servers: [{url: "http://127.0.0.1:9101"}]}}
+    U2: {loadBalancer: {servers: [{url: "http://127.0.0.1:9102"}]}}
+    U3: {loadBalancer: {servers: [{url: "http://127.0.0.1:9103"}]}}
+    U4: {loadBalancer: {servers: [{url: "http://127.0.0.1:9104"}]}}
+    U5: {loadBalancer: {servers: [{url: "http://127.0.0.1:9105"}]}}
+    U6: {loadBalancer: {servers: [{url: "http://127.0.0.1:9106"}]}}
+  middlewares:
+    strip:   {stripPrefix: {prefixes: ["/foobar", "/fiibar"]}}
+    stripc:  {stripPrefix: {prefixes: ["/chain", "/chn"]}}
+    addfoo:  {addPrefix: {prefix: "/foo"}}
+    addv1:   {addPrefix: {prefix: "/v1"}}
+    rep:     {replacePath: {path: "/foo"}}
+    redir:   {redirectRegex: {regex: '^http://([^/]+)/old/(.*)', replacement: 'http://${1}/new/${2}'}}
+    srx:     {stripPrefixRegex: {regex: ['/sr/[a-z]+']}}
+  routers:
+    s1:     {rule: 'PathPrefix(`/foobar`)', service: U1, middlewares: [strip], entryPoints: [web]}
+    s2:     {rule: 'PathPrefix(`/fiibar`)', service: U1, middlewares: [strip], entryPoints: [web]}
+    add:    {rule: 'PathPrefix(`/add`)', service: U2, middlewares: [addfoo], entryPoints: [web]}
+    repl:   {rule: 'PathPrefix(`/rep`)', service: U3, middlewares: [rep], entryPoints: [web]}
+    chain:  {rule: 'PathPrefix(`/chain`)', service: U4, middlewares: [stripc, addv1], entryPoints: [web]}
+    chain2: {rule: 'PathPrefix(`/chn`)', service: U4, middlewares: [addv1, stripc], entryPoints: [web]}
+    old:    {rule: 'PathPrefix(`/old`)', service: U5, middlewares: [redir], entryPoints: [web]}
+    sr:     {rule: 'PathPrefix(`/sr`)', service: U6, middlewares: [srx], entryPoints: [web]}

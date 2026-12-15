@@ -19,7 +19,7 @@ import (
 // stored edge.
 
 // linkRows are the component-link rows in table order.
-var linkRows = []archRow{{ID: "CE1"}, {ID: "CE2"}, {ID: "CE3"}, {ID: "CE4"}, {ID: "CE5"}, {ID: "CE6"}, {ID: "CE7"}, {ID: "CE8"}, {ID: "CED"}}
+var linkRows = []archRow{{ID: "CE1"}, {ID: "CE2"}, {ID: "CE3"}, {ID: "CE4"}, {ID: "CE5"}, {ID: "CE6"}, {ID: "CE7"}, {ID: "CE8"}, {ID: "CE9"}, {ID: "CED"}}
 
 // annotationRows are the annotation rows in table order. Pending rows read
 // facts a later implementation step adds; until then their cells stay on the
@@ -192,6 +192,7 @@ type archDocuments struct {
 // archGraph is everything buildLinks derives.
 type archGraph struct {
 	links     []*archLink
+	externals []*archExternal
 	databases []*archDatabase
 	stubs     []archStub
 	ghosts    []archGhost
@@ -202,7 +203,7 @@ type archGraph struct {
 }
 
 // unlinkedStatuses are the client-call statuses of CE1's ghost.
-var unlinkedStatuses = map[string]bool{"dynamic": true, "unmatched": true, "ambiguous": true, "test_only": true}
+var unlinkedStatuses = map[string]bool{"dynamic": true, "unmatched": true, "ambiguous": true, "test_only": true, "unplaced": true}
 
 func unlinkedStatus(n contract.Node) bool {
 	if n.Kind == "ipc_call" {
@@ -496,6 +497,9 @@ func buildLinks(rd *reader, m *archModel, scope string, px *archProjectIn) (*arc
 		})
 	}
 	untiedDatabases(m, g)
+	if g.externals, err = externalSystems(rd, m, scope, testSource, g); err != nil {
+		return nil, err
+	}
 	return g, nil
 }
 

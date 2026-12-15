@@ -46,3 +46,23 @@ func TestClientsConfig(t *testing.T) {
 		}
 	}
 }
+
+// TestEnvBaseLinkPath: the path an environment base value implies for
+// links (row HR-23): a path is itself, an origin its path part, "/" when
+// it has none; a value of no base form implies none.
+func TestEnvBaseLinkPath(t *testing.T) {
+	for v, want := range map[string]string{
+		"/":                          "/",
+		"/api":                       "/api",
+		"http://localhost:7860":      "/",
+		"http://localhost:7860/":     "/",
+		"https://api.example.org/v1": "/v1",
+		"http://h:1/api/":            "/api",
+		"ftp://h/x":                  "",
+		"api":                        "",
+	} {
+		if got := EnvBaseLinkPath(v); got != want {
+			t.Errorf("EnvBaseLinkPath(%q) = %q, want %q", v, got, want)
+		}
+	}
+}

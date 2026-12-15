@@ -68,6 +68,7 @@ export function nodeSize(n: MapNode, expandedRows: number | null): { width: numb
     }
     case "database":
     case "repository":
+    case "external":
       return { width: CARD_W, height: CARD_H };
     case "library":
     case "more":
@@ -205,6 +206,11 @@ export function elkGraph(m: MapModel, expandedRows: number | null, familyText: (
       if (a === b || pairs.has(`${a}>${b}`) || pairs.has(`${b}>${a}`)) continue;
       pairs.add(`${a}>${b}`);
       edges.push({ id: `cc:${a}>${b}`, sources: [a], targets: [b], labels: [{ id: `cc:${a}>${b}:chip`, text: "", width: 120, height: CHIP_H }] });
+      continue;
+    }
+    if (e.type === "external") {
+      // A CE9 line carries no chip: the card counts its calls.
+      edges.push({ id: e.id, sources: [e.source], targets: [e.target] });
       continue;
     }
     edges.push({ id: e.id, sources: [e.source], targets: [e.target], labels: [{ id: `${e.id}:chip`, text: e.id, width: chipWidth(e, familyText), height: CHIP_H }] });

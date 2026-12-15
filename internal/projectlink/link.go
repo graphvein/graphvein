@@ -39,6 +39,9 @@ type Input struct {
 	Project      string
 	ManifestHash string
 	Members      []Member
+	// Deployment reads the project's deployment files on first use (row
+	// PL-L8 across members); nil reads none.
+	Deployment *DeploymentLoader
 }
 
 // Endpoint names a node by the pair (repository, identity), never as one
@@ -169,6 +172,9 @@ type source struct {
 	// literalOrigin is the alternative's literal origin, lower case.
 	literalOrigin  string
 	baseExpression string
+	// baseEnv is a server-side call's environment base (base_env, ADR
+	// 0107): a bases selector naming it covers the call (row SI-4).
+	baseEnv string
 	// operation fields
 	method        string
 	scope         string
@@ -188,12 +194,17 @@ type pass struct {
 	endpoints map[string][]*provider
 	links     map[store.ProjectLinkKey]store.ProjectLink
 	outcomes  []Outcome
+	// deployment is the project's deployment tree (PL-L8 across members).
+	deployment *DeploymentLoader
+	// deploymentNote is why the deployment files placed the current
+	// alternative on no member ("" when they did not place it).
+	deploymentNote string
 }
 
 // Link runs the project link pass over in. It never fails: a source whose
 // stored attributes it cannot read gets PL-U and no link.
 func Link(in Input) Result {
-	p := &pass{whole: map[string]*provider{}, endpoints: map[string][]*provider{}, links: map[store.ProjectLinkKey]store.ProjectLink{}}
+	p := &pass{whole: map[string]*provider{}, endpoints: map[string][]*provider{}, links: map[store.ProjectLinkKey]store.ProjectLink{}, deployment: in.Deployment}
 	set := store.ProjectLinkSet{Project: in.Project, ManifestHash: in.ManifestHash, Members: []store.ProjectMember{}, Links: []store.ProjectLink{}}
 	for i := range in.Members {
 		m := &in.Members[i]
@@ -277,6 +288,10 @@ func (p *pass) call(m *Member, n contract.Node) {
 	var a callAttributes
 	if !decode(n.Attributes, &a) || a.Paths == nil {
 		p.record(KindCallsRoute, m, n, "", RowUnknown)
+		return
+	}
+	if sa, ok := serverSide(n); ok {
+		p.serverCall(m, n, a, sa)
 		return
 	}
 	paths := *a.Paths
@@ -469,10 +484,16 @@ func covers(c config.Consume, s source, list []config.Consume) bool {
 	if noAddress {
 		return true
 	}
-	if s.baseExpression == "" {
+	if s.baseExpression == "" && s.baseEnv == "" {
 		return false
 	}
 	for _, b := range c.Select.Bases {
+		if s.baseEnv != "" && s.baseEnv == b {
+			return true
+		}
+		if s.baseExpression == "" {
+			continue
+		}
 		if s.baseExpression == b || s.baseExpression == "import.meta.env."+b || s.baseExpression == "process.env."+b {
 			return true
 		}

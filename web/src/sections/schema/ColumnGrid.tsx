@@ -19,7 +19,8 @@ import { factLabel, mappedClaims, UnverifiedChip } from "@/sections/schema/Verif
 import { WhyButton, type Why, type WhyReason } from "@/sections/schema/WhyPopover";
 import { columnLabel, type Names } from "@/sections/schema/names";
 import { CellText, ChangedMark, KeyChipView } from "@/sections/schema/parts";
-import { ExternalLink } from "lucide-react";
+import { CircleQuestionMark, ExternalLink } from "lucide-react";
+import { ABSENT_GLYPH } from "@/lib/markers";
 import { EditorLink } from "@/components/EditorLink";
 import { WrongFactFlag } from "@/components/WrongFactFlag";
 import { useReport, type WrongFact } from "@/shell/report";
@@ -85,9 +86,35 @@ function Unknown({ c, why, className }: { c: Cell; why: () => Why; className?: s
   return (
     <WhyButton why={why} className={cn("text-muted-foreground italic underline decoration-dotted underline-offset-[3px]", className)} label={`${c.text}: why`} testId="unknown-cell">
       <span title={c.title} data-rule={c.rule}>
-        {c.text}
+        {c.text === "unknown" ? <UnknownGlyph /> : c.text}
       </span>
     </WhyButton>
+  );
+}
+
+/** UnknownGlyph is an unknown cell (T117 A'): the muted "?" icon, never
+ * the dash of a value the source states as none. */
+function UnknownGlyph() {
+  return (
+    <>
+      <CircleQuestionMark aria-hidden="true" className="inline size-3.5 align-[-2px] text-muted-foreground" data-testid="unknown-glyph" />
+      <span className="sr-only">unknown</span>
+    </>
+  );
+}
+
+/** AbsentDefault is a default the source states as none: a dash (T117
+ * A'), the word in the tooltip and for screen readers. */
+function AbsentDefault({ c }: { c: Cell }) {
+  const tail = c.rule === "default.none_in_source" ? " ◑" : "";
+  return (
+    <span title={c.title ?? "none: the source states no default"} data-rule={c.rule} data-testid="absent-default">
+      <span aria-hidden="true" className="text-muted-foreground">
+        {ABSENT_GLYPH}
+        {tail}
+      </span>
+      <span className="sr-only">{c.text}</span>
+    </span>
   );
 }
 
@@ -329,6 +356,8 @@ export function ColumnGrid({ columns, completeness, names, changed, onTable, vis
                         <DialectValues value={dDef} attrs={c.node.attributes} claims={c.claims} tool={why.tool ?? null} testId="dialect-default" mono={false} why={(_, ds) => cellWhy(why, c, name, "server_default", `Server default on ${ds.join(", ")}`)} />
                       ) : def.unknown ? (
                         <Unknown c={def} why={() => cellWhy(why, c, name, "default", "Default")} />
+                      ) : def.rule === "default.none" || def.rule === "default.none_in_source" ? (
+                        <AbsentDefault c={def} />
                       ) : (
                         <CellText c={def} />
                       )}

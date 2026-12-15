@@ -1,0 +1,905 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "os"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            14
+          ]
+        },
+        {
+          "Import": 2,
+          "Kind": "import",
+          "Names": [
+            "abc",
+            "d"
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            22
+          ]
+        },
+        {
+          "Import": 3,
+          "Kind": "import",
+          "Names": [
+            "Tool"
+          ],
+          "Span": [
+            3,
+            0,
+            3,
+            30
+          ]
+        },
+        {
+          "Import": 4,
+          "Kind": "import",
+          "Names": [
+            "mcp_types"
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            34
+          ]
+        },
+        {
+          "Import": 5,
+          "Kind": "import",
+          "Names": [
+            "typer"
+          ],
+          "Span": [
+            5,
+            0,
+            5,
+            19
+          ]
+        },
+        {
+          "Import": 6,
+          "Kind": "import",
+          "Names": [
+            "compat_click"
+          ],
+          "Span": [
+            6,
+            0,
+            6,
+            41
+          ]
+        },
+        {
+          "Import": 7,
+          "Kind": "import",
+          "Names": [
+            "sibling"
+          ],
+          "Span": [
+            7,
+            0,
+            7,
+            22
+          ]
+        },
+        {
+          "Import": 8,
+          "Kind": "star",
+          "Span": [
+            8,
+            0,
+            8,
+            25
+          ]
+        },
+        {
+          "Func": 2,
+          "Kind": "function",
+          "Names": [
+            "load"
+          ],
+          "Span": [
+            11,
+            0,
+            16,
+            38
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          17,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            14
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            22
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            3,
+            0,
+            3,
+            30
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            34
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            5,
+            0,
+            5,
+            19
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            6,
+            0,
+            6,
+            41
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            7,
+            0,
+            7,
+            22
+          ]
+        },
+        {
+          "Next": [
+            9
+          ],
+          "Span": [
+            8,
+            0,
+            8,
+            25
+          ]
+        },
+        {
+          "Span": [
+            11,
+            0,
+            16,
+            38
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        17,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "os",
+          "Span": [
+            1,
+            0,
+            1,
+            14
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "abc",
+          "Span": [
+            2,
+            0,
+            2,
+            22
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "d",
+          "Span": [
+            2,
+            0,
+            2,
+            22
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "Tool",
+          "Span": [
+            3,
+            0,
+            3,
+            30
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "mcp_types",
+          "Span": [
+            4,
+            0,
+            4,
+            34
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "typer",
+          "Span": [
+            5,
+            0,
+            5,
+            19
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "compat_click",
+          "Span": [
+            6,
+            0,
+            6,
+            41
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "sibling",
+          "Span": [
+            7,
+            0,
+            7,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "Bindings": [
+        {
+          "Import": 9,
+          "Kind": "import",
+          "Names": [
+            "json"
+          ],
+          "Span": [
+            12,
+            4,
+            12,
+            15
+          ]
+        },
+        {
+          "Import": 10,
+          "Kind": "import",
+          "Names": [
+            "Server"
+          ],
+          "Span": [
+            13,
+            4,
+            13,
+            33
+          ]
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "module"
+          ],
+          "Op": "=",
+          "Span": [
+            14,
+            4,
+            14,
+            32
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "other"
+          ],
+          "Op": "=",
+          "Span": [
+            15,
+            4,
+            15,
+            41
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 2
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          12,
+          4,
+          16,
+          38
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "click"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "__import__"
+            }
+          },
+          "Hash": "sha256:9cff944238e0440c7ff3f75974274b3d91d45b25c24999116c72a4fefa798195",
+          "Span": [
+            14,
+            13,
+            14,
+            32
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "name"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "import_module",
+              "Object": {
+                "Kind": "ident",
+                "Name": "importlib"
+              }
+            }
+          },
+          "Hash": "sha256:8a43c55c018acccff2fef3ac0a32e241f91cb4ddb6d8183b75163122c0fb49f2",
+          "Span": [
+            15,
+            12,
+            15,
+            41
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            12,
+            4,
+            12,
+            15
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            13,
+            4,
+            13,
+            33
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            14,
+            4,
+            14,
+            32
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            15,
+            4,
+            15,
+            41
+          ]
+        },
+        {
+          "Span": [
+            16,
+            4,
+            16,
+            38
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "load",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            16,
+            4,
+            16,
+            38
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "json"
+              },
+              {
+                "Kind": "ident",
+                "Name": "Server"
+              },
+              {
+                "Kind": "ident",
+                "Name": "module"
+              },
+              {
+                "Kind": "ident",
+                "Name": "other"
+              }
+            ],
+            "Kind": "tuple"
+          }
+        }
+      ],
+      "Span": [
+        11,
+        0,
+        16,
+        38
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "json",
+          "Span": [
+            12,
+            4,
+            12,
+            15
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "Server",
+          "Span": [
+            13,
+            4,
+            13,
+            33
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "__import__",
+          "Span": [
+            14,
+            13,
+            14,
+            23
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "module",
+          "Span": [
+            14,
+            4,
+            14,
+            10
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "importlib",
+          "Path": [
+            "import_module"
+          ],
+          "Span": [
+            15,
+            12,
+            15,
+            21
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "name",
+          "Span": [
+            15,
+            36,
+            15,
+            40
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "other",
+          "Span": [
+            15,
+            4,
+            15,
+            9
+          ]
+        },
+        {
+          "Name": "json",
+          "Span": [
+            16,
+            11,
+            16,
+            15
+          ]
+        },
+        {
+          "Name": "Server",
+          "Span": [
+            16,
+            17,
+            16,
+            23
+          ]
+        },
+        {
+          "Name": "module",
+          "Span": [
+            16,
+            25,
+            16,
+            31
+          ]
+        },
+        {
+          "Name": "other",
+          "Span": [
+            16,
+            33,
+            16,
+            38
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "import",
+  "Imports": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "os",
+          "Name": "os.path"
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        1,
+        14
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "abc",
+          "Name": "a.b.c"
+        },
+        {
+          "Local": "d",
+          "Name": "d"
+        }
+      ],
+      "Span": [
+        2,
+        0,
+        2,
+        22
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "from",
+      "Module": "fastmcp.tools",
+      "Names": [
+        {
+          "Local": "Tool",
+          "Name": "Tool"
+        }
+      ],
+      "Span": [
+        3,
+        0,
+        3,
+        30
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "from",
+      "Module": "mcp",
+      "Names": [
+        {
+          "Local": "mcp_types",
+          "Name": "types"
+        }
+      ],
+      "Span": [
+        4,
+        0,
+        4,
+        34
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "from",
+      "Level": 1,
+      "Module": ".",
+      "Names": [
+        {
+          "Local": "typer",
+          "Name": "typer"
+        }
+      ],
+      "Span": [
+        5,
+        0,
+        5,
+        19
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "from",
+      "Level": 1,
+      "Module": ".compat",
+      "Names": [
+        {
+          "Local": "compat_click",
+          "Name": "click"
+        }
+      ],
+      "Span": [
+        6,
+        0,
+        6,
+        41
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "from",
+      "Level": 2,
+      "Module": "..",
+      "Names": [
+        {
+          "Local": "sibling",
+          "Name": "sibling"
+        }
+      ],
+      "Span": [
+        7,
+        0,
+        7,
+        22
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "star",
+      "Level": 3,
+      "Module": "...deep.mod",
+      "Span": [
+        8,
+        0,
+        8,
+        25
+      ]
+    },
+    {
+      "Func": 2,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "json",
+          "Name": "json"
+        }
+      ],
+      "Span": [
+        12,
+        4,
+        12,
+        15
+      ]
+    },
+    {
+      "Func": 2,
+      "Kind": "from",
+      "Module": "mcp.server",
+      "Names": [
+        {
+          "Local": "Server",
+          "Name": "Server"
+        }
+      ],
+      "Span": [
+        13,
+        4,
+        13,
+        33
+      ]
+    },
+    {
+      "Func": 2,
+      "Kind": "dynamic",
+      "Module": "click",
+      "Span": [
+        14,
+        13,
+        14,
+        32
+      ]
+    },
+    {
+      "Func": 2,
+      "Kind": "dynamic",
+      "Span": [
+        15,
+        12,
+        15,
+        41
+      ],
+      "Value": {
+        "Kind": "ident",
+        "Name": "name"
+      }
+    }
+  ],
+  "Libraries": [
+    "click",
+    "fastmcp",
+    "mcp",
+    "typer"
+  ],
+  "Refusals": [
+    {
+      "Func": 2,
+      "Kind": "__import__",
+      "Row": "PYG-309",
+      "Span": [
+        14,
+        13,
+        14,
+        32
+      ]
+    },
+    {
+      "Func": 2,
+      "Kind": "importlib.import_module",
+      "Row": "PYG-309",
+      "Span": [
+        15,
+        12,
+        15,
+        41
+      ]
+    }
+  ]
+}

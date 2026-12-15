@@ -1,0 +1,1761 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "sys"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            10
+          ]
+        },
+        {
+          "Import": 2,
+          "Kind": "import",
+          "Names": [
+            "click"
+          ],
+          "Span": [
+            3,
+            0,
+            3,
+            12
+          ]
+        },
+        {
+          "Func": 2,
+          "Kind": "function",
+          "Names": [
+            "cli"
+          ],
+          "Span": [
+            7,
+            0,
+            8,
+            8
+          ]
+        },
+        {
+          "Func": 3,
+          "Kind": "function",
+          "Names": [
+            "never_called"
+          ],
+          "Span": [
+            11,
+            0,
+            12,
+            27
+          ]
+        },
+        {
+          "Block": 2,
+          "Import": 3,
+          "Kind": "import",
+          "Names": [
+            "fast_command"
+          ],
+          "Span": [
+            16,
+            4,
+            16,
+            45
+          ]
+        },
+        {
+          "Block": 3,
+          "Import": 4,
+          "Kind": "import",
+          "Names": [
+            "fast_command"
+          ],
+          "Span": [
+            18,
+            4,
+            18,
+            45
+          ]
+        },
+        {
+          "Func": 4,
+          "Kind": "function",
+          "Names": [
+            "exits_early"
+          ],
+          "Span": [
+            34,
+            0,
+            36,
+            31
+          ]
+        },
+        {
+          "Func": 5,
+          "Kind": "function",
+          "Names": [
+            "raises_early"
+          ],
+          "Span": [
+            39,
+            0,
+            41,
+            32
+          ]
+        },
+        {
+          "Func": 6,
+          "Kind": "function",
+          "Names": [
+            "returns_early"
+          ],
+          "Span": [
+            44,
+            0,
+            46,
+            33
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          54,
+          0
+        ],
+        [
+          6,
+          0,
+          6,
+          14
+        ],
+        [
+          16,
+          4,
+          16,
+          45
+        ],
+        [
+          17,
+          0,
+          18,
+          45
+        ],
+        [
+          17,
+          7,
+          17,
+          18
+        ],
+        [
+          20,
+          0,
+          21,
+          27
+        ],
+        [
+          21,
+          4,
+          21,
+          27
+        ],
+        [
+          23,
+          0,
+          28,
+          28
+        ],
+        [
+          24,
+          4,
+          24,
+          29
+        ],
+        [
+          25,
+          0,
+          28,
+          28
+        ],
+        [
+          25,
+          0,
+          26,
+          25
+        ],
+        [
+          26,
+          4,
+          26,
+          25
+        ],
+        [
+          27,
+          0,
+          28,
+          28
+        ],
+        [
+          30,
+          0,
+          31,
+          31
+        ],
+        [
+          31,
+          4,
+          31,
+          31
+        ],
+        [
+          51,
+          0,
+          52,
+          8
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Kind": "decorator"
+        },
+        {
+          "Kind": "try"
+        },
+        {
+          "Kind": "except"
+        },
+        {
+          "Kind": "except_type",
+          "Parent": 3
+        },
+        {
+          "Cond": {
+            "Args": [
+              {
+                "Kind": "attr",
+                "Name": "version_info",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "sys"
+                }
+              },
+              {
+                "Args": [
+                  {
+                    "Kind": "number",
+                    "Value": "3"
+                  },
+                  {
+                    "Kind": "number",
+                    "Value": "0"
+                  }
+                ],
+                "Kind": "tuple"
+              }
+            ],
+            "Kind": "compare",
+            "Name": "\u003c"
+          },
+          "Kind": "if"
+        },
+        {
+          "Kind": "then",
+          "Parent": 5
+        },
+        {
+          "Cond": {
+            "Kind": "bool",
+            "Value": "False"
+          },
+          "Kind": "if"
+        },
+        {
+          "Kind": "never",
+          "Parent": 7
+        },
+        {
+          "Kind": "else",
+          "Parent": 7
+        },
+        {
+          "Cond": {
+            "Kind": "number",
+            "Value": "0"
+          },
+          "Kind": "if",
+          "Parent": 9
+        },
+        {
+          "Kind": "never",
+          "Parent": 10
+        },
+        {
+          "Kind": "else",
+          "Parent": 10
+        },
+        {
+          "Cond": {
+            "Kind": "bool",
+            "Value": "False"
+          },
+          "Kind": "loop"
+        },
+        {
+          "Kind": "never",
+          "Parent": 13
+        },
+        {
+          "Cond": {
+            "Kind": "bool",
+            "Value": "True"
+          },
+          "Kind": "loop"
+        }
+      ],
+      "Calls": [
+        {
+          "Block": 1,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "group",
+              "Object": {
+                "Kind": "ident",
+                "Name": "click"
+              }
+            }
+          },
+          "Hash": "sha256:beb0f82bd7f285e41c09bedb76174b2d5cb434758dfc5405b50897f7f4ef68f0",
+          "Span": [
+            6,
+            1,
+            6,
+            14
+          ]
+        },
+        {
+          "Block": 6,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "legacy"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "add_command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:062089e9ca0e1db5f1b8dbe1e7eac12e011e339104079c3f23e732cfc631b27d",
+          "Span": [
+            21,
+            4,
+            21,
+            27
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 8,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "disabled"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "add_command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:3b9ff3f6ba40be21f2657ea72e8db1d7a04278e3492e2fefbb13f85a040bab4b",
+          "Span": [
+            24,
+            4,
+            24,
+            29
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 11,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "zero"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "add_command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:596d4f472c1de11595647b7df9ddf3d6371308e2e96ab2d5cb1cb0fb020b7d8e",
+          "Span": [
+            26,
+            4,
+            26,
+            25
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 12,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "enabled"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "add_command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:9bc8bf6e965483e60c2ec49cb8a9558b9268015daafd64d8be94270516fd1e48",
+          "Span": [
+            28,
+            4,
+            28,
+            28
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 14,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "loop_never"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "add_command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:fc47b083c075ad186b0c90a5010606196aeb346eb45b4fdac7915e856f3b666b",
+          "Span": [
+            31,
+            4,
+            31,
+            31
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "cli"
+            }
+          },
+          "Hash": "sha256:d7ed8014469742e4734a4909a65300e0d23a2291515f568ed3074c6ce366565f",
+          "Span": [
+            49,
+            0,
+            49,
+            5
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "after_main"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "add_command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:ce608b57cc1e438298269d9aca277d6fbce4b3e217c569c77aa1701f044ada8e",
+          "Span": [
+            50,
+            0,
+            50,
+            27
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "after_loop"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "add_command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:d67681f3474e604dda0a4910b01fc36c7b3d88d5771d478c96e9a930ed27fb7d",
+          "Span": [
+            53,
+            0,
+            53,
+            27
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            10
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            3,
+            0,
+            3,
+            12
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            6,
+            0,
+            8,
+            8
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            11,
+            0,
+            12,
+            27
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            15,
+            0,
+            16,
+            4
+          ]
+        },
+        {
+          "Except": [
+            7
+          ],
+          "Next": [
+            9
+          ],
+          "Span": [
+            16,
+            4,
+            16,
+            45
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            17,
+            0,
+            18,
+            4
+          ]
+        },
+        {
+          "Next": [
+            9
+          ],
+          "Span": [
+            18,
+            4,
+            18,
+            45
+          ]
+        },
+        {
+          "Next": [
+            10,
+            11
+          ],
+          "Span": [
+            20,
+            0,
+            21,
+            4
+          ]
+        },
+        {
+          "Next": [
+            11
+          ],
+          "Span": [
+            21,
+            4,
+            21,
+            27
+          ]
+        },
+        {
+          "Next": [
+            13
+          ],
+          "Span": [
+            23,
+            0,
+            24,
+            4
+          ]
+        },
+        {
+          "Span": [
+            24,
+            4,
+            24,
+            29
+          ]
+        },
+        {
+          "Next": [
+            15
+          ],
+          "Span": [
+            25,
+            0,
+            26,
+            4
+          ]
+        },
+        {
+          "Span": [
+            26,
+            4,
+            26,
+            25
+          ]
+        },
+        {
+          "Next": [
+            16
+          ],
+          "Span": [
+            28,
+            4,
+            28,
+            28
+          ]
+        },
+        {
+          "Next": [
+            18
+          ],
+          "Span": [
+            30,
+            0,
+            31,
+            4
+          ]
+        },
+        {
+          "Next": [
+            16
+          ],
+          "Span": [
+            31,
+            4,
+            31,
+            31
+          ]
+        },
+        {
+          "Next": [
+            19
+          ],
+          "Span": [
+            34,
+            0,
+            36,
+            31
+          ]
+        },
+        {
+          "Next": [
+            20
+          ],
+          "Span": [
+            39,
+            0,
+            41,
+            32
+          ]
+        },
+        {
+          "Next": [
+            21
+          ],
+          "Span": [
+            44,
+            0,
+            46,
+            33
+          ]
+        },
+        {
+          "Next": [
+            22
+          ],
+          "Span": [
+            49,
+            0,
+            49,
+            5
+          ]
+        },
+        {
+          "Next": [
+            23
+          ],
+          "Span": [
+            50,
+            0,
+            50,
+            27
+          ]
+        },
+        {
+          "Next": [
+            24
+          ],
+          "Span": [
+            51,
+            0,
+            52,
+            4
+          ]
+        },
+        {
+          "Next": [
+            23
+          ],
+          "Span": [
+            52,
+            4,
+            52,
+            8
+          ]
+        },
+        {
+          "Span": [
+            53,
+            0,
+            53,
+            27
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        54,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "sys",
+          "Span": [
+            1,
+            0,
+            1,
+            10
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "click",
+          "Span": [
+            3,
+            0,
+            3,
+            12
+          ]
+        },
+        {
+          "Block": 1,
+          "Ctx": "callee",
+          "Name": "click",
+          "Path": [
+            "group"
+          ],
+          "Span": [
+            6,
+            1,
+            6,
+            6
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "target",
+          "Name": "fast_command",
+          "Span": [
+            16,
+            4,
+            16,
+            45
+          ]
+        },
+        {
+          "Block": 4,
+          "Name": "ImportError",
+          "Span": [
+            17,
+            7,
+            17,
+            18
+          ]
+        },
+        {
+          "Block": 3,
+          "Ctx": "target",
+          "Name": "fast_command",
+          "Span": [
+            18,
+            4,
+            18,
+            45
+          ]
+        },
+        {
+          "Block": 5,
+          "Name": "sys",
+          "Path": [
+            "version_info"
+          ],
+          "Span": [
+            20,
+            3,
+            20,
+            6
+          ]
+        },
+        {
+          "Block": 6,
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "add_command"
+          ],
+          "Span": [
+            21,
+            4,
+            21,
+            7
+          ]
+        },
+        {
+          "Block": 6,
+          "Ctx": "arg",
+          "Name": "legacy",
+          "Span": [
+            21,
+            20,
+            21,
+            26
+          ]
+        },
+        {
+          "Block": 8,
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "add_command"
+          ],
+          "Span": [
+            24,
+            4,
+            24,
+            7
+          ]
+        },
+        {
+          "Block": 8,
+          "Ctx": "arg",
+          "Name": "disabled",
+          "Span": [
+            24,
+            20,
+            24,
+            28
+          ]
+        },
+        {
+          "Block": 11,
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "add_command"
+          ],
+          "Span": [
+            26,
+            4,
+            26,
+            7
+          ]
+        },
+        {
+          "Block": 11,
+          "Ctx": "arg",
+          "Name": "zero",
+          "Span": [
+            26,
+            20,
+            26,
+            24
+          ]
+        },
+        {
+          "Block": 12,
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "add_command"
+          ],
+          "Span": [
+            28,
+            4,
+            28,
+            7
+          ]
+        },
+        {
+          "Block": 12,
+          "Ctx": "arg",
+          "Name": "enabled",
+          "Span": [
+            28,
+            20,
+            28,
+            27
+          ]
+        },
+        {
+          "Block": 14,
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "add_command"
+          ],
+          "Span": [
+            31,
+            4,
+            31,
+            7
+          ]
+        },
+        {
+          "Block": 14,
+          "Ctx": "arg",
+          "Name": "loop_never",
+          "Span": [
+            31,
+            20,
+            31,
+            30
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "cli",
+          "Span": [
+            49,
+            0,
+            49,
+            3
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "add_command"
+          ],
+          "Span": [
+            50,
+            0,
+            50,
+            3
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "after_main",
+          "Span": [
+            50,
+            16,
+            50,
+            26
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "add_command"
+          ],
+          "Span": [
+            53,
+            0,
+            53,
+            3
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "after_loop",
+          "Span": [
+            53,
+            16,
+            53,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          8,
+          4,
+          8,
+          8
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Decorators": [
+        {
+          "Block": 1,
+          "Expr": {
+            "Kind": "ref",
+            "Ref": 1
+          },
+          "Span": [
+            6,
+            0,
+            6,
+            14
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            8,
+            4,
+            8,
+            8
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "cli",
+      "Parent": 1,
+      "Span": [
+        7,
+        0,
+        8,
+        8
+      ],
+      "Use": "decorated"
+    },
+    {
+      "BlockSpans": [
+        [
+          12,
+          4,
+          12,
+          27
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "hidden"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "add_command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:6b22c11b45115b347ada28485fb82b81f5a4626c40b46f47faa53b81d446a4ed",
+          "Span": [
+            12,
+            4,
+            12,
+            27
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            12,
+            4,
+            12,
+            27
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "never_called",
+      "Parent": 1,
+      "Span": [
+        11,
+        0,
+        12,
+        27
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "add_command"
+          ],
+          "Span": [
+            12,
+            4,
+            12,
+            7
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "hidden",
+          "Span": [
+            12,
+            20,
+            12,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          35,
+          4,
+          36,
+          31
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "number",
+                "Value": "2"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "exit",
+              "Object": {
+                "Kind": "ident",
+                "Name": "sys"
+              }
+            }
+          },
+          "Hash": "sha256:2c4062869f59b1e6ebe8c321aee2c246d94e4edd29dc1ca8b8ed71f0d39c3827",
+          "Span": [
+            35,
+            4,
+            35,
+            15
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "after_exit"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "add_command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:646cfaa37b1756b577d32136d148d523921c66252d48e4b0df6fe0cfd9517762",
+          "Span": [
+            36,
+            4,
+            36,
+            31
+          ],
+          "Statement": true
+        }
+      ],
+      "Exits": [
+        {
+          "Name": "sys.exit",
+          "Span": [
+            35,
+            4,
+            35,
+            15
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            35,
+            4,
+            35,
+            15
+          ]
+        },
+        {
+          "Span": [
+            36,
+            4,
+            36,
+            31
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "exits_early",
+      "Parent": 1,
+      "Span": [
+        34,
+        0,
+        36,
+        31
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "sys",
+          "Path": [
+            "exit"
+          ],
+          "Span": [
+            35,
+            4,
+            35,
+            7
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "add_command"
+          ],
+          "Span": [
+            36,
+            4,
+            36,
+            7
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "after_exit",
+          "Span": [
+            36,
+            20,
+            36,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          40,
+          4,
+          41,
+          32
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "after_raise"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "add_command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:0bfa05771b16a7155cd20fc35620386ebceb801cf213f053fd4aec4c630eca0e",
+          "Span": [
+            41,
+            4,
+            41,
+            32
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            40,
+            4,
+            40,
+            20
+          ]
+        },
+        {
+          "Span": [
+            41,
+            4,
+            41,
+            32
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "raises_early",
+      "Parent": 1,
+      "Raises": [
+        {
+          "Kind": "raise",
+          "Span": [
+            40,
+            4,
+            40,
+            20
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "SystemExit"
+          }
+        }
+      ],
+      "Span": [
+        39,
+        0,
+        41,
+        32
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Name": "SystemExit",
+          "Span": [
+            40,
+            10,
+            40,
+            20
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "add_command"
+          ],
+          "Span": [
+            41,
+            4,
+            41,
+            7
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "after_raise",
+          "Span": [
+            41,
+            20,
+            41,
+            31
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          45,
+          4,
+          46,
+          33
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "after_return"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "add_command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            }
+          },
+          "Hash": "sha256:94a7451c504b7279f90f9d3292f7a23c9dbc01113c43dcc3b67700c87a977dae",
+          "Span": [
+            46,
+            4,
+            46,
+            33
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            45,
+            4,
+            45,
+            10
+          ]
+        },
+        {
+          "Span": [
+            46,
+            4,
+            46,
+            33
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "returns_early",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            45,
+            4,
+            45,
+            10
+          ]
+        }
+      ],
+      "Span": [
+        44,
+        0,
+        46,
+        33
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "cli",
+          "Path": [
+            "add_command"
+          ],
+          "Span": [
+            46,
+            4,
+            46,
+            7
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "after_return",
+          "Span": [
+            46,
+            20,
+            46,
+            32
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "import",
+  "Imports": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "sys",
+          "Name": "sys"
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        1,
+        10
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "click",
+          "Name": "click"
+        }
+      ],
+      "Span": [
+        3,
+        0,
+        3,
+        12
+      ]
+    },
+    {
+      "Block": 2,
+      "Func": 1,
+      "Kind": "from",
+      "Level": 1,
+      "Module": ".fast",
+      "Names": [
+        {
+          "Local": "fast_command",
+          "Name": "command"
+        }
+      ],
+      "Span": [
+        16,
+        4,
+        16,
+        45
+      ]
+    },
+    {
+      "Block": 3,
+      "Func": 1,
+      "Kind": "from",
+      "Level": 1,
+      "Module": ".slow",
+      "Names": [
+        {
+          "Local": "fast_command",
+          "Name": "command"
+        }
+      ],
+      "Span": [
+        18,
+        4,
+        18,
+        45
+      ]
+    }
+  ],
+  "Libraries": [
+    "click"
+  ]
+}

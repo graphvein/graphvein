@@ -20,3 +20,11 @@ var BridgeRows = bridgeRows
 // SetBridgeTagHook installs (or, with nil, removes) the hook every branch
 // of the bridge contract reports its row to.
 func SetBridgeTagHook(hook func(row string)) { bridgeTagHook = hook }
+
+// SvelteKitRows exposes the SvelteKit generated configuration contract
+// table to TestSvelteKitContract.
+var SvelteKitRows = svelteKitRows
+
+// SetSvelteKitTagHook installs (or, with nil, removes) the hook every
+// branch of the SvelteKit contract reports its row to.
+func SetSvelteKitTagHook(hook func(row string)) { svelteKitTagHook = hook }

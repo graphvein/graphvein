@@ -24,6 +24,10 @@ type request struct {
 	// keeps the transport (fetch or axios) for URL and base rules, and the
 	// client call node reports library swr.
 	swr bool
+	// reported is the library a node reports when it differs from the
+	// transport whose rules read the call (undici's and node-fetch's
+	// fetch follow the fetch rules, rows OB-TS3 and OB-TS4).
+	reported string
 	// pageOrigin marks a URL alternative built against the page's own
 	// location (row QM-3 of the client-url-incremental contract): no
 	// axios, hey-api or Angular base applies to it.
@@ -79,6 +83,9 @@ func (r *resolver) recognize(file string, c facts.ClientCall) (request, bool) {
 	}
 	if fetch {
 		return request{library: "fetch", url: arg(e.Args, 0), method: configMethod(arg(e.Args, 1)), config: arg(e.Args, 1)}, true
+	}
+	if q, ok := r.nodeRequest(file, c); ok {
+		return q, true
 	}
 	receiver := f
 	verb := ""
@@ -374,17 +381,21 @@ type Options struct {
 	// 0097), WrapperProblems its ignored entries.
 	Wrappers        []config.ClientWrapper
 	WrapperProblems []config.WrapperProblem
+	// EnvBases are graphvein.yaml's clients.env_bases declarations (ADR
+	// 0108).
+	EnvBases []config.EnvBase
 }
 
 // LinkWithRoot permits one output-directory stat when scanner visibility alone
 // cannot distinguish absent generated output from excluded generated output.
 func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolver, routes []contract.Node, callEdges []contract.Edge, options Options, sources map[string][]byte, root string, scopeRules ...testscope.Rules) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 	basePaths := options.BasePaths
+	envBases := envBaseIndex(options.EnvBases)
 	rules := testscope.Rules{}
 	if len(scopeRules) > 0 {
 		rules = scopeRules[0]
 	}
-	r := resolver{files: files, modules: modules, defaults: map[string][]baseAssignment{}, memo: map[string]memoValue{}}
+	r := resolver{files: files, modules: modules, defaults: map[string][]baseAssignment{}, memo: map[string]memoValue{}, sources: sources}
 	diagnostics := r.setupAngular(sources, rules)
 	diagnostics = append(diagnostics, r.setupHeyAPI(sources, rules, root)...)
 	for _, file := range facts.Paths(files) {
@@ -490,6 +501,8 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 			}
 		}
 	}
+	// The call sites of every function, for row CP-12.
+	sites := siteIndex(files, targets)
 	declared, declaredDiagnostics := r.declaredWrappers(options, wrappers)
 	diagnostics = append(diagnostics, declaredDiagnostics...)
 	var nodes []contract.Node
@@ -613,8 +626,12 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 			}
 			identity := facts.ID("client_call", file, qualified)
 			attrs, evaluation := r.pathAttributes(file, c.Scope, c.URLScope, q, method, static, basePaths)
+			applyEnvBase(attrs, evaluation, envBases)
 			if q.swr {
 				attrs["library"] = "swr"
+			}
+			if q.reported != "" {
+				attrs["library"] = q.reported
 			}
 			if testscope.Classify(file, rules) == testscope.Test {
 				attrs["scope"] = "test"
@@ -644,11 +661,18 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 				generated(attrs, bundle)
 				bundleCalls++
 			default:
-				edges = append(edges, matcher.linkPaths(identity, file, c.Span, attrs, evaluation)...)
+				var check parameterCheck
+				if values := r.parameterValues(file, c, q, sites); len(values) > 0 {
+					// Row CP-12: the request's URL holds a parameter its
+					// callers pass literals for.
+					check = matcher.parameterRefusal(identity, file, c.Span, values, r.parameterExpansion(file, c, q, method, static, basePaths, envBases))
+				}
+				edges = append(edges, matcher.linkPathsChecked(identity, file, c.Span, attrs, evaluation, check)...)
 			}
 			if declaredFrom != nil {
 				declaredAttributes(attrs, *declaredFrom)
 			}
+			declaredEnvBaseAttributes(attrs)
 			nodes = append(nodes, contract.Node{Type: "node", Kind: "client_call", Level: 4, Identity: identity, Name: name, QualifiedName: qualified, File: file, Span: &c.Span, ContentHash: c.Hash, Attributes: attrs})
 			edges = append(edges, facts.Edge("contains", c.Owner, identity, file, c.Span))
 		}

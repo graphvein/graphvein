@@ -1,0 +1,35 @@
+use clap::{Parser, Subcommand};
+
+#[derive(Parser)]
+#[command(name = "pm")]
+struct Cli {
+    #[command(subcommand)]
+    cmd: Cmd,
+}
+
+#[pmac::shout]
+#[derive(Subcommand)]
+enum Cmd {
+    Build,
+    Run,
+}
+
+fn build() {
+    println!("ran build");
+}
+
+fn run() {
+    println!("ran run");
+}
+
+fn other() {
+    println!("ran other");
+}
+
+fn main() {
+    let cli = Cli::parse();
+    match cli.cmd {
+        Cmd::Build => build(),
+        Cmd::Run => run(),
+    }
+}

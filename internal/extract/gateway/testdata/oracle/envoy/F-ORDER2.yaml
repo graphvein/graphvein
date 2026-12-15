@@ -1,0 +1,7 @@
+name: order2
+virtual_hosts:
+- name: all
+  domains: ["*"]
+  routes:
+  - {match: {prefix: "/api"}, route: {cluster: c1}}
+  - {match: {prefix: "/api/v1"}, route: {cluster: c2}}

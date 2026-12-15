@@ -1,0 +1,5 @@
+[project]
+name = "p-revepy3-h12"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["fastmcp>=3.4.12,<3.5"]

@@ -314,7 +314,7 @@ func (p *parser) str() (string, error) {
 		if quote == '\'' {
 			return raw, nil
 		}
-		return unescape(raw, p)
+		return unescape(raw, p, true)
 	}
 	p.i++
 	var b strings.Builder
@@ -328,7 +328,7 @@ func (p *parser) str() (string, error) {
 			if quote == '\'' {
 				return b.String(), nil
 			}
-			return unescape(b.String(), p)
+			return unescape(b.String(), p, false)
 		}
 		if c == '\\' && quote == '"' && p.i+1 < len(p.s) {
 			b.WriteByte(c)
@@ -342,7 +342,12 @@ func (p *parser) str() (string, error) {
 	return "", p.errorf("unclosed string")
 }
 
-func unescape(raw string, p *parser) (string, error) {
+// unescape decodes the escapes of a basic string. In a multi-line basic
+// string (multi) a line-ending backslash, an unescaped `\` followed only
+// by spaces or tabs up to the end of its line, is trimmed together with
+// every space, tab and newline up to the next other character (TOML
+// 1.0.0, "String": the line ending backslash; ABNF mlb-escaped-nl).
+func unescape(raw string, p *parser, multi bool) (string, error) {
 	if !strings.Contains(raw, "\\") {
 		return raw, nil
 	}
@@ -351,6 +356,12 @@ func unescape(raw string, p *parser) (string, error) {
 		if raw[i] != '\\' || i+1 >= len(raw) {
 			b.WriteByte(raw[i])
 			continue
+		}
+		if multi {
+			if j, ok := lineEndingBackslash(raw, i+1); ok {
+				i = j - 1
+				continue
+			}
 		}
 		i++
 		switch raw[i] {
@@ -384,10 +395,33 @@ func unescape(raw string, p *parser) (string, error) {
 			b.WriteRune(rune(code))
 			i += n
 		default:
-			// Line-ending backslashes and other escapes are not read;
-			// refuse rather than guess.
+			// Other escapes (and a backslash before other white space)
+			// are not TOML 1.0's: refuse rather than guess.
 			return "", p.errorf("unsupported string escape")
 		}
 	}
 	return b.String(), nil
+}
+
+// lineEndingBackslash reports whether the text after a backslash at
+// raw[i-1] is white space (spaces or tabs) up to a newline (`\n` or
+// `\r\n`), returning the index of the first character after it that is
+// neither a space, a tab nor a newline.
+func lineEndingBackslash(raw string, i int) (int, bool) {
+	j := i
+	for j < len(raw) && (raw[j] == ' ' || raw[j] == '\t') {
+		j++
+	}
+	switch {
+	case strings.HasPrefix(raw[j:], "\n"):
+		j++
+	case strings.HasPrefix(raw[j:], "\r\n"):
+		j += 2
+	default:
+		return 0, false
+	}
+	for j < len(raw) && (raw[j] == ' ' || raw[j] == '\t' || raw[j] == '\n' || raw[j] == '\r' && strings.HasPrefix(raw[j:], "\r\n")) {
+		j++
+	}
+	return j, true
 }

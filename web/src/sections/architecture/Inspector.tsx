@@ -26,7 +26,7 @@ import { useLabelStyle } from "@/hooks/useLabels";
 import { formatCount } from "@/lib/count";
 import { presentIde } from "@/lib/ide";
 import { shownRoutePath } from "@/lib/routePath";
-import { label } from "@/lib/labels";
+import { confidenceNumber, label } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { wrapperTitle } from "@/sections/architecture/countWords";
 import { KindTextPlain, inferredOnly, mainKind } from "@/sections/architecture/kindText";
@@ -327,7 +327,7 @@ function ComponentView({ data, c, model, detail, expanded, onSelectEdge, onExpan
             {m.unread !== null && <span className="block text-xs text-dynamic">not read: {m.unread}</span>}
           </Kv>
         ))}
-        {c.state === "unassigned" && <p className="text-xs text-muted-foreground">Files under no manifest (the root component).</p>}
+        {c.state === "unassigned" && <p className="text-xs text-muted-foreground">Files under no manifest Graphvein reads (the root component).</p>}
         {c.reason !== null && <p className="text-xs text-muted-foreground">{c.reason}</p>}
         <Kv k="Kinds">
           {c.kinds.map((kind) => (
@@ -589,6 +589,8 @@ function nodeTitle(data: ArchitectureResponse, n: MapNode): string {
       return `${String(n.count)} more libraries`;
     case "database":
       return databaseTitle(n.database);
+    case "external":
+      return n.system.host;
     case "repository":
       return n.member.name;
     case "container":
@@ -714,6 +716,7 @@ export function Inspector(p: InspectorProps) {
     // A card the chain opened reads as the card itself.
     const n = found?.type === "container" ? found.card : found;
     if (n !== undefined && (n.type === "component" || n.type === "database" || n.type === "library" || n.type === "repository")) return <NodeInspector {...p} n={n} />;
+    if (n !== undefined && n.type === "external") return <ExternalInspector data={data} n={n} onClose={p.onClose} />;
   }
   if (p.chain !== undefined && p.chain !== null && p.chainTitle !== undefined && p.chainTitle !== null) {
     return (
@@ -1031,6 +1034,33 @@ function Overview({ data, model, show, onClose }: { data: ArchitectureResponse; 
         <p className="text-[13px]">
           <span title={linksLine.title}>{linksLine.text}</span> · <span className="text-muted-foreground">every link with its cells in the Links tab</span>
         </p>
+      </Section>
+    </div>
+  );
+}
+
+/** ExternalInspector shows a CE9 card: the host, its row, and each calling
+ * component's calls (facts: a literal public host; inferred: an
+ * environment value or a branch, with the weakest confidence). */
+function ExternalInspector({ data, n, onClose }: { data: ArchitectureResponse; n: Extract<MapNode, { type: "external" }>; onClose?: (() => void) | undefined }) {
+  const x = n.system;
+  const name = (id: string) => data.components.find((c) => c.id === id)?.name ?? id;
+  return (
+    <div data-testid="inspector" data-kind="external">
+      <Header kicker="External system · selected" title={<span className="font-mono text-[14px] break-all">{x.host}</span>} extra={<span className="text-xs text-muted-foreground">row {x.row}</span>} onClose={onClose} />
+      <Section title="Calls">
+        <Kv k="Calls">{formatCount(x.calls)}</Kv>
+        <Kv k="Literal host (fact)">{formatCount(x.facts)}</Kv>
+        <Kv k="Inferred">{formatCount(x.inferred)}</Kv>
+        <p className="text-xs text-muted-foreground">Outside this repository: never linked to a route. An inferred call names its assumptions on the call.</p>
+      </Section>
+      <Section title="Callers">
+        {x.callers.map((c) => (
+          <Kv key={c.component} k={name(c.component)}>
+            {formatCount(c.calls)}
+            {c.inferred > 0 ? ` (${formatCount(c.inferred)} inferred, weakest ${confidenceNumber(c.weakest)})` : ""}
+          </Kv>
+        ))}
       </Section>
     </div>
   );

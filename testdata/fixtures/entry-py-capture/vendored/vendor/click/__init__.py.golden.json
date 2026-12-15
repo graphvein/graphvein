@@ -1,0 +1,163 @@
+{
+  "All": {
+    "Names": [
+      "group",
+      "command"
+    ]
+  },
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "group",
+            "command"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            32
+          ]
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "__all__"
+          ],
+          "Op": "=",
+          "Span": [
+            3,
+            0,
+            3,
+            30
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "group"
+              },
+              {
+                "Kind": "string",
+                "Value": "command"
+              }
+            ],
+            "Kind": "list"
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          4,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            32
+          ]
+        },
+        {
+          "Span": [
+            3,
+            0,
+            3,
+            30
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        4,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "group",
+          "Span": [
+            1,
+            0,
+            1,
+            32
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "command",
+          "Span": [
+            1,
+            0,
+            1,
+            32
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "__all__",
+          "Span": [
+            3,
+            0,
+            3,
+            7
+          ]
+        }
+      ]
+    }
+  ],
+  "Imports": [
+    {
+      "Func": 1,
+      "Kind": "from",
+      "Level": 1,
+      "Module": ".core",
+      "Names": [
+        {
+          "Local": "group",
+          "Name": "group"
+        },
+        {
+          "Local": "command",
+          "Name": "command"
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        1,
+        32
+      ]
+    }
+  ],
+  "Lite": true
+}

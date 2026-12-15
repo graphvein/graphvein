@@ -450,6 +450,9 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 			}
 			module := strings.Trim(text(n.Fields["source"]), "\"'")
 			imp := Import{Module: module, Bindings: map[string]string{}, Span: span(n)}
+			// valueBindings counts the bindings that are not `type`
+			// specifiers; typeSpecifiers the ones that are.
+			valueBindings, typeSpecifiers := 0, 0
 			var bindings func(*parse.Node)
 			bindings = func(c *parse.Node) {
 				switch c.Kind {
@@ -457,11 +460,17 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 					for _, v := range c.Children {
 						if v.Kind == "identifier" {
 							imp.Bindings[v.Text] = "default"
+							valueBindings++
 						} else {
 							bindings(v)
 						}
 					}
 				case "import_specifier":
+					if hasToken(c, "type") {
+						typeSpecifiers++
+					} else {
+						valueBindings++
+					}
 					name := text(c.Fields["name"])
 					alias := text(c.Fields["alias"])
 					if alias == "" {
@@ -472,6 +481,7 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 					for _, v := range c.Children {
 						if v.Kind == "identifier" {
 							imp.Bindings[v.Text] = "*"
+							valueBindings++
 						}
 					}
 				default:
@@ -481,6 +491,11 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 				}
 			}
 			bindings(n)
+			// An `import type` statement, or one whose every specifier is
+			// a `type` specifier, loads no module at run time (the
+			// compiler erases it); the server-side import graph does not
+			// follow it.
+			imp.TypeOnly = typeOnlyStatement(n) || typeSpecifiers > 0 && valueBindings == 0
 			out.Imports = append(out.Imports, imp)
 			for local := range imp.Bindings {
 				moduleScope.bind(local, binding{kind: bindImport, decl: n, row: "TSX-11"})

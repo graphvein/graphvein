@@ -4,18 +4,20 @@
 // and MCP tools follow the call transports, fact records only (row
 // EF-125): the inferred ones stay on their own tabs, apart.
 
-import { CircleHelp, FlaskConical, GitBranch, Layers, ListFilter, Settings2, Unplug } from "lucide-react";
+import { ListFilter } from "lucide-react";
 import { useMemo } from "react";
 
 import { NO_LINKED_CALLER_HINT, POSSIBLY_CALLED, TRANSPORT_LABEL, endpointNoun, isNeverRow, isPossiblyCalledRow, neverCalledLabel } from "@/api/categories";
 import type { CliEndpointRow, EndpointRow, EntrySummary, McpEndpointRow, Transport, TransportSummary } from "@/api/endpoints";
+import { MarkerColumnHeader, MarkerLegend, MarkerSlots, type LegendItem } from "@/components/markers/Markers";
 import { VirtualList, type VirtualItem } from "@/components/VirtualList";
 import { useLabelStyle } from "@/hooks/useLabels";
 import { label } from "@/lib/labels";
+import { countWords, markerColumns, type MarkerHit, type MarkerKind } from "@/lib/markers";
 import { NO_PATH_TITLE, NO_PATH_WORDS, noPathKind } from "@/lib/routePath";
 import { cn } from "@/lib/utils";
 import { filesWhere } from "@/sections/api/coverage";
-import { entryMatches, entryTypedName, FLAG_WORDS, handlerName, languageList, shownFlags, WARN_FLAGS } from "@/sections/api/entryParts";
+import { entryHits, entryMatches, entryTypedName, FLAG_WORDS, handlerName, languageList, unmarkedFlags } from "@/sections/api/entryParts";
 import { ENTRY_LABEL, EntryBadge, Method, PathText, TransportBadge } from "@/sections/api/parts";
 import type { ChangeItem } from "@/api/changes";
 import { itemsFor, markerTitle, VIEW_GROUPS } from "@/sections/changes/markers";
@@ -29,30 +31,16 @@ export const HEADER_HEIGHT = 36;
 type EntryRow = CliEndpointRow | McpEndpointRow;
 
 type ListItem =
-  | (VirtualItem & { kind: "header"; entry?: undefined; summary: TransportSummary; shown: number; never: number; possibly: number; assumed: number; quiet: boolean })
-  | (VirtualItem & { kind: "row"; entry?: undefined; row: EndpointRow; quiet: boolean })
-  | (VirtualItem & { kind: "header"; entry: EntrySummary; shown: number })
-  | (VirtualItem & { kind: "row"; entry: EntrySummary; row: EntryRow });
+  | (VirtualItem & { kind: "header"; entry?: undefined; summary: TransportSummary; shown: number; never: number; possibly: number; columns: MarkerKind[] })
+  | (VirtualItem & { kind: "row"; entry?: undefined; row: EndpointRow; columns: MarkerKind[] })
+  | (VirtualItem & { kind: "header"; entry: EntrySummary; shown: number; columns: MarkerKind[] })
+  | (VirtualItem & { kind: "row"; entry: EntrySummary; row: EntryRow; columns: MarkerKind[] });
 
 /** entryAriaLabel is the accessible name of a CLI or MCP row in the "All"
  * list: what the user types or sees, the handler, and that callers are
  * not modelled (never a caller count). */
 export function entryAriaLabel(row: EntryRow): string {
   return `${ENTRY_LABEL[row.transport]} ${entryTypedName(row)}, ${handlerName(row)}, callers not modelled`;
-}
-
-/** ASSUMED_ICON_SHARE is the share of a group's rows from which the
- * path-assumption icon leaves the rows (T071 question 9, T073): a mark on
- * nearly every row says nothing about a row. At or above it the group
- * header counts the rows once, and the icon shows only on the row under
- * the pointer or selected; below it every row that has it shows it. */
-export const ASSUMED_ICON_SHARE = 0.5;
-
-/** quietAssumed reports whether a group of rows, assumed of which carry
- * the path_assumed flag, shows the count in its header instead of the
- * icon on every row. */
-export function quietAssumed(assumed: number, rows: number): boolean {
-  return rows > 0 && assumed >= rows * ASSUMED_ICON_SHARE;
 }
 
 /** endpointLabel is the text a row stands for (search, aria-label). */
@@ -117,35 +105,29 @@ export function noPathText(row: EndpointRow): { text: string; title: string } {
   return { text: NO_PATH_WORDS[kind], title: NO_PATH_TITLE[kind] };
 }
 
-const FLAG_ICONS: { flag: string; label: string; Icon: typeof FlaskConical }[] = [
-  { flag: "conditional", label: "Conditional: some composed paths depend on a runtime condition", Icon: GitBranch },
-  { flag: "shadowed", label: "Shadowed: a mount added before the route takes every composed path first; the route is mounted, no path is stored", Icon: Layers },
-  { flag: "path_withheld", label: `Path withheld: ${NO_PATH_TITLE.withheld}`, Icon: Layers },
-  { flag: "path_assumed", label: "Path assumption: a composed path rests on an assumption (a mount at an unknown prefix or a mounted app's catch-all may answer first, or a wrapper); the endpoint names it", Icon: CircleHelp },
-  { flag: "test_paths", label: "Test paths: some composed paths are in test scope", Icon: FlaskConical },
-  { flag: "cfg_gated", label: "cfg-gated: registered only in some build configurations", Icon: Settings2 },
-  { flag: "test_only", label: "Test only", Icon: FlaskConical },
-  { flag: "unreachable", label: "Unreachable registration", Icon: Unplug },
+/** ROUTE_FLAG_MARKER is the marker of each route flag (T117 A': an icon
+ * in the row's marker column, always shown) and the row's own words for
+ * it (the tooltip and the accessible name). */
+const ROUTE_FLAG_MARKER: readonly { flag: string; kind: MarkerKind; text: string }[] = [
+  { flag: "conditional", kind: "conditional", text: "Conditional: some composed paths depend on a runtime condition" },
+  { flag: "shadowed", kind: "mount_shadowed", text: "Shadowed: a mount added before the route takes every composed path first; the route is mounted, no path is stored" },
+  { flag: "path_withheld", kind: "path_withheld", text: `Path withheld: ${NO_PATH_TITLE.withheld}` },
+  { flag: "path_assumed", kind: "path_assumed", text: "Path assumption: a composed path rests on an assumption (a mount at an unknown prefix or a mounted app's catch-all may answer first, or a wrapper); the endpoint names it" },
+  { flag: "test_paths", kind: "test_scope", text: "Test paths: some composed paths are in test scope" },
+  { flag: "cfg_gated", kind: "cfg_gated", text: "cfg-gated: registered only in some build configurations" },
+  { flag: "test_only", kind: "test_scope", text: "Test only" },
+  { flag: "unreachable", kind: "unreachable", text: "Unreachable registration" },
 ];
 
-/** Flags draws a row's flag icons. quiet leaves the path-assumption icon
- * to the row under the pointer (or in focus) or selected: the group header
- * counts it (quietAssumed). */
-function Flags({ row, quiet = false, selected = false }: { row: EndpointRow; quiet?: boolean; selected?: boolean }) {
-  const shown = FLAG_ICONS.filter((f) => row.flags.includes(f.flag));
-  if (row.scope === "test" && !shown.some((f) => f.flag === "test_only" || f.flag === "test_paths")) {
-    shown.push({ flag: "scope_test", label: "Test scope", Icon: FlaskConical });
+/** routeHits are a route, Tauri command or server action row's markers:
+ * its flags and its test scope. */
+export function routeHits(row: EndpointRow): MarkerHit[] {
+  const out: MarkerHit[] = [];
+  for (const m of ROUTE_FLAG_MARKER) {
+    if (row.flags.includes(m.flag) && !out.some((h) => h.kind === m.kind)) out.push({ kind: m.kind, text: m.text });
   }
-  if (shown.length === 0) return null;
-  return (
-    <span className="flex items-center gap-1 text-muted-foreground">
-      {shown.map(({ flag, label, Icon }) => (
-        <span key={flag} title={label} role="img" aria-label={label} className={quiet && flag === "path_assumed" && !selected ? "hidden group-hover/row:inline" : undefined} data-testid={flag === "path_assumed" ? "row-path-assumed" : undefined}>
-          <Icon aria-hidden="true" className="size-3.5" />
-        </span>
-      ))}
-    </span>
-  );
+  if (row.scope === "test" && !out.some((h) => h.kind === "test_scope")) out.push({ kind: "test_scope", text: "Test scope" });
+  return out;
 }
 
 function CallerCount({ n, scope, may = false, project = null, possible = null }: { n: number; scope: string; may?: boolean; project?: number | null; possible?: number | null }) {
@@ -196,20 +178,20 @@ function NoCaller({ scope, project }: { scope: string; project: boolean }) {
   );
 }
 
-function Row({ row, scope, selected, mark, quiet }: { row: EndpointRow; scope: string; selected: boolean; mark: Mark | null; quiet: boolean }) {
+function Row({ row, scope, selected, mark, columns }: { row: EndpointRow; scope: string; selected: boolean; mark: Mark | null; columns: readonly MarkerKind[] }) {
   // The marker follows the path in the same cell and shrinks before it:
   // the path keeps at least about half the cell, cut with an ellipsis,
   // and the row's tooltip has the full text (T019 Revision 5, R5-6). In a
   // cell narrower than 200 px (a side-by-side window) the marker is a dot.
   const marker = mark === null ? null : <ChangeMarker items={mark.items} baseText={mark.baseText} as="decoration" className="max-w-[45%] min-w-[3.5rem] flex-[0_1_auto]" shrinkInCell />;
   const cls = cn(
-    "group/row grid h-full cursor-pointer items-center gap-2 border-b border-border/70 px-3 text-[13px] hover:bg-accent/70",
+    "group/row group/mrow grid h-full cursor-pointer items-center gap-2 border-b border-border/70 px-3 text-[13px] hover:bg-accent/70",
     selected && "bg-brand-soft shadow-[inset_2px_0_0_hsl(var(--brand))] hover:bg-brand-soft",
   );
   if (row.transport === "http") {
     return (
       <div
-        className={cn(cls, "grid-cols-[54px_minmax(0,1fr)_auto_auto]")}
+        className={cn(cls, columns.length > 0 ? "grid-cols-[54px_minmax(0,1fr)_auto_auto]" : "grid-cols-[54px_minmax(0,1fr)_auto]")}
         title={
           row.path !== null
             ? endpointLabel(row)
@@ -241,13 +223,13 @@ function Row({ row, scope, selected, mark, quiet }: { row: EndpointRow; scope: s
           </span>
           {marker}
         </span>
-        <Flags row={row} quiet={quiet} selected={selected} />
         <CallerCount n={row.caller_count} scope={scope} may={mayBeCalled(row)} project={row.project_caller_count} possible={row.project_possible_caller_count} />
+        <MarkerSlots columns={columns} hits={routeHits(row)} active={selected} />
       </div>
     );
   }
   return (
-    <div className={cn(cls, "grid-cols-[minmax(0,1fr)_auto_auto]")} title={endpointLabel(row)}>
+    <div className={cn(cls, columns.length > 0 ? "grid-cols-[minmax(0,1fr)_auto_auto]" : "grid-cols-[minmax(0,1fr)_auto]")} title={endpointLabel(row)}>
       <span className="@container/cell flex min-w-0 items-center gap-1.5">
         <span className="min-w-0 flex-[1_1_auto] truncate font-mono text-[12.5px]" data-testid="endpoint-path">
           {row.transport === "server_action" ? (
@@ -258,8 +240,8 @@ function Row({ row, scope, selected, mark, quiet }: { row: EndpointRow; scope: s
         </span>
         {marker}
       </span>
-      <Flags row={row} quiet={quiet} selected={selected} />
       <CallerCount n={row.caller_count} scope={scope} may={mayBeCalled(row)} project={row.project_caller_count} possible={row.project_possible_caller_count} />
+      <MarkerSlots columns={columns} hits={routeHits(row)} active={selected} />
     </div>
   );
 }
@@ -270,13 +252,15 @@ const HEADER_EDGE: Record<Transport, string> = {
   server_action: "shadow-[inset_3px_0_0_hsl(var(--action-bar))]",
 };
 
+/** Header is a call transport's group header, pinned while its rows
+ * scroll: the counts, and at its right end the column header of the
+ * rows' marker column (T117 A'; the legend is under the list). */
 function Header({
   summary,
   shown,
   never,
   possibly,
-  assumed,
-  quiet,
+  columns,
   repository,
   scope,
   filtered,
@@ -285,16 +269,17 @@ function Header({
   shown: number;
   never: number;
   possibly: number;
-  assumed: number;
-  quiet: boolean;
+  columns: readonly MarkerKind[];
   repository: string;
   scope: string;
   filtered: boolean;
 }) {
   return (
-    <div
+    <MarkerColumnHeader
+      columns={columns}
+      testId="endpoint-group-header"
       className={cn(
-        "@container/hdr flex h-full items-center gap-2 border-b bg-card pr-3 pl-[9px] text-[12.5px] whitespace-nowrap",
+        "@container/hdr h-full border-b bg-card pr-3 pl-[9px] text-[12.5px]",
         HEADER_EDGE[summary.transport],
       )}
     >
@@ -314,26 +299,47 @@ function Header({
         <span className="text-muted-foreground" title={NO_LINKED_CALLER_HINT} data-testid="group-no-caller">
           {never} {neverCalledLabel(scope, undefined, summary.never_called_in_project !== null).toLowerCase()}
         </span>
-        {quiet && <GroupAssumed count={assumed} of={shown} noun={endpointNoun(summary.transport, shown)} />}
         {possibly > 0 && (
           <span className="text-muted-foreground" data-testid="possibly-called-count">
             {possibly} {POSSIBLY_CALLED}
           </span>
         )}
       </span>
-    </div>
+    </MarkerColumnHeader>
   );
 }
 
-/** GroupAssumed counts the group's rows with a path assumption once
- * (label row 70), when the rows leave the icon out. */
-function GroupAssumed({ count, of, noun }: { count: number; of: number; noun: string }) {
-  const l = label(useLabelStyle(), "groupAssumed", { count, of, noun });
-  const [num, ...rest] = l.text.split(" ");
+/** groupLegendItems is the legend of one group of the list: each marker
+ * of its rows once, with the count of rows that carry it. */
+export function groupLegendItems(hits: readonly (readonly MarkerHit[])[], columns: readonly MarkerKind[]): LegendItem[] {
+  return columns.map((k) => {
+    const n = hits.filter((h) => h.some((x) => x.kind === k)).length;
+    return { kind: k, count: countWords(n, hits.length, n === hits.length), testId: k === "path_assumed" ? "group-path-assumed" : undefined };
+  });
+}
+
+/** ListLegend is the legend under the list (never pinned): per group with
+ * markers, its transport and each marker's words and count. The path
+ * assumption's entry reads label row 70. */
+function ListLegend({ groups }: { groups: readonly { key: string; name: string; items: LegendItem[]; noun: string; shown: number; assumed: number }[] }) {
+  const style = useLabelStyle();
+  const shown = groups.filter((g) => g.items.length > 0);
+  if (shown.length === 0) return null;
   return (
-    <span className="text-muted-foreground" title={l.title} data-testid="group-path-assumed">
-      <b className="font-semibold text-foreground">{num}</b> {rest.join(" ")}
-    </span>
+    <div className="grid gap-0.5 border-t px-3 py-1.5" data-testid="endpoints-legend">
+      {shown.map((g) => (
+        <div key={g.key} className="flex min-w-0 items-baseline gap-2 text-[12px]">
+          {shown.length > 1 && <span className="flex-none font-medium text-muted-foreground">{g.name}</span>}
+          <MarkerLegend
+            items={g.items.map((it) => {
+              if (it.kind !== "path_assumed") return it;
+              const l = label(style, "groupAssumed", { count: g.assumed, of: g.shown, noun: g.noun });
+              return { ...it, text: l.text, title: l.title };
+            })}
+          />
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -341,16 +347,17 @@ function GroupAssumed({ count, of, noun }: { count: number; of: number; noun: st
  * the frameworks, that callers are not modelled, the inferred records
  * left to the transport's tab and, for a mixed repository, the server's
  * partial sentence in the title (row EF-125). */
-function EntryHeader({ summary, shown, repository, filtered }: { summary: EntrySummary; shown: number; repository: string; filtered: boolean }) {
+function EntryHeader({ summary, shown, repository, filtered, columns }: { summary: EntrySummary; shown: number; repository: string; filtered: boolean; columns: readonly MarkerKind[] }) {
   const t = summary.transport;
   const noun = t === "cli" ? (summary.fact_count === 1 ? "command" : "commands") : summary.fact_count === 1 ? "tool" : "tools";
   return (
-    <div
+    <MarkerColumnHeader
+      columns={columns}
       className={cn(
-        "@container/hdr flex h-full items-center gap-2 border-b bg-card pr-3 pl-[9px] text-[12.5px] whitespace-nowrap",
+        "@container/hdr h-full border-b bg-card pr-3 pl-[9px] text-[12.5px]",
         t === "cli" ? "shadow-[inset_3px_0_0_hsl(var(--cli-bar))]" : "shadow-[inset_3px_0_0_hsl(var(--mcp-bar))]",
       )}
-      data-testid={`entry-group-${t}`}
+      testId={`entry-group-${t}`}
     >
       <EntryBadge transport={t} />
       <span className="truncate text-muted-foreground @max-[560px]/hdr:hidden">
@@ -372,18 +379,20 @@ function EntryHeader({ summary, shown, repository, filtered }: { summary: EntryS
           </span>
         )}
       </span>
-    </div>
+    </MarkerColumnHeader>
   );
 }
 
 /** EntryListRow is a fact CLI command or MCP tool in the "All" list: the
- * name the user types or sees, its flags in words and its handler; no
- * caller cell (callers are not modelled). */
-function EntryListRow({ row, selected }: { row: EntryRow; selected: boolean }) {
+ * name the user types or sees, the flags without a marker in words, a
+ * proven handler's name and the marker column (the same markers as the
+ * CLI and MCP tabs); no caller cell (callers are not modelled). */
+function EntryListRow({ row, selected, columns }: { row: EntryRow; selected: boolean; columns: readonly MarkerKind[] }) {
+  const proven = row.handler === "function" && row.handler_id !== null;
   return (
     <div
       className={cn(
-        "group/row grid h-full cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 border-b border-border/70 px-3 text-[13px] hover:bg-accent/70",
+        "group/row group/mrow grid h-full cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2 border-b border-border/70 px-3 text-[13px] hover:bg-accent/70",
         selected && "bg-brand-soft shadow-[inset_2px_0_0_hsl(var(--brand))] hover:bg-brand-soft",
       )}
       title={entryTypedName(row)}
@@ -393,19 +402,14 @@ function EntryListRow({ row, selected }: { row: EntryRow; selected: boolean }) {
         {entryTypedName(row)}
       </span>
       <span className="flex items-center gap-1">
-        {shownFlags(row).map((f) => (
-          <span
-            key={f}
-            className={cn(
-              "inline-flex h-[18px] flex-none items-center rounded-[5px] border px-1.5 text-[11px]",
-              WARN_FLAGS.has(f) ? "border-transparent bg-dynamic-soft text-dynamic" : "bg-muted text-muted-foreground",
-            )}
-          >
+        {unmarkedFlags(row).map((f) => (
+          <span key={f} className="inline-flex h-[18px] flex-none items-center rounded-[5px] border bg-muted px-1.5 text-[11px] text-muted-foreground">
             {FLAG_WORDS[f] ?? f}
           </span>
         ))}
       </span>
-      <span className={cn("text-xs whitespace-nowrap", row.handler === "function" ? "font-mono text-foreground" : "text-muted-foreground")}>{handlerName(row)}</span>
+      <span className="font-mono text-xs whitespace-nowrap text-foreground">{proven ? handlerName(row) : ""}</span>
+      <MarkerSlots columns={columns} hits={entryHits(row, [])} active={selected} />
     </div>
   );
 }
@@ -448,23 +452,28 @@ export function EndpointList(props: EndpointListProps) {
   // test-scope ones count only with Include tests on, like the rows
   // (R5-6).
   const gone = markers.kind === "ok" ? markers.items.filter((i) => i.record === "node" && (i.kind === "route" || i.kind === "ipc_command") && i.change === "removed" && (props.scope === "all" || !i.test)) : [];
-  const items = useMemo(() => {
+  const { items, legends } = useMemo(() => {
     const out: ListItem[] = [];
+    const legends: { key: string; name: string; items: LegendItem[]; noun: string; shown: number; assumed: number }[] = [];
     for (const t of transports) {
       if (t.endpoints.length === 0) continue;
       const rows = t.endpoints.filter((r) => matchesFilter(r, query));
-      const assumed = rows.filter((r) => r.flags.includes("path_assumed")).length;
-      const quiet = quietAssumed(assumed, rows.length);
-      out.push({ key: `h:${t.transport}`, kind: "header", summary: t, shown: rows.length, never: rows.filter((r) => isNeverRow(r) && !mayBeCalled(r)).length, possibly: rows.filter(isPossiblyCalledRow).length, assumed, quiet });
-      for (const row of rows) out.push({ key: row.id, kind: "row", row, quiet });
+      const hits = rows.map(routeHits);
+      const columns = markerColumns(hits);
+      out.push({ key: `h:${t.transport}`, kind: "header", summary: t, shown: rows.length, never: rows.filter((r) => isNeverRow(r) && !mayBeCalled(r)).length, possibly: rows.filter(isPossiblyCalledRow).length, columns });
+      for (const row of rows) out.push({ key: row.id, kind: "row", row, columns });
+      legends.push({ key: t.transport, name: TRANSPORT_LABEL[t.transport], items: groupLegendItems(hits, columns), noun: endpointNoun(t.transport, rows.length), shown: rows.length, assumed: rows.filter((r) => r.flags.includes("path_assumed")).length });
     }
     for (const e of entries ?? []) {
       if (e.fact_count === 0) continue;
       const rows = e.endpoints.filter((r) => r.tier === "fact" && entryMatches(r, query));
-      out.push({ key: `h:${e.transport}`, kind: "header", entry: e, shown: rows.length });
-      for (const row of rows) out.push({ key: row.id, kind: "row", entry: e, row });
+      const hits = rows.map((r) => entryHits(r, []));
+      const columns = markerColumns(hits);
+      out.push({ key: `h:${e.transport}`, kind: "header", entry: e, shown: rows.length, columns });
+      for (const row of rows) out.push({ key: row.id, kind: "row", entry: e, row, columns });
+      legends.push({ key: e.transport, name: ENTRY_LABEL[e.transport], items: groupLegendItems(hits, columns), noun: e.transport === "cli" ? "commands" : "tools", shown: rows.length, assumed: 0 });
     }
-    return out;
+    return { items: out, legends };
   }, [transports, entries, query]);
   const shown = items.filter((i) => i.kind === "row").length;
   const groups = items.filter((i) => i.kind === "header").length;
@@ -503,16 +512,16 @@ export function EndpointList(props: EndpointListProps) {
         }}
         renderRow={(item, selected) =>
           item.kind !== "row" ? null : item.entry !== undefined ? (
-            <EntryListRow row={item.row} selected={selected} />
+            <EntryListRow row={item.row} selected={selected} columns={item.columns} />
           ) : (
-            <Row row={item.row} scope={props.scope} selected={selected} mark={markOf(item.row.id)} quiet={item.quiet} />
+            <Row row={item.row} scope={props.scope} selected={selected} mark={markOf(item.row.id)} columns={item.columns} />
           )
         }
         renderHeader={(item) =>
           item.kind !== "header" ? null : item.entry !== undefined ? (
-            <EntryHeader summary={item.entry} shown={item.shown} repository={props.repository} filtered={query !== ""} />
+            <EntryHeader summary={item.entry} shown={item.shown} repository={props.repository} filtered={query !== ""} columns={item.columns} />
           ) : (
-            <Header summary={item.summary} shown={item.shown} never={item.never} possibly={item.possibly} assumed={item.assumed} quiet={item.quiet} repository={props.repository} scope={props.scope} filtered={query !== ""} />
+            <Header summary={item.summary} shown={item.shown} never={item.never} possibly={item.possibly} columns={item.columns} repository={props.repository} scope={props.scope} filtered={query !== ""} />
           )
         }
         empty={
@@ -525,6 +534,7 @@ export function EndpointList(props: EndpointListProps) {
           </div>
         }
       />
+      <ListLegend groups={legends} />
       <div className="flex min-h-[30px] flex-none flex-wrap items-center gap-x-2.5 gap-y-0.5 border-t px-3 py-1.5 text-xs text-muted-foreground" data-testid="endpoints-footer">
         <span>
           <b className="font-semibold text-foreground">{shown}</b> {query !== "" ? "matching" : shown === 1 ? "endpoint" : "endpoints"}

@@ -1,0 +1,2461 @@
+{
+  "Funcs": [
+    {
+      "BlockSpans": [
+        [
+          7,
+          32,
+          7,
+          70
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "closure",
+                "Ref": 2
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "LazyLock::new"
+            }
+          },
+          "Hash": "sha256:0965728c6f490db4cc8cc7a76e08f882f88371f4392f7d8a0a44f1dde45dca18",
+          "Span": [
+            7,
+            32,
+            7,
+            70
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            7,
+            32,
+            7,
+            70
+          ]
+        }
+      ],
+      "Item": 3,
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            7,
+            32,
+            7,
+            70
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "Kind": "static",
+      "Name": "CMD",
+      "Span": [
+        7,
+        32,
+        7,
+        70
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "LazyLock::new",
+          "Span": [
+            7,
+            32,
+            7,
+            45
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          7,
+          46,
+          7,
+          69
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 1,
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "lazy"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "Command::new"
+            }
+          },
+          "Hash": "sha256:7d93189c34c8e7e7534b77accd104b353fe6631e71f5cd21fdfecb55e66bea21",
+          "Span": [
+            7,
+            49,
+            7,
+            69
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            7,
+            49,
+            7,
+            69
+          ]
+        }
+      ],
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            7,
+            49,
+            7,
+            69
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "Kind": "closure",
+      "Parent": 1,
+      "Span": [
+        7,
+        46,
+        7,
+        69
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "Command::new",
+          "Span": [
+            7,
+            49,
+            7,
+            61
+          ]
+        }
+      ]
+    },
+    {
+      "Bindings": [
+        {
+          "Kind": "param",
+          "Names": [
+            "a"
+          ],
+          "Span": [
+            9,
+            8,
+            9,
+            15
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "bool"
+          }
+        },
+        {
+          "Kind": "param",
+          "Names": [
+            "items"
+          ],
+          "Span": [
+            9,
+            17,
+            9,
+            31
+          ],
+          "Type": {
+            "Args": [
+              {
+                "Kind": "type",
+                "Name": "u8"
+              }
+            ],
+            "Kind": "type",
+            "Name": "Vec"
+          }
+        },
+        {
+          "Kind": "let",
+          "Span": [
+            10,
+            4,
+            10,
+            28
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "a"
+              },
+              {
+                "Kind": "ref_call",
+                "Ref": 1
+              }
+            ],
+            "Kind": "binary",
+            "Name": "\u0026\u0026"
+          }
+        },
+        {
+          "Kind": "let",
+          "Span": [
+            11,
+            4,
+            11,
+            28
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "a"
+              },
+              {
+                "Kind": "ref_call",
+                "Ref": 2
+              }
+            ],
+            "Kind": "binary",
+            "Name": "||"
+          }
+        },
+        {
+          "Kind": "let",
+          "Span": [
+            12,
+            4,
+            12,
+            34
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "bool",
+                "Value": "false"
+              },
+              {
+                "Kind": "ref_call",
+                "Ref": 3
+              }
+            ],
+            "Kind": "binary",
+            "Name": "\u0026\u0026"
+          }
+        },
+        {
+          "Kind": "let",
+          "Span": [
+            13,
+            4,
+            13,
+            33
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "bool",
+                "Value": "true"
+              },
+              {
+                "Kind": "ref_call",
+                "Ref": 4
+              }
+            ],
+            "Kind": "binary",
+            "Name": "||"
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "unused"
+          ],
+          "Span": [
+            22,
+            4,
+            22,
+            31
+          ],
+          "Value": {
+            "Kind": "closure",
+            "Ref": 4
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "called"
+          ],
+          "Span": [
+            23,
+            4,
+            23,
+            31
+          ],
+          "Value": {
+            "Kind": "closure",
+            "Ref": 5
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "fut"
+          ],
+          "Span": [
+            27,
+            4,
+            27,
+            44
+          ],
+          "Value": {
+            "Kind": "async",
+            "Ref": 8
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "opt"
+          ],
+          "Span": [
+            31,
+            4,
+            31,
+            67
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 17
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          9,
+          0,
+          34,
+          1
+        ],
+        [
+          10,
+          17,
+          10,
+          27
+        ],
+        [
+          11,
+          17,
+          11,
+          27
+        ],
+        [
+          12,
+          21,
+          12,
+          33
+        ],
+        [
+          13,
+          20,
+          13,
+          32
+        ],
+        [
+          14,
+          13,
+          16,
+          5
+        ],
+        [
+          16,
+          6,
+          18,
+          5
+        ],
+        [
+          19,
+          16,
+          21,
+          5
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Kind": "and"
+        },
+        {
+          "Kind": "or"
+        },
+        {
+          "Kind": "never"
+        },
+        {
+          "Kind": "never"
+        },
+        {
+          "Cond": {
+            "Kind": "bool",
+            "Value": "false"
+          },
+          "Kind": "never"
+        },
+        {
+          "Kind": "else"
+        },
+        {
+          "Cond": {
+            "Kind": "bool",
+            "Value": "false"
+          },
+          "Kind": "never"
+        }
+      ],
+      "Calls": [
+        {
+          "Block": 1,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "register"
+            }
+          },
+          "Hash": "sha256:0d1ab9a18e512ff8800532742977dc9507cd9b6953a3bf5db8fd53573f3bf051",
+          "Span": [
+            10,
+            17,
+            10,
+            27
+          ]
+        },
+        {
+          "Block": 2,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "register"
+            }
+          },
+          "Hash": "sha256:0d1ab9a18e512ff8800532742977dc9507cd9b6953a3bf5db8fd53573f3bf051",
+          "Span": [
+            11,
+            17,
+            11,
+            27
+          ]
+        },
+        {
+          "Block": 3,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "never_runs"
+            }
+          },
+          "Hash": "sha256:d81e2a9c5609152a04cd67eda9f561c9f8c7f637d120292df3d4511891372b9c",
+          "Span": [
+            12,
+            21,
+            12,
+            33
+          ]
+        },
+        {
+          "Block": 4,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "never_runs"
+            }
+          },
+          "Hash": "sha256:d81e2a9c5609152a04cd67eda9f561c9f8c7f637d120292df3d4511891372b9c",
+          "Span": [
+            13,
+            20,
+            13,
+            32
+          ]
+        },
+        {
+          "Block": 5,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "dead"
+            }
+          },
+          "Hash": "sha256:6b17ba9ff5453458d3e0608a0104da642d6955c2546544f36d6e127ed33e1b56",
+          "Span": [
+            15,
+            8,
+            15,
+            14
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 6,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "live"
+            }
+          },
+          "Hash": "sha256:be16939d96c4e9584b9b91eb97dc21e9ca2af677a64ad97759ee1e68c5cc3f55",
+          "Span": [
+            17,
+            8,
+            17,
+            14
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 7,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "dead_loop"
+            }
+          },
+          "Hash": "sha256:a177a55f4bffd8d10ee596eda7a639c8036e8596401a61406de0a9d3590d1f56",
+          "Span": [
+            20,
+            8,
+            20,
+            19
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "called"
+            }
+          },
+          "Hash": "sha256:7072c00dea84dd6591636c0115842640179f5dce28a5c6c119d36c9c69c66dcd",
+          "Span": [
+            24,
+            4,
+            24,
+            12
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "closure",
+              "Ref": 6
+            }
+          },
+          "Hash": "sha256:62cce7f6259efd8fef1c87421e20193c782cedb46ca62eb6e33400395013e9b2",
+          "Span": [
+            25,
+            4,
+            25,
+            19
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "fut"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "block_on"
+            }
+          },
+          "Hash": "sha256:d5c3f96c983f7dd904c890db22a857559f50c7dabfdd20c68b5a08ac099ef8a3",
+          "Span": [
+            28,
+            4,
+            28,
+            17
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "method",
+            "Name": "iter",
+            "Object": {
+              "Kind": "ident",
+              "Name": "items"
+            }
+          },
+          "Hash": "sha256:187bd1bf859565f0641a32a3216e3afe88021e9f0d46aa75783090ee920f2b0c",
+          "Span": [
+            29,
+            4,
+            29,
+            16
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "closure",
+                "Ref": 9
+              }
+            ],
+            "Kind": "method",
+            "Name": "any",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 11
+            }
+          },
+          "Hash": "sha256:193119ea4a145ef334ddcccc992cb188bcf903845e9e3a276452fc9f2946544c",
+          "Span": [
+            29,
+            4,
+            29,
+            35
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "method",
+            "Name": "iter",
+            "Object": {
+              "Kind": "ident",
+              "Name": "items"
+            }
+          },
+          "Hash": "sha256:187bd1bf859565f0641a32a3216e3afe88021e9f0d46aa75783090ee920f2b0c",
+          "Span": [
+            30,
+            4,
+            30,
+            16
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "closure",
+                "Ref": 10
+              }
+            ],
+            "Kind": "method",
+            "Name": "map",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 13
+            }
+          },
+          "Hash": "sha256:74b8237f180aa95f23381020cd2dd4ac9dd2a69f4fd37c08adb30864617ca1b9",
+          "Span": [
+            30,
+            4,
+            30,
+            39
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "int",
+                "Value": "1"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "Some"
+            }
+          },
+          "Hash": "sha256:27423d876c9ae2790561d023717966123f0d0fc58a6ace15ac8faacdcc0606f1",
+          "Span": [
+            31,
+            14,
+            31,
+            21
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "closure",
+                "Ref": 11
+              }
+            ],
+            "Kind": "method",
+            "Name": "map",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 15
+            }
+          },
+          "Hash": "sha256:0a7c29caee77130996508489a57e54b735e4916707d0cc65f5b7c9162ba1b356",
+          "Span": [
+            31,
+            14,
+            31,
+            36
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "closure",
+                "Ref": 12
+              }
+            ],
+            "Kind": "method",
+            "Name": "unwrap_or_else",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 16
+            }
+          },
+          "Hash": "sha256:8d9e89356bb6e947dcc37a4dc82de99a9e34c015a36c3ad5d38429c5405ca3c3",
+          "Span": [
+            31,
+            14,
+            31,
+            66
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "closure",
+                "Ref": 13
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "std::thread::spawn"
+            }
+          },
+          "Hash": "sha256:647d30278e5c0922b82a23ca2daebd70670f029abe84407147ec1e03b41831b1",
+          "Span": [
+            33,
+            4,
+            33,
+            44
+          ],
+          "Statement": true
+        }
+      ],
+      "Exits": [
+        {
+          "Kind": "debug_assert",
+          "Name": "debug_assert",
+          "Span": [
+            32,
+            4,
+            32,
+            30
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            10,
+            4,
+            10,
+            28
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            11,
+            4,
+            11,
+            28
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            12,
+            4,
+            12,
+            34
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            13,
+            4,
+            13,
+            33
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            14,
+            4,
+            14,
+            13
+          ]
+        },
+        {
+          "Span": [
+            15,
+            8,
+            15,
+            14
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            17,
+            8,
+            17,
+            14
+          ]
+        },
+        {
+          "Next": [
+            10
+          ],
+          "Span": [
+            19,
+            4,
+            19,
+            16
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            20,
+            8,
+            20,
+            19
+          ]
+        },
+        {
+          "Next": [
+            11
+          ],
+          "Span": [
+            22,
+            4,
+            22,
+            31
+          ]
+        },
+        {
+          "Next": [
+            12
+          ],
+          "Span": [
+            23,
+            4,
+            23,
+            31
+          ]
+        },
+        {
+          "Next": [
+            13
+          ],
+          "Span": [
+            24,
+            4,
+            24,
+            12
+          ]
+        },
+        {
+          "Next": [
+            14
+          ],
+          "Span": [
+            25,
+            4,
+            25,
+            19
+          ]
+        },
+        {
+          "Next": [
+            15
+          ],
+          "Span": [
+            26,
+            4,
+            26,
+            34
+          ]
+        },
+        {
+          "Next": [
+            16
+          ],
+          "Span": [
+            27,
+            4,
+            27,
+            44
+          ]
+        },
+        {
+          "Next": [
+            17
+          ],
+          "Span": [
+            28,
+            4,
+            28,
+            17
+          ]
+        },
+        {
+          "Next": [
+            18
+          ],
+          "Span": [
+            29,
+            4,
+            29,
+            35
+          ]
+        },
+        {
+          "Next": [
+            19
+          ],
+          "Span": [
+            30,
+            4,
+            30,
+            39
+          ]
+        },
+        {
+          "Next": [
+            20
+          ],
+          "Span": [
+            31,
+            4,
+            31,
+            67
+          ]
+        },
+        {
+          "Next": [
+            21
+          ],
+          "Span": [
+            32,
+            4,
+            32,
+            30
+          ]
+        },
+        {
+          "Span": [
+            33,
+            4,
+            33,
+            44
+          ]
+        }
+      ],
+      "Item": 4,
+      "Kind": "function",
+      "Name": "lazy",
+      "Params": [
+        {
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "a"
+          },
+          "Span": [
+            9,
+            8,
+            9,
+            15
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "bool"
+          }
+        },
+        {
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "items"
+          },
+          "Span": [
+            9,
+            17,
+            9,
+            31
+          ],
+          "Type": {
+            "Args": [
+              {
+                "Kind": "type",
+                "Name": "u8"
+              }
+            ],
+            "Kind": "type",
+            "Name": "Vec"
+          }
+        }
+      ],
+      "Span": [
+        9,
+        0,
+        34,
+        1
+      ],
+      "Uses": [
+        {
+          "Name": "a",
+          "Span": [
+            10,
+            12,
+            10,
+            13
+          ]
+        },
+        {
+          "Block": 1,
+          "Ctx": "callee",
+          "Name": "register",
+          "Span": [
+            10,
+            17,
+            10,
+            25
+          ]
+        },
+        {
+          "Name": "a",
+          "Span": [
+            11,
+            12,
+            11,
+            13
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "callee",
+          "Name": "register",
+          "Span": [
+            11,
+            17,
+            11,
+            25
+          ]
+        },
+        {
+          "Block": 3,
+          "Ctx": "callee",
+          "Name": "never_runs",
+          "Span": [
+            12,
+            21,
+            12,
+            31
+          ]
+        },
+        {
+          "Block": 4,
+          "Ctx": "callee",
+          "Name": "never_runs",
+          "Span": [
+            13,
+            20,
+            13,
+            30
+          ]
+        },
+        {
+          "Block": 5,
+          "Ctx": "callee",
+          "Name": "dead",
+          "Span": [
+            15,
+            8,
+            15,
+            12
+          ]
+        },
+        {
+          "Block": 6,
+          "Ctx": "callee",
+          "Name": "live",
+          "Span": [
+            17,
+            8,
+            17,
+            12
+          ]
+        },
+        {
+          "Block": 7,
+          "Ctx": "callee",
+          "Name": "dead_loop",
+          "Span": [
+            20,
+            8,
+            20,
+            17
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "called",
+          "Span": [
+            24,
+            4,
+            24,
+            10
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "block_on",
+          "Span": [
+            28,
+            4,
+            28,
+            12
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "fut",
+          "Span": [
+            28,
+            13,
+            28,
+            16
+          ]
+        },
+        {
+          "Ctx": "recv",
+          "Name": "items",
+          "Span": [
+            29,
+            4,
+            29,
+            9
+          ]
+        },
+        {
+          "Ctx": "recv",
+          "Name": "items",
+          "Span": [
+            30,
+            4,
+            30,
+            9
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Some",
+          "Span": [
+            31,
+            14,
+            31,
+            18
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "expensive",
+          "Span": [
+            32,
+            18,
+            32,
+            27
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "std::thread::spawn",
+          "Span": [
+            33,
+            4,
+            33,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          22,
+          17,
+          22,
+          30
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "register"
+            }
+          },
+          "Hash": "sha256:0d1ab9a18e512ff8800532742977dc9507cd9b6953a3bf5db8fd53573f3bf051",
+          "Span": [
+            22,
+            20,
+            22,
+            30
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            22,
+            20,
+            22,
+            30
+          ]
+        }
+      ],
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            22,
+            20,
+            22,
+            30
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "Kind": "closure",
+      "Name": "unused",
+      "Parent": 3,
+      "Span": [
+        22,
+        17,
+        22,
+        30
+      ],
+      "Use": "stored",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "register",
+          "Span": [
+            22,
+            20,
+            22,
+            28
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          23,
+          17,
+          23,
+          30
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "register"
+            }
+          },
+          "Hash": "sha256:0d1ab9a18e512ff8800532742977dc9507cd9b6953a3bf5db8fd53573f3bf051",
+          "Span": [
+            23,
+            20,
+            23,
+            30
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            23,
+            20,
+            23,
+            30
+          ]
+        }
+      ],
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            23,
+            20,
+            23,
+            30
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "Kind": "closure",
+      "Name": "called",
+      "Parent": 3,
+      "Span": [
+        23,
+        17,
+        23,
+        30
+      ],
+      "Use": "stored",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "register",
+          "Span": [
+            23,
+            20,
+            23,
+            28
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          25,
+          5,
+          25,
+          16
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "inline"
+            }
+          },
+          "Hash": "sha256:7f2a0522e8476f13e70e4b7cd2863a56467e2b3857897968d6604a12d9e17f9e",
+          "Span": [
+            25,
+            8,
+            25,
+            16
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            25,
+            8,
+            25,
+            16
+          ]
+        }
+      ],
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            25,
+            8,
+            25,
+            16
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "Kind": "closure",
+      "Parent": 3,
+      "Span": [
+        25,
+        5,
+        25,
+        16
+      ],
+      "Use": "called",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "inline",
+          "Span": [
+            25,
+            8,
+            25,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "Async": true,
+      "BlockSpans": [
+        [
+          26,
+          4,
+          26,
+          34
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Awaited": true,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "never_polled"
+            }
+          },
+          "Hash": "sha256:9d8e86104e6aea69da1aad96ae09fb97186eaf435e668e0eeb62f146eb3b8642",
+          "Span": [
+            26,
+            12,
+            26,
+            26
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            26,
+            12,
+            26,
+            32
+          ]
+        }
+      ],
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            26,
+            12,
+            26,
+            32
+          ],
+          "Value": {
+            "Kind": "await",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 1
+            }
+          }
+        }
+      ],
+      "Kind": "async",
+      "Parent": 3,
+      "Span": [
+        26,
+        4,
+        26,
+        34
+      ],
+      "Suspends": [
+        {
+          "Span": [
+            26,
+            12,
+            26,
+            32
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "Use": "discarded",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "never_polled",
+          "Span": [
+            26,
+            12,
+            26,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "Async": true,
+      "BlockSpans": [
+        [
+          27,
+          14,
+          27,
+          43
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Awaited": true,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "polled"
+            }
+          },
+          "Hash": "sha256:22c6bc7fc0f0582e2f4a78002f78621a67a7893d612af3afe494401597ec036e",
+          "Span": [
+            27,
+            27,
+            27,
+            35
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            27,
+            27,
+            27,
+            41
+          ]
+        }
+      ],
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            27,
+            27,
+            27,
+            41
+          ],
+          "Value": {
+            "Kind": "await",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 1
+            }
+          }
+        }
+      ],
+      "Kind": "async",
+      "Move": true,
+      "Name": "fut",
+      "Parent": 3,
+      "Span": [
+        27,
+        14,
+        27,
+        43
+      ],
+      "Suspends": [
+        {
+          "Span": [
+            27,
+            27,
+            27,
+            41
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "Use": "stored",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "polled",
+          "Span": [
+            27,
+            27,
+            27,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "Bindings": [
+        {
+          "Kind": "param",
+          "Names": [
+            "x"
+          ],
+          "Span": [
+            29,
+            22,
+            29,
+            23
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          29,
+          21,
+          29,
+          34
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 12,
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "unary",
+                "Name": "*",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "x"
+                }
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "check"
+            }
+          },
+          "Hash": "sha256:3126e992d8351c7353f249b12bc53180d3dc569292d79638f183ad2cea46157f",
+          "Span": [
+            29,
+            25,
+            29,
+            34
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            29,
+            25,
+            29,
+            34
+          ]
+        }
+      ],
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            29,
+            25,
+            29,
+            34
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "Kind": "closure",
+      "Params": [
+        {
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "x"
+          },
+          "Span": [
+            29,
+            22,
+            29,
+            23
+          ]
+        }
+      ],
+      "Parent": 3,
+      "Span": [
+        29,
+        21,
+        29,
+        34
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "check",
+          "Span": [
+            29,
+            25,
+            29,
+            30
+          ]
+        },
+        {
+          "Name": "x",
+          "Span": [
+            29,
+            32,
+            29,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "Bindings": [
+        {
+          "Kind": "param",
+          "Names": [
+            "x"
+          ],
+          "Span": [
+            30,
+            22,
+            30,
+            23
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          30,
+          21,
+          30,
+          38
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 14,
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "unary",
+                "Name": "*",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "x"
+                }
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "transform"
+            }
+          },
+          "Hash": "sha256:8777c4027e5d5dcc44a1797ba85852a09c4bd18a8582ce5d07aaef5c5514e42a",
+          "Span": [
+            30,
+            25,
+            30,
+            38
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            30,
+            25,
+            30,
+            38
+          ]
+        }
+      ],
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            30,
+            25,
+            30,
+            38
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "Kind": "closure",
+      "Params": [
+        {
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "x"
+          },
+          "Span": [
+            30,
+            22,
+            30,
+            23
+          ]
+        }
+      ],
+      "Parent": 3,
+      "Span": [
+        30,
+        21,
+        30,
+        38
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "transform",
+          "Span": [
+            30,
+            25,
+            30,
+            34
+          ]
+        },
+        {
+          "Name": "x",
+          "Span": [
+            30,
+            36,
+            30,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "Bindings": [
+        {
+          "Kind": "param",
+          "Names": [
+            "v"
+          ],
+          "Span": [
+            31,
+            27,
+            31,
+            28
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          31,
+          26,
+          31,
+          35
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 16,
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            31,
+            30,
+            31,
+            35
+          ]
+        }
+      ],
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            31,
+            30,
+            31,
+            35
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "v"
+              },
+              {
+                "Kind": "int",
+                "Value": "1"
+              }
+            ],
+            "Kind": "binary",
+            "Name": "+"
+          }
+        }
+      ],
+      "Kind": "closure",
+      "Params": [
+        {
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "v"
+          },
+          "Span": [
+            31,
+            27,
+            31,
+            28
+          ]
+        }
+      ],
+      "Parent": 3,
+      "Span": [
+        31,
+        26,
+        31,
+        35
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Name": "v",
+          "Span": [
+            31,
+            30,
+            31,
+            31
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          31,
+          52,
+          31,
+          65
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 17,
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "fallback"
+            }
+          },
+          "Hash": "sha256:14bfedfe9ac21cf577ba336427263d932b0d26230a7cda603c2e26238afa0b81",
+          "Span": [
+            31,
+            55,
+            31,
+            65
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            31,
+            55,
+            31,
+            65
+          ]
+        }
+      ],
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            31,
+            55,
+            31,
+            65
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "Kind": "closure",
+      "Parent": 3,
+      "Span": [
+        31,
+        52,
+        31,
+        65
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "fallback",
+          "Span": [
+            31,
+            55,
+            31,
+            63
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          33,
+          23,
+          33,
+          43
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 18,
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "background"
+            }
+          },
+          "Hash": "sha256:040d3d89cf5751cae0be55f472622a6ff7608bea6c08f85b034a3a80b1c06431",
+          "Span": [
+            33,
+            31,
+            33,
+            43
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            33,
+            31,
+            33,
+            43
+          ]
+        }
+      ],
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            33,
+            31,
+            33,
+            43
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "Kind": "closure",
+      "Move": true,
+      "Parent": 3,
+      "Span": [
+        33,
+        23,
+        33,
+        43
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "background",
+          "Span": [
+            33,
+            31,
+            33,
+            41
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "library",
+  "Items": [
+    {
+      "Kind": "use",
+      "Span": [
+        4,
+        0,
+        4,
+        18
+      ],
+      "Use": {
+        "Path": "clap::Command"
+      }
+    },
+    {
+      "Kind": "use",
+      "Span": [
+        5,
+        0,
+        5,
+        24
+      ],
+      "Use": {
+        "Path": "std::sync::LazyLock"
+      }
+    },
+    {
+      "Kind": "static",
+      "Name": "CMD",
+      "Record": 1,
+      "Span": [
+        7,
+        0,
+        7,
+        71
+      ],
+      "Type": {
+        "Args": [
+          {
+            "Kind": "type",
+            "Name": "Command"
+          }
+        ],
+        "Kind": "type",
+        "Name": "LazyLock"
+      }
+    },
+    {
+      "Kind": "fn",
+      "Name": "lazy",
+      "Record": 3,
+      "Span": [
+        9,
+        0,
+        34,
+        1
+      ]
+    }
+  ],
+  "Libraries": [
+    "clap"
+  ],
+  "Macros": [
+    {
+      "Delim": "(",
+      "Func": 3,
+      "Name": "debug_assert",
+      "Position": "statement",
+      "Read": "std",
+      "Span": [
+        32,
+        4,
+        32,
+        30
+      ],
+      "Tokens": [
+        {
+          "Col": 18,
+          "Kind": "ident",
+          "Line": 32,
+          "Text": "expensive"
+        },
+        {
+          "Col": 27,
+          "Kind": "tree",
+          "Line": 32,
+          "Text": "("
+        }
+      ]
+    }
+  ]
+}

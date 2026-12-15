@@ -10,7 +10,12 @@
 gh attestation verify graphvein-*-linux-amd64.tar.gz --repo {{.RepoSlug}}</code></pre>{{endcheck}}
 <p class="muted">Replace the system in the archive name with yours.</p>
 <h2 id="first-run">First run</h2>
-<p>Graphvein is a command-line tool. Run <code>graphvein</code> in a terminal, or double-click <code>graphvein.exe</code> on Windows, to open the web UI in your browser; <code>graphvein help</code> lists the commands.</p>
+<p>Graphvein is a command-line tool. <code>graphvein</code> with no arguments serves the web UI on your own computer only and opens it in your browser, where you add a repository; <code>graphvein help</code> lists the commands. Run it in a terminal, or start it by double-click:</p>
+<ul>
+<li><strong>Windows:</strong> double-click <code>graphvein.exe</code> in File Explorer. A console window shows the URL; close it to stop Graphvein.</li>
+<li><strong>macOS:</strong> double-click <code>graphvein</code> in Finder. Terminal opens and runs it; close that window to stop Graphvein. The first time, Gatekeeper stops it (see below).</li>
+<li><strong>Linux:</strong> in your file manager, choose <strong>Run as Program</strong> (some file managers first need <strong>Allow executing file as program</strong> in the file’s properties, or <code>chmod +x graphvein</code>). It then runs without a terminal window: stop it from your system monitor, or run it in a terminal and stop it with Ctrl+C.</li>
+</ul>
 <p><strong>Windows.</strong> SmartScreen can show “Windows protected your PC” for a downloaded program that is not code-signed: choose <strong>More info</strong>, then <strong>Run anyway</strong>. Or, before unpacking, open the <code>.zip</code> file’s <strong>Properties</strong> and tick <strong>Unblock</strong>.</p>
 <p><strong>macOS.</strong> Gatekeeper refuses a downloaded binary that is not notarised. Remove the download mark from the unpacked binary with <code>xattr -d com.apple.quarantine ./graphvein</code>, or try to run it once, then choose <strong>Open Anyway</strong> in <strong>System Settings → Privacy &amp; Security</strong>.</p>
 <h2 id="install-with-go">Install with Go, without warnings</h2>

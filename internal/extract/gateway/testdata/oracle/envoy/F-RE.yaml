@@ -1,0 +1,11 @@
+name: re
+virtual_hosts:
+- name: all
+  domains: ["*"]
+  routes:
+  - {match: {safe_regex: {regex: '^/r/[0-9]+$'}}, route: {cluster: c1}}
+  - match: {prefix: "/service/"}
+    route:
+      cluster: c2
+      regex_rewrite: {pattern: {regex: '^/service/([^/]+)(/.*)$'}, substitution: '\2/instance/\1'}
+  - {match: {prefix: "/"}, route: {cluster: c6}}

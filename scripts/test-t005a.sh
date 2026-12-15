@@ -27,8 +27,21 @@ git -C "$repo" checkout -qb feature
 echo change > "$repo/ordinary.txt"
 git -C "$repo" add ordinary.txt
 git -C "$repo" commit -qm ordinary
-# Exercise the actual script the workflow's changes job runs.
+# Exercise the actual script the workflow's changes job runs. Beside it, a
+# stand-in for scripts/ci-tested-tree.sh (tested on its own by
+# scripts/test-ci-tested-tree.sh), which the public merge skip asks: it
+# logs its arguments to TREE_CALLS and answers MOCK_TREE (default false);
+# "fail" exits 1 after answering true, "mixed" answers true and false.
 cp scripts/ci-changes.sh "$temporary/changes.sh"
+cat > "$temporary/ci-tested-tree.sh" <<'STUB'
+#!/usr/bin/env bash
+echo "$*" >> "${TREE_CALLS:-/dev/null}"
+case ${MOCK_TREE:-false} in
+  fail) printf 'tested=true\ntested_run=x\n' >> "$GITHUB_OUTPUT"; exit 1 ;;
+  mixed) printf 'tested=true\ntested=false\ntested_run=\n' >> "$GITHUB_OUTPUT" ;;
+  *) printf 'tested=%s\ntested_run=\n' "${MOCK_TREE:-false}" >> "$GITHUB_OUTPUT" ;;
+esac
+STUB
 expect_output() {
   local actual
   actual=$(cat "$GITHUB_OUTPUT")
@@ -254,10 +267,11 @@ expect_output $'spike=false\nskip_tests=false\nweb=false\nwindows=false'
 
 # In the public repository (GITHUB_REPOSITORY=graphvein/graphvein) every
 # pull request and push runs the Windows leg without a marker, a site-only
-# push to main keeps it, and a merge to main is never skipped and asks gh
-# nothing. Any other repository name, a fork's included, keeps the rules
-# above.
+# push to main keeps it, and a push to main is skipped only when
+# ci-tested-tree.sh answers that its tree passed the full matrix. Any other
+# repository name, a fork's included, keeps the rules above.
 public=graphvein/graphvein
+export TREE_CALLS="$temporary/tree-calls"
 : > "$GITHUB_OUTPUT"
 (cd "$repo" && GITHUB_REPOSITORY=$public GITHUB_REF=refs/heads/site-branch BEFORE="$site_before" bash "$temporary/changes.sh" >/dev/null)
 expect_output $'spike=false\nskip_tests=false\nweb=false\nwindows=true'
@@ -270,11 +284,15 @@ git -C "$repo" merge -q --no-ff "$site_branch_head" -m 'Merge site-branch into m
 : > "$GITHUB_OUTPUT"
 (cd "$repo" && GITHUB_REPOSITORY=$public GITHUB_EVENT_NAME=pull_request GITHUB_REF=refs/pull/2/merge BEFORE="$site_before" bash "$temporary/changes.sh" >/dev/null)
 expect_output $'spike=false\nskip_tests=false\nweb=false\nwindows=true'
+# Branch pushes and pull requests never ask for the merge skip.
+if [[ -e "$TREE_CALLS" ]]; then echo 'ci-tested-tree.sh was asked outside a push to main' >&2; exit 1; fi
 : > "$GITHUB_OUTPUT"
 (cd "$repo" && GITHUB_REPOSITORY=$public GITHUB_EVENT_NAME=push GITHUB_REF=refs/heads/main BEFORE="$site_before" bash "$temporary/changes.sh" >/dev/null)
 expect_output $'spike=false\nskip_tests=false\nweb=false\nwindows=true'
+[[ "$(cat "$TREE_CALLS")" == HEAD ]] || { echo "ci-tested-tree.sh calls: $(cat "$TREE_CALLS")" >&2; exit 1; }
 # The same merge in a private repository, with the branch head tested, is
-# skipped; in the public repository it runs and gh is never called.
+# skipped; in the public repository the working repository's lookup never
+# applies, and only ci-tested-tree.sh answering exactly tested=true skips.
 git -C "$repo" checkout -q main
 public_main_before=$(git -C "$repo" rev-parse HEAD)
 git -C "$repo" checkout -qb public-merge
@@ -294,10 +312,25 @@ echo called >> "$GH_CALLS"
 exit 1
 MOCK
 chmod +x "$temporary/no-gh/gh"
+public_merge_check() {
+  # public_merge_check MOCK_TREE: the merge pushed to the public main.
+  : > "$GITHUB_OUTPUT"
+  (cd "$repo" && PATH="$temporary/no-gh:$PATH" GH_CALLS="$temporary/gh-calls" MOCK_TREE="$1" GITHUB_REPOSITORY=$public GITHUB_REF=refs/heads/main BEFORE="$public_main_before" bash "$temporary/changes.sh" >/dev/null)
+}
+for answer in false fail mixed garbage; do
+  public_merge_check "$answer"
+  expect_output $'spike=false\nskip_tests=false\nweb=false\nwindows=true'
+done
+public_merge_check true
+expect_output $'spike=false\nskip_tests=true\nweb=false\nwindows=true'
+if [[ -e "$temporary/gh-calls" ]]; then echo 'The public repository used the working repository lookup' >&2; exit 1; fi
+# With the real ci-tested-tree.sh, a failing API runs everything.
+mkdir "$temporary/real"
+cp scripts/ci-changes.sh scripts/ci-tested-tree.sh "$temporary/real/"
 : > "$GITHUB_OUTPUT"
-(cd "$repo" && PATH="$temporary/no-gh:$PATH" GH_CALLS="$temporary/gh-calls" GITHUB_REPOSITORY=$public GITHUB_REF=refs/heads/main BEFORE="$public_main_before" bash "$temporary/changes.sh" >/dev/null)
+(cd "$repo" && PATH="$temporary/no-gh:$PATH" GH_CALLS="$temporary/gh-calls" GITHUB_REPOSITORY=$public GITHUB_REF=refs/heads/main BEFORE="$public_main_before" bash "$temporary/real/ci-changes.sh" >/dev/null)
 expect_output $'spike=false\nskip_tests=false\nweb=false\nwindows=true'
-if [[ -e "$temporary/gh-calls" ]]; then echo 'The public repository called gh' >&2; exit 1; fi
+[[ -e "$temporary/gh-calls" ]] || { echo 'ci-tested-tree.sh did not ask the API' >&2; exit 1; }
 # Dispatch selects the same jobs in both repositories.
 : > "$GITHUB_OUTPUT"
 (cd "$repo" && GITHUB_REPOSITORY=$public GITHUB_EVENT_NAME=workflow_dispatch bash "$temporary/changes.sh")

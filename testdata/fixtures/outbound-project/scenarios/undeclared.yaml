@@ -1,0 +1,7 @@
+version: 1
+name: outbound-project-undeclared
+members:
+  - repository: shop
+    path: shop
+  - repository: billing
+    path: billing

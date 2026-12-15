@@ -16,7 +16,30 @@ import type {
 } from "@/api/endpoints";
 import { useLabelStyle } from "@/hooks/useLabels";
 import { entryAssumptionLabel } from "@/lib/entryAssumptions";
+import type { MarkerHit, MarkerKind } from "@/lib/markers";
 import { cn } from "@/lib/utils";
+
+/** assumptionTitle is the full text of a row's assumptions: each id and
+ * text, the libraries read for EA-2 when it read more than one (row
+ * EF-15). */
+export function assumptionTitle(
+  assumptions: readonly EntryAssumption[],
+  releases: readonly EntryLibraryRelease[] = [],
+): string {
+  const full = assumptions
+    .map((a) =>
+      a.id === "EA-2" && releases.length > 1
+        ? `${a.id}: ${a.text} Libraries read: ${releases.map((r) => `${r.library} ${r.release}`).join(", ")}.`
+        : `${a.id}: ${a.text}`,
+    )
+    .join("\n");
+  return `Holds only if:\n${full}`;
+}
+
+/** ENTRY_CALLERS_TEXT is said once per tab, in the tooltip of the strip's
+ * program line (row EF-101) and on the Help page. */
+export const ENTRY_CALLERS_TEXT =
+  "callers not modelled: invoked from outside the repository";
 
 /** AssumptionChip is one chip per row: the first assumption's plain
  * label ("if startup checks pass"), "+n" for more; the full texts in the
@@ -35,13 +58,6 @@ export function AssumptionChip({
   const style = useLabelStyle();
   const first = assumptions[0];
   if (first === undefined) return null;
-  const full = assumptions
-    .map((a) =>
-      a.id === "EA-2" && releases.length > 1
-        ? `${a.id}: ${a.text} Libraries read: ${releases.map((r) => `${r.library} ${r.release}`).join(", ")}.`
-        : `${a.id}: ${a.text}`,
-    )
-    .join("\n");
   const label =
     style === "technical"
       ? assumptions.map((a) => a.id).join(" · ")
@@ -56,7 +72,7 @@ export function AssumptionChip({
         "inline-flex h-5 flex-none items-center gap-1 rounded-full border border-dashed border-dynamic/70 bg-dynamic-soft px-[7px] text-[11.5px] font-medium whitespace-nowrap text-dynamic",
         className,
       )}
-      title={`Holds only if:\n${full}`}
+      title={assumptionTitle(assumptions, releases)}
       aria-label={`Inferred, holds only if: ${assumptions.map((a) => a.text).join(" ")}`}
       data-testid="assumption-chip"
     >
@@ -151,6 +167,7 @@ export const FLAG_WORDS: Record<string, string> = {
   registered_conditionally: "conditional",
   registration_shadowed: "shadowed",
   runtime_changed: "changed at run time",
+  runtime_changed_unknown: "may change at run time",
   task: "task",
   served_names_unknown: "served names not known",
   not_served: "not served",
@@ -161,9 +178,78 @@ export const WARN_FLAGS = new Set([
   "registered_conditionally",
   "registration_shadowed",
   "runtime_changed",
+  "runtime_changed_unknown",
   "version_unknown",
   "not_served",
 ]);
+
+/** FLAG_MARKER is the marker of each row flag (T117: an icon in the
+ * row's marker column); a flag without one stays a word on the row. */
+export const FLAG_MARKER: Readonly<Record<string, MarkerKind>> = {
+  hidden: "hidden",
+  deprecated: "deprecated",
+  not_runnable: "not_runnable",
+  version_unknown: "version_unknown",
+  registered_conditionally: "conditional",
+  registration_shadowed: "shadowed",
+  runtime_changed: "runtime_changed",
+  runtime_changed_unknown: "runtime_changed",
+  task: "task",
+  served_names_unknown: "served_names_unknown",
+  not_served: "not_served",
+};
+
+/** HANDLER_MARKER is the marker of a handler kind other than a function
+ * (a function's name stays text on the row). */
+const HANDLER_MARKER: Readonly<Record<string, MarkerKind>> = {
+  unproven: "handler_unproven",
+  inline: "handler_inline",
+  none: "handler_none",
+  executable: "handler_executable",
+};
+
+/** handlerHit is a row's handler marker, or null for a proven function
+ * (its name is shown as text). */
+export function handlerHit(row: CliEndpointRow | McpEndpointRow): MarkerHit | null {
+  if (row.handler === "function" && row.handler_id !== null) return null;
+  const kind = HANDLER_MARKER[row.handler ?? ""];
+  return kind !== undefined ? { kind } : { kind: "unknown", text: "Handler not known: the record states no handler kind." };
+}
+
+/** entryHits are a CLI or MCP row's markers, in no particular order (the
+ * columns order them): the server's hints, the flags that have a marker,
+ * the inferred details of a fact record (what they add in the tooltip),
+ * an inferred record's assumptions and the handler kind. texts: the
+ * answer's assumption texts (an inferred row's tooltip). */
+export function entryHits(r: CliEndpointRow | McpEndpointRow, texts: readonly EntryAssumption[]): MarkerHit[] {
+  const out: MarkerHit[] = [];
+  if (r.transport === "mcp" && r.read_only === true) out.push({ kind: "read_only" });
+  if (r.transport === "mcp" && r.destructive !== null) out.push({ kind: r.destructive ? "destructive" : "not_destructive" });
+  for (const f of shownFlags(r)) {
+    const kind = FLAG_MARKER[f];
+    if (kind !== undefined) out.push({ kind });
+  }
+  if (r.tier !== "fact") {
+    out.push({ kind: "assumption", text: assumptionTitle(assumptionsOf(r.assumes, texts), r.releases_read) });
+  } else if (r.refinement !== null) {
+    out.push({ kind: "refined", text: refinedText(r.refinement) });
+  }
+  const h = handlerHit(r);
+  if (h !== null) out.push(h);
+  return out;
+}
+
+/** refinedText is the tooltip of a fact row's "inferred details" marker:
+ * what the details add and under which assumptions. */
+export function refinedText(ref: EntryRefinement): string {
+  const labels = ref.assumes.map(entryAssumptionLabel).join(" and ");
+  return `Inferred details: more is known if ${labels} (${ref.assumes.join(", ")}): ${refinementWords(ref).join(", ")}. The fact shown here is unchanged; see Inferred.`;
+}
+
+/** unmarkedFlags are a row's flags without a marker: they stay words. */
+export function unmarkedFlags(row: CliEndpointRow | McpEndpointRow): string[] {
+  return shownFlags(row).filter((f) => FLAG_MARKER[f] === undefined);
+}
 
 /** shownFlags drops the handler flags the handler column already says. */
 export function shownFlags(row: CliEndpointRow | McpEndpointRow): string[] {
@@ -199,10 +285,10 @@ export function entryTypedName(r: CliEndpointRow | McpEndpointRow): string {
 }
 
 /** NO_FACT_TIER lists the CLI frameworks and MCP libraries of the
- * languages without a fact tier: TypeScript and JavaScript in this
- * release (developer decision 2026-12-10; ADR 0103 Revision 4), whose
- * records are all inferred. */
-const NO_FACT_TIER = new Set(["commander", "yargs", "mcp_typescript"]);
+ * languages without a fact tier: TypeScript and JavaScript (developer
+ * decision 2026-12-10; ADR 0103 Revision 4) and Python (ADR 0103
+ * Revision 5), whose records are all inferred. */
+const NO_FACT_TIER = new Set(["commander", "yargs", "mcp_typescript", "click", "typer", "mcp_python", "fastmcp"]);
 
 /** withoutFactTier is true for a record of a language without a fact
  * tier (its framework or library is in NO_FACT_TIER). */

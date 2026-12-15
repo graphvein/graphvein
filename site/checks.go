@@ -150,7 +150,7 @@ func (s *site) checkMedia() {
 		}
 		entries[f.File] = f
 		switch f.Kind {
-		case "screenshot", "terminal", "derived":
+		case "screenshot", "terminal", "derived", "video":
 		default:
 			s.fail("media.json %s: unknown kind %q", f.File, f.Kind)
 		}
@@ -167,6 +167,9 @@ func (s *site) checkMedia() {
 		}
 		if f.DemoEdit && !strings.Contains(strings.ToLower(f.Caption), "demo") {
 			s.fail("media.json %s: a screenshot of a demo edit needs a caption that says it is a demo edit", f.File)
+		}
+		if f.Kind == "video" && (f.Alt == "" || f.Corpus == "" || f.CorpusPin == "" || f.Shown == "") {
+			s.fail("media.json %s: a video needs alt, corpus, corpus_pin and shown", f.File)
 		}
 		if f.Kind == "screenshot" {
 			if f.Alt == "" || f.Corpus == "" || f.CorpusPin == "" || f.Viewport.Width == 0 || f.DeviceScaleFactor == 0 || f.Shown == "" {
@@ -199,6 +202,27 @@ func (s *site) checkMedia() {
 			s.checkWebP(f)
 		} else if f.WebP != nil {
 			s.fail("media.json %s: only a screenshot has WebP copies", f.File)
+		}
+	}
+	if hv := s.c.Media.HeroVideo; hv != nil {
+		for _, name := range []string{hv.WebM, hv.MP4} {
+			if e, ok := entries[name]; !ok || e.Kind != "video" {
+				s.fail("media.json hero_video: %q is not a video entry", name)
+			}
+		}
+		if path.Ext(hv.WebM) != ".webm" || path.Ext(hv.MP4) != ".mp4" {
+			s.fail("media.json hero_video: want a .webm and an .mp4 file, have %q and %q", hv.WebM, hv.MP4)
+		}
+		if p, ok := entries[s.c.Media.Hero]; ok && p.Dark != "" {
+			s.fail("media.json %s: the poster of a hero clip has no dark twin (the clip has one theme)", p.File)
+		}
+	}
+	for _, p := range s.outputPaths() {
+		switch strings.ToLower(path.Ext(p)) {
+		case ".webm", ".mp4":
+			if e, ok := entries[path.Base(p)]; !strings.HasPrefix(p, "media/") || !ok || e.Kind != "video" {
+				s.fail("%s: a video needs an entry of kind video in media.json", p)
+			}
 		}
 	}
 	assets := map[string]bool{}

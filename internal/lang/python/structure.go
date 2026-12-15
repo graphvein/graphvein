@@ -237,10 +237,14 @@ func refuse(f facts.Facts, file, form string) facts.Facts {
 	if form != rejectTreeSitterError {
 		diagnostics = append(diagnostics, contract.Diagnostic{Type: "diagnostic", File: file, Severity: "warning", Code: "python_syntax_rejected", Message: fmt.Sprintf("Python %s rejects this file (%s); its structure claims nothing", referencePython, form)})
 	}
+	refused := &facts.PythonFacts{Scopes: []facts.PythonScope{{Parent: -1, Bindings: map[string]facts.PythonBinding{}}}, Rejected: true, Unread: unread}
+	// The entry payload stays, marked rejected (grammar row PYG-335: the
+	// claim pass reads no claim from it).
+	rejectEntry(f.Python, refused, form)
 	return facts.Facts{
 		Exports:     map[string]string{},
 		Diagnostics: diagnostics,
-		Python:      &facts.PythonFacts{Scopes: []facts.PythonScope{{Parent: -1, Bindings: map[string]facts.PythonBinding{}}}, Rejected: true, Unread: unread},
+		Python:      refused,
 	}
 }
 

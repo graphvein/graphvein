@@ -116,10 +116,9 @@ func TestEntryPointGoldens(t *testing.T) {
 // commands or MCP tools (the override hides the merged Go family),
 // transport=all leaves both out and transport=cli or mcp answers
 // not_extracted with a null count and no rows, even with records in the
-// store, never a count of 0. With the Go and TypeScript families merged,
-// a repository with neither Go nor TypeScript or JavaScript code answers
-// the same (its Python and Rust code is not read), with the reason naming
-// the languages that are read.
+// store, never a count of 0. With the Go, TypeScript, Python and Rust
+// families merged, a repository with code of none of their languages
+// answers the same, with the reason naming the languages that are read.
 func TestEntryNotExtracted(t *testing.T) {
 	backends(t, func(t *testing.T, w, s store.Store) {
 		root := entryFixtureRoot(t)
@@ -139,13 +138,14 @@ func TestEntryNotExtracted(t *testing.T) {
 		}
 		restore()
 
-		// The Go and TypeScript families are merged; a repository without
-		// Go, TypeScript or JavaScript code.
+		// The Go, TypeScript, Python and Rust families are merged; a
+		// repository without Go, TypeScript, JavaScript, Python or Rust
+		// code.
 		noGo := t.TempDir()
 		if err := os.CopyFS(noGo, os.DirFS("../../testdata/fixtures/entry-manifests")); err != nil {
 			t.Fatal(err)
 		}
-		for _, dir := range []string{"go", "js"} {
+		for _, dir := range []string{"go", "js", "py", "rs"} {
 			if err := os.RemoveAll(filepath.Join(noGo, dir)); err != nil {
 				t.Fatal(err)
 			}
@@ -166,12 +166,11 @@ func TestEntryNotExtracted(t *testing.T) {
 	})
 }
 
-// TestEntryMixedRepository is row EF-36: with the Go and TypeScript
-// families merged, a repository with Go and JavaScript code beside Python
-// and Rust code lists its records (here the fixture's synthetic ones,
-// which stand for them), counts them in transport=all, and names the
-// languages its list leaves out (languages_not_read, partial), so a count
-// is never a bare "none" for the code that is not read.
+// TestEntryMixedRepository is row EF-36: a repository with Go,
+// JavaScript, Python and Rust code lists its records (here the fixture's
+// synthetic ones, which stand for them), counts them in transport=all,
+// and, with the Go, TypeScript, Python and Rust families merged, names
+// no language its list leaves out (no languages_not_read, not partial).
 func TestEntryMixedRepository(t *testing.T) {
 	backends(t, func(t *testing.T, w, s store.Store) {
 		root := entryFixtureRoot(t)

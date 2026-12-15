@@ -1,0 +1,11 @@
+[project]
+name = "p-revepy2-g13-v02"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["click"]
+
+[project.scripts]
+pcli = "p.cli:cli"
+
+[tool.uv.sources]
+click = { path = "vendor/click" }

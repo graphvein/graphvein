@@ -15,6 +15,8 @@ import (
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/identity"
+	"github.com/graphvein/graphvein/internal/extract/outbound"
 	"github.com/graphvein/graphvein/internal/extract/packages"
 	"github.com/graphvein/graphvein/internal/golden"
 	"github.com/graphvein/graphvein/internal/store"
@@ -48,7 +50,8 @@ func componentsFixtureRoot(t *testing.T) string {
 func archSynthStream(t *testing.T) (*streamWriter, int) {
 	w := &streamWriter{t: t, count: map[string]int{}}
 	w.rec(map[string]any{"type": "header", "contract_version": 1, "indexer": map[string]any{"name": "crafted", "version": "t026"}, "repository": "archsynth", "generated_at": "2026-11-18T00:00:00Z"})
-	for _, f := range []string{"app/Cargo.toml", "app/src/main.rs", "ui/package.json", "ui/src/main.ts", "svc/package.json", "svc/Dockerfile", "svc/src/repo.ts", "svc/src/repo.test.ts", "svc/src/server.ts", "svc/openapi.json", "deploy/compose.yml", "deploy/compose.override.yml", "deploy/compose.deploy.yml", "env/compose.yml", "env/compose.override.yml", "env/.env", "db/schema.sql", "db/store.sql", "db/ledger.sql", "db/models.ts"} {
+	for _, f := range []string{"app/Cargo.toml", "app/src/main.rs", "ui/package.json", "ui/src/main.ts", "svc/package.json", "svc/Dockerfile", "svc/src/repo.ts", "svc/src/repo.test.ts", "svc/src/server.ts", "svc/openapi.json", "deploy/compose.yml", "deploy/compose.override.yml", "deploy/compose.deploy.yml", "env/compose.yml", "env/compose.override.yml", "env/.env", "db/schema.sql", "db/store.sql", "db/ledger.sql", "db/models.ts",
+		"pay/Dockerfile", "pay/app.py", "queue/run.sh"} {
 		w.rec(map[string]any{"type": "file", "path": f, "language": "unknown", "precision": "best_effort", "size": 0, "content_hash": contract.ContentHash(nil)})
 	}
 	pkg := func(file, name string, attrs map[string]any) {
@@ -70,6 +73,23 @@ func archSynthStream(t *testing.T) (*streamWriter, int) {
 	w.node("ipc_call", "ui/src/main.ts", "run.INVOKE name", map[string]any{"framework": "tauri", "status": "dynamic", "transport": "tauri_ipc"})
 	edge("contains", run, call, "fact", 1)
 	edge("invokes_command", call, command, "fact", 1)
+	// CE9: one external system card per host, called by two components (a
+	// fact from a literal public host, an inferred resolved base).
+	githubNode := outbound.ExternalSystemNode("api.github.com")
+	github := githubNode.Identity
+	w.rec(map[string]any{"type": "node", "identity": github, "kind": githubNode.Kind, "level": githubNode.Level, "name": githubNode.Name, "qualified_name": githubNode.QualifiedName,
+		"file": githubNode.File, "content_hash": githubNode.ContentHash, "attributes": githubNode.Attributes})
+	literal := w.node("client_call", "svc/src/repo.ts", "load.GET \"https://api.github.com/repos\"", map[string]any{"library": "net/http", "language": "go", "status": "external", "external_host": "api.github.com"})
+	resolved := w.node("client_call", "ui/src/main.ts", "run.GET os.Getenv(\"GITHUB_URL\")+\"/zen\"", map[string]any{"library": "net/http", "language": "go", "status": "external", "external_host": "api.github.com"})
+	edge("calls_external", literal, github, "fact", 1)
+	edge("calls_external", resolved, github, "inferred", 0.3)
+	// A call declared external by you (row SI-D): its key's own record.
+	mailerNode := outbound.DeclaredExternalNode("MAILER_URL")
+	w.rec(map[string]any{"type": "node", "identity": mailerNode.Identity, "kind": mailerNode.Kind, "level": mailerNode.Level, "name": mailerNode.Name, "qualified_name": mailerNode.QualifiedName,
+		"file": mailerNode.File, "content_hash": mailerNode.ContentHash, "attributes": mailerNode.Attributes})
+	mailer := w.node("client_call", "svc/src/repo.ts", "load.POST os.Getenv(\"MAILER_URL\")+\"/send\"", map[string]any{"library": "net/http", "language": "go", "status": "external", "external_host": "MAILER_URL", "declared_base": "MAILER_URL",
+		"service_identity": map[string]any{"row": "SI-D", "identity": "declared_external"}})
+	edge("calls_external", mailer, mailerNode.Identity, "inferred", 0.9)
 	// Deploy nodes in the shape internal/extract/deploy emits (the
 	// deploy-compose fixture's golden): svc maps by Dockerfile (CD3) and
 	// carries a TLS router (AT2) and a URL host naming db (AE2); core maps
@@ -118,6 +138,24 @@ func archSynthStream(t *testing.T) (*streamWriter, int) {
 	serviceIn("env/compose.yml", "envweb", map[string]any{"build_context_as_written": "../ui", "build_context": "ui", "dotenv_compose_file": "env/.env"})
 	serviceIn("env/compose.yml", "proxy", map[string]any{"image": "traefik:v3", "image_name": "traefik", "image_tag": "v3", "traefik_exposed_by_default": false, "dotenv_compose_file": "env/.env"})
 	serviceIn("env/compose.override.yml", "envweb", map[string]any{"traefik_routers": []any{router("envweb-https", true)}, "dotenv_compose_file": env["dotenv_compose_file"]})
+	// CM-S1 and CK12: the identity layer's service folders. pay (a
+	// Flask route and a call to svc's route) and queue (no role read:
+	// a deploy service) have no package manifest Graphvein reads; svc's folder is a
+	// package (not a service component), the root and a folder with no
+	// stored file never are.
+	identityIn := func(file, name, folder string) {
+		w.node(identity.KindCompose, file, name, map[string]any{"service": name, "folder": folder, "folder_rule": "context", "files": []any{file}})
+	}
+	identityIn("deploy/compose.yml", "pay", "pay")
+	identityIn("deploy/compose.yml", "worker", "queue")
+	identityIn("deploy/compose.yml", "svc", "svc")
+	identityIn("deploy/compose.yml", "mig", ".")
+	identityIn("deploy/compose.yml", "ghost", "ghost")
+	service("pay", map[string]any{"build_context_as_written": "../pay", "build_context": "pay"})
+	service("worker", map[string]any{"build_context_as_written": "../queue", "build_context": "queue"})
+	w.node("route", "pay/app.py", "POST /pay", map[string]any{"framework": "flask", "method": "POST", "pattern": "/pay"})
+	payCall := w.node("client_call", "pay/app.py", "pay.GET /x", map[string]any{"library": "requests", "language": "python", "status": "linked", "paths": []any{}})
+	edge("calls_route", payCall, w.id("route", "svc/src/server.ts", "GET /x"), "inferred", 0.3)
 	a := w.node("table", "db/schema.sql", "public.a", map[string]any{"set": "db", "dialect": "postgres", "tool": "sql"})
 	w.node("table", "db/schema.sql", "public.b", map[string]any{"set": "db", "dialect": "sqlite", "tool": "sql"})
 	stock := w.node("table", "db/store.sql", "stock", map[string]any{"set": "store", "tool": "sql"})
@@ -419,7 +457,7 @@ func TestComponentLinkContract(t *testing.T) {
 	// CE8 is reached in project mode only (architecture_project_test.go).
 	archProjectBodies(t, tags, false)
 	checkReached(t, linkRows, tags)
-	for _, form := range []string{"CE1/ghost", "CE2/ghost", "CE3/may-also-use", "CE3/builds", "CE5/no-route", "CE8/documents", "CED/inside"} {
+	for _, form := range []string{"CE1/ghost", "CE2/ghost", "CE3/may-also-use", "CE3/builds", "CE5/no-route", "CE8/documents", "CE9/inferred", "CE9/declared", "CED/inside"} {
 		if !tags[form] {
 			t.Errorf("form %s is not reached", form)
 		}

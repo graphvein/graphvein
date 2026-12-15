@@ -298,6 +298,7 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 	rejected := perr != nil
 	if out.Go != nil && !rejected && !shapeTestFile(file) {
 		out.Go.Shapes, out.Go.Marshalers, out.Diagnostics = safeCaptureShapes(file, parsed, fset, out.Diagnostics)
+		out.Go.Outbound, out.Diagnostics = safeCaptureOutbound(file, source, parsed, fset, out.Diagnostics)
 	}
 	if rejected {
 		// Row GS-F2: nothing structural is claimed. The imports stay in the
@@ -444,6 +445,19 @@ func safeCaptureShapes(file string, parsed *ast.File, fset *token.FileSet, diagn
 	}()
 	shapes, marshalers = captureShapes(parsed, fset)
 	return shapes, marshalers, diagnostics
+}
+
+// safeCaptureOutbound captures the outbound HTTP payload (outbound.go); a
+// failure keeps the file's other facts and records a warning, so the
+// file's requests stay unread (row OB-U) and every other file is read.
+func safeCaptureOutbound(file string, source []byte, parsed *ast.File, fset *token.FileSet, diagnostics []contract.Diagnostic) (payload *facts.GoOutbound, out []contract.Diagnostic) {
+	defer func() {
+		if v := recover(); v != nil {
+			payload = nil
+			out = append(diagnostics, contract.Diagnostic{Type: "diagnostic", File: file, Severity: "warning", Code: "model_syntax_capture_failed", Message: fmt.Sprintf("%s outbound syntax capture: %v", file, v)})
+		}
+	}()
+	return captureOutbound(file, source, parsed, fset), diagnostics
 }
 
 // goCaptureFunc is captureGo; tests replace it to check the recover guard.

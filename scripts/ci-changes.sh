@@ -11,8 +11,11 @@
 # repository, which receives no outside contributions and runs fewer jobs:
 #
 # - In the public repository (graphvein/graphvein) every pull request and
-#   every push runs every test job: windows is always true and nothing is
-#   skipped (docs/public/ci-plan.md).
+#   every push runs every test job (windows is always true), except a push
+#   to main whose tree already passed the full matrix as the last head of
+#   the pull request merged as it: scripts/ci-tested-tree.sh decides, and
+#   any other answer, a failed lookup included, runs everything
+#   (docs/public/ci-plan.md).
 # - In any other repository the Windows leg runs on main, on schedule and
 #   dispatch, and on a branch push or pull request only when the head
 #   commit message contains the marker [ci windows]. A push to main whose
@@ -26,6 +29,7 @@
 # nothing and scripts/test-t005a.sh still covers them.
 set -euo pipefail
 : "${GITHUB_OUTPUT:?GITHUB_OUTPUT must name the step output file}"
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 event=${GITHUB_EVENT_NAME:-}
 ref=${GITHUB_REF:-}
 spike=false
@@ -104,8 +108,7 @@ case "$event" in
     # does not count. A Windows leg is not required: Windows coverage rests on
     # the last [ci windows] run before the merge. Any
     # lookup failure falls back to running everything, Windows included.
-    # The public repository never skips: its pull requests are tested on the
-    # full matrix, and a push to main re-tests the real main tree.
+    # The public repository has its own rule below.
     if [[ "$public" != true && "$event" == 'push' && "$ref" == 'refs/heads/main' ]] && git rev-parse -q --verify 'HEAD^2' >/dev/null; then
       tested=''
       repo_api="repos/${GITHUB_REPOSITORY:-}/actions"
@@ -127,6 +130,22 @@ case "$event" in
       else
         echo "Code differs from CI-tested commit $tested; running full jobs."
       fi
+    fi
+    # In the public repository a push to main is the squash-merge of a pull
+    # request whose last head ran the full matrix. When
+    # scripts/ci-tested-tree.sh finds a run in which every required job
+    # succeeded for exactly the pushed tree (the merged head has the same
+    # tree and contains main before the merge), the repeated test jobs are
+    # skipped. Any other answer, or a failure of the script, runs them.
+    if [[ "$public" == true && "$event" == 'push' && "$ref" == 'refs/heads/main' ]]; then
+      answer=$(mktemp)
+      if GITHUB_OUTPUT=$answer bash "$here/ci-tested-tree.sh" HEAD && grep -qx 'tested=true' "$answer" && ! grep -qvx -e 'tested=true' -e 'tested_run=.*' "$answer"; then
+        skip_tests=true
+        echo 'The pushed tree already passed the full matrix on its pull request; skipping repeated jobs.'
+      else
+        echo 'No passed full-matrix run found for the pushed tree; running full jobs.'
+      fi
+      rm -f "$answer"
     fi
     ;;
 esac

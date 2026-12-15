@@ -1,0 +1,1409 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Kind": "let",
+          "Names": [
+            "cmd"
+          ],
+          "Span": [
+            8,
+            4,
+            12,
+            38
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 10
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          7,
+          0,
+          15,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "tool"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "Command::new"
+            }
+          },
+          "Hash": "sha256:ccd87b7d4b179b807272aad0ef618e328bd90d8a5f980369c100f2d2603563bf",
+          "Span": [
+            8,
+            14,
+            8,
+            34
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "1.0"
+              }
+            ],
+            "Kind": "method",
+            "Name": "version",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 1
+            }
+          },
+          "Hash": "sha256:8dfebfc9650b946fff5a0b9ff7d244e342644c54fb9248909b53a37bad59fbff",
+          "Span": [
+            8,
+            14,
+            9,
+            23
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ref_call",
+                "Ref": 6
+              }
+            ],
+            "Kind": "method",
+            "Name": "subcommand",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 2
+            }
+          },
+          "Hash": "sha256:3555b69773d9c36cc4bf9d2602ba5371c9a24710bb7d4b21db67103284d61366",
+          "Span": [
+            8,
+            14,
+            10,
+            80
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "run"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "Command::new"
+            }
+          },
+          "Hash": "sha256:8c33456f1bdee7d8cd1f1902865104d091537ea189e63ca0bca65bc714a0bd34",
+          "Span": [
+            10,
+            20,
+            10,
+            39
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "r"
+              }
+            ],
+            "Kind": "method",
+            "Name": "alias",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 4
+            }
+          },
+          "Hash": "sha256:24fc96cbf7ee8fb5832ba808a46afd4a55bda5db64b7be1f57fa0f03658a1426",
+          "Span": [
+            10,
+            20,
+            10,
+            50
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ref_call",
+                "Ref": 8
+              }
+            ],
+            "Kind": "method",
+            "Name": "arg",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 5
+            }
+          },
+          "Hash": "sha256:ee421737786f5e0ae6549c97a4fe0c47a39e54d82465fc85ce94548857725acd",
+          "Span": [
+            10,
+            20,
+            10,
+            79
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "x"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "Arg::new"
+            }
+          },
+          "Hash": "sha256:b14e5d56e19de65e69b902f771fbfe75427e3c56822358d2d4c3c2281dc2c367",
+          "Span": [
+            10,
+            55,
+            10,
+            68
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "x"
+              }
+            ],
+            "Kind": "method",
+            "Name": "long",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 7
+            }
+          },
+          "Hash": "sha256:42f09ba3a2246afe797efafbffab2845e4ea03294d720a46592bbc33c0fbe18d",
+          "Span": [
+            10,
+            55,
+            10,
+            78
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "bool",
+                "Value": "true"
+              }
+            ],
+            "Kind": "method",
+            "Name": "subcommand_required",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 3
+            }
+          },
+          "Hash": "sha256:2ece691ab80109b33f56314107113cf7523bde4f4cb3e0e643fdbd255b3ddd96",
+          "Span": [
+            8,
+            14,
+            11,
+            34
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "bool",
+                "Value": "true"
+              }
+            ],
+            "Kind": "method",
+            "Name": "arg_required_else_help",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 9
+            }
+          },
+          "Hash": "sha256:0b9db2a1c474ce5a216bafafe8c3451fed3857dc1363451d35e70118dcf350e7",
+          "Span": [
+            8,
+            14,
+            12,
+            37
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "method",
+            "Name": "clone",
+            "Object": {
+              "Kind": "ident",
+              "Name": "cmd"
+            }
+          },
+          "Hash": "sha256:5bb8f8e647293646cb4cce8bf0d011a7a0991595dcce8a247564c56ec0ed3947",
+          "Span": [
+            13,
+            4,
+            13,
+            15
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "method",
+            "Name": "debug_assert",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 11
+            }
+          },
+          "Hash": "sha256:7d0c29c680bd44013cbb7e6655de1f1a961517ae8ae0823bcc2561994fde8d8b",
+          "Span": [
+            13,
+            4,
+            13,
+            30
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            8,
+            4,
+            12,
+            38
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            13,
+            4,
+            13,
+            30
+          ]
+        },
+        {
+          "Span": [
+            14,
+            4,
+            14,
+            7
+          ]
+        }
+      ],
+      "Item": 3,
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            14,
+            4,
+            14,
+            7
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "cmd"
+          }
+        }
+      ],
+      "Kind": "function",
+      "Name": "build",
+      "Return": {
+        "Kind": "type",
+        "Name": "Command"
+      },
+      "Span": [
+        7,
+        0,
+        15,
+        1
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "Command::new",
+          "Span": [
+            8,
+            14,
+            8,
+            26
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Command::new",
+          "Span": [
+            10,
+            20,
+            10,
+            32
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Arg::new",
+          "Span": [
+            10,
+            55,
+            10,
+            63
+          ]
+        },
+        {
+          "Ctx": "recv",
+          "Name": "cmd",
+          "Span": [
+            13,
+            4,
+            13,
+            7
+          ]
+        },
+        {
+          "Name": "cmd",
+          "Span": [
+            14,
+            4,
+            14,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          24,
+          4,
+          26,
+          5
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "Self::tool_router"
+            }
+          },
+          "Hash": "sha256:d9563a628302ccb34187cabc60cb7847550742392541e75a7d710dd22f7b4457",
+          "Span": [
+            25,
+            28,
+            25,
+            47
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "Self::extra_router"
+            }
+          },
+          "Hash": "sha256:746bf3fa1a0cec5a7996c4cb10fc864308da2c82c923c9b14097dc0a2f10cfe5",
+          "Span": [
+            25,
+            50,
+            25,
+            70
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            25,
+            8,
+            25,
+            72
+          ]
+        }
+      ],
+      "Item": 6,
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            25,
+            8,
+            25,
+            72
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "init",
+                "Name": "tool_router",
+                "Object": {
+                  "Args": [
+                    {
+                      "Kind": "ref_call",
+                      "Ref": 1
+                    },
+                    {
+                      "Kind": "ref_call",
+                      "Ref": 2
+                    }
+                  ],
+                  "Kind": "binary",
+                  "Name": "+"
+                }
+              }
+            ],
+            "Kind": "struct",
+            "Name": "Self"
+          }
+        }
+      ],
+      "Kind": "function",
+      "Name": "new",
+      "Return": {
+        "Kind": "type",
+        "Name": "Self"
+      },
+      "Span": [
+        24,
+        4,
+        26,
+        5
+      ],
+      "Structs": [
+        {
+          "Span": [
+            25,
+            8,
+            25,
+            72
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "init",
+                "Name": "tool_router",
+                "Object": {
+                  "Args": [
+                    {
+                      "Kind": "ref_call",
+                      "Ref": 1
+                    },
+                    {
+                      "Kind": "ref_call",
+                      "Ref": 2
+                    }
+                  ],
+                  "Kind": "binary",
+                  "Name": "+"
+                }
+              }
+            ],
+            "Kind": "struct",
+            "Name": "Self"
+          }
+        }
+      ],
+      "Uses": [
+        {
+          "Ctx": "struct",
+          "Name": "Self",
+          "Span": [
+            25,
+            8,
+            25,
+            12
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Self::tool_router",
+          "Span": [
+            25,
+            28,
+            25,
+            45
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Self::extra_router",
+          "Span": [
+            25,
+            50,
+            25,
+            68
+          ]
+        }
+      ]
+    },
+    {
+      "Async": true,
+      "Bindings": [
+        {
+          "Kind": "param",
+          "Names": [
+            "text"
+          ],
+          "Span": [
+            29,
+            40,
+            29,
+            52
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "String"
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          29,
+          4,
+          31,
+          5
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            30,
+            8,
+            30,
+            12
+          ]
+        }
+      ],
+      "Item": 7,
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            30,
+            8,
+            30,
+            12
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "text"
+          }
+        }
+      ],
+      "Kind": "function",
+      "Name": "echo",
+      "Params": [
+        {
+          "Attrs": [
+            {
+              "Args": [
+                {
+                  "Col": 32,
+                  "Kind": "ident",
+                  "Line": 29,
+                  "Text": "param"
+                }
+              ],
+              "Delim": "(",
+              "Path": "tool",
+              "Span": [
+                29,
+                25,
+                29,
+                39
+              ]
+            }
+          ],
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "text"
+          },
+          "Span": [
+            29,
+            40,
+            29,
+            52
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "String"
+          }
+        }
+      ],
+      "Return": {
+        "Kind": "type",
+        "Name": "String"
+      },
+      "SelfParam": "\u0026self",
+      "Span": [
+        29,
+        4,
+        31,
+        5
+      ],
+      "Uses": [
+        {
+          "Ctx": "macro",
+          "Name": "param",
+          "Span": [
+            29,
+            32,
+            29,
+            37
+          ]
+        },
+        {
+          "Name": "text",
+          "Span": [
+            30,
+            8,
+            30,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "Bindings": [
+        {
+          "Kind": "param",
+          "Names": [
+            "r"
+          ],
+          "Span": [
+            37,
+            10,
+            37,
+            35
+          ],
+          "Type": {
+            "Args": [
+              {
+                "Kind": "type",
+                "Name": "Server"
+              }
+            ],
+            "Kind": "type",
+            "Name": "ToolRouter"
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "server"
+          ],
+          "Span": [
+            40,
+            4,
+            40,
+            52
+          ],
+          "Value": {
+            "Kind": "await",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 4
+            }
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          37,
+          0,
+          41,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "Server::extra_router"
+            }
+          },
+          "Hash": "sha256:0a3fc826a1f4e18e13225b64d55d1332150dfcaaeb912dd0cff0a909b0160ab4",
+          "Span": [
+            38,
+            9,
+            38,
+            31
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "echo"
+              }
+            ],
+            "Kind": "method",
+            "Name": "remove_route",
+            "Object": {
+              "Kind": "ident",
+              "Name": "r"
+            }
+          },
+          "Hash": "sha256:bbfdfe0bb2fdb7fb9ee2dc5340b998199f9871cf066be8e6d7cdd8fb41754450",
+          "Span": [
+            39,
+            4,
+            39,
+            26
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "Server::new"
+            }
+          },
+          "Hash": "sha256:e14b108b9a8c161fea38406e8758b224906e87fa9a3e692c944b3d9aaf14885a",
+          "Span": [
+            40,
+            17,
+            40,
+            30
+          ]
+        },
+        {
+          "Awaited": true,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ref_call",
+                "Ref": 5
+              }
+            ],
+            "Kind": "method",
+            "Name": "serve",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 3
+            }
+          },
+          "Hash": "sha256:362595ad016078457b56a040d7c52fc2eadf52fdd8668124169784f78e853ea4",
+          "Span": [
+            40,
+            17,
+            40,
+            45
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "stdio"
+            }
+          },
+          "Hash": "sha256:2258588443f31713d7d172210300030ed00e55a927855407cc1f4e31073ead2e",
+          "Span": [
+            40,
+            37,
+            40,
+            44
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            38,
+            4,
+            38,
+            31
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            39,
+            4,
+            39,
+            26
+          ]
+        },
+        {
+          "Span": [
+            40,
+            4,
+            40,
+            52
+          ]
+        }
+      ],
+      "Item": 9,
+      "Kind": "function",
+      "Name": "extend",
+      "Params": [
+        {
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "r"
+          },
+          "Span": [
+            37,
+            10,
+            37,
+            35
+          ],
+          "Type": {
+            "Args": [
+              {
+                "Kind": "type",
+                "Name": "Server"
+              }
+            ],
+            "Kind": "type",
+            "Name": "ToolRouter"
+          }
+        }
+      ],
+      "Span": [
+        37,
+        0,
+        41,
+        1
+      ],
+      "Stores": [
+        {
+          "Op": "+=",
+          "Span": [
+            38,
+            4,
+            38,
+            31
+          ],
+          "Target": {
+            "Kind": "ident",
+            "Name": "r"
+          },
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "Suspends": [
+        {
+          "Span": [
+            40,
+            17,
+            40,
+            51
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 4
+          }
+        }
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "Server::extra_router",
+          "Span": [
+            38,
+            9,
+            38,
+            29
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "r",
+          "Span": [
+            38,
+            4,
+            38,
+            5
+          ]
+        },
+        {
+          "Ctx": "recv",
+          "Name": "r",
+          "Span": [
+            39,
+            4,
+            39,
+            5
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "Server::new",
+          "Span": [
+            40,
+            17,
+            40,
+            28
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "stdio",
+          "Span": [
+            40,
+            37,
+            40,
+            42
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "library",
+  "Items": [
+    {
+      "Kind": "use",
+      "Span": [
+        4,
+        0,
+        4,
+        25
+      ],
+      "Use": {
+        "Group": true,
+        "List": [
+          {
+            "Path": "Arg"
+          },
+          {
+            "Path": "Command"
+          }
+        ],
+        "Path": "clap"
+      }
+    },
+    {
+      "Kind": "use",
+      "Span": [
+        5,
+        0,
+        5,
+        102
+      ],
+      "Use": {
+        "Group": true,
+        "List": [
+          {
+            "Path": "handler::server::router::tool::ToolRouter"
+          },
+          {
+            "Path": "tool"
+          },
+          {
+            "Path": "tool_handler"
+          },
+          {
+            "Path": "tool_router"
+          },
+          {
+            "Path": "ServerHandler"
+          }
+        ],
+        "Path": "rmcp"
+      }
+    },
+    {
+      "Kind": "fn",
+      "Name": "build",
+      "Record": 1,
+      "Span": [
+        7,
+        0,
+        15,
+        1
+      ],
+      "Vis": "pub"
+    },
+    {
+      "Attrs": [
+        {
+          "Args": [
+            {
+              "Col": 9,
+              "Kind": "ident",
+              "Line": 17,
+              "Text": "Clone"
+            }
+          ],
+          "Delim": "(",
+          "Derives": [
+            "Clone"
+          ],
+          "Path": "derive",
+          "Span": [
+            17,
+            0,
+            17,
+            16
+          ]
+        }
+      ],
+      "Fields": [
+        {
+          "Name": "tool_router",
+          "Span": [
+            19,
+            4,
+            19,
+            35
+          ],
+          "Type": {
+            "Args": [
+              {
+                "Kind": "type",
+                "Name": "Server"
+              }
+            ],
+            "Kind": "type",
+            "Name": "ToolRouter"
+          }
+        }
+      ],
+      "Kind": "struct",
+      "Name": "Server",
+      "Shape": "named",
+      "Span": [
+        18,
+        0,
+        20,
+        1
+      ],
+      "Vis": "pub"
+    },
+    {
+      "Attrs": [
+        {
+          "Path": "tool_router",
+          "Span": [
+            22,
+            0,
+            22,
+            14
+          ]
+        }
+      ],
+      "Kind": "impl",
+      "Span": [
+        23,
+        0,
+        32,
+        1
+      ],
+      "Type": {
+        "Kind": "type",
+        "Name": "Server"
+      }
+    },
+    {
+      "Kind": "fn",
+      "Name": "new",
+      "Parent": 5,
+      "Record": 2,
+      "Span": [
+        24,
+        4,
+        26,
+        5
+      ],
+      "Vis": "pub"
+    },
+    {
+      "Attrs": [
+        {
+          "Args": [
+            {
+              "Col": 11,
+              "Kind": "ident",
+              "Line": 28,
+              "Text": "description"
+            },
+            {
+              "Kind": "punct",
+              "Text": "="
+            },
+            {
+              "Col": 25,
+              "Kind": "lit",
+              "Line": 28,
+              "Text": "\"Echo\"",
+              "Value": "Echo"
+            },
+            {
+              "Kind": "punct",
+              "Text": ","
+            },
+            {
+              "Col": 33,
+              "Kind": "ident",
+              "Line": 28,
+              "Text": "name"
+            },
+            {
+              "Kind": "punct",
+              "Text": "="
+            },
+            {
+              "Col": 40,
+              "Kind": "lit",
+              "Line": 28,
+              "Text": "\"echo\"",
+              "Value": "echo"
+            }
+          ],
+          "Delim": "(",
+          "Path": "tool",
+          "Span": [
+            28,
+            4,
+            28,
+            48
+          ]
+        }
+      ],
+      "Kind": "fn",
+      "Name": "echo",
+      "Parent": 5,
+      "Record": 3,
+      "Span": [
+        29,
+        4,
+        31,
+        5
+      ]
+    },
+    {
+      "Attrs": [
+        {
+          "Args": [
+            {
+              "Col": 15,
+              "Kind": "ident",
+              "Line": 34,
+              "Text": "router"
+            },
+            {
+              "Kind": "punct",
+              "Text": "="
+            },
+            {
+              "Col": 24,
+              "Kind": "ident",
+              "Line": 34,
+              "Text": "self"
+            },
+            {
+              "Kind": "punct",
+              "Text": "."
+            },
+            {
+              "Col": 29,
+              "Kind": "ident",
+              "Line": 34,
+              "Text": "tool_router"
+            }
+          ],
+          "Delim": "(",
+          "Path": "tool_handler",
+          "Span": [
+            34,
+            0,
+            34,
+            42
+          ]
+        }
+      ],
+      "Kind": "impl",
+      "Span": [
+        35,
+        0,
+        35,
+        32
+      ],
+      "Trait": {
+        "Kind": "type",
+        "Name": "ServerHandler"
+      },
+      "Type": {
+        "Kind": "type",
+        "Name": "Server"
+      }
+    },
+    {
+      "Kind": "fn",
+      "Name": "extend",
+      "Record": 4,
+      "Span": [
+        37,
+        0,
+        41,
+        1
+      ]
+    }
+  ],
+  "Libraries": [
+    "clap",
+    "rmcp"
+  ],
+  "Refusals": [
+    {
+      "Kind": "attribute",
+      "Name": "tool_router",
+      "Row": "RSG-196",
+      "Span": [
+        22,
+        0,
+        22,
+        14
+      ]
+    },
+    {
+      "Kind": "attribute",
+      "Name": "tool",
+      "Row": "RSG-196",
+      "Span": [
+        28,
+        4,
+        28,
+        48
+      ]
+    },
+    {
+      "Func": 3,
+      "Kind": "attribute",
+      "Name": "tool",
+      "Row": "RSG-196",
+      "Span": [
+        29,
+        25,
+        29,
+        39
+      ]
+    },
+    {
+      "Kind": "attribute",
+      "Name": "tool_handler",
+      "Row": "RSG-196",
+      "Span": [
+        34,
+        0,
+        34,
+        42
+      ]
+    }
+  ]
+}

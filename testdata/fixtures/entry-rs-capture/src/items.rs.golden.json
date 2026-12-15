@@ -1,0 +1,2137 @@
+{
+  "Funcs": [
+    {
+      "BlockSpans": [
+        [
+          38,
+          19,
+          38,
+          25
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            38,
+            19,
+            38,
+            25
+          ]
+        }
+      ],
+      "Item": 11,
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            38,
+            19,
+            38,
+            25
+          ],
+          "Value": {
+            "Kind": "string",
+            "Value": "tool"
+          }
+        }
+      ],
+      "Kind": "const",
+      "Name": "NAME",
+      "Span": [
+        38,
+        19,
+        38,
+        25
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          39,
+          24,
+          39,
+          25
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            39,
+            24,
+            39,
+            25
+          ]
+        }
+      ],
+      "Item": 12,
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            39,
+            24,
+            39,
+            25
+          ],
+          "Value": {
+            "Kind": "int",
+            "Value": "0"
+          }
+        }
+      ],
+      "Kind": "static",
+      "Name": "COUNT",
+      "Span": [
+        39,
+        24,
+        39,
+        25
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          40,
+          45,
+          40,
+          92
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "closure",
+                "Ref": 4
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "std::sync::LazyLock::new"
+            }
+          },
+          "Hash": "sha256:07dc8147df72b551d7817750f76d014c59788f46fcacc28d9625099202fa2fc0",
+          "Span": [
+            40,
+            45,
+            40,
+            92
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            40,
+            45,
+            40,
+            92
+          ]
+        }
+      ],
+      "Item": 13,
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            40,
+            45,
+            40,
+            92
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "Kind": "static",
+      "Name": "GLOBAL",
+      "Span": [
+        40,
+        45,
+        40,
+        92
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "std::sync::LazyLock::new",
+          "Span": [
+            40,
+            45,
+            40,
+            69
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          40,
+          70,
+          40,
+          91
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 1,
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "NAME"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "String::from"
+            }
+          },
+          "Hash": "sha256:a9a3de8ee44c1b39e49224163d9759d61e66917b9707946d0fd8bf4d05da0f75",
+          "Span": [
+            40,
+            73,
+            40,
+            91
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            40,
+            73,
+            40,
+            91
+          ]
+        }
+      ],
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            40,
+            73,
+            40,
+            91
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "Kind": "closure",
+      "Parent": 3,
+      "Span": [
+        40,
+        70,
+        40,
+        91
+      ],
+      "Use": "argument",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "String::from",
+          "Span": [
+            40,
+            73,
+            40,
+            85
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "NAME",
+          "Span": [
+            40,
+            86,
+            40,
+            90
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          43,
+          4,
+          43,
+          24
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Bodiless": true,
+      "Flow": [
+        {
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Item": 15,
+      "Kind": "function",
+      "Name": "run",
+      "Return": {
+        "Kind": "type",
+        "Name": "u8"
+      },
+      "SelfParam": "\u0026self",
+      "Span": [
+        43,
+        4,
+        43,
+        24
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          44,
+          4,
+          44,
+          52
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Exits": [
+        {
+          "Kind": "panic",
+          "Name": "todo",
+          "Span": [
+            44,
+            43,
+            44,
+            50
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            44,
+            43,
+            44,
+            50
+          ]
+        }
+      ],
+      "Item": 16,
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            44,
+            43,
+            44,
+            50
+          ],
+          "Value": {
+            "Kind": "macro",
+            "Name": "todo",
+            "Ref": 1
+          }
+        }
+      ],
+      "Kind": "function",
+      "Name": "parse",
+      "Return": {
+        "Kind": "type",
+        "Name": "Self"
+      },
+      "Span": [
+        44,
+        4,
+        44,
+        52
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          48,
+          4,
+          48,
+          29
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            48,
+            26,
+            48,
+            27
+          ]
+        }
+      ],
+      "Item": 18,
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            48,
+            26,
+            48,
+            27
+          ],
+          "Value": {
+            "Kind": "int",
+            "Value": "0"
+          }
+        }
+      ],
+      "Kind": "function",
+      "Name": "run",
+      "Return": {
+        "Kind": "type",
+        "Name": "u8"
+      },
+      "SelfParam": "\u0026self",
+      "Span": [
+        48,
+        4,
+        48,
+        29
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          52,
+          4,
+          52,
+          64
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            52,
+            29,
+            52,
+            62
+          ]
+        }
+      ],
+      "Item": 20,
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            52,
+            29,
+            52,
+            62
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "init",
+                "Name": "verbose",
+                "Object": {
+                  "Kind": "bool",
+                  "Value": "false"
+                }
+              },
+              {
+                "Kind": "init",
+                "Name": "cmd",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "None"
+                }
+              }
+            ],
+            "Kind": "struct",
+            "Name": "Cli"
+          }
+        }
+      ],
+      "Kind": "function",
+      "Name": "parse",
+      "Return": {
+        "Kind": "type",
+        "Name": "Self"
+      },
+      "Span": [
+        52,
+        4,
+        52,
+        64
+      ],
+      "Structs": [
+        {
+          "Span": [
+            52,
+            29,
+            52,
+            62
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "init",
+                "Name": "verbose",
+                "Object": {
+                  "Kind": "bool",
+                  "Value": "false"
+                }
+              },
+              {
+                "Kind": "init",
+                "Name": "cmd",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "None"
+                }
+              }
+            ],
+            "Kind": "struct",
+            "Name": "Cli"
+          }
+        }
+      ],
+      "Uses": [
+        {
+          "Ctx": "struct",
+          "Name": "Cli",
+          "Span": [
+            52,
+            29,
+            52,
+            32
+          ]
+        },
+        {
+          "Name": "None",
+          "Span": [
+            52,
+            56,
+            52,
+            60
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          63,
+          4,
+          63,
+          13
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Item": 25,
+      "Kind": "function",
+      "Module": "tests",
+      "Name": "t",
+      "Span": [
+        63,
+        4,
+        63,
+        13
+      ]
+    },
+    {
+      "Bindings": [
+        {
+          "Kind": "param",
+          "Names": [
+            "x"
+          ],
+          "Span": [
+            70,
+            11,
+            70,
+            17
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "i32"
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          70,
+          4,
+          70,
+          26
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Bodiless": true,
+      "Flow": [
+        {
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Item": 28,
+      "Kind": "function",
+      "Name": "ext",
+      "Params": [
+        {
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "x"
+          },
+          "Span": [
+            70,
+            11,
+            70,
+            17
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "i32"
+          }
+        }
+      ],
+      "Return": {
+        "Kind": "type",
+        "Name": "i32"
+      },
+      "Span": [
+        70,
+        4,
+        70,
+        26
+      ]
+    }
+  ],
+  "Gate": "library",
+  "Items": [
+    {
+      "Kind": "use",
+      "Span": [
+        3,
+        0,
+        3,
+        44
+      ],
+      "Use": {
+        "Group": true,
+        "List": [
+          {
+            "Path": "Parser"
+          },
+          {
+            "Alias": "Sub",
+            "Path": "Subcommand"
+          },
+          {
+            "Path": "self"
+          }
+        ],
+        "Path": "clap"
+      }
+    },
+    {
+      "Kind": "use",
+      "Span": [
+        4,
+        0,
+        4,
+        35
+      ],
+      "Use": {
+        "Group": true,
+        "List": [
+          {
+            "Glob": true,
+            "Path": "b"
+          },
+          {
+            "Alias": "d",
+            "Path": "c"
+          },
+          {
+            "Path": "self"
+          }
+        ],
+        "Path": "crate::a"
+      }
+    },
+    {
+      "Kind": "use",
+      "Span": [
+        5,
+        0,
+        5,
+        26
+      ],
+      "Use": {
+        "Path": "::std::env"
+      },
+      "Vis": "pub(crate)"
+    },
+    {
+      "Crate": "clap",
+      "Kind": "extern_crate",
+      "Name": "cl",
+      "Span": [
+        6,
+        0,
+        6,
+        24
+      ]
+    },
+    {
+      "Attrs": [
+        {
+          "Args": [
+            {
+              "Col": 9,
+              "Kind": "ident",
+              "Line": 8,
+              "Text": "Parser"
+            },
+            {
+              "Kind": "punct",
+              "Text": ","
+            },
+            {
+              "Col": 17,
+              "Kind": "ident",
+              "Line": 8,
+              "Text": "Debug"
+            }
+          ],
+          "Delim": "(",
+          "Derives": [
+            "Parser",
+            "Debug"
+          ],
+          "Path": "derive",
+          "Span": [
+            8,
+            0,
+            8,
+            24
+          ]
+        },
+        {
+          "Args": [
+            {
+              "Col": 10,
+              "Kind": "ident",
+              "Line": 9,
+              "Text": "name"
+            },
+            {
+              "Kind": "punct",
+              "Text": "="
+            },
+            {
+              "Col": 17,
+              "Kind": "lit",
+              "Line": 9,
+              "Text": "\"tool\"",
+              "Value": "tool"
+            },
+            {
+              "Kind": "punct",
+              "Text": ","
+            },
+            {
+              "Col": 25,
+              "Kind": "ident",
+              "Line": 9,
+              "Text": "version"
+            },
+            {
+              "Kind": "punct",
+              "Text": ","
+            },
+            {
+              "Col": 34,
+              "Kind": "ident",
+              "Line": 9,
+              "Text": "about"
+            },
+            {
+              "Kind": "punct",
+              "Text": "="
+            },
+            {
+              "Col": 42,
+              "Kind": "lit",
+              "Line": 9,
+              "Text": "\"x\"",
+              "Value": "x"
+            }
+          ],
+          "Delim": "(",
+          "Path": "command",
+          "Span": [
+            9,
+            0,
+            9,
+            47
+          ]
+        }
+      ],
+      "Fields": [
+        {
+          "Attrs": [
+            {
+              "Args": [
+                {
+                  "Col": 10,
+                  "Kind": "ident",
+                  "Line": 12,
+                  "Text": "short"
+                },
+                {
+                  "Kind": "punct",
+                  "Text": ","
+                },
+                {
+                  "Col": 17,
+                  "Kind": "ident",
+                  "Line": 12,
+                  "Text": "long"
+                },
+                {
+                  "Kind": "punct",
+                  "Text": ","
+                },
+                {
+                  "Col": 23,
+                  "Kind": "ident",
+                  "Line": 12,
+                  "Text": "cfg_attr"
+                },
+                {
+                  "Col": 31,
+                  "Kind": "tree",
+                  "Line": 12,
+                  "Text": "(",
+                  "Tokens": [
+                    {
+                      "Col": 32,
+                      "Kind": "ident",
+                      "Line": 12,
+                      "Text": "feature"
+                    },
+                    {
+                      "Kind": "punct",
+                      "Text": "="
+                    },
+                    {
+                      "Col": 42,
+                      "Kind": "lit",
+                      "Line": 12,
+                      "Text": "\"x\"",
+                      "Value": "x"
+                    },
+                    {
+                      "Kind": "punct",
+                      "Text": ","
+                    },
+                    {
+                      "Col": 47,
+                      "Kind": "ident",
+                      "Line": 12,
+                      "Text": "hide"
+                    },
+                    {
+                      "Kind": "punct",
+                      "Text": "="
+                    },
+                    {
+                      "Col": 54,
+                      "Kind": "lit",
+                      "Line": 12,
+                      "Text": "true"
+                    }
+                  ]
+                }
+              ],
+              "Delim": "(",
+              "Path": "arg",
+              "Span": [
+                12,
+                4,
+                12,
+                61
+              ]
+            }
+          ],
+          "Name": "verbose",
+          "Span": [
+            13,
+            4,
+            13,
+            17
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "bool"
+          }
+        },
+        {
+          "Attrs": [
+            {
+              "Args": [
+                {
+                  "Col": 14,
+                  "Kind": "ident",
+                  "Line": 14,
+                  "Text": "subcommand"
+                }
+              ],
+              "Delim": "(",
+              "Path": "command",
+              "Span": [
+                14,
+                4,
+                14,
+                26
+              ]
+            }
+          ],
+          "Name": "cmd",
+          "Span": [
+            15,
+            4,
+            15,
+            24
+          ],
+          "Type": {
+            "Args": [
+              {
+                "Kind": "type",
+                "Name": "Cmd"
+              }
+            ],
+            "Kind": "type",
+            "Name": "Option"
+          },
+          "Vis": "pub"
+        },
+        {
+          "Attrs": [
+            {
+              "Args": [
+                {
+                  "Col": 10,
+                  "Kind": "ident",
+                  "Line": 16,
+                  "Text": "feature"
+                },
+                {
+                  "Kind": "punct",
+                  "Text": "="
+                },
+                {
+                  "Col": 20,
+                  "Kind": "lit",
+                  "Line": 16,
+                  "Text": "\"extra\"",
+                  "Value": "extra"
+                }
+              ],
+              "Cfg": {
+                "Kind": "option",
+                "Name": "feature",
+                "Value": "extra"
+              },
+              "Delim": "(",
+              "Path": "cfg",
+              "Span": [
+                16,
+                4,
+                16,
+                29
+              ]
+            }
+          ],
+          "Name": "extra",
+          "Span": [
+            17,
+            4,
+            17,
+            22
+          ],
+          "Type": {
+            "Args": [
+              {
+                "Kind": "type",
+                "Name": "String"
+              }
+            ],
+            "Kind": "type",
+            "Name": "Vec"
+          }
+        }
+      ],
+      "Kind": "struct",
+      "Name": "Cli",
+      "Shape": "named",
+      "Span": [
+        10,
+        0,
+        18,
+        1
+      ],
+      "Vis": "pub"
+    },
+    {
+      "Attrs": [
+        {
+          "Args": [
+            {
+              "Col": 9,
+              "Kind": "ident",
+              "Line": 20,
+              "Text": "Subcommand"
+            }
+          ],
+          "Delim": "(",
+          "Derives": [
+            "Subcommand"
+          ],
+          "Path": "derive",
+          "Span": [
+            20,
+            0,
+            20,
+            21
+          ]
+        }
+      ],
+      "Kind": "enum",
+      "Name": "Cmd",
+      "Span": [
+        21,
+        0,
+        31,
+        1
+      ],
+      "Variants": [
+        {
+          "Attrs": [
+            {
+              "Args": [
+                {
+                  "Col": 14,
+                  "Kind": "ident",
+                  "Line": 23,
+                  "Text": "alias"
+                },
+                {
+                  "Kind": "punct",
+                  "Text": "="
+                },
+                {
+                  "Col": 22,
+                  "Kind": "lit",
+                  "Line": 23,
+                  "Text": "\"b\"",
+                  "Value": "b"
+                },
+                {
+                  "Kind": "punct",
+                  "Text": ","
+                },
+                {
+                  "Col": 27,
+                  "Kind": "ident",
+                  "Line": 23,
+                  "Text": "visible_alias"
+                },
+                {
+                  "Kind": "punct",
+                  "Text": "="
+                },
+                {
+                  "Col": 43,
+                  "Kind": "lit",
+                  "Line": 23,
+                  "Text": "\"bld\"",
+                  "Value": "bld"
+                }
+              ],
+              "Delim": "(",
+              "Path": "command",
+              "Span": [
+                23,
+                4,
+                23,
+                50
+              ]
+            }
+          ],
+          "Fields": [
+            {
+              "Attrs": [
+                {
+                  "Args": [
+                    {
+                      "Col": 18,
+                      "Kind": "ident",
+                      "Line": 24,
+                      "Text": "long"
+                    }
+                  ],
+                  "Delim": "(",
+                  "Path": "arg",
+                  "Span": [
+                    24,
+                    12,
+                    24,
+                    24
+                  ]
+                }
+              ],
+              "Name": "release",
+              "Span": [
+                24,
+                25,
+                24,
+                38
+              ],
+              "Type": {
+                "Kind": "type",
+                "Name": "bool"
+              }
+            }
+          ],
+          "Name": "Build",
+          "Shape": "named",
+          "Span": [
+            24,
+            4,
+            24,
+            40
+          ]
+        },
+        {
+          "Fields": [
+            {
+              "Name": "0",
+              "Span": [
+                25,
+                8,
+                25,
+                15
+              ],
+              "Type": {
+                "Kind": "type",
+                "Name": "RunArgs"
+              }
+            }
+          ],
+          "Name": "Run",
+          "Shape": "tuple",
+          "Span": [
+            25,
+            4,
+            25,
+            16
+          ]
+        },
+        {
+          "Attrs": [
+            {
+              "Args": [
+                {
+                  "Col": 10,
+                  "Kind": "ident",
+                  "Line": 26,
+                  "Text": "not"
+                },
+                {
+                  "Col": 13,
+                  "Kind": "tree",
+                  "Line": 26,
+                  "Text": "(",
+                  "Tokens": [
+                    {
+                      "Col": 14,
+                      "Kind": "ident",
+                      "Line": 26,
+                      "Text": "any"
+                    },
+                    {
+                      "Col": 17,
+                      "Kind": "tree",
+                      "Line": 26,
+                      "Text": "(",
+                      "Tokens": [
+                        {
+                          "Col": 18,
+                          "Kind": "ident",
+                          "Line": 26,
+                          "Text": "unix"
+                        },
+                        {
+                          "Kind": "punct",
+                          "Text": ","
+                        },
+                        {
+                          "Col": 24,
+                          "Kind": "ident",
+                          "Line": 26,
+                          "Text": "target_os"
+                        },
+                        {
+                          "Kind": "punct",
+                          "Text": "="
+                        },
+                        {
+                          "Col": 36,
+                          "Kind": "lit",
+                          "Line": 26,
+                          "Text": "\"wasi\"",
+                          "Value": "wasi"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "Cfg": {
+                "Args": [
+                  {
+                    "Args": [
+                      {
+                        "Kind": "option",
+                        "Name": "unix"
+                      },
+                      {
+                        "Kind": "option",
+                        "Name": "target_os",
+                        "Value": "wasi"
+                      }
+                    ],
+                    "Kind": "any"
+                  }
+                ],
+                "Kind": "not"
+              },
+              "Delim": "(",
+              "Path": "cfg",
+              "Span": [
+                26,
+                4,
+                26,
+                46
+              ]
+            }
+          ],
+          "Name": "Win",
+          "Shape": "unit",
+          "Span": [
+            27,
+            4,
+            27,
+            7
+          ]
+        },
+        {
+          "Attrs": [
+            {
+              "Args": [
+                {
+                  "Col": 14,
+                  "Kind": "ident",
+                  "Line": 28,
+                  "Text": "external_subcommand"
+                }
+              ],
+              "Delim": "(",
+              "Path": "command",
+              "Span": [
+                28,
+                4,
+                28,
+                35
+              ]
+            }
+          ],
+          "Fields": [
+            {
+              "Name": "0",
+              "Span": [
+                29,
+                13,
+                29,
+                36
+              ],
+              "Type": {
+                "Args": [
+                  {
+                    "Kind": "type",
+                    "Name": "std::ffi::OsString"
+                  }
+                ],
+                "Kind": "type",
+                "Name": "Vec"
+              }
+            }
+          ],
+          "Name": "External",
+          "Shape": "tuple",
+          "Span": [
+            29,
+            4,
+            29,
+            37
+          ]
+        },
+        {
+          "Name": "Unit",
+          "Shape": "unit",
+          "Span": [
+            30,
+            4,
+            30,
+            12
+          ],
+          "Value": {
+            "Kind": "int",
+            "Value": "3"
+          }
+        }
+      ]
+    },
+    {
+      "Fields": [
+        {
+          "Name": "0",
+          "Span": [
+            33,
+            19,
+            33,
+            25
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "String"
+          },
+          "Vis": "pub"
+        },
+        {
+          "Name": "1",
+          "Span": [
+            33,
+            27,
+            33,
+            29
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "u8"
+          }
+        }
+      ],
+      "Kind": "struct",
+      "Name": "RunArgs",
+      "Shape": "tuple",
+      "Span": [
+        33,
+        0,
+        33,
+        31
+      ]
+    },
+    {
+      "Kind": "struct",
+      "Name": "Marker",
+      "Shape": "unit",
+      "Span": [
+        34,
+        0,
+        34,
+        14
+      ]
+    },
+    {
+      "Fields": [
+        {
+          "Name": "a",
+          "Span": [
+            35,
+            13,
+            35,
+            19
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "u32"
+          }
+        },
+        {
+          "Name": "b",
+          "Span": [
+            35,
+            21,
+            35,
+            27
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "f32"
+          }
+        }
+      ],
+      "Kind": "union",
+      "Name": "Bits",
+      "Shape": "named",
+      "Span": [
+        35,
+        0,
+        35,
+        29
+      ]
+    },
+    {
+      "Generics": [
+        "S"
+      ],
+      "Kind": "type",
+      "Name": "Router",
+      "Span": [
+        37,
+        0,
+        37,
+        31
+      ],
+      "Type": {
+        "Args": [
+          {
+            "Kind": "type",
+            "Name": "S"
+          }
+        ],
+        "Kind": "type",
+        "Name": "ToolRouter"
+      }
+    },
+    {
+      "Kind": "const",
+      "Name": "NAME",
+      "Record": 1,
+      "Span": [
+        38,
+        0,
+        38,
+        26
+      ],
+      "Type": {
+        "Kind": "reftype",
+        "Name": "\u0026",
+        "Object": {
+          "Kind": "type",
+          "Name": "str"
+        }
+      }
+    },
+    {
+      "Kind": "static",
+      "Mut": true,
+      "Name": "COUNT",
+      "Record": 2,
+      "Span": [
+        39,
+        0,
+        39,
+        26
+      ],
+      "Type": {
+        "Kind": "type",
+        "Name": "u32"
+      }
+    },
+    {
+      "Kind": "static",
+      "Name": "GLOBAL",
+      "Record": 3,
+      "Span": [
+        40,
+        0,
+        40,
+        93
+      ],
+      "Type": {
+        "Args": [
+          {
+            "Kind": "type",
+            "Name": "String"
+          }
+        ],
+        "Kind": "type",
+        "Name": "std::sync::LazyLock"
+      }
+    },
+    {
+      "Kind": "trait",
+      "Name": "Runner",
+      "Span": [
+        42,
+        0,
+        45,
+        1
+      ],
+      "Vis": "pub"
+    },
+    {
+      "Kind": "fn",
+      "Name": "run",
+      "Parent": 14,
+      "Record": 5,
+      "Span": [
+        43,
+        4,
+        43,
+        24
+      ]
+    },
+    {
+      "Kind": "fn",
+      "Name": "parse",
+      "Parent": 14,
+      "Record": 6,
+      "Span": [
+        44,
+        4,
+        44,
+        52
+      ]
+    },
+    {
+      "Generics": [
+        "T"
+      ],
+      "Kind": "impl",
+      "Span": [
+        47,
+        0,
+        49,
+        1
+      ],
+      "Trait": {
+        "Kind": "type",
+        "Name": "Runner"
+      },
+      "Type": {
+        "Args": [
+          {
+            "Kind": "type",
+            "Name": "T"
+          }
+        ],
+        "Kind": "type",
+        "Name": "Wrapper"
+      }
+    },
+    {
+      "Kind": "fn",
+      "Name": "run",
+      "Parent": 17,
+      "Record": 7,
+      "Span": [
+        48,
+        4,
+        48,
+        29
+      ]
+    },
+    {
+      "Kind": "impl",
+      "Span": [
+        51,
+        0,
+        53,
+        1
+      ],
+      "Type": {
+        "Kind": "type",
+        "Name": "Cli"
+      }
+    },
+    {
+      "Kind": "fn",
+      "Name": "parse",
+      "Parent": 19,
+      "Record": 8,
+      "Span": [
+        52,
+        4,
+        52,
+        64
+      ],
+      "Vis": "pub"
+    },
+    {
+      "Kind": "impl",
+      "Span": [
+        55,
+        0,
+        55,
+        30
+      ],
+      "Trait": {
+        "Kind": "type",
+        "Name": "Send"
+      },
+      "Type": {
+        "Kind": "type",
+        "Name": "Marker"
+      },
+      "Unsafe": true
+    },
+    {
+      "Kind": "impl",
+      "Negative": true,
+      "Span": [
+        56,
+        0,
+        56,
+        24
+      ],
+      "Trait": {
+        "Kind": "type",
+        "Name": "Sync"
+      },
+      "Type": {
+        "Kind": "type",
+        "Name": "Marker"
+      }
+    },
+    {
+      "Attrs": [
+        {
+          "Args": [
+            {
+              "Col": 6,
+              "Kind": "ident",
+              "Line": 58,
+              "Text": "test"
+            }
+          ],
+          "Cfg": {
+            "Kind": "option",
+            "Name": "test"
+          },
+          "Delim": "(",
+          "Path": "cfg",
+          "Span": [
+            58,
+            0,
+            58,
+            12
+          ]
+        },
+        {
+          "Args": [
+            {
+              "Col": 13,
+              "Kind": "ident",
+              "Line": 60,
+              "Text": "unused"
+            }
+          ],
+          "Delim": "(",
+          "Inner": true,
+          "Path": "allow",
+          "Span": [
+            60,
+            4,
+            60,
+            21
+          ]
+        }
+      ],
+      "Inline": true,
+      "Kind": "mod",
+      "Name": "tests",
+      "Span": [
+        59,
+        0,
+        64,
+        1
+      ]
+    },
+    {
+      "Kind": "use",
+      "Module": "tests",
+      "Parent": 23,
+      "Span": [
+        61,
+        4,
+        61,
+        17
+      ],
+      "Use": {
+        "Glob": true,
+        "Path": "super"
+      }
+    },
+    {
+      "Attrs": [
+        {
+          "Path": "test",
+          "Span": [
+            62,
+            4,
+            62,
+            11
+          ]
+        }
+      ],
+      "Kind": "fn",
+      "Module": "tests",
+      "Name": "t",
+      "Parent": 23,
+      "Record": 9,
+      "Span": [
+        63,
+        4,
+        63,
+        13
+      ]
+    },
+    {
+      "Attrs": [
+        {
+          "Path": "path",
+          "Span": [
+            66,
+            0,
+            66,
+            26
+          ],
+          "Value": {
+            "Kind": "string",
+            "Value": "other/place.rs"
+          }
+        }
+      ],
+      "Kind": "mod",
+      "Name": "moved",
+      "Path": "other/place.rs",
+      "Span": [
+        67,
+        0,
+        67,
+        10
+      ]
+    },
+    {
+      "Kind": "foreign",
+      "Name": "C",
+      "Span": [
+        69,
+        0,
+        71,
+        1
+      ]
+    },
+    {
+      "Kind": "fn",
+      "Name": "ext",
+      "Parent": 27,
+      "Record": 10,
+      "Span": [
+        70,
+        4,
+        70,
+        26
+      ]
+    },
+    {
+      "Attrs": [
+        {
+          "Path": "macro_export",
+          "Span": [
+            73,
+            0,
+            73,
+            15
+          ]
+        }
+      ],
+      "Kind": "macro_rules",
+      "Name": "cmd",
+      "Rules": [
+        {
+          "Body": [
+            {
+              "Col": 25,
+              "Kind": "ident",
+              "Line": 75,
+              "Text": "Command"
+            },
+            {
+              "Kind": "punct",
+              "Text": "::"
+            },
+            {
+              "Col": 34,
+              "Kind": "ident",
+              "Line": 75,
+              "Text": "new"
+            },
+            {
+              "Col": 37,
+              "Kind": "tree",
+              "Line": 75,
+              "Text": "(",
+              "Tokens": [
+                {
+                  "Col": 38,
+                  "Kind": "meta",
+                  "Line": 75,
+                  "Text": "$name"
+                }
+              ]
+            }
+          ],
+          "Pattern": [
+            {
+              "Col": 5,
+              "Kind": "meta",
+              "Line": 75,
+              "Text": "$name",
+              "Value": "literal"
+            }
+          ],
+          "Span": [
+            75,
+            4,
+            75,
+            46
+          ]
+        },
+        {
+          "Body": [
+            {
+              "Col": 47,
+              "Kind": "ident",
+              "Line": 76,
+              "Text": "Command"
+            },
+            {
+              "Kind": "punct",
+              "Text": "::"
+            },
+            {
+              "Col": 56,
+              "Kind": "ident",
+              "Line": 76,
+              "Text": "new"
+            },
+            {
+              "Col": 59,
+              "Kind": "tree",
+              "Line": 76,
+              "Text": "(",
+              "Tokens": [
+                {
+                  "Col": 60,
+                  "Kind": "meta",
+                  "Line": 76,
+                  "Text": "$name"
+                }
+              ]
+            },
+            {
+              "Col": 66,
+              "Kind": "rep",
+              "Line": 76,
+              "Text": "(",
+              "Tokens": [
+                {
+                  "Kind": "punct",
+                  "Text": "."
+                },
+                {
+                  "Col": 69,
+                  "Kind": "ident",
+                  "Line": 76,
+                  "Text": "subcommand"
+                },
+                {
+                  "Col": 79,
+                  "Kind": "tree",
+                  "Line": 76,
+                  "Text": "(",
+                  "Tokens": [
+                    {
+                      "Col": 80,
+                      "Kind": "meta",
+                      "Line": 76,
+                      "Text": "$sub"
+                    }
+                  ]
+                }
+              ],
+              "Value": "*"
+            }
+          ],
+          "Pattern": [
+            {
+              "Col": 5,
+              "Kind": "meta",
+              "Line": 76,
+              "Text": "$name",
+              "Value": "literal"
+            },
+            {
+              "Kind": "punct",
+              "Text": ","
+            },
+            {
+              "Col": 20,
+              "Kind": "unaligned",
+              "Line": 76,
+              "Text": "$($sub:expr),*"
+            },
+            {
+              "Col": 35,
+              "Kind": "rep",
+              "Line": 76,
+              "Text": "(",
+              "Tokens": [
+                {
+                  "Kind": "punct",
+                  "Text": ","
+                }
+              ],
+              "Value": "?"
+            }
+          ],
+          "Span": [
+            76,
+            4,
+            76,
+            89
+          ]
+        }
+      ],
+      "Span": [
+        74,
+        0,
+        77,
+        1
+      ]
+    }
+  ],
+  "Libraries": [
+    "clap"
+  ],
+  "Macros": [
+    {
+      "Delim": "(",
+      "Func": 6,
+      "Name": "todo",
+      "Position": "expression",
+      "Read": "std",
+      "Span": [
+        44,
+        43,
+        44,
+        50
+      ]
+    },
+    {
+      "Delim": "(",
+      "Name": "cmd",
+      "Position": "item",
+      "Read": "local",
+      "Span": [
+        79,
+        0,
+        79,
+        18
+      ],
+      "Tokens": [
+        {
+          "Col": 5,
+          "Kind": "lit",
+          "Line": 79,
+          "Text": "\"item-level\"",
+          "Value": "item-level"
+        }
+      ]
+    }
+  ],
+  "Refusals": [
+    {
+      "Kind": "attribute",
+      "Name": "command",
+      "Row": "RSG-196",
+      "Span": [
+        9,
+        0,
+        9,
+        47
+      ]
+    },
+    {
+      "Kind": "union_item",
+      "Row": "RSG-155",
+      "Span": [
+        35,
+        0,
+        35,
+        29
+      ]
+    }
+  ]
+}

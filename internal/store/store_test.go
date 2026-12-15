@@ -788,8 +788,65 @@ func TestLinkCacheAcrossBackends(t *testing.T) {
 				}
 			}
 		}
-		if links != 2 {
-			t.Fatalf("%d entry point cache rows, want one per cached pass (TypeScript, Go): %v", links, cached)
+		if links != 5 {
+			t.Fatalf("%d entry point cache rows, want one per cached pass (TypeScript, Python, Go, Rust, identity): %v", links, cached)
+		}
+	})
+}
+
+// TestPromoteFactCacheAcrossBackends checks the staging promotion of the
+// built-in indexer (T116 MEM-B): promoted entries keep their bytes and are
+// served under the new version only, and an entry whose path, hash or
+// version does not match the request is left alone.
+func TestPromoteFactCacheAcrossBackends(t *testing.T) {
+	backends(t, func(t *testing.T, s store.Store, _ *sql.DB) {
+		ctx := context.Background()
+		save := func(path, hash, version, data string) {
+			t.Helper()
+			if err := s.SaveFactCache(ctx, "promote", path, hash, version, []byte(data)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		read := func(path, hash, version string) string {
+			t.Helper()
+			data, err := s.FactCache(ctx, "promote", path, hash, version)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return string(data)
+		}
+		save("a.ts", "ha", "v+staged", "facts of a")
+		save("b.ts", "hb", "v+staged", "facts of b")
+		save("c.ts", "hc", "v+staged", "facts of c")
+		save("d.ts", "hd", "other+staged", "facts of d")
+		if err := s.SaveFactCache(ctx, "elsewhere", "a.ts", "ha", "v+staged", []byte("other repository")); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.PromoteFactCache(ctx, "promote", "v+staged", "v", nil); err != nil {
+			t.Fatal(err)
+		}
+		entries := []store.FactCacheKey{{Path: "a.ts", ContentHash: "ha"}, {Path: "b.ts", ContentHash: "changed"}, {Path: "d.ts", ContentHash: "hd"}, {Path: "missing.ts", ContentHash: "hm"}}
+		if err := s.PromoteFactCache(ctx, "promote", "v+staged", "v", entries); err != nil {
+			t.Fatal(err)
+		}
+		if got := read("a.ts", "ha", "v"); got != "facts of a" {
+			t.Fatalf("promoted entry = %q", got)
+		}
+		if got := read("a.ts", "ha", "v+staged"); got != "" {
+			t.Fatalf("promoted entry still served under the staging version: %q", got)
+		}
+		if got := read("b.ts", "hb", "v+staged"); got != "facts of b" || read("b.ts", "hb", "v") != "" {
+			t.Fatal("an entry with another hash was promoted")
+		}
+		if read("c.ts", "hc", "v+staged") != "facts of c" || read("c.ts", "hc", "v") != "" {
+			t.Fatal("an unlisted entry was promoted")
+		}
+		if read("d.ts", "hd", "other+staged") != "facts of d" || read("d.ts", "hd", "v") != "" {
+			t.Fatal("an entry under another version was promoted")
+		}
+		other, err := s.FactCache(ctx, "elsewhere", "a.ts", "ha", "v+staged")
+		if err != nil || string(other) != "other repository" {
+			t.Fatal("another repository's entry changed", string(other), err)
 		}
 	})
 }

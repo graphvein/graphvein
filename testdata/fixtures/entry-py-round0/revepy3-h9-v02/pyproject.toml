@@ -1,0 +1,17 @@
+[project]
+name = "p-revepy3-h9-v02"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["click==8.2.0"]
+
+[project.scripts]
+pcli = "p.cli:cli"
+
+[[tool.uv.index]]
+name = "internal"
+url = "internal-index"
+format = "flat"
+explicit = true
+
+[tool.uv.sources]
+click = { index = "internal" }

@@ -61,7 +61,20 @@ package-level vars, read only to classify the calls of those
 functions), and version 19 puts the right operand of `&&` and `||` in a
 block of its own (`short`, or `never` behind the literal that decides the
 result) and a `go` or `defer` statement's function value and arguments
-in the enclosing block). The version is the cache key of the whole payload: a
+in the enclosing block); version 24 adds the outbound HTTP syntax
+(`Outbound`, T119, `docs/contract/claims/outbound-http.md`, section "Go
+clients (OB-GO)": on a non-test file that imports `net/http` or
+`net/http/httputil`, every function's call sites named like a request
+function, an `*http.Client` method, `NewSingleHostReverseProxy` or
+`Handle`, its locals with their declared types and stored values (block
+scoped, so that a local shadowing an import is read as the local), the
+package-level var specs and the names the file stores to; syntax only,
+read by `internal/extract/outboundgo`), and version 25 marks the values
+and sites stored by an assignment written directly in one arm of an
+exhaustive `if`/`else` chain or `switch` over literal cases (`GoOutArm`:
+the statement's lines, the arm and the arm count; the branch rule of the
+outbound contract) and records the helpers a local is passed to as a whole
+argument (`PassedTo`). The version is the cache key of the whole payload: a
 change to the entry syntax invalidates the GORM fields too. Every Go
 file carries it (a `_test.go` file only its version among the GORM
 fields); other languages do not. Lines are 1-based.

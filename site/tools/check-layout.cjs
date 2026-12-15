@@ -67,11 +67,20 @@ const pageTheme = () => {
   return (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) > 128 ? 'light' : 'dark';
 };
 
-// The theme variant of the visible hero screenshot.
+// The theme variant of the visible hero screenshot; "clip" for a hero
+// clip, whose poster and video have one theme.
 const heroVariant = () => {
   const imgs = [...document.querySelectorAll('.hero img')].filter((i) => i.offsetParent !== null);
   if (imgs.length !== 1) return 'visible: ' + imgs.length;
+  if (document.querySelector('.hero .hero-clip')) return 'clip';
   return imgs[0].getAttribute('src').includes('-dark') ? 'dark' : 'light';
+};
+// The hero clip's state: the sources site.js added and what the video
+// element loaded.
+const heroClip = () => {
+  const v = document.querySelector('.hero-clip video');
+  if (!v) return null;
+  return { sources: [...v.querySelectorAll('source')].map((x) => x.type), src: (v.currentSrc || '').split('/').pop(), hidden: v.hidden };
 };
 const widths = [[1440, 900], [1100, 900], [900, 900], [390, 844]];
 
@@ -107,7 +116,15 @@ server.listen(0, '127.0.0.1', async () => {
           const v = await page.evaluate(heroVariant);
           const want = scheme === 'light' ? 'dark' : 'light';
           if (t !== scheme) failures.push(`${tag}: page drawn ${t}, system ${scheme}`);
-          if (v !== want) failures.push(`${tag}: hero screenshot ${v}, want ${want} on a ${scheme} page`);
+          if (v !== want && v !== 'clip') failures.push(`${tag}: hero screenshot ${v}, want ${want} on a ${scheme} page`);
+          if (v === 'clip') {
+            // Motion, data and connection allow it here: WebM, then MP4,
+            // and the video plays over the poster.
+            await page.waitForFunction(() => { const x = document.querySelector('.hero-clip video'); return x && !x.hidden; }, null, { timeout: 15000 }).catch(() => {});
+            const c = await page.evaluate(heroClip);
+            if (!c || c.sources.join(',') !== 'video/webm,video/mp4' || !c.src.endsWith('.webm') || c.hidden) failures.push(`${tag}: hero clip ${JSON.stringify(c)}`);
+            status.push(`clip ${c ? c.src : 'none'}`);
+          }
           status.push(`page ${t}, hero ${v}`);
         }
         if (name === 'home') {
@@ -207,7 +224,7 @@ server.listen(0, '127.0.0.1', async () => {
         let r = await page.evaluate(() => ({ attr: document.documentElement.getAttribute('data-theme') }));
         r.page = await page.evaluate(pageTheme);
         r.hero = await page.evaluate(heroVariant);
-        if (r.attr !== other || r.page !== other || r.hero !== scheme) failures.push(`${tag}: after ${other}: ${JSON.stringify(r)}`);
+        if (r.attr !== other || r.page !== other || (r.hero !== scheme && r.hero !== 'clip')) failures.push(`${tag}: after ${other}: ${JSON.stringify(r)}`);
         await page.screenshot({ path: path.join(shots, `${tag}-${other}.png`) });
         await page.reload({ waitUntil: 'load' });
         const atBody = await page.evaluate(() => window.__themeAtBody);
@@ -222,6 +239,25 @@ server.listen(0, '127.0.0.1', async () => {
       }
       await ctx.close();
     }
+  }
+  // A reader who asks for reduced motion, or whose browser asks to save
+  // data, gets the poster only: no video source is added or fetched.
+  for (const [label, opts, init] of [
+    ['reduced-motion', { reducedMotion: 'reduce' }, null],
+    ['save-data', {}, () => Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '4g' } })],
+    ['slow-3g', {}, () => Object.defineProperty(navigator, 'connection', { value: { saveData: false, effectiveType: '3g' } })],
+  ]) {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'light', ...opts });
+    if (init) await ctx.addInitScript(init);
+    const page = await ctx.newPage();
+    const fetched = [];
+    page.on('request', (q) => { if (/\.(webm|mp4)$/.test(q.url())) fetched.push(q.url()); });
+    await page.goto(base + '/', { waitUntil: 'load' });
+    await page.waitForTimeout(500);
+    const c = await page.evaluate(heroClip);
+    if (c && (c.sources.length || !c.hidden || fetched.length)) failures.push(`home-${label}: hero clip loaded ${JSON.stringify(c)} ${fetched}`);
+    console.log(`home-${label}: ${c ? `poster only=${!c.sources.length && c.hidden && !fetched.length}` : 'no clip'}`);
+    await ctx.close();
   }
   await browser.close();
   server.close();

@@ -64,6 +64,13 @@ export interface UnreadCall extends UnreadLocated {
   owner: string | null;
 }
 
+/** UnreadPathCall is a call of row CR-45: its path is sent as written
+ * with `//` or a dot segment; path is the path sent (the example). */
+export interface UnreadPathCall extends UnreadCall {
+  reason: string;
+  path: string;
+}
+
 export interface UnreadRoute extends UnreadLocated {
   id: string;
   label: string;
@@ -140,7 +147,7 @@ export interface UnreadPage {
     forms: number | null;
     form_files_not_counted: number | null;
   };
-  client_calls: { dynamic: UnreadList<UnreadCall>; wrapper: UnreadList<UnreadCall> };
+  client_calls: { dynamic: UnreadList<UnreadCall>; wrapper: UnreadList<UnreadCall>; path_as_sent: UnreadList<UnreadPathCall> };
   shapes: {
     routes: number;
     without_shape: UnreadList<UnreadRoute>;
@@ -260,6 +267,10 @@ function call(o: JSONObject, p: string): UnreadCall {
   return { ...located(o, p), id: str(o, "id", p), name: str(o, "name", p), status: str(o, "status", p), owner: owner === null ? null : str(owner, "qualified_name", `${p}.owner`) };
 }
 
+function pathCall(o: JSONObject, p: string): UnreadPathCall {
+  return { ...call(o, p), reason: str(o, "reason", p), path: str(o, "path", p) };
+}
+
 /** diagnosticItem reads a stored route diagnostic item (rows CR-9,
  * CR-41, CR-42, CR-44). */
 function diagnosticItem(o: JSONObject, q: string): DynamicPattern {
@@ -330,7 +341,7 @@ export function parsePage(value: unknown, p = "unread"): UnreadPage {
       forms: optInt(rp, "forms", `${p}.route_paths`),
       form_files_not_counted: optInt(rp, "form_files_not_counted", `${p}.route_paths`),
     },
-    client_calls: { dynamic: list(cc.dynamic, `${p}.client_calls.dynamic`, call), wrapper: list(cc.wrapper, `${p}.client_calls.wrapper`, call) },
+    client_calls: { dynamic: list(cc.dynamic, `${p}.client_calls.dynamic`, call), wrapper: list(cc.wrapper, `${p}.client_calls.wrapper`, call), path_as_sent: cc.path_as_sent === undefined ? { items: [], total: 0, truncated: false } : list(cc.path_as_sent, `${p}.client_calls.path_as_sent`, pathCall) },
     shapes: {
       routes: num(sh, "routes", `${p}.shapes`),
       without_shape: list(sh.without_shape, `${p}.shapes.without_shape`, route),

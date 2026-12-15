@@ -63,6 +63,11 @@
         "total": 3,
         "truncated": false
       },
+      "path_as_sent": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
       "wrapper": {
         "items": [
           {
@@ -293,6 +298,7 @@
     "config": "repository",
     "config_error": null,
     "counts": {
+      "calls_path_as_sent": 0,
       "dynamic_calls": 3,
       "dynamic_patterns": 0,
       "files_counted": 17,
@@ -465,7 +471,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-68"
+        "version": "extractors-69"
       }
     },
     "limit": 200,
@@ -786,6 +792,11 @@
         "total": 0,
         "truncated": false
       },
+      "path_as_sent": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
       "wrapper": {
         "items": [],
         "total": 0,
@@ -913,6 +924,7 @@
     "config": "repository",
     "config_error": null,
     "counts": {
+      "calls_path_as_sent": 0,
       "dynamic_calls": 0,
       "dynamic_patterns": 0,
       "files_counted": 15,
@@ -1108,7 +1120,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-68"
+        "version": "extractors-69"
       }
     },
     "limit": 200,
@@ -2755,6 +2767,11 @@
         "total": 0,
         "truncated": false
       },
+      "path_as_sent": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
       "wrapper": {
         "items": [],
         "total": 0,
@@ -2822,6 +2839,7 @@
     "config": "repository",
     "config_error": null,
     "counts": {
+      "calls_path_as_sent": 0,
       "dynamic_calls": 0,
       "dynamic_patterns": 0,
       "files_counted": 3,
@@ -2960,7 +2978,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-68"
+        "version": "extractors-69"
       }
     },
     "limit": 200,

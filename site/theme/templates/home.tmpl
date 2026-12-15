@@ -8,10 +8,16 @@
       <p class="sub">{{.Sublead}}</p>
       <p class="cta-row"><a class="btn btn-primary" id="cta-primary" href="/download/">{{if $.Public}}Download{{else}}Build from source{{end}}</a><a class="btn btn-ghost" href="/docs/">Read the docs</a></p>
     </div>
-    {{nocheck}}<figure class="shot framed">
+    {{nocheck}}<figure class="shot framed{{if .HeroVideo}} hero-clip{{end}}">
       {{- /* The hero loads at once (no lazy loading) with high priority; the
-             variant of the other theme is hidden by the style sheet. */}}
-      {{- if .Hero.DarkSrc}}
+             variant of the other theme is hidden by the style sheet. A hero
+             clip shows its poster, and site.js adds the video's sources
+             (WebM, then MP4) only when the reader has not asked for reduced
+             motion, Save-Data is off and the connection is not slow. */}}
+      {{- if .HeroVideo}}
+      <picture>{{if .Hero.SrcSet}}<source type="image/webp" srcset="{{.Hero.SrcSet}}" sizes="(min-width: 1240px) 690px, (min-width: 1100px) 56vw, 100vw">{{end}}<img src="{{.Hero.Src}}" width="{{.Hero.Width}}" height="{{.Hero.Height}}" alt="{{.Hero.Alt}}" fetchpriority="high"></picture>
+      <video class="hero-video" width="{{.Hero.Width}}" height="{{.Hero.Height}}" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-webm="{{.HeroVideo.WebM}}" data-mp4="{{.HeroVideo.MP4}}" hidden></video>
+      {{- else if .Hero.DarkSrc}}
       <picture class="shot-dark">{{if .Hero.DarkSrcSet}}<source type="image/webp" srcset="{{.Hero.DarkSrcSet}}" sizes="(min-width: 1240px) 690px, (min-width: 1100px) 56vw, 100vw">{{end}}<img src="{{.Hero.DarkSrc}}" width="{{.Hero.Width}}" height="{{.Hero.Height}}" alt="{{.Hero.Alt}}" fetchpriority="high"></picture>
       <picture class="shot-light">{{if .Hero.SrcSet}}<source type="image/webp" srcset="{{.Hero.SrcSet}}" sizes="(min-width: 1240px) 690px, (min-width: 1100px) 56vw, 100vw">{{end}}<img src="{{.Hero.Src}}" width="{{.Hero.Width}}" height="{{.Hero.Height}}" alt="{{.Hero.Alt}}" fetchpriority="high"></picture>
       {{- else}}
@@ -35,22 +41,6 @@
       </article>
     {{- end}}
     </div>
-    {{- with .Reads}}{{if .Languages}}{{$cols := .Columns}}
-    <div class="reads">
-      <h3 class="reads-t" id="h-reads">{{.Title}}</h3>
-      <table class="rmatrix" aria-labelledby="h-reads">
-        <thead><tr><th scope="col"><span class="vh">Language</span></th>{{range .Columns}}<th scope="col">{{.}}</th>{{end}}</tr></thead>
-        <tbody>
-        {{- range .Languages}}
-          <tr><th scope="row">{{.Name}}{{if .Note}}<span class="rnote">{{.Note}}</span>{{end}}</th>
-          {{- if .Span}}<td class="rspan" colspan="{{len $cols}}">{{.Span}}</td>
-          {{- else}}{{range $i, $c := .Cells}}<td data-label="{{index $cols $i}}"{{if not $c}} class="rnone"{{else if eq $c "not read yet"}} class="rgap"{{end}}>{{if $c}}{{$c}}{{else}}<span aria-label="none">—</span>{{end}}</td>{{end}}{{end}}</tr>
-        {{- end}}
-        </tbody>
-      </table>
-      <p class="reads-n">{{.Note}} <a href="{{.Page}}">{{.Link}}</a></p>
-    </div>
-    {{- end}}{{end}}
   </div>
 </section>
 
@@ -74,6 +64,24 @@
   {{- end}}
   </div>
 </section>{{end}}
+
+{{with .Reads}}{{if .Languages}}<section class="wrap reads-sec" aria-labelledby="h-reads">
+  {{- $cols := .Columns}}
+    <div class="reads">
+      <h3 class="reads-t" id="h-reads">{{.Title}}</h3>
+      <table class="rmatrix" aria-labelledby="h-reads">
+        <thead><tr><th scope="col"><span class="vh">Language</span></th>{{range .Columns}}<th scope="col">{{.}}</th>{{end}}</tr></thead>
+        <tbody>
+        {{- range .Languages}}
+          <tr><th scope="row">{{.Name}}{{if .Note}}<span class="rnote">{{.Note}}</span>{{end}}</th>
+          {{- if .Span}}<td class="rspan" colspan="{{len $cols}}">{{.Span}}</td>
+          {{- else}}{{range $i, $c := .Cells}}<td data-label="{{index $cols $i}}"{{if not $c}} class="rnone"{{else if eq $c "not read yet"}} class="rgap"{{end}}>{{if $c}}{{$c}}{{else}}<span aria-label="none">—</span>{{end}}</td>{{end}}{{end}}</tr>
+        {{- end}}
+        </tbody>
+      </table>
+      <p class="reads-n">{{.Note}} <a href="{{.Page}}">{{.Link}}</a></p>
+    </div>
+</section>{{end}}{{end}}
 
 <section class="wrap split" aria-labelledby="h-qs">
   <div><h2 id="h-qs">Quick start</h2>{{if $.Public}}

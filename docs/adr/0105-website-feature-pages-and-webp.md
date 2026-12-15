@@ -1,6 +1,6 @@
 # ADR 0105 - Website feature pages and WebP screenshots
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-13; released with v0.4.0, export pull request graphvein/graphvein#47, CI green)
 
 ## Context
 

@@ -1,0 +1,281 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "click"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            25
+          ]
+        },
+        {
+          "Import": 2,
+          "Kind": "import",
+          "Names": [
+            "command"
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            33
+          ]
+        },
+        {
+          "Func": 2,
+          "Kind": "function",
+          "Names": [
+            "cli"
+          ],
+          "Span": [
+            6,
+            0,
+            7,
+            8
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          8,
+          0
+        ],
+        [
+          5,
+          0,
+          5,
+          14
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Kind": "decorator"
+        }
+      ],
+      "Calls": [
+        {
+          "Block": 1,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "group",
+              "Object": {
+                "Kind": "ident",
+                "Name": "click"
+              }
+            }
+          },
+          "Hash": "sha256:beb0f82bd7f285e41c09bedb76174b2d5cb434758dfc5405b50897f7f4ef68f0",
+          "Span": [
+            5,
+            1,
+            5,
+            14
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            25
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            33
+          ]
+        },
+        {
+          "Span": [
+            5,
+            0,
+            7,
+            8
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        8,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "click",
+          "Span": [
+            1,
+            0,
+            1,
+            25
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "command",
+          "Span": [
+            2,
+            0,
+            2,
+            33
+          ]
+        },
+        {
+          "Block": 1,
+          "Ctx": "callee",
+          "Name": "click",
+          "Path": [
+            "group"
+          ],
+          "Span": [
+            5,
+            1,
+            5,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          7,
+          4,
+          7,
+          8
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Decorators": [
+        {
+          "Block": 1,
+          "Expr": {
+            "Kind": "ref",
+            "Ref": 1
+          },
+          "Span": [
+            5,
+            0,
+            5,
+            14
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            7,
+            4,
+            7,
+            8
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "cli",
+      "Parent": 1,
+      "Span": [
+        6,
+        0,
+        7,
+        8
+      ],
+      "Use": "decorated"
+    }
+  ],
+  "Gate": "import",
+  "Imports": [
+    {
+      "Func": 1,
+      "Kind": "from",
+      "Level": 1,
+      "Module": ".vendor",
+      "Names": [
+        {
+          "Local": "click",
+          "Name": "click"
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        1,
+        25
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "from",
+      "Level": 1,
+      "Module": ".vendor.click",
+      "Names": [
+        {
+          "Local": "command",
+          "Name": "command"
+        }
+      ],
+      "Span": [
+        2,
+        0,
+        2,
+        33
+      ]
+    }
+  ],
+  "Libraries": [
+    "click"
+  ]
+}

@@ -1,0 +1,22 @@
+# Two Go services and a gateway (inert name: restored as compose.yml).
+# Synthetic values.
+services:
+  orders:
+    build: orders
+    image: shop/orders:1.0
+    ports:
+      - "8081:8081"
+    environment:
+      INVENTORY_URL: http://inventory:8080
+      PAYMENTS_URL: https://api.stripe.com/v1
+      GATEWAY_URL: http://web:80
+      ORDERS_API_TOKEN: planted-token-7781
+  inventory:
+    build: inventory
+    image: shop/inventory:1.0
+    ports:
+      - "8080:8080"
+  web:
+    image: nginx:1.27
+    ports:
+      - "80:80"

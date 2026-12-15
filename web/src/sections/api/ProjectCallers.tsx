@@ -17,8 +17,10 @@
 
 import type { IdeStatus } from "@/api/endpoints";
 import type { PossibleCaller, ProjectEndpoint, ProjectLink } from "@/api/project";
-import { ProjectLinkChip, useProjectLinkText } from "@/components/precision/ProvChip";
+import { MarkerLegend, MarkerSlots, type LegendItem } from "@/components/markers/Markers";
+import { ProjectLinkChip, provTier, useProjectLinkLabel, useProjectLinkText } from "@/components/precision/ProvChip";
 import { RepoBadge, StaleLinkChip } from "@/components/RepoBadge";
+import { countWords, markerColumns, type MarkerHit, type MarkerKind } from "@/lib/markers";
 import { cn } from "@/lib/utils";
 import { WrongFactFlag } from "@/components/WrongFactFlag";
 import { useReport } from "@/shell/report";
@@ -41,22 +43,72 @@ export interface RouteRef {
   where: string;
 }
 
-function LinkRow({ l, what, route }: { l: ProjectLink; what: string; route?: RouteRef | undefined }) {
+/** Shared says what every link of one list has in common (T117 A',
+ * developer decision 2026-12-13): the same inferred tier and number, the
+ * same assumption. A shared fact leaves the rows' chip or paragraph for a
+ * marker, and the list's legend states it once; links that differ keep
+ * them on every row. */
+export interface Shared {
+  tier: boolean;
+  assumption: boolean;
+}
+
+/** sharedOf compares the links of a list of two or more. */
+export function sharedOf(links: readonly ProjectLink[]): Shared {
+  const first = links[0];
+  if (links.length < 2 || first === undefined) return { tier: false, assumption: false };
+  return {
+    tier: provTier(first.provenance) === "inferred" && links.every((l) => l.kind === first.kind && l.provenance === first.provenance && l.confidence === first.confidence),
+    assumption: links.every((l) => l.assumption === first.assumption),
+  };
+}
+
+/** linkKinds are the marker kinds a link's row carries. */
+function linkKinds(shared: Shared): MarkerKind[] {
+  return markerColumns([[...(shared.tier ? [{ kind: "inferred_link" as const }] : []), ...(shared.assumption ? [{ kind: "assumption" as const }] : [])]]);
+}
+
+/** LinksLegend states what every link of the list shares: the tier chip
+ * itself ("all 3" then the chip, so the label is still the shared chip,
+ * T041) and the assumption's text. */
+function LinksLegend({ links, shared }: { links: readonly ProjectLink[]; shared: Shared }) {
+  const first = links[0];
+  if (first === undefined || (!shared.tier && !shared.assumption)) return null;
+  const all = countWords(links.length, links.length, true);
+  const items: LegendItem[] = [];
+  if (shared.tier) items.push({ kind: "inferred_link", count: all, text: `${all} ${String(links.length)}`, extra: <ProjectLinkChip link={first} testId="project-legend-chip" /> });
+  if (shared.assumption)
+    items.push({
+      kind: "assumption",
+      count: all,
+      text: `${all} ${String(links.length)} rest on one assumption:`,
+      title: `Said once: every link below rests on this assumption. ${first.assumption}`,
+      extra: <span className="min-w-0 italic" data-testid="project-legend-assumption">{first.assumption}</span>,
+    });
+  return <MarkerLegend items={items} className="items-baseline" />;
+}
+
+function LinkRow({ l, what, route, shared }: { l: ProjectLink; what: string; route?: RouteRef | undefined; shared: Shared }) {
   // The chip's own words, for the flag's report (read through the chip
   // module, T041).
   const provText = useProjectLinkText(l);
+  const tier = useProjectLinkLabel(l);
+  const hits: MarkerHit[] = [];
+  if (shared.tier) hits.push({ kind: "inferred_link", text: `${tier.text}: ${tier.title}` });
+  if (shared.assumption) hits.push({ kind: "assumption", text: `Assumption: ${l.assumption}` });
   const name = l.node !== null ? callerName(l.owner, l.node) : l.identity;
   // The row is a flag group only while the switch is on (markup unchanged off).
   const flags = useReport().url !== null;
   return (
-    <li className={cn(flags && "group/fact", "grid gap-1 border-b border-dashed py-2 last:border-b-0", l.stale && "opacity-90")} data-testid="project-caller" data-repository={l.repository} data-stale={l.stale ? "true" : "false"}>
+    <li className={cn(flags && "group/fact", "group/mrow grid gap-1 border-b border-dashed py-2 last:border-b-0", l.stale && "opacity-90")} data-testid="project-caller" data-repository={l.repository} data-stale={l.stale ? "true" : "false"}>
       <div className="flex flex-wrap items-center gap-1.5">
         <RepoBadge repository={l.repository} />
         <span className="font-medium [overflow-wrap:anywhere]">{name}</span>
         {l.node !== null && <FileStateChip state={l.node.file_state} />}
-        <ProjectLinkChip link={l} />
+        {!shared.tier && <ProjectLinkChip link={l} />}
         {l.stale && <StaleLinkChip reasons={l.stale_reasons} />}
         <span className="flex-1" />
+        <MarkerSlots columns={linkKinds(shared)} hits={hits} />
         {l.node !== null && l.node.ide !== null && <IdeButton ide={l.node.ide} status={linkedIde(l)} place={l.node.identity} />}
         {route !== undefined && what === "call" && <WrongFactFlag fact={() => projectCallerFact(route, l, provText)} />}
       </div>
@@ -70,9 +122,11 @@ function LinkRow({ l, what, route }: { l: ProjectLink; what: string; route?: Rou
       ) : (
         <div className="text-[12.5px] text-dynamic">{l.repository} no longer stores this {what}; the link is from the last link pass.</div>
       )}
-      <div className="text-[12.5px] text-muted-foreground" data-testid="project-assumption">
-        Assumption: <span className="italic">{l.assumption}</span>
-      </div>
+      {!shared.assumption && (
+        <div className="text-[12.5px] text-muted-foreground" data-testid="project-assumption">
+          Assumption: <span className="italic">{l.assumption}</span>
+        </div>
+      )}
       {l.stale && l.stale_reasons.length > 0 && <div className="text-[12px] text-dynamic">Stale: {l.stale_reasons.join("; ")}</div>}
     </li>
   );
@@ -123,19 +177,21 @@ export function ProjectCallers({ project, repository, route }: { project: Projec
       {callers.length === 0 && pass.state !== "none" && (
         <p className="m-0 text-[12.5px] text-muted-foreground">No call of another repository is linked to this route.</p>
       )}
+      {callers.length > 0 && <LinksLegend links={callers} shared={sharedOf(callers)} />}
       {callers.length > 0 && (
         <ul className="m-0 grid list-none rounded-md border border-dashed border-brand/40 px-3 py-0">
           {callers.map((l) => (
-            <LinkRow key={`${l.repository}\u0000${l.identity}`} l={l} what="call" route={route} />
+            <LinkRow key={`${l.repository}\u0000${l.identity}`} l={l} what="call" route={route} shared={sharedOf(callers)} />
           ))}
         </ul>
       )}
       {operations.length > 0 && (
         <>
           <h3 className="m-0 mt-1 text-[13px] font-semibold">Documented in other repositories</h3>
+          <LinksLegend links={operations} shared={sharedOf(operations)} />
           <ul className="m-0 grid list-none rounded-md border border-dashed border-brand/40 px-3 py-0">
             {operations.map((l) => (
-              <LinkRow key={`${l.repository}\u0000${l.identity}`} l={l} what="operation" />
+              <LinkRow key={`${l.repository}\u0000${l.identity}`} l={l} what="operation" shared={sharedOf(operations)} />
             ))}
           </ul>
         </>

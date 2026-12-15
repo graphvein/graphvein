@@ -132,7 +132,8 @@ Windows, 2026-11-04).
 
 `graphvein` with no arguments, on every platform and however it was
 started (a terminal, a double-click on `graphvein.exe` in Windows
-Explorer, a desktop launcher), serves the workspace exactly as
+Explorer or on `graphvein` in macOS Finder, Run as Program in a Linux file
+manager, a desktop launcher), serves the workspace exactly as
 `graphvein serve` with no path does, and opens the default browser at its
 URL. `graphvein help` (also `-h`, `--help`) prints the commands, and every
 command with arguments behaves as before.
@@ -879,9 +880,15 @@ endpoint's handler, OpenAPI operations and callers. A list row's caller
 cell is text (T073): "2 callers", or "0 linked" in muted text for a row
 with no linked caller (the headline's sentence in its tooltip). Each group
 header counts the rows once ("273 routes · 254 no linked caller in
-production"); when at least half the group's rows carry the
-path-assumption flag it adds "266 path assumed" and the icon shows only on
-the row under the pointer or selected, otherwise on every row that has it.
+production"). A row's flags (conditional, path assumption, shadowed, test
+scope, ...) are small icons in a fixed column at the row's right end, one
+slot per kind: always shown, muted at rest and in colour when the row is
+hovered or selected, so nothing moves; a row without a flag the group
+uses keeps an empty slot. The pinned group header names each column with
+a small icon (its words on hover and keyboard focus), and the legend under
+the list names each icon once with its count ("path rests on an
+assumption · 266 of 273"). The Help page's "Icons in lists" table lists
+every icon the lists use.
 The route header is the path, then one facts line: transport, framework
 and repository as text, "1 composed path, same as above" with that path's
 marks when the route's one composed path is the title (several paths keep
@@ -1082,7 +1089,10 @@ UI is exactly as described above. In project mode:
   `graphvein project add`; no form takes a member path.
 - **API section**: the Callers tab lists "Callers in other repositories"
   (repository badge, the assumption, "Inferred across repositories" or
-  `inferred 0.7`, stale marking with reasons) and the calls of other
+  `inferred 0.7`, stale marking with reasons; when every link of the list
+  has the same tier and number, or the same assumption, the legend above
+  the list states it once, the chip and the text, and each row carries a
+  marker with the full text) and the calls of other
   repositories left ambiguous with the route; a route without callers in
   its repository but with project callers is not shown as "no linked caller";
   the endpoint list shows "+N" callers from other repositories; the Flow
@@ -1256,7 +1266,8 @@ the impact panel's Unknowns line (untraversed edge kinds: "exposes route"
 or `exposes_route`; a relation not extracted: "Architecture components:
 ..." or "Architecture components (I11): ...", the rule id in the tooltip),
 and T073's rows 69-73 (a list row's "0 linked" or `never_called`, the
-group header's "266 path assumed" or `266 path_assumed`, the shared
+list legend's "path rests on an assumption · 266 of 273" or `path_assumed
+· 266 of 273`, the shared
 assumption's lead "Both callers rest on one assumption." or `path_assumed
 on 2 callers:`, the route header's "4 parts unverified" or the facts
 listed, the legend strip's "+ 5 kinds with no line here" or `+5 at 0`);
@@ -1830,21 +1841,21 @@ zero calls and no roots, their rows have no `caller_count`, and
 `calls_modelled: true`.
 
 `cli` and `mcp` are read in Go code (the Go family: Cobra, the MCP Go
-SDK and mcp-go) and in TypeScript and JavaScript code (the TypeScript
+SDK and mcp-go), in TypeScript and JavaScript code (the TypeScript
 family: commander, also with `@commander-js/extra-typings`, yargs, and
-the MCP TypeScript SDK v1 and v2 server package); a merged family
-declares its transports with `entry.MarkTransportRead`. For a repository
-with no code in those languages they are not extracted (row EF-30):
-`transport=all` leaves them out, and `transport=cli` or `transport=mcp`
-answers a summary with `endpoint_count: null`, no rows and a
-`not_extracted` reason, never a count of 0. A repository with Go,
-TypeScript or JavaScript code beside Python or Rust code (row EF-36)
-gets the records read with `languages_not_read` (the families not read,
-e.g. `["python"]`), `languages_read` (the families that read the
-transport, e.g. `["go", "typescript"]`, so a view can say "none in Go"
-instead of "none") and `partial`, a sentence saying the list may be
-incomplete for that code. The Python and Rust libraries are listed as
-[frameworks found, not read](../extract/frameworks-not-read.md).
+the MCP TypeScript SDK v1 and v2 server package), in Python code (the
+Python family: click, Typer, the MCP Python SDK and FastMCP) and in Rust
+code (the Rust family: clap and rmcp); a merged family declares its
+transports with `entry.MarkTransportRead`. For a repository with no code
+in those languages they are not extracted (row EF-30): `transport=all`
+leaves them out, and `transport=cli` or `transport=mcp` answers a
+summary with `endpoint_count: null`, no rows and a `not_extracted`
+reason, never a count of 0. Row EF-36 applies when a family is added
+before it merges: a repository with code of a merged family beside code
+of a family not yet merged gets the records read with `languages_not_read`, `languages_read` (the families that read
+the transport, e.g. `["go", "typescript"]`, so a view can say "none in
+Go" instead of "none") and `partial`, a sentence saying the list may be
+incomplete for that code.
 
 **Tiers** (rows EF-31..EF-34). A CLI command or MCP tool is a **fact**
 (it holds by the audited forms alone) or **inferred** (it holds only under
@@ -3407,12 +3418,15 @@ family. The response:
 - `components[]`: `id` and `directory` (the manifest directory, `.` for the
   root), `name` (the package names, else the directory), `state` (`read`;
   `unread` for a CM-U1 directory, kind `unknown`; `unassigned` for the root
-  that holds the files under no manifest, CM-R1), `manifests[]` (`file`,
+  that holds the files under no manifest, CM-R1; `deploy_service` for the
+  folder a Compose service builds from when no manifest claims it, CM-S1,
+  named by its services, with the reason naming them), `manifests[]` (`file`,
   `package` identity, `ecosystem`, `name`, or `unread` with the reason),
   `kinds[]` (`server`, `tauri_core`, `client`, `schema_source`, `binary`,
   `docs_site`, `cli` and `mcp_server` from fact CLI commands and MCP tools
   (CK8, CK9), `package`, `unassigned_files` for the unassigned root (CK7,
-  never folded), `unknown`), `inferred_kinds[]` when the component's
+  never folded), `deploy_service` for a CM-S1 component with no other kind
+  (CK12, never folded), `unknown`), `inferred_kinds[]` when the component's
   non-test CLI commands (or MCP tools) are all inferred (CK10, CK11; omitted
   otherwise, never in `kinds` or `counts`): `kind` (`cli`, `mcp_server`),
   `row`, `tier` `inferred`, `records` (for `cli` also `programs`, root
@@ -3954,7 +3968,7 @@ them in the project scope, the selected one otherwise (T078).
                  "mounts": {...}, "dynamic": {...}, "router_forms": {...},
                  "failed": {...}, "mounts_unresolved": {...}, "routes_withheld": {...},
                  "forms": 0, "form_files_not_counted": 0},
- "client_calls": {"dynamic": {...}, "wrapper": {...}},
+ "client_calls": {"dynamic": {...}, "wrapper": {...}, "path_as_sent": {...}},
  "shapes": {"routes": 10, "without_shape": {...}, "shape_invalid": {...},
             "sections": {"path": 1, "query": 10, ...}, "sections_not_read": {...}},
  "depth_caps": {"routes": {...}},
@@ -4010,7 +4024,11 @@ them in the project scope, the selected one otherwise (T078).
   when its `shadowed_paths` are stored, else "(path not known)", in
   these lists and in search results.
 - `client_calls`: HTTP client calls in scope whose stored status is
-  `dynamic` or `wrapper` (the `/api/v0/api/calls` rule), with their owner.
+  `dynamic` or `wrapper` (the `/api/v0/api/calls` rule), with their owner;
+  `path_as_sent`: calls whose path is sent as written with `//` or a dot
+  segment (reason `path_double_slash` or `path_dot_segment`, with the
+  `path`), so the server's handling decides the route and none is linked
+  (count `calls_path_as_sent`, claim row CR-45).
 - `shapes`: HTTP routes in scope with no stored shape (every section not
   read), with a stored shape that does not decode (`shape_invalid`), and
   per section the routes whose shape has it `not_read`; `depth_caps`:
@@ -4173,6 +4191,69 @@ operation shape), 400 `invalid_value` (a key or value breaks row OG-91),
 without a checkout); 413; 415; 422 `invalid_config` (apply of a result
 that does not load). A refused edit leaves the file untouched; edits are
 serialised.
+
+### GET /api/v0/questions
+
+"Help Graphvein read more", the panel at the top of the "What Graphvein
+couldn't read" page ([ADR 0108](../adr/0108-help-graphvein-read-more.md),
+claim contract [help-read-more](../contract/claims/help-read-more.md)):
+the unknowns a user can answer, read from the stored index. `limit`
+(1..500, default 100) bounds the list; `kind` keeps one kind
+(`route_prefix`, `client_wrapper`, `env_base`, `unplaced_outbound`,
+`ignore_folder`). The answer has `available` (false with `reason`
+`not_indexed` or `external_indexer`), `kinds` (the kind table with each
+kind's open question count), `gain` (the open questions' gains per unit:
+`reads_more`, `left_out`; never one total), `questions` (`total`,
+`truncated`, `items`), `stale`, `environments` (`files`, `rows`, `use`),
+`config_hash`, `ignore_hash` and `settings` (`state`, `changed_keys`: the
+index-input keys changed since the index). Each question has `kind`,
+`key`, `question`, `evidence` (`file`, `line`, `text`), `records`,
+`answer` (`form`; `hint`, one short plain sentence; `example`, a value
+from this repository, and `result`, what it gives; `more`, the technical
+rule the panel shows on request; `other`), `presets` (`id`,
+`value`, `label`, `source`, `environment`, `count`, `evidence`, `gain`),
+`hidden` (values the secret classifier withholds: file, line and rule
+only), `gain` (`unit`, `total`, `method`, `parts`), `declared` (null, or
+`value`, `line`, `used`, `reason`), `depends_on`, `notes` and
+`suggested` (null, or for an unplaced outbound call whose path matches
+exactly one route of the repository: `route`, the route's identity,
+`method`, `path` as the endpoint list shows it, `file`, `line` and `text`,
+"ANY /plugins/*  webserver/router/router.go:42"; a suggestion, never a
+link). Environment
+values pass the secret classifier first; a hidden value is never in any
+answer. Readable in process (`server.Reader`) and through the MCP tool
+`unknowns`.
+
+### POST /api/v0/questions/preview
+
+Previews one answer and returns the file text the confirm writes; it never
+writes. The body is `{kind, key, preset}` or `{kind, key, value,
+environment}` (a typed "Other" value; `environment` for a base). The
+answer has `value`, `source` (`preset`, or `other`: a typed value the
+index knows is answered as its preset), `in_index`, `note` ("not found in
+the index" for an unknown typed value), `refused` (with `text` null), the
+edit (`file`, `base_hash`, `text`, `diff`), `class` (`exact`: the link
+pass's matcher rerun over the stored calls with the declaration added in
+memory; `estimated`), `summary` (counts), `items` (the changed calls with
+their status and confidence before and after, at most 50, with `total`),
+`checks` and `not_checked`. Errors: 400 (an invalid body, a preset the
+question does not have), 404 `question_not_found` (the key is not in the
+latest index), 409 `invalid_config`, `not_indexed`, `no_checkout`, 415.
+
+The confirm posts the previewed `text` to `POST /api/v0/config` (for
+`graphvein.yaml`) or `POST /api/v0/ignore` (for `.graphveinignore`): a
+preview with `base_hash`, then the apply with its `result_hash`.
+
+### POST /api/v0/ignore
+
+The guarded edit of the root `.graphveinignore`, with the guards of `POST
+/api/v0/config` (loopback peer, the session token of `GET
+/api/v0/config`, `base_hash`, preview then apply with `result_hash`, an
+atomic write, one lock): body `{base_hash, text, apply, result_hash}`;
+answer `{applied, base_hash, result_hash, diff, reindex_needed}`
+(`reindex_needed` is always true: the scanner reads the file at the next
+index run). Errors: 400, 403 `token_required` or `not_loopback`, 409
+`ignore_changed` or `preview_changed`, 415.
 
 ### GET and POST /api/v0/config
 

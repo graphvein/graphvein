@@ -300,11 +300,35 @@ ignore scope entirely, preserving their existing ambiguity and links. See
 [test scope](test-scope.md). Scope and config edits relink unchanged cached syntax.
 
 Known gaps: slash-bounded
-dynamics might contain slashes; Express matching is case-sensitive here; axios
+dynamics might contain slashes (row CP-12 below refuses a parameter route
+when a resolved caller passes such a literal); Express matching is case-sensitive here; axios
 creation order and interceptors are unmodeled. URL objects outside the subset
 above, Request objects,
 XMLHttpRequest, WebSocket, EventSource or other generated clients. Helper evaluation
 is restricted to the statement subset and resource bounds above.
+
+## Node.js clients and server-side calls (T119, ADR 0107)
+
+got, ky, undici and node-fetch calls are read by rows OB-TS1 to OB-TS4 of
+[the outbound HTTP contract](../contract/claims/outbound-http.md): the
+library is proven only by the shared resolver (an import or `require` of
+the external package), `got.extend`, `ky.create` and `ky.extend` give
+instances whose options chain, and the base options join as the real
+packages join them (the TS-O truth tables): got `prefixUrl` and ky `prefix`
+with one slash, ky `baseUrl` by the URL standard; a form the library
+refuses (got's leading slash, ky 2's `prefixUrl`) or that the reader does
+not read (ky's base options without a proven major-2 `package.json` range,
+undici's `path` and `origin` options, axios `allowAbsoluteUrls` with an
+absolute URL) has no template or an unresolved base. undici's `fetch` and
+node-fetch follow the fetch rules; the call reports its library.
+
+A call row OB-TS5 proves server-side (a Node-only library, a file that
+registers a server route, a `'use server'` module) is then decided by the
+server-side pass (`internal/extract/outboundts`) as a Python or Go call: the
+identity layer places its base, PL-L8 links it only to its endpoint's
+routes, its `calls_route` links of the rows above are dropped, and it
+carries `language`, `server_side` and the outbound attributes. Every other
+call keeps the rules of this document.
 
 ## Client precision corrections (T081)
 
@@ -321,7 +345,11 @@ residuals, still extractors-65) adds CP-9 (writes through an alias of a
 member or a spread copy: the cached alias paths `URLBinding.Aliased`),
 CP-10 (`eval`, the `Function` constructor and `with`: a parse-time
 marking of the whole file) and CP-11 (the URL evaluator reads the in-file
-escape flag `URLBinding.Leaked`), all three fail closed.
+escape flag `URLBinding.Leaked`), all three fail closed. T121 (a precision
+correction of v0.4.1, link time only, no cached syntax changed) adds CP-12:
+the literal values a function's resolved call sites pass for a URL
+parameter, read from the stored `calls` edges, the cached call arguments
+and the bounded evaluator.
 
 | Row | Form | Claim |
 |---|---|---|
@@ -336,6 +364,7 @@ escape flag `URLBinding.Leaked`), all three fail closed.
 | CP-9 | (T094) a reference of a binding `O` that row CP-1 admits as a member read chain `O.k…` (outermost member `M`) or as a spread source (`{...O}`, `{...O.k…}`), placed where its value is kept beyond the expression: anywhere except (a) an operand of a binary operator other than `&&`, `\|\|` and `??`, or of a unary operator, (b) a template substitution, (c) the condition of an `if`, `while`, `do` or conditional expression, a `switch` or `case` value, or an expression statement, (d) an argument of a direct fetch (fetch unbound), or a property value or spread source of an object literal that is such an argument or (through property values) nested in one. Kept are, for example, `const a = O.k`, `const { x } = O.k`, `f(O.k)`, `return O.k`, `[O.k]`, `{ h: O.k }` outside a fetch init, `O.k \|\| d`, a ternary branch, `for (x of O.k)`, `const c = { ...O }` | the object at `M`'s member path (for a spread, every own property of the spread object) may be written through the alias, so every evaluator (the fetch method evaluator and the URL evaluator) reads it as unknown: a read below it (`O.k.j`, a method `O.k.method`, a spread `{...O.k}`) is `dynamic`; a primitive value at the path (a string, number, boolean, `null`, `undefined`) is read as before, since no alias can write it, and so is every other member of `O`. A computed key (`O[k]` with `k` no literal) stands for every key. A declarator `const`/`let`/`var a = M` or `a = { ...S, … }` (the spread at the top level of `a`'s initializer) counts with `M`'s path when `a` itself escapes (a reference row CP-1 does not admit, its export included), and with `M`'s path followed by each path of `a` that counts (the object at `a.q` is the object at `O.k.q`), to a fixed point, paths cut at 8 keys; `const a = O.k; a.method = …` counts, `const h = O.headers` only passed to a direct fetch does not, and `const a = O.k; f(a.m)` counts only for the value at `O.k.m` (a primitive there stays read). Before T094 none of these was a reference to `O` (CP-1's known gap) |
 | CP-10 | (T094) a file holding a `with` statement, or a reference to an unbound `eval` or `Function`: a direct or indirect `eval(…)` call (`(0, eval)(…)`), `new Function(…)` or `Function(…)`, `eval` or `Function` passed, stored or called through `call`/`apply`/`bind`, or a member `eval`/`Function` of `window`, `globalThis` or `self`. Not such a reference: `typeof eval`, `typeof Function`, `x instanceof Function`, a member read chain `Function.prototype…`. (T094) Also such a file: a call of an unbound `setTimeout` or `setInterval` (or that member of `window`, `globalThis`, `self`) whose first argument is not proven a function: anything but a function or arrow expression, a name bound in the file to a function declaration or a `const` function, or one of the first two parameters (unwritten) of a function given to `new Promise(…)` with `Promise` unbound, the resolving functions (a string, a template, an import, a parameter, a member, a call): a code string runs as global code, as indirect `eval` | every binding of the file's URL scopes is unknown to every evaluator (marked escaped, leaked and mutated: a method, URL piece, base, spread source, init object or helper it supplies is `dynamic`), its exports read by importers included, and every import binding of the file counts as member-written (row CP-8: the exporting binding is unknown). Code a direct `eval` or a `with` body runs may write any object in reach, and in a classic script indirect `eval` and the `Function` constructor reach top-level bindings; a `with` body may read its object's property for any name. Literal values written at the call site itself (an inline URL string or init object) are read as before. Known gaps: another script's global bindings, and a call inside a `with` body whose callee name (`fetch`, `axios`) its object may supply |
 | CP-11 | (T094) an evaluation outside the fetch method evaluator (the URL evaluator: URL pieces, bases, URL-object inputs, declared wrapper URL arguments, helper arguments and parameter defaults) that reads an object value of a binding `O` (local, module-level, imported by name or read through a namespace `ns.O`) with an in-file reference row CP-1 does not admit, other than an export form (`export const O`, `export {O}`, `export {O as P}`, `export default O`, and `module.exports = O`, `module.exports.k = O`, `exports.k = O` or a property value or shorthand `O` of an object literal assigned to `module.exports`): a member write, update or `delete` at any scope (a local object included, which `URLBinding.Mutated` did not mark), an alias `const a = O`, `O` passed to a call (`Object.assign` included), a member call `O.k(…)`, a closure doing one of these | the object value is unknown (`dynamic`), as row CP-1 already makes it for the fetch method evaluator: `fetch(O.u)` after `O.u = v`, `reset(O)` or `const a = O; a.u = v` is `dynamic`. The defining module's references count for importers' reads (the cached flag `URLBinding.Leaked`); an importer's own writes stay row CP-8. Readers (Part A of T094): the identifier read of the bounded evaluator and its namespace member read (`evaluation.expression`), through which URL objects, declared wrappers, helpers and bases read objects; the fetch init identifier (rows FI-1 to FI-3) and the fetch method evaluator already read `URLBinding.Escaped`; the runtime base check of row UP-40 decides as before T094 (it reads the value without this guard, so no call becomes a UP-39 call); `resolver.literal` reads only literals, axios, Angular and hey-api configurations only literal objects at the call |
+| CP-12 | (T121) a request with one path alternative whose URL, as written at the call (the whole expression, a template substitution or a `+` operand, recursively), has a piece that is a plain identifier bound to a named parameter of the function enclosing the request, a parameter that function never writes (rows PW-1 to PW-10, PW-U); and a resolved call site of that function (a call in any file whose stored `calls` edge targets it, through the function's own binding, row LF-3) that passes, at that parameter's position and with no spread before it, an argument the bounded evaluator proves to be strings only (a literal, a `const`, a folded conditional) | the alternative is matched as before, and once more for each distinct value with the piece replaced by it, as the request with that value is sent (a value holding `/` gives several segments). When some value's request is not matched by the alternative's winning route alone (another route takes it, as `/files/search` beside `/files/{id}`; it matches no route; or it is ambiguous), the alternative is not linked: `ambiguous`, its candidates the winning route and every route a value's request matches, or `unmatched` when no value's request matches a route. The path entry's `parameter_values` lists each such value (at most ten) with its `parameter`, the `template` it sends, its call `sites` (`file`, `line`, at most ten) and its `candidates`. A value whose request has no single template (dynamic or unplaced) decides nothing. The row only refuses on what a proven literal shows: a call site through a value the resolver does not see, a caller outside the repository (an exported function) or an argument the evaluator cannot prove adds nothing, and the generic alternative keeps the rules above when no value refuses it. No value's own route is ever linked (no claim added). Not read (rules above unchanged): a piece under a call (`encodeURIComponent(p)`), a member (`o.p`), a conditional or a local `const` holding the URL text, a written or destructured parameter, a call with several alternatives, and the project link pass, which matches the stored template of the alternative and does not read `parameter_values` |
 | CP-U | anything else | the rules above this section, unchanged |
 
 Each row has calls in `testdata/fixtures/client-precision-u0`
@@ -354,6 +383,10 @@ T094 adds `escape.ts`, `table.ts` (CP-9, CP-11), `evaluated.ts`,
 that file as CommonJS); T094's follow-up adds `shared.ts` and
 `escape-importer.ts` (CP-8 importer escapes and aliases), `timers.ts`,
 `timers-safe.ts` and `timers-unknown.ts` (CP-10 timers).
+T121 adds `params.ts` and `params-base.ts` with the `/t121` routes of
+`backend.ts` (CP-12; the oracle runs `params.ts` too and checks each
+`parameter_values` template against the path Node sends from its call
+site).
 Known gaps: a binding a `var` in a block redeclares is resolved by the
 block scope, which can only refuse more. T081's other gaps (a nested object written through an
 alias of a member, direct `eval`, `with`) are rows CP-9 and CP-10. The path fallback T081's oracle reported (`env.ts:5`,

@@ -1,0 +1,398 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Kind": "param",
+          "Names": [
+            "type"
+          ],
+          "Span": [
+            6,
+            11,
+            6,
+            21
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "u8"
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "café"
+          ],
+          "Span": [
+            7,
+            4,
+            7,
+            18
+          ],
+          "Value": {
+            "Kind": "int",
+            "Value": "1"
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "café"
+          ],
+          "Span": [
+            8,
+            4,
+            8,
+            19
+          ],
+          "Value": {
+            "Kind": "int",
+            "Value": "2"
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "s"
+          ],
+          "Span": [
+            9,
+            4,
+            10,
+            19
+          ],
+          "Value": {
+            "Kind": "string",
+            "Value": "tab\tquote\" unicode é continued line"
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "raw"
+          ],
+          "Span": [
+            11,
+            4,
+            11,
+            37
+          ],
+          "Value": {
+            "Kind": "string",
+            "Name": "r",
+            "Value": "raw \"quoted\" text"
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "bytes"
+          ],
+          "Span": [
+            12,
+            4,
+            12,
+            25
+          ],
+          "Value": {
+            "Kind": "string",
+            "Name": "b",
+            "Value": "bytes"
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "c"
+          ],
+          "Span": [
+            13,
+            4,
+            13,
+            20
+          ],
+          "Value": {
+            "Kind": "string",
+            "Name": "c",
+            "Value": "cstr"
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "ch"
+          ],
+          "Span": [
+            14,
+            4,
+            14,
+            18
+          ],
+          "Value": {
+            "Kind": "char",
+            "Value": "'\\n'"
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "neg"
+          ],
+          "Span": [
+            15,
+            4,
+            15,
+            17
+          ],
+          "Value": {
+            "Kind": "unary",
+            "Name": "-",
+            "Object": {
+              "Kind": "int",
+              "Value": "5"
+            }
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          6,
+          0,
+          17,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "é"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "Command::new"
+            }
+          },
+          "Hash": "sha256:eb2e82946bf682c9149e8f89a820f146a7cfeeabc902f2f09597873fbe80507f",
+          "Span": [
+            16,
+            4,
+            16,
+            22
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Name": "r",
+                "Value": "x\\y"
+              }
+            ],
+            "Kind": "method",
+            "Name": "name",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 1
+            }
+          },
+          "Hash": "sha256:40ea85af5cc2fc8e15baec18aea75b5e009b899aefe926ce8ba6b87d2671319b",
+          "Span": [
+            16,
+            4,
+            16,
+            35
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            7,
+            4,
+            7,
+            18
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            8,
+            4,
+            8,
+            19
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            9,
+            4,
+            10,
+            19
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            11,
+            4,
+            11,
+            37
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            12,
+            4,
+            12,
+            25
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            13,
+            4,
+            13,
+            20
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            14,
+            4,
+            14,
+            18
+          ]
+        },
+        {
+          "Next": [
+            9
+          ],
+          "Span": [
+            15,
+            4,
+            15,
+            17
+          ]
+        },
+        {
+          "Span": [
+            16,
+            4,
+            16,
+            35
+          ]
+        }
+      ],
+      "Item": 2,
+      "Kind": "function",
+      "Name": "match",
+      "Params": [
+        {
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "type"
+          },
+          "Span": [
+            6,
+            11,
+            6,
+            21
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "u8"
+          }
+        }
+      ],
+      "Span": [
+        6,
+        0,
+        17,
+        1
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "Command::new",
+          "Span": [
+            16,
+            4,
+            16,
+            16
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "library",
+  "Items": [
+    {
+      "Kind": "use",
+      "Span": [
+        4,
+        0,
+        4,
+        18
+      ],
+      "Use": {
+        "Path": "clap::Command"
+      }
+    },
+    {
+      "Kind": "fn",
+      "Name": "match",
+      "Record": 1,
+      "Span": [
+        6,
+        0,
+        17,
+        1
+      ]
+    }
+  ],
+  "Libraries": [
+    "clap"
+  ]
+}

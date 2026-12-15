@@ -1,0 +1,7 @@
+version: 1
+name: outbound-repos-sibling
+members:
+  - repository: billing
+    path: billing
+  - repository: ledger
+    path: ledger

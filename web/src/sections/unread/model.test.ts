@@ -71,7 +71,7 @@ function page(): UnreadPage {
       forms: 7,
       form_files_not_counted: 0,
     },
-    client_calls: { dynamic: list([{ id: "c", name: "GET url", status: "dynamic", owner: "load", file: "a.ts", line: 1, ide: null }]), wrapper: list([]) },
+    client_calls: { dynamic: list([{ id: "c", name: "GET url", status: "dynamic", owner: "load", file: "a.ts", line: 1, ide: null }]), wrapper: list([]), path_as_sent: list([{ id: "d", name: "GET base+'//users'", status: "unplaced", owner: null, file: "b.go", line: 7, ide: null, reason: "path_double_slash", path: "//users" }]) },
     shapes: { routes: 85, without_shape: list([]), shape_invalid: list([]), sections: { security: 81 }, sections_not_read: list([route]) },
     depth_caps: { routes: list([]) },
     files: {
@@ -184,6 +184,14 @@ describe("couldn't-read model", () => {
     expect(routePathsComplete(page())).toBe(false);
   });
 
+  // Row CR-45: calls whose path is sent with // count in the calls tile.
+  it("counts calls with a path sent as written in the calls tile", () => {
+    const c = cards({ ...COUNTS, calls_path_as_sent: 2 });
+    const calls = c.find((x) => x.id === "calls");
+    expect(calls?.value).toBe(6);
+    expect(calls?.lines).toContain("2 calls send a path with // or a dot segment as written (the server decides the route; not linked)");
+  });
+
   // JX-R2 A1 (owncast): a route registration whose path is withheld is
   // counted and listed as a route, never as a mount.
   it("words withheld route registrations as routes, apart from mounts", () => {
@@ -266,6 +274,8 @@ describe("couldn't-read model", () => {
     expect(text).toContain("GET …/x (security) at routes.go:9");
     expect(text).toContain("logo.webp: file_binary");
     expect(text).toContain(".vue: 2");
+    // Row CR-45: a path sent as written, with its reason and example.
+    expect(text).toContain("GET base+'//users' at b.go:7: sends //users (the path holds //)");
   });
 
   it("reads both bodies and keeps the page state in the hash", () => {
@@ -321,11 +331,11 @@ describe("routes without a full path", () => {
 
   it("reads prefix_unknown from the wire, and null from an older server", () => {
     const p = page();
-    const wire = { ...p, client_calls: { dynamic: list([]), wrapper: list([]) }, route_paths: { ...p.route_paths, unplaced: list([{ ...dozzle, unknown: { part: "mount_or_prefix", text: "mount or prefix" }, prefix_unknown: { ...dozzle.prefix_unknown, reason: "route_prefix_unresolved", hop: "mount:k", count: 1 } }]) } };
+    const wire = { ...p, client_calls: { dynamic: list([]), wrapper: list([]), path_as_sent: list([]) }, route_paths: { ...p.route_paths, unplaced: list([{ ...dozzle, unknown: { part: "mount_or_prefix", text: "mount or prefix" }, prefix_unknown: { ...dozzle.prefix_unknown, reason: "route_prefix_unresolved", hop: "mount:k", count: 1 } }]) } };
     const parsed = parseUnread({ api_version: 0, ...(JSON.parse(JSON.stringify(wire)) as Record<string, unknown>) });
     if (parsed.kind !== "page") throw new Error("not a page");
     expect(parsed.page.route_paths.unplaced.items[0]?.prefix_unknown).toEqual(dozzle.prefix_unknown);
-    const old = { ...p, client_calls: { dynamic: list([]), wrapper: list([]) }, route_paths: { ...p.route_paths, unplaced: list([{ ...dozzle, unknown: null, prefix_unknown: undefined }]) } };
+    const old = { ...p, client_calls: { dynamic: list([]), wrapper: list([]), path_as_sent: list([]) }, route_paths: { ...p.route_paths, unplaced: list([{ ...dozzle, unknown: null, prefix_unknown: undefined }]) } };
     const parsedOld = parseUnread({ api_version: 0, ...(JSON.parse(JSON.stringify(old)) as Record<string, unknown>) });
     if (parsedOld.kind !== "page") throw new Error("not a page");
     expect(parsedOld.page.route_paths.unplaced.items[0]?.prefix_unknown).toBeNull();

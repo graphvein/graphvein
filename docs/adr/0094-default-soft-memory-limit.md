@@ -101,7 +101,7 @@ trees on every platform, and the platform readers sit behind the
 
 ## Revision 1 (2026-12-09): a lower GC target during index runs
 
-**Status of this revision:** Proposed
+**Status of this revision:** Accepted (delegated review, 2026-12-13; released in v0.4.0, export pull request graphvein/graphvein#47, CI green)
 
 ### Context
 
@@ -265,3 +265,154 @@ the TypeScript entry point payloads (captured and cached on a first
 index) and the TypeScript pass, which runs on every first index. The
 snapshots of the branch's first index and re-index were byte-identical
 after the header to the v0.4.0 candidate's (`9f144d0b`) on both corpora.
+
+## Revision 2 (2026-12-13): parsed files' facts staged in the fact cache
+
+**Status of this revision:** Proposed
+
+### Context
+
+T116 (the bounded-memory design record, internal) found that a first
+index held the facts of every parsed file from its extraction to the end
+of the run, so its memory peaked at the end of parsing, with every
+file's facts and the parsers' WebAssembly memories held at once, while a
+re-index, which never starts a parser, peaked lower in the link passes.
+Its prototype moved a first index's peak to about the re-index's level
+by keeping the facts out of memory while files were parsed, but cost
+24-38% index time because it encoded and decoded every file several
+times. The developer chose the production form (2026-12-08): facts
+staged through the store's fact cache, cached bytes replayed without
+re-encoding, streamed save and emission, with output byte-identical.
+
+### Options considered
+
+1. **A temporary file next to the store** (the prototype): simple and
+   fast on SQLite, but a file removed while open is not allowed on
+   Windows, and a new file meets antivirus first-touch costs there.
+2. **Stage in the fact cache under a staging version** (chosen): no new
+   file location, works through `store.Store` on SQLite and Postgres,
+   and the encoded bytes are the cache entry itself.
+3. **Keep the encoded bytes in memory**: about half the size of the
+   decoded facts, so the parse-time peak would only shrink, not leave.
+
+### Decision
+
+- **Staging.** As soon as a parsed file is extracted (and its
+  TypeScript syntax captured), its cache entry is handed to a goroutine
+  that encodes it exactly as cache save did and saves it with
+  `SaveFactCache` under the version `<version>+staged`; the run drops
+  the file's facts from memory. At most 16 entries wait to be encoded.
+  The fact cache keeps one entry per path, so the staged entry replaces
+  the path's previous one: no second copy, and the store grows by
+  nothing.
+- **Read back once.** When parsing (and the inline Angular template
+  pass) is done, the parsers are closed and the staged entries are read
+  back in file order and decoded on up to GOMAXPROCS goroutines, as the
+  cache phase reads replayed entries; validation, the structure labels,
+  the link passes and emission read them from there. A staged entry is
+  decoded as a replayed one is (ADR 0006 Revision 1): its entry point
+  payload (TypeScript, Go or Python) is left out, and when an entry point
+  pass runs, the index reads it back from the staged row for the files in
+  the pass's view. The Python pass reads the payloads one file at a time
+  instead: once for its checks and its list of programs (the gates and
+  imported names it keeps), then again for each program that runs the
+  file; after each program the payloads of the most recently run files
+  are kept up to 64 MiB of encoded rows (a repository's programs often
+  import the same modules) and the others released, so the Python
+  payloads are never all held at once. A missing or undecodable staged entry, or a store
+  error, fails the run.
+- **Promotion.** At cache save, every parsed file that was validated and
+  linked has its staged entry moved to the run's version
+  (`store.PromoteFactCache`: one transaction, the payload untouched), so
+  the bytes it was encoded to after extraction are the bytes it is
+  cached under and are never encoded again. `PromoteFactCache` is a new
+  method of the store interface (SQLite and Postgres, no schema change).
+- **What stays in memory.** A TypeScript file with an inline template
+  the inline pass still parses, and a Rust file row RS-F4 parses again,
+  change after their extraction; they are held as before and encoded at
+  cache save. A file whose capture step failed is not cached and is held
+  as before. Replayed files are decoded once in the cache phase, as
+  before; nothing re-encodes them.
+- **The rule of ADR 0006.** Only validated, linked files are served from
+  the cache: a lookup asks for the run's version, which a staged entry
+  never has. A file dropped while linking keeps its staged entry, a
+  cache miss for every later run, and is parsed again next time. A run
+  stopped after staging (an error, a cancellation, a killed process)
+  leaves only staged entries behind; the next run parses those files
+  again. Ingestion's pruning of removed files' entries is unchanged.
+- **Release after linking.** The side payloads (templates, syntax
+  captures, model payloads) are released after cache save and each
+  file's facts after its records are written.
+
+### Measurements
+
+Same container and method as Revision 1's measurements at v0.4.0 (4 CPUs,
+15 GB shared with other work, default flags, `GOGC` and `GOMEMLIMIT`
+unset, so Revision 1's targets apply to both builds; a fresh SQLite store
+per first index and its re-index on the same store; peak RSS of the
+process from `getrusage` and wall time of `graphvein index --emit`; each
+corpus alone under the session's heavy-work lock, one discarded warm-up
+of the branch, then three interleaved pairs v0.4.0, branch). Medians,
+MiB and seconds, the range of the per-pair change in brackets:
+
+| Corpus | Run | v0.4.0 peak RSS | Branch peak RSS | Change | v0.4.0 wall | Branch wall | Change |
+|---|---|---:|---:|---:|---:|---:|---:|
+| langflow | first index | 2,226 | 1,860 | -16% [-19, -16] | 182.7 | 169.3 | -9% [-9, -2] |
+| langflow | re-index | 1,856 | 1,849 | 0% [-1, +1] | 64.3 | 63.7 | -1% [-2, +2] |
+| opencollective-api | first index | 1,342 | 1,123 | -17% [-19, -16] | 68.8 | 66.2 | -8% [-8, -3] |
+| opencollective-api | re-index | 1,013 | 1,069 | +3% [+3, +7] | 15.5 | 15.3 | -3% [-4, +1] |
+| fastapi | first index | 314 | 334 | +6% [-5, +11] | 3.3 | 3.4 | +6% [0, +27] |
+| fastapi | re-index | 72 | 73 | +3% [-1, +9] | 1.4 | 1.5 | +9% [-15, +40] |
+
+The `--emit` snapshots of the first index and of the re-index were
+byte-identical after the header between v0.4.0 and the branch on all
+three corpora, and so were the fact cache entries of every file (path,
+content hash, version and payload; 7,339, 2,187 and 156 entries); no
+staged entry was left. The re-index parsed zero files.
+
+A re-index runs none of the new code (nothing is parsed, so nothing is
+staged); an earlier round with the same re-index path measured
+opencollective-api's re-index at -1% [-2, 0] peak RSS, so the +3% above
+is read as the spread of a shared machine, not a change. An earlier
+round that decoded staged entries in full, entry point payloads
+included, measured the first index at -10% (langflow) and -6%
+(opencollective-api): the payloads of the parsed files held about
+260 MB of live heap on opencollective-api from validation to the end of
+linking. A first index is no slower: encoding and saving overlap
+parsing, and promotion is one transaction instead of one statement per
+file. fastapi's first index peaks with the parsers' WebAssembly memories
+(T116), which staging does not change; its spread is that of a 3 s run.
+
+### Consequences
+
+- A first index of a large repository needs about a sixth less peak
+  memory and is not slower; a re-index is unchanged. The facts, the
+  cache entries and the store contents are the same.
+- A first index no longer peaks while parsing. It peaks in the link
+  passes, at about a re-index's level (langflow 1,860 against
+  1,849 MiB, opencollective-api 1,123 against 1,069 MiB): it still runs
+  the entry point passes, which an unchanged re-index replays (ADR 0006
+  Revision 1), and holds their payloads while they run.
+- Peak memory is still proportional to the facts of the whole
+  repository, since every linker reads all the facts of its language at
+  once; bounding that is the separate work T116 calls MEM-C (an accessor
+  over per-file facts).
+- Every parsed file is written to the store while parsing (it was
+  written after linking before) and its row updated once more at cache
+  save. A run that fails after parsing leaves its staged rows; they are
+  ordinary fact cache rows and are replaced or pruned as before.
+- On Postgres, reading the staged entries back is one round trip per
+  file, as the cache phase's reads are.
+
+### Known gaps
+
+- The text of scanned files is still held for the whole run (about 10%
+  of the live heap, T116). The design record proposed releasing code
+  files' text and re-reading it on the rare link-time request, but every
+  run reads most of it: the TypeScript entry point pass's cache key
+  hashes the bytes of every source in its view, the pass searches every
+  source for some texts, the Python linkers read Python text, and every
+  file node counts lines. Releasing it needs the same per-file accessor
+  as MEM-C, across the linkers that take the source map.
+- Staged reads on Postgres are not batched.
+- Only Linux RSS was measured.

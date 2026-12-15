@@ -1,0 +1,23 @@
+[package]
+name = "r0-rec-tokio-main"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "r0-rec-tokio-main"
+path = "src/main.rs"
+
+[[bin]]
+name = "r0-rec-tokio-ct"
+path = "src/bin/ct.rs"
+
+[[bin]]
+name = "r0-rec-tokio-crate"
+path = "src/bin/krate.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[workspace]

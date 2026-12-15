@@ -16,7 +16,8 @@ on:
 # The same workflow runs in the public repository (graphvein/graphvein) and
 # in the maintainer's working repository. In the public repository every pull
 # request and push to main runs the postgres job and the main job on Windows
-# and macOS. Elsewhere, scripts/ci-changes.sh runs Windows on main and on
+# and macOS, except a push to main whose tree already passed them as the
+# merged pull request's last head (scripts/ci-tested-tree.sh). Elsewhere, scripts/ci-changes.sh runs Windows on main and on
 # pull requests whose head is marked, macOS on manual dispatch, and skips a
 # merge to main that was already tested. The public tree check is in
 # public-tree.yml.
@@ -34,11 +35,12 @@ env:
 jobs:
   changes:
     runs-on: ubuntu-24.04
-    # actions: read serves only the merge-skip lookup, which never runs in
-    # the public repository.
+    # actions: read and pull-requests: read serve only the merge-skip
+    # lookups (scripts/ci-changes.sh, scripts/ci-tested-tree.sh).
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     outputs:
       spike: ${{ steps.paths.outputs.spike }}
       skip_tests: ${{ steps.paths.outputs.skip_tests }}
@@ -94,7 +96,9 @@ jobs:
       - name: Vet and test (including golden self-tests)
         env:
           GRAPHVEIN_PYTHON_ORACLE: ${{ steps.python.outputs.python-path }}
-        run: bash scripts/test.sh
+        # internal/index runs about 4 minutes on Linux and past go test's
+        # 10-minute default per package on the Windows runner.
+        run: bash scripts/test.sh -timeout 30m
       - name: Build
         run: bash scripts/build.sh
       - name: Version smoke test

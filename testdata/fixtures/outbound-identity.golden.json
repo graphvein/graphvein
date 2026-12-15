@@ -1,0 +1,5026 @@
+{
+  "Answers": [
+    {
+      "Case": "SI-1 literal host",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.yml`, where host `user` is service `user` (built from `user`)"
+          },
+          {
+            "ID": "SI-V2",
+            "Text": "port `8080` is the port service `user` listens on (the Compose file declares no port for it)"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "user",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "user",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-1",
+        "Scheme": "http",
+        "Service": "user",
+        "Source": null,
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "user",
+        "HostOnly": false,
+        "Port": "8080",
+        "Scheme": "http"
+      }
+    },
+    {
+      "Case": "SI-1 shared context (SI-V7)",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.yml`, where host `jobs-a` is service `jobs-a` (built from `jobs/a`)"
+          },
+          {
+            "ID": "SI-V2",
+            "Text": "port `8000` is the port service `jobs-a` listens on (the Compose file declares no port for it)"
+          },
+          {
+            "ID": "SI-V7",
+            "Text": "service `jobs-a` is built from the folder of its Dockerfile `jobs/a/Dockerfile` (its build context `jobs` is shared with other services)"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "jobs/a",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "jobs-a",
+        "Port": "8000",
+        "Reason": "",
+        "Row": "SI-1",
+        "Scheme": "http",
+        "Service": "jobs-a",
+        "Source": null,
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "jobs-a",
+        "HostOnly": false,
+        "Port": "8000",
+        "Scheme": "http"
+      }
+    },
+    {
+      "Case": "SI-1 nested folder excluded",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.yml`, where host `api` is service `api` (built from `api`)"
+          },
+          {
+            "ID": "SI-V2",
+            "Text": "port `80` is the port service `api` listens on (the Compose file declares no port for it)"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "api",
+        "Exclude": [
+          "api/admin"
+        ],
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "api",
+        "Port": "",
+        "Reason": "",
+        "Row": "SI-1",
+        "Scheme": "http",
+        "Service": "api",
+        "Source": null,
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "api",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": "http"
+      }
+    },
+    {
+      "Case": "SI-2 environment literal",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.second.yml`, where host `cart` is service `cart` (built from `cart`)"
+          },
+          {
+            "ID": "SI-V4",
+            "Text": "the environment variable `CART_URL` has the value Compose file `compose.second.yml` sets for service `payment` (`cart`), naming service `cart`"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.second.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "cart",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "cart",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-2",
+        "Scheme": "http",
+        "Service": "cart",
+        "Source": {
+          "File": "compose.second.yml",
+          "Line": 7,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "CART_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-2 host-only variable",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.yml`, where host `cart` is service `cart` (built from `cart`)"
+          },
+          {
+            "ID": "SI-V4",
+            "Text": "the environment variable `CART_HOST` has the value Compose file `compose.yml` sets for service `payment` (`cart`), naming service `cart`"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "cart",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "cart",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-2",
+        "Scheme": "http",
+        "Service": "cart",
+        "Source": {
+          "File": "compose.yml",
+          "Line": 14,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "CART_HOST",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": true,
+        "Port": "8080",
+        "Scheme": "http"
+      }
+    },
+    {
+      "Case": "SI-8 bare key from .env",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.yml`, where host `dispatch` is service `dispatch` (built from `dispatch`)"
+          },
+          {
+            "ID": "SI-V4",
+            "Text": "the environment variable `DISPATCH_URL` has the value Compose file `compose.yml` sets for service `payment` (`dispatch`), naming service `dispatch`"
+          },
+          {
+            "ID": "SI-V8",
+            "Text": "the shell that runs Compose does not set `DISPATCH_URL`, so the value of `DISPATCH_URL` in `.env` applies"
+          },
+          {
+            "ID": "SI-V2",
+            "Text": "port `8080` is the port service `dispatch` listens on (the Compose file declares no port for it)"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "dispatch",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "dispatch",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-8",
+        "Scheme": "http",
+        "Service": "dispatch",
+        "Source": {
+          "File": "compose.yml",
+          "Line": 23,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "DISPATCH_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-8 interpolated from .env",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.yml`, where host `shipping` is service `shipping` (built from `shipping`)"
+          },
+          {
+            "ID": "SI-V4",
+            "Text": "the environment variable `SHIP_URL` has the value Compose file `compose.yml` sets for service `payment` (`shipping`), naming service `shipping`"
+          },
+          {
+            "ID": "SI-V8",
+            "Text": "the shell that runs Compose does not set `SHIPPING_HOST`, so the value of `SHIPPING_HOST` in `.env` applies"
+          },
+          {
+            "ID": "SI-V2",
+            "Text": "port `8080` is the port service `shipping` listens on (the Compose file declares no port for it)"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "shipping",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "shipping",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-8",
+        "Scheme": "http",
+        "Service": "shipping",
+        "Source": {
+          "File": "compose.yml",
+          "Line": 26,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "SHIP_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-9 committed env_file",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.yml`, where host `ratings` is service `ratings` (built from `ratings`)"
+          },
+          {
+            "ID": "SI-V11",
+            "Text": "the value of `RATINGS_URL` in `payment/payment.env` applies where `payment` runs"
+          },
+          {
+            "ID": "SI-V2",
+            "Text": "port `80` is the port service `ratings` listens on (the Compose file declares no port for it)"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "ratings",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "ratings",
+        "Port": "80",
+        "Reason": "",
+        "Row": "SI-9",
+        "Scheme": "http",
+        "Service": "ratings",
+        "Source": {
+          "File": "payment/payment.env",
+          "Line": 2,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "RATINGS_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-9 env_file interpolated (SI-V8)",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.yml`, where host `shipping` is service `shipping` (built from `shipping`)"
+          },
+          {
+            "ID": "SI-V11",
+            "Text": "the value of `INTERP_URL` in `payment/payment.env` applies where `payment` runs"
+          },
+          {
+            "ID": "SI-V2",
+            "Text": "port `8080` is the port service `shipping` listens on (the Compose file declares no port for it)"
+          },
+          {
+            "ID": "SI-V8",
+            "Text": "the shell that runs Compose does not set `SHIPPING_HOST`, so the value of `SHIPPING_HOST` in `.env` applies"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "shipping",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "shipping",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-9",
+        "Scheme": "http",
+        "Service": "shipping",
+        "Source": {
+          "File": "payment/payment.env",
+          "Line": 6,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "INTERP_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-9 double quotes and export",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.yml`, where host `dispatch` is service `dispatch` (built from `dispatch`)"
+          },
+          {
+            "ID": "SI-V11",
+            "Text": "the value of `DOUBLE_URL` in `payment/payment.env` applies where `payment` runs"
+          },
+          {
+            "ID": "SI-V2",
+            "Text": "port `8080` is the port service `dispatch` listens on (the Compose file declares no port for it)"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "dispatch",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "dispatch",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-9",
+        "Scheme": "http",
+        "Service": "dispatch",
+        "Source": {
+          "File": "payment/payment.env",
+          "Line": 7,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "DOUBLE_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-10 local env_file",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.yml`, where host `geo` is service `geo` (built from `geo`)"
+          },
+          {
+            "ID": "SI-V10",
+            "Text": "the value of `GEO_URL` in your local `payment/payment.local.env` applies where `payment` runs"
+          },
+          {
+            "ID": "SI-V2",
+            "Text": "port `8080` is the port service `geo` listens on (the Compose file declares no port for it)"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "geo",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "geo",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-10",
+        "Scheme": "http",
+        "Service": "geo",
+        "Source": {
+          "File": "payment/payment.local.env",
+          "Line": 1,
+          "Local": true
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "GEO_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-13 Dockerfile ENV",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.yml`, where host `shipping` is service `shipping` (built from `shipping`)"
+          },
+          {
+            "ID": "SI-V14",
+            "Text": "the environment variable `SHIPPING_URL` has the value Dockerfile `payment/Dockerfile` sets for service `payment` (`shipping`), naming service `shipping`, as Compose sets none"
+          },
+          {
+            "ID": "SI-V2",
+            "Text": "port `8080` is the port service `shipping` listens on (the Compose file declares no port for it)"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "shipping",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "shipping",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-13",
+        "Scheme": "http",
+        "Service": "shipping",
+        "Source": {
+          "File": "payment/Dockerfile",
+          "Line": 2,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "SHIPPING_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-13 legacy ENV form",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.yml`, where host `user` is service `user` (built from `user`)"
+          },
+          {
+            "ID": "SI-V14",
+            "Text": "the environment variable `LEGACY_HOST` has the value Dockerfile `payment/Dockerfile` sets for service `payment` (`user`), naming service `user`, as Compose sets none"
+          },
+          {
+            "ID": "SI-V2",
+            "Text": "port `8080` is the port service `user` listens on (the Compose file declares no port for it)"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "user",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "user",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-13",
+        "Scheme": "http",
+        "Service": "user",
+        "Source": {
+          "File": "payment/Dockerfile",
+          "Line": 4,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "LEGACY_HOST",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": true,
+        "Port": "8080",
+        "Scheme": "http"
+      }
+    },
+    {
+      "Case": "SI-12 template for an absent env_file",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.yml`, where host `catalogue` is service `catalogue` (built from `catalogue`)"
+          },
+          {
+            "ID": "SI-V13",
+            "Text": "the value of `CATALOGUE_URL` where `ratings` runs matches the example in `ratings/.env.example` (`catalogue`)"
+          },
+          {
+            "ID": "SI-V2",
+            "Text": "port `8080` is the port service `catalogue` listens on (the Compose file declares no port for it)"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "catalogue",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "catalogue",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-12",
+        "Scheme": "http",
+        "Service": "catalogue",
+        "Source": {
+          "File": "ratings/.env.example",
+          "Line": 2,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "CATALOGUE_URL",
+        "File": "ratings/app.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-3 default",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.yml`, where host `user` is service `user` (built from `user`)"
+          },
+          {
+            "ID": "SI-V3",
+            "Text": "the environment variable `USER_HOST` is unset where `payment` runs, so the default `user` names service `user`"
+          },
+          {
+            "ID": "SI-V2",
+            "Text": "port `8080` is the port service `user` listens on (the Compose file declares no port for it)"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "user",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "user",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-3",
+        "Scheme": "http",
+        "Service": "user",
+        "Source": null,
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "user",
+        "Env": "USER_HOST",
+        "File": "payment/payment.py",
+        "HasDefault": true,
+        "Host": "",
+        "HostOnly": true,
+        "Port": "8080",
+        "Scheme": "http"
+      }
+    },
+    {
+      "Case": "SI-5 bare Service name",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V5",
+            "Text": "the environment variable `USER_SVC_URL` names Kubernetes Service `user` as `k8s/app.yaml` configures it, served by the Deployment built from `user`"
+          },
+          {
+            "ID": "SI-V17",
+            "Text": "the image `robotshop/rs-user:2.1.0` that Kubernetes workload `Deployment/user` runs is the one Compose builds from `user`"
+          },
+          {
+            "ID": "SI-V15",
+            "Text": "the caller runs in the namespace of Kubernetes Service `user` (`shop`), so its bare name resolves to it"
+          },
+          {
+            "ID": "SI-V8",
+            "Text": "the shell that runs Compose does not set `TAG`, so the value of `TAG` in `.env` applies"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0.3,
+        "Deployment": "kubernetes",
+        "Endpoint": "user",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "user",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-5",
+        "Scheme": "http",
+        "Service": "user",
+        "Source": {
+          "File": "k8s/app.yaml",
+          "Line": 87,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "USER_SVC_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-5 Service DNS name",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V5",
+            "Text": "the environment variable `USER_FQDN_URL` names Kubernetes Service `user` as `k8s/app.yaml` configures it, served by the Deployment built from `user`"
+          },
+          {
+            "ID": "SI-V17",
+            "Text": "the image `robotshop/rs-user:2.1.0` that Kubernetes workload `Deployment/user` runs is the one Compose builds from `user`"
+          },
+          {
+            "ID": "SI-V8",
+            "Text": "the shell that runs Compose does not set `TAG`, so the value of `TAG` in `.env` applies"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0.3,
+        "Deployment": "kubernetes",
+        "Endpoint": "user",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "user.shop.svc.cluster.local",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-5",
+        "Scheme": "http",
+        "Service": "user",
+        "Source": {
+          "File": "k8s/app.yaml",
+          "Line": 89,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "USER_FQDN_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-5 configMapKeyRef",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V5",
+            "Text": "the environment variable `CATALOGUE_REF` names Kubernetes Service `catalogue` as `k8s/app.yaml` configures it, served by the Deployment built from `catalogue`"
+          },
+          {
+            "ID": "SI-V17",
+            "Text": "the image `robotshop/rs-catalogue:2.1.0` that Kubernetes workload `Deployment/catalogue` runs is the one Compose builds from `catalogue`"
+          },
+          {
+            "ID": "SI-V15",
+            "Text": "the caller runs in the namespace of Kubernetes Service `catalogue` (`shop`), so its bare name resolves to it"
+          },
+          {
+            "ID": "SI-V8",
+            "Text": "the shell that runs Compose does not set `TAG`, so the value of `TAG` in `.env` applies"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0.3,
+        "Deployment": "kubernetes",
+        "Endpoint": "catalogue",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "catalogue",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-5",
+        "Scheme": "http",
+        "Service": "catalogue",
+        "Source": {
+          "File": "k8s/app.yaml",
+          "Line": 52,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "CATALOGUE_REF",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-5 envFrom ConfigMap",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V5",
+            "Text": "the environment variable `CATALOGUE_ADDR` names Kubernetes Service `catalogue` as `k8s/app.yaml` configures it, served by the Deployment built from `catalogue`"
+          },
+          {
+            "ID": "SI-V17",
+            "Text": "the image `robotshop/rs-catalogue:2.1.0` that Kubernetes workload `Deployment/catalogue` runs is the one Compose builds from `catalogue`"
+          },
+          {
+            "ID": "SI-V15",
+            "Text": "the caller runs in the namespace of Kubernetes Service `catalogue` (`shop`), so its bare name resolves to it"
+          },
+          {
+            "ID": "SI-V8",
+            "Text": "the shell that runs Compose does not set `TAG`, so the value of `TAG` in `.env` applies"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0.3,
+        "Deployment": "kubernetes",
+        "Endpoint": "catalogue",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "catalogue",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-5",
+        "Scheme": "http",
+        "Service": "catalogue",
+        "Source": {
+          "File": "k8s/app.yaml",
+          "Line": 52,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "CATALOGUE_ADDR",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-5 dependent variable",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V5",
+            "Text": "the environment variable `DERIVED_URL` names Kubernetes Service `user` as `k8s/app.yaml` configures it, served by the Deployment built from `user`"
+          },
+          {
+            "ID": "SI-V17",
+            "Text": "the image `robotshop/rs-user:2.1.0` that Kubernetes workload `Deployment/user` runs is the one Compose builds from `user`"
+          },
+          {
+            "ID": "SI-V15",
+            "Text": "the caller runs in the namespace of Kubernetes Service `user` (`shop`), so its bare name resolves to it"
+          },
+          {
+            "ID": "SI-V8",
+            "Text": "the shell that runs Compose does not set `TAG`, so the value of `TAG` in `.env` applies"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "/v2",
+        "ComposeFile": "",
+        "Confidence": 0.3,
+        "Deployment": "kubernetes",
+        "Endpoint": "user",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "user",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-5",
+        "Scheme": "http",
+        "Service": "user",
+        "Source": {
+          "File": "k8s/app.yaml",
+          "Line": 109,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "DERIVED_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-5 service host variable",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V5",
+            "Text": "the environment variable `RATINGS_SERVICE_HOST` names Kubernetes Service `ratings` as `k8s/app.yaml` configures it, served by the Deployment built from `ratings`"
+          },
+          {
+            "ID": "SI-V17",
+            "Text": "the image `robotshop/rs-ratings:2.1.0` that Kubernetes workload `Deployment/ratings` runs is the one Compose builds from `ratings`"
+          },
+          {
+            "ID": "SI-V16",
+            "Text": "Kubernetes Service `ratings` existed when the caller's Pod started, so Kubernetes set `RATINGS_SERVICE_HOST`"
+          },
+          {
+            "ID": "SI-V8",
+            "Text": "the shell that runs Compose does not set `TAG`, so the value of `TAG` in `.env` applies"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0.3,
+        "Deployment": "kubernetes",
+        "Endpoint": "ratings",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "ratings",
+        "Port": "80",
+        "Reason": "",
+        "Row": "SI-5",
+        "Scheme": "http",
+        "Service": "ratings",
+        "Source": null,
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "RATINGS_SERVICE_HOST",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": true,
+        "Port": "80",
+        "Scheme": "http"
+      }
+    },
+    {
+      "Case": "SI-G4 gateway",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0,
+        "Deployment": "compose",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "nginx",
+        "Host": "web",
+        "Port": "8080",
+        "Reason": "gateway_not_read",
+        "Row": "SI-G4",
+        "Scheme": "http",
+        "Service": "web",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "GATEWAY_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-E1 literal public host",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 1,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "api.openai.com",
+        "Gateway": "",
+        "Host": "api.openai.com",
+        "Port": "",
+        "Reason": "",
+        "Row": "SI-E1",
+        "Scheme": "https",
+        "Service": "",
+        "Source": null,
+        "Status": "external"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "api.openai.com",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": "https"
+      }
+    },
+    {
+      "Case": "SI-16 literal Kubernetes Service name",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V17",
+            "Text": "the image `robotshop/rs-ratings:2.1.0` that Kubernetes workload `Deployment/ratings` runs is the one Compose builds from `ratings`"
+          },
+          {
+            "ID": "SI-V8",
+            "Text": "the shell that runs Compose does not set `TAG`, so the value of `TAG` in `.env` applies"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0.3,
+        "Deployment": "kubernetes",
+        "Endpoint": "ratings",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "ratings.shop.svc",
+        "Port": "80",
+        "Reason": "",
+        "Row": "SI-16",
+        "Scheme": "http",
+        "Service": "ratings",
+        "Source": {
+          "File": "k8s/app.yaml",
+          "Line": 0,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "ratings.shop.svc",
+        "HostOnly": false,
+        "Port": "80",
+        "Scheme": "http"
+      }
+    },
+    {
+      "Case": "SI-16 port not a Service port",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "port_mismatch",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "ratings.shop.svc",
+        "HostOnly": false,
+        "Port": "9999",
+        "Scheme": "http"
+      }
+    },
+    {
+      "Case": "SI-E2 environment value",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V12",
+            "Text": "the environment variable `PAYPAL_URL` has the value `compose.yml` gives it, naming external host `api.paypal.com`"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "/v1",
+        "ComposeFile": "",
+        "Confidence": 0.3,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "api.paypal.com",
+        "Gateway": "",
+        "Host": "api.paypal.com",
+        "Port": "",
+        "Reason": "",
+        "Row": "SI-E2",
+        "Scheme": "https",
+        "Service": "",
+        "Source": {
+          "File": "compose.yml",
+          "Line": 16,
+          "Local": false
+        },
+        "Status": "external"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "PAYPAL_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "webhook URL with a token path, masked (SEC-4)",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V12",
+            "Text": "the environment variable `NOTIFY_URL` has the value `compose.yml` gives it, naming external host `hooks.chat-relay.net`"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "/services/T0PLANT05/B0PLANT06/{redacted}",
+        "ComposeFile": "",
+        "Confidence": 0.3,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "hooks.chat-relay.net",
+        "Gateway": "",
+        "Host": "hooks.chat-relay.net",
+        "Port": "",
+        "Reason": "",
+        "Row": "SI-E2",
+        "Scheme": "https",
+        "Service": "",
+        "Source": {
+          "File": "compose.yml",
+          "Line": 28,
+          "Local": false
+        },
+        "Status": "external"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "NOTIFY_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "key text rule withholds (SEC-6)",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "value_withheld",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "AUTH_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "service address under a key the key text rule matches (SEC-7)",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.yml`, where host `user` is service `user` (built from `user`)"
+          },
+          {
+            "ID": "SI-V4",
+            "Text": "the environment variable `AUTH_SERVICE_URL` has the value Compose file `compose.yml` sets for service `payment` (`user`), naming service `user`"
+          },
+          {
+            "ID": "SI-V2",
+            "Text": "port `8080` is the port service `user` listens on (the Compose file declares no port for it)"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "user",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "user",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-2",
+        "Scheme": "http",
+        "Service": "user",
+        "Source": {
+          "File": "compose.yml",
+          "Line": 30,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "AUTH_SERVICE_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-E2 default",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V12",
+            "Text": "the environment variable `MODELS_URL` has the value `jobs/common.py` gives it, naming external host `api.openai.com`"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "/v1",
+        "ComposeFile": "",
+        "Confidence": 0.3,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "api.openai.com",
+        "Gateway": "",
+        "Host": "api.openai.com",
+        "Port": "",
+        "Reason": "",
+        "Row": "SI-E2",
+        "Scheme": "https",
+        "Service": "",
+        "Source": null,
+        "Status": "external"
+      },
+      "Query": {
+        "Default": "https://api.openai.com/v1",
+        "Env": "MODELS_URL",
+        "File": "jobs/common.py",
+        "HasDefault": true,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-11 Helm only",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "helm_not_evaluable",
+        "Row": "SI-11",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "HELM_ONLY_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "template and default disagree",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "identity_ambiguous",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "http://user:8080",
+        "Env": "CATALOGUE_URL",
+        "File": "ratings/app.py",
+        "HasDefault": true,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "ambiguous across Compose projects",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "identity_ambiguous",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "ORDERS_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "ambiguous Kubernetes variants",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "identity_ambiguous",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "VARIANT_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "host names no service",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "host_not_a_service",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "GHOST_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "loopback value",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "loopback_host",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "LOOP_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-14 loopback default on the container's own port",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.second.yml`, where host `localhost` is service `payment` (built from `payment`)"
+          },
+          {
+            "ID": "SI-V18",
+            "Text": "port `8080` on `localhost` is served by service `payment`, which listens on it per `payment/Dockerfile`, and no other program on that machine uses it"
+          },
+          {
+            "ID": "SI-V3",
+            "Text": "the environment variable `UNSET_URL` is unset where `payment` runs, so the default `localhost` names service `payment`"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.second.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "payment",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "localhost",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-14",
+        "Scheme": "http",
+        "Service": "payment",
+        "Source": null,
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "http://localhost:8080",
+        "Env": "UNSET_URL",
+        "File": "payment/payment.py",
+        "HasDefault": true,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "SI-14 literal localhost, own port",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V1",
+            "Text": "this call runs in a container of the Compose project `compose.second.yml`, where host `localhost` is service `payment` (built from `payment`)"
+          },
+          {
+            "ID": "SI-V18",
+            "Text": "port `8080` on `localhost` is served by service `payment`, which listens on it per `payment/Dockerfile`, and no other program on that machine uses it"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.second.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "payment",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "localhost",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-14",
+        "Scheme": "http",
+        "Service": "payment",
+        "Source": null,
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "localhost",
+        "HostOnly": false,
+        "Port": "8080",
+        "Scheme": "http"
+      }
+    },
+    {
+      "Case": "localhost inside a container, another port",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "localhost_in_container",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "127.0.0.1",
+        "HostOnly": false,
+        "Port": "9999",
+        "Scheme": "http"
+      }
+    },
+    {
+      "Case": "SI-15 host.docker.internal to a published port",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V18",
+            "Text": "port `8080` on `host.docker.internal` is served by service `web`, which listens on it per `compose.yml`, and no other program on that machine uses it"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "compose.yml",
+        "Confidence": 0.3,
+        "Deployment": "compose",
+        "Endpoint": "web",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "host.docker.internal",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-15",
+        "Scheme": "http",
+        "Service": "web",
+        "Source": null,
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "host.docker.internal",
+        "HostOnly": false,
+        "Port": "8080",
+        "Scheme": "http"
+      }
+    },
+    {
+      "Case": "local port no one listens on",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "Candidates": [
+          "api",
+          "api/admin",
+          "cart",
+          "catalogue",
+          "dispatch",
+          "geo",
+          "jobs/a",
+          "jobs/b",
+          "orders",
+          "payment",
+          "ratings",
+          "shipping",
+          "user",
+          "web"
+        ],
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "localhost",
+        "Port": "7777",
+        "Reason": "local_port_not_unique",
+        "Row": "SI-6",
+        "Scheme": "http",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "",
+        "File": "jobs/common.py",
+        "HasDefault": false,
+        "Host": "localhost",
+        "HostOnly": false,
+        "Port": "7777",
+        "Scheme": "http"
+      }
+    },
+    {
+      "Case": "placeholder host",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "placeholder_host",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "api.example.com",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": "https"
+      }
+    },
+    {
+      "Case": "SI-16 literal host naming a Kubernetes Service",
+      "Placement": {
+        "Assumptions": [
+          {
+            "ID": "SI-V17",
+            "Text": "the image `robotshop/rs-user:2.1.0` that Kubernetes workload `Deployment/user` runs is the one Compose builds from `user`"
+          },
+          {
+            "ID": "SI-V8",
+            "Text": "the shell that runs Compose does not set `TAG`, so the value of `TAG` in `.env` applies"
+          }
+        ],
+        "Band": "unchecked",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0.3,
+        "Deployment": "kubernetes",
+        "Endpoint": "user",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "user.shop.svc.cluster.local",
+        "Port": "8080",
+        "Reason": "",
+        "Row": "SI-16",
+        "Scheme": "http",
+        "Service": "user",
+        "Source": {
+          "File": "k8s/app.yaml",
+          "Line": 0,
+          "Local": false
+        },
+        "Status": "placed"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "user.shop.svc.cluster.local",
+        "HostOnly": false,
+        "Port": "8080",
+        "Scheme": "http"
+      }
+    },
+    {
+      "Case": "port not declared",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "port_mismatch",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "BAD_PORT_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "Kubernetes Service port",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "port_mismatch",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "PORT_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "service without a folder",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "service_folder_unknown",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "REDIS_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "Service without a selector",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "service_folder_unknown",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "LEGACY_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "bare key .env does not define",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "dotenv_key_undefined",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "MISSING_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "interpolation default needs the shell",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "dotenv_key_undefined",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "USER_ADDR",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "secret-looking key",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "value_withheld",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "PAYMENT_API_KEY",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "token value",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "value_withheld",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "PAYMENT_TOKEN",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "single-quoted literal",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "value_withheld",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "QUOTED_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "not a URL",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "value_withheld",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "NOT_A_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "Kubernetes Secret",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "value_withheld",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "DB_PASSWORD",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "Dockerfile substitution",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "value_withheld",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "SUBST_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "template file, key missing",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "env_value_not_found",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "http://user:8080",
+        "Env": "UNSET_IN_TEMPLATE",
+        "File": "ratings/app.py",
+        "HasDefault": true,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "caller in no service folder",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "caller_not_in_one_service",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "",
+        "File": "jobs/common.py",
+        "HasDefault": false,
+        "Host": "cart",
+        "HostOnly": false,
+        "Port": "8080",
+        "Scheme": "http"
+      }
+    },
+    {
+      "Case": "caller in two service folders",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "caller_not_in_one_service",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "",
+        "File": "api/admin/main.py",
+        "HasDefault": false,
+        "Host": "cart",
+        "HostOnly": false,
+        "Port": "8080",
+        "Scheme": "http"
+      }
+    },
+    {
+      "Case": "variable set nowhere",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "env_value_not_found",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "NOWHERE_URL",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    },
+    {
+      "Case": "configuration object",
+      "Placement": {
+        "Assumptions": null,
+        "Band": "",
+        "BasePath": "",
+        "ComposeFile": "",
+        "Confidence": 0,
+        "Deployment": "",
+        "Endpoint": "",
+        "Exclude": null,
+        "ExternalHost": "",
+        "Gateway": "",
+        "Host": "",
+        "Port": "",
+        "Reason": "base_not_read",
+        "Row": "SI-6",
+        "Scheme": "",
+        "Service": "",
+        "Source": null,
+        "Status": "unplaced"
+      },
+      "Query": {
+        "Default": "",
+        "Env": "",
+        "File": "payment/payment.py",
+        "HasDefault": false,
+        "Host": "",
+        "HostOnly": false,
+        "Port": "",
+        "Scheme": ""
+      }
+    }
+  ],
+  "Diagnostics": [],
+  "Nodes": [
+    {
+      "attributes": {
+        "blocked_by": [],
+        "build_context": "cart",
+        "build_dockerfile": "cart/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": null,
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [],
+        "env_files": [],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.second.yml"
+        ],
+        "folder": "cart",
+        "folder_rule": "context",
+        "gateway": null,
+        "image": null,
+        "image_dotenv": null,
+        "image_dotenv_vars": [],
+        "image_name": null,
+        "image_name_sha256": null,
+        "image_tag": null,
+        "image_tag_sha256": null,
+        "network_mode": null,
+        "ports": [
+          "8080"
+        ],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "cart"
+      },
+      "content_hash": "sha256:cc2d958ff13d1e16fc8102ea5d75a00f1d60dd4e89200d0b617a344a9ba6a57e",
+      "file": "compose.second.yml",
+      "identity": "compose_identity:compose.second.yml#cart",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "cart",
+      "qualified_name": "cart",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [],
+        "build_context": "orders",
+        "build_dockerfile": "orders/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": null,
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [],
+        "env_files": [],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.second.yml"
+        ],
+        "folder": "orders",
+        "folder_rule": "context",
+        "gateway": null,
+        "image": null,
+        "image_dotenv": null,
+        "image_dotenv_vars": [],
+        "image_name": null,
+        "image_name_sha256": null,
+        "image_tag": null,
+        "image_tag_sha256": null,
+        "network_mode": null,
+        "ports": [],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "orders-v2"
+      },
+      "content_hash": "sha256:dec746fd3929dabeec54c804831957ef0d978c129a4e80b796e325a9fcbedbf9",
+      "file": "compose.second.yml",
+      "identity": "compose_identity:compose.second.yml#orders-v2",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "orders-v2",
+      "qualified_name": "orders-v2",
+      "span": {
+        "end_column": 0,
+        "end_line": 14,
+        "start_column": 0,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [],
+        "build_context": "payment",
+        "build_dockerfile": "payment/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": "payment/Dockerfile",
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.second.yml",
+            "layer": "environment",
+            "line": 7,
+            "local": [],
+            "name": "CART_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "cart",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.second.yml",
+            "layer": "environment",
+            "line": 8,
+            "local": [],
+            "name": "ORDERS_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "orders-v2",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "payment/Dockerfile",
+            "layer": "image",
+            "line": 4,
+            "local": [],
+            "name": "LEGACY_HOST",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "user",
+              "kind": "host"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "payment/Dockerfile",
+            "layer": "image",
+            "line": 2,
+            "local": [],
+            "name": "MODE",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "host"
+            },
+            "withheld": "names_no_service"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "payment/Dockerfile",
+            "layer": "image",
+            "line": 2,
+            "local": [],
+            "name": "SHIPPING_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "shipping",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "payment/Dockerfile",
+            "layer": "image",
+            "line": 5,
+            "local": [],
+            "name": "SUBST_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "substitution"
+          }
+        ],
+        "env_files": [],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.second.yml"
+        ],
+        "folder": "payment",
+        "folder_rule": "context",
+        "gateway": null,
+        "image": null,
+        "image_dotenv": null,
+        "image_dotenv_vars": [],
+        "image_name": null,
+        "image_name_sha256": null,
+        "image_tag": null,
+        "image_tag_sha256": null,
+        "network_mode": null,
+        "ports": [],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "payment"
+      },
+      "content_hash": "sha256:424edbb1a95eb3ca81e82ae4fed5bc107f9ed87e4b1e6e222e895d4fe8cbf708",
+      "file": "compose.second.yml",
+      "identity": "compose_identity:compose.second.yml#payment",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "payment",
+      "qualified_name": "payment",
+      "span": {
+        "end_column": 0,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [],
+        "build_context": "api",
+        "build_dockerfile": "api/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": null,
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [],
+        "env_files": [],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.yml"
+        ],
+        "folder": "api",
+        "folder_rule": "context",
+        "gateway": null,
+        "image": null,
+        "image_dotenv": null,
+        "image_dotenv_vars": [],
+        "image_name": null,
+        "image_name_sha256": null,
+        "image_tag": null,
+        "image_tag_sha256": null,
+        "network_mode": null,
+        "ports": [],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "api"
+      },
+      "content_hash": "sha256:7ccb015461079eff886e882093147f925ffcde4d358f9c1ff8a4cb1eae6c3afd",
+      "file": "compose.yml",
+      "identity": "compose_identity:compose.yml#api",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "api",
+      "qualified_name": "api",
+      "span": {
+        "end_column": 0,
+        "end_line": 73,
+        "start_column": 0,
+        "start_line": 72
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [],
+        "build_context": "api/admin",
+        "build_dockerfile": "api/admin/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": null,
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [],
+        "env_files": [],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.yml"
+        ],
+        "folder": "api/admin",
+        "folder_rule": "context",
+        "gateway": null,
+        "image": null,
+        "image_dotenv": null,
+        "image_dotenv_vars": [],
+        "image_name": null,
+        "image_name_sha256": null,
+        "image_tag": null,
+        "image_tag_sha256": null,
+        "network_mode": null,
+        "ports": [],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "api-admin"
+      },
+      "content_hash": "sha256:e88e3753e9bc87264c49544043eebde9bab4a68987ebd239a205e091a57b6d53",
+      "file": "compose.yml",
+      "identity": "compose_identity:compose.yml#api-admin",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "api-admin",
+      "qualified_name": "api-admin",
+      "span": {
+        "end_column": 0,
+        "end_line": 75,
+        "start_column": 0,
+        "start_line": 74
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [],
+        "build_context": "cart",
+        "build_dockerfile": "cart/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": null,
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [],
+        "env_files": [],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.yml"
+        ],
+        "folder": "cart",
+        "folder_rule": "context",
+        "gateway": null,
+        "image": null,
+        "image_dotenv": null,
+        "image_dotenv_vars": [],
+        "image_name": null,
+        "image_name_sha256": null,
+        "image_tag": null,
+        "image_tag_sha256": null,
+        "network_mode": null,
+        "ports": [
+          "8080"
+        ],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "cart"
+      },
+      "content_hash": "sha256:21f04461a46d925571da25c8bf2410b491d98cfbeb22c7e1f0d78c7547b07bfc",
+      "file": "compose.yml",
+      "identity": "compose_identity:compose.yml#cart",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "cart",
+      "qualified_name": "cart",
+      "span": {
+        "end_column": 0,
+        "end_line": 39,
+        "start_column": 0,
+        "start_line": 36
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [],
+        "build_context": "catalogue",
+        "build_dockerfile": "catalogue/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": null,
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [],
+        "env_files": [],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.yml"
+        ],
+        "folder": "catalogue",
+        "folder_rule": "context",
+        "gateway": null,
+        "image": "robotshop/rs-catalogue:${TAG}",
+        "image_dotenv": ".env",
+        "image_dotenv_vars": [
+          "TAG"
+        ],
+        "image_name": null,
+        "image_name_sha256": "816dc0bb590f90c1769ec093b1071862b718050c3778cf135c1072262e317407",
+        "image_tag": null,
+        "image_tag_sha256": "8248f7772687aff0b103b36898908deb82126337f933e49a5ac04829093c58ff",
+        "network_mode": null,
+        "ports": [],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "catalogue"
+      },
+      "content_hash": "sha256:fdca4d59cce2e19b22a43aa927f0fba92fda15d6f3425f843c8ba8b1418a5480",
+      "file": "compose.yml",
+      "identity": "compose_identity:compose.yml#catalogue",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "catalogue",
+      "qualified_name": "catalogue",
+      "span": {
+        "end_column": 0,
+        "end_line": 47,
+        "start_column": 0,
+        "start_line": 45
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [],
+        "build_context": "dispatch",
+        "build_dockerfile": "dispatch/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": null,
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [],
+        "env_files": [],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.yml"
+        ],
+        "folder": "dispatch",
+        "folder_rule": "context",
+        "gateway": null,
+        "image": null,
+        "image_dotenv": null,
+        "image_dotenv_vars": [],
+        "image_name": null,
+        "image_name_sha256": null,
+        "image_tag": null,
+        "image_tag_sha256": null,
+        "network_mode": null,
+        "ports": [],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "dispatch"
+      },
+      "content_hash": "sha256:cede05ce869cfaa3680576e68f83c1086f4dd45726d59cee5d48107eb20c7019",
+      "file": "compose.yml",
+      "identity": "compose_identity:compose.yml#dispatch",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "dispatch",
+      "qualified_name": "dispatch",
+      "span": {
+        "end_column": 0,
+        "end_line": 58,
+        "start_column": 0,
+        "start_line": 57
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [
+          "geo/geo.env"
+        ],
+        "build_context": "geo",
+        "build_dockerfile": "geo/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": null,
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [],
+        "env_files": [
+          {
+            "as_written": "geo/geo.env",
+            "file": "compose.yml",
+            "format_refused": true,
+            "line": 62,
+            "path": "geo/geo.env",
+            "path_unresolved": false,
+            "required": true,
+            "state": "unread",
+            "templates": []
+          }
+        ],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.yml"
+        ],
+        "folder": "geo",
+        "folder_rule": "context",
+        "gateway": null,
+        "image": null,
+        "image_dotenv": null,
+        "image_dotenv_vars": [],
+        "image_name": null,
+        "image_name_sha256": null,
+        "image_tag": null,
+        "image_tag_sha256": null,
+        "network_mode": null,
+        "ports": [],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "geo"
+      },
+      "content_hash": "sha256:9babef971ba95bed462e148fb013a90073bf786ee72928926e953bcc629bc1c6",
+      "file": "compose.yml",
+      "identity": "compose_identity:compose.yml#geo",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "geo",
+      "qualified_name": "geo",
+      "span": {
+        "end_column": 0,
+        "end_line": 63,
+        "start_column": 0,
+        "start_line": 59
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [],
+        "build_context": "jobs",
+        "build_dockerfile": "jobs/a/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": "jobs/a/Dockerfile",
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [],
+        "env_files": [],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.yml"
+        ],
+        "folder": "jobs/a",
+        "folder_rule": "dockerfile",
+        "gateway": null,
+        "image": null,
+        "image_dotenv": null,
+        "image_dotenv_vars": [],
+        "image_name": null,
+        "image_name_sha256": null,
+        "image_tag": null,
+        "image_tag_sha256": null,
+        "network_mode": null,
+        "ports": [],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "jobs-a"
+      },
+      "content_hash": "sha256:31e281e931c0ba9299314abc4f7816932dc32a28ccd7ece32cbdc8189a7cdacd",
+      "file": "compose.yml",
+      "identity": "compose_identity:compose.yml#jobs-a",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "jobs-a",
+      "qualified_name": "jobs-a",
+      "span": {
+        "end_column": 0,
+        "end_line": 67,
+        "start_column": 0,
+        "start_line": 64
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [],
+        "build_context": "jobs",
+        "build_dockerfile": "jobs/b/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": "jobs/b/Dockerfile",
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [],
+        "env_files": [],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.yml"
+        ],
+        "folder": "jobs/b",
+        "folder_rule": "dockerfile",
+        "gateway": null,
+        "image": null,
+        "image_dotenv": null,
+        "image_dotenv_vars": [],
+        "image_name": null,
+        "image_name_sha256": null,
+        "image_tag": null,
+        "image_tag_sha256": null,
+        "network_mode": null,
+        "ports": [],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "jobs-b"
+      },
+      "content_hash": "sha256:d56691e09e08f0a1661b8a090eb2a5da9245c34709f52e43ebfed6f905c5bc65",
+      "file": "compose.yml",
+      "identity": "compose_identity:compose.yml#jobs-b",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "jobs-b",
+      "qualified_name": "jobs-b",
+      "span": {
+        "end_column": 0,
+        "end_line": 71,
+        "start_column": 0,
+        "start_line": 68
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [],
+        "build_context": "orders",
+        "build_dockerfile": "orders/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": null,
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [],
+        "env_files": [],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.yml"
+        ],
+        "folder": "orders",
+        "folder_rule": "context",
+        "gateway": null,
+        "image": null,
+        "image_dotenv": null,
+        "image_dotenv_vars": [],
+        "image_name": null,
+        "image_name_sha256": null,
+        "image_tag": null,
+        "image_tag_sha256": null,
+        "network_mode": null,
+        "ports": [],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "orders"
+      },
+      "content_hash": "sha256:28a0bcc31fff7304e0be37873061cc50b674c4ce626d2b3aec5423a6e08c5c3a",
+      "file": "compose.yml",
+      "identity": "compose_identity:compose.yml#orders",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "orders",
+      "qualified_name": "orders",
+      "span": {
+        "end_column": 0,
+        "end_line": 44,
+        "start_column": 0,
+        "start_line": 43
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [],
+        "build_context": "payment",
+        "build_dockerfile": "payment/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": "payment/Dockerfile",
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 30,
+            "local": [],
+            "name": "AUTH_SERVICE_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "user",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 29,
+            "local": [],
+            "name": "AUTH_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "SEC-6"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 20,
+            "local": [],
+            "name": "BAD_PORT_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "cart",
+              "kind": "url",
+              "port": "9090",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 14,
+            "local": [],
+            "name": "CART_HOST",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "cart",
+              "kind": "host"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 13,
+            "local": [],
+            "name": "CART_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "cart",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": true,
+            "dotenv": ".env",
+            "dotenv_vars": [
+              "DISPATCH_URL"
+            ],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 23,
+            "local": [],
+            "name": "DISPATCH_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "dispatch",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "payment/payment.env",
+            "layer": "env_file",
+            "line": 7,
+            "local": [],
+            "name": "DOUBLE_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "dispatch",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "payment/payment.env",
+            "layer": "env_file",
+            "line": 8,
+            "local": [],
+            "name": "DSN_FROM_FILE",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "SEC-1"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 15,
+            "local": [],
+            "name": "GATEWAY_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "web",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "payment/payment.local.env",
+            "layer": "env_file",
+            "line": 1,
+            "local": [
+              "payment/payment.local.env"
+            ],
+            "name": "GEO_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "geo",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 18,
+            "local": [],
+            "name": "GHOST_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "url"
+            },
+            "withheld": "names_no_service"
+          },
+          {
+            "bare": false,
+            "dotenv": ".env",
+            "dotenv_vars": [
+              "SHIPPING_HOST"
+            ],
+            "example": [],
+            "failed": false,
+            "file": "payment/payment.env",
+            "layer": "env_file",
+            "line": 6,
+            "local": [],
+            "name": "INTERP_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "shipping",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 22,
+            "local": [],
+            "name": "JOBS_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "jobs-a",
+              "kind": "url",
+              "port": "8000",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "payment/payment.local.env",
+            "layer": "env_file",
+            "line": 2,
+            "local": [
+              "payment/payment.local.env"
+            ],
+            "name": "LOCAL_API_KEY",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "SEC-1"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 19,
+            "local": [],
+            "name": "LOOP_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "localhost",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": true,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 24,
+            "local": [],
+            "name": "MISSING_URL",
+            "set": false,
+            "shell": [
+              "MISSING_URL"
+            ],
+            "uncertain": false,
+            "value": null,
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 28,
+            "local": [],
+            "name": "NOTIFY_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "hooks.chat-relay.net",
+              "kind": "url",
+              "path": "/services/T0PLANT05/B0PLANT06/{redacted}",
+              "scheme": "https"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 31,
+            "local": [],
+            "name": "NOT_A_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 17,
+            "local": [],
+            "name": "ORDERS_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "orders",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 27,
+            "local": [],
+            "name": "PAYMENT_API_KEY",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "SEC-1"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "payment/payment.env",
+            "layer": "env_file",
+            "line": 4,
+            "local": [],
+            "name": "PAYMENT_TOKEN",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "SEC-1"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 16,
+            "local": [],
+            "name": "PAYPAL_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "api.paypal.com",
+              "kind": "url",
+              "path": "/v1",
+              "scheme": "https"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "payment/payment.env",
+            "layer": "env_file",
+            "line": 5,
+            "local": [],
+            "name": "QUOTED_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "payment/payment.env",
+            "layer": "env_file",
+            "line": 2,
+            "local": [],
+            "name": "RATINGS_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "ratings",
+              "kind": "url",
+              "port": "80",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 21,
+            "local": [],
+            "name": "REDIS_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "redis",
+              "kind": "url",
+              "port": "6379",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": ".env",
+            "dotenv_vars": [
+              "SHIPPING_HOST"
+            ],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 26,
+            "local": [],
+            "name": "SHIP_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "shipping",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "compose.yml",
+            "layer": "environment",
+            "line": 25,
+            "local": [],
+            "name": "USER_ADDR",
+            "set": true,
+            "shell": [
+              "USER_HOST_NAME"
+            ],
+            "uncertain": false,
+            "value": {
+              "host": "user",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "payment/Dockerfile",
+            "layer": "image",
+            "line": 4,
+            "local": [],
+            "name": "LEGACY_HOST",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "user",
+              "kind": "host"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "payment/Dockerfile",
+            "layer": "image",
+            "line": 2,
+            "local": [],
+            "name": "MODE",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "host"
+            },
+            "withheld": "names_no_service"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "payment/Dockerfile",
+            "layer": "image",
+            "line": 2,
+            "local": [],
+            "name": "SHIPPING_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "shipping",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "payment/Dockerfile",
+            "layer": "image",
+            "line": 5,
+            "local": [],
+            "name": "SUBST_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "substitution"
+          }
+        ],
+        "env_files": [
+          {
+            "as_written": "payment/payment.env",
+            "file": "compose.yml",
+            "format_refused": false,
+            "line": 33,
+            "path": "payment/payment.env",
+            "path_unresolved": false,
+            "required": true,
+            "state": "committed",
+            "templates": []
+          },
+          {
+            "as_written": "payment/payment.local.env",
+            "file": "compose.yml",
+            "format_refused": false,
+            "line": 34,
+            "path": "payment/payment.local.env",
+            "path_unresolved": false,
+            "required": false,
+            "state": "local",
+            "templates": []
+          }
+        ],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.yml"
+        ],
+        "folder": "payment",
+        "folder_rule": "context",
+        "gateway": null,
+        "image": "robotshop/rs-payment:${TAG}",
+        "image_dotenv": ".env",
+        "image_dotenv_vars": [
+          "TAG"
+        ],
+        "image_name": null,
+        "image_name_sha256": "0ab4c75ba179c27d7ae404d3c46ea405051776391f8f2574e6382f53ddfc2d9d",
+        "image_tag": null,
+        "image_tag_sha256": "8248f7772687aff0b103b36898908deb82126337f933e49a5ac04829093c58ff",
+        "network_mode": null,
+        "ports": [],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "payment"
+      },
+      "content_hash": "sha256:548a96d90b66529d22dea18dea6adb47d22d3fd2307b4ff3d3b507bb3d35beef",
+      "file": "compose.yml",
+      "identity": "compose_identity:compose.yml#payment",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "payment",
+      "qualified_name": "payment",
+      "span": {
+        "end_column": 0,
+        "end_line": 35,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [
+          "ratings/.env"
+        ],
+        "build_context": "ratings",
+        "build_dockerfile": "ratings/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": null,
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [],
+        "env_files": [
+          {
+            "as_written": "ratings/.env",
+            "file": "compose.yml",
+            "format_refused": false,
+            "line": 52,
+            "path": "ratings/.env",
+            "path_unresolved": false,
+            "required": true,
+            "state": "absent",
+            "templates": [
+              "ratings/.env.example"
+            ]
+          },
+          {
+            "as_written": "ratings/extra.env",
+            "file": "compose.yml",
+            "format_refused": false,
+            "line": 53,
+            "path": "ratings/extra.env",
+            "path_unresolved": false,
+            "required": false,
+            "state": "absent",
+            "templates": []
+          }
+        ],
+        "env_files_unread": false,
+        "examples": [
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [
+              "ratings/.env.example"
+            ],
+            "failed": false,
+            "file": "ratings/.env.example",
+            "layer": "env_file",
+            "line": 2,
+            "local": [],
+            "name": "CATALOGUE_URL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "catalogue",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [
+              "ratings/.env.example"
+            ],
+            "failed": false,
+            "file": "ratings/.env.example",
+            "layer": "env_file",
+            "line": 3,
+            "local": [],
+            "name": "SECRET_KEY",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "SEC-1"
+          }
+        ],
+        "files": [
+          "compose.yml"
+        ],
+        "folder": "ratings",
+        "folder_rule": "context",
+        "gateway": null,
+        "image": "robotshop/rs-ratings:${TAG}",
+        "image_dotenv": ".env",
+        "image_dotenv_vars": [
+          "TAG"
+        ],
+        "image_name": null,
+        "image_name_sha256": "e76cea453fbeceec351919255ba62febe1c475037cba6bd1e13e071e0333273d",
+        "image_tag": null,
+        "image_tag_sha256": "8248f7772687aff0b103b36898908deb82126337f933e49a5ac04829093c58ff",
+        "network_mode": null,
+        "ports": [],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "ratings"
+      },
+      "content_hash": "sha256:1466da1f7fbc72cb2ef8682eb4c4b5a39669d1b17335cbd703d6d9352ec5894a",
+      "file": "compose.yml",
+      "identity": "compose_identity:compose.yml#ratings",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "ratings",
+      "qualified_name": "ratings",
+      "span": {
+        "end_column": 0,
+        "end_line": 54,
+        "start_column": 0,
+        "start_line": 48
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [],
+        "build_context": null,
+        "build_dockerfile": null,
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": null,
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [],
+        "env_files": [],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.yml"
+        ],
+        "folder": null,
+        "folder_rule": null,
+        "gateway": null,
+        "image": "redis:7",
+        "image_dotenv": null,
+        "image_dotenv_vars": [],
+        "image_name": "redis",
+        "image_name_sha256": null,
+        "image_tag": "7",
+        "image_tag_sha256": null,
+        "network_mode": null,
+        "ports": [],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "redis"
+      },
+      "content_hash": "sha256:359fbc1e0da0da6de73ed7ccf099257db63b3890caa162c4dc66daed771d6002",
+      "file": "compose.yml",
+      "identity": "compose_identity:compose.yml#redis",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "redis",
+      "qualified_name": "redis",
+      "span": {
+        "end_column": 0,
+        "end_line": 77,
+        "start_column": 0,
+        "start_line": 76
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [],
+        "build_context": "shipping",
+        "build_dockerfile": "shipping/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": null,
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [],
+        "env_files": [],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.yml"
+        ],
+        "folder": "shipping",
+        "folder_rule": "context",
+        "gateway": null,
+        "image": null,
+        "image_dotenv": null,
+        "image_dotenv_vars": [],
+        "image_name": null,
+        "image_name_sha256": null,
+        "image_tag": null,
+        "image_tag_sha256": null,
+        "network_mode": null,
+        "ports": [],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "shipping"
+      },
+      "content_hash": "sha256:5a0f0d0b50ed7836a2de281a56c910d2e7de868eb4c6d42b4fb38f918ab58c9b",
+      "file": "compose.yml",
+      "identity": "compose_identity:compose.yml#shipping",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "shipping",
+      "qualified_name": "shipping",
+      "span": {
+        "end_column": 0,
+        "end_line": 56,
+        "start_column": 0,
+        "start_line": 55
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [],
+        "build_context": "user",
+        "build_dockerfile": "user/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": null,
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [],
+        "env_files": [],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.yml"
+        ],
+        "folder": "user",
+        "folder_rule": "context",
+        "gateway": null,
+        "image": "robotshop/rs-user:${TAG}",
+        "image_dotenv": ".env",
+        "image_dotenv_vars": [
+          "TAG"
+        ],
+        "image_name": null,
+        "image_name_sha256": "ad688397cbd1da949c65393701f94df478076bc77a40eb88b4eedba366b4b1a5",
+        "image_tag": null,
+        "image_tag_sha256": "8248f7772687aff0b103b36898908deb82126337f933e49a5ac04829093c58ff",
+        "network_mode": null,
+        "ports": [],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [],
+        "service": "user"
+      },
+      "content_hash": "sha256:cf0d972645bc3992a1ba2f83afd5e0917b4224493d1829b652618cf625e8b338",
+      "file": "compose.yml",
+      "identity": "compose_identity:compose.yml#user",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "user",
+      "qualified_name": "user",
+      "span": {
+        "end_column": 0,
+        "end_line": 42,
+        "start_column": 0,
+        "start_line": 40
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "blocked_by": [],
+        "build_context": "web",
+        "build_dockerfile": "web/Dockerfile",
+        "build_dockerfile_dotenv": null,
+        "build_dotenv_vars": [],
+        "dockerfile_env": "web/Dockerfile",
+        "dotenv": {
+          "path": ".env",
+          "state": "committed",
+          "templates": []
+        },
+        "env": [],
+        "env_files": [],
+        "env_files_unread": false,
+        "examples": [],
+        "files": [
+          "compose.yml"
+        ],
+        "folder": "web",
+        "folder_rule": "context",
+        "gateway": "nginx",
+        "image": "robotshop/rs-web:${TAG}",
+        "image_dotenv": ".env",
+        "image_dotenv_vars": [
+          "TAG"
+        ],
+        "image_name": null,
+        "image_name_sha256": "665e867338f20267400505cacd1aaeca374cda8040868620ccda7cc5db26839c",
+        "image_tag": null,
+        "image_tag_sha256": "8248f7772687aff0b103b36898908deb82126337f933e49a5ac04829093c58ff",
+        "network_mode": null,
+        "ports": [
+          "8080"
+        ],
+        "ports_dotenv": [],
+        "ports_unread": false,
+        "project_dir": ".",
+        "published_ports": [
+          "8080:8080"
+        ],
+        "service": "web"
+      },
+      "content_hash": "sha256:a583b8e2b42bf760dc2024e8ed35cb1604165e1b0ee116022ca8c00b8938f03d",
+      "file": "compose.yml",
+      "identity": "compose_identity:compose.yml#web",
+      "kind": "compose_identity",
+      "level": 3,
+      "name": "web",
+      "qualified_name": "web",
+      "span": {
+        "end_column": 0,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "compose_file": "compose.yml",
+        "config_files": [
+          "web/default.conf"
+        ],
+        "gateway": "nginx",
+        "service": "web",
+        "table": {
+          "family": "nginx",
+          "nginx": {
+            "servers": [
+              {
+                "config": "web/default.conf:1",
+                "listen": [
+                  {
+                    "port": "8080"
+                  }
+                ],
+                "locations": null,
+                "names": null
+              }
+            ]
+          }
+        },
+        "template": null
+      },
+      "content_hash": "sha256:8c0251bc0580fb741bd223540d31f28f7a85753ff2441a579187d97ce1a1b030",
+      "file": "compose.yml",
+      "identity": "gateway_routes:compose.yml#web",
+      "kind": "gateway_routes",
+      "level": 3,
+      "name": "web",
+      "qualified_name": "web",
+      "span": {
+        "end_column": 0,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "chart_dir": "chart",
+        "env_names": [
+          "HELM_ONLY_URL"
+        ],
+        "templates": 1
+      },
+      "content_hash": "sha256:0f007125a730692284e0a40f327d51150e05a2971ef4ec56965bb358ec7b146d",
+      "file": "chart/Chart.yaml",
+      "identity": "helm_chart:chart/Chart.yaml#chart",
+      "kind": "helm_chart",
+      "level": 3,
+      "name": "chart",
+      "qualified_name": "chart",
+      "span": {
+        "end_column": 0,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "class": null,
+        "default_backend": false,
+        "name": "shop",
+        "namespace": "shop",
+        "rules": [
+          {
+            "host": "",
+            "paths": [
+              {
+                "config": "k8s/app.yaml:176",
+                "path": "/api",
+                "port": "8080",
+                "service": "user",
+                "type": "Prefix"
+              }
+            ]
+          }
+        ],
+        "unread": null
+      },
+      "content_hash": "sha256:7e0d78e8d4f59b8651a697bea25ec4b8a4938085a643d78d9fb24b7ab20f0e17",
+      "file": "k8s/app.yaml",
+      "identity": "kubernetes_ingress:k8s/app.yaml#Ingress%2Fshop%2Fshop",
+      "kind": "kubernetes_ingress",
+      "level": 3,
+      "name": "shop",
+      "qualified_name": "Ingress/shop/shop",
+      "span": {
+        "end_column": 0,
+        "end_line": 182,
+        "start_column": 0,
+        "start_line": 167
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "headless": false,
+        "name": "catalogue",
+        "namespace": "shop",
+        "ports": [
+          {
+            "name": "",
+            "port": "8080",
+            "protocol": "",
+            "target_port": "8080"
+          }
+        ],
+        "selector": {
+          "app": "catalogue"
+        },
+        "selector_given": true,
+        "type": null
+      },
+      "content_hash": "sha256:405d267d8994f0d17e9d2b55d11ae73a6299b08226c94ede2e2709c08b3f23fa",
+      "file": "k8s/app.yaml",
+      "identity": "kubernetes_service:k8s/app.yaml#Service%2Fshop%2Fcatalogue",
+      "kind": "kubernetes_service",
+      "level": 3,
+      "name": "catalogue",
+      "qualified_name": "Service/shop/catalogue",
+      "span": {
+        "end_column": 0,
+        "end_line": 35,
+        "start_column": 0,
+        "start_line": 26
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "headless": false,
+        "name": "legacy",
+        "namespace": "shop",
+        "ports": [
+          {
+            "name": "",
+            "port": "80",
+            "protocol": "",
+            "target_port": "80"
+          }
+        ],
+        "selector": {},
+        "selector_given": false,
+        "type": null
+      },
+      "content_hash": "sha256:3ab8367f70f1cac16718afa89d85f2658db4ebfd1ef77b769af51c3d91b6d575",
+      "file": "k8s/app.yaml",
+      "identity": "kubernetes_service:k8s/app.yaml#Service%2Fshop%2Flegacy",
+      "kind": "kubernetes_service",
+      "level": 3,
+      "name": "legacy",
+      "qualified_name": "Service/shop/legacy",
+      "span": {
+        "end_column": 0,
+        "end_line": 44,
+        "start_column": 0,
+        "start_line": 37
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "headless": false,
+        "name": "ratings",
+        "namespace": "shop",
+        "ports": [
+          {
+            "name": "",
+            "port": "80",
+            "protocol": "",
+            "target_port": "8080"
+          }
+        ],
+        "selector": {
+          "app": "ratings"
+        },
+        "selector_given": true,
+        "type": null
+      },
+      "content_hash": "sha256:b830623ced7b7d761ff841d5054e75a92a9a9120bba509dd6a53347b0135978a",
+      "file": "k8s/app.yaml",
+      "identity": "kubernetes_service:k8s/app.yaml#Service%2Fshop%2Fratings",
+      "kind": "kubernetes_service",
+      "level": 3,
+      "name": "ratings",
+      "qualified_name": "Service/shop/ratings",
+      "span": {
+        "end_column": 0,
+        "end_line": 24,
+        "start_column": 0,
+        "start_line": 14
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "headless": false,
+        "name": "user",
+        "namespace": "shop",
+        "ports": [
+          {
+            "name": "",
+            "port": "8080",
+            "protocol": "",
+            "target_port": "8080"
+          }
+        ],
+        "selector": {
+          "app": "user"
+        },
+        "selector_given": true,
+        "type": null
+      },
+      "content_hash": "sha256:c5e8d25e50689b2263dcadf6e00ca523581fe33e63f398274b79c10c388219c5",
+      "file": "k8s/app.yaml",
+      "identity": "kubernetes_service:k8s/app.yaml#Service%2Fshop%2Fuser",
+      "kind": "kubernetes_service",
+      "level": 3,
+      "name": "user",
+      "qualified_name": "Service/shop/user",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "containers": [
+          {
+            "blocked_by": [],
+            "env": [],
+            "image": "robotshop/rs-catalogue:2.1.0",
+            "image_name": "robotshop/rs-catalogue",
+            "image_tag": "2.1.0",
+            "name": "catalogue"
+          }
+        ],
+        "name": "catalogue",
+        "namespace": "shop",
+        "pod_labels": {
+          "app": "catalogue"
+        },
+        "workload_kind": "Deployment"
+      },
+      "content_hash": "sha256:77b0c1c6ef66bd4e86d47573762de218b57c482029b55afbda8a44e57d2a2573",
+      "file": "k8s/app.yaml",
+      "identity": "kubernetes_workload:k8s/app.yaml#Deployment%2Fshop%2Fcatalogue",
+      "kind": "kubernetes_workload",
+      "level": 3,
+      "name": "catalogue",
+      "qualified_name": "Deployment/shop/catalogue",
+      "span": {
+        "end_column": 0,
+        "end_line": 159,
+        "start_column": 0,
+        "start_line": 146
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "containers": [
+          {
+            "blocked_by": [],
+            "env": [
+              {
+                "config_map": "shared-config",
+                "file": "k8s/app.yaml",
+                "line": 54,
+                "name": "API_SECRET",
+                "source": "env_from",
+                "unread": null,
+                "value": {
+                  "kind": "other"
+                },
+                "withheld": "SEC-1"
+              },
+              {
+                "config_map": null,
+                "file": "k8s/app.yaml",
+                "line": 107,
+                "name": "BASE",
+                "source": "value",
+                "unread": null,
+                "value": {
+                  "host": "user",
+                  "kind": "url",
+                  "port": "8080",
+                  "scheme": "http"
+                },
+                "withheld": null
+              },
+              {
+                "config_map": "shared-config",
+                "file": "k8s/app.yaml",
+                "line": 52,
+                "name": "CATALOGUE_ADDR",
+                "source": "env_from",
+                "unread": null,
+                "value": {
+                  "host": "catalogue",
+                  "kind": "url",
+                  "port": "8080",
+                  "scheme": "http"
+                },
+                "withheld": null
+              },
+              {
+                "config_map": "shared-config",
+                "file": "k8s/app.yaml",
+                "line": 52,
+                "name": "CATALOGUE_REF",
+                "source": "config_map",
+                "unread": null,
+                "value": {
+                  "host": "catalogue",
+                  "kind": "url",
+                  "port": "8080",
+                  "scheme": "http"
+                },
+                "withheld": null
+              },
+              {
+                "config_map": null,
+                "file": "k8s/app.yaml",
+                "line": 98,
+                "name": "DB_PASSWORD",
+                "source": "secret",
+                "unread": "secret",
+                "value": null,
+                "withheld": null
+              },
+              {
+                "config_map": null,
+                "file": "k8s/app.yaml",
+                "line": 109,
+                "name": "DERIVED_URL",
+                "source": "value",
+                "unread": null,
+                "value": {
+                  "host": "user",
+                  "kind": "url",
+                  "path": "/v2",
+                  "port": "8080",
+                  "scheme": "http"
+                },
+                "withheld": null
+              },
+              {
+                "config_map": null,
+                "file": "k8s/app.yaml",
+                "line": 91,
+                "name": "LEGACY_URL",
+                "source": "value",
+                "unread": null,
+                "value": {
+                  "host": "legacy",
+                  "kind": "url",
+                  "port": "80",
+                  "scheme": "http"
+                },
+                "withheld": null
+              },
+              {
+                "config_map": null,
+                "file": "k8s/app.yaml",
+                "line": 85,
+                "name": "LOG_LEVEL",
+                "source": "value",
+                "unread": null,
+                "value": {
+                  "kind": "host"
+                },
+                "withheld": "names_no_service"
+              },
+              {
+                "config_map": null,
+                "file": "k8s/app.yaml",
+                "line": 103,
+                "name": "POD_IP",
+                "source": "runtime",
+                "unread": "runtime",
+                "value": null,
+                "withheld": null
+              },
+              {
+                "config_map": null,
+                "file": "k8s/app.yaml",
+                "line": 113,
+                "name": "PORT_URL",
+                "source": "value",
+                "unread": null,
+                "value": {
+                  "host": "user",
+                  "kind": "url",
+                  "port": "9999",
+                  "scheme": "http"
+                },
+                "withheld": null
+              },
+              {
+                "config_map": null,
+                "file": "k8s/app.yaml",
+                "line": 89,
+                "name": "USER_FQDN_URL",
+                "source": "value",
+                "unread": null,
+                "value": {
+                  "host": "user.shop.svc.cluster.local",
+                  "kind": "url",
+                  "port": "8080",
+                  "scheme": "http"
+                },
+                "withheld": null
+              },
+              {
+                "config_map": null,
+                "file": "k8s/app.yaml",
+                "line": 87,
+                "name": "USER_SVC_URL",
+                "source": "value",
+                "unread": null,
+                "value": {
+                  "host": "user",
+                  "kind": "url",
+                  "port": "8080",
+                  "scheme": "http"
+                },
+                "withheld": null
+              },
+              {
+                "config_map": null,
+                "file": "k8s/app.yaml",
+                "line": 111,
+                "name": "VARIANT_URL",
+                "source": "value",
+                "unread": null,
+                "value": {
+                  "host": "user",
+                  "kind": "url",
+                  "port": "8080",
+                  "scheme": "http"
+                },
+                "withheld": null
+              }
+            ],
+            "image": "robotshop/rs-payment:2.1.0",
+            "image_name": "robotshop/rs-payment",
+            "image_tag": "2.1.0",
+            "name": "payment"
+          }
+        ],
+        "name": "payment",
+        "namespace": "shop",
+        "pod_labels": {
+          "app": "payment"
+        },
+        "workload_kind": "Deployment"
+      },
+      "content_hash": "sha256:ac9339eaa712d449ade2e37d9b94fe799093035322e3dcaf58f4d2c8f1295ee5",
+      "file": "k8s/app.yaml",
+      "identity": "kubernetes_workload:k8s/app.yaml#Deployment%2Fshop%2Fpayment",
+      "kind": "kubernetes_workload",
+      "level": 3,
+      "name": "payment",
+      "qualified_name": "Deployment/shop/payment",
+      "span": {
+        "end_column": 0,
+        "end_line": 114,
+        "start_column": 0,
+        "start_line": 64
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "containers": [
+          {
+            "blocked_by": [],
+            "env": [],
+            "image": "robotshop/rs-ratings:2.1.0",
+            "image_name": "robotshop/rs-ratings",
+            "image_tag": "2.1.0",
+            "name": "ratings"
+          }
+        ],
+        "name": "ratings",
+        "namespace": "shop",
+        "pod_labels": {
+          "app": "ratings"
+        },
+        "workload_kind": "Deployment"
+      },
+      "content_hash": "sha256:d27c42f265cbef0eaa1351340964bf866f3947706cabf1dca70f2b6b70e49914",
+      "file": "k8s/app.yaml",
+      "identity": "kubernetes_workload:k8s/app.yaml#Deployment%2Fshop%2Fratings",
+      "kind": "kubernetes_workload",
+      "level": 3,
+      "name": "ratings",
+      "qualified_name": "Deployment/shop/ratings",
+      "span": {
+        "end_column": 0,
+        "end_line": 144,
+        "start_column": 0,
+        "start_line": 131
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "containers": [
+          {
+            "blocked_by": [],
+            "env": [],
+            "image": "robotshop/rs-user:2.1.0",
+            "image_name": "robotshop/rs-user",
+            "image_tag": "2.1.0",
+            "name": "user"
+          }
+        ],
+        "name": "user",
+        "namespace": "shop",
+        "pod_labels": {
+          "app": "user"
+        },
+        "workload_kind": "Deployment"
+      },
+      "content_hash": "sha256:a3afb8b91c324515468d0817637c84aac32925cb7b26241aa89e07c306953086",
+      "file": "k8s/app.yaml",
+      "identity": "kubernetes_workload:k8s/app.yaml#Deployment%2Fshop%2Fuser",
+      "kind": "kubernetes_workload",
+      "level": 3,
+      "name": "user",
+      "qualified_name": "Deployment/shop/user",
+      "span": {
+        "end_column": 0,
+        "end_line": 129,
+        "start_column": 0,
+        "start_line": 116
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "containers": [
+          {
+            "blocked_by": [],
+            "env": [
+              {
+                "config_map": null,
+                "file": "k8s/overlays/prod/payment.yaml",
+                "line": 20,
+                "name": "USER_SVC_URL",
+                "source": "value",
+                "unread": null,
+                "value": {
+                  "host": "user",
+                  "kind": "url",
+                  "port": "8080",
+                  "scheme": "http"
+                },
+                "withheld": null
+              },
+              {
+                "config_map": null,
+                "file": "k8s/overlays/prod/payment.yaml",
+                "line": 18,
+                "name": "VARIANT_URL",
+                "source": "value",
+                "unread": null,
+                "value": {
+                  "host": "catalogue",
+                  "kind": "url",
+                  "port": "8080",
+                  "scheme": "http"
+                },
+                "withheld": null
+              }
+            ],
+            "image": "robotshop/rs-payment:2.1.0",
+            "image_name": "robotshop/rs-payment",
+            "image_tag": "2.1.0",
+            "name": "payment"
+          }
+        ],
+        "name": "payment",
+        "namespace": "shop",
+        "pod_labels": {
+          "app": "payment"
+        },
+        "workload_kind": "Deployment"
+      },
+      "content_hash": "sha256:3b4937bb1c1b5412c1199557820b5ef2512f6506bb91c1108ff843b373664e0e",
+      "file": "k8s/overlays/prod/payment.yaml",
+      "identity": "kubernetes_workload:k8s/overlays/prod/payment.yaml#Deployment%2Fshop%2Fpayment",
+      "kind": "kubernetes_workload",
+      "level": 3,
+      "name": "payment",
+      "qualified_name": "Deployment/shop/payment",
+      "span": {
+        "end_column": 0,
+        "end_line": 21,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "detail": "PORT in orders/.env",
+        "folder": "orders",
+        "line": 2,
+        "port": "8300",
+        "source": "dotenv"
+      },
+      "content_hash": "sha256:dcca8a9a6dfc225de44c24e16b9932767f947079b44ba01b59b18dca3effcc3d",
+      "file": "orders/.env",
+      "identity": "service_listener:orders/.env#listen%208300%20dotenv%3A2",
+      "kind": "service_listener",
+      "level": 3,
+      "name": "listen 8300",
+      "qualified_name": "listen 8300 dotenv:2",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "detail": "uvicorn in Procfile",
+        "folder": "orders",
+        "line": 1,
+        "port": "8300",
+        "source": "command"
+      },
+      "content_hash": "sha256:eb99a204a3959720f06622cc65d7557167aa58b6e1b2e004eb7e1904bffb6168",
+      "file": "orders/Procfile",
+      "identity": "service_listener:orders/Procfile#listen%208300%20command%3A1",
+      "kind": "service_listener",
+      "level": 3,
+      "name": "listen 8300",
+      "qualified_name": "listen 8300 command:1",
+      "span": {
+        "end_column": 0,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "detail": "EXPOSE in payment/Dockerfile",
+        "folder": "payment",
+        "line": 6,
+        "port": "8080",
+        "source": "dockerfile_expose"
+      },
+      "content_hash": "sha256:d13c65a23804027949cc75b9fba093a536f0789c00c842386b64e72c72c35f3d",
+      "file": "payment/Dockerfile",
+      "identity": "service_listener:payment/Dockerfile#listen%208080%20dockerfile_expose%3A6",
+      "kind": "service_listener",
+      "level": 3,
+      "name": "listen 8080",
+      "qualified_name": "listen 8080 dockerfile_expose:6",
+      "span": {
+        "end_column": 0,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "detail": "http-server in package.json script serve",
+        "folder": "user",
+        "line": 4,
+        "port": "8081",
+        "source": "command"
+      },
+      "content_hash": "sha256:2c8c71341c8ff0f26ae8088664b4a86b3f3075da591c2cf3e9a6f555cf4e3aae",
+      "file": "user/package.json",
+      "identity": "service_listener:user/package.json#listen%208081%20command%3A4",
+      "kind": "service_listener",
+      "level": 3,
+      "name": "listen 8081",
+      "qualified_name": "listen 8081 command:4",
+      "span": {
+        "end_column": 0,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 4
+      },
+      "type": "node"
+    }
+  ]
+}

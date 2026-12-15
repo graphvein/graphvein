@@ -1746,6 +1746,7 @@ func computeCalls(h *apiHandler, q url.Values) (readFunc, error) {
 // the precision rule table (ADR 0066) and the schema endpoints (ADR 0048)
 // by path.
 func newAPIRoutes(opt Options) map[string]http.Handler {
+	cfg := newConfigHandler(opt)
 	return map[string]http.Handler{
 		"/api/v0/api/endpoints": &apiHandler{opt: opt, compute: computeEndpoints},
 		"/api/v0/api/endpoint":  &apiHandler{opt: opt, compute: computeEndpoint},
@@ -1770,10 +1771,16 @@ func newAPIRoutes(opt Options) map[string]http.Handler {
 		openapiPath:        openapiHandler{opt: opt},
 		explorerValuesPath: newExplorerValuesHandler(opt),
 		// The Settings page's keys and guarded edit (T039, settings.go).
-		configPath: newConfigHandler(opt),
+		configPath: cfg,
 		// Jump-to search and the couldn't-read page (T040, ADR 0089).
 		searchPath: searchHandler{opt: opt},
 		unreadPath: unreadHandler{opt: opt},
+		// Help Graphvein read more (ADR 0108, questions.go): the questions,
+		// an answer's preview, and the guarded edit of .graphveinignore
+		// (the configuration handler's token).
+		questionsPath:        questionsHandler{opt: opt},
+		questionsPreviewPath: questionsPreviewHandler{opt: opt},
+		ignorePath:           ignoreHandler{cfg: cfg},
 	}
 }
 

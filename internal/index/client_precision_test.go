@@ -237,6 +237,14 @@ func clientPrecisionExpected() map[string]clientPrecisionWant {
 		"timers-safe.ts:9":    linked("CP-U", "POST", route("POST"), 0.9),
 		"timers-safe.ts:13":   linked("CP-U", "POST", route("POST"), 0.9),
 		"timers-written.ts:6": dynamic("CP-10", ""),
+		// CP-12 (T121): a URL piece that is a parameter of its function,
+		// whose callers pass literals another route takes (`search`) or
+		// that hold `/` (`user/search`, `a/b`): not linked to the
+		// parameter route. A literal the parameter route takes keeps it.
+		"params.ts:5":  {row: "CP-12", method: "GET", status: "ambiguous"},
+		"params.ts:14": {row: "CP-12", method: "GET", status: "ambiguous"},
+		"params.ts:22": linked("CP-U", "GET", "route:backend.ts#GET%20%2Ft121%2Ffiles%2F%3Aid%2Fmeta", 0.9),
+		"params.ts:26": {row: "CP-12", method: "GET", status: "unmatched"},
 		// CP-8 (T094 revision 1): escape-importer.ts passes PASSED and
 		// shared.VIA_NS to a call, aliases and writes ALIASED.inner, and
 		// passes the object PLAIN.inner to console.log; the string PLAIN.u
@@ -390,7 +398,7 @@ func TestClientPrecisionNodeOracle(t *testing.T) {
 	// Prepare a copy Node can run: .ts import specifiers, import.meta.env
 	// read as process.env, the axios call (no fetch) removed.
 	run := t.TempDir()
-	for _, name := range []string{"importer.ts", "spread.ts", "methods.ts", "env.ts", "urls.ts", "ns.ts", "patterns.ts", "table.ts", "escape.ts", "evaluated.ts", "constructed.ts", "sloppy.cjs", "escape-importer.ts", "shared.ts", "timers.ts", "timers-safe.ts", "timers-unknown.ts", "timers-written.ts"} {
+	for _, name := range []string{"importer.ts", "spread.ts", "methods.ts", "env.ts", "urls.ts", "ns.ts", "patterns.ts", "table.ts", "escape.ts", "evaluated.ts", "constructed.ts", "sloppy.cjs", "escape-importer.ts", "shared.ts", "timers.ts", "timers-safe.ts", "timers-unknown.ts", "timers-written.ts", "params.ts", "params-base.ts"} {
 		data, err := os.ReadFile(filepath.Join(root, name))
 		if err != nil {
 			t.Fatal(err)
@@ -399,6 +407,7 @@ func TestClientPrecisionNodeOracle(t *testing.T) {
 		text = strings.ReplaceAll(text, "from './ns'", "from './ns.ts'")
 		text = strings.ReplaceAll(text, "from './table'", "from './table.ts'")
 		text = strings.ReplaceAll(text, "from './shared'", "from './shared.ts'")
+		text = strings.ReplaceAll(text, "from './params-base'", "from './params-base.ts'")
 		text = strings.ReplaceAll(text, "import.meta.env", "process.env")
 		var lines []string
 		for _, line := range strings.Split(text, "\n") {
@@ -438,7 +447,7 @@ func TestClientPrecisionNodeOracle(t *testing.T) {
 			byLine[at] = append(byLine[at], f)
 		}
 	}
-	checked := 0
+	checked, checkedValues := 0, 0
 	var disagreements, prefixed []string
 	for _, n := range snapshot.Nodes {
 		if n.Kind != "client_call" || n.Attributes["library"] != "fetch" {
@@ -451,6 +460,25 @@ func TestClientPrecisionNodeOracle(t *testing.T) {
 		}
 		checked++
 		method, claimed := n.Attributes["method"].(string)
+		// Row CP-12: each literal value's request is the path Node sends
+		// from one of its call sites.
+		for _, p := range pathEntries(n) {
+			values, _ := p["parameter_values"].([]any)
+			for _, v := range values {
+				entry, _ := v.(map[string]any)
+				template, _ := entry["template"].(string)
+				sentFrom := false
+				for _, f := range runs {
+					if sent, err := url.Parse(f.URL); err == nil && sent.Path == template {
+						sentFrom = true
+					}
+				}
+				checkedValues++
+				if !sentFrom {
+					disagreements = append(disagreements, fmt.Sprintf("%s: value %v sends %s, Node sent no such path", key, entry["value"], template))
+				}
+			}
+		}
 		for _, f := range runs {
 			if f.Method == "throws" && claimed {
 				disagreements = append(disagreements, fmt.Sprintf("%s: claims %s, Node throws", key, method))
@@ -465,13 +493,11 @@ func TestClientPrecisionNodeOracle(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			paths, _ := n.Attributes["paths"].([]any)
-			for _, p := range paths {
-				entry, _ := p.(map[string]any)
+			for _, entry := range pathEntries(n) {
 				template, _ := entry["template"].(string)
 				origin, _ := entry["origin"].(string)
 				switch {
-				case n.Attributes["base"] != "unresolved" && template != sent.Path:
+				case n.Attributes["base"] != "unresolved" && !templateMatches(template, sent.Path):
 					disagreements = append(disagreements, fmt.Sprintf("%s: path %s, Node %s", key, template, sent.Path))
 				case n.Attributes["base"] == "unresolved" && !strings.HasSuffix(sent.Path, template):
 					// An unresolved base is an unknown prefix: the path
@@ -497,11 +523,48 @@ func TestClientPrecisionNodeOracle(t *testing.T) {
 	for _, d := range disagreements {
 		t.Error(d)
 	}
+	if checkedValues < 5 {
+		t.Errorf("the oracle checked %d CP-12 values, want 5", checkedValues)
+	}
 	if checked < 107 {
 		t.Errorf("the oracle checked %d fetch calls, want at least 107", checked)
 	}
-	t.Logf("Node oracle: %d fetch calls checked, %d disagreements", checked, len(disagreements))
+	t.Logf("Node oracle: %d fetch calls checked, %d CP-12 values, %d disagreements", checked, checkedValues, len(disagreements))
 	for _, p := range prefixed {
 		t.Errorf("path fallback of an environment base links: %s", p)
 	}
+}
+
+// pathEntries returns a stored client call's path entries.
+func pathEntries(n contract.Node) []map[string]any {
+	var out []map[string]any
+	paths, _ := n.Attributes["paths"].([]any)
+	for _, p := range paths {
+		if entry, ok := p.(map[string]any); ok {
+			out = append(out, entry)
+		}
+	}
+	return out
+}
+
+// templateMatches reports whether a linked template describes a path Node
+// sent: equal segment for segment, a `{name}` parameter standing for one
+// non-empty segment (row CP-12's linked parameter routes).
+func templateMatches(template, path string) bool {
+	if template == path {
+		return true
+	}
+	t, p := strings.Split(template, "/"), strings.Split(path, "/")
+	if len(t) != len(p) {
+		return false
+	}
+	for i := range t {
+		if strings.HasPrefix(t[i], "{") && strings.HasSuffix(t[i], "}") && p[i] != "" {
+			continue
+		}
+		if t[i] != p[i] {
+			return false
+		}
+	}
+	return true
 }

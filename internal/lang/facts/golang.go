@@ -67,8 +67,13 @@ import "github.com/graphvein/graphvein/internal/contract"
 // A1 and A2); version 23 reads true, false, nil and iota on the left of
 // := and = and in a range clause or a type switch's alias as the names
 // they are there (a local of that name, GoBinding; never a store), since
-// the grammar gives them node kinds of their own (T104 unit GF9).
-const GoModelsVersion = 23
+// the grammar gives them node kinds of their own (T104 unit GF9); version
+// 24 adds the outbound HTTP syntax of net/http and httputil (Outbound,
+// T119, ADR 0107; docs/contract/claims/outbound-http.md, rows OB-GO);
+// version 25 marks the stores and sites of the arms of an exhaustive if or
+// switch (GoOutArm, the branch rule) and the helpers a local is passed to
+// (PassedTo).
+const GoModelsVersion = 25
 
 // GoMaxDepth bounds a reduced Go expression tree, as the TypeScript model
 // payload bounds its trees: deeper nodes are kind unknown.
@@ -210,6 +215,14 @@ type GoFacts struct {
 	// which value is a command or a server, and which package is an entry
 	// package, is decided at link time.
 	Entry *GoEntry `json:",omitempty"`
+
+	// Outbound is the outbound HTTP syntax of task T119 (ADR 0107,
+	// docs/contract/claims/outbound-http.md, rows OB-GO): set on a
+	// non-test file that imports net/http or net/http/httputil, absent on
+	// every other file. It is syntax only: which import a package name
+	// binds, which receiver is an *http.Client and what a URL evaluates to
+	// are decided at link time.
+	Outbound *GoOutbound `json:",omitempty"`
 }
 
 // GoEntry is the entry point syntax of one captured file.

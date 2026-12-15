@@ -1,0 +1,314 @@
+[
+ {
+  "case": "EV-S1",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/prefix"
+ },
+ {
+  "case": "EV-S2",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/prefix/etc"
+ },
+ {
+  "case": "EV-S3",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/prefixfoo"
+ },
+ {
+  "case": "EV-S4",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/api/dev"
+ },
+ {
+  "case": "EV-S5",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/api/dev/"
+ },
+ {
+  "case": "EV-S6",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/api/dev/v1"
+ },
+ {
+  "case": "EV-S7",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/api/dev?param=true"
+ },
+ {
+  "case": "EV-S8",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/api/developer"
+ },
+ {
+  "case": "EV-D1",
+  "fixture": "F-DOM",
+  "host": "www.foo.com",
+  "path": "/"
+ },
+ {
+  "case": "EV-D2",
+  "fixture": "F-DOM",
+  "host": "a.foo.com",
+  "path": "/"
+ },
+ {
+  "case": "EV-D3",
+  "fixture": "F-DOM",
+  "host": "baz-bar.foo.com",
+  "path": "/"
+ },
+ {
+  "case": "EV-D4",
+  "fixture": "F-DOM",
+  "host": "-bar.foo.com",
+  "path": "/"
+ },
+ {
+  "case": "EV-D5",
+  "fixture": "F-DOM",
+  "host": "foo.bar",
+  "path": "/"
+ },
+ {
+  "case": "EV-D6",
+  "fixture": "F-DOM",
+  "host": "foo.com",
+  "path": "/"
+ },
+ {
+  "case": "EV-D7",
+  "fixture": "F-DOM",
+  "host": "other.test",
+  "path": "/"
+ },
+ {
+  "case": "EV-D8",
+  "fixture": "F-DOM",
+  "host": "WWW.FOO.COM",
+  "path": "/"
+ },
+ {
+  "case": "EV-D9",
+  "fixture": "F-DOM",
+  "host": "www.foo.com:10000",
+  "path": "/"
+ },
+ {
+  "case": "EV-O1",
+  "fixture": "F-ORDER",
+  "host": "t.test",
+  "path": "/exact"
+ },
+ {
+  "case": "EV-O2",
+  "fixture": "F-ORDER",
+  "host": "t.test",
+  "path": "/exact?x=1"
+ },
+ {
+  "case": "EV-O3",
+  "fixture": "F-ORDER",
+  "host": "t.test",
+  "path": "/exact/"
+ },
+ {
+  "case": "EV-O4",
+  "fixture": "F-ORDER",
+  "host": "t.test",
+  "path": "/api/v1/x"
+ },
+ {
+  "case": "EV-O5",
+  "fixture": "F-ORDER",
+  "host": "t.test",
+  "path": "/api/v10"
+ },
+ {
+  "case": "EV-O6",
+  "fixture": "F-ORDER",
+  "host": "t.test",
+  "path": "/api"
+ },
+ {
+  "case": "EV-O7",
+  "fixture": "F-ORDER",
+  "host": "t.test",
+  "path": "/apix"
+ },
+ {
+  "case": "EV-O8",
+  "fixture": "F-ORDER",
+  "host": "t.test",
+  "path": "/other/x"
+ },
+ {
+  "case": "EV-O9",
+  "fixture": "F-ORDER",
+  "host": "t.test",
+  "path": "/OTHER"
+ },
+ {
+  "case": "EV-O10",
+  "fixture": "F-ORDER",
+  "host": "t.test",
+  "path": "/featured"
+ },
+ {
+  "case": "EV-O11",
+  "fixture": "F-ORDER",
+  "host": "t.test",
+  "path": "/x"
+ },
+ {
+  "case": "EV-O12",
+  "fixture": "F-ORDER2",
+  "host": "t.test",
+  "path": "/api/v1/x"
+ },
+ {
+  "case": "EV-R1",
+  "fixture": "F-RW",
+  "host": "t.test",
+  "path": "/loadgen/x"
+ },
+ {
+  "case": "EV-R2",
+  "fixture": "F-RW",
+  "host": "t.test",
+  "path": "/loadgen/"
+ },
+ {
+  "case": "EV-R3",
+  "fixture": "F-RW",
+  "host": "t.test",
+  "path": "/feature/api"
+ },
+ {
+  "case": "EV-R4",
+  "fixture": "F-RW",
+  "host": "t.test",
+  "path": "/feature"
+ },
+ {
+  "case": "EV-R5",
+  "fixture": "F-RW",
+  "host": "t.test",
+  "path": "/svc/a?q=1"
+ },
+ {
+  "case": "EV-R6",
+  "fixture": "F-RW",
+  "host": "t.test",
+  "path": "/p"
+ },
+ {
+  "case": "EV-R7",
+  "fixture": "F-RW",
+  "host": "t.test",
+  "path": "/p?z=1"
+ },
+ {
+  "case": "EV-X1",
+  "fixture": "F-RE",
+  "host": "t.test",
+  "path": "/r/12"
+ },
+ {
+  "case": "EV-X2",
+  "fixture": "F-RE",
+  "host": "t.test",
+  "path": "/r/x"
+ },
+ {
+  "case": "EV-X3",
+  "fixture": "F-RE",
+  "host": "t.test",
+  "path": "/service/foo/v1/api"
+ },
+ {
+  "case": "EV-Q1",
+  "fixture": "F-REQ",
+  "host": "t.test",
+  "path": "/h"
+ },
+ {
+  "case": "EV-Q2",
+  "fixture": "F-REQ",
+  "host": "t.test",
+  "path": "/h"
+ },
+ {
+  "case": "EV-Q3",
+  "fixture": "F-REQ",
+  "host": "t.test",
+  "path": "/q?m=true"
+ },
+ {
+  "case": "EV-Q4",
+  "fixture": "F-REQ",
+  "host": "t.test",
+  "path": "/q"
+ },
+ {
+  "case": "EV-C1",
+  "fixture": "F-CL",
+  "host": "t.test",
+  "path": "/ch"
+ },
+ {
+  "case": "EV-C2",
+  "fixture": "F-CL",
+  "host": "t.test",
+  "path": "/ch"
+ },
+ {
+  "case": "EV-C3",
+  "fixture": "F-CL",
+  "host": "t.test",
+  "path": "/w"
+ },
+ {
+  "case": "EV-C4",
+  "fixture": "F-CL",
+  "host": "t.test",
+  "path": "/w"
+ },
+ {
+  "case": "EV-C5",
+  "fixture": "F-CL",
+  "host": "t.test",
+  "path": "/w"
+ },
+ {
+  "case": "EV-A1",
+  "fixture": "F-ACT",
+  "host": "t.test",
+  "path": "/jaeger"
+ },
+ {
+  "case": "EV-A2",
+  "fixture": "F-ACT",
+  "host": "t.test",
+  "path": "/jaeger/x"
+ },
+ {
+  "case": "EV-A3",
+  "fixture": "F-ACT",
+  "host": "t.test",
+  "path": "/dr"
+ },
+ {
+  "case": "EV-A4",
+  "fixture": "F-ACT",
+  "host": "t.test",
+  "path": "/hr/x"
+ }
+]

@@ -18,6 +18,12 @@ CD4. Every file is read on its own: compose files are never merged
 services to components, ingress TLS and database engines are server
 computations (rows CD1, CD3, AT2, AE2 in `internal/server/architecture*.go`).
 
+`ComposeServices` and `DockerfileEnv` give the service identity pass
+([service-identity.md](service-identity.md)) the raw `environment`,
+`env_file`, port and `ENV` entries of a file with their lines, read with
+the same refusals as DC-S1 and DC-F1; they are never stored, and this
+pass's nodes are unchanged.
+
 ## Nodes
 
 **`deploy_service`** (level 2), one per service of a compose file's

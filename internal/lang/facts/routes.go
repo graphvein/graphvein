@@ -321,11 +321,17 @@ func FunctionLength(params []RouteParam) int {
 type URLBinding struct {
 	Value                     RouteExpr
 	Constant, Single, Mutated bool
-	Escaped                   bool         `json:",omitempty"`
-	Leaked                    bool         `json:",omitempty"`
-	Aliased                   []MemberPath `json:",omitempty"`
-	Offset                    int
-	Helper                    *URLHelper `json:",omitempty"`
+	// Reassigned marks a binding (any binding, not only a helper's) that
+	// a write site of rows PW-1, PW-2, PW-3, PW-5 or PW-6 names: an
+	// assignment, compound assignment, update, destructuring target or
+	// for-in/of head without let/const. The TypeScript composed authority
+	// (row OB-A5) reads a `let` or `var` host only without it.
+	Reassigned bool         `json:",omitempty"`
+	Escaped    bool         `json:",omitempty"`
+	Leaked     bool         `json:",omitempty"`
+	Aliased    []MemberPath `json:",omitempty"`
+	Offset     int
+	Helper     *URLHelper `json:",omitempty"`
 	// Incremental marks a `let` binding whose every write appends to it
 	// (row QM-1 of docs/extract/clients.md, "Query-only changes keep the
 	// path (T087 QM)"): `u += S`, `u = u + S` or `u = `${u}S...``, outside

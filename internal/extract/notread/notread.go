@@ -152,20 +152,9 @@ var Frameworks = []Framework{
 	{"FN-F68", ecosystemGo, "github.com/ThinkInAIXYZ/go-mcp", "go-mcp", AreaMCP},
 	{"FN-F69", ecosystemCargo, "rust-mcp-sdk", "rust-mcp-sdk", AreaMCP},
 	// ADR 0103 Revision 3: the libraries the T104 language families were
-	// to read. The families are not merged, so these are found, not read;
-	// a family that merges moves its packages to Read in the same change
-	// (Go retired FN-F80..FN-F82, TypeScript FN-F70..FN-F74).
-	{"FN-F75", ecosystemPython, "click", "Click", AreaCLI},
-	{"FN-F76", ecosystemPython, "typer", "Typer", AreaCLI},
-	{"FN-F77", ecosystemPython, "mcp", "MCP Python SDK", AreaMCP},
-	{"FN-F78", ecosystemPython, "fastmcp", "FastMCP (Python)", AreaMCP},
-	{"FN-F79", ecosystemPython, "fastmcp-slim", "FastMCP (Python)", AreaMCP},
-	{"FN-F83", ecosystemCargo, "clap", "clap", AreaCLI},
-	{"FN-F84", ecosystemCargo, "clap_derive", "clap", AreaCLI},
-	{"FN-F85", ecosystemCargo, "clap_builder", "clap", AreaCLI},
-	{"FN-F86", ecosystemCargo, "rmcp", "rmcp", AreaMCP},
-	{"FN-F87", ecosystemCargo, "rmcp-macros", "rmcp", AreaMCP},
-	{"FN-F88", ecosystemPython, "typer-slim", "Typer", AreaCLI},
+	// to read moved to Read as each family merged (Go retired
+	// FN-F80..FN-F82, TypeScript FN-F70..FN-F74, Python FN-F75..FN-F79
+	// and FN-F88, Rust FN-F83..FN-F87).
 }
 
 // Read lists, per ecosystem, the packages whose framework a Graphvein
@@ -175,10 +164,11 @@ var Read = map[string][]string{
 	ecosystemNPM: {"express", "express-promise-router", "next", "@angular/core", "@angular/router", "@angular/common", "@tauri-apps/api", "axios", "swr",
 		"@hey-api/client-fetch", "orval", "@supabase/supabase-js", "prisma", "@prisma/client", "drizzle-orm", "drizzle-kit", "sequelize", "typeorm", "@nestjs/typeorm",
 		"commander", "@commander-js/extra-typings", "yargs", "@modelcontextprotocol/sdk", "@modelcontextprotocol/server"},
-	ecosystemPython: {"fastapi", "starlette", "sqlmodel", "sqlalchemy", "alembic", "pydantic"},
+	ecosystemPython: {"fastapi", "starlette", "sqlmodel", "sqlalchemy", "alembic", "pydantic", "click", "typer", "typer-slim", "mcp", "fastmcp",
+		"fastmcp-slim"},
 	ecosystemGo: {"github.com/go-chi/chi", "github.com/gin-gonic/gin", "github.com/labstack/echo/v4", "github.com/gorilla/mux", "gorm.io/gorm", "github.com/jinzhu/gorm",
 		"github.com/spf13/cobra", "github.com/modelcontextprotocol/go-sdk", "github.com/mark3labs/mcp-go"},
-	ecosystemCargo: {"axum", "tauri", "diesel", "sqlx"},
+	ecosystemCargo: {"axum", "tauri", "diesel", "sqlx", "clap", "clap_derive", "clap_builder", "rmcp", "rmcp-macros"},
 }
 
 // Entry is one declared package of the table in a manifest, as stored in

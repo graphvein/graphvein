@@ -73,6 +73,29 @@ type ModuleResolver struct {
 	// skipped or dropped files; directories with a trailing "/"), set by
 	// WithUnread. Only the CommonJS loader rows read it (Unread).
 	unread map[string]bool
+	// generated holds the configurations SvelteKit generates and the
+	// repository does not hold (rows SK-1..SK-6), by path; TS-C1 reads
+	// them as scanned configurations, only through `extends`.
+	generated map[string][]byte
+}
+
+// ResolverOption sets an input of the resolver that is not scanned
+// source.
+type ResolverOption func(*resolverInputs)
+
+type resolverInputs struct {
+	svelteKit       map[string]SvelteKitFile
+	svelteKitUnread []string
+}
+
+// WithSvelteKit gives the resolver the readings of the SvelteKit
+// configuration files (SvelteKitConfigFiles, ReadSvelteKitFile) and the
+// entries on disk the scanner did not read, from which it writes the
+// configurations `svelte-kit sync` generates (docs/lang/typescript-sveltekit.md).
+func WithSvelteKit(files map[string]SvelteKitFile, unread []string) ResolverOption {
+	return func(in *resolverInputs) {
+		in.svelteKit, in.svelteKitUnread = files, unread
+	}
 }
 
 // WithUnread records the entries on disk that are not in the inventory:
@@ -111,9 +134,20 @@ func (r *ModuleResolver) Unread(p string) (string, bool) {
 }
 
 // NewModuleResolver rereads the scanned metadata on every relink, including replay.
-func NewModuleResolver(files map[string]Facts, sources map[string][]byte) *ModuleResolver {
+func NewModuleResolver(files map[string]Facts, sources map[string][]byte, options ...ResolverOption) *ModuleResolver {
+	var in resolverInputs
+	for _, o := range options {
+		o(&in)
+	}
 	r := &ModuleResolver{files: files, sources: sources, configs: map[string]moduleConfig{}, badConfigs: map[string]bool{}, fileConfigs: map[string]moduleConfig{}, tsConfigs: map[string]*tsConfig{}, governed: map[string]governedFile{}, packageJSONs: map[string]parsedJSON{}, modules: map[string]ModuleResolution{}, exports: map[string]ExportBinding{}}
 	r.inventory = facts.Paths(files)
+	if in.svelteKit != nil {
+		unread := map[string]bool{}
+		for _, p := range in.svelteKitUnread {
+			unread[p] = true
+		}
+		r.svelteKitConfigs(in.svelteKit, unread)
+	}
 	loaded := map[string]bool{}
 	for _, file := range r.inventory {
 		source, ok := sources[file]

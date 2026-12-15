@@ -61,6 +61,7 @@ const KIND_ICON: Record<string, LucideIcon> = {
   mcp_server: Bot,
   docs_site: BookOpen,
   package: Package,
+  deploy_service: Container,
   unknown: FileQuestion,
 };
 
@@ -362,6 +363,36 @@ function CardMarkers({ c }: { c: Component }) {
         {short.join(" · ")}
       </span>
     </div>
+  );
+}
+
+/** ExternalCard is a CE9 card: one external host the repository's
+ * server-side calls reach, styled as outside the repository (muted, like
+ * another repository's card). */
+function ExternalCard({ node, dim, selected }: { node: Extract<MapNode, { type: "external" }>; dim: boolean; selected: boolean }) {
+  const a = useMapActions();
+  const x = node.system;
+  const callers = x.callers.length;
+  return (
+    <Frame id={node.id} name={`External system ${x.host}`} dim={dim} selected={selected} muted onSelect={() => { a.selectNode(node.id); }}>
+      <Head icon={Globe} name={x.host} right="external system" tone="bg-muted text-muted-foreground" />
+      <div className="flex min-w-0 flex-wrap gap-1 overflow-hidden" style={{ maxHeight: 22 }}>
+        <Chip title="server-side calls to this host">{plural(x.calls, "call", "calls")}</Chip>
+        {x.inferred > 0 && (
+          <Chip dashed title="calls whose host rests on assumptions (an environment value, a branch the code picks)">
+            {formatCount(x.inferred)} inferred
+          </Chip>
+        )}
+        {x.declared > 0 && (
+          <Chip dashed title="calls you declared go to an external service (graphvein.yaml clients.external_bases); change or remove the answer in Couldn't read">
+            <span data-testid="external-declared">{formatCount(x.declared)} declared by you</span>
+          </Chip>
+        )}
+      </div>
+      <div className="truncate text-xs text-muted-foreground">
+        from {plural(callers, "component", "components")} · {x.facts > 0 && x.inferred === 0 ? "literal host (fact)" : x.facts === 0 ? "host inferred" : "literal and inferred hosts"}
+      </div>
+    </Frame>
   );
 }
 
@@ -744,6 +775,9 @@ export function MapCard({ data }: NodeProps<CardNode>) {
       break;
     case "database":
       body = <DatabaseCard node={n} dim={dim} selected={selected} />;
+      break;
+    case "external":
+      body = <ExternalCard node={n} dim={dim} selected={selected} />;
       break;
     case "repository":
       body = <RepositoryCard node={n} dim={dim} selected={selected} />;

@@ -1,0 +1,11 @@
+name: order
+virtual_hosts:
+- name: all
+  domains: ["*"]
+  routes:
+  - {match: {path: "/exact"}, route: {cluster: c1}}
+  - {match: {prefix: "/api/v1"}, route: {cluster: c2}}
+  - {match: {prefix: "/api"}, route: {cluster: c3}}
+  - {match: {prefix: "/Other", case_sensitive: false}, route: {cluster: c4}}
+  - {match: {prefix: "/feature"}, route: {cluster: c5}}
+  - {match: {prefix: "/"}, route: {cluster: c6}}

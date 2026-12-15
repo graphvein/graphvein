@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/graphvein/graphvein/internal/extract/outbound"
 	"net/http"
 	"net/url"
 	"path"
@@ -130,6 +131,7 @@ var unreadRows = []unreadRow{
 	{"CR-42", "mounts not resolved", "TestUnreadGapDiagnostics"},
 	{"CR-43", "structure not read", "TestUnreadGapDiagnostics"},
 	{"CR-44", "route paths withheld", "TestUnreadGapDiagnostics"},
+	{"CR-45", "calls with a path sent as written", "TestUnreadPathAsSent"},
 	{"D", "default", "TestUnreadSynthetic"},
 }
 
@@ -344,6 +346,19 @@ type routerFormsFile struct {
 type unreadClientCalls struct {
 	Dynamic unreadList[unreadCall] `json:"dynamic"`
 	Wrapper unreadList[unreadCall] `json:"wrapper"`
+	// PathAsSent are the calls whose path the client sends as written
+	// with `//` or a dot segment (row CR-45, row OB-A10 of the outbound
+	// HTTP contract): which route receives it is the server's handling,
+	// which Graphvein does not read, so no link and no question.
+	PathAsSent unreadList[unreadPathCall] `json:"path_as_sent"`
+}
+
+// unreadPathCall is one call of row CR-45: the reason and the path sent
+// (the example the page shows).
+type unreadPathCall struct {
+	unreadCall
+	Reason string `json:"reason"`
+	Path   string `json:"path"`
 }
 
 type unreadCall struct {
@@ -532,7 +547,7 @@ func emptyUnread(repository string, req unreadRequest, reason string) unreadResp
 		RoutePaths: unreadRoutePaths{Document: missingPart(reason), Unplaced: listOf[unplacedRoute](nil, req.limit), Mounts: listOf[unreadMount](nil, req.limit),
 			Dynamic: listOf[dynamicPattern](nil, req.limit), RouterForms: listOf[routerFormsFile](nil, req.limit),
 			Failed: listOf[dynamicPattern](nil, req.limit), MountsUnresolved: listOf[dynamicPattern](nil, req.limit), RoutesWithheld: listOf[dynamicPattern](nil, req.limit)},
-		ClientCalls: unreadClientCalls{Dynamic: listOf[unreadCall](nil, req.limit), Wrapper: listOf[unreadCall](nil, req.limit)},
+		ClientCalls: unreadClientCalls{Dynamic: listOf[unreadCall](nil, req.limit), Wrapper: listOf[unreadCall](nil, req.limit), PathAsSent: listOf[unreadPathCall](nil, req.limit)},
 		Shapes: unreadShapes{WithoutShape: listOf[unreadRoute](nil, req.limit), ShapeInvalid: listOf[unreadRoute](nil, req.limit),
 			Sections: map[string]int{}, SectionsNotRead: listOf[unreadRoute](nil, req.limit)},
 		DepthCaps: unreadDepthCaps{Routes: listOf[unreadRoute](nil, req.limit)},
@@ -721,12 +736,26 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 	if err != nil {
 		return out, err
 	}
-	var gapCalls []contract.Node
+	var gapCalls, pathCalls []contract.Node
 	for _, c := range calls {
 		if s := statusOf(c); inScope(c, req.scope) && (s == statusDynamicCall || s == statusWrapperCall) {
 			gapCalls = append(gapCalls, c)
 		}
+		if _, _, ok := pathAsSent(c); ok && inScope(c, req.scope) {
+			pathCalls = append(pathCalls, c)
+		}
 	}
+	sort.Slice(pathCalls, func(i, j int) bool { return lessBySite(pathCalls[i], pathCalls[j]) })
+	pathOwners, err := rd.owners(identities(pathCalls))
+	if err != nil {
+		return out, err
+	}
+	var pathItems []unreadPathCall
+	for _, c := range pathCalls {
+		reason, path, _ := pathAsSent(c)
+		pathItems = append(pathItems, unreadPathCall{unreadCall: unreadCall{ID: c.Identity, Name: c.Name, Status: statusOf(c), Owner: pathOwners[c.Identity], File: c.File, Line: lineOf(c), IDE: ideOf(c)}, Reason: reason, Path: path})
+	}
+	out.ClientCalls.PathAsSent = listOf(pathItems, req.limit)
 	sort.Slice(gapCalls, func(i, j int) bool { return lessBySite(gapCalls[i], gapCalls[j]) })
 	owners, err := rd.owners(identities(gapCalls))
 	if err != nil {
@@ -1109,6 +1138,7 @@ const (
 	countFormFilesNotCount  = "router_form_files_not_counted"
 	countDynamicCalls       = "dynamic_calls"
 	countWrapperCalls       = "wrapper_calls"
+	countPathAsSent         = "calls_path_as_sent"
 	countRoutesWithoutShape = "routes_without_shape"
 	countShapeInvalid       = "routes_shape_invalid"
 	countSectionsNotRead    = "routes_with_sections_not_read"
@@ -1159,6 +1189,7 @@ func countsOf(r unreadResponse) map[string]*int {
 	set(countFormFilesNotCount, indexed && r.RoutePaths.FormFilesNotCounted != nil, deref(r.RoutePaths.FormFilesNotCounted))
 	set(countDynamicCalls, indexed, r.ClientCalls.Dynamic.Total)
 	set(countWrapperCalls, indexed, r.ClientCalls.Wrapper.Total)
+	set(countPathAsSent, indexed, r.ClientCalls.PathAsSent.Total)
 	set(countRoutesWithoutShape, indexed, r.Shapes.WithoutShape.Total)
 	set(countShapeInvalid, indexed, r.Shapes.ShapeInvalid.Total)
 	set(countSectionsNotRead, indexed, r.Shapes.SectionsNotRead.Total)
@@ -1246,4 +1277,36 @@ func (h unreadProjectHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) 
 		}
 	}
 	answer(w, r, h.ps.opt, body, err)
+}
+
+// pathAsSent reports a call (any language, browser or server side) whose
+// path, or one of its alternatives', is unplaced because the client sends
+// it with `//` or a dot segment (row CR-45): the reason and the path.
+func pathAsSent(c contract.Node) (string, string, bool) {
+	match := func(m map[string]any) (string, string, bool) {
+		r, _ := m["unplaced_reason"].(string)
+		if r != outbound.ReasonPathDoubleSlash && r != outbound.ReasonPathDotSegment {
+			return "", "", false
+		}
+		t, _ := m["template"].(string)
+		return r, t, true
+	}
+	for _, e := range anyList(c.Attributes["paths"]) {
+		if m, ok := e.(map[string]any); ok {
+			if r, t, ok := match(m); ok {
+				return r, t, true
+			}
+		}
+	}
+	if r, _, ok := match(c.Attributes); ok {
+		for _, e := range anyList(c.Attributes["paths"]) {
+			if m, ok := e.(map[string]any); ok {
+				if t, _ := m["template"].(string); t != "" {
+					return r, t, true
+				}
+			}
+		}
+		return r, "", true
+	}
+	return "", "", false
 }

@@ -55,7 +55,14 @@ fails:
 | `testdata/golden/` | the fixture's generated output; update with `go test -run TestFixtureGolden -update` and review the diff |
 
 To swap the hero or add gallery images, add the file to `media/` with its
-manifest entry and change `hero` or `gallery` in `content/media.json`. A
+manifest entry and change `hero` or `gallery` in `content/media.json`.
+The hero can be a clip: `hero_video` names a WebM and an MP4 file of
+`media/`, each with an entry of kind `video`, and `hero` its poster (a
+screenshot entry without a dark twin, since the clip has one theme). The
+page shows the poster at once; `site.js` adds the video's sources, WebM
+first, only when the reader has not asked for reduced motion, Save-Data
+is off and the connection is not 2g or 3g, and `scripts/check-site.sh`
+checks both cases. A
 feature page names its screenshots in `content/features.json`. After
 adding or retaking a screenshot, run `python3 site/tools/webp.py` (the
 build fails until then): pages serve the WebP copies at 800, 1200 and

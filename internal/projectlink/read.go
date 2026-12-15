@@ -19,7 +19,7 @@ var linkKinds = []string{"route", "client_call", "api_operation"}
 // transaction across members; ReplaceProjectLinks refuses the result with
 // store.ErrProjectStale when a member was published in between.
 func Read(ctx context.Context, st store.Store, project config.Project, manifestHash string) (Input, error) {
-	in := Input{Project: project.Name, ManifestHash: manifestHash}
+	in := Input{Project: project.Name, ManifestHash: manifestHash, Deployment: NewDeploymentLoader(project)}
 	repos, err := st.Repositories(ctx)
 	if err != nil {
 		return in, fmt.Errorf("reading the repositories of project %s: %w", project.Name, err)

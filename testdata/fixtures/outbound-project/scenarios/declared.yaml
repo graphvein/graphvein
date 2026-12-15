@@ -1,0 +1,11 @@
+version: 1
+name: outbound-project-declared
+members:
+  - repository: shop
+    path: shop
+    consumes:
+      - repository: billing
+        select:
+          bases: [LEDGER_URL]
+  - repository: billing
+    path: billing

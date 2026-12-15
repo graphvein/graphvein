@@ -39,7 +39,7 @@ globalThis.setTimeout = (f) => { f(); return 0; };
 // setInterval runs its function once (a code string throws, as above).
 globalThis.setInterval = (f) => { f(); return 0; };
 
-for (const file of ['importer.ts', 'spread.ts', 'methods.ts', 'env.ts', 'urls.ts', 'ns.ts', 'patterns.ts', 'table.ts', 'escape.ts', 'evaluated.ts', 'constructed.ts', 'sloppy.cjs', 'escape-importer.ts', 'shared.ts', 'timers.ts', 'timers-safe.ts', 'timers-unknown.ts', 'timers-written.ts']) {
+for (const file of ['importer.ts', 'spread.ts', 'methods.ts', 'env.ts', 'urls.ts', 'ns.ts', 'patterns.ts', 'table.ts', 'escape.ts', 'evaluated.ts', 'constructed.ts', 'sloppy.cjs', 'escape-importer.ts', 'shared.ts', 'timers.ts', 'timers-safe.ts', 'timers-unknown.ts', 'timers-written.ts', 'params.ts']) {
   const mod = await import(pathToFileURL(path.join(dir, file)).href);
   for (const [name, value] of Object.entries(mod)) {
     if (typeof value !== 'function') continue;

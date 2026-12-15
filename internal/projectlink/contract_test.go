@@ -8,6 +8,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/outbound"
 	"github.com/graphvein/graphvein/internal/projectlink"
 	"github.com/graphvein/graphvein/internal/store"
 )
@@ -189,7 +190,48 @@ func rowCases() []rowCase {
 		m.Consumes = c
 		return m
 	}
+	// server is a Go call (ADR 0107) with the given status and identity.
+	server := func(identity, status string, id map[string]any, change func(a, p map[string]any)) contract.Node {
+		return callNode(identity, "GET", "/users", func(a, p map[string]any) {
+			a["library"], a["language"], a["status"], p["status"] = "net/http", "go", status, status
+			a["base_env"], a["base_expression"] = "USERS_URL", `os.Getenv("USERS_URL")`
+			a["service_identity"] = id
+			if status == "unplaced" {
+				a["unplaced_reason"] = id["reason"]
+			}
+			if change != nil {
+				change(a, p)
+			}
+		})
+	}
+	unresolvedID := map[string]any{"row": "SI-6", "reason": "env_value_not_found"}
 	cases := []rowCase{
+		{"server call external", projectlink.RowServerExternal, []projectlink.Member{member("front", server("c:ext", "external", map[string]any{"row": "SI-E1", "identity": "external_literal"}, func(a, p map[string]any) {
+			a["external_host"], a["base"], p["origin"] = "api.github.com", "none", "https://api.github.com"
+			delete(a, "base_env")
+		})), back}, "c:ext", "*"},
+		{"server call declared external", projectlink.RowServerExternal, []projectlink.Member{member("front", server("c:declext", "external", map[string]any{"row": "SI-D", "identity": "declared_external"}, func(a, p map[string]any) {
+			a["external_host"], a["declared_base"] = "USERS_URL", "USERS_URL"
+		})), back}, "c:declext", "*"},
+		{"server call declared a project member", projectlink.RowDeclaredMember, []projectlink.Member{member("front", server("c:declmember", "unplaced", map[string]any{"row": "SI-D3", "reason": "declared_member"}, func(a, p map[string]any) {
+			a["declared_base"], a["declared_service"] = "USERS_URL", "member:back"
+		})), back}, "c:declmember", "*"},
+		{"server call through a declared helper", projectlink.RowInRepository, []projectlink.Member{member("front", server("c:helper", "wrapper", map[string]any{}, func(a, p map[string]any) {
+			a["declared_request_helper"] = "function:svc/http.py#fetch"
+		})), back}, "c:helper", "*"},
+		{"server call through a gateway", projectlink.RowServerGateway, []projectlink.Member{member("front", server("c:gw", "unplaced", map[string]any{"row": "SI-G4", "reason": "gateway_not_read", "gateway": "web"}, nil)), back}, "c:gw", "*"},
+		{"server call unplaced, catch-all route: no suggestion", projectlink.RowServerUnplaced, []projectlink.Member{member("front", server("c:catch", "unplaced", unresolvedID, nil)), member("catchall", routeNode("route:server.ts#ANY /{rest}", "ANY", "/{rest}", ""))}, "c:catch", "*"},
+		{"server call unplaced", projectlink.RowServerUnplaced, []projectlink.Member{member("front", server("c:unpl", "unplaced", unresolvedID, nil)), back}, "c:unpl", "*"},
+		{"server call placed, linked inside its repository", projectlink.RowInRepository, []projectlink.Member{member("front", server("c:placed", "linked", map[string]any{"row": "SI-2", "endpoint": "users"}, nil)), back}, "c:placed", "*"},
+		{"server call placed, no endpoint route", projectlink.RowNoCandidate, []projectlink.Member{member("front", server("c:placednone", "unmatched", map[string]any{"row": "SI-2", "endpoint": "users"}, nil)), back}, "c:placednone", "*"},
+		// A TypeScript call the indexer proved server-side (row OB-TS5):
+		// unplaced, never PL-L1 by its path; browser code keeps PL-L1.
+		{"server-side TypeScript call unplaced", projectlink.RowServerUnplaced, []projectlink.Member{member("front", callNode("c:tsunpl", "GET", "/users", func(a, p map[string]any) {
+			a["language"], a["server_side"], a["status"], p["status"] = "typescript", "route_file", "unplaced", "unplaced"
+			a["base_env"], a["service_identity"], a["unplaced_reason"] = "USERS_URL", unresolvedID, "env_value_not_found"
+		})), back}, "c:tsunpl", "*"},
+		{"browser TypeScript call keeps PL-L1", projectlink.RowCallDefault, []projectlink.Member{member("front", callNode("c:tsbrowser", "GET", "/users", nil)), back}, "c:tsbrowser", "*"},
+		{"server call declared through bases", projectlink.RowCallSelector, []projectlink.Member{consumes(member("front", server("c:decl", "unplaced", unresolvedID, nil)), config.Consume{Repository: "back", Select: config.Selector{Bases: []string{"USERS_URL"}}}), back}, "c:decl", "*"},
 		{"own linked call", projectlink.RowInRepository, []projectlink.Member{member("front", callNode("c:linked", "GET", "/users", func(a, p map[string]any) { a["status"], p["status"] = "linked", "linked" })), back}, "c:linked", "*"},
 		{"wrapper site", projectlink.RowInRepository, []projectlink.Member{member("front", callNode("c:wrapper", "GET", "/users", func(a, p map[string]any) { a["status"] = "wrapper" })), back}, "c:wrapper", "*"},
 		{"own ambiguous operation", projectlink.RowInRepository, []projectlink.Member{member("front", operationNode("o:amb", "GET", "/users", "ambiguous")), back}, "o:amb", "*"},
@@ -363,6 +405,9 @@ func TestRowCases(t *testing.T) {
 			if found[0].Status != want.Status {
 				t.Fatalf("status %s, want %s", found[0].Status, want.Status)
 			}
+			if (c.source == "c:declext" || c.source == "c:declmember") && !strings.Contains(found[0].Reason, "declared by you") {
+				t.Errorf("a declared external call says so: %q", found[0].Reason)
+			}
 			links := 0
 			for _, l := range result.Set.Links {
 				if l.Source.Identity == c.source && (c.template == "*" || l.Attributes["template"] == c.template) {
@@ -378,6 +423,10 @@ func TestRowCases(t *testing.T) {
 			covered[c.row] = true
 		})
 	}
+	// PL-L8 across members reads the project's deployment files from
+	// disk: its case is TestAcrossMembersRow (and the two-repository
+	// fixture of the store's TestOutboundRepos).
+	covered[projectlink.RowAcrossMembers] = acrossMembersCase(t)
 	for _, r := range projectlink.Rows {
 		if !covered[r.ID] {
 			t.Errorf("row %s has no case", r.ID)
@@ -497,5 +546,44 @@ func TestLinkDetails(t *testing.T) {
 	}
 	if len(result.Set.Links) != 0 {
 		t.Fatalf("ambiguity linked: %+v", result.Set.Links)
+	}
+}
+
+// TestServerValues keeps the outbound contract's stored values the pass
+// reads equal to the package outbound's.
+func TestServerValues(t *testing.T) {
+	got := projectlink.ServerValues()
+	want := []string{outbound.CallStatusExternal, outbound.CallStatusUnplaced, outbound.RowGatewayNotRead, outbound.ReasonBaseNotRead}
+	if strings.Join(got, ",") != strings.Join(want, ",") {
+		t.Errorf("server values %v, outbound %v", got, want)
+	}
+}
+
+// TestServerSuggestion checks the suggested target of PL-R14: the one
+// project route the path matches, never a catch-all, never a link.
+func TestServerSuggestion(t *testing.T) {
+	call := func(id string) contract.Node {
+		return callNode(id, "GET", "/users", func(a, p map[string]any) {
+			a["library"], a["language"], a["status"], p["status"] = "net/http", "go", "unplaced", "unplaced"
+			a["base_env"], a["service_identity"] = "USERS_URL", map[string]any{"row": "SI-6", "reason": "env_value_not_found"}
+		})
+	}
+	for _, c := range []struct {
+		name  string
+		route contract.Node
+		want  int
+	}{
+		{"literal route", routeNode("route:server.ts#GET /users", "GET", "/users", ""), 1},
+		{"catch-all", routeNode("route:server.ts#ANY /{rest}", "ANY", "/{rest}", ""), 0},
+	} {
+		result := projectlink.Link(projectlink.Input{Project: "p", ManifestHash: "sha256:m", Members: []projectlink.Member{member("front", call("c:s")), member("back", c.route)}})
+		if len(result.Set.Links) != 0 {
+			t.Errorf("%s: links %+v", c.name, result.Set.Links)
+		}
+		for _, o := range result.Outcomes {
+			if o.Source.Identity == "c:s" && (o.Row != projectlink.RowServerUnplaced || len(o.Candidates) != c.want) {
+				t.Errorf("%s: %+v", c.name, o)
+			}
+		}
 	}
 }

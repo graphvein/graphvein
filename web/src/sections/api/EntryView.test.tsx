@@ -34,6 +34,21 @@ function summaryOf(golden: unknown): { s: EntrySummary; assumptions: ReturnType<
   return { s, assumptions: r.assumptions, premise: r.premise };
 }
 
+// A mixed repository whose Rust code no family read (as before the Rust
+// family merged, ADR 0103 Revision 6): the fields the summary carries
+// while a language of the repository is not read (row EF-36). With every
+// family's language read the goldens carry none, so the tests of the
+// partial presentation add them.
+function withPartial(golden: unknown): unknown {
+  const g = structuredClone(golden) as { transports: Record<string, unknown>[] };
+  const t = g.transports[0];
+  if (t === undefined) throw new Error("no transport in the golden");
+  t.languages_read = ["go", "python", "typescript"];
+  t.languages_not_read = ["rust"];
+  t.partial = "CLI commands are read in Go and Python and TypeScript and JavaScript code only: this repository's Rust code is not read for them, so the list may be incomplete";
+  return g;
+}
+
 const noClient: EntryClient = { entry: () => new Promise(() => undefined) };
 
 function renderView(golden: unknown, sub: "facts" | "inferred" = "facts", onSub = vi.fn(), client: EntryClient = noClient, selected: string | null = null) {
@@ -46,6 +61,11 @@ function renderView(golden: unknown, sub: "facts" | "inferred" = "facts", onSub 
 afterEach(() => {
   window.localStorage.clear();
 });
+
+/** marker is a row's marker icon of one kind (T117 A'), or null. */
+function marker(row: Element, kind: string): Element | null {
+  return row.querySelector(`[data-marker="${kind}"]`);
+}
 
 describe("CLI and MCP tools tabs", () => {
   it("EF-100: a tab per listed transport with the fact count and +M inferred", () => {
@@ -68,8 +88,11 @@ describe("CLI and MCP tools tabs", () => {
     // Overview's line and the API's program_count).
     expect(within(strip).getByTestId("strip-count-cli").textContent).toBe("program entry-tool with 2 commands cobra");
     expect(within(strip).getByTestId("strip-inferred-cli").textContent).toBe("+ 2 inferred (assumptions shown)");
-    expect(within(strip).getByTestId("strip-refined-cli").textContent).toBe("1 with inferred details");
-    expect(strip.textContent).toContain("callers not modelled: invoked from outside the repository");
+    // One program: its group legend counts the inferred details and the
+    // flags, so the strip does not repeat them (T117 A').
+    expect(within(strip).queryByTestId("strip-refined-cli")).toBeNull();
+    expect(strip.textContent).not.toContain("hidden");
+    expect(within(strip).getByTestId("strip-count-cli").getAttribute("title")).toContain("callers not modelled: invoked from outside the repository");
     expect(strip.textContent).not.toMatch(/never called/);
     expect(within(strip).queryByTestId("strip-partial-cli")).toBeNull();
   });
@@ -77,18 +100,24 @@ describe("CLI and MCP tools tabs", () => {
   it("EF-128: the strip states the standing premise once, under the tab header, for fact and inferred records alike", () => {
     renderView(cliAll);
     const strip = screen.getByTestId("strip-cli");
-    expect(within(strip).getByTestId("strip-premise-cli").textContent).toBe(
-      "Assumes the committed program is valid for the runtime that starts it: it parses, its modules resolve and load, and its build and launch options are valid. (EP-1)",
+    // One line (T117 A'): the short form and the id; the full sentence in
+    // its tooltip and its details.
+    const premise = within(strip).getByTestId("strip-premise-cli");
+    const summary = premise.querySelector("summary");
+    expect(summary?.textContent).toBe("Assumes the program is valid for its runtime (EP-1)");
+    expect(summary?.getAttribute("title")).toContain(
+      "Assumes the committed program is valid for the runtime that starts it: it parses, its modules resolve and load, and its build and launch options are valid.",
     );
+    expect(premise.textContent).toContain("its build and launch options are valid.");
     expect(screen.getAllByText(/Assumes the committed program is valid/)).toHaveLength(1);
     expect(screen.getAllByTestId("entry-row").every((r) => !r.textContent.includes("EP-1"))).toBe(true);
   });
 
   it("EF-101: a mixed repository's strip says which code its list leaves out (EF-36)", () => {
-    renderView(cliMixed);
+    renderView(withPartial(cliMixed));
     const partial = within(screen.getByTestId("strip-cli")).getByTestId("strip-partial-cli");
     expect(partial.textContent).toBe(
-      "CLI commands are read in Go and TypeScript and JavaScript code only: this repository's Python, Rust code is not read for them, so the list may be incomplete.",
+      "CLI commands are read in Go and Python and TypeScript and JavaScript code only: this repository's Rust code is not read for them, so the list may be incomplete.",
     );
   });
 
@@ -98,8 +127,11 @@ describe("CLI and MCP tools tabs", () => {
     const rows = screen.getAllByTestId("entry-row");
     expect(rows.map((r) => r.getAttribute("data-tier"))).toEqual(["fact", "fact", "fact"]);
     expect(screen.getByTestId("sub-facts").getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByText("1 has inferred details; 2 more hold only under assumptions: see Inferred.")).toBeTruthy();
     fireEvent.click(screen.getByTestId("sub-inferred"));
+    expect(onSub).toHaveBeenCalledWith("inferred");
+    // The legend's "see Inferred" opens the sub-tab too.
+    onSub.mockClear();
+    fireEvent.click(screen.getByTestId("legend-see-inferred"));
     expect(onSub).toHaveBeenCalledWith("inferred");
     const hash = apiHash({ ...DEFAULT_PARAMS, transport: "cli", sub: "inferred" });
     expect(hash).toBe("#/api?transport=cli&sub=inferred");
@@ -107,12 +139,16 @@ describe("CLI and MCP tools tabs", () => {
     expect(apiHash({ ...DEFAULT_PARAMS, transport: "cli" })).toBe("#/api?transport=cli");
   });
 
-  it("EF-102: the captions say plainly what each list holds", () => {
-    renderView(mcpFacts);
-    expect(screen.getByText("Every record here is proven from the code.")).toBeTruthy();
+  it("EF-102: the sub-tabs carry no note; each group's legend says what its rows hold", () => {
+    renderView(cliAll);
+    expect(screen.queryByText(/see Inferred\.$/)).toBeNull();
+    const legend = within(screen.getAllByTestId("fact-group")[0] as HTMLElement).getByTestId("marker-legend");
+    expect(legend.textContent).toContain("more known if an assumption holds · 1");
+    expect(legend.textContent).toContain("hidden from --help · 1 of 2");
     cleanup();
     renderView(cliAll, "inferred");
-    expect(screen.getByText("Everything here holds only under the assumptions it names.")).toBeTruthy();
+    expect(screen.queryByText("Everything here holds only under the assumptions it names.")).toBeNull();
+    expect(screen.getAllByTestId("inferred-group-header")[0]?.textContent).toContain("Holds if");
   });
 
   it("EF-103: the Inferred sub-tab groups by evidence band, the weakest last, then by assumption", () => {
@@ -160,9 +196,14 @@ describe("CLI and MCP tools tabs", () => {
     expect(serve.textContent).toContain("serve");
     expect(serve.textContent).toContain("(s)");
     expect(serve.textContent).toContain("runServe()");
+    // Flags are markers (T117 A'): an icon with the full text as its
+    // accessible name, in the list's fixed column.
     const api = rows[2] as HTMLElement;
-    expect(api.textContent).toContain("hidden");
-    expect(api.textContent).toContain("conditional");
+    expect(marker(api, "hidden")?.getAttribute("aria-label")).toContain("Hidden: registered but left out of the program's help");
+    expect(marker(api, "conditional")?.getAttribute("aria-label")).toContain("Conditional");
+    // A row without a marker the list uses keeps an empty slot.
+    expect(serve.querySelector('[data-marker-gap="hidden"]')).not.toBeNull();
+    expect(within(serve).getAllByTestId("marker-slots")[0]?.children.length).toBe(within(api).getAllByTestId("marker-slots")[0]?.children.length);
   });
 
   it("EF-106: a tool row is grouped by server file with its title and stored hints", () => {
@@ -172,18 +213,17 @@ describe("CLI and MCP tools tabs", () => {
     const rows = within(group).getAllByTestId("entry-row");
     expect(rows[0]?.textContent).toContain("search");
     expect(rows[0]?.textContent).toContain("Search");
-    expect(rows[0]?.textContent).toContain("read-only");
-    expect(rows[1]?.textContent).toContain("destructive");
-    expect(rows[1]?.textContent).toContain("changed at run time");
+    expect(marker(rows[0] as HTMLElement, "read_only")?.getAttribute("aria-label")).toContain("Read-only hint");
+    expect(marker(rows[1] as HTMLElement, "destructive")?.getAttribute("aria-label")).toContain("Destructive hint");
+    expect(marker(rows[1] as HTMLElement, "runtime_changed")?.getAttribute("aria-label")).toContain("Changed at run time");
   });
 
   it("EF-107: an inferred row has one assumption chip with the texts in its tooltip", () => {
     renderView(cliAll, "inferred");
     const exportRow = screen.getAllByTestId("entry-row").find((r) => r.textContent.includes("entry-tool export")) as HTMLElement;
-    const exportChip = within(exportRow).getByTestId("assumption-chip");
-    expect(exportChip.textContent).toBe("if library version as read +1");
-    expect(exportChip.getAttribute("title")).toContain("EA-6: Nothing outside the repository changes the program's arguments");
-    expect(exportChip.getAttribute("aria-label")).toContain("Inferred, holds only if:");
+    const exportMark = marker(exportRow, "assumption");
+    expect(exportMark?.getAttribute("aria-label")).toContain("EA-6: Nothing outside the repository changes the program's arguments");
+    expect(exportMark?.getAttribute("aria-label")).toMatch(/^Holds only if:/);
     expect(exportRow.getAttribute("data-tier")).toBe("inferred");
     const mcp = summaryOf(mcpInferred);
     expect(mcp.s.endpoints.map((r) => r.tier)).toEqual(["inferred", "inferred"]);
@@ -198,10 +238,9 @@ describe("CLI and MCP tools tabs", () => {
     const api = screen.getAllByTestId("entry-row").find((r) => r.getAttribute("data-entry")?.endsWith("CLI%20serve%20api")) as HTMLElement;
     expect(api.getAttribute("data-tier")).toBe("fact");
     // The fact parts as the fact tier states them: still conditional.
-    expect(api.textContent).toContain("conditional");
-    expect(within(api).getByTestId("refined-marker").textContent).toBe("inferred details");
-    expect(within(api).getByTestId("refined-marker").getAttribute("title")).toContain("always registered");
-    expect(within(api).queryByTestId("assumption-chip")).toBeNull();
+    expect(marker(api, "conditional")).not.toBeNull();
+    expect(marker(api, "refined")?.getAttribute("aria-label")).toContain("always registered");
+    expect(marker(api, "assumption")).toBeNull();
     expect(screen.queryByTestId("refinement-row")).toBeNull();
   });
 
@@ -214,23 +253,26 @@ describe("CLI and MCP tools tabs", () => {
     const refined = within(parts[0] as HTMLElement).getByTestId("refinement-row");
     expect(refined.textContent).toContain("entry-tool serve api");
     expect(within(refined).getByTestId("refinement-words").textContent).toBe("always registered");
-    expect(within(refined).getByTestId("assumption-chip").textContent).toBe("if calls not followed return normally");
+    expect(marker(refined, "assumption")?.getAttribute("aria-label")).toContain("EA-5");
   });
 
   it("EF-127: the inferred-only note of a language without a fact tier says how its records are shown", () => {
-    // TypeScript and JavaScript have no fact tier (developer decision
-    // 2026-12-10): their records are not ones the fact tier left out.
-    const ts = structuredClone(cliAll) as { transports: { endpoints: { framework: string | null }[] }[] };
-    for (const e of ts.transports[0]?.endpoints ?? []) e.framework = "commander";
-    renderView(ts, "inferred");
-    const only = screen.getAllByTestId("inferred-part").filter((p) => p.getAttribute("data-part") === "only");
-    expect(only.length).toBeGreaterThan(0);
-    for (const p of only) {
-      const note = within(p).getByTestId("inferred-part-header").textContent;
-      expect(note).toContain(NO_FACT_TIER_NOTE);
-      expect(note).not.toContain("does not claim these at all");
+    // TypeScript, JavaScript and Python have no fact tier (developer
+    // decision 2026-12-10): their records are not ones the fact tier left
+    // out.
+    for (const framework of ["commander", "typer"]) {
+      const ts = structuredClone(cliAll) as { transports: { endpoints: { framework: string | null }[] }[] };
+      for (const e of ts.transports[0]?.endpoints ?? []) e.framework = framework;
+      renderView(ts, "inferred");
+      const only = screen.getAllByTestId("inferred-part").filter((p) => p.getAttribute("data-part") === "only");
+      expect(only.length).toBeGreaterThan(0);
+      for (const p of only) {
+        const note = within(p).getByTestId("inferred-part-header").textContent;
+        expect(note).toContain(NO_FACT_TIER_NOTE);
+        expect(note).not.toContain("does not claim these at all");
+      }
+      cleanup();
     }
-    cleanup();
     // Go records keep the fact tier's note.
     renderView(cliAll, "inferred");
     for (const p of screen.getAllByTestId("inferred-part").filter((x) => x.getAttribute("data-part") === "only")) {
@@ -314,9 +356,12 @@ describe("Shares code with", () => {
     for (const e of entries) expect(e.textContent).not.toMatch(/\b(CLI docs|TOOL )/);
     const tool = entries[2] as HTMLElement;
     expect(tool.textContent).toContain("MCP tool");
-    expect(tool.textContent).toContain("shares");
-    expect(tool.textContent).toContain("first shared function search()");
-    expect(tool.textContent).toContain("2 steps from this route, 2 steps from it");
+    expect(marker(tool, "shares")?.getAttribute("aria-label")).toContain("every step is a stored fact");
+    // The second line, unless every entry has the same one (then the
+    // legend says it once and the rows carry the info marker).
+    const line = tool.textContent.includes("first shared function") ? tool.textContent : (marker(tool, "shared_detail")?.getAttribute("aria-label") ?? "");
+    expect(line).toContain("first shared function search()");
+    expect(line).toContain("2 steps from this route, 2 steps from it");
   });
 
   it("EF-121: an inferred entry is dashed, italic, may share and carries its chip; fact entries are neither", () => {
@@ -324,13 +369,13 @@ describe("Shares code with", () => {
     const [inferred, ...facts] = screen.getAllByTestId("share-entry");
     expect(inferred?.getAttribute("data-tier")).toBe("inferred");
     expect(inferred?.className).toContain("border-dashed");
-    expect(inferred?.textContent).toContain("may share");
+    expect(marker(inferred as HTMLElement, "may_share")?.getAttribute("aria-label")).toMatch(/^may share: inferred/);
     expect(inferred?.querySelector(".italic")?.textContent).toBe("docs-tool docs find");
-    expect(within(inferred as HTMLElement).getByTestId("assumption-chip").textContent).toBe("if startup checks pass");
+    expect(marker(inferred as HTMLElement, "assumption")?.getAttribute("aria-label")).toContain("EA-3");
     for (const f of facts) {
       expect(f.className).not.toContain("border-dashed");
       expect(f.querySelector(".italic")).toBeNull();
-      expect(within(f).queryByTestId("assumption-chip")).toBeNull();
+      expect(marker(f, "assumption")).toBeNull();
     }
     expect(screen.queryByTestId("shares-self-inferred")).toBeNull();
   });
@@ -345,10 +390,10 @@ describe("Shares code with", () => {
     const entries = screen.getAllByTestId("share-entry");
     expect(entries.map((e) => e.getAttribute("data-entry-tier"))).toEqual(["fact", "fact", "fact"]);
     for (const e of entries) {
-      expect(e.textContent).toContain("may share");
+      expect(marker(e, "may_share")).not.toBeNull();
       expect(e.className).not.toContain("border-dashed");
       expect(e.querySelector(".italic")).toBeNull();
-      expect(within(e).queryByTestId("assumption-chip")).toBeNull();
+      expect(marker(e, "assumption")).toBeNull();
     }
     expect(entries[0]?.textContent).toContain("ANY /docs/search");
   });
@@ -423,7 +468,7 @@ describe("All tab and empty CLI and MCP tabs", () => {
     toolbar([s], []);
     expect(screen.getByRole("button", { name: /^All/ }).textContent).toBe("All3+2");
     // Nothing found while code is not read: no bare 0 on All.
-    const mixed = emptied(summaryOf(cliMixed).s);
+    const mixed = emptied(summaryOf(withPartial(cliMixed)).s);
     cleanup();
     toolbar([mixed], []);
     const all = screen.getByRole("button", { name: /^All/ });
@@ -470,12 +515,12 @@ describe("All tab and empty CLI and MCP tabs", () => {
   });
 
   it("EF-126: a tab with no fact record says where it looked, never a bare 0", () => {
-    const mixed = emptied(summaryOf(cliMixed).s);
+    const mixed = emptied(summaryOf(withPartial(cliMixed)).s);
     toolbar([mixed], [], "cli");
     const tab = screen.getByRole("button", { name: /^CLI/ });
-    expect(tab.textContent).toBe("CLInone in Go and TypeScript/JavaScript");
+    expect(tab.textContent).toBe("CLInone in Go, Python and TypeScript/JavaScript");
     expect(tab.getAttribute("data-none-found")).toBe("true");
-    expect(tab.getAttribute("title")).toBe('No CLI command found in Go and TypeScript/JavaScript code; Python and Rust code is not read for them, so this is not "none".');
+    expect(tab.getAttribute("title")).toBe('No CLI command found in Go, Python and TypeScript/JavaScript code; Rust code is not read for them, so this is not "none".');
     cleanup();
     // Every language with a family read: "none found".
     const full = emptied(summaryOf(mcpFacts).s);
@@ -509,10 +554,10 @@ describe("All tab and empty CLI and MCP tabs", () => {
   });
 
   it("EF-126: the strip of a partial tab with no fact record names the language read", () => {
-    const mixed = emptied(summaryOf(cliMixed).s);
+    const mixed = emptied(summaryOf(withPartial(cliMixed)).s);
     render(<EntryView summary={mixed} assumptions={[]} scope="production" root={null} sub="facts" onSub={vi.fn()} selected={null} onSelect={vi.fn()} reload={0} client={noClient} />);
     const count = screen.getByTestId("strip-count-cli");
-    expect(count.textContent).toBe("Command-line commands: none in Go and TypeScript/JavaScript");
+    expect(count.textContent).toBe("Command-line commands: none in Go, Python and TypeScript/JavaScript");
     expect(count.getAttribute("title")).toContain("is not read for them");
   });
 });

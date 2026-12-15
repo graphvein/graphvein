@@ -1,0 +1,14 @@
+# A second Compose project (inert name: restored as compose.second.yml)
+# that builds payment again, without user, with another orders service.
+services:
+  payment:
+    build: payment
+    environment:
+      CART_URL: http://cart:8080
+      ORDERS_URL: http://orders-v2:8080
+  cart:
+    build: cart
+    expose:
+      - "8080"
+  orders-v2:
+    build: orders

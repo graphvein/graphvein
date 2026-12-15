@@ -369,6 +369,7 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 		}
 	}
 	extractSyntax(file, source, root, &out)
+	extractEntry(file, source, root, &out)
 	if len(unread) > 0 {
 		out.Python.Unread = unread
 	}

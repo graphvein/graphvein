@@ -689,8 +689,8 @@ export const LABELS = {
    * the group has it (row 70). */
   groupAssumed: entry<{ count: number; of: number; noun: string }>({
     rows: { 70: { count: 266, of: 273, noun: "routes" } },
-    plain: (a) => ({ text: `${String(a.count)} path assumed`, title: `Path assumption on ${String(a.count)} of ${String(a.of)} ${a.noun}: named on the route, and marked on the row under the pointer or selected (flag path_assumed)` }),
-    technical: (a) => ({ text: `${String(a.count)} path_assumed`, title: `A composed path rests on an assumption on ${String(a.count)} of ${String(a.of)} ${a.noun}; marked on the row under the pointer or selected` }),
+    plain: (a) => ({ text: `path rests on an assumption · ${a.count === a.of ? "all" : `${String(a.count)} of ${String(a.of)}`}`, title: `Path assumption on ${String(a.count)} of ${String(a.of)} ${a.noun}: named on the route, and marked on every row that has it (flag path_assumed)` }),
+    technical: (a) => ({ text: `path_assumed · ${a.count === a.of ? "all" : `${String(a.count)} of ${String(a.of)}`}`, title: `A composed path rests on an assumption on ${String(a.count)} of ${String(a.of)} ${a.noun}; marked on every row that has it` }),
   }),
   /** Callers: the lead of an assumption every caller of the list carries
    * with the same text, said once above the table (row 71). */
@@ -844,6 +844,7 @@ const KIND_WORD: Record<string, string> = {
   docs_site: "Docs site",
   package: "Package",
   unassigned_files: "Unassigned files",
+  deploy_service: "Deploy service",
   unknown: "Kind unknown",
 };
 

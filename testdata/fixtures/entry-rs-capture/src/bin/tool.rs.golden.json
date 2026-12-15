@@ -1,0 +1,96 @@
+{
+  "Bin": true,
+  "Funcs": [
+    {
+      "BlockSpans": [
+        [
+          2,
+          0,
+          4,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "helper::start"
+            }
+          },
+          "Hash": "sha256:be701fd270b14218f45f3841053479d1e83a7b1fe4d63c493c5541e385a2a466",
+          "Span": [
+            3,
+            4,
+            3,
+            19
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            3,
+            4,
+            3,
+            19
+          ]
+        }
+      ],
+      "Item": 1,
+      "Kind": "function",
+      "Name": "main",
+      "Span": [
+        2,
+        0,
+        4,
+        1
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "helper::start",
+          "Span": [
+            3,
+            4,
+            3,
+            17
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "bin",
+  "Items": [
+    {
+      "Kind": "fn",
+      "Name": "main",
+      "Record": 1,
+      "Span": [
+        2,
+        0,
+        4,
+        1
+      ]
+    }
+  ],
+  "Main": true
+}

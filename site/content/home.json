@@ -6,7 +6,7 @@
   "cards": [
     {
       "number": "links-correct",
-      "label": "caller links correct in three repos",
+      "label": "caller links judged in three repos, all correct",
       "text": "",
       "source": "docs/evidence/link-precision.md",
       "source_label": "How we measured"
@@ -39,10 +39,11 @@
   ],
   "reads": {
     "title": "What it reads",
-    "note": "Structure is Precise in Go, Python, Rust and TypeScript/JavaScript; calls are Best effort in every language. Client calls are read in TypeScript/JavaScript; the outgoing HTTP calls of Go, Python and Rust code are not read yet. CLI commands and MCP tools are facts in Go (some details inferred) and inferred in TypeScript.",
+    "note": "Structure is Precise in Go, Python, Rust and TypeScript/JavaScript; calls are Best effort in every language. Client calls are read in TypeScript/JavaScript, and the outgoing HTTP calls of Go, Python, Rust and Node.js code, linked between services where the deployment files prove the service. CLI commands and MCP tools are facts in Go and Rust (some details inferred) and inferred in TypeScript and Python. A frontend-only repository gets the architecture map, call flows and change impact; in a project with its backend, its calls link to the backend's routes. “Not read yet” marks a gap; “—”, a kind of fact the language or file type does not have.",
     "link": "Full status →",
     "page": "/status/",
     "columns": [
+      "Pages and components",
       "HTTP routes",
       "Client calls",
       "Schema and ORMs",
@@ -53,8 +54,9 @@
         "name": "TypeScript / JavaScript",
         "note": "",
         "cells": [
+          "Angular (components, DI, router, templates), React (components, react-router), Next.js (pages, server actions)",
           "Express, Next.js",
-          "fetch, axios, Angular HttpClient, hey-api, Orval, Supabase JS",
+          "fetch, axios, Angular HttpClient, hey-api, Orval, Supabase JS, Tauri invoke; in Node.js also got, ky, undici, node-fetch, request",
           "Prisma, Drizzle, Sequelize, TypeORM, Supabase types",
           "commander, yargs, MCP SDK (inferred)"
         ],
@@ -64,8 +66,9 @@
         "name": "Go",
         "note": "",
         "cells": [
-          "net/http, chi, gin, echo, gorilla/mux",
           "not read yet",
+          "net/http, chi, gin, echo, gorilla/mux",
+          "net/http",
           "GORM",
           "cobra, MCP Go SDK, mcp-go"
         ],
@@ -75,10 +78,11 @@
         "name": "Python",
         "note": "",
         "cells": [
-          "FastAPI",
           "not read yet",
+          "FastAPI",
+          "requests, httpx, aiohttp, urllib",
           "SQLModel",
-          "not read yet"
+          "click, Typer, MCP SDK, FastMCP (inferred)"
         ],
         "span": ""
       },
@@ -86,10 +90,11 @@
         "name": "Rust",
         "note": "",
         "cells": [
-          "Axum, Tauri commands",
           "not read yet",
-          "Diesel",
-          "not read yet"
+          "Axum, Tauri commands",
+          "reqwest, ureq, hyper",
+          "Diesel, sqlx queries",
+          "clap, rmcp"
         ],
         "span": ""
       },
@@ -99,7 +104,20 @@
         "cells": [
           "",
           "",
+          "",
           "migrations, under Postgres rules",
+          ""
+        ],
+        "span": ""
+      },
+      {
+        "name": "Specs and deployment files",
+        "note": "",
+        "cells": [
+          "",
+          "OpenAPI documents; nginx, Traefik, Envoy and Ingress routes as gateway hops",
+          "Which service a URL names: Compose, env files, Dockerfiles, Kubernetes",
+          "",
           ""
         ],
         "span": ""

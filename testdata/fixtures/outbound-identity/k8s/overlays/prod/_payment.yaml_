@@ -1,0 +1,21 @@
+# A second variant of the payment Deployment (inert name: restored as
+# k8s/overlays/prod/payment.yaml); it sets VARIANT_URL differently.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment
+  namespace: shop
+spec:
+  template:
+    metadata:
+      labels:
+        app: payment
+    spec:
+      containers:
+        - name: payment
+          image: robotshop/rs-payment:2.1.0
+          env:
+            - name: VARIANT_URL
+              value: http://catalogue:8080
+            - name: USER_SVC_URL
+              value: http://user:8080

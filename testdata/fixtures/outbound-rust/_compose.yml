@@ -1,0 +1,11 @@
+# Two Rust services (inert name: restored as compose.yml). Synthetic values.
+services:
+  caller:
+    build: caller
+    environment:
+      INVENTORY_URL: http://inventory:8080
+      LEDGER_URL: https://api.stripe.com
+  inventory:
+    build: inventory
+    ports:
+      - "8080:8080"

@@ -44,6 +44,16 @@ type PythonFacts struct {
 	// anywhere (T108 B9, row FR-2): `globals()["F"] = …` binds a name no
 	// statement binds, so a star import is not read through such a module.
 	Namespace bool `json:",omitempty"`
+	// EntryVersion is PyEntryVersion on every extracted file, captured or
+	// not: a cached file of another version is a cache miss (EntryValid).
+	EntryVersion int `json:",omitempty"`
+	// Entry is the entry point syntax of T104 (PyEntry); absent when the
+	// file has none to keep.
+	Entry *PyEntry `json:",omitempty"`
+	// Outbound is the outbound HTTP call syntax (gates OG and OL, see
+	// PythonOutbound); absent for files that import none of requests,
+	// httpx, aiohttp, urllib, uvicorn and flask.
+	Outbound *PythonOutbound `json:",omitempty"`
 }
 
 // PythonAll is a module's `__all__`: Names when the file's only
@@ -75,6 +85,13 @@ type PythonScope struct {
 	// start may run (rows FS-1 and FS-2); absent for every other scope.
 	Start      *PythonStart `json:",omitempty"`
 	Parameters []string
+	// KeywordOnlyAt is 1 + the index in Parameters of the first
+	// parameter after a bare `*` or a `*args` (keyword-only: a positional
+	// argument never binds it), 0 when there is none; PositionalOnly is
+	// the number of leading parameters before a `/` (a keyword argument
+	// never binds them).
+	KeywordOnlyAt  int `json:",omitempty"`
+	PositionalOnly int `json:",omitempty"`
 	// Dependencies are the parameters of a function scope whose default or
 	// annotation can declare a FastAPI dependency (a call default, an
 	// annotation), in declaration order; only in files that pass gate DG.

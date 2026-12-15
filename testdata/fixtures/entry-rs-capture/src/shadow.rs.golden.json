@@ -1,0 +1,1629 @@
+{
+  "Funcs": [
+    {
+      "BlockSpans": [
+        [
+          8,
+          8,
+          8,
+          47
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            8,
+            39,
+            8,
+            45
+          ]
+        }
+      ],
+      "Item": 4,
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            8,
+            39,
+            8,
+            45
+          ],
+          "Value": {
+            "Kind": "macro",
+            "Name": "vec",
+            "Ref": 1
+          }
+        }
+      ],
+      "Kind": "function",
+      "Module": "std::env",
+      "Name": "args",
+      "Return": {
+        "Args": [
+          {
+            "Kind": "type",
+            "Name": "String"
+          }
+        ],
+        "Kind": "type",
+        "Name": "Vec"
+      },
+      "Span": [
+        8,
+        8,
+        8,
+        47
+      ]
+    },
+    {
+      "Bindings": [
+        {
+          "Kind": "param",
+          "Names": [
+            "cli"
+          ],
+          "Span": [
+            12,
+            10,
+            12,
+            18
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "Cli"
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "cli"
+          ],
+          "Span": [
+            13,
+            4,
+            13,
+            47
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        },
+        {
+          "Kind": "let",
+          "Mut": [
+            "other"
+          ],
+          "Names": [
+            "cli",
+            "other"
+          ],
+          "Pattern": {
+            "Args": [
+              {
+                "Kind": "bind",
+                "Name": "cli"
+              },
+              {
+                "Kind": "bind",
+                "Name": "other",
+                "Value": "mut"
+              }
+            ],
+            "Kind": "tuple"
+          },
+          "Span": [
+            14,
+            4,
+            14,
+            36
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "cli"
+              },
+              {
+                "Kind": "int",
+                "Value": "1"
+              }
+            ],
+            "Kind": "tuple"
+          }
+        },
+        {
+          "Block": 1,
+          "Kind": "let",
+          "Names": [
+            "cli"
+          ],
+          "Scope": 1,
+          "Span": [
+            16,
+            8,
+            16,
+            20
+          ],
+          "Value": {
+            "Kind": "int",
+            "Value": "3"
+          }
+        },
+        {
+          "Kind": "for",
+          "Names": [
+            "cli"
+          ],
+          "Scope": 2,
+          "Span": [
+            19,
+            8,
+            19,
+            11
+          ],
+          "Value": {
+            "Index": {
+              "Kind": "int",
+              "Value": "3"
+            },
+            "Kind": "range",
+            "Name": "..",
+            "Object": {
+              "Kind": "int",
+              "Value": "0"
+            }
+          }
+        },
+        {
+          "Block": 4,
+          "Kind": "arm",
+          "Names": [
+            "cli"
+          ],
+          "Pattern": {
+            "Kind": "at",
+            "Name": "cli",
+            "Object": {
+              "Index": {
+                "Kind": "int",
+                "Value": "5"
+              },
+              "Kind": "range",
+              "Name": "..=",
+              "Object": {
+                "Kind": "int",
+                "Value": "1"
+              }
+            }
+          },
+          "Scope": 4,
+          "Span": [
+            23,
+            8,
+            23,
+            19
+          ]
+        },
+        {
+          "Block": 5,
+          "Kind": "arm",
+          "Mut": [
+            "cli"
+          ],
+          "Names": [
+            "cli"
+          ],
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "cli",
+            "Value": "ref mut"
+          },
+          "Scope": 5,
+          "Span": [
+            24,
+            8,
+            24,
+            19
+          ]
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "f"
+          ],
+          "Span": [
+            26,
+            4,
+            26,
+            30
+          ],
+          "Value": {
+            "Kind": "closure",
+            "Ref": 3
+          }
+        },
+        {
+          "Kind": "macro",
+          "Macro": 3,
+          "Names": [
+            "cli"
+          ],
+          "Span": [
+            28,
+            4,
+            28,
+            26
+          ]
+        },
+        {
+          "Item": 6,
+          "Kind": "item",
+          "Names": [
+            "local"
+          ],
+          "Span": [
+            29,
+            4,
+            29,
+            26
+          ]
+        },
+        {
+          "Item": 7,
+          "Kind": "item",
+          "Names": [
+            "Local"
+          ],
+          "Span": [
+            30,
+            4,
+            30,
+            17
+          ]
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "args"
+          ],
+          "Span": [
+            31,
+            4,
+            31,
+            32
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 6
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          12,
+          0,
+          32,
+          1
+        ],
+        [
+          15,
+          4,
+          18,
+          5
+        ],
+        [
+          19,
+          20,
+          21,
+          5
+        ],
+        [
+          22,
+          4,
+          25,
+          5
+        ],
+        [
+          23,
+          8,
+          23,
+          35
+        ],
+        [
+          24,
+          8,
+          24,
+          36
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Kind": "block"
+        },
+        {
+          "Cond": {
+            "Index": {
+              "Kind": "int",
+              "Value": "3"
+            },
+            "Kind": "range",
+            "Name": "..",
+            "Object": {
+              "Kind": "int",
+              "Value": "0"
+            }
+          },
+          "Kind": "for"
+        },
+        {
+          "Cond": {
+            "Kind": "ident",
+            "Name": "other"
+          },
+          "Kind": "match"
+        },
+        {
+          "Cond": {
+            "Kind": "at",
+            "Name": "cli",
+            "Object": {
+              "Index": {
+                "Kind": "int",
+                "Value": "5"
+              },
+              "Kind": "range",
+              "Name": "..=",
+              "Object": {
+                "Kind": "int",
+                "Value": "1"
+              }
+            }
+          },
+          "Kind": "arm",
+          "Parent": 3
+        },
+        {
+          "Cond": {
+            "Kind": "bind",
+            "Name": "cli",
+            "Value": "ref mut"
+          },
+          "Irrefutable": true,
+          "Kind": "arm",
+          "Parent": 3
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Args": [
+                  {
+                    "Kind": "string",
+                    "Value": "tool"
+                  },
+                  {
+                    "Kind": "string",
+                    "Value": "run"
+                  }
+                ],
+                "Kind": "array"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "Cli::parse_from"
+            }
+          },
+          "Hash": "sha256:52743c610f35e01bfd5f3ad39155a7d2bba969943303e729623a6a1d63982d41",
+          "Span": [
+            13,
+            14,
+            13,
+            46
+          ]
+        },
+        {
+          "Block": 1,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "use_it"
+            }
+          },
+          "Hash": "sha256:c210df9b71e53e8b2c61b1bd891f77fc501c1434bc8871742ddf92153f6c367e",
+          "Span": [
+            17,
+            8,
+            17,
+            19
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 2,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "use_it"
+            }
+          },
+          "Hash": "sha256:c210df9b71e53e8b2c61b1bd891f77fc501c1434bc8871742ddf92153f6c367e",
+          "Span": [
+            20,
+            8,
+            20,
+            19
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 4,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "use_it"
+            }
+          },
+          "Hash": "sha256:c210df9b71e53e8b2c61b1bd891f77fc501c1434bc8871742ddf92153f6c367e",
+          "Span": [
+            23,
+            23,
+            23,
+            34
+          ]
+        },
+        {
+          "Block": 5,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "unary",
+                "Name": "*",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "cli"
+                }
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "use_it"
+            }
+          },
+          "Hash": "sha256:ce341931c949e690bc813c46063f1b795168721375a94045c41769f0febbb065",
+          "Span": [
+            24,
+            23,
+            24,
+            35
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "std::env::args"
+            }
+          },
+          "Hash": "sha256:59cad555616265f80b6a3fe997a73d0be51980176c3f9fdc2166f0406adb3da8",
+          "Span": [
+            31,
+            15,
+            31,
+            31
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            13,
+            4,
+            13,
+            47
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            14,
+            4,
+            14,
+            36
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            16,
+            8,
+            16,
+            20
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            17,
+            8,
+            17,
+            19
+          ]
+        },
+        {
+          "Next": [
+            6,
+            7
+          ],
+          "Span": [
+            19,
+            4,
+            19,
+            20
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            20,
+            8,
+            20,
+            19
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            22,
+            4,
+            22,
+            16
+          ]
+        },
+        {
+          "Next": [
+            9,
+            10
+          ],
+          "Span": [
+            23,
+            8,
+            23,
+            23
+          ]
+        },
+        {
+          "Next": [
+            12
+          ],
+          "Span": [
+            23,
+            23,
+            23,
+            34
+          ]
+        },
+        {
+          "Next": [
+            11
+          ],
+          "Span": [
+            24,
+            8,
+            24,
+            23
+          ]
+        },
+        {
+          "Next": [
+            12
+          ],
+          "Span": [
+            24,
+            23,
+            24,
+            35
+          ]
+        },
+        {
+          "Next": [
+            13
+          ],
+          "Span": [
+            26,
+            4,
+            26,
+            30
+          ]
+        },
+        {
+          "Next": [
+            14
+          ],
+          "Span": [
+            27,
+            4,
+            27,
+            20
+          ]
+        },
+        {
+          "Next": [
+            15
+          ],
+          "Span": [
+            28,
+            4,
+            28,
+            26
+          ]
+        },
+        {
+          "Span": [
+            31,
+            4,
+            31,
+            32
+          ]
+        }
+      ],
+      "Item": 5,
+      "Kind": "function",
+      "Matches": [
+        {
+          "Arms": [
+            {
+              "Arm": 4,
+              "Pattern": {
+                "Kind": "at",
+                "Name": "cli",
+                "Object": {
+                  "Index": {
+                    "Kind": "int",
+                    "Value": "5"
+                  },
+                  "Kind": "range",
+                  "Name": "..=",
+                  "Object": {
+                    "Kind": "int",
+                    "Value": "1"
+                  }
+                }
+              },
+              "Span": [
+                23,
+                8,
+                23,
+                35
+              ],
+              "Value": {
+                "Kind": "ref_call",
+                "Ref": 4
+              }
+            },
+            {
+              "Arm": 5,
+              "Pattern": {
+                "Kind": "bind",
+                "Name": "cli",
+                "Value": "ref mut"
+              },
+              "Span": [
+                24,
+                8,
+                24,
+                36
+              ],
+              "Value": {
+                "Kind": "ref_call",
+                "Ref": 5
+              }
+            }
+          ],
+          "Span": [
+            22,
+            4,
+            25,
+            5
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "other"
+          }
+        }
+      ],
+      "Name": "shadow",
+      "Params": [
+        {
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "cli"
+          },
+          "Span": [
+            12,
+            10,
+            12,
+            18
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "Cli"
+          }
+        }
+      ],
+      "Span": [
+        12,
+        0,
+        32,
+        1
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "Cli::parse_from",
+          "Span": [
+            13,
+            14,
+            13,
+            29
+          ]
+        },
+        {
+          "Name": "cli",
+          "Span": [
+            14,
+            28,
+            14,
+            31
+          ]
+        },
+        {
+          "Block": 1,
+          "Ctx": "callee",
+          "Name": "use_it",
+          "Span": [
+            17,
+            8,
+            17,
+            14
+          ]
+        },
+        {
+          "Block": 1,
+          "Ctx": "arg",
+          "Name": "cli",
+          "Span": [
+            17,
+            15,
+            17,
+            18
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "callee",
+          "Name": "use_it",
+          "Span": [
+            20,
+            8,
+            20,
+            14
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "arg",
+          "Name": "cli",
+          "Span": [
+            20,
+            15,
+            20,
+            18
+          ]
+        },
+        {
+          "Name": "other",
+          "Span": [
+            22,
+            10,
+            22,
+            15
+          ]
+        },
+        {
+          "Block": 4,
+          "Ctx": "callee",
+          "Name": "use_it",
+          "Span": [
+            23,
+            23,
+            23,
+            29
+          ]
+        },
+        {
+          "Block": 4,
+          "Ctx": "arg",
+          "Name": "cli",
+          "Span": [
+            23,
+            30,
+            23,
+            33
+          ]
+        },
+        {
+          "Block": 5,
+          "Ctx": "callee",
+          "Name": "use_it",
+          "Span": [
+            24,
+            23,
+            24,
+            29
+          ]
+        },
+        {
+          "Block": 5,
+          "Name": "cli",
+          "Span": [
+            24,
+            31,
+            24,
+            34
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "cli",
+          "Span": [
+            27,
+            16,
+            27,
+            19
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "cli",
+          "Span": [
+            28,
+            18,
+            28,
+            21
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "std::env::args",
+          "Span": [
+            31,
+            15,
+            31,
+            29
+          ]
+        }
+      ]
+    },
+    {
+      "Bindings": [
+        {
+          "Kind": "param",
+          "Names": [
+            "cli"
+          ],
+          "Span": [
+            26,
+            13,
+            26,
+            20
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "u8"
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          26,
+          12,
+          26,
+          29
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            26,
+            22,
+            26,
+            29
+          ]
+        }
+      ],
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            26,
+            22,
+            26,
+            29
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "cli"
+              },
+              {
+                "Kind": "int",
+                "Value": "1"
+              }
+            ],
+            "Kind": "binary",
+            "Name": "+"
+          }
+        }
+      ],
+      "Kind": "closure",
+      "Name": "f",
+      "Params": [
+        {
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "cli"
+          },
+          "Span": [
+            26,
+            13,
+            26,
+            20
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "u8"
+          }
+        }
+      ],
+      "Parent": 2,
+      "Span": [
+        26,
+        12,
+        26,
+        29
+      ],
+      "Use": "stored",
+      "Uses": [
+        {
+          "Name": "cli",
+          "Span": [
+            26,
+            22,
+            26,
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          29,
+          4,
+          29,
+          26
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            29,
+            23,
+            29,
+            24
+          ]
+        }
+      ],
+      "Item": 6,
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            29,
+            23,
+            29,
+            24
+          ],
+          "Value": {
+            "Kind": "int",
+            "Value": "1"
+          }
+        }
+      ],
+      "Kind": "function",
+      "Name": "local",
+      "Parent": 2,
+      "Return": {
+        "Kind": "type",
+        "Name": "u8"
+      },
+      "Span": [
+        29,
+        4,
+        29,
+        26
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          36,
+          4,
+          36,
+          30
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            36,
+            25,
+            36,
+            28
+          ]
+        }
+      ],
+      "Item": 10,
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            36,
+            25,
+            36,
+            28
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "Cli"
+          }
+        }
+      ],
+      "Kind": "function",
+      "Name": "parse",
+      "Return": {
+        "Kind": "type",
+        "Name": "Self"
+      },
+      "Span": [
+        36,
+        4,
+        36,
+        30
+      ],
+      "Uses": [
+        {
+          "Name": "Cli",
+          "Span": [
+            36,
+            25,
+            36,
+            28
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          38,
+          16,
+          38,
+          35
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Bodiless": true,
+      "Flow": [
+        {
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Item": 12,
+      "Kind": "function",
+      "Name": "parse",
+      "Return": {
+        "Kind": "type",
+        "Name": "Self"
+      },
+      "Span": [
+        38,
+        16,
+        38,
+        35
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          41,
+          4,
+          41,
+          34
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            41,
+            29,
+            41,
+            32
+          ]
+        }
+      ],
+      "Item": 15,
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            41,
+            29,
+            41,
+            32
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "Cli"
+          }
+        }
+      ],
+      "Kind": "function",
+      "Name": "try_parse",
+      "Return": {
+        "Kind": "type",
+        "Name": "Self"
+      },
+      "Span": [
+        41,
+        4,
+        41,
+        34
+      ],
+      "Uses": [
+        {
+          "Name": "Cli",
+          "Span": [
+            41,
+            29,
+            41,
+            32
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "library",
+  "Items": [
+    {
+      "Kind": "use",
+      "Span": [
+        4,
+        0,
+        4,
+        17
+      ],
+      "Use": {
+        "Path": "clap::Parser"
+      }
+    },
+    {
+      "Inline": true,
+      "Kind": "mod",
+      "Name": "std",
+      "Span": [
+        6,
+        0,
+        10,
+        1
+      ]
+    },
+    {
+      "Inline": true,
+      "Kind": "mod",
+      "Module": "std",
+      "Name": "env",
+      "Parent": 2,
+      "Span": [
+        7,
+        4,
+        9,
+        5
+      ],
+      "Vis": "pub"
+    },
+    {
+      "Kind": "fn",
+      "Module": "std::env",
+      "Name": "args",
+      "Parent": 3,
+      "Record": 1,
+      "Span": [
+        8,
+        8,
+        8,
+        47
+      ],
+      "Vis": "pub"
+    },
+    {
+      "Kind": "fn",
+      "Name": "shadow",
+      "Record": 2,
+      "Span": [
+        12,
+        0,
+        32,
+        1
+      ]
+    },
+    {
+      "Func": 2,
+      "Kind": "fn",
+      "Name": "local",
+      "Record": 4,
+      "Span": [
+        29,
+        4,
+        29,
+        26
+      ]
+    },
+    {
+      "Func": 2,
+      "Kind": "struct",
+      "Name": "Local",
+      "Shape": "unit",
+      "Span": [
+        30,
+        4,
+        30,
+        17
+      ]
+    },
+    {
+      "Kind": "struct",
+      "Name": "Cli",
+      "Shape": "unit",
+      "Span": [
+        34,
+        0,
+        34,
+        11
+      ]
+    },
+    {
+      "Kind": "impl",
+      "Span": [
+        35,
+        0,
+        37,
+        1
+      ],
+      "Type": {
+        "Kind": "type",
+        "Name": "Cli"
+      }
+    },
+    {
+      "Kind": "fn",
+      "Name": "parse",
+      "Parent": 9,
+      "Record": 5,
+      "Span": [
+        36,
+        4,
+        36,
+        30
+      ]
+    },
+    {
+      "Kind": "trait",
+      "Name": "MyParse",
+      "Span": [
+        38,
+        0,
+        38,
+        37
+      ]
+    },
+    {
+      "Kind": "fn",
+      "Name": "parse",
+      "Parent": 11,
+      "Record": 6,
+      "Span": [
+        38,
+        16,
+        38,
+        35
+      ]
+    },
+    {
+      "Kind": "type",
+      "Name": "Alias",
+      "Span": [
+        39,
+        0,
+        39,
+        17
+      ],
+      "Type": {
+        "Kind": "type",
+        "Name": "Cli"
+      }
+    },
+    {
+      "Kind": "impl",
+      "Span": [
+        40,
+        0,
+        42,
+        1
+      ],
+      "Type": {
+        "Kind": "type",
+        "Name": "Alias"
+      }
+    },
+    {
+      "Kind": "fn",
+      "Name": "try_parse",
+      "Parent": 14,
+      "Record": 7,
+      "Span": [
+        41,
+        4,
+        41,
+        34
+      ]
+    }
+  ],
+  "Libraries": [
+    "clap"
+  ],
+  "Macros": [
+    {
+      "Delim": "[",
+      "Func": 1,
+      "Name": "vec",
+      "Position": "expression",
+      "Read": "std",
+      "Span": [
+        8,
+        39,
+        8,
+        45
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 2,
+      "Name": "tokio::pin",
+      "Position": "statement",
+      "Span": [
+        27,
+        4,
+        27,
+        20
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 2,
+      "Name": "my_macro",
+      "Position": "statement",
+      "Read": "crate",
+      "Span": [
+        28,
+        4,
+        28,
+        26
+      ],
+      "Tokens": [
+        {
+          "Kind": "ident",
+          "Text": "let"
+        },
+        {
+          "Col": 18,
+          "Kind": "ident",
+          "Line": 28,
+          "Text": "cli"
+        },
+        {
+          "Kind": "punct",
+          "Text": "="
+        },
+        {
+          "Col": 24,
+          "Kind": "lit",
+          "Line": 28,
+          "Text": "4"
+        }
+      ]
+    }
+  ],
+  "Refusals": [
+    {
+      "Func": 2,
+      "Kind": "macro_invocation",
+      "Name": "tokio::pin",
+      "Row": "RSG-194",
+      "Span": [
+        27,
+        4,
+        27,
+        20
+      ]
+    },
+    {
+      "Func": 2,
+      "Kind": "macro_invocation",
+      "Name": "my_macro",
+      "Row": "RSG-194",
+      "Span": [
+        28,
+        4,
+        28,
+        26
+      ]
+    }
+  ]
+}

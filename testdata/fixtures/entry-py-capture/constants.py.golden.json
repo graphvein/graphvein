@@ -1,0 +1,79 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Kind": "assign",
+          "Names": [
+            "VALUE"
+          ],
+          "Op": "=",
+          "Span": [
+            1,
+            0,
+            1,
+            9
+          ],
+          "Value": {
+            "Kind": "number",
+            "Value": "1"
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          2,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            1,
+            0,
+            1,
+            9
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "VALUE",
+          "Span": [
+            1,
+            0,
+            1,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "Lite": true
+}

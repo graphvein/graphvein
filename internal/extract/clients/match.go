@@ -2,6 +2,7 @@ package clients
 
 import (
 	"encoding/json"
+	"github.com/graphvein/graphvein/internal/extract/outbound"
 	"net/url"
 	"slices"
 	"sort"
@@ -190,6 +191,13 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 	method, ok := attrs["method"].(string)
 	path, valid := attrs["path_template"].(string)
 	if !ok || !valid {
+		return nil
+	}
+	if reason := outbound.PathReason(path); reason != "" {
+		// Row OB-A10: the client sends `//` or a dot segment as written;
+		// which route receives it is the server's own handling, not read.
+		attrs["status"] = "unplaced"
+		attrs["unplaced_reason"] = reason
 		return nil
 	}
 	call := segments(path)

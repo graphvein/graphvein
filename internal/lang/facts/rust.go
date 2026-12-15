@@ -28,6 +28,10 @@ type RustFacts struct {
 	// Methods is the method-call receiver syntax of the file (T099,
 	// docs/lang/rust-method-calls.md); absent when the file has none.
 	Methods *RustMethods `json:",omitempty"`
+	// Outbound is the outbound HTTP call syntax (rust_outbound.go, ADR
+	// 0107); absent for files that name none of reqwest, ureq and hyper or
+	// hold no site.
+	Outbound *RustOutbound `json:",omitempty"`
 	// Cfg marks a file with an inner `#![cfg(..)]` or `#![cfg_attr(..)]`
 	// attribute (T113 Revision 4): the module it holds may be configured
 	// out (docs/lang/rust-method-calls.md, "Configured code").
@@ -40,6 +44,12 @@ type RustFacts struct {
 	// without a prelude (docs/lang/rust-method-calls.md, candidate 4).
 	NoStd     bool `json:",omitempty"`
 	NoPrelude bool `json:",omitempty"`
+	// EntryVersion is RsEntryVersion on every extracted file, captured or
+	// not: a cached file of another version is a cache miss (EntryValid).
+	EntryVersion int `json:",omitempty"`
+	// Entry is the entry point syntax of T104 (RsEntry); absent when the
+	// file has none to keep.
+	Entry *RsEntry `json:",omitempty"`
 }
 
 // RustQuery is one sqlx query macro invocation (query!, query_as!,

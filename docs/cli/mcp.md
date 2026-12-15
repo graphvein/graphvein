@@ -46,6 +46,7 @@ graphvein mcp --project MANIFEST [--structured-only]
 | `change_impact` | What does this changed item reach? | `id` or `group`, `base`, `depth` (3, at most 10), `limit`, `cursor`, `unknowns_limit`, `unknowns_cursor` |
 | `unresolved` | What could Graphvein not link? | `transport` (`http`), `status` (every status but `linked`), `scope`, `limit`, `cursor` |
 | `overview` | What is this repository made of? | `scope`, `limit`, `cursor` (the components), `unknowns_limit`, `unknowns_cursor` |
+| `unknowns` | Which questions could the user answer so Graphvein reads more? (read-only; answers are confirmed in the web UI) | `kind`, `limit`, `cursor` |
 | `link_changes` | Which project links changed? (project mode) | `base` (`previous`, `pass:N`), `limit`, `cursor` |
 
 Every answer is one envelope with the index freshness checked for that

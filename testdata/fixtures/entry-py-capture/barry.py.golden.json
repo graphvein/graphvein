@@ -1,0 +1,216 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Import": 2,
+          "Kind": "import",
+          "Names": [
+            "click"
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            12
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          5,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Args": [
+                  {
+                    "Kind": "number",
+                    "Value": "1"
+                  },
+                  {
+                    "Kind": "number",
+                    "Value": "2"
+                  }
+                ],
+                "Kind": "compare",
+                "Name": "\u003c\u003e"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "echo",
+              "Object": {
+                "Kind": "ident",
+                "Name": "click"
+              }
+            }
+          },
+          "Hash": "sha256:973658c01056e4b3941bd1feadf94f472f0a92cb199bf81da23803bcbad7165b",
+          "Span": [
+            4,
+            0,
+            4,
+            18
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            37
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            12
+          ]
+        },
+        {
+          "Span": [
+            4,
+            0,
+            4,
+            18
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        5,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "click",
+          "Span": [
+            2,
+            0,
+            2,
+            12
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "click",
+          "Path": [
+            "echo"
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "Future": [
+    "barry_as_FLUFL"
+  ],
+  "Gate": "import",
+  "Imports": [
+    {
+      "Func": 1,
+      "Kind": "future",
+      "Module": "__future__",
+      "Names": [
+        {
+          "Local": "barry_as_FLUFL",
+          "Name": "barry_as_FLUFL"
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        1,
+        37
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "click",
+          "Name": "click"
+        }
+      ],
+      "Span": [
+        2,
+        0,
+        2,
+        12
+      ]
+    }
+  ],
+  "Libraries": [
+    "click"
+  ],
+  "Refusals": [
+    {
+      "Func": 1,
+      "Kind": "barry_as_FLUFL",
+      "Row": "PYG-266",
+      "Span": [
+        1,
+        0,
+        1,
+        37
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "diamond_operator",
+      "Row": "PYG-335",
+      "Span": [
+        1,
+        0,
+        5,
+        0
+      ]
+    }
+  ],
+  "RejectForm": "diamond_operator",
+  "Rejected": true
+}

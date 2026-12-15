@@ -1,0 +1,182 @@
+# Plain manifests (inert name: restored as k8s/app.yaml). Synthetic values.
+apiVersion: v1
+kind: Service
+metadata:
+  name: user
+  namespace: shop
+spec:
+  selector:
+    app: user
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ratings
+  namespace: shop
+spec:
+  selector:
+    app: ratings
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalogue
+  namespace: shop
+spec:
+  selector:
+    app: catalogue
+  ports:
+    - port: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: legacy
+  namespace: shop
+spec:
+  ports:
+    - port: 80
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shared-config
+  namespace: shop
+data:
+  CATALOGUE_ADDR: http://catalogue:8080
+  LOG_LEVEL: info
+  API_SECRET: planted-configmap-secret-3310
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: payment-secrets
+  namespace: shop
+stringData:
+  DB_PASSWORD: planted-k8s-secret-6620
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment
+  namespace: shop
+spec:
+  selector:
+    matchLabels:
+      app: payment
+  template:
+    metadata:
+      labels:
+        app: payment
+    spec:
+      containers:
+        - name: payment
+          image: robotshop/rs-payment:2.1.0
+          envFrom:
+            - configMapRef:
+                name: shared-config
+          env:
+            - name: LOG_LEVEL
+              value: debug
+            - name: USER_SVC_URL
+              value: http://user:8080
+            - name: USER_FQDN_URL
+              value: http://user.shop.svc.cluster.local:8080
+            - name: LEGACY_URL
+              value: http://legacy:80
+            - name: CATALOGUE_REF
+              valueFrom:
+                configMapKeyRef:
+                  name: shared-config
+                  key: CATALOGUE_ADDR
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: payment-secrets
+                  key: DB_PASSWORD
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: BASE
+              value: http://user:8080
+            - name: DERIVED_URL
+              value: $(BASE)/v2
+            - name: VARIANT_URL
+              value: http://user:8080
+            - name: PORT_URL
+              value: http://user:9999
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user
+  namespace: shop
+spec:
+  template:
+    metadata:
+      labels:
+        app: user
+    spec:
+      containers:
+        - name: user
+          image: robotshop/rs-user:2.1.0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ratings
+  namespace: shop
+spec:
+  template:
+    metadata:
+      labels:
+        app: ratings
+    spec:
+      containers:
+        - name: ratings
+          image: robotshop/rs-ratings:2.1.0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogue
+  namespace: shop
+spec:
+  template:
+    metadata:
+      labels:
+        app: catalogue
+    spec:
+      containers:
+        - name: catalogue
+          image: robotshop/rs-catalogue:2.1.0
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: shop
+  namespace: shop
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop
+  namespace: shop
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: user
+                port:
+                  number: 8080

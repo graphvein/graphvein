@@ -1,0 +1,8 @@
+[project]
+name = "p-revepy3-h9-v03"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["fastmcp==4.2.5"]
+
+[tool.uv.sources]
+fastmcp-slim = { git = "https://example.invalid/fastmcp.git", rev = "0123456789abcdef0123456789abcdef01234567" }

@@ -1098,8 +1098,11 @@ func markReassignedHelpers(r *facts.RouteFacts, sites []pwSite, nodeScope map[*p
 		if !ok {
 			continue
 		}
-		if b, _, found := urlBinding(r, at, s.name); found && b.Evaluation != nil && b.Evaluation.Helper != nil {
-			b.Evaluation.Mutated = true
+		if b, _, found := urlBinding(r, at, s.name); found && b.Evaluation != nil {
+			b.Evaluation.Reassigned = true
+			if b.Evaluation.Helper != nil {
+				b.Evaluation.Mutated = true
+			}
 		}
 	}
 }

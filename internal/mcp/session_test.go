@@ -218,6 +218,7 @@ func TestSessionGoldens(t *testing.T) {
 			{"endpoint", args("target", "CLI serve")},
 			{"endpoint", args("target", "mcp_tool:py/entry_py/server.py#TOOL%20search")},
 			{"impact", args("target", "runServe")},
+			{"unknowns", args()},
 			{"overview", args()},
 		})
 		restore()

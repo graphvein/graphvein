@@ -204,6 +204,12 @@ func TestChecksFail(t *testing.T) {
 		{"demo edit without saying so", "needs a caption that says it is a demo edit", func(_, site string) {
 			replaceIn(t, filepath.Join(site, "content/media.json"), `"caption": "Stand-in screenshot 1.",`, `"caption": "Stand-in screenshot 1.", "demo_edit": true,`)
 		}},
+		{"hero clip naming no video entry", `hero_video: "clip.webm" is not a video entry`, func(_, site string) {
+			replaceIn(t, filepath.Join(site, "content/media.json"), `"hero": "hero.png",`, `"hero": "hero.png", "hero_video": {"webm": "clip.webm", "mp4": "clip.mp4"},`)
+		}},
+		{"video without a manifest entry", "media/clip.webm: a video needs an entry of kind video", func(_, site string) {
+			writeFile(t, filepath.Join(site, "media/clip.webm"), "not really a video")
+		}},
 		{"WebP copies of another PNG", "the WebP copies were made from another PNG", func(_, site string) {
 			replaceIn(t, filepath.Join(site, "content/media.json"), `"png_sha256": "0`, `"png_sha256": "1`)
 		}},

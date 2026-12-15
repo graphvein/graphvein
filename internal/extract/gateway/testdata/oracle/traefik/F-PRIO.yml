@@ -1,0 +1,16 @@
+http:
+  services:
+    U1: {loadBalancer: {servers: [{url: "http://127.0.0.1:9101"}]}}
+    U2: {loadBalancer: {servers: [{url: "http://127.0.0.1:9102"}]}}
+    U3: {loadBalancer: {servers: [{url: "http://127.0.0.1:9103"}]}}
+    U4: {loadBalancer: {servers: [{url: "http://127.0.0.1:9104"}]}}
+    U5: {loadBalancer: {servers: [{url: "http://127.0.0.1:9105"}]}}
+    U6: {loadBalancer: {servers: [{url: "http://127.0.0.1:9106"}]}}
+  routers:
+    ra: {rule: 'PathPrefix(`/a`)', service: U1, entryPoints: [web]}
+    rb: {rule: 'PathPrefix(`/a/b`)', service: U2, entryPoints: [web]}
+    rc: {rule: 'PathPrefix(`/z`)', service: U3, priority: 100, entryPoints: [web]}
+    rd: {rule: 'PathPrefix(`/z/long/path`)', service: U4, entryPoints: [web]}
+    re: {rule: 'PathPrefix(`/n`)', service: U5, priority: -1, entryPoints: [web]}
+    rf: {rule: 'PathPrefix(`/`)', service: U6, entryPoints: [web]}
+    rg: {rule: 'PathPrefix(`/m`)', service: U1, priority: 0, entryPoints: [web]}

@@ -23,11 +23,13 @@ only edited to replace references to internal planning records.
 | [express5-paths.md](express5-paths.md) | Express route paths under Express 4 and 5 | - | `internal/extract/routes` |
 | [go-http-routers.md](go-http-routers.md) | Go HTTP routers | 0076 | `internal/extract/routes` |
 | [gorm-models.md](gorm-models.md) | GORM models | 0063 | `internal/extract/models/gorm` |
+| [help-read-more.md](help-read-more.md) | "Help Graphvein read more": questions, presets, previews and declarations (`GET /api/v0/questions`), the environments section | 0108 | `internal/server`, `internal/helpkind`, `internal/config`, `internal/extract/routes`, `internal/extract/clients`, `internal/mcp` |
 | [help.md](help.md) | the Help page's live examples | - | `web/src/sections/help` |
 | [jump-search.md](jump-search.md) | jump-to search (`GET /api/v0/search`) | 0089 | `internal/server` |
 | [mcp-server.md](mcp-server.md) | the read-only MCP server's tools and response envelope | 0082 | `internal/mcp` |
 | [nextjs-supabase.md](nextjs-supabase.md) | Next.js routes, server actions, Supabase | 0077 | `internal/index`, `internal/extract/schema`, `internal/extract/models/supabasetypes`, `internal/extract/tableaccess` |
 | [openapi-generation.md](openapi-generation.md) | OpenAPI document generation, explorer path values | 0081 | `internal/openapi` |
+| [outbound-http.md](outbound-http.md) | outbound HTTP calls of Python, Go and Rust services, service identity, their project link rows (code tables only, not yet implemented) | 0107 | `internal/extract/outbound` |
 | [precision-labels.md](precision-labels.md) | precision label rules | 0066 | `internal/precision` |
 | [prisma-models.md](prisma-models.md) | Prisma models | 0057 | `internal/extract/models/prisma` |
 | [python-models-syntax.md](python-models-syntax.md) | Python model syntax payload | 0053 | `internal/lang/python`, `internal/extract/models/sqlmodel` |

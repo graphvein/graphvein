@@ -1,0 +1,21 @@
+[package]
+name = "entry-rs-apilist"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# The Rust API audit's generator (T104, the Rust API audit, an internal record):
+# parses the published sources of clap, clap_builder, clap_derive, rmcp and
+# rmcp-macros with syn (never builds or runs them) and lists their public
+# items, or hashes the functions behind the read rows per release.
+# scripts/oracle/entry_rs/apilist.sh copies this directory into scratch as
+# a package (Cargo.toml) and builds it there; never built inside the
+# repository.
+
+[dependencies]
+syn = { version = "2", features = ["full", "visit", "visit-mut", "extra-traits", "printing", "parsing"] }
+proc-macro2 = { version = "1", features = ["span-locations"] }
+quote = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[workspace]

@@ -1,0 +1,373 @@
+[
+ {
+  "case": "TR-S1",
+  "fixture": "F-SELF",
+  "host": "p.test",
+  "path": "/products",
+  "method": "GET"
+ },
+ {
+  "case": "TR-S2",
+  "fixture": "F-SELF",
+  "host": "p.test",
+  "path": "/products/",
+  "method": "GET"
+ },
+ {
+  "case": "TR-S3",
+  "fixture": "F-SELF",
+  "host": "p.test",
+  "path": "/products/shoes",
+  "method": "GET"
+ },
+ {
+  "case": "TR-S4",
+  "fixture": "F-SELF",
+  "host": "pp.test",
+  "path": "/products",
+  "method": "GET"
+ },
+ {
+  "case": "TR-S5",
+  "fixture": "F-SELF",
+  "host": "pp.test",
+  "path": "/products/shoes",
+  "method": "GET"
+ },
+ {
+  "case": "TR-S6",
+  "fixture": "F-SELF",
+  "host": "pp.test",
+  "path": "/products/",
+  "method": "GET"
+ },
+ {
+  "case": "TR-S7",
+  "fixture": "F-SELF",
+  "host": "pp.test",
+  "path": "/products-for-sale",
+  "method": "GET"
+ },
+ {
+  "case": "TR-S8",
+  "fixture": "F-SELF",
+  "host": "foobar.traefik.com",
+  "path": "/",
+  "method": "GET"
+ },
+ {
+  "case": "TR-S9",
+  "fixture": "F-SELF2",
+  "host": "foobar.traefik.com",
+  "path": "/",
+  "method": "GET"
+ },
+ {
+  "case": "TR-H1",
+  "fixture": "F-HOST",
+  "host": "example.com",
+  "path": "/",
+  "method": "GET"
+ },
+ {
+  "case": "TR-H2",
+  "fixture": "F-HOST",
+  "host": "EXAMPLE.COM",
+  "path": "/",
+  "method": "GET"
+ },
+ {
+  "case": "TR-H3",
+  "fixture": "F-HOST",
+  "host": "foo.example.com",
+  "path": "/",
+  "method": "GET"
+ },
+ {
+  "case": "TR-H4",
+  "fixture": "F-HOST",
+  "host": "foo.bar.example.com",
+  "path": "/",
+  "method": "GET"
+ },
+ {
+  "case": "TR-H5",
+  "fixture": "F-HOST",
+  "host": "other.test",
+  "path": "/",
+  "method": "GET"
+ },
+ {
+  "case": "TR-H6",
+  "fixture": "F-HOST",
+  "host": "example.com:8081",
+  "path": "/",
+  "method": "GET"
+ },
+ {
+  "case": "TR-H7",
+  "fixture": "F-HOST",
+  "host": "",
+  "path": "/",
+  "method": "GET"
+ },
+ {
+  "case": "TR-B1",
+  "fixture": "F-BOOL",
+  "host": "a.test",
+  "path": "/api/x",
+  "method": "GET"
+ },
+ {
+  "case": "TR-B2",
+  "fixture": "F-BOOL",
+  "host": "a.test",
+  "path": "/health",
+  "method": "GET"
+ },
+ {
+  "case": "TR-B3",
+  "fixture": "F-BOOL",
+  "host": "a.test",
+  "path": "/healthz",
+  "method": "GET"
+ },
+ {
+  "case": "TR-B4",
+  "fixture": "F-BOOL",
+  "host": "a.test",
+  "path": "/other",
+  "method": "GET"
+ },
+ {
+  "case": "TR-B5",
+  "fixture": "F-BOOL",
+  "host": "b.test",
+  "path": "/api",
+  "method": "GET"
+ },
+ {
+  "case": "TR-B6",
+  "fixture": "F-BOOL",
+  "host": "b.test",
+  "path": "/apix/1",
+  "method": "GET"
+ },
+ {
+  "case": "TR-B7",
+  "fixture": "F-BOOL",
+  "host": "b.test",
+  "path": "/apiy",
+  "method": "GET"
+ },
+ {
+  "case": "TR-P1",
+  "fixture": "F-PRIO",
+  "host": "t.test",
+  "path": "/a/b/c",
+  "method": "GET"
+ },
+ {
+  "case": "TR-P2",
+  "fixture": "F-PRIO",
+  "host": "t.test",
+  "path": "/a/x",
+  "method": "GET"
+ },
+ {
+  "case": "TR-P3",
+  "fixture": "F-PRIO",
+  "host": "t.test",
+  "path": "/z/long/path/x",
+  "method": "GET"
+ },
+ {
+  "case": "TR-P4",
+  "fixture": "F-PRIO",
+  "host": "t.test",
+  "path": "/n/x",
+  "method": "GET"
+ },
+ {
+  "case": "TR-P5",
+  "fixture": "F-PRIO",
+  "host": "t.test",
+  "path": "/m/x",
+  "method": "GET"
+ },
+ {
+  "case": "TR-R1",
+  "fixture": "F-REQDATA",
+  "host": "t.test",
+  "path": "/r/12",
+  "method": "GET"
+ },
+ {
+  "case": "TR-R2",
+  "fixture": "F-REQDATA",
+  "host": "t.test",
+  "path": "/r/x",
+  "method": "GET"
+ },
+ {
+  "case": "TR-R3",
+  "fixture": "F-REQDATA",
+  "host": "t.test",
+  "path": "/h/x",
+  "method": "GET"
+ },
+ {
+  "case": "TR-R4",
+  "fixture": "F-REQDATA",
+  "host": "t.test",
+  "path": "/h/x",
+  "method": "GET"
+ },
+ {
+  "case": "TR-R5",
+  "fixture": "F-REQDATA",
+  "host": "t.test",
+  "path": "/m",
+  "method": "POST"
+ },
+ {
+  "case": "TR-R6",
+  "fixture": "F-REQDATA",
+  "host": "t.test",
+  "path": "/m",
+  "method": "GET"
+ },
+ {
+  "case": "TR-R7",
+  "fixture": "F-REQDATA",
+  "host": "neg.test",
+  "path": "/q",
+  "method": "GET"
+ },
+ {
+  "case": "TR-R8",
+  "fixture": "F-REQDATA",
+  "host": "neg.test",
+  "path": "/w",
+  "method": "GET"
+ },
+ {
+  "case": "TR-R9",
+  "fixture": "F-REQDATA",
+  "host": "abc.v2.test",
+  "path": "/",
+  "method": "GET"
+ },
+ {
+  "case": "TR-M1",
+  "fixture": "F-MW",
+  "host": "mw.test",
+  "path": "/foobar/x",
+  "method": "GET"
+ },
+ {
+  "case": "TR-M2",
+  "fixture": "F-MW",
+  "host": "mw.test",
+  "path": "/foobar",
+  "method": "GET"
+ },
+ {
+  "case": "TR-M3",
+  "fixture": "F-MW",
+  "host": "mw.test",
+  "path": "/fiibar/y?q=1",
+  "method": "GET"
+ },
+ {
+  "case": "TR-M4",
+  "fixture": "F-MW",
+  "host": "mw.test",
+  "path": "/add/x",
+  "method": "GET"
+ },
+ {
+  "case": "TR-M5",
+  "fixture": "F-MW",
+  "host": "mw.test",
+  "path": "/rep/x?q=1",
+  "method": "GET"
+ },
+ {
+  "case": "TR-M6",
+  "fixture": "F-MW",
+  "host": "mw.test",
+  "path": "/chain/x",
+  "method": "GET"
+ },
+ {
+  "case": "TR-M7",
+  "fixture": "F-MW",
+  "host": "mw.test",
+  "path": "/chn/x",
+  "method": "GET"
+ },
+ {
+  "case": "TR-M8",
+  "fixture": "F-MW",
+  "host": "mw.test",
+  "path": "/old/a",
+  "method": "GET"
+ },
+ {
+  "case": "TR-M9",
+  "fixture": "F-MW",
+  "host": "mw.test",
+  "path": "/sr/abc/x",
+  "method": "GET"
+ },
+ {
+  "case": "TR-D1",
+  "fixture": "F-DOCKER",
+  "host": "t.test",
+  "path": "/a/x",
+  "method": "GET"
+ },
+ {
+  "case": "TR-D2",
+  "fixture": "F-DOCKER",
+  "host": "svc-norule-trx",
+  "path": "/",
+  "method": "GET"
+ },
+ {
+  "case": "TR-D4",
+  "fixture": "F-DOCKER",
+  "host": "t.test",
+  "path": "/two",
+  "method": "GET"
+ },
+ {
+  "case": "TR-D5",
+  "fixture": "F-DOCKER",
+  "host": "t.test",
+  "path": "/sw",
+  "method": "GET"
+ },
+ {
+  "case": "TR-D6",
+  "fixture": "F-DOCKER",
+  "host": "d.test",
+  "path": "/",
+  "method": "GET"
+ },
+ {
+  "case": "TR-D7",
+  "fixture": "F-DOCKER",
+  "host": "t.test",
+  "path": "/b1/x",
+  "method": "GET"
+ },
+ {
+  "case": "TR-D8",
+  "fixture": "F-DOCKER-RUN2",
+  "host": "t.test",
+  "path": "/a/x",
+  "method": "GET"
+ }
+]

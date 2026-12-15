@@ -16,9 +16,15 @@ func cacheInput() Input {
 		"package.json":            {Language: "json", Hash: "h-pkg", Extracted: true},
 		"README.md":               {Language: "markdown", Hash: "h-readme", Extracted: true},
 		"app.py":                  {Language: "python", Hash: "h-py", Extracted: true},
+		"pyproject.toml":          {Language: "toml", Hash: "h-pyproject", Extracted: true},
+		"uv.lock":                 {Language: "unknown", Hash: "h-uvlock", Extracted: true},
 		"main.go":                 {Language: "go", Hash: "h-go", Extracted: true},
 		"go.mod":                  {Language: "unknown", Hash: "h-mod", Extracted: true},
 		".github/workflows/c.yml": {Language: "yaml", Hash: "h-wf", Extracted: true},
+		"src/main.rs":             {Language: "rust", Hash: "h-rs", Extracted: true},
+		"Cargo.toml":              {Language: "toml", Hash: "h-cargo", Extracted: true},
+		"Cargo.lock":              {Language: "unknown", Hash: "h-lock", Extracted: true},
+		".cargo/config.toml":      {Language: "toml", Hash: "h-config", Extracted: true},
 	}
 	ts := map[string]facts.Facts{}
 	sources := map[string][]byte{}
@@ -27,8 +33,9 @@ func cacheInput() Input {
 		sources[file] = []byte("source of " + file)
 	}
 	return Input{TypeScript: ts, Go: map[string]facts.Facts{"main.go": {}}, Python: map[string]facts.Facts{"app.py": {}},
+		Rust:    map[string]facts.Facts{"src/main.rs": {}},
 		Sources: sources, GoVendor: map[string][]byte{".": []byte("# vendor")}, Unread: []string{"skipped/"},
-		Digests: digests, Version: "extractors-test/max=1", Cache: mapCache{}}
+		Dirs: []string{"pkg"}, Digests: digests, Version: "extractors-test/max=1", Cache: mapCache{}}
 }
 
 type mapCache map[string][]byte
@@ -85,7 +92,7 @@ func TestCacheKeyInputClasses(t *testing.T) {
 	if again := passKeys(t, cacheInput()); len(changedPasses(base, again)) != 0 {
 		t.Fatal("the same input gave another key")
 	}
-	all := []string{"typescript", "go"}
+	all := []string{"typescript", "python", "go", "rust"}
 	cases := []struct {
 		name   string
 		change func(in *Input) (restore func())
@@ -114,7 +121,38 @@ func TestCacheKeyInputClasses(t *testing.T) {
 			in.Sources["new.json"] = []byte("{}")
 			in.TypeScript["new.json"] = facts.Facts{}
 			return nil
-		}, []string{"typescript"}},
+		}, []string{"typescript", "python", "rust"}},
+		{"rust payload", func(in *Input) func() {
+			in.Digests["src/main.rs"] = FileDigest{Language: "rust", Hash: "h2", Extracted: true}
+			return nil
+		}, []string{"rust"}},
+		{"cargo manifest", func(in *Input) func() {
+			in.Digests["Cargo.toml"] = FileDigest{Language: "toml", Hash: "h2", Extracted: true}
+			return nil
+		}, []string{"rust"}},
+		{"cargo lockfile", func(in *Input) func() {
+			in.Digests["Cargo.lock"] = FileDigest{Language: "unknown", Hash: "h2", Extracted: true}
+			return nil
+		}, []string{"typescript", "rust"}},
+		{"cargo configuration", func(in *Input) func() {
+			in.Digests[".cargo/config.toml"] = FileDigest{Language: "toml", Hash: "h2", Extracted: true}
+			return nil
+		}, []string{"rust"}},
+		{"rust resolver key", func(in *Input) func() {
+			saved := rsViewKey
+			rsViewKey = func(Input) string { return "config ." }
+			return func() { rsViewKey = saved }
+		}, []string{"rust"}},
+		{"rust inferred table", func(in *Input) func() {
+			saved := RustInferred
+			RustInferred = append([]InferredFamily{{Family: "clap", Set: "EA-1", Adjudicated: 99}}, saved[1:]...)
+			return func() { RustInferred = saved }
+		}, []string{"rust"}},
+		{"rust api table", func(in *Input) func() {
+			saved := rsAPIData
+			rsAPIData += "\n"
+			return func() { rsAPIData = saved }
+		}, []string{"rust"}},
 		{"go payload", func(in *Input) func() {
 			in.Digests["main.go"] = FileDigest{Language: "go", Hash: "h2", Extracted: true}
 			return nil
@@ -127,7 +165,28 @@ func TestCacheKeyInputClasses(t *testing.T) {
 		{"python source", func(in *Input) func() {
 			in.Digests["app.py"] = FileDigest{Language: "python", Hash: "h2", Extracted: true}
 			return nil
-		}, nil},
+		}, []string{"python"}},
+		{"python file not extracted", func(in *Input) func() {
+			d := in.Digests["app.py"]
+			d.Extracted = false
+			in.Digests["app.py"] = d
+			return nil
+		}, []string{"python"}},
+		{"pyproject", func(in *Input) func() {
+			in.Digests["pyproject.toml"] = FileDigest{Language: "toml", Hash: "h2", Extracted: true}
+			return nil
+		}, []string{"python"}},
+		{"uv.lock", func(in *Input) func() {
+			in.Digests["uv.lock"] = FileDigest{Language: "unknown", Hash: "h2", Extracted: true}
+			return nil
+		}, []string{"typescript", "python"}},
+		{"python directory", func(in *Input) func() { in.Dirs = []string{"pkg", "other"}; return nil }, []string{"python"}},
+		{"python inferred table", func(in *Input) func() {
+			saved := PythonInferred
+			PythonInferred = append([]InferredFamily{{Family: "click", Set: "EA-1", Adjudicated: 99}}, saved[1:]...)
+			return func() { PythonInferred = saved }
+		}, []string{"python"}},
+		{"python fact tier switch", func(in *Input) func() { return SetPythonFactTier(!PythonFactTier()) }, []string{"python"}},
 		{"markdown", func(in *Input) func() {
 			in.Digests["README.md"] = FileDigest{Language: "markdown", Hash: "h2", Extracted: true}
 			return nil
@@ -136,7 +195,7 @@ func TestCacheKeyInputClasses(t *testing.T) {
 			in.Sources["app.py"] = []byte("process.on('uncaughtException')")
 			return nil
 		}, []string{"typescript"}},
-		{"unread paths", func(in *Input) func() { in.Unread = []string{"other/"}; return nil }, []string{"typescript"}},
+		{"unread paths", func(in *Input) func() { in.Unread = []string{"other/"}; return nil }, []string{"typescript", "python"}},
 		{"test rules", func(in *Input) func() {
 			rules, err := testscope.Compile([]string{"e2e/**"}, nil)
 			if err != nil {

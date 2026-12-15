@@ -92,17 +92,20 @@ func (r *resolver) pathAttributesEnv(file string, scope, urlScope int, q request
 		if a["trailing_slash"] == true {
 			entry["trailing_slash"] = true
 		}
+		if j, ok := a["base_join"]; ok {
+			// How the path joins a base resolved later (rows OB-TS1, OB-TS2).
+			entry["base_join"] = j
+		}
 		key := fmt.Sprint(entry["template"], entry["trailing_slash"])
 		if base, ok := ev.bases[key]; !ok || a["base"] == "unresolved" || base == "none" {
 			ev.bases[key] = a["base"].(string)
 		}
 		duplicate := false
 		for i, p := range paths {
-			if p["template"] == entry["template"] && p["trailing_slash"] == entry["trailing_slash"] {
+			// Alternatives with different origins (or an origin and none)
+			// stay separate: each is decided by its own origin.
+			if p["template"] == entry["template"] && p["trailing_slash"] == entry["trailing_slash"] && p["origin"] == entry["origin"] && p["origin_resolution"] == entry["origin_resolution"] {
 				p["conditional"] = p["conditional"] == true || entry["conditional"] == true
-				if entry["origin"] == nil {
-					p["origin"] = nil
-				}
 				if expressions[i] != a["base_expression"] {
 					mixed[i] = true
 				}
@@ -138,7 +141,12 @@ func (r *resolver) pathAttributesEnv(file string, scope, urlScope int, q request
 		if a != b {
 			return a < b
 		}
-		return paths[i]["trailing_slash"] != true && paths[j]["trailing_slash"] == true
+		if ti, tj := paths[i]["trailing_slash"] == true, paths[j]["trailing_slash"] == true; ti != tj {
+			return !ti
+		}
+		oi, _ := paths[i]["origin"].(string)
+		oj, _ := paths[j]["origin"].(string)
+		return oi < oj
 	})
 	allNull := true
 	for _, p := range paths {
@@ -147,6 +155,12 @@ func (r *resolver) pathAttributesEnv(file string, scope, urlScope int, q request
 	if allNull {
 		attrs["base"] = "unresolved"
 		delete(attrs, "base_expression")
+		if len(paths) == 1 && r.composedEligible(file, scope, q) {
+			// Row OB-A5: the TypeScript server-side pass reads it.
+			if a, ok := r.composedAuthority(file, scope, r.pieces(file, scope, q.url)); ok {
+				attrs["composed_authority"] = a
+			}
+		}
 	}
 	attrs["paths"] = paths
 	helpers := ev.helperIDs()
@@ -186,6 +200,13 @@ func alternativeBases(paths []map[string]any, expressions []any, mixed []bool, e
 }
 
 func (m matcher) linkPaths(identity, file string, span contract.Span, attrs map[string]any, ev *evaluation) []contract.Edge {
+	return m.linkPathsChecked(identity, file, span, attrs, ev, nil)
+}
+
+// linkPathsChecked is linkPaths with row CP-12's check (nil for none): an
+// alternative the check refuses keeps the status it gives and is not
+// matched.
+func (m matcher) linkPathsChecked(identity, file string, span contract.Span, attrs map[string]any, ev *evaluation, check parameterCheck) []contract.Edge {
 	paths := attrs["paths"].([]map[string]any)
 	byTarget := map[string]contract.Edge{}
 	for _, p := range paths {
@@ -194,7 +215,10 @@ func (m matcher) linkPaths(identity, file string, span contract.Span, attrs map[
 		stored, hasBase := p["base"]
 		p["base"] = ev.bases[fmt.Sprint(p["template"], p["trailing_slash"])]
 		p["path_template"] = p["template"]
-		links := m.link(identity, file, span, p)
+		var links []contract.Edge
+		if check == nil || len(paths) != 1 || !check(p) {
+			links = m.link(identity, file, span, p)
+		}
 		for _, edge := range links {
 			if old, exists := byTarget[edge.Target]; !exists || edge.Confidence > old.Confidence {
 				edge.Evidence = append(edge.Evidence, ev.evidenceList()...)
@@ -250,6 +274,24 @@ func (m matcher) linkPaths(identity, file string, span contract.Span, attrs map[
 		if found {
 			attrs["status"] = status
 			break
+		}
+	}
+	if attrs["status"] == "linked" {
+		// Row OB-A10: a call none of whose paths is linked because each is
+		// sent with `//` or a dot segment as written is unplaced, never
+		// linked; with one path it carries that path's reason.
+		linked, unplaced := false, 0
+		for _, p := range paths {
+			linked = linked || p["status"] == "linked"
+			if p["status"] == "unplaced" {
+				unplaced++
+			}
+		}
+		if !linked && unplaced > 0 {
+			attrs["status"] = "unplaced"
+			if len(paths) == 1 {
+				attrs["unplaced_reason"] = paths[0]["unplaced_reason"]
+			}
 		}
 	}
 	ids := make([]string, 0, len(byTarget))

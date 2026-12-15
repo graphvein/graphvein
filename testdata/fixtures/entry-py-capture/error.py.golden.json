@@ -1,0 +1,163 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "click"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            12
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          6,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            12
+          ]
+        },
+        {
+          "Span": [
+            3,
+            0,
+            5,
+            8
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        6,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "click",
+          "Span": [
+            1,
+            0,
+            1,
+            12
+          ]
+        },
+        {
+          "Name": "cli",
+          "Span": [
+            3,
+            0,
+            3,
+            3
+          ]
+        },
+        {
+          "Name": "click",
+          "Path": [
+            "Group"
+          ],
+          "Span": [
+            3,
+            6,
+            3,
+            11
+          ]
+        },
+        {
+          "Name": "broken",
+          "Span": [
+            4,
+            4,
+            4,
+            10
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "import",
+  "Imports": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "click",
+          "Name": "click"
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        1,
+        12
+      ]
+    }
+  ],
+  "Libraries": [
+    "click"
+  ],
+  "Refusals": [
+    {
+      "Func": 1,
+      "Kind": "ERROR",
+      "Row": "PYG-335",
+      "Span": [
+        3,
+        0,
+        5,
+        8
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "ERROR",
+      "Row": "PYG-335",
+      "Span": [
+        4,
+        0,
+        4,
+        3
+      ]
+    }
+  ],
+  "RejectForm": "tree_sitter_error",
+  "Rejected": true
+}

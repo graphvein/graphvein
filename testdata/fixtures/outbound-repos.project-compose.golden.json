@@ -1,0 +1,167 @@
+{
+  "links": [
+    {
+      "assumes": [
+        "SI-V1"
+      ],
+      "assumption": "placed across project members by the project's deployment files: this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+      "attributes": {
+        "endpoint": "users",
+        "identity_row": "SI-1",
+        "match": "exact",
+        "row": "PL-L8",
+        "template": "/users/me"
+      },
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "app.py",
+          "span": {
+            "end_column": 53,
+            "end_line": 25,
+            "start_column": 11,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": {
+        "content_hash": "sha256:db2ceba8cded0130864f65cdf0b6e9ae4465062872798dd4d233043d090eb1f3",
+        "identity": "client_call:app.py#me.GET%20%22http%3A%2F%2Fusers%3A8000%2Fusers%2Fme%22",
+        "repository": "orders",
+        "run": ""
+      },
+      "target": {
+        "content_hash": "sha256:d0eb0fb7e7c2ccc9f3560f7d659bea03d0320c78e84ffbe7b504acb914dd2d5b",
+        "identity": "route:main.py#GET%20%2Fusers%2Fme",
+        "repository": "users",
+        "run": ""
+      }
+    },
+    {
+      "assumes": [
+        "SI-V1",
+        "SI-V4"
+      ],
+      "assumption": "placed across project members by the project's deployment files: this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`); the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`",
+      "attributes": {
+        "endpoint": "users",
+        "identity_row": "SI-2",
+        "identity_source": "compose.yml",
+        "match": "exact",
+        "row": "PL-L8",
+        "template": "/users/{}"
+      },
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "app.py",
+          "span": {
+            "end_column": 47,
+            "end_line": 19,
+            "start_column": 11,
+            "start_line": 19
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": {
+        "content_hash": "sha256:afeed214afc17bd56a652e59b63e08415d75eff22d703eb08910139b0dd1e348",
+        "identity": "client_call:app.py#profile.GET%20f%22%7BUSERS%7D%2Fusers%2F%7Buid%7D%22",
+        "repository": "orders",
+        "run": ""
+      },
+      "target": {
+        "content_hash": "sha256:272d1c909faab55805817b1db5d3778f114f5433a45f210994efd63c6453483c",
+        "identity": "route:main.py#GET%20%2Fusers%2F%7Buser_id%7D",
+        "repository": "users",
+        "run": ""
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "candidate_count": 0,
+      "candidates": [],
+      "kind": "calls_route",
+      "reason": "unplaced: the host of http://legacy:9000 names no service Graphvein can place (host_not_a_service); the project's deployment files name service legacy (built from legacy), which is in no project member",
+      "row": "PL-R14",
+      "source": {
+        "identity": "client_call:app.py#legacy.GET%20%22http%3A%2F%2Flegacy%3A9000%2Fold%22",
+        "repository": "orders"
+      },
+      "status": "unplaced"
+    },
+    {
+      "candidate_count": 0,
+      "candidates": [
+        {
+          "identity": "route:main.py#GET%20%2Fusers%2Fme",
+          "repository": "users"
+        }
+      ],
+      "kind": "calls_route",
+      "row": "PL-L8",
+      "source": {
+        "identity": "client_call:app.py#me.GET%20%22http%3A%2F%2Fusers%3A8000%2Fusers%2Fme%22",
+        "repository": "orders"
+      },
+      "status": "linked",
+      "target": {
+        "identity": "route:main.py#GET%20%2Fusers%2Fme",
+        "repository": "users"
+      }
+    },
+    {
+      "candidate_count": 0,
+      "candidates": [],
+      "kind": "calls_route",
+      "reason": "no route of member users under users (the service the base names, by the project's deployment files) matches",
+      "row": "PL-R8",
+      "source": {
+        "identity": "client_call:app.py#missing.GET%20%22http%3A%2F%2Fusers%3A8000%2Fnothing%2Fhere%22",
+        "repository": "orders"
+      },
+      "status": "unmatched"
+    },
+    {
+      "candidate_count": 0,
+      "candidates": [
+        {
+          "identity": "route:app.py#GET%20%2Fhealth",
+          "repository": "orders"
+        }
+      ],
+      "kind": "calls_route",
+      "reason": "unplaced: the environment variable ORDERS_SELF_URL names no service Graphvein can place (env_value_not_found); suggested target (not linked): orders route:app.py#GET%20%2Fhealth",
+      "row": "PL-R14",
+      "source": {
+        "identity": "client_call:app.py#own.GET%20os.environ%5B%22ORDERS_SELF_URL%22%5D%20%2B%20%22%2Fhealth%22",
+        "repository": "orders"
+      },
+      "status": "unplaced"
+    },
+    {
+      "candidate_count": 0,
+      "candidates": [
+        {
+          "identity": "route:main.py#GET%20%2Fusers%2F%7Buser_id%7D",
+          "repository": "users"
+        }
+      ],
+      "kind": "calls_route",
+      "row": "PL-L8",
+      "source": {
+        "identity": "client_call:app.py#profile.GET%20f%22%7BUSERS%7D%2Fusers%2F%7Buid%7D%22",
+        "repository": "orders"
+      },
+      "status": "linked",
+      "target": {
+        "identity": "route:main.py#GET%20%2Fusers%2F%7Buser_id%7D",
+        "repository": "users"
+      }
+    }
+  ]
+}

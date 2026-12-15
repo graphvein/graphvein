@@ -1,0 +1,77 @@
+# Robot-shop-shaped Compose project (inert name: restored as compose.yml).
+services:
+  web:
+    build: web
+    image: robotshop/rs-web:${TAG}
+    ports:
+      - "8080:8080"
+  payment:
+    build:
+      context: payment
+    image: robotshop/rs-payment:${TAG}
+    environment:
+      CART_URL: http://cart:8080
+      CART_HOST: cart
+      GATEWAY_URL: http://web:8080
+      PAYPAL_URL: https://api.paypal.com/v1
+      ORDERS_URL: http://orders:8080
+      GHOST_URL: http://ghost:8080
+      LOOP_URL: http://localhost:8080
+      BAD_PORT_URL: http://cart:9090
+      REDIS_URL: http://redis:6379
+      JOBS_URL: http://jobs-a:8000
+      DISPATCH_URL:
+      MISSING_URL:
+      USER_ADDR: "http://${USER_HOST_NAME:-user}:8080"
+      SHIP_URL: "http://${SHIPPING_HOST}:8080"
+      PAYMENT_API_KEY: planted-env-key-5521
+      NOTIFY_URL: https://hooks.chat-relay.net/services/T0PLANT05/B0PLANT06/Lm9Vr2Tk7Ws4Yb8Zx81Qp3H
+      AUTH_URL: http://svc:planted-auth-pw-4410@auth:9000
+      AUTH_SERVICE_URL: http://user:8080
+      NOT_A_URL: fast lane
+    env_file:
+      - payment/payment.env
+      - path: payment/payment.local.env
+        required: false
+  cart:
+    build: cart
+    expose:
+      - "8080"
+  user:
+    build: user
+    image: robotshop/rs-user:${TAG}
+  orders:
+    build: orders
+  catalogue:
+    build: catalogue
+    image: robotshop/rs-catalogue:${TAG}
+  ratings:
+    build: ratings
+    image: robotshop/rs-ratings:${TAG}
+    env_file:
+      - ratings/.env
+      - path: ratings/extra.env
+        required: false
+  shipping:
+    build: shipping
+  dispatch:
+    build: dispatch
+  geo:
+    build: geo
+    env_file:
+      - path: geo/geo.env
+        format: raw
+  jobs-a:
+    build:
+      context: jobs
+      dockerfile: a/Dockerfile
+  jobs-b:
+    build:
+      context: jobs
+      dockerfile: b/Dockerfile
+  api:
+    build: api
+  api-admin:
+    build: api/admin
+  redis:
+    image: redis:7

@@ -1,0 +1,9 @@
+[project]
+name = "p-revepy3-h15"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["click==8.5.1"]
+
+[project.scripts]
+k11a = "p.k11a:cli"
+k11b = "p.k11b:cli"

@@ -54,28 +54,10 @@ func readMounts(v any) []mountInfo {
 	return out
 }
 
-// joinMount places a path below a hop: the known prefix above the hop,
-// then the value ("/" adds nothing), then the path below it. The path ""
-// below a hop is the prefix itself; the path "/" is the prefix with a
-// trailing slash, except for Express (which ignores it).
+// joinMount places a path below a hop (routes.JoinMount: one rule for
+// path values and declared prefixes).
 func joinMount(above, value, template string, slash bool, framework string) (string, bool) {
-	prefix := strings.TrimSuffix(above, "/")
-	if value != "/" {
-		prefix += value
-	}
-	switch template {
-	case "":
-		if prefix == "" {
-			return "/", false
-		}
-		return prefix, false
-	case "/":
-		if prefix == "" {
-			return "/", false
-		}
-		return prefix, framework != "express"
-	}
-	return prefix + template, slash
+	return routes.JoinMount(above, value, template, slash, framework)
 }
 
 // collectMounts lists the hops of the production routes (doc.Mounts) and

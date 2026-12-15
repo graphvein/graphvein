@@ -77,7 +77,8 @@ describe("buildMap", () => {
     for (const l of drawn) expect(r.links).toContainEqual(l);
     expect(drawn).toHaveLength(r.links.length);
     expect(r.components.some((c) => c.markers.length > 0)).toBe(true);
-    expect(m.edges.every((e) => e.links.length > 0)).toBe(true);
+    // CE9 lines to external system cards carry no link (the card counts the calls).
+    expect(m.edges.filter((e) => e.type !== "external").every((e) => e.links.length > 0)).toBe(true);
   });
 
   it("puts one SDK chip on each component card, never a line, and none when the toggle is off (AG5, O2)", () => {
@@ -136,5 +137,27 @@ describe("focusOf", () => {
     const link = m.edges.find((e) => e.type === "link");
     const fe = focusOf(m, { node: null, edge: link?.id ?? null });
     expect(fe?.edges.size).toBe(1);
+  });
+});
+
+describe("external systems (CE9)", () => {
+  it("draws one card per external host with a line from each drawn caller, dashed when every call is inferred", () => {
+    const r = archGolden("synthetic");
+    const systems = r.external_systems ?? [];
+    expect(systems.length).toBeGreaterThan(0);
+    const m = buildMap(r, { ...DEFAULT_SHOW, tests: true, docs: true }, null);
+    for (const x of systems) {
+      const card = m.nodes.find((n) => n.type === "external" && n.id === `ext:${x.host}`);
+      expect(card, x.host).toBeDefined();
+      const lines = m.edges.filter((e) => e.type === "external" && e.target === `ext:${x.host}`);
+      expect(lines.length).toBeGreaterThan(0);
+      for (const e of lines) {
+        expect(e.links).toEqual([]);
+        expect(e.external?.calls).toBe(e.count);
+      }
+      const inferredOnly = lines.filter((e) => e.external !== undefined && e.external.facts === 0 && e.external.inferred > 0);
+      expect(inferredOnly.length).toBe(x.callers.filter((c) => c.facts === 0 && c.inferred > 0 && lines.some((e) => e.external === c)).length);
+    }
+    expect(m.cards).toBeGreaterThanOrEqual(systems.length);
   });
 });

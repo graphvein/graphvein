@@ -100,6 +100,8 @@ pre { overflow-x: auto; max-width: 100%; }
 .shot figcaption { font-size: 14px; color: var(--muted); padding: 8px 2px 0; }
 .shot.framed { border-radius: 12px; overflow: hidden; box-shadow: 0 24px 70px #00000080, 0 0 0 1px #ffffff22; background: var(--frame-bg); padding-top: 28px; position: relative; }
 .shot.framed::before { content: ""; position: absolute; top: 10px; left: 14px; width: 9px; height: 9px; border-radius: 50%; background: #ff5f57; box-shadow: 15px 0 #febc2e, 30px 0 #28c840; }
+.hero-clip video { position: absolute; left: 0; top: 28px; display: block; width: 100%; height: auto; }
+.hero-clip video[hidden] { display: none; }
 .shot.framed figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; padding: 0; }
 
 /* Measured numbers */

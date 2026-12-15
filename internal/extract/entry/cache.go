@@ -90,7 +90,7 @@ func tsView(in Input) (Input, map[string]bool) {
 		sources[file] = src
 	}
 	return Input{TypeScript: in.TypeScript, Modules: in.Modules, Sources: sources, Tests: in.Tests, Unread: in.Unread,
-		Digests: in.Digests, Version: in.Version, Cache: in.Cache}, blank
+		Digests: in.Digests, Version: in.Version, Cache: in.Cache, PyEntry: in.PyEntry}, blank
 }
 
 func tsHoldsMarker(src []byte) bool {
@@ -120,6 +120,105 @@ func goToolchainFile(file string) bool {
 	return base == "go.mod" || base == "go.work" || file == "vendor/modules.txt" || strings.HasSuffix(file, "/vendor/modules.txt")
 }
 
+// pyReadFile reports a source whose bytes the Python pass reads: Python
+// sources (the hash of a registration's span), the project manifests
+// (pyproject.toml; setup.py and setup.cfg make a module root) and uv.lock
+// (the version rows GPY-22..GPY-31).
+func pyReadFile(file string) bool {
+	switch path.Base(file) {
+	case "pyproject.toml", "uv.lock", "setup.py", "setup.cfg":
+		return true
+	}
+	return strings.HasSuffix(file, ".py") || strings.HasSuffix(file, ".pyi")
+}
+
+// pyView is what the Python pass reads: the Python facts of every file
+// (the payloads and the module resolver's scopes), the module resolver
+// and what it is built from (every source path, the bytes of the
+// pyproject.toml files, the unread paths and every directory the scan
+// walked: an empty directory is a namespace package), the bytes of the
+// sources pyReadFile names and the test rules. The bytes of every other
+// source are left out (blank); their paths stay.
+func pyView(in Input) (Input, map[string]bool) {
+	sources := make(map[string][]byte, len(in.Sources))
+	blank := map[string]bool{}
+	for file, src := range in.Sources {
+		if !pyReadFile(file) {
+			sources[file] = nil
+			blank[file] = true
+			continue
+		}
+		sources[file] = src
+	}
+	return Input{Python: in.Python, PyModules: in.PyModules, Sources: sources, Tests: in.Tests, Unread: in.Unread, Dirs: in.Dirs,
+		Digests: in.Digests, Version: in.Version, Cache: in.Cache, PyEntry: in.PyEntry}, blank
+}
+
+// pyCacheData names the Python pass's own data versions: the entry
+// payload, the inferred tier table with its bands, the standing
+// assumptions and the fact tier switch, and the audit tables the pass
+// reads (members, runtime).
+func pyCacheData() []string {
+	members := sha256.Sum256([]byte(pyMemberData))
+	runtime := sha256.Sum256([]byte(pyRuntimeData))
+	return []string{fmt.Sprintf("payload=%d", facts.PyEntryVersion), fmt.Sprintf("inferred=%v", PythonInferred),
+		fmt.Sprintf("standing=%v", PythonStanding), fmt.Sprintf("factTier=%v", PythonFactTier()),
+		"members=" + hex.EncodeToString(members[:]), "runtime=" + hex.EncodeToString(runtime[:])}
+}
+
+// rsView is what the Rust pass reads (docs/contract/claims/entry-rust.md,
+// section "Re-index cache"): the Rust facts of every file (the module
+// resolver is built from them), the resolver and what it read from disk
+// (ResolverKey), the bytes of the Rust sources (registration hashes), the
+// manifests, lockfiles and cargo configurations (versions, targets,
+// features, runners) and toolchain files, every other source's path
+// (blank), and the test rules.
+func rsView(in Input) (Input, map[string]bool) {
+	sources := make(map[string][]byte, len(in.Sources))
+	blank := map[string]bool{}
+	for file, src := range in.Sources {
+		if d, ok := in.Digests[file]; ok && d.Language == "rust" || rsToolchainFile(file) {
+			sources[file] = src
+			continue
+		}
+		sources[file] = nil
+		blank[file] = true
+	}
+	return Input{Rust: in.Rust, RustModules: in.RustModules, ResolverKey: rsViewKey(in), Sources: sources, Tests: in.Tests,
+		Digests: in.Digests, Version: in.Version, Cache: in.Cache}, blank
+}
+
+// rsViewKey returns the resolver's own inputs for the key (a variable so
+// that the cache test can change them).
+var rsViewKey = func(in Input) string {
+	if in.RustModules == nil {
+		return ""
+	}
+	return in.RustModules.EntryKey()
+}
+
+// rsToolchainFile reports a file whose bytes the Rust pass or its
+// resolver reads: Cargo.toml, Cargo.lock, a `.cargo/config` or
+// `.cargo/config.toml`, `rust-toolchain` or `rust-toolchain.toml`.
+func rsToolchainFile(file string) bool {
+	switch base := path.Base(file); base {
+	case "Cargo.toml", "Cargo.lock", "rust-toolchain", "rust-toolchain.toml":
+		return true
+	case "config", "config.toml":
+		return path.Base(path.Dir(file)) == ".cargo"
+	}
+	return false
+}
+
+// rsCacheData names the Rust pass's own data versions: the entry payload,
+// the admitted releases, the API audit table, the tokio-macros releases
+// row ECL-A1 reads and the inferred tier table.
+func rsCacheData() []string {
+	sum := sha256.Sum256([]byte(rsAPIData))
+	return []string{fmt.Sprintf("payload=%d", facts.RsEntryVersion), fmt.Sprintf("admitted=%v", rsAdmitted),
+		"api=" + hex.EncodeToString(sum[:]), fmt.Sprintf("tokio=%v", rsTokioMacrosRead), fmt.Sprintf("inferred=%v", RustInferred)}
+}
+
 // tsCacheData names the TypeScript pass's own data versions: the entry
 // payload and the inferred tier table with its bands.
 func tsCacheData() []string {
@@ -139,7 +238,7 @@ func goCacheData() []string {
 // when it cannot be computed exactly (no cache then): a test hook is set,
 // the build cannot be identified, or the index gave no file digests.
 func cacheKey(p pass, view Input, blank map[string]bool) (string, bool) {
-	if tagHook != nil || apiHook != nil || tsTrace != nil || view.Digests == nil || view.Version == "" {
+	if tagHook != nil || apiHook != nil || tsTrace != nil || pyTrace != nil || view.Digests == nil || view.Version == "" {
 		return "", false
 	}
 	build, ok := buildDigest()
@@ -166,9 +265,15 @@ func cacheKey(p pass, view Input, blank map[string]bool) (string, bool) {
 	digestFacts(h, "go", view.Go, view.Digests)
 	digestFacts(h, "rust", view.Rust, view.Digests)
 	field("resolvers", fmt.Sprintf("ts=%v", view.Modules != nil), fmt.Sprintf("py=%v", view.PyModules != nil), fmt.Sprintf("rust=%v", view.RustModules != nil))
+	field("resolver key", view.ResolverKey)
 	unread := append([]string(nil), view.Unread...)
 	sort.Strings(unread)
 	field("unread", unread...)
+	if view.Dirs != nil {
+		dirs := append([]string(nil), view.Dirs...)
+		sort.Strings(dirs)
+		field("dirs", dirs...)
+	}
 	files := make([]string, 0, len(view.Sources))
 	for file := range view.Sources {
 		files = append(files, file)

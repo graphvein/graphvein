@@ -1,0 +1,13 @@
+http:
+  services:
+    U1: {loadBalancer: {servers: [{url: "http://127.0.0.1:9101"}]}}
+    U2: {loadBalancer: {servers: [{url: "http://127.0.0.1:9102"}]}}
+    U3: {loadBalancer: {servers: [{url: "http://127.0.0.1:9103"}]}}
+    U4: {loadBalancer: {servers: [{url: "http://127.0.0.1:9104"}]}}
+    U5: {loadBalancer: {servers: [{url: "http://127.0.0.1:9105"}]}}
+    U6: {loadBalancer: {servers: [{url: "http://127.0.0.1:9106"}]}}
+  routers:
+    path:   {rule: 'Host(`p.test`) && Path(`/products`)', service: U1, entryPoints: [web]}
+    prefix: {rule: 'Host(`pp.test`) && PathPrefix(`/products`)', service: U2, entryPoints: [web]}
+    Router-1: {rule: 'HostRegexp(`[a-z]+\.traefik\.com`)', service: U3, entryPoints: [web]}
+    Router-2: {rule: 'Host(`foobar.traefik.com`)', service: U4, entryPoints: [web]}

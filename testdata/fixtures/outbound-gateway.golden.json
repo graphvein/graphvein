@@ -1,0 +1,1329 @@
+{
+  "Edges": [
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "orders/main.go",
+          "span": {
+            "end_column": 65,
+            "end_line": 33,
+            "start_column": 8,
+            "start_line": 33
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:orders/main.go#Chain.GET%20os.Getenv%28%22EDGE_URL%22%29%2B%22%2Fmesh%2Fcatalog%2Fitems%2F3%22",
+      "target": "route:catalog/main.go#GET%20%2Fitems%2F%7Bid%7D",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "orders/main.go",
+          "span": {
+            "end_column": 58,
+            "end_line": 17,
+            "start_column": 8,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:orders/main.go#NginxUpstream.GET%20os.Getenv%28%22EDGE_URL%22%29%2B%22%2Fbill%2Finvoices%22",
+      "target": "route:billing/main.go#GET%20%2Finvoices",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "orders/main.go",
+          "span": {
+            "end_column": 60,
+            "end_line": 49,
+            "start_column": 8,
+            "start_line": 49
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:orders/main.go#ViaEnvoy.GET%20os.Getenv%28%22MESH_URL%22%29%2B%22%2Fcatalog%2Fitems%2F9%22",
+      "target": "route:catalog/main.go#GET%20%2Fitems%2F%7Bid%7D",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "orders/main.go",
+          "span": {
+            "end_column": 60,
+            "end_line": 65,
+            "start_column": 8,
+            "start_line": 65
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:orders/main.go#ViaIngress.GET%20%22http%3A%2F%2Fshop.acme-fixture.net%2Fapi%2Fitems%2F4%22",
+      "target": "route:catalog/main.go#GET%20%2Fapi%2Fitems%2F%7Bid%7D",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "orders/main.go",
+          "span": {
+            "end_column": 65,
+            "end_line": 12,
+            "start_column": 8,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:orders/main.go#ViaNginx.GET%20os.Getenv%28%22EDGE_URL%22%29%2B%22%2Fapi%2Fcatalog%2Fitems%2F42%22",
+      "target": "route:catalog/main.go#GET%20%2Fitems%2F%7Bid%7D",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "orders/main.go",
+          "span": {
+            "end_column": 58,
+            "end_line": 38,
+            "start_column": 8,
+            "start_line": 38
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:orders/main.go#ViaTraefik.GET%20os.Getenv%28%22PROXY_URL%22%29%2B%22%2Fshop%2Fitems%2F7%22",
+      "target": "route:catalog/main.go#GET%20%2Fitems%2F%7Bid%7D",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "worker/worker.py",
+          "span": {
+            "end_column": 72,
+            "end_line": 8,
+            "start_column": 11,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:worker/worker.py#fetch_item.GET%20os.environ%5B%22EDGE_URL%22%5D%20%2B%20%22%2Fapi%2Fcatalog%2Fitems%2F5%22",
+      "target": "route:catalog/main.go#GET%20%2Fitems%2F%7Bid%7D",
+      "type": "edge"
+    }
+  ],
+  "Nodes": [
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "EDGE_URL",
+        "base_expression": "os.Getenv(\"EDGE_URL\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4",
+              "SI-V9",
+              "SI-V1",
+              "SI-V9",
+              "SI-V20",
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.go#GET%20%2Fitems%2F%7Bid%7D"
+            ],
+            "conditional": false,
+            "endpoint_path": "/items/3",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/mesh/catalog/items/3"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4",
+            "SI-V9",
+            "SI-V1",
+            "SI-V9",
+            "SI-V20",
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `edge` is service `edge` (built from `image nginx:1.27`)",
+            "the environment variable `EDGE_URL` has the value Compose file `compose.yml` sets for service `orders` (`edge`), naming service `edge`",
+            "gateway `edge` routes `/mesh/catalog/items/3` to service `catalog` as `edge/nginx.conf:11 (location /mesh/)` configures it",
+            "gateway `edge`'s request runs in a container of the Compose project `compose.yml`, where host `mesh` is service `mesh` (built from `mesh`)",
+            "gateway `mesh` routes `/catalog/items/3` to service `catalog` as `mesh/envoy.tmpl.yaml:18 (route prefix /catalog/ to cluster catalog)` configures it",
+            "the template `mesh/envoy.tmpl.yaml` is rendered with `CATALOG_HOST = catalog from .env, CATALOG_PORT = 8080 from .env` before gateway `mesh` starts",
+            "gateway `mesh`'s request runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "gateway": "edge",
+          "gateway_path": "/items/3",
+          "gateway_route": "edge/nginx.conf:11 (location /mesh/)",
+          "row": "SI-G1",
+          "source": "compose.yml:7"
+        },
+        "status": "linked",
+        "url_expression": "os.Getenv(\"EDGE_URL\")+\"/mesh/catalog/items/3\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:e9930457f604b63a4c33d1f14cc93d2ff1f431c54408e95b691f8b275d2a8a63",
+      "file": "orders/main.go",
+      "identity": "client_call:orders/main.go#Chain.GET%20os.Getenv%28%22EDGE_URL%22%29%2B%22%2Fmesh%2Fcatalog%2Fitems%2F3%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET os.Getenv(\"EDGE_URL\")+\"/mesh/catalog/items/3\"",
+      "qualified_name": "Chain.GET os.Getenv(\"EDGE_URL\")+\"/mesh/catalog/items/3\"",
+      "span": {
+        "end_column": 65,
+        "end_line": 33,
+        "start_column": 8,
+        "start_line": 33
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "MESH_URL",
+        "base_expression": "os.Getenv(\"MESH_URL\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/docs"
+          }
+        ],
+        "service_identity": {
+          "gateway": "mesh",
+          "gateway_form": "answered by mesh: redirect",
+          "reason": "gateway_not_read",
+          "row": "SI-G4"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "gateway_not_read",
+        "url_expression": "os.Getenv(\"MESH_URL\")+\"/docs\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:bb4f5e64dd086ba106e4714ff5e851740a6b7d646662f02d58deebd91804a99f",
+      "file": "orders/main.go",
+      "identity": "client_call:orders/main.go#EnvoyRedirect.GET%20os.Getenv%28%22MESH_URL%22%29%2B%22%2Fdocs%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET os.Getenv(\"MESH_URL\")+\"/docs\"",
+      "qualified_name": "EnvoyRedirect.GET os.Getenv(\"MESH_URL\")+\"/docs\"",
+      "span": {
+        "end_column": 49,
+        "end_line": 54,
+        "start_column": 8,
+        "start_line": 54
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "http://impl.acme-fixture.net",
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/impl/x"
+          }
+        ],
+        "service_identity": {
+          "gateway": "Ingress impl",
+          "gateway_form": "pathType ImplementationSpecific (matching is up to the IngressClass) at k8s/app.yaml:50 (KS-18)",
+          "reason": "gateway_not_read",
+          "row": "SI-G4"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "gateway_not_read",
+        "url_expression": "\"http://impl.acme-fixture.net/impl/x\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:1d6deee7a91bec93fd28aa995bd891716494f847f0d1f7c9144a6904788bc8da",
+      "file": "orders/main.go",
+      "identity": "client_call:orders/main.go#IngressImpl.GET%20%22http%3A%2F%2Fimpl.acme-fixture.net%2Fimpl%2Fx%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET \"http://impl.acme-fixture.net/impl/x\"",
+      "qualified_name": "IngressImpl.GET \"http://impl.acme-fixture.net/impl/x\"",
+      "span": {
+        "end_column": 55,
+        "end_line": 70,
+        "start_column": 8,
+        "start_line": 70
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "http://legacy.acme-fixture.net",
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/old/x"
+          }
+        ],
+        "service_identity": {
+          "gateway": "Ingress legacy",
+          "gateway_form": "controller annotation nginx.ingress.kubernetes.io/rewrite-target (no Ingress controller is audited) in k8s/app.yaml",
+          "reason": "gateway_not_read",
+          "row": "SI-G4"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "gateway_not_read",
+        "url_expression": "\"http://legacy.acme-fixture.net/old/x\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:1ca9af0093527e4e6fd61a9450f06eda899d98dc667667dbbf0d6ae66bf390f4",
+      "file": "orders/main.go",
+      "identity": "client_call:orders/main.go#IngressRewrite.GET%20%22http%3A%2F%2Flegacy.acme-fixture.net%2Fold%2Fx%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET \"http://legacy.acme-fixture.net/old/x\"",
+      "qualified_name": "IngressRewrite.GET \"http://legacy.acme-fixture.net/old/x\"",
+      "span": {
+        "end_column": 56,
+        "end_line": 75,
+        "start_column": 8,
+        "start_line": 75
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "EDGE_URL",
+        "base_expression": "os.Getenv(\"EDGE_URL\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/legacy/items/1"
+          }
+        ],
+        "service_identity": {
+          "gateway": "edge",
+          "gateway_form": "rewrite at edge/nginx.conf:10 (NG-13)",
+          "reason": "gateway_not_read",
+          "row": "SI-G4"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "gateway_not_read",
+        "url_expression": "os.Getenv(\"EDGE_URL\")+\"/legacy/items/1\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:be0b3ebfac5520d8d3aa9c0a256e94edc47d38250fdc9c95a6f403d87128f0e3",
+      "file": "orders/main.go",
+      "identity": "client_call:orders/main.go#NginxRewrite.GET%20os.Getenv%28%22EDGE_URL%22%29%2B%22%2Flegacy%2Fitems%2F1%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET os.Getenv(\"EDGE_URL\")+\"/legacy/items/1\"",
+      "qualified_name": "NginxRewrite.GET os.Getenv(\"EDGE_URL\")+\"/legacy/items/1\"",
+      "span": {
+        "end_column": 59,
+        "end_line": 27,
+        "start_column": 8,
+        "start_line": 27
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "EDGE_URL",
+        "base_expression": "os.Getenv(\"EDGE_URL\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/index.html"
+          }
+        ],
+        "service_identity": {
+          "gateway": "edge",
+          "gateway_form": "answered by edge: static files at edge/nginx.conf:7",
+          "reason": "gateway_not_read",
+          "row": "SI-G4"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "gateway_not_read",
+        "url_expression": "os.Getenv(\"EDGE_URL\")+\"/index.html\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:5c45d68ab4a32dc3ba486a006709700fef3dfd3b9c25c752e9caa894759f9129",
+      "file": "orders/main.go",
+      "identity": "client_call:orders/main.go#NginxStatic.GET%20os.Getenv%28%22EDGE_URL%22%29%2B%22%2Findex.html%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET os.Getenv(\"EDGE_URL\")+\"/index.html\"",
+      "qualified_name": "NginxStatic.GET os.Getenv(\"EDGE_URL\")+\"/index.html\"",
+      "span": {
+        "end_column": 55,
+        "end_line": 22,
+        "start_column": 8,
+        "start_line": 22
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "EDGE_URL",
+        "base_expression": "os.Getenv(\"EDGE_URL\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4",
+              "SI-V9",
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:billing/main.go#GET%20%2Finvoices"
+            ],
+            "conditional": false,
+            "endpoint_path": "/invoices",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/bill/invoices"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4",
+            "SI-V9",
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `edge` is service `edge` (built from `image nginx:1.27`)",
+            "the environment variable `EDGE_URL` has the value Compose file `compose.yml` sets for service `orders` (`edge`), naming service `edge`",
+            "gateway `edge` routes `/bill/invoices` to service `billing` as `edge/nginx.conf:9 (location /bill/)` configures it",
+            "gateway `edge`'s request runs in a container of the Compose project `compose.yml`, where host `billing` is service `billing` (built from `billing`)"
+          ],
+          "endpoint": "billing",
+          "gateway": "edge",
+          "gateway_path": "/invoices",
+          "gateway_route": "edge/nginx.conf:9 (location /bill/)",
+          "row": "SI-G1",
+          "source": "compose.yml:7"
+        },
+        "status": "linked",
+        "url_expression": "os.Getenv(\"EDGE_URL\")+\"/bill/invoices\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:a0b7b5f9c05573a1c7ba160a3d094c8c093add3f7bef1121def19aa3cee94e01",
+      "file": "orders/main.go",
+      "identity": "client_call:orders/main.go#NginxUpstream.GET%20os.Getenv%28%22EDGE_URL%22%29%2B%22%2Fbill%2Finvoices%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET os.Getenv(\"EDGE_URL\")+\"/bill/invoices\"",
+      "qualified_name": "NginxUpstream.GET os.Getenv(\"EDGE_URL\")+\"/bill/invoices\"",
+      "span": {
+        "end_column": 58,
+        "end_line": 17,
+        "start_column": 8,
+        "start_line": 17
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "PROXY_URL",
+        "base_expression": "os.Getenv(\"PROXY_URL\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/re/x"
+          }
+        ],
+        "service_identity": {
+          "gateway": "proxy",
+          "gateway_form": "router re@docker rule not read (TR-7)",
+          "reason": "gateway_not_read",
+          "row": "SI-G4"
+        },
+        "status": "unplaced",
+        "suggested_target": "route:billing/main.go#GET%20%2Fre%2F%7Bx%7D",
+        "unplaced_reason": "gateway_not_read",
+        "url_expression": "os.Getenv(\"PROXY_URL\")+\"/re/x\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:9e0c9ae0567fc2cdf521888e7de0bb10eba441e3a43838df30ad83db15a2b48e",
+      "file": "orders/main.go",
+      "identity": "client_call:orders/main.go#TraefikRegex.GET%20os.Getenv%28%22PROXY_URL%22%29%2B%22%2Fre%2Fx%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET os.Getenv(\"PROXY_URL\")+\"/re/x\"",
+      "qualified_name": "TraefikRegex.GET os.Getenv(\"PROXY_URL\")+\"/re/x\"",
+      "span": {
+        "end_column": 50,
+        "end_line": 43,
+        "start_column": 8,
+        "start_line": 43
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "EDGE_URL",
+        "base_expression": "os.Getenv(\"EDGE_URL\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/old/items/2"
+          }
+        ],
+        "service_identity": {
+          "gateway": "edge",
+          "gateway_form": "upstream legacy not placed (gateway_not_read: caddy configuration (no audit reads it) (SI-G4))",
+          "reason": "gateway_not_read",
+          "row": "SI-G4"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "gateway_not_read",
+        "url_expression": "os.Getenv(\"EDGE_URL\")+\"/old/items/2\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:80514de5f0c13c0bfd3434513605ac26d6f81dc2b0da039f82346f1ca60cf934",
+      "file": "orders/main.go",
+      "identity": "client_call:orders/main.go#ViaCaddy.GET%20os.Getenv%28%22EDGE_URL%22%29%2B%22%2Fold%2Fitems%2F2%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET os.Getenv(\"EDGE_URL\")+\"/old/items/2\"",
+      "qualified_name": "ViaCaddy.GET os.Getenv(\"EDGE_URL\")+\"/old/items/2\"",
+      "span": {
+        "end_column": 56,
+        "end_line": 60,
+        "start_column": 8,
+        "start_line": 60
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "MESH_URL",
+        "base_expression": "os.Getenv(\"MESH_URL\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4",
+              "SI-V9",
+              "SI-V20",
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.go#GET%20%2Fitems%2F%7Bid%7D"
+            ],
+            "conditional": false,
+            "endpoint_path": "/items/9",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/catalog/items/9"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4",
+            "SI-V9",
+            "SI-V20",
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `mesh` is service `mesh` (built from `mesh`)",
+            "the environment variable `MESH_URL` has the value Compose file `compose.yml` sets for service `orders` (`mesh`), naming service `mesh`",
+            "gateway `mesh` routes `/catalog/items/9` to service `catalog` as `mesh/envoy.tmpl.yaml:18 (route prefix /catalog/ to cluster catalog)` configures it",
+            "the template `mesh/envoy.tmpl.yaml` is rendered with `CATALOG_HOST = catalog from .env, CATALOG_PORT = 8080 from .env` before gateway `mesh` starts",
+            "gateway `mesh`'s request runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "gateway": "mesh",
+          "gateway_path": "/items/9",
+          "gateway_route": "mesh/envoy.tmpl.yaml:18 (route prefix /catalog/ to cluster catalog)",
+          "row": "SI-G3",
+          "source": "compose.yml:9"
+        },
+        "status": "linked",
+        "url_expression": "os.Getenv(\"MESH_URL\")+\"/catalog/items/9\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:18441b32f1602c2e083bb42a4616c4c03b36cc648c22f1a2c9c33e962b51a5ff",
+      "file": "orders/main.go",
+      "identity": "client_call:orders/main.go#ViaEnvoy.GET%20os.Getenv%28%22MESH_URL%22%29%2B%22%2Fcatalog%2Fitems%2F9%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET os.Getenv(\"MESH_URL\")+\"/catalog/items/9\"",
+      "qualified_name": "ViaEnvoy.GET os.Getenv(\"MESH_URL\")+\"/catalog/items/9\"",
+      "span": {
+        "end_column": 60,
+        "end_line": 49,
+        "start_column": 8,
+        "start_line": 49
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V9",
+              "SI-V17"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.go#GET%20%2Fapi%2Fitems%2F%7Bid%7D"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": "http://shop.acme-fixture.net",
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/api/items/4"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V9",
+            "SI-V17"
+          ],
+          "assumption_texts": [
+            "gateway `Ingress shop` routes `/api/items/4` to service `catalog` as `k8s/app.yaml:36 (Ingress path /api (Prefix))` configures it",
+            "the image `gw/catalog:1.0` that Kubernetes workload `Deployment/catalog` runs is the one Compose builds from `catalog`"
+          ],
+          "endpoint": "catalog",
+          "gateway": "Ingress shop",
+          "gateway_path": "/api/items/4",
+          "gateway_route": "k8s/app.yaml:36 (Ingress path /api (Prefix))",
+          "row": "SI-G5",
+          "source": "k8s/app.yaml"
+        },
+        "status": "linked",
+        "url_expression": "\"http://shop.acme-fixture.net/api/items/4\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:33d0220eaebf6cba54b5cc8344af29f122733b5bfb10fe8ee2cfe3b9080f8e61",
+      "file": "orders/main.go",
+      "identity": "client_call:orders/main.go#ViaIngress.GET%20%22http%3A%2F%2Fshop.acme-fixture.net%2Fapi%2Fitems%2F4%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET \"http://shop.acme-fixture.net/api/items/4\"",
+      "qualified_name": "ViaIngress.GET \"http://shop.acme-fixture.net/api/items/4\"",
+      "span": {
+        "end_column": 60,
+        "end_line": 65,
+        "start_column": 8,
+        "start_line": 65
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "EDGE_URL",
+        "base_expression": "os.Getenv(\"EDGE_URL\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4",
+              "SI-V9",
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.go#GET%20%2Fitems%2F%7Bid%7D"
+            ],
+            "conditional": false,
+            "endpoint_path": "/items/42",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/api/catalog/items/42"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4",
+            "SI-V9",
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `edge` is service `edge` (built from `image nginx:1.27`)",
+            "the environment variable `EDGE_URL` has the value Compose file `compose.yml` sets for service `orders` (`edge`), naming service `edge`",
+            "gateway `edge` routes `/api/catalog/items/42` to service `catalog` as `edge/nginx.conf:8 (location /api/catalog/)` configures it",
+            "gateway `edge`'s request runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "gateway": "edge",
+          "gateway_path": "/items/42",
+          "gateway_route": "edge/nginx.conf:8 (location /api/catalog/)",
+          "row": "SI-G1",
+          "source": "compose.yml:7"
+        },
+        "status": "linked",
+        "url_expression": "os.Getenv(\"EDGE_URL\")+\"/api/catalog/items/42\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:6aec9e6d6f3342fdd01991efcd62406bf195dc5242eb47dbe6976aa7dda67a58",
+      "file": "orders/main.go",
+      "identity": "client_call:orders/main.go#ViaNginx.GET%20os.Getenv%28%22EDGE_URL%22%29%2B%22%2Fapi%2Fcatalog%2Fitems%2F42%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET os.Getenv(\"EDGE_URL\")+\"/api/catalog/items/42\"",
+      "qualified_name": "ViaNginx.GET os.Getenv(\"EDGE_URL\")+\"/api/catalog/items/42\"",
+      "span": {
+        "end_column": 65,
+        "end_line": 12,
+        "start_column": 8,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "PROXY_URL",
+        "base_expression": "os.Getenv(\"PROXY_URL\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4",
+              "SI-V9",
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.go#GET%20%2Fitems%2F%7Bid%7D"
+            ],
+            "conditional": false,
+            "endpoint_path": "/items/7",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/shop/items/7"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4",
+            "SI-V9",
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `proxy` is service `proxy` (built from `image traefik:v3.1`)",
+            "the environment variable `PROXY_URL` has the value Compose file `compose.yml` sets for service `orders` (`proxy`), naming service `proxy`",
+            "gateway `proxy` routes `/shop/items/7` to service `catalog` as `compose.yml:35 (router shop@docker)` configures it",
+            "gateway `proxy`'s request runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "gateway": "proxy",
+          "gateway_path": "/items/7",
+          "gateway_route": "compose.yml:35 (router shop@docker)",
+          "row": "SI-G2",
+          "source": "compose.yml:8"
+        },
+        "status": "linked",
+        "url_expression": "os.Getenv(\"PROXY_URL\")+\"/shop/items/7\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:190c686b741fa6237302d7fa5051f6a970f156ac61d2246d6d70be377121bd66",
+      "file": "orders/main.go",
+      "identity": "client_call:orders/main.go#ViaTraefik.GET%20os.Getenv%28%22PROXY_URL%22%29%2B%22%2Fshop%2Fitems%2F7%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET os.Getenv(\"PROXY_URL\")+\"/shop/items/7\"",
+      "qualified_name": "ViaTraefik.GET os.Getenv(\"PROXY_URL\")+\"/shop/items/7\"",
+      "span": {
+        "end_column": 58,
+        "end_line": 38,
+        "start_column": 8,
+        "start_line": 38
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "EDGE_URL",
+        "base_expression": "os.environ[\"EDGE_URL\"]",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4",
+              "SI-V9",
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.go#GET%20%2Fitems%2F%7Bid%7D"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4",
+                "SI-V9",
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `edge` is service `edge` (built from `image nginx:1.27`)",
+                "the environment variable `EDGE_URL` has the value Compose file `compose.yml` sets for service `worker` (`edge`), naming service `edge`",
+                "gateway `edge` routes `/api/catalog/items/5` to service `catalog` as `edge/nginx.conf:8 (location /api/catalog/)` configures it",
+                "gateway `edge`'s request runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+              ],
+              "endpoint": "catalog",
+              "gateway": "edge",
+              "gateway_path": "/items/5",
+              "gateway_route": "edge/nginx.conf:8 (location /api/catalog/)",
+              "row": "SI-G1",
+              "source": "compose.yml:13"
+            },
+            "status": "linked",
+            "template": "/items/5"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4",
+            "SI-V9",
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `edge` is service `edge` (built from `image nginx:1.27`)",
+            "the environment variable `EDGE_URL` has the value Compose file `compose.yml` sets for service `worker` (`edge`), naming service `edge`",
+            "gateway `edge` routes `/api/catalog/items/5` to service `catalog` as `edge/nginx.conf:8 (location /api/catalog/)` configures it",
+            "gateway `edge`'s request runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "gateway": "edge",
+          "gateway_path": "/items/5",
+          "gateway_route": "edge/nginx.conf:8 (location /api/catalog/)",
+          "row": "SI-G1",
+          "source": "compose.yml:13"
+        },
+        "status": "linked",
+        "url_expression": "os.environ[\"EDGE_URL\"] + \"/api/catalog/items/5\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:424d64b39897b16568ac8d9c2001d72bb73bd69338254c7c9c717ec5335f94f3",
+      "file": "worker/worker.py",
+      "identity": "client_call:worker/worker.py#fetch_item.GET%20os.environ%5B%22EDGE_URL%22%5D%20%2B%20%22%2Fapi%2Fcatalog%2Fitems%2F5%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET os.environ[\"EDGE_URL\"] + \"/api/catalog/items/5\"",
+      "qualified_name": "fetch_item.GET os.environ[\"EDGE_URL\"] + \"/api/catalog/items/5\"",
+      "span": {
+        "end_column": 72,
+        "end_line": 8,
+        "start_column": 11,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "compose_file": "compose.yml",
+        "config_files": [
+          "edge/nginx.conf"
+        ],
+        "gateway": "nginx",
+        "service": "edge",
+        "table": {
+          "family": "nginx",
+          "nginx": {
+            "servers": [
+              {
+                "config": "edge/nginx.conf:4",
+                "listen": [
+                  {
+                    "port": "8080"
+                  }
+                ],
+                "locations": [
+                  {
+                    "answer": "static files at edge/nginx.conf:7",
+                    "config": "edge/nginx.conf:7",
+                    "modifier": "",
+                    "pattern": "/"
+                  },
+                  {
+                    "config": "edge/nginx.conf:8",
+                    "modifier": "",
+                    "pattern": "/api/catalog/",
+                    "proxy": {
+                      "host": "catalog",
+                      "port": "8080",
+                      "scheme": "http",
+                      "uri": "/"
+                    }
+                  },
+                  {
+                    "config": "edge/nginx.conf:9",
+                    "modifier": "",
+                    "pattern": "/bill/",
+                    "proxy": {
+                      "host": "billing_pool",
+                      "scheme": "http",
+                      "uri": "/"
+                    }
+                  },
+                  {
+                    "config": "edge/nginx.conf:10",
+                    "modifier": "",
+                    "pattern": "/legacy/",
+                    "proxy": {
+                      "host": "catalog",
+                      "port": "8080",
+                      "scheme": "http"
+                    },
+                    "unread": "rewrite at edge/nginx.conf:10",
+                    "unread_row": "NG-13"
+                  },
+                  {
+                    "config": "edge/nginx.conf:11",
+                    "modifier": "",
+                    "pattern": "/mesh/",
+                    "proxy": {
+                      "host": "mesh",
+                      "port": "10000",
+                      "scheme": "http",
+                      "uri": "/"
+                    }
+                  },
+                  {
+                    "config": "edge/nginx.conf:12",
+                    "modifier": "",
+                    "pattern": "/old/",
+                    "proxy": {
+                      "host": "legacy",
+                      "port": "80",
+                      "scheme": "http",
+                      "uri": "/"
+                    }
+                  }
+                ],
+                "names": [
+                  "edge"
+                ]
+              }
+            ],
+            "upstreams": {
+              "billing_pool": [
+                "billing:9000"
+              ]
+            }
+          }
+        },
+        "template": null
+      },
+      "content_hash": "sha256:725c449e9b1873b3e967c7efa5b3024bbaa2db749aa5c4b30cdd204b73b1b501",
+      "file": "compose.yml",
+      "identity": "gateway_routes:compose.yml#edge",
+      "kind": "gateway_routes",
+      "level": 3,
+      "name": "edge",
+      "qualified_name": "edge",
+      "span": {
+        "end_column": 0,
+        "end_line": 19,
+        "start_column": 0,
+        "start_line": 14
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "compose_file": "compose.yml",
+        "config_files": [],
+        "gateway": "caddy",
+        "service": "legacy",
+        "table": {
+          "family": "caddy",
+          "unread": "caddy configuration (no audit reads it)",
+          "unread_row": "SI-G4"
+        },
+        "template": null
+      },
+      "content_hash": "sha256:b1a5b53603860b7dc21bd50879c13e56afe55b17592df23943affcab3c54b0de",
+      "file": "compose.yml",
+      "identity": "gateway_routes:compose.yml#legacy",
+      "kind": "gateway_routes",
+      "level": 3,
+      "name": "legacy",
+      "qualified_name": "legacy",
+      "span": {
+        "end_column": 0,
+        "end_line": 34,
+        "start_column": 0,
+        "start_line": 33
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "compose_file": "compose.yml",
+        "config_files": [
+          "mesh/envoy.tmpl.yaml"
+        ],
+        "gateway": "envoy",
+        "service": "mesh",
+        "table": {
+          "envoy": {
+            "clusters": {
+              "catalog": {
+                "config": "mesh/envoy.tmpl.yaml:25",
+                "endpoints": [
+                  "catalog:8080"
+                ],
+                "vars": [
+                  "CATALOG_HOST",
+                  "CATALOG_PORT"
+                ]
+              }
+            },
+            "listeners": [
+              {
+                "config": "mesh/envoy.tmpl.yaml:3",
+                "port": "10000",
+                "routes": {
+                  "virtual_hosts": [
+                    {
+                      "domains": [
+                        "*"
+                      ],
+                      "name": "all",
+                      "routes": [
+                        {
+                          "action": "redirect",
+                          "config": "mesh/envoy.tmpl.yaml:16",
+                          "match": "path",
+                          "value": "/docs"
+                        },
+                        {
+                          "action": "route",
+                          "cluster": "catalog",
+                          "config": "mesh/envoy.tmpl.yaml:18",
+                          "match": "prefix",
+                          "prefix_rewrite": "/",
+                          "value": "/catalog/"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "family": "envoy"
+        },
+        "template": {
+          "file": "mesh/envoy.tmpl.yaml",
+          "renderer": "envsubst in mesh/Dockerfile",
+          "vars": [
+            {
+              "name": "CATALOG_HOST",
+              "source": ".env",
+              "value": "catalog"
+            },
+            {
+              "name": "CATALOG_PORT",
+              "source": ".env",
+              "value": "8080"
+            }
+          ]
+        }
+      },
+      "content_hash": "sha256:b0a254f44d8305e627c9402a60fe8b9cfa4b7d67e1880c9c89938500ad4226ed",
+      "file": "compose.yml",
+      "identity": "gateway_routes:compose.yml#mesh",
+      "kind": "gateway_routes",
+      "level": 3,
+      "name": "mesh",
+      "qualified_name": "mesh",
+      "span": {
+        "end_column": 0,
+        "end_line": 32,
+        "start_column": 0,
+        "start_line": 25
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "compose_file": "compose.yml",
+        "config_files": [],
+        "gateway": "traefik",
+        "service": "proxy",
+        "table": {
+          "family": "traefik",
+          "traefik": {
+            "entry_points": {
+              "web": "80"
+            },
+            "middlewares": {
+              "strip@docker": {
+                "prefixes": [
+                  "/shop"
+                ],
+                "type": "stripprefix"
+              }
+            },
+            "routers": [
+              {
+                "config": "compose.yml:4",
+                "default_for": "orders",
+                "name": "orders@docker",
+                "priority": 15,
+                "rule": "",
+                "service": "orders@docker"
+              },
+              {
+                "config": "compose.yml:10",
+                "default_for": "worker",
+                "name": "worker@docker",
+                "priority": 15,
+                "rule": "",
+                "service": "worker@docker"
+              },
+              {
+                "config": "compose.yml:14",
+                "default_for": "edge",
+                "name": "edge@docker",
+                "priority": 13,
+                "rule": "",
+                "service": "edge@docker"
+              },
+              {
+                "config": "compose.yml:20",
+                "default_for": "proxy",
+                "name": "proxy@docker",
+                "priority": 14,
+                "rule": "",
+                "service": "proxy@docker"
+              },
+              {
+                "config": "compose.yml:25",
+                "default_for": "mesh",
+                "name": "mesh@docker",
+                "priority": 13,
+                "rule": "",
+                "service": "mesh@docker"
+              },
+              {
+                "config": "compose.yml:33",
+                "default_for": "legacy",
+                "name": "legacy@docker",
+                "priority": 15,
+                "rule": "",
+                "service": "legacy@docker"
+              },
+              {
+                "config": "compose.yml:35",
+                "middlewares": [
+                  "strip@docker"
+                ],
+                "name": "shop@docker",
+                "priority": 19,
+                "rule": "PathPrefix(`/shop`)",
+                "service": "shop@docker"
+              },
+              {
+                "config": "compose.yml:45",
+                "name": "re@docker",
+                "priority": 1,
+                "rule": "PathRegexp(`^/re/.*`)",
+                "service": "re@docker"
+              }
+            ],
+            "services": {
+              "edge@docker": {
+                "compose": "edge",
+                "unread": "service edge without a loadbalancer.server.port label (the image's first exposed port is not read)"
+              },
+              "legacy@docker": {
+                "compose": "legacy",
+                "unread": "service legacy without a loadbalancer.server.port label (the image's first exposed port is not read)"
+              },
+              "mesh@docker": {
+                "compose": "mesh",
+                "unread": "service mesh without a loadbalancer.server.port label (the image's first exposed port is not read)"
+              },
+              "orders@docker": {
+                "compose": "orders",
+                "unread": "service orders without a loadbalancer.server.port label (the image's first exposed port is not read)"
+              },
+              "proxy@docker": {
+                "compose": "proxy",
+                "unread": "service proxy without a loadbalancer.server.port label (the image's first exposed port is not read)"
+              },
+              "re@docker": {
+                "compose": "billing",
+                "port": "9000"
+              },
+              "shop@docker": {
+                "compose": "catalog",
+                "port": "8080"
+              },
+              "worker@docker": {
+                "compose": "worker",
+                "unread": "service worker without a loadbalancer.server.port label (the image's first exposed port is not read)"
+              }
+            }
+          }
+        },
+        "template": null
+      },
+      "content_hash": "sha256:d9c92b20e6565bee90acf05d1682a84f7a2c3eec49ee8d234bc42822d5e02fc3",
+      "file": "compose.yml",
+      "identity": "gateway_routes:compose.yml#proxy",
+      "kind": "gateway_routes",
+      "level": 3,
+      "name": "proxy",
+      "qualified_name": "proxy",
+      "span": {
+        "end_column": 0,
+        "end_line": 24,
+        "start_column": 0,
+        "start_line": 20
+      },
+      "type": "node"
+    }
+  ]
+}

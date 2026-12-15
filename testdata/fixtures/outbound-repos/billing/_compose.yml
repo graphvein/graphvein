@@ -1,0 +1,12 @@
+# The member billing's own Compose file (inert name: restored as
+# compose.yml): its service ledger is built from the sibling member's
+# checkout (../ledger), which billing's own index cannot read.
+services:
+  billing:
+    build: .
+    environment:
+      LEDGER_URL: http://ledger:8080
+  ledger:
+    build: ../ledger
+    expose:
+      - "8080"

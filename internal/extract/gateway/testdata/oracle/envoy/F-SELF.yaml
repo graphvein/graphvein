@@ -1,0 +1,8 @@
+name: self
+virtual_hosts:
+- name: all
+  domains: ["*"]
+  routes:
+  - {match: {prefix: "/prefix/"}, route: {cluster: c1, prefix_rewrite: "/"}}
+  - {match: {prefix: "/prefix"},  route: {cluster: c1, prefix_rewrite: "/"}}
+  - {match: {path_separated_prefix: "/api/dev"}, route: {cluster: c2}}
