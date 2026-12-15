@@ -327,7 +327,7 @@ function ComponentView({ data, c, model, detail, expanded, onSelectEdge, onExpan
             {m.unread !== null && <span className="block text-xs text-dynamic">not read: {m.unread}</span>}
           </Kv>
         ))}
-        {c.state === "unassigned" && <p className="text-xs text-muted-foreground">Files under no manifest (the root component).</p>}
+        {c.state === "unassigned" && <p className="text-xs text-muted-foreground">Files under no manifest Graphvein reads (the root component).</p>}
         {c.reason !== null && <p className="text-xs text-muted-foreground">{c.reason}</p>}
         <Kv k="Kinds">
           {c.kinds.map((kind) => (

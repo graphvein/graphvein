@@ -25,7 +25,7 @@
       "manifests": [],
       "markers": [],
       "name": "unassigned",
-      "reason": "files under no package manifest",
+      "reason": "files under no package manifest Graphvein reads",
       "rows": [
         "CK4"
       ],
@@ -113,7 +113,7 @@
         }
       ],
       "name": "pay",
-      "reason": "no package manifest; Compose service pay (deploy/compose.yml) builds from this folder",
+      "reason": "no package manifest Graphvein reads; Compose service pay (deploy/compose.yml) builds from this folder",
       "rows": [
         "CK1"
       ],
@@ -151,7 +151,7 @@
         }
       ],
       "name": "worker",
-      "reason": "no package manifest; Compose service worker (deploy/compose.yml) builds from this folder",
+      "reason": "no package manifest Graphvein reads; Compose service worker (deploy/compose.yml) builds from this folder",
       "rows": [
         "CK12"
       ],

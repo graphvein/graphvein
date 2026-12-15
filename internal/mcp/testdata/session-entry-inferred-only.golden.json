@@ -289,7 +289,7 @@
         },
         "labels": {
           "component:read": "the component's manifest was read",
-          "component:unassigned": "files under no package manifest",
+          "component:unassigned": "files under no package manifest Graphvein reads",
           "evidence:checked": "the inferred record's assumption sets were checked on 30 or more real claims of its family, all correct (adjudicated: how many); confidence at most 0.9",
           "evidence:unchecked": "the inferred record's assumption sets were checked on fewer than 5 real claims of its family (none: not yet checked on real code); confidence 0.3",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -369,7 +369,7 @@
             "manifests": [],
             "markers": [],
             "name": "unassigned",
-            "reason": "files under no package manifest",
+            "reason": "files under no package manifest Graphvein reads",
             "rows": [
               "CK7"
             ],
@@ -996,7 +996,7 @@
           {
             "kind": "component_unassigned",
             "row": "MC-28",
-            "text": "component . is unassigned: files under no package manifest"
+            "text": "component . is unassigned: files under no package manifest Graphvein reads"
           },
           {
             "kind": "schema_none",

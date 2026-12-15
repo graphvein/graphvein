@@ -1012,7 +1012,7 @@
         },
         "labels": {
           "component:read": "the component's manifest was read",
-          "component:unassigned": "files under no package manifest",
+          "component:unassigned": "files under no package manifest Graphvein reads",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
           "precision:precise": "no fact outside the claim contract of its scope; not a claim of completeness"
@@ -1089,7 +1089,7 @@
             "manifests": [],
             "markers": [],
             "name": "unassigned",
-            "reason": "files under no package manifest",
+            "reason": "files under no package manifest Graphvein reads",
             "rows": [
               "CK7"
             ],
@@ -1677,7 +1677,7 @@
           {
             "kind": "component_unassigned",
             "row": "MC-28",
-            "text": "component . is unassigned: files under no package manifest"
+            "text": "component . is unassigned: files under no package manifest Graphvein reads"
           },
           {
             "kind": "schema_none",

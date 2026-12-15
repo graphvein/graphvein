@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"net/url"
 	"path"
@@ -1777,7 +1778,9 @@ func declaredUse(calls []contract.Node) (map[string]int, map[string]int) {
 			case float64:
 				sites[h] += int(n)
 			default:
-				if v, ok := intValue(n); ok {
+				// Call-site counts are small; the bound keeps the conversion to
+				// int exact on every platform.
+				if v, ok := intValue(n); ok && v >= 0 && v <= math.MaxInt32 {
 					sites[h] += int(v)
 				}
 			}

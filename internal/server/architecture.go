@@ -394,11 +394,11 @@ func buildComponents(rd *reader, cfg config.Config) (*archModel, error) {
 			c.Reason = &reason
 		}
 		if c.State == componentUnassigned {
-			reason := "files under no package manifest"
+			reason := "files under no package manifest Graphvein reads"
 			c.Reason = &reason
 		}
 		if c.State == componentService {
-			reason := "no package manifest; " + serviceWords(c.services) + " builds from this folder"
+			reason := "no package manifest Graphvein reads; " + serviceWords(c.services) + " builds from this folder"
 			c.Reason = &reason
 		}
 		sort.Strings(c.Rows)

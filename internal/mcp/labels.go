@@ -161,8 +161,8 @@ var legend = map[string]map[string]string{
 	"component": {
 		"read":           "the component's manifest was read",
 		"unread":         "the component's manifest was not read: its kinds and counts may be incomplete",
-		"unassigned":     "files under no package manifest",
-		"deploy_service": "a folder a Compose service builds from, with no package manifest (row CM-S1): its files, routes and calls belong to that service",
+		"unassigned":     "files under no package manifest Graphvein reads",
+		"deploy_service": "a folder a Compose service builds from, with no package manifest Graphvein reads (row CM-S1): its files, routes and calls belong to that service",
 	},
 	"call_status": {
 		"linked":    "the call has a stored link to an endpoint",

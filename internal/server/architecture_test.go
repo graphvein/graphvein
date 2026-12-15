@@ -140,7 +140,7 @@ func archSynthStream(t *testing.T) (*streamWriter, int) {
 	serviceIn("env/compose.override.yml", "envweb", map[string]any{"traefik_routers": []any{router("envweb-https", true)}, "dotenv_compose_file": env["dotenv_compose_file"]})
 	// CM-S1 and CK12: the identity layer's service folders. pay (a
 	// Flask route and a call to svc's route) and queue (no role read:
-	// a deploy service) have no package manifest; svc's folder is a
+	// a deploy service) have no package manifest Graphvein reads; svc's folder is a
 	// package (not a service component), the root and a folder with no
 	// stored file never are.
 	identityIn := func(file, name, folder string) {
