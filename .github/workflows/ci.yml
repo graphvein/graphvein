@@ -96,7 +96,9 @@ jobs:
       - name: Vet and test (including golden self-tests)
         env:
           GRAPHVEIN_PYTHON_ORACLE: ${{ steps.python.outputs.python-path }}
-        run: bash scripts/test.sh
+        # internal/index runs about 4 minutes on Linux and past go test's
+        # 10-minute default per package on the Windows runner.
+        run: bash scripts/test.sh -timeout 30m
       - name: Build
         run: bash scripts/build.sh
       - name: Version smoke test
