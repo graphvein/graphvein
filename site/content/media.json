@@ -24,7 +24,7 @@
       "theme": "light",
       "shown": "Hero poster, uncropped: the first frame of the hero clip, the Overview of langflow before the first caption (version footer hidden). The clip plays over it where motion, data and connection allow.",
       "alt": "The Overview page of Graphvein on langflow: its parts and the links between them, its interfaces with the routes and client calls linked, and what Graphvein could not read.",
-      "caption": "langflow and Open WebUI: routes, their callers and the flow between them.",
+      "caption": "langflow: routes, their callers and the flow between them.",
       "webp": {
         "png_sha256": "48841ed6b1d3120552addfa137acde767bc1336cefebec812be8fd5cb5bb231c",
         "widths": [
@@ -39,16 +39,16 @@
       "kind": "video",
       "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
       "extractor_version": "extractors-69",
-      "corpus": "langflow, open-webui",
-      "corpus_repository": "https://github.com/langflow-ai/langflow; https://github.com/open-webui/open-webui",
-      "corpus_pin": "langflow 504c02fc47e76087b82b0e7cbe4186e9cdd916d4; open-webui f8e9e6cef585b4bb83029d717ac4bef47ddb2a28",
+      "corpus": "langflow",
+      "corpus_repository": "https://github.com/langflow-ai/langflow",
+      "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
       "viewport": {
         "width": 1440,
         "height": 900
       },
       "theme": "light",
-      "shown": "VP9, 30 fps. 49.4 s, recorded with the release build on langflow (33.5 s) and Open WebUI (15.9 s), light theme, 1440 x 900, version footer hidden; captions: Overview of the langflow repository; The parts and their links; A component and its chain; Frontend calls linked to the route; From each caller to the handler; Then what the handler calls; What it couldn't read, and why; Open WebUI: 505 calls linked to routes; Four frontend calls, one route; From the Svelte app to FastAPI; Then what the handler calls. Numbers on screen: langflow 296 FastAPI routes, 1,167 client calls, 930 linked (79 %), src/frontend 170 of 181 linked, GET /api/v1/flows/{flow_id} with 3 frontend callers; Open WebUI 757 routes, 648 client calls, 505 linked (77 %), GET /api/config with 4 callers.",
-      "alt": "A 49-second clip of Graphvein on langflow, then Open WebUI: the Overview, the Architecture map and a component's chain, a route with its frontend callers linked to it, the Flow from each caller to the handler and what it calls, and what Graphvein couldn't read; then Open WebUI's 505 calls linked to routes, four frontend calls of one route, and the Flow from the Svelte app to the FastAPI handler.",
+      "shown": "VP9, 30 fps. 33.4 s, recorded with the release build on langflow, light theme, 1440 x 900, version footer hidden; captions: Overview of the langflow repository; The parts and their links; A component and its chain; Frontend calls linked to the route; From each caller to the handler; Then what the handler calls; What it couldn't read, and why. Numbers on screen: langflow 296 FastAPI routes, 1,167 client calls, 930 linked (79 %), src/frontend 170 of 181 linked, GET /api/v1/flows/{flow_id} with 3 frontend callers.",
+      "alt": "A 33-second clip of Graphvein on langflow: the Overview, the Architecture map and a component's chain, a route with its frontend callers linked to it, the Flow from each caller to the handler and what it calls, and what Graphvein couldn't read.",
       "caption": ""
     },
     {
@@ -56,16 +56,16 @@
       "kind": "video",
       "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
       "extractor_version": "extractors-69",
-      "corpus": "langflow, open-webui",
-      "corpus_repository": "https://github.com/langflow-ai/langflow; https://github.com/open-webui/open-webui",
-      "corpus_pin": "langflow 504c02fc47e76087b82b0e7cbe4186e9cdd916d4; open-webui f8e9e6cef585b4bb83029d717ac4bef47ddb2a28",
+      "corpus": "langflow",
+      "corpus_repository": "https://github.com/langflow-ai/langflow",
+      "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
       "viewport": {
         "width": 1440,
         "height": 900
       },
       "theme": "light",
-      "shown": "H.264, 30 fps. 49.4 s, recorded with the release build on langflow (33.5 s) and Open WebUI (15.9 s), light theme, 1440 x 900, version footer hidden; captions: Overview of the langflow repository; The parts and their links; A component and its chain; Frontend calls linked to the route; From each caller to the handler; Then what the handler calls; What it couldn't read, and why; Open WebUI: 505 calls linked to routes; Four frontend calls, one route; From the Svelte app to FastAPI; Then what the handler calls. Numbers on screen: langflow 296 FastAPI routes, 1,167 client calls, 930 linked (79 %), src/frontend 170 of 181 linked, GET /api/v1/flows/{flow_id} with 3 frontend callers; Open WebUI 757 routes, 648 client calls, 505 linked (77 %), GET /api/config with 4 callers.",
-      "alt": "A 49-second clip of Graphvein on langflow, then Open WebUI: the Overview, the Architecture map and a component's chain, a route with its frontend callers linked to it, the Flow from each caller to the handler and what it calls, and what Graphvein couldn't read; then Open WebUI's 505 calls linked to routes, four frontend calls of one route, and the Flow from the Svelte app to the FastAPI handler.",
+      "shown": "H.264, 30 fps. 33.4 s, recorded with the release build on langflow, light theme, 1440 x 900, version footer hidden; captions: Overview of the langflow repository; The parts and their links; A component and its chain; Frontend calls linked to the route; From each caller to the handler; Then what the handler calls; What it couldn't read, and why. Numbers on screen: langflow 296 FastAPI routes, 1,167 client calls, 930 linked (79 %), src/frontend 170 of 181 linked, GET /api/v1/flows/{flow_id} with 3 frontend callers.",
+      "alt": "A 33-second clip of Graphvein on langflow: the Overview, the Architecture map and a component's chain, a route with its frontend callers linked to it, the Flow from each caller to the handler and what it calls, and what Graphvein couldn't read.",
       "caption": ""
     },
     {
@@ -2262,7 +2262,7 @@
     {
       "file": "api-openwebui-callers-light.png",
       "kind": "screenshot",
-      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "main_commit": "6f7e3a76d014006406822be6079d31c50a53f041",
       "extractor_version": "extractors-69",
       "corpus": "open-webui",
       "corpus_repository": "https://github.com/open-webui/open-webui",
@@ -2273,8 +2273,8 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "API section of Open WebUI (SvelteKit frontend, FastAPI backend): 757 routes (fastapi), 77% linked of 648 client calls: 505 linked, 9 unmatched, 65 dynamic, 5 wrapper, 254 no linked caller in production, 64 other. GET /api/v1/prompts/list selected (HTTP · fastapi · open-webui, Fact 1.0), Callers 2 linked: getPromptItems (src/lib/apis/prompts/index.ts:173, `${WEBUI_API_BASE_URL}/prompts/list?${searchParams.toString()}`) and getPromptList (src/lib/apis/prompts/index.ts:206, `${WEBUI_API_BASE_URL}/prompts/list`), each Linked, \"Exact path match · 0.9\"; the base WEBUI_API_BASE_URL comes from $lib/constants, imported through SvelteKit's $lib alias. Status Fresh.",
-      "alt": "The API section on Open WebUI: 505 of 648 client calls linked; the FastAPI route GET /api/v1/prompts/list has two callers in the Svelte app's src/lib/apis, each building its URL on WEBUI_API_BASE_URL, labelled 'Exact path match · 0.9'.",
+      "shown": "API section of Open WebUI (SvelteKit frontend, FastAPI backend): 757 routes (fastapi), 77% linked of 648 client calls: 503 linked, 9 unmatched, 65 dynamic, 5 wrapper, 254 no linked caller in production, 2 ambiguous, 64 other. GET /api/v1/prompts/list selected (HTTP · fastapi · open-webui, Fact 1.0), Callers 2 linked: getPromptItems (src/lib/apis/prompts/index.ts:173, `${WEBUI_API_BASE_URL}/prompts/list?${searchParams.toString()}`) and getPromptList (src/lib/apis/prompts/index.ts:206, `${WEBUI_API_BASE_URL}/prompts/list`), each Linked, \"Exact path match · 0.9\"; the base WEBUI_API_BASE_URL comes from $lib/constants, imported through SvelteKit's $lib alias. Status Fresh.",
+      "alt": "The API section on Open WebUI: 503 of 648 client calls linked; the FastAPI route GET /api/v1/prompts/list has two callers in the Svelte app's src/lib/apis, each building its URL on WEBUI_API_BASE_URL, labelled 'Exact path match · 0.9'.",
       "caption": "Open WebUI: the Svelte app's API helpers, linked to their FastAPI routes.",
       "crop": {
         "x": 500,
@@ -2284,7 +2284,7 @@
       },
       "dark": "api-openwebui-callers-dark.png",
       "webp": {
-        "png_sha256": "5221088384c07396fe8265b23b96cebd6add7e795462e1aae15632627a4d7175",
+        "png_sha256": "7e12173e70f3d1dd0fb7c19e68eee34c37714ea13ce091810b96449e7a731b31",
         "widths": [
           800,
           1200,
@@ -2306,7 +2306,7 @@
     {
       "file": "api-openwebui-callers-dark.png",
       "kind": "screenshot",
-      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "main_commit": "6f7e3a76d014006406822be6079d31c50a53f041",
       "extractor_version": "extractors-69",
       "corpus": "open-webui",
       "corpus_repository": "https://github.com/open-webui/open-webui",
@@ -2317,8 +2317,8 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "API section of Open WebUI (SvelteKit frontend, FastAPI backend): 757 routes (fastapi), 77% linked of 648 client calls: 505 linked, 9 unmatched, 65 dynamic, 5 wrapper, 254 no linked caller in production, 64 other. GET /api/v1/prompts/list selected (HTTP · fastapi · open-webui, Fact 1.0), Callers 2 linked: getPromptItems (src/lib/apis/prompts/index.ts:173, `${WEBUI_API_BASE_URL}/prompts/list?${searchParams.toString()}`) and getPromptList (src/lib/apis/prompts/index.ts:206, `${WEBUI_API_BASE_URL}/prompts/list`), each Linked, \"Exact path match · 0.9\"; the base WEBUI_API_BASE_URL comes from $lib/constants, imported through SvelteKit's $lib alias. Status Fresh.",
-      "alt": "The API section on Open WebUI: 505 of 648 client calls linked; the FastAPI route GET /api/v1/prompts/list has two callers in the Svelte app's src/lib/apis, each building its URL on WEBUI_API_BASE_URL, labelled 'Exact path match · 0.9'.",
+      "shown": "API section of Open WebUI (SvelteKit frontend, FastAPI backend): 757 routes (fastapi), 77% linked of 648 client calls: 503 linked, 9 unmatched, 65 dynamic, 5 wrapper, 254 no linked caller in production, 2 ambiguous, 64 other. GET /api/v1/prompts/list selected (HTTP · fastapi · open-webui, Fact 1.0), Callers 2 linked: getPromptItems (src/lib/apis/prompts/index.ts:173, `${WEBUI_API_BASE_URL}/prompts/list?${searchParams.toString()}`) and getPromptList (src/lib/apis/prompts/index.ts:206, `${WEBUI_API_BASE_URL}/prompts/list`), each Linked, \"Exact path match · 0.9\"; the base WEBUI_API_BASE_URL comes from $lib/constants, imported through SvelteKit's $lib alias. Status Fresh.",
+      "alt": "The API section on Open WebUI: 503 of 648 client calls linked; the FastAPI route GET /api/v1/prompts/list has two callers in the Svelte app's src/lib/apis, each building its URL on WEBUI_API_BASE_URL, labelled 'Exact path match · 0.9'.",
       "caption": "Open WebUI: the Svelte app's API helpers, linked to their FastAPI routes.",
       "crop": {
         "x": 500,
@@ -2327,7 +2327,7 @@
         "h": 1150
       },
       "webp": {
-        "png_sha256": "40332d0303042a906171bf079c7524efba2fd9dea21d96534ed9662d3b2ec058",
+        "png_sha256": "b13a1c140bb276a6f8bd2cebede6f1ac211e5bf0c6b1d59d4664ac27e96d201c",
         "widths": [
           800,
           1200,

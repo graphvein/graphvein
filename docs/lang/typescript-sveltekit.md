@@ -116,10 +116,14 @@ disagreements, every file byte-identical.
 Open WebUI (github.com/open-webui/open-webui at `f8e9e6ce`, its frontend
 under `src/lib/apis` importing through `$lib`), indexed with and without
 these rows (`extractors-69`): TypeScript client calls linked to a route
-went from 2 to 505 and dynamic calls from 556 to 42; `imports` edges
+went from 2 to 503 and dynamic calls from 556 to 42; `imports` edges
 from 4,071 to 4,394. The 42 still dynamic build their URL from a helper's
 parameter or a base known only at run time, or their path or method is
-not proven. Other repositories without a SvelteKit 2 package (langflow,
+not proven. Two more calls are ambiguous: their URL piece is a function's
+parameter whose callers pass `'search'` and `'user/search'` (or `'count'`
+and `'user/count'`), which literal routes beside `/files/{id}` take, so
+row CP-12 of [client matching](../extract/clients.md) leaves them unlinked
+(they were linked to `/files/{id}` before that row, 505 in all). Other repositories without a SvelteKit 2 package (langflow,
 chatbot-ui, dokploy, ai-chatbot, crates.io) gave identical records.
 
 ## Known gaps

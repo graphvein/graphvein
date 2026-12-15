@@ -62,7 +62,7 @@ Unreleased.
   configuration `svelte-kit sync` writes for the locked release (2.0.0 to
   2.70.4), read from `svelte.config.js` without running it and checked
   byte for byte against SvelteKit. On Open WebUI, linked client calls
-  went from 2 to 505.
+  went from 2 to 503.
 - README and website: a short clip of Graphvein on a real repository at
   the top; the site loads its video only when reduced motion and data
   saving are off and the connection is not slow, and shows a still image
@@ -87,10 +87,22 @@ Unreleased.
   "found, not read" to read.
 - The extractor version is `extractors-69`: the first index after
   upgrading parses every file again and rebuilds the caches.
+- Dependencies: modernc.org/sqlite 1.64.0. Built with Go 1.27.5, which
+  fixes four standard-library security advisories.
 - Development dependencies: cross-spawn 7.1.2 and minimatch 11.0.10.
 
 ### Fixed
 
+- A call whose URL piece is a parameter of the function around it
+  (`` fetch(`/files/${path}`) ``) is no longer linked to a parameter
+  route (`/files/{id}`) when a caller passes a value another route takes
+  (`'search'`) or that holds a slash (`'user/search'`); it is reported as
+  ambiguous, or unmatched, with the values, their call sites and the
+  routes they reach (row CP-12 of client matching). On Open WebUI two
+  calls lost a wrong link. Not covered yet: a call with several path
+  alternatives, a piece under `encodeURIComponent(...)`, a member, a
+  parameter the function writes or destructures, and a project with link
+  scopes, where such a call can still be matched across members.
 - A call whose path the client sends with `//` or a `.` or `..` segment
   is unplaced with its reason instead of being matched against a route
   it may not reach.
@@ -99,9 +111,8 @@ Unreleased.
 
 - Python commands and tools are inferred only; TypeScript and JavaScript
   stay inferred only.
-- Service-to-service, gateway and documentation-example links are not
-  yet checked on real code; the new Python documentation links of the
-  link evidence are not adjudicated.
+- Service-to-service and gateway links are not yet checked on real
+  code.
 - Go routers held in struct fields or package variables give no full
   path; RPC frameworks (gRPC, Connect, tRPC) are found, not read; `.vue`
   and `.svelte` component files are not read.

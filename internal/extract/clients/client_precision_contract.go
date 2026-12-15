@@ -15,7 +15,7 @@ import (
 // (or, for the cached URL-object proof of CP-4, the typescript package's
 // URL-object tag hook), so TestClientPrecisionContract can check that the
 // code, the table and the fixture stay 1:1.
-var ClientPrecisionRows = []string{"CP-1", "CP-2", "CP-3", "CP-4", "CP-5", "CP-6", "CP-7", "CP-8", "CP-9", "CP-10", "CP-11", "CP-U"}
+var ClientPrecisionRows = []string{"CP-1", "CP-2", "CP-3", "CP-4", "CP-5", "CP-6", "CP-7", "CP-8", "CP-9", "CP-10", "CP-11", "CP-12", "CP-U"}
 
 var precisionTagHook func(row string)
 

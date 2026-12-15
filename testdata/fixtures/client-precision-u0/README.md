@@ -1,6 +1,6 @@
 # Client precision corrections fixture (T081)
 
-Rows CP-1 to CP-11 of `docs/extract/clients.md`, "Client precision
+Rows CP-1 to CP-12 of `docs/extract/clients.md`, "Client precision
 corrections (T081)" (T050 piece U0). `TestClientPrecisionContract`
 (`internal/index`) checks every client call against its row (method,
 status, edge; independent of the golden), the golden, that every row's
@@ -82,6 +82,9 @@ with a stub fetch and checks the claimed methods, paths and origins against
 | `timers.ts:6`, `timers-unknown.ts:5` | `setTimeout` given a code string, a parameter (T094 revision 1) | CP-10 | dynamic | POST 0.9 |
 | `timers-safe.ts:9`, `:13` | timers given an arrow, a function declaration, a const arrow, a Promise executor's `resolve` | CP-U | POST 0.9 | POST 0.9 |
 | `timers-written.ts:6` | a written `resolve` given to `setTimeout` | CP-10 | dynamic | POST 0.9 |
+| `params.ts:5`, `:14` | a `fetch` of the template `${API_BASE}/files/${path}` (with a query at `:5`) in a function whose callers pass `'search'` and `'user/search'` (`'count'`, `'user/count'`), beside the literal routes `/t121/files/search`, `/t121/files/user/search`, ... and `/t121/files/:id` (T121, the Open WebUI shape) | CP-12 | ambiguous, `parameter_values` | `GET /t121/files/:id` 0.9 (Node: `/t121/files/search`, `/t121/files/user/search`) |
+| `params.ts:22` | the same with a caller passing `'abc'`, which the parameter route `/t121/files/:id/meta` takes, and one passing its own parameter | CP-U | `GET /t121/files/:id/meta` 0.9 | same |
+| `params.ts:26` | a caller passing `'a/b'`: the request `/t121/files/a/b/meta` matches no route | CP-12 | unmatched, `parameter_values` | `GET /t121/files/:id/meta` 0.9 (Node: `/t121/files/a/b/meta`) |
 
 The gap the oracle reported under T081, `env.ts:5`
 (`process.env.API_URL || '/base'` linked `/t081-env` exactly, while with

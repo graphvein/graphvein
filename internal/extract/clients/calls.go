@@ -501,6 +501,8 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 			}
 		}
 	}
+	// The call sites of every function, for row CP-12.
+	sites := siteIndex(files, targets)
 	declared, declaredDiagnostics := r.declaredWrappers(options, wrappers)
 	diagnostics = append(diagnostics, declaredDiagnostics...)
 	var nodes []contract.Node
@@ -659,7 +661,13 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 				generated(attrs, bundle)
 				bundleCalls++
 			default:
-				edges = append(edges, matcher.linkPaths(identity, file, c.Span, attrs, evaluation)...)
+				var check parameterCheck
+				if values := r.parameterValues(file, c, q, sites); len(values) > 0 {
+					// Row CP-12: the request's URL holds a parameter its
+					// callers pass literals for.
+					check = matcher.parameterRefusal(identity, file, c.Span, values, r.parameterExpansion(file, c, q, method, static, basePaths, envBases))
+				}
+				edges = append(edges, matcher.linkPathsChecked(identity, file, c.Span, attrs, evaluation, check)...)
 			}
 			if declaredFrom != nil {
 				declaredAttributes(attrs, *declaredFrom)

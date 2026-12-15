@@ -200,6 +200,13 @@ func alternativeBases(paths []map[string]any, expressions []any, mixed []bool, e
 }
 
 func (m matcher) linkPaths(identity, file string, span contract.Span, attrs map[string]any, ev *evaluation) []contract.Edge {
+	return m.linkPathsChecked(identity, file, span, attrs, ev, nil)
+}
+
+// linkPathsChecked is linkPaths with row CP-12's check (nil for none): an
+// alternative the check refuses keeps the status it gives and is not
+// matched.
+func (m matcher) linkPathsChecked(identity, file string, span contract.Span, attrs map[string]any, ev *evaluation, check parameterCheck) []contract.Edge {
 	paths := attrs["paths"].([]map[string]any)
 	byTarget := map[string]contract.Edge{}
 	for _, p := range paths {
@@ -208,7 +215,10 @@ func (m matcher) linkPaths(identity, file string, span contract.Span, attrs map[
 		stored, hasBase := p["base"]
 		p["base"] = ev.bases[fmt.Sprint(p["template"], p["trailing_slash"])]
 		p["path_template"] = p["template"]
-		links := m.link(identity, file, span, p)
+		var links []contract.Edge
+		if check == nil || len(paths) != 1 || !check(p) {
+			links = m.link(identity, file, span, p)
+		}
 		for _, edge := range links {
 			if old, exists := byTarget[edge.Target]; !exists || edge.Confidence > old.Confidence {
 				edge.Evidence = append(edge.Evidence, ev.evidenceList()...)

@@ -187,14 +187,19 @@ Each item links to the decision record (ADR) that describes it in full.
   after it; a base joined without a slash, as in
   `${NEXT_PUBLIC_API_HOST}api/...`, makes the call dynamic, so it does not
   link ([client calls](extract/clients.md)).
-- **A URL piece from a function parameter is matched as one path
-  segment.** In a wrapper such as `fetch(`/files/${path}`)`, the
-  parameter is matched as a single segment, so when its callers pass a
-  value with a slash or one that a literal route beside it takes
-  (`'user/search'`, `'search'`), the call can be linked to the parameter
-  route (`/files/{id}`) although the request goes to another route. Such
-  links are inferred; a fix is planned
-  ([client calls](extract/clients.md)).
+- **A URL piece from a function parameter is still matched as one path
+  segment in some forms.** In a function such as
+  `` fetch(`/files/${path}`) ``, a call is no longer linked to the
+  parameter route (`/files/{id}`) when a caller passes a value another
+  route takes (`'search'`) or that holds a slash (`'user/search'`): it is
+  reported as ambiguous or unmatched, with the values (row CP-12 of
+  [client calls](extract/clients.md)). The check does not cover a call
+  with several path alternatives, a piece under `encodeURIComponent(...)`,
+  a member (`o.path`), a parameter the function writes or destructures,
+  or the project link pass, where such a call can still be matched across
+  members. In those forms the parameter is matched as one segment, and the
+  call can be linked to the parameter route although a caller's value
+  sends the request elsewhere. Such links are inferred.
 - **`fetch` values known only at run time are not checked.** Header values
   and URL pieces whose text is only known at run time can still make a
   request throw for some values.

@@ -10,9 +10,29 @@ its evidence, so each verdict can be checked again.
 
 ## Headline
 
-Current state: extractor version `extractors-68`, the same three corpora at
-the same pins (see "Re-measurement at extractors-68" below; the method is
-that of "Re-measurement at extractors-65"). Every link and every unlinked
+Current state: extractor version `extractors-69`, the same three corpora at
+the same pins (see "Re-measurement at extractors-69" below). Every link was
+adjudicated; no figure for this state is sampled.
+
+| corpus | links | correct | wrong | precision [Wilson 95%] | false-link rate [Wilson 95%] |
+|---|---|---|---|---|---|
+| langflow | 939 | 939 | 0 | 100.0% [99.6%, 100.0%] | 0.0% [0.0%, 0.4%] |
+| owncast | 25 | 25 | 0 | 100.0% [86.7%, 100.0%] | 0.0% [0.0%, 13.3%] |
+| seerr | 174 | 174 | 0 | 100.0% [97.8%, 100.0%] | 0.0% [0.0%, 2.2%] |
+| all three, extractors-69 | 1,138 | 1,138 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |
+
+langflow's 939 links are the 567 TypeScript links of the extractors-68
+state, unchanged, and 372 links of its Python documentation examples
+(`requests` calls in `docs/`) to its FastAPI routes, new at extractors-69.
+All 1,138 links are in the `exact-0.9` tier. The recall figures below
+count the TypeScript client calls of the extractors-68 state; the 205
+unlinked Python calls of langflow and the 11 unlinked Go calls of owncast
+that extractors-69 adds were not adjudicated for recall.
+
+The extractors-68 state, the TypeScript client links: extractor version
+`extractors-68`, the same three corpora at the same pins (see
+"Re-measurement at extractors-68" below; the method is that of
+"Re-measurement at extractors-65"). Every link and every unlinked
 production client call was adjudicated; no figure on this page for this
 state is sampled.
 
@@ -140,7 +160,7 @@ python3 scripts/linkprecision/link_precision.py stats \
   docs/evidence/data/link-precision-owncast-extractors-68-declared.jsonl --areas owncast=web
 ```
 
-The pooled row of the first table takes both intervals from the same
+The pooled row of the extractors-68 table takes both intervals from the same
 script's Wilson function:
 `python3 -c 'import sys; sys.path.insert(0, "scripts/linkprecision"); import link_precision as lp; print(lp.interval(766, 766), lp.interval(0, 766))'`.
 The hidden-call bounds are 170 / (172 + 2), 25 / (27 + 61) and
@@ -167,8 +187,31 @@ contract) and 205 unlinked Python calls; owncast 11 unlinked Go `net/http`
 calls. Eight seerr server calls that were unlinked (anime-lists, Pushbullet,
 Pushover, `www.google.com`) are now calls to external systems, their
 files proven server-side through the import graph; every other unlinked
-call keeps its status and templates. The new Python links have not been
-adjudicated; the figures on this page cover the TypeScript links only.
+call keeps its status and templates.
+
+The 372 Python links were then adjudicated, all 372 correct. Method: an
+outside reviewer judged each link against the public source of langflow
+at the pin, reading the call (the URL it builds, the environment base it
+reads and the request it sends) and the route (its router prefix, mount,
+method and path), and recorded file:line evidence for every verdict.
+The per-claim verdicts are kept in the maintainer's records. 75 links are in the current documentation
+(`docs/docs`) and 297 in the four versioned copies
+(`docs/versioned_docs/version-1.9.0` to `1.12.0`), to 47 distinct routes
+in 11 route files.
+
+| corpus | links | correct | wrong | precision [Wilson 95%] |
+|---|---|---|---|---|
+| langflow, Python documentation links | 372 | 372 | 0 | 100.0% [99.0%, 100.0%] |
+| langflow, all (567 TypeScript + 372 Python) | 939 | 939 | 0 | 100.0% [99.6%, 100.0%] |
+| owncast | 25 | 25 | 0 | 100.0% [86.7%, 100.0%] |
+| seerr | 174 | 174 | 0 | 100.0% [97.8%, 100.0%] |
+| all three | 1,138 | 1,138 | 0 | 100.0% [99.7%, 100.0%] |
+
+The intervals come from the same script's Wilson function:
+`python3 -c 'import sys; sys.path.insert(0, "scripts/linkprecision"); import link_precision as lp; print(lp.interval(1138, 1138), lp.interval(939, 939), lp.interval(372, 372))'`.
+The 205 unlinked Python calls of langflow and the 11 unlinked Go calls of
+owncast were not adjudicated, so the recall figures stay those of the
+TypeScript client calls.
 
 ## Re-measurement at extractors-68
 
@@ -786,14 +829,17 @@ included) and every adjudicated unlinked call, in the format above; a
 ## Limitations
 
 - Three corpora: about 400 links in the first measurement, 765 at
-  extractors-65 and 766 at extractors-67 and extractors-68. The intervals are wide for the 0.7 tier (first
+  extractors-65, 766 at extractors-67 and extractors-68, and 1,138 at
+  extractors-69. The intervals are wide for the 0.7 tier (first
   measurement only) and for owncast. No corpus produced a suffix-tier link, so the
   `suffix-0.6` tier is not measured here.
-- One adjudicator, reading the source. No program was run, so runtime
+- One adjudicator per measurement, reading the source. No program was run, so runtime
   facts that the source does not fix (deployment proxies, environment
   overrides of base URLs) were judged from the code as committed. At
   extractors-65, 280 versioned documentation links take the verdict of a
-  text-identical current-docs link instead of being read one by one.
+  text-identical current-docs link instead of being read one by one. The
+  372 Python documentation links of extractors-69 were judged by a second,
+  outside reviewer, with a verdict and its evidence for each link.
 - A link counts as correct when the linked route serves the request the
   call sends. Whether the handler then succeeds (authentication, feature
   flags, validation) is not judged.

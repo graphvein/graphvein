@@ -1,9 +1,9 @@
 [
   {
     "id": "links-correct",
-    "show": "766 of 766",
+    "show": "1,138",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, extractors-68 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
+    "quote": "| all three, extractors-69 | 1,138 | 1,138 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |"
   },
   {
     "id": "links-total",
@@ -28,6 +28,18 @@
     "show": "99.5%",
     "file": "docs/evidence/link-precision.md",
     "quote": "| all three, extractors-68 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
+  },
+  {
+    "id": "precision-low-current",
+    "show": "99.7%",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "| all three, extractors-69 | 1,138 | 1,138 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |"
+  },
+  {
+    "id": "links-python-docs",
+    "show": "372",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "| langflow, Python documentation links | 372 | 372 | 0 | 100.0% [99.0%, 100.0%] |"
   },
   {
     "id": "precision-first",
@@ -229,15 +241,15 @@
   },
   {
     "id": "go-version",
-    "show": "1.27.4",
+    "show": "1.27.5",
     "file": "README.md",
-    "quote": "Requires Go **1.27.4** (the `toolchain` line in `go.mod`; an installed Go 1.21 or"
+    "quote": "Requires Go **1.27.5** (the `toolchain` line in `go.mod`; an installed Go 1.21 or"
   },
   {
     "id": "go-minimum",
     "show": "1.21",
     "file": "README.md",
-    "quote": "Requires Go **1.27.4** (the `toolchain` line in `go.mod`; an installed Go 1.21 or"
+    "quote": "Requires Go **1.27.5** (the `toolchain` line in `go.mod`; an installed Go 1.21 or"
   },
   {
     "id": "serve-address",
@@ -267,13 +279,13 @@
     "id": "openwebui-before",
     "show": "2",
     "file": "docs/lang/typescript-sveltekit.md",
-    "quote": "went from 2 to 505"
+    "quote": "went from 2 to 503"
   },
   {
     "id": "openwebui-linked",
-    "show": "505",
+    "show": "503",
     "file": "docs/lang/typescript-sveltekit.md",
-    "quote": "went from 2 to 505"
+    "quote": "went from 2 to 503"
   },
   {
     "id": "python-claims",
