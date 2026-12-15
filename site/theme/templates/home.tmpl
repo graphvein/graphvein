@@ -41,22 +41,6 @@
       </article>
     {{- end}}
     </div>
-    {{- with .Reads}}{{if .Languages}}{{$cols := .Columns}}
-    <div class="reads">
-      <h3 class="reads-t" id="h-reads">{{.Title}}</h3>
-      <table class="rmatrix" aria-labelledby="h-reads">
-        <thead><tr><th scope="col"><span class="vh">Language</span></th>{{range .Columns}}<th scope="col">{{.}}</th>{{end}}</tr></thead>
-        <tbody>
-        {{- range .Languages}}
-          <tr><th scope="row">{{.Name}}{{if .Note}}<span class="rnote">{{.Note}}</span>{{end}}</th>
-          {{- if .Span}}<td class="rspan" colspan="{{len $cols}}">{{.Span}}</td>
-          {{- else}}{{range $i, $c := .Cells}}<td data-label="{{index $cols $i}}"{{if not $c}} class="rnone"{{else if eq $c "not read yet"}} class="rgap"{{end}}>{{if $c}}{{$c}}{{else}}<span aria-label="none">—</span>{{end}}</td>{{end}}{{end}}</tr>
-        {{- end}}
-        </tbody>
-      </table>
-      <p class="reads-n">{{.Note}} <a href="{{.Page}}">{{.Link}}</a></p>
-    </div>
-    {{- end}}{{end}}
   </div>
 </section>
 
@@ -80,6 +64,24 @@
   {{- end}}
   </div>
 </section>{{end}}
+
+{{with .Reads}}{{if .Languages}}<section class="wrap reads-sec" aria-labelledby="h-reads">
+  {{- $cols := .Columns}}
+    <div class="reads">
+      <h3 class="reads-t" id="h-reads">{{.Title}}</h3>
+      <table class="rmatrix" aria-labelledby="h-reads">
+        <thead><tr><th scope="col"><span class="vh">Language</span></th>{{range .Columns}}<th scope="col">{{.}}</th>{{end}}</tr></thead>
+        <tbody>
+        {{- range .Languages}}
+          <tr><th scope="row">{{.Name}}{{if .Note}}<span class="rnote">{{.Note}}</span>{{end}}</th>
+          {{- if .Span}}<td class="rspan" colspan="{{len $cols}}">{{.Span}}</td>
+          {{- else}}{{range $i, $c := .Cells}}<td data-label="{{index $cols $i}}"{{if not $c}} class="rnone"{{else if eq $c "not read yet"}} class="rgap"{{end}}>{{if $c}}{{$c}}{{else}}<span aria-label="none">—</span>{{end}}</td>{{end}}{{end}}</tr>
+        {{- end}}
+        </tbody>
+      </table>
+      <p class="reads-n">{{.Note}} <a href="{{.Page}}">{{.Link}}</a></p>
+    </div>
+</section>{{end}}{{end}}
 
 <section class="wrap split" aria-labelledby="h-qs">
   <div><h2 id="h-qs">Quick start</h2>{{if $.Public}}

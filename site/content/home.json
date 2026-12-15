@@ -39,7 +39,7 @@
   ],
   "reads": {
     "title": "What it reads",
-    "note": "Structure is Precise in Go, Python, Rust and TypeScript/JavaScript; calls are Best effort in every language. Client calls are read in TypeScript/JavaScript, and the outgoing HTTP calls of Go, Python, Rust and Node.js code, linked between services where the deployment files prove the service. CLI commands and MCP tools are facts in Go and Rust (some details inferred) and inferred in TypeScript and Python. A frontend-only repository gets the architecture map, call flows and change impact; in a project with its backend, its calls link to the backend's routes.",
+    "note": "Structure is Precise in Go, Python, Rust and TypeScript/JavaScript; calls are Best effort in every language. Client calls are read in TypeScript/JavaScript, and the outgoing HTTP calls of Go, Python, Rust and Node.js code, linked between services where the deployment files prove the service. CLI commands and MCP tools are facts in Go and Rust (some details inferred) and inferred in TypeScript and Python. A frontend-only repository gets the architecture map, call flows and change impact; in a project with its backend, its calls link to the backend's routes. “Not read yet” marks a gap; “—”, a kind of fact the language or file type does not have.",
     "link": "Full status →",
     "page": "/status/",
     "columns": [
@@ -66,7 +66,7 @@
         "name": "Go",
         "note": "",
         "cells": [
-          "",
+          "not read yet",
           "net/http, chi, gin, echo, gorilla/mux",
           "net/http",
           "GORM",
@@ -78,7 +78,7 @@
         "name": "Python",
         "note": "",
         "cells": [
-          "",
+          "not read yet",
           "FastAPI",
           "requests, httpx, aiohttp, urllib",
           "SQLModel",
@@ -90,7 +90,7 @@
         "name": "Rust",
         "note": "",
         "cells": [
-          "",
+          "not read yet",
           "Axum, Tauri commands",
           "reqwest, ureq, hyper",
           "Diesel, sqlx queries",
