@@ -1,6 +1,7 @@
 package clients
 
 import (
+	"github.com/graphvein/graphvein/internal/extract/outbound"
 	"regexp"
 	"strings"
 )
@@ -70,7 +71,9 @@ func (r *resolver) template(file string, scope int, pieces []piece) urlResult {
 			return u
 		}
 	}
-	if len(parts) > 0 && parts[0].literal && absolute.MatchString(parts[0].text) {
+	// After a runtime base the rest is the path, also when it starts with
+	// `//` (concatenated, not a network-path reference).
+	if len(parts) > 0 && parts[0].literal && absolute.MatchString(parts[0].text) && u.base != "unresolved" {
 		text := parts[0].text
 		start := len(absolute.FindString(text))
 		end := strings.IndexAny(text[start:], "/?#")
@@ -119,6 +122,10 @@ func (r *resolver) template(file string, scope int, pieces []piece) urlResult {
 		name = ""
 	}
 	stop := false
+	// slashes counts the slashes since the last segment character: a
+	// second one is an empty segment, which the client sends as written
+	// (row OB-A10: `//` is kept in the path).
+	slashes := 0
 	for _, p := range parts {
 		if p.literal {
 			for _, c := range p.text {
@@ -129,13 +136,19 @@ func (r *resolver) template(file string, scope int, pieces []piece) urlResult {
 				if c == '/' {
 					u.slash = true
 					flush()
+					slashes++
+					if slashes > 1 {
+						segments = append(segments, "")
+					}
 				} else {
 					u.slash = false
+					slashes = 0
 					segment += string(c)
 				}
 			}
 		} else {
 			u.slash = false
+			slashes = 0
 			dynamic = true
 			if name == "" {
 				name = dynamicName(p.expression)
@@ -146,7 +159,18 @@ func (r *resolver) template(file string, scope int, pieces []piece) urlResult {
 		}
 	}
 	flush()
+	if slashes > 1 {
+		// A run of slashes at the end: the path ends in `//`.
+		segments = append(segments, "")
+	}
 	u.path = "/" + strings.Join(segments, "/")
+	if u.expression != "page-relative" {
+		// Every TypeScript client parses the URL by the URL Standard
+		// before it sends it: dot segments are removed (row OB-A10; the
+		// TS-O cases TF-05, TA-10, TG-07, TU-02, TN-04). A dot segment
+		// after a parameter stays, and the linker does not match it.
+		u.path, _ = outbound.RemoveDots(u.path)
+	}
 	u.slash = u.slash && u.path != "/"
 	return u
 }
@@ -261,6 +285,30 @@ func (r *resolver) attributes(file string, scope int, q request, method string, 
 			}
 		}
 	}
+	join := ""
+	if (q.library == libraryGot || q.library == libraryKy) && !q.pageOrigin {
+		var ok bool
+		if u, join, ok = r.nodeJoin(file, scope, q, pieces, u); !ok {
+			u = urlResult{base: "unresolved"}
+			join = ""
+		}
+		slash = u.slash
+	}
+	if q.library == libraryRequest {
+		var ok bool
+		if u, join, ok = r.requestJoin(file, scope, q, pieces, u); !ok {
+			u = urlResult{base: "unresolved"}
+			join = ""
+		}
+		slash = u.slash
+	}
+	if q.library == "axios" && u.origin != "" && !q.pageOrigin {
+		if _, ok := property(q.config, "allowAbsoluteUrls"); ok || q.object.absoluteAppended {
+			// allowAbsoluteUrls: false appends an absolute URL to the base
+			// (TA-08); the option's value is not read.
+			u = urlResult{base: "unresolved"}
+		}
+	}
 	// Absolute URLs ignore axios baseURL, including unresolved values.
 	if u.origin != "" {
 		baseKind = "none"
@@ -303,6 +351,9 @@ func (r *resolver) attributes(file string, scope int, q request, method string, 
 	attrs["base"] = u.base
 	if u.base == "unresolved" {
 		attrs["base_expression"] = u.expression
+		if join != "" && u.valid {
+			attrs["base_join"] = join
+		}
 	}
 	if u.origin != "" {
 		attrs["origin"] = u.origin

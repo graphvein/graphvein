@@ -201,6 +201,14 @@ type Store interface {
 	// SaveFactCache replaces the cached facts of a path. Ingestion drops
 	// the entries of files no longer stored, but never LinkCachePath's.
 	SaveFactCache(context.Context, string, string, string, string, []byte) error
+	// PromoteFactCache moves the entries of repository listed in entries
+	// (path and content hash) from version from to version to, in one
+	// transaction, leaving their payloads as they are. An entry whose
+	// stored path, hash or version differs is left alone. The built-in
+	// indexer stages a parsed file's facts under a staging version while it
+	// parses and promotes them once the file is validated and linked (T116
+	// MEM-B), so only such files are ever served under the real version.
+	PromoteFactCache(ctx context.Context, repository, from, to string, entries []FactCacheKey) error
 
 	// ChangeRuns lists the journal runs still kept for repository, oldest
 	// first (ADR 0056).
@@ -272,6 +280,12 @@ type IndexLease interface {
 	Check(ctx context.Context) error
 	// Release gives the lock up. It is safe to call more than once.
 	Release() error
+}
+
+// FactCacheKey names one fact cache entry of a repository: the path and
+// the content hash it was saved under.
+type FactCacheKey struct {
+	Path, ContentHash string
 }
 
 // LinkCachePath returns the fact cache path under which a link-time pass's

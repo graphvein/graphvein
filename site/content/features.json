@@ -42,7 +42,7 @@
         },
         {
           "term": "Client calls",
-          "text": "fetch, axios, Angular HttpClient, hey-api and Orval generated clients, the Supabase JS client."
+          "text": "fetch, axios, Angular HttpClient, hey-api and Orval generated clients, the Supabase JS client; outgoing calls of Go, Python, Rust and Node.js code."
         },
         {
           "term": "Labels",
@@ -61,6 +61,15 @@
           ],
           "shots": [
             "api-owncast-callers-light.png"
+          ]
+        },
+        {
+          "heading": "SvelteKit's $lib imports, read without running the build",
+          "paras": [
+            "A SvelteKit app imports its API helpers through $lib. Graphvein writes the configuration SvelteKit's sync step would write for the release the lockfile pins, so those imports resolve and the frontend calls behind them link to their routes. On Open WebUI that links {openwebui-linked} calls instead of {openwebui-before}."
+          ],
+          "shots": [
+            "api-openwebui-callers-light.png"
           ]
         },
         {
@@ -103,7 +112,7 @@
       "icon": "architecture",
       "label": "Architecture",
       "question": "How do the parts connect?",
-      "detail": "Components, links, a route's path to its tables.",
+      "detail": "Components, links between services, a route's path to its tables.",
       "title": "Architecture and flows",
       "lead": "The parts of a codebase and the links between them, and a route's callers, handler and the tables it may read or write.",
       "facts": [
@@ -114,6 +123,10 @@
         {
           "term": "Links",
           "text": "Each link says what is proven, what is taken as written in the code, and what is unknown."
+        },
+        {
+          "term": "Services",
+          "text": "Outgoing calls of Go, Python, Rust and Node.js code link to another service's routes where Compose, environment files, Dockerfiles or Kubernetes manifests prove the service. Calls to public hosts are external systems."
         },
         {
           "term": "Flow",
@@ -132,6 +145,16 @@
           ],
           "shots": [
             "architecture-axum-link-light.png"
+          ]
+        },
+        {
+          "heading": "Services, and the calls between them",
+          "paras": [
+            "A call from one service to another links to the route it reaches when the repository proves which service its base names, for example a Compose service and the environment variable that holds its address. Gateways such as nginx are drawn as a hop between them. A call to a public host is an external system. Each link is inferred, with the assumption it rests on; a base that nothing places is left unplaced, never linked by its path alone."
+          ],
+          "shots": [
+            "architecture-robot-shop-services-light.png",
+            "api-robot-shop-service-call-light.png"
           ]
         },
         {
@@ -155,7 +178,7 @@
       ],
       "limits": [
         "It does not trace calls it cannot bind: calls are Best effort in every language, and an unresolved call ends a path.",
-        "It does not read deployment files such as Kubernetes or reverse-proxy configs.",
+        "It reads Kubernetes plain manifests and nginx, Traefik, Envoy and Ingress routing only in the forms its audits cover; Helm templates that do not evaluate, Kustomize overlays and Secrets are not read.",
         "Authentication and TLS are shown as written or unknown, never as checked."
       ],
       "related": [
@@ -246,18 +269,18 @@
       "icon": "cli",
       "label": "CLI & MCP",
       "question": "Which commands and tools does it expose?",
-      "detail": "Go and TypeScript, with their handlers.",
+      "detail": "Go, TypeScript, Python and Rust, with their handlers.",
       "new": true,
       "title": "CLI commands and MCP tools",
-      "lead": "The command-line commands and MCP tools a program registers, in Go and TypeScript: each one, its handler where the code proves it, and the other entry points that share code with it.",
+      "lead": "The command-line commands and MCP tools a program registers, in Go, TypeScript, Python and Rust: each one, its handler where the code proves it, and the other entry points that share code with it.",
       "facts": [
         {
           "term": "Read now",
-          "text": "Go: cobra, the MCP Go SDK and mcp-go. TypeScript and JavaScript: commander, yargs and the MCP TypeScript SDK."
+          "text": "Go: cobra, the MCP Go SDK and mcp-go. Rust: clap and rmcp. TypeScript and JavaScript: commander, yargs and the MCP TypeScript SDK. Python: click, Typer, the MCP Python SDK and FastMCP."
         },
         {
-          "term": "Not read yet",
-          "text": "Python and Rust. Their command and MCP libraries are listed as found, not read."
+          "term": "Two tiers",
+          "text": "Go and Rust commands and tools are facts, with some details inferred. TypeScript and Python ones are inferred only, each with the assumptions it rests on."
         },
         {
           "term": "Callers",
@@ -291,16 +314,34 @@
         {
           "heading": "TypeScript: inferred only, for now",
           "paras": [
-            "TypeScript and JavaScript commands and tools have no fact tier in this release. Each one is shown as inferred, with the assumptions it rests on, such as that the program's startup checks pass. Go has both tiers."
+            "TypeScript and JavaScript commands and tools have no fact tier in this release. Each one is shown as inferred, with the assumptions it rests on, such as that the program's startup checks pass. Go and Rust have both tiers."
           ],
           "shots": [
             "mcp-kaneo-inferred-light.png"
+          ]
+        },
+        {
+          "heading": "Python: inferred, with the evidence behind each claim",
+          "paras": [
+            "Click, Typer, the MCP Python SDK and FastMCP are read, and every Python command and tool is shown as inferred. Each claim names the assumptions it rests on and how much real code its kind of claim was checked against: the MCP Python SDK's tools here are checked on {mcp-python-checked} claims, all correct."
+          ],
+          "shots": [
+            "mcp-langflow-python-light.png"
+          ]
+        },
+        {
+          "heading": "Rust: clap and rmcp",
+          "paras": [
+            "clap commands, from the derive or the builder, and rmcp's tools are facts where the forms read prove them. Startup code Graphvein cannot follow puts a command or a detail in the inferred tier, under the assumption that would have to hold."
+          ],
+          "shots": [
+            "cli-crates-io-rust-light.png"
           ]
         }
       ],
       "limits": [
         "It does not model who runs a command or calls a tool: no list of callers says anything about use.",
-        "It does not read Python or Rust programs yet.",
+        "It does not claim TypeScript or Python commands and tools as facts: their builds and launchers vary too much to say which code runs.",
         "It does not claim a handler chosen at run time; the row says handler not proven.",
         "It does not build or run the program."
       ],
@@ -444,7 +485,7 @@
       "icon": "precision",
       "label": "Precision",
       "question": "How sure is each answer?",
-      "detail": "Labels, unknowns, and what it could not read.",
+      "detail": "Labels, unknowns, and questions that help it read more.",
       "title": "Precision and evidence",
       "lead": "Every answer carries a label that says how it was found; what Graphvein could not read is counted, not hidden; and the precision claims are measured on real repositories.",
       "facts": [
@@ -476,6 +517,17 @@
           ]
         },
         {
+          "heading": "Help Graphvein read more",
+          "paras": [
+            "Some of what Graphvein could not read you can answer in one sentence: which service an address points to, the prefix a router mounted from configuration adds, whether a function forwards its URL to fetch. The questions are ranked by how much an answer would let it read, with answers to pick from where the index found them and the evidence for each. A preview lists every call or route the answer changes before anything is written.",
+            "What an answer changes is labelled “declared by you”, and every answer can be changed or removed later."
+          ],
+          "shots": [
+            "unread-langflow-help-light.png",
+            "unread-langflow-help-preview-light.png"
+          ]
+        },
+        {
           "heading": "The gaps beside the summary",
           "paras": [
             "The Overview opens with the parts and interfaces of a repository, and beside them what Graphvein could not read. A count it does not have is left out, never shown as zero."
@@ -488,7 +540,8 @@
       "limits": [
         "Precise never means complete: it means the forms read are read exactly.",
         "Calls are Best effort in every language; there is no type checker.",
-        "Java, C# and Dart are read for structure only."
+        "Java, C# and Dart are read for structure only.",
+        "An answer is a declaration, not a proof: what it changes stays inferred and says so."
       ],
       "related": [
         {

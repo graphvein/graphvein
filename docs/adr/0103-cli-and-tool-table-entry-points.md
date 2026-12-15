@@ -1,6 +1,6 @@
 # ADR 0103 - CLI commands and MCP tools as entry points
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-13), as amended by Revision 4 and released in v0.4.0 (export pull request graphvein/graphvein#47, CI green); Revisions 1-3 stay Proposed: their Python and Rust parts are the design until those families are read.
 **Date:** 2026-11-29
 
 ## Context
@@ -327,14 +327,14 @@ Graphvein reads.
 
 ## Revision 4 (2026-12-07): two tiers, audits, and the Go family read
 
-**Status of this revision:** Proposed
+**Status of this revision:** Accepted (delegated review, 2026-12-13; released in v0.4.0)
 
 The work resumed under two developer decisions (2026-12-03): the merge
 bar is zero known *confident* wrong facts, and claims that hold only
 under a named assumption are allowed when they are shown as such. Each
 language is closed by three finite audits before code, and Go, the
 family with the closest-to-closed surface, is the first to be read. The
-TypeScript, Python and Rust families stay as Revision 3 left them.
+Python and Rust families stay as Revision 3 left them; TypeScript is read without a fact tier (below).
 
 ### Two tiers
 
@@ -609,6 +609,9 @@ row stops the round for a rethink instead of a patch.
   remembered per browser. The detail of a command or tool states the
   tier first. Commands and tools are named as the user types or sees
   them (program and path, tool name), never by the node's internal name.
+  The All tab counts and lists CLI and MCP fact records beside the other
+  transports (inferred records only as "+M"); an empty CLI or MCP tab says
+  why (none found, none in the languages read, or no fact; row EF-126).
   The Overview's Interfaces card reads "program gh with N commands
   (cobra)" (the root command is the program, not one of N; the API's
   `program_count`), ", R with inferred details" when fact records have a
@@ -712,3 +715,281 @@ apart from the fact answers.
   duplicate is a dead arm") is reported with the shared info diagnostic
   code `cli_dispatch_dead_arm` (row EF-10 of
   `docs/contract/claims/entry-points.md`).
+
+## Revision 5 (2026-12-13): the Python family read, inferred-only
+
+**Status of this revision:** Proposed
+
+Developer decision 2026-12-10: Python follows TypeScript's path from the
+start. The Python family (click, typer and typer-slim, the MCP Python SDK
+`mcp` 1.x `FastMCP` and 2.x `MCPServer`, fastmcp and fastmcp-slim) is
+read for v0.4.1 with **no fact tier**: every `cli_command` and `mcp_tool`
+record of the family and its edges are inferred, each naming EA-3 and
+EA-7 (`entry.PythonStanding`) besides every assumption the pass names for
+it (EA-1, EA-2, EA-5, EA-6). A Python fact tier is a backlog item, not
+part of any v0.4.x release.
+
+Why: Go converged on a fact tier because its tooling is exact and its
+compiler strict; Python's module loading, packaging and launchers vary as
+TypeScript's do (`.pth` files, `sitecustomize`, import hooks, editable
+installs, launchers outside the closed list of console scripts, `python
+-m` and `uv run`), so what runs is the source's reading only under EA-7.
+The rows for library behaviour stay on the three audits (grammar, API,
+runtime), which held in every review.
+
+Rows and assumptions (the claim file
+`docs/contract/claims/entry-python.md` gives each form):
+
+- Programs: console and gui scripts of installed projects, files run as
+  `__main__` (a package's `__main__.py`, a main guard in either operand
+  order or as the `else` of `!=`, a PEP 723 script). Startup code before
+  a registration is read in evaluation order; what the pass cannot
+  decide rests on EA-3, and a startup check the accepted shapes leave
+  undecided still leaves the program's handlers unproven.
+- Versions from `pyproject.toml` and a fresh `uv.lock` (toolchain rows
+  GPY-22..GPY-31); a range inside one behaviour line names EA-2 with the
+  release read.
+- Reflective forms refuse in both tiers (visible: never under EA-1),
+  except three reach rows that bound what the form can reach: a
+  membership test of `sys.modules`; `importlib.import_module` (and
+  `import_module`, `__import__`) of a literal absolute name the resolver
+  proves outside the repository and that is no admitted library, read as
+  the plain import; the `__dict__` of a fresh standard-library object
+  (`logging.makeLogRecord`, `logging.LogRecord`, `types.SimpleNamespace`,
+  `argparse.Namespace`) built from literals. Startup reflection on targets
+  the pass cannot identify moves to EA-1 instead (rows EPY-R1 to EPY-R4,
+  as TypeScript's TSS-B3 and TSS-B4): reads and writes of `sys.modules`,
+  meta-path finders and path hooks, `exec`/`eval` with a namespace and
+  `globals()`, `vars()`, `locals()` put every record of the program on
+  EA-1, unless the form provably reaches what the claims depend on (a key
+  or literal naming the main module, a library's module, a module that
+  binds a library object, holds a registration, handler or callback, or
+  led to one by its import, or a package above one; a namespace write in
+  such a module): then the program claims nothing, as before.
+- The API audit's no-effect members of the read objects (a generated
+  table equal to the audit) leave the claims as they are, what follows
+  them conditional; typer's `Annotated[T, typer.Option(...)]`, optional
+  annotations (`T | None`, `Optional[T]` with a `None` default) and exit
+  callbacks (`--version`) are accepted shapes, and so are typer
+  parameters annotated `pathlib.Path`, a repository Enum class of string
+  members and (typer 0.19.0 and later) `typing.Literal`, and boolean
+  options declared with their off switch (`--x/--no-x`, typer and click;
+  rows EPY-P1 to EPY-P4).
+- The inlined-helper row EPY-W1: a repository decorator of the function's
+  own module written with `functools.wraps`, whose wrapper calls the
+  function once with its own arguments, keeps the function's name,
+  parameters and handler (the libraries read the signature through
+  `__wrapped__`): plainly for `return f(*args, **kwargs)`, its `await` or
+  `asyncio.run` form, under EA-5 when the wrapper runs other code around
+  the call; a wrapper that does not run the function as the library calls
+  it (a coroutine function under click or typer without `asyncio.run`)
+  leaves the handler unproven, as a coroutine function registered
+  directly does.
+
+What is not read: other CLI libraries (argparse, Flask's `AppGroup`,
+cyclopts, fire), the low-level MCP `Server`, commands or tools built in
+functions no program runs, plugin entry points, commands loaded through
+`importlib` by file location, decorators that wrap a handler outside row
+EPY-W1 (another module's decorator, a wrapper that changes the arguments
+or calls the function twice), `poetry.lock`, `pdm.lock`,
+`pylock.toml` and requirement files, and launchers outside the closed
+list.
+
+Evidence bands: `PythonInferred` has a row per family (`click`, `typer`,
+`mcp-python`, `fastmcp`) and set (EA-1, EA-2, EA-3, EA-5, EA-6, EA-7),
+filled by the adjudication of the claims of langflow, polar, fastapi and
+six further public repositories (266 claims, all correct with their
+assumptions held; claim file section "Inferred tier adjudication"):
+typer EA-3, EA-5, EA-6 and EA-7 and mcp-python EA-1, EA-3 and EA-7 are
+`checked` (0.90); every other set, click's and fastmcp's included, stays
+`unchecked` (0.3) with fewer than 5 claims; no set is withheld.
+
+Presentation needs no new rule: Python records show under the CLI and
+MCP tabs as TypeScript's do (`languages_read` names `python`, the empty
+fact state of row EF-126 with the inferred count, the standing premise
+EP-1 once per view, assumption chips), and the inferred-only note names
+Python among the languages without a fact tier.
+
+Performance is built in: the pass declares its view for the shared
+re-index cache (ADR 0006 Revision 1), so an unchanged re-index replays
+its output and leaves the files' entry payloads undecoded; the
+per-program evaluator state is dropped as each program is emitted and the
+per-file scope tables are built at a file's first use.
+
+The fact tier's code stays behind a switch (`entry.SetPythonFactTier`,
+off as shipped); round 0 (137 oracle-confirmed probes) runs it in a
+fact-tier mode and checks as shipped that no Python record is a fact.
+Options considered: a Python fact tier now (rejected for the reasons
+above, as for TypeScript), and refusing the family (losing every claim
+the inferred tier makes).
+
+Review of the family (Session 43b): typer reads a parameter's annotation
+when it builds the command, with the module's bindings after the whole
+module ran (PEP 649/749 under CPython 3.14; `typing.get_type_hints`
+under `from __future__ import annotations`; grammar row PYG-264), not
+where the `def` runs. Two inferred claims of the review rested on the
+def-time binding of a name the module bound again later (an Enum class
+redefined, `Path = int`, `int = Mode`): every run of those commands
+failed at the parse. The parameter shapes now leave out a typer
+parameter whose annotation names a name the module binds again after
+the `def` (a later binding of the module body or of the def's enclosing
+record, a later `from m import *`, or a `global` declaration of the
+name in any function of the file): its handler is unproven, whatever the
+later value is. EA-3 needs no new text for this: the honest fix is the
+row (the command builds and the parse rejects the default; no startup
+code fails).
+## Revision 6 (2026-12-13): the Rust family read
+
+**Status of this revision:** Proposed
+
+Context: Rust follows Go's path (developer decision 2026-12-10): Cargo is
+one build tool, the compiler is strict, clap's derive and rmcp's macros
+are declarative, and the Cargo lockfile rules (T109) already converged.
+A fact tier is offered; accepted shapes cover the code before the parse.
+
+Decision:
+
+- Claimed (claim table `docs/contract/claims/entry-rust.md`, rows ECL-
+  and EMR-): clap commands of a Parser type a binary target's walk from
+  `main` parses (`parse`, `try_parse` and the `_from` forms with
+  `std::env::args()`), built in clap_derive's emission order (fields,
+  subcommand enums, flattened parts, variant names with heck casing,
+  literal aliases and `hide`, the settings that decide `runnable`), and
+  commands of a builder chain from `Command::new` that a matches call
+  parses; handlers from the dispatch match on the parse's value, followed
+  through one immutable binding, one hand-over to a function named once,
+  and arm bindings, each closed by occurrence; rmcp tools of
+  `#[tool_router]` impls, claimed per server type and only when a
+  `#[tool_handler]` (or `#[tool_router(server_handler)]`) of the type
+  serves the router by `Self::r()` (the rmcp-macros line's default from
+  1.4.0, or an explicit `+` chain), or through a field of the server
+  type (the rmcp-macros 1.0.0..1.3.0 default `self.tool_router`, or
+  `router = self.f`) whose every occurrence in the type's crate is read:
+  the field is not `pub`, so only that crate writes it, and each write is
+  a struct-literal initialiser with a router chain (directly or through
+  one router function of the type, which may remove literal names before
+  returning it); a tool some initialisers do not serve is `conditional`,
+  and a literal run-time removal marks `runtime_changed` (rows EMR-C1,
+  EMR-U1).
+- `#[tokio::main]` is audited (row ECL-A1, the tokio-macros audit, an
+  internal record): at tokio-macros 2.5.0..2.7.2 its expansion moves the
+  body into an async block that the new runtime blocks on, so the body
+  runs once, as written; with the attribute written `tokio::main`
+  through the package's own tokio dependency and only runtime keys, it
+  adds no assumption. `crate = ..`, `flavor = "local"` and other
+  releases keep EA-1.
+- Tiers: fact where the forms are proven; inferred where the startup
+  code before the parse is outside the closed list of accepted shapes
+  (EA-3; calls also EA-5; macros and attribute macros other than the
+  audited `#[tokio::main]` EA-1), where clap's parse-time checks guard a handler
+  (EA-3), where an rmcp route's schema check may panic (EA-3, rmcp 1.8.0
+  on), and where the locked release is newer than the newest admitted
+  release of its major version (EA-2, read as that release; a record on
+  several crates lists each). An exit, a `return` or a refused kind
+  before the parse claims nothing. `RustInferred` starts unadjudicated
+  (band "not yet checked on real code").
+- Versions: the admitted releases of the API audit (clap 4.5.28..4.6.9
+  with the clap_builder and clap_derive releases they pin, rmcp and
+  rmcp-macros 1.0.0..3.11.0) under the T109 lockfile rules; vendored,
+  patched and replaced library code claims nothing (stricter than the
+  toolchain audit's EA-2 rows).
+- The family declares both transports read; clap, clap_derive,
+  clap_builder, rmcp and rmcp-macros leave the frameworks found, not
+  read table (rows FN-F83..FN-F87 retired). With the Go, TypeScript,
+  Python and Rust families read, no family's language is left for
+  `languages_not_read`.
+- The pass declares its view of the entry pass cache (the Rust facts and
+  sources, the Cargo manifests, lockfiles, cargo configurations and
+  toolchain files, the cargo configurations read from disk), with
+  per-input-class invalidation tests. The Rust entry payload of a parsed
+  file is staged with its facts (ADR 0094 Revision 2) and stays in the
+  fact cache until the pass reads it, as a replayed file's does.
+- The parse proof leaves out what the program does not compile: an item
+  macro in test code may not define the parse function, and a build
+  script's crate holding the Parser types' file is no program (the
+  derive feature proof reads the program's crates; DF-7 still refuses
+  the build script's own crate). A Parser enum's own `name` is the root
+  command's name (ECL-R1).
+
+Consequences: Rust repositories get CLI and MCP counts; programs that
+start with `#[tokio::main]` at an audited release keep facts, but most
+real programs make startup calls before the parse, so their records are
+inferred under EA-3 and EA-5 until the adjudication fills the bands.
+
+Known gaps (Rust): `started_by` for rmcp servers is not set; field
+routers are read only in the forms above (a `pub` field, a `Default`
+server type, a field written through a borrow or a macro is not
+claimed); the derive dispatch does not follow a value
+through a method of the parser type, a second binding, a reference
+passed to a helper, or `try_parse()?`; builder trees built through
+`let mut` and reassignment, or handed to `subcommands(..)`, are unread;
+dispatch through a struct field (bat) stays unproven; a parse through
+`CommandFactory::command()` changed by `mut_subcommands` and read back
+with `FromArgMatches` (rtk) is not read; tokio-macros, rmcp 0.x and
+clap 4.6.10's own release are read only as described; a repository
+runner leaves handlers unproven.
+
+Review of the family (Session 43b): six confident wrong facts, one cause
+shared by five. Repository code ran at points the pass read as inert:
+the drop of a value whose type has a repository `Drop` impl (`let _ =
+Guard;`), the arguments of a handler call (`takes(std::process::exit(0))`,
+`takes(load()?)`), the key values of clap's derive attributes (`about =
+side()`, `default_value_t = side()`), the arguments of builder methods
+(`.about(side())`) and the statements of a tree function; and the
+`block_on` of a `#[tokio::main]` function called inside a runtime panics
+before its body runs. Following the Go and TypeScript precedent (a
+failing area gets accepted shapes, a closed list of simple forms that
+keep their tier; anything else moves to the inferred tier under the
+assumption that names what could break; a visible failure refuses in
+both tiers), the startup shapes now also read:
+
+- calls before the parse (and before the dispatch) are followed into
+  repository functions: an exit or a panic in a followed body's plain
+  blocks, a declared `-> !`, or such a call in turn (to a depth of four
+  functions) refuses; an unconditional panic of class `panics` before the
+  parse refuses as an exit does;
+- the values the startup code drops: a repository `Drop` impl that is not
+  proven inert puts the claims on EA-3, one that visibly fails refuses;
+- the code clap runs while it builds the command (key values of the
+  helper attributes of every item, field and variant of a derive tree,
+  builder method arguments, the statements of a tree function): plain
+  values, std's compile-time macros, clap's value macros and clap's own
+  value chains keep the tier; any other call puts every record of the
+  tree on EA-3 and EA-5; a visibly failing repository call refuses the
+  tree; `default_value_t` of a value that is not a literal, a primitive
+  constant or a `value_enum` value (its Display runs) rests on EA-3 and
+  EA-5;
+- a handler call proves its handler only when every argument is a plain
+  value (a literal, a binding or path, a field read, a reference of one);
+- ECL-A1 holds only for the outermost runtime: a `#[tokio::main]`
+  function reached from code inside a runtime refuses (the walk), or
+  leaves the handler unproven (the dispatch); the tokio audit records
+  tokio's re-entry panic at 1.45.1, 1.50.0 and 1.54.1;
+- a Parser enum as a non-`Option` subcommand field's type makes the
+  command need a subcommand whatever the enum's read gives, and its own
+  `name` names no command there (clap reads the field through the enum's
+  Subcommand impl); the variants of an enum whose keys are not read are
+  not claimed.
+
+EA-3's Rust detail names the repository code clap runs while it builds
+the command, and EA-5's the calls made there. The approved EA-3 text
+("The committed program starts: its own startup code and the library's
+checks at startup run without error.") covers that code only if
+"startup code" is read to include what runs inside the parse call; a
+wording that says so is proposed to the developer, not applied: "The
+committed program starts: its own startup code (including code the
+library runs while it builds the commands, such as key values and
+builder arguments) and the library's checks at startup run without
+error." clap's `derive` enabled only through a feature of the package
+itself (`default = ["cli"]`, `cli = ["clap/derive"]`) stays refused (row
+DF-D of the Cargo rules); a build without the default features does not
+compile the derive, so the standing premise EP-1 would cover it, but no
+Cargo row proves it yet. Round 0 has 98 probes (5 new, oracle-confirmed).
+Integration of v0.4.1 (developer decision, finding RV-C1): the feature
+reached from the package's own `default` feature through its `[features]`
+table (clap a normal, non-optional dependency named by its key) is read
+by Cargo row DF-10 under EA-7, every record of the tree inferred: a build
+with `--no-default-features` is a build option the index does not read
+(checked with cargo 1.97 on the new probe `RS-S default feature`: the
+default build serves its commands, the build without default features
+does not compile). Round 0 has 99 probes.

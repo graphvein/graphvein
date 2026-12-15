@@ -1,0 +1,70 @@
+{
+  "links": [],
+  "outcomes": [
+    {
+      "candidate_count": 0,
+      "candidates": [],
+      "kind": "calls_route",
+      "reason": "unplaced: the host of http://legacy:9000 names no service Graphvein can place (host_not_a_service)",
+      "row": "PL-R14",
+      "source": {
+        "identity": "client_call:app.py#legacy.GET%20%22http%3A%2F%2Flegacy%3A9000%2Fold%22",
+        "repository": "orders"
+      },
+      "status": "unplaced"
+    },
+    {
+      "candidate_count": 0,
+      "candidates": [],
+      "kind": "calls_route",
+      "reason": "unplaced: the host of http://users:8000 names no service Graphvein can place (host_not_a_service)",
+      "row": "PL-R14",
+      "source": {
+        "identity": "client_call:app.py#me.GET%20%22http%3A%2F%2Fusers%3A8000%2Fusers%2Fme%22",
+        "repository": "orders"
+      },
+      "status": "unplaced"
+    },
+    {
+      "candidate_count": 0,
+      "candidates": [],
+      "kind": "calls_route",
+      "reason": "unplaced: the host of http://users:8000 names no service Graphvein can place (host_not_a_service)",
+      "row": "PL-R14",
+      "source": {
+        "identity": "client_call:app.py#missing.GET%20%22http%3A%2F%2Fusers%3A8000%2Fnothing%2Fhere%22",
+        "repository": "orders"
+      },
+      "status": "unplaced"
+    },
+    {
+      "candidate_count": 0,
+      "candidates": [
+        {
+          "identity": "route:app.py#GET%20%2Fhealth",
+          "repository": "orders"
+        }
+      ],
+      "kind": "calls_route",
+      "reason": "unplaced: the environment variable ORDERS_SELF_URL names no service Graphvein can place (env_value_not_found); suggested target (not linked): orders route:app.py#GET%20%2Fhealth",
+      "row": "PL-R14",
+      "source": {
+        "identity": "client_call:app.py#own.GET%20os.environ%5B%22ORDERS_SELF_URL%22%5D%20%2B%20%22%2Fhealth%22",
+        "repository": "orders"
+      },
+      "status": "unplaced"
+    },
+    {
+      "candidate_count": 0,
+      "candidates": [],
+      "kind": "calls_route",
+      "reason": "unplaced: the environment variable USERS_URL names no service Graphvein can place (env_value_not_found)",
+      "row": "PL-R14",
+      "source": {
+        "identity": "client_call:app.py#profile.GET%20f%22%7BUSERS%7D%2Fusers%2F%7Buid%7D%22",
+        "repository": "orders"
+      },
+      "status": "unplaced"
+    }
+  ]
+}

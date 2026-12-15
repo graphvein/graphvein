@@ -1,0 +1,20 @@
+# Compose project (inert name: restored as compose.yml).
+services:
+  orders:
+    build: orders
+    environment:
+      CATALOG_URL: http://catalog:8000/api
+      CATALOG_HOST: catalog
+      BILLING_URL: http://billing:9000
+      PAYMENTS_URL: https://api.stripe.com/v1
+      CATALOG_TOKEN: planted-compose-token-7731
+    ports:
+      - "8001:8000"
+  catalog:
+    build: catalog
+    expose:
+      - "8000"
+  billing:
+    build: billing
+    expose:
+      - "9000"

@@ -1,0 +1,16 @@
+http:
+  services:
+    U1: {loadBalancer: {servers: [{url: "http://127.0.0.1:9101"}]}}
+    U2: {loadBalancer: {servers: [{url: "http://127.0.0.1:9102"}]}}
+    U3: {loadBalancer: {servers: [{url: "http://127.0.0.1:9103"}]}}
+    U4: {loadBalancer: {servers: [{url: "http://127.0.0.1:9104"}]}}
+    U5: {loadBalancer: {servers: [{url: "http://127.0.0.1:9105"}]}}
+    U6: {loadBalancer: {servers: [{url: "http://127.0.0.1:9106"}]}}
+  routers:
+    x1: {rule: 'PathRegexp(`^/r/[0-9]+$`)', service: U1, entryPoints: [web]}
+    x2: {rule: 'Header(`X-T`, `1`) && PathPrefix(`/h`)', service: U2, entryPoints: [web]}
+    x3: {rule: 'PathPrefix(`/h`)', service: U3, entryPoints: [web]}
+    x4: {rule: 'Method(`POST`) && PathPrefix(`/m`)', service: U4, entryPoints: [web]}
+    x5: {rule: 'PathPrefix(`/m`)', service: U5, entryPoints: [web]}
+    x6: {rule: 'Host(`neg.test`) && !PathPrefix(`/q`)', service: U6, entryPoints: [web]}
+    x7: {rule: 'HostRegexp(`{sub:[a-z]+}.v2.test`)', ruleSyntax: v2, service: U1, entryPoints: [web]}

@@ -33,6 +33,7 @@ type homeView struct {
 	StatusShort                   string
 	DecidesShort, VerifiedShort   []shortView
 	Hero                          *mediaView
+	HeroVideo                     *heroVideo // served paths, or nil
 	CardsTitle                    string
 	Cards                         []cardView
 	Reads                         reads
@@ -263,6 +264,9 @@ func (s *site) renderHome() error {
 	var err error
 	if v.Hero, err = s.media(s.c.Media.Hero, false); err != nil {
 		return err
+	}
+	if hv := s.c.Media.HeroVideo; hv != nil {
+		v.HeroVideo = &heroVideo{WebM: "/media/" + hv.WebM, MP4: "/media/" + hv.MP4}
 	}
 	for _, c := range h.Cards {
 		big := "{" + c.Number + "}"

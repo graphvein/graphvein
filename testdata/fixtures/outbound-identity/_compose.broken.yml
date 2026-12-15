@@ -1,0 +1,5 @@
+# A compose file Compose refuses (inert name: restored as compose.broken.yml).
+services:
+  a: &x
+    image: busybox
+  b: *missing

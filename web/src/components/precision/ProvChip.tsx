@@ -116,6 +116,13 @@ export function ProjectLinkChip({ link, size, testId = "project-link-label", cla
   return <TierChip tier={provTier(link.provenance)} label={l} size={size} testId={testId} className={className} />;
 }
 
+/** useProjectLinkLabel is ProjectLinkChip's label (text and tooltip),
+ * for a marker that stands for the chip on a row of a list whose links
+ * all share it (T117 A'; the list's legend draws the chip itself). */
+export function useProjectLinkLabel(link: { kind: string; provenance: string; confidence: number }): Label {
+  return label(useLabelStyle(), "projectLink", { kind: link.kind, provenance: link.provenance, confidence: link.confidence });
+}
+
 /** useProjectLinkText is ProjectLinkChip's visible text, for a report
  * that quotes the label the reader saw (T040's wrong-fact flag). */
 export function useProjectLinkText(link: { kind: string; provenance: string; confidence: number }): string {

@@ -1,0 +1,38 @@
+{"case": "GW-01", "library": "net/http", "library_version": "go1.27.4", "path": "/api/../x", "sent": "/api/../x"}
+{"case": "GW-02", "library": "net/http", "library_version": "go1.27.4", "path": "//users", "sent": "//users"}
+{"case": "GW-03", "library": "net/http", "library_version": "go1.27.4", "path": "/a/./b", "sent": "/a/./b"}
+{"case": "GW-04", "library": "net/http", "library_version": "go1.27.4", "path": "/api/%2e%2e/x", "sent": "/api/%2e%2e/x"}
+{"case": "GW-05", "library": "net/http", "library_version": "go1.27.4", "path": "/a//b", "sent": "/a//b"}
+{"case": "PW-requests-01", "library": "requests", "library_version": "2.34.2", "path": "/api/../x", "sent": "/x"}
+{"case": "PW-requests-02", "library": "requests", "library_version": "2.34.2", "path": "//users", "sent": "//users"}
+{"case": "PW-requests-03", "library": "requests", "library_version": "2.34.2", "path": "/a/./b", "sent": "/a/b"}
+{"case": "PW-requests-04", "library": "requests", "library_version": "2.34.2", "path": "/api/%2e%2e/x", "sent": "/api/../x"}
+{"case": "PW-requests-05", "library": "requests", "library_version": "2.34.2", "path": "/a//b", "sent": "/a//b"}
+{"case": "PW-httpx-01", "library": "httpx", "library_version": "0.28.1", "path": "/api/../x", "sent": "/x"}
+{"case": "PW-httpx-02", "library": "httpx", "library_version": "0.28.1", "path": "//users", "sent": "//users"}
+{"case": "PW-httpx-03", "library": "httpx", "library_version": "0.28.1", "path": "/a/./b", "sent": "/a/b"}
+{"case": "PW-httpx-04", "library": "httpx", "library_version": "0.28.1", "path": "/api/%2e%2e/x", "sent": "/api/%2e%2e/x"}
+{"case": "PW-httpx-05", "library": "httpx", "library_version": "0.28.1", "path": "/a//b", "sent": "/a//b"}
+{"case": "PW-urllib-01", "library": "urllib", "library_version": "CPython 3.14.6", "path": "/api/../x", "sent": "/api/../x"}
+{"case": "PW-urllib-02", "library": "urllib", "library_version": "CPython 3.14.6", "path": "//users", "sent": "//users"}
+{"case": "PW-urllib-03", "library": "urllib", "library_version": "CPython 3.14.6", "path": "/a/./b", "sent": "/a/./b"}
+{"case": "PW-urllib-04", "library": "urllib", "library_version": "CPython 3.14.6", "path": "/api/%2e%2e/x", "sent": "/api/%2e%2e/x"}
+{"case": "PW-urllib-05", "library": "urllib", "library_version": "CPython 3.14.6", "path": "/a//b", "sent": "/a//b"}
+{"case": "PW-aiohttp-01", "library": "aiohttp", "library_version": "3.14.5", "path": "/api/../x", "sent": "/x"}
+{"case": "PW-aiohttp-02", "library": "aiohttp", "library_version": "3.14.5", "path": "//users", "sent": "//users"}
+{"case": "PW-aiohttp-03", "library": "aiohttp", "library_version": "3.14.5", "path": "/a/./b", "sent": "/a/b"}
+{"case": "PW-aiohttp-04", "library": "aiohttp", "library_version": "3.14.5", "path": "/api/%2e%2e/x", "sent": "/x"}
+{"case": "PW-aiohttp-05", "library": "aiohttp", "library_version": "3.14.5", "path": "/a//b", "sent": "/a//b"}
+{"case": "TF-04", "library": "native", "library_version": "v26.13.1", "path": "//users", "sent": "//users"}
+{"case": "TA-10", "library": "axios", "library_version": "1.21.1", "path": "/api/../users", "sent": "/users"}
+{"case": "TN-03", "library": "node-fetch", "library_version": "3.3.2", "path": "//users", "sent": "//users"}
+{"case": "RR-02", "library": "reqwest", "library_version": "0.13.5", "path": "//users", "sent": "//users"}
+{"case": "RU-02", "library": "ureq", "library_version": "3.5.2", "path": "/api/../x", "sent": "/api/../x"}
+{"case": "RU-05", "library": "ureq", "library_version": "3.5.2", "path": "//users", "sent": "//users"}
+{"case": "RH-03", "library": "hyper", "library_version": "1.13.0", "path": "/api/../x", "sent": "/api/../x"}
+{"case": "RH-05", "library": "hyper", "library_version": "1.13.0", "path": "//users", "sent": "//users"}
+{"case": "TF-05", "library": "native", "library_version": "v26.13.1", "path": "/api/../x", "sent": "/x"}
+{"case": "TG-07", "library": "got", "library_version": "16.2.0", "path": "/api/../users", "sent": "/users"}
+{"case": "TU-02", "library": "undici", "library_version": "8.14.0", "path": "/api/../x", "sent": "/x"}
+{"case": "TN-04", "library": "node-fetch", "library_version": "3.3.2", "path": "/api/../x", "sent": "/x"}
+{"case": "RR-12", "library": "reqwest", "library_version": "0.13.5", "path": "/api/../x", "sent": "/x"}

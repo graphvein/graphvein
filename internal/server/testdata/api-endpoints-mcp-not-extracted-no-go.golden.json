@@ -5,7 +5,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-68"
+      "version": "extractors-69"
     }
   },
   "repository": "entry-nogo",
@@ -30,7 +30,7 @@
       "endpoints": [],
       "frameworks": [],
       "never_called": null,
-      "not_extracted": "MCP tools are not extracted for this repository: this version of Graphvein reads them in Go and TypeScript and JavaScript code only and the repository has none, so an empty list is not \"no MCP tools\"",
+      "not_extracted": "MCP tools are not extracted for this repository: this version of Graphvein reads them in Go and Python and Rust and TypeScript and JavaScript code only and the repository has none, so an empty list is not \"no MCP tools\"",
       "openapi": null,
       "precision": {
         "label": "best_effort",

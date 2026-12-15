@@ -199,6 +199,33 @@ func SetTypeScriptFactTier(on bool) (restore func()) {
 // (off as shipped: SetTypeScriptFactTier).
 func TypeScriptFactTier() bool { return typeScriptFactTier.Load() }
 
+// pythonFactTier switches the Python fact tier on (tests only). Python
+// follows TypeScript's path (developer decision 2026-12-10;
+// docs/contract/claims/entry-python.md, "Tiers and assumptions"): v0.4.1
+// ships no Python fact tier, so every cli_command and mcp_tool record of
+// the Python pass and its edges are inferred, naming EA-3 and EA-7 always
+// (PythonStanding) besides the assumptions the pass names for it. Its
+// code stays in place behind this switch, and round 0 and the oracle
+// tests run with it on, so the fact tier's work is still checked.
+var pythonFactTier atomic.Bool
+
+// PythonStanding are the assumptions every Python record names while the
+// Python fact tier is off: the program starts (EA-3) and runs as its
+// source reads (EA-7).
+var PythonStanding = []string{"EA-3", "EA-7"}
+
+// SetPythonFactTier switches the Python fact tier on or off and returns a
+// function that restores the previous state. Tests only: as shipped it is
+// off. Tests that set it must not run in parallel with other entry tests.
+func SetPythonFactTier(on bool) (restore func()) {
+	previous := pythonFactTier.Swap(on)
+	return func() { pythonFactTier.Store(previous) }
+}
+
+// PythonFactTier reports whether the Python pass has a fact tier (off as
+// shipped: SetPythonFactTier).
+func PythonFactTier() bool { return pythonFactTier.Load() }
+
 // inferredBand is what a record resting on some assumption sets carries:
 // the lowest confidence and the weakest evidence band of the sets, with
 // the adjudicated count of that band's weakest set.

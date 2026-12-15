@@ -1,0 +1,10 @@
+[package]
+name = "entry-rs-builder"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+
+[workspace]

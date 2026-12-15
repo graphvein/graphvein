@@ -1,0 +1,1887 @@
+{
+  "calls": [
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "USERS_URL",
+        "base_expression": "process.env.USERS_URL",
+        "language": "javascript",
+        "library": "request",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "base_join": "request.baseUrl",
+            "candidate_count": 0,
+            "candidates": [
+              "route:users/src/server.js#GET%20%2Fusers%2F%3Aid"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+                "the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `cart` (`users`), naming service `users`"
+              ],
+              "endpoint": "users",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:28"
+            },
+            "status": "linked",
+            "template": "/users/me"
+          }
+        ],
+        "server_side": "node_library",
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+            "the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `cart` (`users`), naming service `users`"
+          ],
+          "endpoint": "users",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:28"
+        },
+        "status": "linked",
+        "url_expression": "'/users/me'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:users/src/server.js#GET%20%2Fusers%2F%3Aid"
+        }
+      ],
+      "identity": "client_call:cart/server.js#GET%20%27%2Fusers%2Fme%27",
+      "line": 21
+    },
+    {
+      "attributes": {
+        "authority": "composed",
+        "authority_host_env": "INVENTORY_HOST",
+        "authority_port": "4000",
+        "base": "unresolved",
+        "base_env": "INVENTORY_HOST",
+        "base_env_default": "inventory",
+        "language": "javascript",
+        "library": "request",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V3"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:inventory/server.js#GET%20%2Fstock"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "composed_authority",
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V3"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)",
+                "the environment variable `INVENTORY_HOST` is unset where `cart` runs, so the default `inventory` names service `inventory`"
+              ],
+              "endpoint": "inventory",
+              "identity": "env_default",
+              "row": "SI-3"
+            },
+            "status": "linked",
+            "template": "/stock"
+          }
+        ],
+        "server_side": "node_library",
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V3"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)",
+            "the environment variable `INVENTORY_HOST` is unset where `cart` runs, so the default `inventory` names service `inventory`"
+          ],
+          "endpoint": "inventory",
+          "identity": "env_default",
+          "row": "SI-3"
+        },
+        "status": "linked",
+        "url_expression": "'http://'+inventoryHost+':4000/stock'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:inventory/server.js#GET%20%2Fstock"
+        }
+      ],
+      "identity": "client_call:cart/server.js#GET%20%27http%3A%2F%2F%27%2BinventoryHost%2B%27%3A4000%2Fstock%27",
+      "line": 13
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "javascript",
+        "library": "request",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "server_side": "node_library",
+        "status": "dynamic",
+        "url_expression": "'http://'+otherHost+':3000/users'",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:cart/server.js#GET%20%27http%3A%2F%2F%27%2BotherHost%2B%27%3A3000%2Fusers%27",
+      "line": 34
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "language": "javascript",
+        "library": "request",
+        "method": "POST",
+        "origin_assumptions": [
+          "origin http://inventory:4000 assumed to be this repository's server"
+        ],
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:inventory/server.js#POST%20%2Fstock"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://inventory:4000",
+            "origin_assumption": "origin http://inventory:4000 assumed to be this repository's server",
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)"
+              ],
+              "endpoint": "inventory",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/stock"
+          }
+        ],
+        "server_side": "node_library",
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)"
+          ],
+          "endpoint": "inventory",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "'http://inventory:4000/stock'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:inventory/server.js#POST%20%2Fstock"
+        }
+      ],
+      "identity": "client_call:cart/server.js#POST%20%27http%3A%2F%2Finventory%3A4000%2Fstock%27",
+      "line": 26
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "ky base options (ky version not proven)",
+        "language": "javascript",
+        "library": "ky",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "form": "template_other_base",
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "reason": "base_not_read",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "suggested_target": "route:users/src/server.js#GET%20%2Fusers",
+            "template": "/users",
+            "unplaced_reason": "base_not_read"
+          }
+        ],
+        "server_side": "route_file",
+        "service_identity": {
+          "reason": "base_not_read",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "suggested_target": "route:users/src/server.js#GET%20%2Fusers",
+        "unplaced_reason": "base_not_read",
+        "url_expression": "'users'",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:legacy/index.js#legacyUsers.GET%20%27users%27",
+      "line": 10
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "USERS_URL",
+        "base_expression": "process.env.USERS_URL",
+        "language": "typescript",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:users/src/server.js#GET%20%2Fusers"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+                "the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`"
+              ],
+              "endpoint": "users",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:6"
+            },
+            "status": "linked",
+            "template": "/users"
+          }
+        ],
+        "server_side": "import_graph",
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+            "the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`"
+          ],
+          "endpoint": "users",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:6"
+        },
+        "status": "linked",
+        "url_expression": "`${process.env.USERS_URL}/users`",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:users/src/server.js#GET%20%2Fusers"
+        }
+      ],
+      "identity": "client_call:orders/src/cli.ts#sync.GET%20%60%24%7Bprocess.env.USERS_URL%7D%2Fusers%60",
+      "line": 3
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "USERS_URL",
+        "base_expression": "process.env.USERS_URL",
+        "language": "typescript",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:users/src/server.js#GET%20%2Fusers"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+                "the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`"
+              ],
+              "endpoint": "users",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:6"
+            },
+            "status": "linked",
+            "template": "/users"
+          }
+        ],
+        "server_side": "route_file",
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+            "the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`"
+          ],
+          "endpoint": "users",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:6"
+        },
+        "status": "linked",
+        "url_expression": "`${process.env.USERS_URL}/users`",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:users/src/server.js#GET%20%2Fusers"
+        }
+      ],
+      "identity": "client_call:orders/src/clients.ts#allUsers.GET%20%60%24%7Bprocess.env.USERS_URL%7D%2Fusers%60",
+      "line": 26
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "external_host": "api.stripe.com",
+        "language": "typescript",
+        "library": "node-fetch",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "external_host": "api.stripe.com",
+            "form": "literal_absolute",
+            "match": null,
+            "origin": "https://api.stripe.com",
+            "resolution": "literal",
+            "service_identity": {
+              "identity": "external_literal",
+              "row": "SI-E1"
+            },
+            "status": "external",
+            "template": "/v1/charges"
+          }
+        ],
+        "server_side": "node_library",
+        "service_identity": {
+          "identity": "external_literal",
+          "row": "SI-E1"
+        },
+        "status": "external",
+        "url_expression": "'https://api.stripe.com/v1/charges'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 1,
+          "kind": "calls_external",
+          "provenance": "fact",
+          "target": "external_system:.#api.stripe.com"
+        }
+      ],
+      "identity": "client_call:orders/src/clients.ts#charge.POST%20%27https%3A%2F%2Fapi.stripe.com%2Fv1%2Fcharges%27",
+      "line": 59
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "config.apiUrl",
+        "language": "typescript",
+        "library": "axios",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "form": "template_other_base",
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "reason": "base_not_read",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "suggested_target": "route:users/src/server.js#GET%20%2Fusers",
+            "template": "/users",
+            "unplaced_reason": "base_not_read"
+          }
+        ],
+        "server_side": "route_file",
+        "service_identity": {
+          "reason": "base_not_read",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "suggested_target": "route:users/src/server.js#GET%20%2Fusers",
+        "unplaced_reason": "base_not_read",
+        "url_expression": "'/users'",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:orders/src/clients.ts#configured.GET%20%27%2Fusers%27",
+      "line": 97
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "PARTNER_URL",
+        "base_env_default": "https://{redacted}@partner.example.org",
+        "base_expression": "process.env.PARTNER_URL||'https://{redacted}@partner.example.org'",
+        "language": "typescript",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "form": "template_env_base",
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "reason": "placeholder_host",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "template": "/feed",
+            "unplaced_reason": "placeholder_host"
+          }
+        ],
+        "server_side": "route_file",
+        "service_identity": {
+          "reason": "placeholder_host",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "placeholder_host",
+        "url_expression": "`${process.env.PARTNER_URL||'https://{redacted}@partner.example.org'}/feed`",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:orders/src/clients.ts#credentialed.GET%20%60%24%7Bprocess.env.PARTNER_URL%7C%7C%27https%3A%2F%2F%7Bredacted%7D%40partner.example.org%27%7D%2Ffeed%60",
+      "line": 107
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "USERS_URL",
+        "base_expression": "process.env.USERS_URL",
+        "language": "typescript",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:users/src/server.js#GET%20%2Fusers"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+                "the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`"
+              ],
+              "endpoint": "users",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:6"
+            },
+            "status": "linked",
+            "template": "/users"
+          }
+        ],
+        "server_side": "route_file",
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+            "the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`"
+          ],
+          "endpoint": "users",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:6"
+        },
+        "status": "linked",
+        "url_expression": "`${process.env.USERS_URL}/api/../users`",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:users/src/server.js#GET%20%2Fusers"
+        }
+      ],
+      "identity": "client_call:orders/src/clients.ts#dotted.GET%20%60%24%7Bprocess.env.USERS_URL%7D%2Fapi%2F..%2Fusers%60",
+      "line": 118
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "USERS_URL",
+        "base_expression": "process.env.USERS_URL",
+        "language": "typescript",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "form": "template_env_base",
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+                "the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`"
+              ],
+              "endpoint": "users",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:6"
+            },
+            "status": "unplaced",
+            "template": "//users",
+            "unplaced_reason": "path_double_slash"
+          }
+        ],
+        "server_side": "route_file",
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+            "the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`"
+          ],
+          "endpoint": "users",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "path_double_slash",
+        "url_expression": "process.env.USERS_URL+'//users'",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:orders/src/clients.ts#doubled.GET%20process.env.USERS_URL%2B%27%2F%2Fusers%27",
+      "line": 113
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "language": "typescript",
+        "library": "fetch",
+        "may_call_one_of": 2,
+        "method": "GET",
+        "origin_assumptions": [
+          "origin http://users:3000 assumed to be this repository's server"
+        ],
+        "paths": [
+          {
+            "base": "none",
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": true,
+            "external_host": "api.github.com",
+            "form": "literal_absolute",
+            "match": null,
+            "origin": "https://api.github.com",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V19"
+              ],
+              "assumption_texts": [
+                "the branch at `orders/src/clients.ts:102` that picks `api.github.com` runs on some executions"
+              ],
+              "identity": "external_literal",
+              "row": "SI-E1"
+            },
+            "status": "external",
+            "template": "/orgs"
+          },
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V19"
+            ],
+            "base": "none",
+            "candidate_count": 0,
+            "candidates": [
+              "route:users/src/server.js#GET%20%2Fusers"
+            ],
+            "conditional": true,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://users:3000",
+            "origin_assumption": "origin http://users:3000 assumed to be this repository's server",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V19"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+                "the branch at `orders/src/clients.ts:102` that picks `users` runs on some executions"
+              ],
+              "endpoint": "users",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/users"
+          }
+        ],
+        "server_side": "route_file",
+        "status": "linked",
+        "url_expression": "flag?'http://users:3000/users':'https://api.github.com/orgs'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_external",
+          "provenance": "inferred",
+          "target": "external_system:.#api.github.com"
+        },
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:users/src/server.js#GET%20%2Fusers"
+        }
+      ],
+      "identity": "client_call:orders/src/clients.ts#either.GET%20flag%3F%27http%3A%2F%2Fusers%3A3000%2Fusers%27%3A%27https%3A%2F%2Fapi.github.com%2Forgs%27",
+      "line": 102
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "language": "typescript",
+        "library": "node-fetch",
+        "method": "GET",
+        "origin_assumptions": [
+          "origin http://example.com assumed to be this repository's server"
+        ],
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "form": "literal_absolute",
+            "match": null,
+            "origin": "http://example.com",
+            "origin_assumption": "origin http://example.com assumed to be this repository's server",
+            "resolution": "literal",
+            "service_identity": {
+              "reason": "placeholder_host",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "suggested_target": "route:users/src/server.js#GET%20%2Fusers",
+            "template": "/users",
+            "unplaced_reason": "placeholder_host"
+          }
+        ],
+        "server_side": "node_library",
+        "service_identity": {
+          "reason": "placeholder_host",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "suggested_target": "route:users/src/server.js#GET%20%2Fusers",
+        "unplaced_reason": "placeholder_host",
+        "url_expression": "'http://example.com/users'",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:orders/src/clients.ts#example.GET%20%27http%3A%2F%2Fexample.com%2Fusers%27",
+      "line": 85
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "BILLING_URL",
+        "base_expression": "process.env.BILLING_URL",
+        "language": "typescript",
+        "library": "node-fetch",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "form": "template_env_base",
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "reason": "env_value_not_found",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "suggested_target": "route:billing/server.js#POST%20%2Finvoices",
+            "template": "/invoices",
+            "unplaced_reason": "env_value_not_found"
+          }
+        ],
+        "server_side": "node_library",
+        "service_identity": {
+          "reason": "env_value_not_found",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "suggested_target": "route:billing/server.js#POST%20%2Finvoices",
+        "unplaced_reason": "env_value_not_found",
+        "url_expression": "`${process.env.BILLING_URL}/invoices`",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:orders/src/clients.ts#invoice.POST%20%60%24%7Bprocess.env.BILLING_URL%7D%2Finvoices%60",
+      "line": 80
+    },
+    {
+      "attributes": {
+        "base": "literal",
+        "language": "typescript",
+        "library": "ky",
+        "method": "GET",
+        "origin_assumptions": [
+          "origin http://users:3000 assumed to be this repository's server"
+        ],
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:users/src/server.js#GET%20%2Fapi%2Fprofile"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://users:3000",
+            "origin_assumption": "origin http://users:3000 assumed to be this repository's server",
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)"
+              ],
+              "endpoint": "users",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/api/profile"
+          }
+        ],
+        "server_side": "route_file",
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)"
+          ],
+          "endpoint": "users",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "'profile'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:users/src/server.js#GET%20%2Fapi%2Fprofile"
+        }
+      ],
+      "identity": "client_call:orders/src/clients.ts#kyProfile.GET%20%27profile%27",
+      "line": 48
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "USERS_API",
+        "base_expression": "process.env.USERS_API",
+        "language": "typescript",
+        "library": "ky",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "base_join": "ky.baseUrl",
+            "candidate_count": 0,
+            "candidates": [
+              "route:users/src/server.js#GET%20%2Fusers"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+                "the environment variable `USERS_API` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`"
+              ],
+              "endpoint": "users",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:7"
+            },
+            "status": "linked",
+            "template": "/users"
+          }
+        ],
+        "server_side": "route_file",
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+            "the environment variable `USERS_API` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`"
+          ],
+          "endpoint": "users",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:7"
+        },
+        "status": "linked",
+        "url_expression": "'/users'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:users/src/server.js#GET%20%2Fusers"
+        }
+      ],
+      "identity": "client_call:orders/src/clients.ts#kyUsers.GET%20%27%2Fusers%27",
+      "line": 43
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "USERS_URL",
+        "base_expression": "process.env.USERS_URL",
+        "language": "typescript",
+        "library": "axios",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:users/src/server.js#GET%20%2Fusers%2F%3Aid"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+                "the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`"
+              ],
+              "endpoint": "users",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:6"
+            },
+            "status": "linked",
+            "template": "/users/me"
+          }
+        ],
+        "server_side": "route_file",
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+            "the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`"
+          ],
+          "endpoint": "users",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:6"
+        },
+        "status": "linked",
+        "url_expression": "'/users/me'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:users/src/server.js#GET%20%2Fusers%2F%3Aid"
+        }
+      ],
+      "identity": "client_call:orders/src/clients.ts#me.GET%20%27%2Fusers%2Fme%27",
+      "line": 21
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "USERS_API",
+        "base_expression": "process.env.USERS_API",
+        "language": "typescript",
+        "library": "got",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "base_join": "got.prefixUrl",
+            "candidate_count": 0,
+            "candidates": [
+              "route:users/src/server.js#GET%20%2Fapi%2Fprofile"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+                "the environment variable `USERS_API` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`"
+              ],
+              "endpoint": "users",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:7"
+            },
+            "status": "linked",
+            "template": "/api/profile"
+          }
+        ],
+        "server_side": "node_library",
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+            "the environment variable `USERS_API` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`"
+          ],
+          "endpoint": "users",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:7"
+        },
+        "status": "linked",
+        "url_expression": "'profile'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:users/src/server.js#GET%20%2Fapi%2Fprofile"
+        }
+      ],
+      "identity": "client_call:orders/src/clients.ts#profile.GET%20%27profile%27",
+      "line": 32
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "STRIPE_URL",
+        "base_expression": "process.env.STRIPE_URL",
+        "external_host": "api.stripe.com",
+        "language": "typescript",
+        "library": "node-fetch",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "external_host": "api.stripe.com",
+            "form": "template_env_base",
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "SI-V12"
+              ],
+              "assumption_texts": [
+                "the environment variable `STRIPE_URL` has the value `compose.yml` gives it, naming external host `api.stripe.com`"
+              ],
+              "identity": "external_resolved",
+              "row": "SI-E2",
+              "source": "compose.yml:8"
+            },
+            "status": "external",
+            "template": "/refunds"
+          }
+        ],
+        "server_side": "node_library",
+        "service_identity": {
+          "assumes": [
+            "SI-V12"
+          ],
+          "assumption_texts": [
+            "the environment variable `STRIPE_URL` has the value `compose.yml` gives it, naming external host `api.stripe.com`"
+          ],
+          "identity": "external_resolved",
+          "row": "SI-E2",
+          "source": "compose.yml:8"
+        },
+        "status": "external",
+        "url_expression": "`${process.env.STRIPE_URL}/refunds`",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_external",
+          "provenance": "inferred",
+          "target": "external_system:.#api.stripe.com"
+        }
+      ],
+      "identity": "client_call:orders/src/clients.ts#refund.POST%20%60%24%7Bprocess.env.STRIPE_URL%7D%2Frefunds%60",
+      "line": 64
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "typescript",
+        "library": "got",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "server_side": "node_library",
+        "status": "dynamic",
+        "url_expression": "'/users'",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:orders/src/clients.ts#refused.GET%20%27%2Fusers%27",
+      "line": 37
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "language": "typescript",
+        "library": "axios",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "form": "not_resolved",
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "reason": "relative_url_without_base",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "suggested_target": "route:orders/src/server.ts#GET%20%2Forders",
+            "template": "/orders",
+            "unplaced_reason": "relative_url_without_base"
+          }
+        ],
+        "server_side": "route_file",
+        "service_identity": {
+          "reason": "relative_url_without_base",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "suggested_target": "route:orders/src/server.ts#GET%20%2Forders",
+        "unplaced_reason": "relative_url_without_base",
+        "url_expression": "'/orders'",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:orders/src/clients.ts#relative.GET%20%27%2Forders%27",
+      "line": 90
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "INVENTORY_URL",
+        "base_env_default": "http://inventory:4000",
+        "base_expression": "process.env.INVENTORY_URL||'http://inventory:4000'",
+        "language": "typescript",
+        "library": "node-fetch",
+        "method": "POST",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V3"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:inventory/server.js#POST%20%2Fstock"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V3"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)",
+                "the environment variable `INVENTORY_URL` is unset where `orders` runs, so the default `inventory` names service `inventory`"
+              ],
+              "endpoint": "inventory",
+              "identity": "env_default",
+              "row": "SI-3"
+            },
+            "status": "linked",
+            "template": "/stock"
+          }
+        ],
+        "server_side": "node_library",
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V3"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)",
+            "the environment variable `INVENTORY_URL` is unset where `orders` runs, so the default `inventory` names service `inventory`"
+          ],
+          "endpoint": "inventory",
+          "identity": "env_default",
+          "row": "SI-3"
+        },
+        "status": "linked",
+        "url_expression": "`${process.env.INVENTORY_URL||'http://inventory:4000'}/stock`",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:inventory/server.js#POST%20%2Fstock"
+        }
+      ],
+      "identity": "client_call:orders/src/clients.ts#reserve.POST%20%60%24%7Bprocess.env.INVENTORY_URL%7C%7C%27http%3A%2F%2Finventory%3A4000%27%7D%2Fstock%60",
+      "line": 74
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "SEARCH_URL",
+        "base_expression": "process.env.SEARCH_URL",
+        "language": "typescript",
+        "library": "node-fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V11"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:inventory/server.js#GET%20%2Fstock"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V11"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)",
+                "the value of `SEARCH_URL` in `orders.env` applies where `orders` runs"
+              ],
+              "endpoint": "inventory",
+              "identity": "env_file",
+              "row": "SI-9",
+              "source": "orders.env:2"
+            },
+            "status": "linked",
+            "template": "/stock"
+          }
+        ],
+        "server_side": "node_library",
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V11"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)",
+            "the value of `SEARCH_URL` in `orders.env` applies where `orders` runs"
+          ],
+          "endpoint": "inventory",
+          "identity": "env_file",
+          "row": "SI-9",
+          "source": "orders.env:2"
+        },
+        "status": "linked",
+        "url_expression": "`${process.env.SEARCH_URL}/stock`",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:inventory/server.js#GET%20%2Fstock"
+        }
+      ],
+      "identity": "client_call:orders/src/clients.ts#search.GET%20%60%24%7Bprocess.env.SEARCH_URL%7D%2Fstock%60",
+      "line": 69
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "language": "typescript",
+        "library": "fetch",
+        "may_call_one_of": 2,
+        "method": "GET",
+        "origin_assumptions": [
+          "origin http://inventory:4000 assumed to be this repository's server",
+          "origin http://users:3000 assumed to be this repository's server"
+        ],
+        "paths": [
+          {
+            "base": "none",
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": true,
+            "form": "literal_absolute",
+            "match": null,
+            "origin": "http://inventory:4000",
+            "origin_assumption": "origin http://inventory:4000 assumed to be this repository's server",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V19"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)",
+                "the branch at `orders/src/clients.ts:124` that picks `inventory` runs on some executions"
+              ],
+              "endpoint": "inventory",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "unmatched",
+            "template": "/users"
+          },
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V19"
+            ],
+            "base": "none",
+            "candidate_count": 0,
+            "candidates": [
+              "route:users/src/server.js#GET%20%2Fusers"
+            ],
+            "conditional": true,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://users:3000",
+            "origin_assumption": "origin http://users:3000 assumed to be this repository's server",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V19"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+                "the branch at `orders/src/clients.ts:124` that picks `users` runs on some executions"
+              ],
+              "endpoint": "users",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/users"
+          }
+        ],
+        "server_side": "route_file",
+        "status": "linked",
+        "url_expression": "flag?'http://users:3000/users':'http://inventory:4000/users'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:users/src/server.js#GET%20%2Fusers"
+        }
+      ],
+      "identity": "client_call:orders/src/clients.ts#twoHosts.GET%20flag%3F%27http%3A%2F%2Fusers%3A3000%2Fusers%27%3A%27http%3A%2F%2Finventory%3A4000%2Fusers%27",
+      "line": 124
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "language": "typescript",
+        "library": "undici",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:users/src/server.js#GET%20%2Fhealth"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://users:3000",
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)"
+              ],
+              "endpoint": "users",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/health"
+          }
+        ],
+        "server_side": "node_library",
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)"
+          ],
+          "endpoint": "users",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "'http://users:3000/health'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:users/src/server.js#GET%20%2Fhealth"
+        }
+      ],
+      "identity": "client_call:orders/src/clients.ts#usersHealth.GET%20%27http%3A%2F%2Fusers%3A3000%2Fhealth%27",
+      "line": 54
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "USERS_URL",
+        "base_expression": "process.env.USERS_URL",
+        "language": "typescript",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:users/src/server.js#GET%20%2Fusers%2F%3Aid"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+                "the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`"
+              ],
+              "endpoint": "users",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:6"
+            },
+            "status": "linked",
+            "template": "/users/report"
+          }
+        ],
+        "server_side": "import_graph",
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+            "the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `orders` (`users`), naming service `users`"
+          ],
+          "endpoint": "users",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:6"
+        },
+        "status": "linked",
+        "url_expression": "`${process.env.USERS_URL}/users/report`",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:users/src/server.js#GET%20%2Fusers%2F%3Aid"
+        }
+      ],
+      "identity": "client_call:orders/src/lib/reports.ts#report.GET%20%60%24%7Bprocess.env.USERS_URL%7D%2Fusers%2Freport%60",
+      "line": 7
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:users/src/server.js#GET%20%2Fusers"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/users"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/users'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:users/src/server.js#GET%20%2Fusers"
+        }
+      ],
+      "identity": "client_call:orders/src/lib/shapes.ts#probe.GET%20%27%2Fusers%27",
+      "line": 8
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 2,
+            "candidates": [
+              "route:orders/src/server.ts#GET%20%2Fhealth",
+              "route:users/src/server.js#GET%20%2Fhealth"
+            ],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "ambiguous",
+            "template": "/health"
+          }
+        ],
+        "status": "ambiguous",
+        "url_expression": "'/health'",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:orders/src/lib/shared.ts#ping.GET%20%27%2Fhealth%27",
+      "line": 8
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "USERS_URL",
+        "base_expression": "process.env.USERS_URL",
+        "language": "typescript",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:users/src/server.js#GET%20%2Fusers"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+                "the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `web` (`users`), naming service `users`"
+              ],
+              "endpoint": "users",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:32"
+            },
+            "status": "linked",
+            "template": "/users"
+          }
+        ],
+        "server_side": "use_server",
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `users` is service `users` (built from `users`)",
+            "the environment variable `USERS_URL` has the value Compose file `compose.yml` sets for service `web` (`users`), naming service `users`"
+          ],
+          "endpoint": "users",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:32"
+        },
+        "status": "linked",
+        "url_expression": "`${process.env.USERS_URL}/users`",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:users/src/server.js#GET%20%2Fusers"
+        }
+      ],
+      "identity": "client_call:web/app/actions.ts#loadUsers.GET%20%60%24%7Bprocess.env.USERS_URL%7D%2Fusers%60",
+      "line": 6
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "ORDERS_URL",
+        "base_expression": "process.env.ORDERS_URL",
+        "language": "typescript",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:orders/src/server.ts#GET%20%2Forders"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `orders` is service `orders` (built from `orders`)",
+                "the environment variable `ORDERS_URL` has the value Compose file `compose.yml` sets for service `web` (`orders`), naming service `orders`"
+              ],
+              "endpoint": "orders",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:33"
+            },
+            "status": "linked",
+            "template": "/orders"
+          }
+        ],
+        "server_side": "route_file",
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `orders` is service `orders` (built from `orders`)",
+            "the environment variable `ORDERS_URL` has the value Compose file `compose.yml` sets for service `web` (`orders`), naming service `orders`"
+          ],
+          "endpoint": "orders",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:33"
+        },
+        "status": "linked",
+        "url_expression": "`${process.env.ORDERS_URL}/orders`",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:orders/src/server.ts#GET%20%2Forders"
+        }
+      ],
+      "identity": "client_call:web/app/api/proxy/route.ts#GET.GET%20%60%24%7Bprocess.env.ORDERS_URL%7D%2Forders%60",
+      "line": 3
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "axios",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:orders/src/server.ts#GET%20%2Forders"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/orders"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/orders'",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:orders/src/server.ts#GET%20%2Forders"
+        }
+      ],
+      "identity": "client_call:web/src/api.ts#listOrders.GET%20%27%2Forders%27",
+      "line": 5
+    }
+  ],
+  "external_systems": [
+    "external_system:.#api.github.com",
+    "external_system:.#api.stripe.com"
+  ]
+}

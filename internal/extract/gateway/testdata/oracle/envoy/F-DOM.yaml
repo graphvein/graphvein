@@ -1,0 +1,7 @@
+name: dom
+virtual_hosts:
+- {name: exact,  domains: ["www.foo.com"],   routes: [{match: {prefix: "/"}, route: {cluster: c1}}]}
+- {name: suffix, domains: ["*.foo.com"],     routes: [{match: {prefix: "/"}, route: {cluster: c2}}]}
+- {name: suffix-long, domains: ["*-bar.foo.com"], routes: [{match: {prefix: "/"}, route: {cluster: c3}}]}
+- {name: prefix, domains: ["foo.*"],         routes: [{match: {prefix: "/"}, route: {cluster: c4}}]}
+- {name: any,    domains: ["*"],             routes: [{match: {prefix: "/"}, route: {cluster: c5}}]}

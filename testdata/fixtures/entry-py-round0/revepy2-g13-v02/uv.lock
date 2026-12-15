@@ -1,0 +1,19 @@
+version = 1
+revision = 3
+requires-python = ">=3.14"
+
+[[package]]
+name = "click"
+version = "8.2.0"
+source = { directory = "vendor/click" }
+
+[[package]]
+name = "p-revepy2-g13-v02"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "click" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "click", directory = "vendor/click" }]

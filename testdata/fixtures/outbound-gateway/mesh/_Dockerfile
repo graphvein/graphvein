@@ -1,0 +1,4 @@
+FROM envoyproxy/envoy:v1.31.0
+WORKDIR /home/envoy
+COPY envoy.tmpl.yaml envoy.tmpl.yaml
+ENTRYPOINT ["/bin/sh", "-c", "envsubst < envoy.tmpl.yaml > envoy.yaml && envoy -c envoy.yaml"]

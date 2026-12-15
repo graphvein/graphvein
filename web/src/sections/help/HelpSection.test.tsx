@@ -10,6 +10,7 @@ import type { StatusFetcher, StatusView } from "@/hooks/useStatus";
 import { helpHash, parseRoute } from "@/router";
 import { GUIDE } from "@/sections/help/guide";
 import { HelpSection, headingId } from "@/sections/help/HelpSection";
+import { ICONS_SLUG } from "@/sections/help/MarkerHelp";
 import { isHelpShortcut, isTypingTarget } from "@/sections/help/shortcut";
 import { AppShell } from "@/shell/AppShell";
 import { Sidebar } from "@/shell/Sidebar";
@@ -55,7 +56,8 @@ describe("Help page", () => {
 
   it("gives every heading its own link and anchor", () => {
     render(<HelpSection status={{ kind: "loading" }} client={fakeClient()} />);
-    const headings = GUIDE.flatMap((p) => p.blocks.flatMap((b) => (b.t === "heading" ? [b.slug] : [])));
+    // The guide's headings, then the icon table's (T117 A').
+    const headings = [...GUIDE.flatMap((p) => p.blocks.flatMap((b) => (b.t === "heading" ? [b.slug] : []))), ICONS_SLUG];
     const links = screen.getAllByTestId("heading-link");
     expect(links).toHaveLength(headings.length);
     for (const [i, slug] of headings.entries()) {

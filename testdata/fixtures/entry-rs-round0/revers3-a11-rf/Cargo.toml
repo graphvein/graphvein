@@ -1,0 +1,18 @@
+[package]
+name = "r0-revers3-a11-rf"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+
+[[bin]]
+name = "rf"
+path = "src/bin/rf.rs"
+required-features = ["x"]
+
+[features]
+x = []
+
+[workspace]

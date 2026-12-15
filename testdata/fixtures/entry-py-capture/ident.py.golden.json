@@ -1,0 +1,1573 @@
+{
+  "All": {
+    "Names": [
+      "cli",
+      "run",
+      "extra",
+      "more"
+    ]
+  },
+  "Classes": [
+    {
+      "Body": 2,
+      "Func": 1,
+      "Members": [
+        {
+          "Kind": "assign",
+          "Names": [
+            "__secret"
+          ],
+          "Span": [
+            18,
+            4,
+            18,
+            16
+          ]
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "names"
+          ],
+          "Span": [
+            19,
+            4,
+            19,
+            33
+          ]
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "values"
+          ],
+          "Span": [
+            20,
+            4,
+            20,
+            41
+          ]
+        },
+        {
+          "Func": 3,
+          "Kind": "function",
+          "Names": [
+            "method"
+          ],
+          "Span": [
+            22,
+            4,
+            23,
+            28
+          ]
+        }
+      ],
+      "Name": "Holder",
+      "Span": [
+        17,
+        0,
+        23,
+        28
+      ],
+      "Use": "declared"
+    }
+  ],
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "click"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            31
+          ]
+        },
+        {
+          "Import": 2,
+          "Kind": "import",
+          "Names": [
+            "helpers"
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            21
+          ]
+        },
+        {
+          "Import": 3,
+          "Kind": "star",
+          "Span": [
+            3,
+            0,
+            3,
+            22
+          ]
+        },
+        {
+          "Import": 4,
+          "Kind": "import",
+          "Names": [
+            "alias_first",
+            "second"
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            55
+          ]
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "__all__"
+          ],
+          "Op": "=",
+          "Span": [
+            6,
+            0,
+            6,
+            24
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "cli"
+              },
+              {
+                "Kind": "string",
+                "Value": "run"
+              }
+            ],
+            "Kind": "list"
+          }
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "__all__"
+          ],
+          "Op": "+=",
+          "Span": [
+            7,
+            0,
+            7,
+            20
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "extra"
+              }
+            ],
+            "Kind": "list"
+          }
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "cli"
+          ],
+          "Op": "=",
+          "Span": [
+            10,
+            0,
+            10,
+            35
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 2
+          }
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "match"
+          ],
+          "Op": "=",
+          "Span": [
+            11,
+            0,
+            11,
+            9
+          ],
+          "Value": {
+            "Kind": "number",
+            "Value": "1"
+          }
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "case"
+          ],
+          "Op": "=",
+          "Span": [
+            12,
+            0,
+            12,
+            12
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "match"
+          }
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "type"
+          ],
+          "Op": "=",
+          "Span": [
+            13,
+            0,
+            13,
+            31
+          ],
+          "Value": {
+            "Kind": "string",
+            "Value": "soft keyword as a name"
+          }
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "_"
+          ],
+          "Op": "=",
+          "Span": [
+            14,
+            0,
+            14,
+            13
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 3
+          }
+        },
+        {
+          "Class": 1,
+          "Kind": "class",
+          "Names": [
+            "Holder"
+          ],
+          "Span": [
+            17,
+            0,
+            23,
+            28
+          ]
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "label"
+          ],
+          "Op": "=",
+          "Span": [
+            26,
+            0,
+            26,
+            47
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "cli"
+              }
+            ],
+            "Kind": "fstring",
+            "Name": "f"
+          }
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "raw"
+          ],
+          "Op": "=",
+          "Span": [
+            27,
+            0,
+            27,
+            14
+          ],
+          "Value": {
+            "Kind": "bytes"
+          }
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "escaped"
+          ],
+          "Op": "=",
+          "Span": [
+            28,
+            0,
+            28,
+            35
+          ],
+          "Value": {
+            "Kind": "unknown",
+            "Name": "string"
+          }
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "template"
+          ],
+          "Op": "=",
+          "Span": [
+            29,
+            0,
+            29,
+            26
+          ],
+          "Value": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "name"
+              }
+            ],
+            "Kind": "fstring",
+            "Name": "t"
+          }
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "counter"
+          ],
+          "Op": "=",
+          "Span": [
+            30,
+            0,
+            30,
+            11
+          ],
+          "Value": {
+            "Kind": "number",
+            "Value": "0"
+          }
+        },
+        {
+          "Func": 4,
+          "Kind": "function",
+          "Names": [
+            "bump"
+          ],
+          "Span": [
+            33,
+            0,
+            36,
+            15
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          37,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "more"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "append",
+              "Object": {
+                "Kind": "ident",
+                "Name": "__all__"
+              }
+            }
+          },
+          "Hash": "sha256:e16e2b98f050eba2ec28d57099cacf6455b78d28e746bd61b9c0a1f3635c3a46",
+          "Span": [
+            8,
+            0,
+            8,
+            22
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "Group",
+              "Object": {
+                "Kind": "ident",
+                "Name": "click"
+              }
+            }
+          },
+          "Hash": "sha256:80c51bfde98d08363c10e754e9db885f122824efbeccd2fec4c8bcab1c711c70",
+          "Span": [
+            10,
+            12,
+            10,
+            35
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "ignored"
+            }
+          },
+          "Hash": "sha256:49f570db0880655c9f50d4b198d742ad4deb93432fc7196604006084d92ccb8d",
+          "Span": [
+            14,
+            4,
+            14,
+            13
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            31
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            21
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            3,
+            0,
+            3,
+            22
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            55
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            6,
+            0,
+            6,
+            24
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            7,
+            0,
+            7,
+            20
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            8,
+            0,
+            8,
+            22
+          ]
+        },
+        {
+          "Next": [
+            9
+          ],
+          "Span": [
+            10,
+            0,
+            10,
+            35
+          ]
+        },
+        {
+          "Next": [
+            10
+          ],
+          "Span": [
+            11,
+            0,
+            11,
+            9
+          ]
+        },
+        {
+          "Next": [
+            11
+          ],
+          "Span": [
+            12,
+            0,
+            12,
+            12
+          ]
+        },
+        {
+          "Next": [
+            12
+          ],
+          "Span": [
+            13,
+            0,
+            13,
+            31
+          ]
+        },
+        {
+          "Next": [
+            13
+          ],
+          "Span": [
+            14,
+            0,
+            14,
+            13
+          ]
+        },
+        {
+          "Next": [
+            14
+          ],
+          "Span": [
+            17,
+            0,
+            23,
+            28
+          ]
+        },
+        {
+          "Next": [
+            15
+          ],
+          "Span": [
+            26,
+            0,
+            26,
+            47
+          ]
+        },
+        {
+          "Next": [
+            16
+          ],
+          "Span": [
+            27,
+            0,
+            27,
+            14
+          ]
+        },
+        {
+          "Next": [
+            17
+          ],
+          "Span": [
+            28,
+            0,
+            28,
+            35
+          ]
+        },
+        {
+          "Next": [
+            18
+          ],
+          "Span": [
+            29,
+            0,
+            29,
+            26
+          ]
+        },
+        {
+          "Next": [
+            19
+          ],
+          "Span": [
+            30,
+            0,
+            30,
+            11
+          ]
+        },
+        {
+          "Span": [
+            33,
+            0,
+            36,
+            15
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        37,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "click",
+          "Span": [
+            1,
+            0,
+            1,
+            31
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "helpers",
+          "Span": [
+            2,
+            0,
+            2,
+            21
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "alias_first",
+          "Span": [
+            4,
+            0,
+            4,
+            55
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "second",
+          "Span": [
+            4,
+            0,
+            4,
+            55
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "__all__",
+          "Span": [
+            6,
+            0,
+            6,
+            7
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "__all__",
+          "Span": [
+            7,
+            0,
+            7,
+            7
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "__all__",
+          "Path": [
+            "append"
+          ],
+          "Span": [
+            8,
+            0,
+            8,
+            7
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "click",
+          "Path": [
+            "Group"
+          ],
+          "Span": [
+            10,
+            12,
+            10,
+            27
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "cli",
+          "Span": [
+            10,
+            0,
+            10,
+            9
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "match",
+          "Span": [
+            11,
+            0,
+            11,
+            5
+          ]
+        },
+        {
+          "Name": "match",
+          "Span": [
+            12,
+            7,
+            12,
+            12
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "case",
+          "Span": [
+            12,
+            0,
+            12,
+            4
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "type",
+          "Span": [
+            13,
+            0,
+            13,
+            4
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "ignored",
+          "Span": [
+            14,
+            4,
+            14,
+            11
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "_",
+          "Span": [
+            14,
+            0,
+            14,
+            1
+          ]
+        },
+        {
+          "Name": "cli",
+          "Span": [
+            26,
+            19,
+            26,
+            28
+          ]
+        },
+        {
+          "Name": "width",
+          "Span": [
+            26,
+            33,
+            26,
+            38
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "label",
+          "Span": [
+            26,
+            0,
+            26,
+            5
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "raw",
+          "Span": [
+            27,
+            0,
+            27,
+            3
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "escaped",
+          "Span": [
+            28,
+            0,
+            28,
+            7
+          ]
+        },
+        {
+          "Name": "name",
+          "Span": [
+            29,
+            20,
+            29,
+            24
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "template",
+          "Span": [
+            29,
+            0,
+            29,
+            8
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "counter",
+          "Span": [
+            30,
+            0,
+            30,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "Bindings": [
+        {
+          "Kind": "assign",
+          "Names": [
+            "__secret"
+          ],
+          "Op": "=",
+          "Span": [
+            18,
+            4,
+            18,
+            16
+          ],
+          "Value": {
+            "Kind": "number",
+            "Value": "1"
+          }
+        },
+        {
+          "Block": 1,
+          "Kind": "comprehension",
+          "Names": [
+            "n"
+          ],
+          "Op": "=",
+          "Scope": 1,
+          "Span": [
+            19,
+            15,
+            19,
+            32
+          ]
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "names"
+          ],
+          "Op": "=",
+          "Span": [
+            19,
+            4,
+            19,
+            33
+          ],
+          "Value": {
+            "Block": 2,
+            "Index": {
+              "Kind": "ref",
+              "Ref": 1
+            },
+            "Kind": "comp",
+            "Name": "list",
+            "Object": {
+              "Kind": "ident",
+              "Name": "n"
+            }
+          }
+        },
+        {
+          "Block": 2,
+          "Kind": "comprehension",
+          "Names": [
+            "_"
+          ],
+          "Op": "=",
+          "Scope": 2,
+          "Span": [
+            20,
+            23,
+            20,
+            40
+          ]
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "values"
+          ],
+          "Op": "=",
+          "Span": [
+            20,
+            4,
+            20,
+            41
+          ],
+          "Value": {
+            "Block": 3,
+            "Index": {
+              "Kind": "ref",
+              "Ref": 2
+            },
+            "Kind": "comp",
+            "Name": "list",
+            "Object": {
+              "Kind": "ident",
+              "Name": "__secret"
+            }
+          }
+        },
+        {
+          "Func": 3,
+          "Kind": "function",
+          "Names": [
+            "method"
+          ],
+          "Span": [
+            22,
+            4,
+            23,
+            28
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          18,
+          4,
+          23,
+          28
+        ],
+        [
+          19,
+          12,
+          19,
+          33
+        ],
+        [
+          20,
+          13,
+          20,
+          41
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Kind": "comprehension"
+        },
+        {
+          "Kind": "comprehension"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "number",
+                "Value": "3"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "range"
+            }
+          },
+          "Hash": "sha256:002a95971e1a9ee4b59b17dc38b427f6166e1e1fea7c688354a57c59a701f609",
+          "Span": [
+            19,
+            24,
+            19,
+            32
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "number",
+                "Value": "1"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "range"
+            }
+          },
+          "Hash": "sha256:8941af04cac9cadc71c760be8207e8b5a7f64d93031dfb47a2271982ad35488b",
+          "Span": [
+            20,
+            32,
+            20,
+            40
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            18,
+            4,
+            18,
+            16
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            19,
+            4,
+            19,
+            33
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            20,
+            4,
+            20,
+            41
+          ]
+        },
+        {
+          "Span": [
+            22,
+            4,
+            23,
+            28
+          ]
+        }
+      ],
+      "Kind": "class",
+      "Name": "Holder",
+      "Owner": 1,
+      "Parent": 1,
+      "Span": [
+        17,
+        0,
+        23,
+        28
+      ],
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "__secret",
+          "Span": [
+            18,
+            4,
+            18,
+            12
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "range",
+          "Span": [
+            19,
+            24,
+            19,
+            29
+          ]
+        },
+        {
+          "Block": 1,
+          "Ctx": "target",
+          "Name": "n",
+          "Span": [
+            19,
+            19,
+            19,
+            20
+          ]
+        },
+        {
+          "Block": 1,
+          "Name": "n",
+          "Span": [
+            19,
+            13,
+            19,
+            14
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "names",
+          "Span": [
+            19,
+            4,
+            19,
+            9
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "range",
+          "Span": [
+            20,
+            32,
+            20,
+            37
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "target",
+          "Name": "_",
+          "Span": [
+            20,
+            27,
+            20,
+            28
+          ]
+        },
+        {
+          "Block": 2,
+          "Name": "__secret",
+          "Span": [
+            20,
+            14,
+            20,
+            22
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "values",
+          "Span": [
+            20,
+            4,
+            20,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          23,
+          8,
+          23,
+          28
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            23,
+            8,
+            23,
+            28
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "method",
+      "Owner": 1,
+      "Params": [
+        {
+          "Kind": "positional",
+          "Name": "self",
+          "Span": [
+            22,
+            15,
+            22,
+            19
+          ]
+        }
+      ],
+      "Parent": 2,
+      "Returns": [
+        {
+          "Span": [
+            23,
+            8,
+            23,
+            28
+          ],
+          "Value": {
+            "Kind": "attr",
+            "Name": "__secret",
+            "Object": {
+              "Kind": "ident",
+              "Name": "self"
+            }
+          }
+        }
+      ],
+      "Span": [
+        22,
+        4,
+        23,
+        28
+      ],
+      "Use": "member",
+      "Uses": [
+        {
+          "Name": "self",
+          "Path": [
+            "__secret"
+          ],
+          "Span": [
+            23,
+            15,
+            23,
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "Bindings": [
+        {
+          "Kind": "global",
+          "Names": [
+            "counter"
+          ],
+          "Span": [
+            34,
+            4,
+            34,
+            18
+          ]
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "counter"
+          ],
+          "Op": "+=",
+          "Span": [
+            35,
+            4,
+            35,
+            16
+          ],
+          "Value": {
+            "Kind": "number",
+            "Value": "1"
+          }
+        },
+        {
+          "Kind": "delete",
+          "Names": [
+            "counter"
+          ],
+          "Span": [
+            36,
+            4,
+            36,
+            15
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          34,
+          4,
+          36,
+          15
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            34,
+            4,
+            34,
+            18
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            35,
+            4,
+            35,
+            16
+          ]
+        },
+        {
+          "Span": [
+            36,
+            4,
+            36,
+            15
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "bump",
+      "Parent": 1,
+      "Span": [
+        33,
+        0,
+        36,
+        15
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "counter",
+          "Span": [
+            35,
+            4,
+            35,
+            11
+          ]
+        },
+        {
+          "Ctx": "delete",
+          "Name": "counter",
+          "Span": [
+            36,
+            8,
+            36,
+            15
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "import",
+  "Imports": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "click",
+          "Name": "click"
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        1,
+        31
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "from",
+      "Level": 1,
+      "Module": ".",
+      "Names": [
+        {
+          "Local": "helpers",
+          "Name": "helpers"
+        }
+      ],
+      "Span": [
+        2,
+        0,
+        2,
+        21
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "star",
+      "Level": 1,
+      "Module": ".helpers",
+      "Span": [
+        3,
+        0,
+        3,
+        22
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "from",
+      "Level": 2,
+      "Module": "..parent.mod",
+      "Names": [
+        {
+          "Local": "alias_first",
+          "Name": "first"
+        },
+        {
+          "Local": "second",
+          "Name": "second"
+        }
+      ],
+      "Span": [
+        4,
+        0,
+        4,
+        55
+      ]
+    }
+  ],
+  "Libraries": [
+    "click"
+  ]
+}

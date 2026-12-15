@@ -28,7 +28,14 @@ func TestStaticCallsGoldenAndReplay(t *testing.T) {
 		if e.Kind == "calls" {
 			targets[e.Target] += len(e.Evidence)
 		}
-		if e.Kind == "calls_route" && e.Source == "client_call:app.ts#invoke.GET%20%27%2Ft012f%2Fwrapped%27" && e.Target == "route:app.ts#GET%20%2Ft012f%2Fwrapped" {
+	}
+	// The wrapper resolves the invocation's URL. app.ts registers server
+	// routes, so the call is server-side (row OB-TS5 of the outbound HTTP
+	// contract): its relative URL reaches no server from Node.js, so it is
+	// unplaced with the route as its suggested target, not linked.
+	for _, n := range snapshot.Nodes {
+		if n.Identity == "client_call:app.ts#invoke.GET%20%27%2Ft012f%2Fwrapped%27" && n.Attributes["wrapper"] == "method:service.ts#Service.send" &&
+			n.Attributes["suggested_target"] == "route:app.ts#GET%20%2Ft012f%2Fwrapped" {
 			linkedWrapper = true
 		}
 	}

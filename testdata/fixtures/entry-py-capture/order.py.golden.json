@@ -1,0 +1,1856 @@
+{
+  "Classes": [
+    {
+      "Body": 2,
+      "Func": 1,
+      "Members": [
+        {
+          "Kind": "assign",
+          "Names": [
+            "commands"
+          ],
+          "Span": [
+            31,
+            4,
+            31,
+            17
+          ]
+        },
+        {
+          "Kind": "statement",
+          "Span": [
+            32,
+            4,
+            32,
+            30
+          ]
+        },
+        {
+          "Func": 4,
+          "Kind": "function",
+          "Names": [
+            "add"
+          ],
+          "Span": [
+            34,
+            4,
+            36,
+            17
+          ]
+        }
+      ],
+      "Name": "Registry",
+      "Span": [
+        30,
+        0,
+        36,
+        17
+      ],
+      "Use": "declared"
+    }
+  ],
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Import": 2,
+          "Kind": "import",
+          "Names": [
+            "sys"
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            10
+          ]
+        },
+        {
+          "Import": 3,
+          "Kind": "import",
+          "Names": [
+            "TYPE_CHECKING"
+          ],
+          "Span": [
+            5,
+            0,
+            5,
+            32
+          ]
+        },
+        {
+          "Block": 1,
+          "Import": 4,
+          "Kind": "import",
+          "Names": [
+            "click"
+          ],
+          "Span": [
+            8,
+            4,
+            8,
+            16
+          ]
+        },
+        {
+          "Block": 2,
+          "Kind": "assign",
+          "Names": [
+            "click"
+          ],
+          "Op": "=",
+          "Span": [
+            10,
+            4,
+            10,
+            16
+          ],
+          "Value": {
+            "Kind": "none"
+          }
+        },
+        {
+          "Block": 5,
+          "Import": 5,
+          "Kind": "import",
+          "Names": [
+            "FastMCP"
+          ],
+          "Span": [
+            13,
+            4,
+            13,
+            42
+          ]
+        },
+        {
+          "Block": 7,
+          "Import": 6,
+          "Kind": "import",
+          "Names": [
+            "tomllib"
+          ],
+          "Span": [
+            16,
+            4,
+            16,
+            18
+          ]
+        },
+        {
+          "Block": 8,
+          "Import": 7,
+          "Kind": "import",
+          "Names": [
+            "tomllib"
+          ],
+          "Span": [
+            18,
+            4,
+            18,
+            27
+          ]
+        },
+        {
+          "Block": 10,
+          "Import": 8,
+          "Kind": "import",
+          "Names": [
+            "commands"
+          ],
+          "Span": [
+            21,
+            4,
+            21,
+            33
+          ]
+        },
+        {
+          "Block": 13,
+          "Import": 9,
+          "Kind": "import",
+          "Names": [
+            "commands"
+          ],
+          "Span": [
+            23,
+            4,
+            23,
+            31
+          ]
+        },
+        {
+          "Import": 10,
+          "Kind": "import",
+          "Names": [
+            "do_register"
+          ],
+          "Span": [
+            25,
+            0,
+            25,
+            45
+          ]
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "server"
+          ],
+          "Op": "=",
+          "Span": [
+            27,
+            0,
+            27,
+            24
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 2
+          }
+        },
+        {
+          "Class": 1,
+          "Kind": "class",
+          "Names": [
+            "Registry"
+          ],
+          "Span": [
+            30,
+            0,
+            36,
+            17
+          ]
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "late"
+          ],
+          "Op": "=",
+          "Span": [
+            43,
+            0,
+            43,
+            36
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 7
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          44,
+          0
+        ],
+        [
+          8,
+          4,
+          8,
+          16
+        ],
+        [
+          9,
+          0,
+          10,
+          16
+        ],
+        [
+          9,
+          7,
+          9,
+          18
+        ],
+        [
+          12,
+          0,
+          13,
+          42
+        ],
+        [
+          13,
+          4,
+          13,
+          42
+        ],
+        [
+          15,
+          0,
+          18,
+          27
+        ],
+        [
+          16,
+          4,
+          16,
+          18
+        ],
+        [
+          17,
+          0,
+          18,
+          27
+        ],
+        [
+          20,
+          0,
+          23,
+          31
+        ],
+        [
+          21,
+          4,
+          21,
+          33
+        ],
+        [
+          22,
+          0,
+          23,
+          31
+        ],
+        [
+          22,
+          0,
+          23,
+          31
+        ],
+        [
+          23,
+          4,
+          23,
+          31
+        ],
+        [
+          40,
+          0,
+          41,
+          16
+        ],
+        [
+          41,
+          4,
+          41,
+          16
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Kind": "try"
+        },
+        {
+          "Kind": "except"
+        },
+        {
+          "Kind": "except_type",
+          "Parent": 2
+        },
+        {
+          "Cond": {
+            "Kind": "ident",
+            "Name": "TYPE_CHECKING"
+          },
+          "Kind": "if"
+        },
+        {
+          "Kind": "then",
+          "Parent": 4
+        },
+        {
+          "Cond": {
+            "Args": [
+              {
+                "Kind": "attr",
+                "Name": "version_info",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "sys"
+                }
+              },
+              {
+                "Args": [
+                  {
+                    "Kind": "number",
+                    "Value": "3"
+                  },
+                  {
+                    "Kind": "number",
+                    "Value": "11"
+                  }
+                ],
+                "Kind": "tuple"
+              }
+            ],
+            "Kind": "compare",
+            "Name": "\u003e="
+          },
+          "Kind": "if"
+        },
+        {
+          "Kind": "then",
+          "Parent": 6
+        },
+        {
+          "Kind": "else",
+          "Parent": 6
+        },
+        {
+          "Cond": {
+            "Args": [
+              {
+                "Kind": "attr",
+                "Name": "platform",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "sys"
+                }
+              },
+              {
+                "Kind": "string",
+                "Value": "win32"
+              }
+            ],
+            "Kind": "compare",
+            "Name": "=="
+          },
+          "Kind": "if"
+        },
+        {
+          "Kind": "then",
+          "Parent": 9
+        },
+        {
+          "Kind": "else",
+          "Parent": 9
+        },
+        {
+          "Cond": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "linux"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "startswith",
+              "Object": {
+                "Kind": "attr",
+                "Name": "platform",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "sys"
+                }
+              }
+            }
+          },
+          "Kind": "if",
+          "Parent": 11
+        },
+        {
+          "Kind": "then",
+          "Parent": 12
+        },
+        {
+          "Cond": {
+            "Kind": "ident",
+            "Name": "__debug__"
+          },
+          "Kind": "if"
+        },
+        {
+          "Kind": "then",
+          "Parent": 14
+        }
+      ],
+      "Calls": [
+        {
+          "Block": 12,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "linux"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "startswith",
+              "Object": {
+                "Kind": "attr",
+                "Name": "platform",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "sys"
+                }
+              }
+            }
+          },
+          "Hash": "sha256:2fc079ab825d090d19318d023097d9db39b0fb37dc5a5fc96ad700c2993b41a4",
+          "Span": [
+            22,
+            5,
+            22,
+            37
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "demo"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "FastMCP"
+            }
+          },
+          "Hash": "sha256:ee9a804ce0ba2215415b19d54d1a0e91e21ed2636bd21995b7ccda1f837409a9",
+          "Span": [
+            27,
+            9,
+            27,
+            24
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "server"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "do_register"
+            }
+          },
+          "Hash": "sha256:113faf095d27864a56cc02c7d509ceb5a721419da4b167f77d084e5dc7ca2aab",
+          "Span": [
+            39,
+            0,
+            39,
+            19
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 15,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "run",
+              "Object": {
+                "Kind": "ident",
+                "Name": "server"
+              }
+            }
+          },
+          "Hash": "sha256:3aaaccc15b12cd1cd03d4271e6ef327d0e87168cae15500dd0986e672ee84c03",
+          "Span": [
+            41,
+            4,
+            41,
+            16
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "keyword",
+                "Name": "transport",
+                "Object": {
+                  "Kind": "string",
+                  "Value": "stdio"
+                }
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "run",
+              "Object": {
+                "Kind": "ident",
+                "Name": "server"
+              }
+            }
+          },
+          "Hash": "sha256:e770a9f9299801d4d170bb50473a67d02c4129f540898cf7decba48c733bf3bc",
+          "Span": [
+            42,
+            0,
+            42,
+            29
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "tool",
+              "Object": {
+                "Kind": "ident",
+                "Name": "server"
+              }
+            }
+          },
+          "Hash": "sha256:89d3ff9a595ae9c5e7b004d0f745981ab101949faf4bc4e2c56238a6ec6136a5",
+          "Span": [
+            43,
+            7,
+            43,
+            20
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Func": 5,
+                "Kind": "lambda"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ref",
+              "Ref": 6
+            }
+          },
+          "Hash": "sha256:ed261517dd559a83fecdd23748d343d49709d5ac117a84e21cdee843b9c65314",
+          "Span": [
+            43,
+            7,
+            43,
+            36
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            79
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            34
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            10
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            5,
+            0,
+            5,
+            32
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            7,
+            0,
+            8,
+            4
+          ]
+        },
+        {
+          "Except": [
+            7
+          ],
+          "Next": [
+            9
+          ],
+          "Span": [
+            8,
+            4,
+            8,
+            16
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            9,
+            0,
+            10,
+            4
+          ]
+        },
+        {
+          "Next": [
+            9
+          ],
+          "Span": [
+            10,
+            4,
+            10,
+            16
+          ]
+        },
+        {
+          "Next": [
+            10,
+            11
+          ],
+          "Span": [
+            12,
+            0,
+            13,
+            4
+          ]
+        },
+        {
+          "Next": [
+            11
+          ],
+          "Span": [
+            13,
+            4,
+            13,
+            42
+          ]
+        },
+        {
+          "Next": [
+            12,
+            13
+          ],
+          "Span": [
+            15,
+            0,
+            16,
+            4
+          ]
+        },
+        {
+          "Next": [
+            14
+          ],
+          "Span": [
+            16,
+            4,
+            16,
+            18
+          ]
+        },
+        {
+          "Next": [
+            14
+          ],
+          "Span": [
+            18,
+            4,
+            18,
+            27
+          ]
+        },
+        {
+          "Next": [
+            15,
+            16
+          ],
+          "Span": [
+            20,
+            0,
+            21,
+            4
+          ]
+        },
+        {
+          "Next": [
+            18
+          ],
+          "Span": [
+            21,
+            4,
+            21,
+            33
+          ]
+        },
+        {
+          "Next": [
+            17,
+            18
+          ],
+          "Span": [
+            22,
+            0,
+            23,
+            4
+          ]
+        },
+        {
+          "Next": [
+            18
+          ],
+          "Span": [
+            23,
+            4,
+            23,
+            31
+          ]
+        },
+        {
+          "Next": [
+            19
+          ],
+          "Span": [
+            25,
+            0,
+            25,
+            45
+          ]
+        },
+        {
+          "Next": [
+            20
+          ],
+          "Span": [
+            27,
+            0,
+            27,
+            24
+          ]
+        },
+        {
+          "Next": [
+            21
+          ],
+          "Span": [
+            30,
+            0,
+            36,
+            17
+          ]
+        },
+        {
+          "Next": [
+            22
+          ],
+          "Span": [
+            39,
+            0,
+            39,
+            19
+          ]
+        },
+        {
+          "Next": [
+            23,
+            24
+          ],
+          "Span": [
+            40,
+            0,
+            41,
+            4
+          ]
+        },
+        {
+          "Next": [
+            24
+          ],
+          "Span": [
+            41,
+            4,
+            41,
+            16
+          ]
+        },
+        {
+          "Next": [
+            25
+          ],
+          "Span": [
+            42,
+            0,
+            42,
+            29
+          ]
+        },
+        {
+          "Span": [
+            43,
+            0,
+            43,
+            36
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        44,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "sys",
+          "Span": [
+            4,
+            0,
+            4,
+            10
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "TYPE_CHECKING",
+          "Span": [
+            5,
+            0,
+            5,
+            32
+          ]
+        },
+        {
+          "Block": 1,
+          "Ctx": "target",
+          "Name": "click",
+          "Span": [
+            8,
+            4,
+            8,
+            16
+          ]
+        },
+        {
+          "Block": 3,
+          "Name": "ImportError",
+          "Span": [
+            9,
+            7,
+            9,
+            18
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "target",
+          "Name": "click",
+          "Span": [
+            10,
+            4,
+            10,
+            9
+          ]
+        },
+        {
+          "Block": 4,
+          "Name": "TYPE_CHECKING",
+          "Span": [
+            12,
+            3,
+            12,
+            16
+          ]
+        },
+        {
+          "Block": 5,
+          "Ctx": "target",
+          "Name": "FastMCP",
+          "Span": [
+            13,
+            4,
+            13,
+            42
+          ]
+        },
+        {
+          "Block": 6,
+          "Name": "sys",
+          "Path": [
+            "version_info"
+          ],
+          "Span": [
+            15,
+            3,
+            15,
+            6
+          ]
+        },
+        {
+          "Block": 7,
+          "Ctx": "target",
+          "Name": "tomllib",
+          "Span": [
+            16,
+            4,
+            16,
+            18
+          ]
+        },
+        {
+          "Block": 8,
+          "Ctx": "target",
+          "Name": "tomllib",
+          "Span": [
+            18,
+            4,
+            18,
+            27
+          ]
+        },
+        {
+          "Block": 9,
+          "Ctx": "compare",
+          "Name": "sys",
+          "Path": [
+            "platform"
+          ],
+          "Span": [
+            20,
+            3,
+            20,
+            6
+          ]
+        },
+        {
+          "Block": 10,
+          "Ctx": "target",
+          "Name": "commands",
+          "Span": [
+            21,
+            4,
+            21,
+            33
+          ]
+        },
+        {
+          "Block": 12,
+          "Ctx": "callee",
+          "Name": "sys",
+          "Path": [
+            "platform",
+            "startswith"
+          ],
+          "Span": [
+            22,
+            5,
+            22,
+            8
+          ]
+        },
+        {
+          "Block": 13,
+          "Ctx": "target",
+          "Name": "commands",
+          "Span": [
+            23,
+            4,
+            23,
+            31
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "do_register",
+          "Span": [
+            25,
+            0,
+            25,
+            45
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "FastMCP",
+          "Span": [
+            27,
+            9,
+            27,
+            16
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "server",
+          "Span": [
+            27,
+            0,
+            27,
+            6
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "do_register",
+          "Span": [
+            39,
+            0,
+            39,
+            11
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "server",
+          "Span": [
+            39,
+            12,
+            39,
+            18
+          ]
+        },
+        {
+          "Block": 14,
+          "Name": "__debug__",
+          "Span": [
+            40,
+            3,
+            40,
+            12
+          ]
+        },
+        {
+          "Block": 15,
+          "Ctx": "callee",
+          "Name": "server",
+          "Path": [
+            "run"
+          ],
+          "Span": [
+            41,
+            4,
+            41,
+            10
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "server",
+          "Path": [
+            "run"
+          ],
+          "Span": [
+            42,
+            0,
+            42,
+            6
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "server",
+          "Path": [
+            "tool"
+          ],
+          "Span": [
+            43,
+            7,
+            43,
+            13
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "late",
+          "Span": [
+            43,
+            0,
+            43,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "Bindings": [
+        {
+          "Kind": "assign",
+          "Names": [
+            "commands"
+          ],
+          "Op": "=",
+          "Span": [
+            31,
+            4,
+            31,
+            17
+          ],
+          "Value": {
+            "Kind": "list"
+          }
+        },
+        {
+          "Func": 4,
+          "Kind": "function",
+          "Names": [
+            "add"
+          ],
+          "Span": [
+            34,
+            4,
+            36,
+            17
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          31,
+          4,
+          36,
+          17
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "tool",
+              "Object": {
+                "Kind": "ident",
+                "Name": "server"
+              }
+            }
+          },
+          "Hash": "sha256:89d3ff9a595ae9c5e7b004d0f745981ab101949faf4bc4e2c56238a6ec6136a5",
+          "Span": [
+            32,
+            4,
+            32,
+            17
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Func": 3,
+                "Kind": "lambda"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ref",
+              "Ref": 1
+            }
+          },
+          "Hash": "sha256:b2f2e8a24dd390ae993f3d8605c0e3814227a6c06191ac275ebcf8c99c54ccca",
+          "Span": [
+            32,
+            4,
+            32,
+            30
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            31,
+            4,
+            31,
+            17
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            32,
+            4,
+            32,
+            30
+          ]
+        },
+        {
+          "Span": [
+            34,
+            4,
+            36,
+            17
+          ]
+        }
+      ],
+      "Kind": "class",
+      "Name": "Registry",
+      "Owner": 1,
+      "Parent": 1,
+      "Span": [
+        30,
+        0,
+        36,
+        17
+      ],
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "commands",
+          "Span": [
+            31,
+            4,
+            31,
+            12
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "server",
+          "Path": [
+            "tool"
+          ],
+          "Span": [
+            32,
+            4,
+            32,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          32,
+          26,
+          32,
+          29
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 2,
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            32,
+            26,
+            32,
+            29
+          ]
+        }
+      ],
+      "Kind": "lambda",
+      "Parent": 2,
+      "Returns": [
+        {
+          "Span": [
+            32,
+            26,
+            32,
+            29
+          ],
+          "Value": {
+            "Kind": "string",
+            "Value": "x"
+          }
+        }
+      ],
+      "Span": [
+        32,
+        18,
+        32,
+        29
+      ],
+      "Use": "argument"
+    },
+    {
+      "BlockSpans": [
+        [
+          35,
+          8,
+          36,
+          17
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "fn"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "append",
+              "Object": {
+                "Kind": "attr",
+                "Name": "commands",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "self"
+                }
+              }
+            }
+          },
+          "Hash": "sha256:4c5dbef453e11f75341c044afd87f3d2e6c27b8e120e773d88befd6b3ef42f26",
+          "Span": [
+            35,
+            8,
+            35,
+            32
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            35,
+            8,
+            35,
+            32
+          ]
+        },
+        {
+          "Span": [
+            36,
+            8,
+            36,
+            17
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "add",
+      "Owner": 1,
+      "Params": [
+        {
+          "Kind": "positional",
+          "Name": "self",
+          "Span": [
+            34,
+            12,
+            34,
+            16
+          ]
+        },
+        {
+          "Kind": "positional",
+          "Name": "fn",
+          "Span": [
+            34,
+            18,
+            34,
+            20
+          ]
+        }
+      ],
+      "Parent": 2,
+      "Returns": [
+        {
+          "Span": [
+            36,
+            8,
+            36,
+            17
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "fn"
+          }
+        }
+      ],
+      "Span": [
+        34,
+        4,
+        36,
+        17
+      ],
+      "Use": "member",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "self",
+          "Path": [
+            "commands",
+            "append"
+          ],
+          "Span": [
+            35,
+            8,
+            35,
+            12
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "fn",
+          "Span": [
+            35,
+            29,
+            35,
+            31
+          ]
+        },
+        {
+          "Name": "fn",
+          "Span": [
+            36,
+            15,
+            36,
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          43,
+          29,
+          43,
+          35
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Call": 7,
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            43,
+            29,
+            43,
+            35
+          ]
+        }
+      ],
+      "Kind": "lambda",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            43,
+            29,
+            43,
+            35
+          ],
+          "Value": {
+            "Kind": "string",
+            "Value": "late"
+          }
+        }
+      ],
+      "Span": [
+        43,
+        21,
+        43,
+        35
+      ],
+      "Use": "argument"
+    }
+  ],
+  "Future": [
+    "annotations"
+  ],
+  "Gate": "import",
+  "Imports": [
+    {
+      "Func": 1,
+      "Kind": "future",
+      "Module": "__future__",
+      "Names": [
+        {
+          "Local": "annotations",
+          "Name": "annotations"
+        }
+      ],
+      "Span": [
+        2,
+        0,
+        2,
+        34
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "sys",
+          "Name": "sys"
+        }
+      ],
+      "Span": [
+        4,
+        0,
+        4,
+        10
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "from",
+      "Module": "typing",
+      "Names": [
+        {
+          "Local": "TYPE_CHECKING",
+          "Name": "TYPE_CHECKING"
+        }
+      ],
+      "Span": [
+        5,
+        0,
+        5,
+        32
+      ]
+    },
+    {
+      "Block": 1,
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "click",
+          "Name": "click"
+        }
+      ],
+      "Span": [
+        8,
+        4,
+        8,
+        16
+      ]
+    },
+    {
+      "Block": 5,
+      "Func": 1,
+      "Kind": "from",
+      "Module": "mcp.server.fastmcp",
+      "Names": [
+        {
+          "Local": "FastMCP",
+          "Name": "FastMCP"
+        }
+      ],
+      "Span": [
+        13,
+        4,
+        13,
+        42
+      ]
+    },
+    {
+      "Block": 7,
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "tomllib",
+          "Name": "tomllib"
+        }
+      ],
+      "Span": [
+        16,
+        4,
+        16,
+        18
+      ]
+    },
+    {
+      "Block": 8,
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "tomllib",
+          "Name": "tomli"
+        }
+      ],
+      "Span": [
+        18,
+        4,
+        18,
+        27
+      ]
+    },
+    {
+      "Block": 10,
+      "Func": 1,
+      "Kind": "from",
+      "Level": 1,
+      "Module": ".windows",
+      "Names": [
+        {
+          "Local": "commands",
+          "Name": "commands"
+        }
+      ],
+      "Span": [
+        21,
+        4,
+        21,
+        33
+      ]
+    },
+    {
+      "Block": 13,
+      "Func": 1,
+      "Kind": "from",
+      "Level": 1,
+      "Module": ".linux",
+      "Names": [
+        {
+          "Local": "commands",
+          "Name": "commands"
+        }
+      ],
+      "Span": [
+        23,
+        4,
+        23,
+        31
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "from",
+      "Level": 1,
+      "Module": ".commands",
+      "Names": [
+        {
+          "Local": "do_register",
+          "Name": "register"
+        }
+      ],
+      "Span": [
+        25,
+        0,
+        25,
+        45
+      ]
+    }
+  ],
+  "Libraries": [
+    "click",
+    "mcp"
+  ]
+}

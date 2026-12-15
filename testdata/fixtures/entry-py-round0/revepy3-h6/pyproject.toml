@@ -1,0 +1,9 @@
+[project]
+name = "p-revepy3-h6"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["typer==0.29.2"]
+
+[project.scripts]
+t01 = "p.t01:app"
+t02 = "p.t02:app"

@@ -11,10 +11,12 @@ import { useEffect, useRef, useState } from "react";
 
 import { ApiError } from "@/api/client";
 import type { ExplorerClient, MountHop, OpenApiDocument, PathValueEdit, PathValues, Unresolved } from "@/api/openapi";
+import { MarkerLegend, MarkerSlots } from "@/components/markers/Markers";
 import { Button } from "@/components/ui/button";
 import { useApiRequest } from "@/hooks/useApiRequest";
 import { useLabelStyle } from "@/hooks/useLabels";
 import { label } from "@/lib/labels";
+import { countWords } from "@/lib/markers";
 import { cn } from "@/lib/utils";
 import { MethodBadge, PathKey } from "@/sections/explorer/chips";
 import { unknownPathText } from "@/sections/explorer/model";
@@ -451,6 +453,18 @@ function UserValues({ doc }: { doc: OpenApiDocument }) {
 }
 
 /** NotInDocument is the fold below the operations. */
+
+/** WILDCARD is the refusal reason drawn as a marker (T117 A'): the
+ * asterisk icon on each row, its words once in the list's legend. */
+const WILDCARD = "wildcard";
+
+/** WildcardLegend names the wildcard marker once, with its count. */
+function WildcardLegend({ reasons }: { reasons: readonly string[] }) {
+  const n = reasons.filter((r) => r === WILDCARD).length;
+  if (n === 0) return null;
+  return <MarkerLegend items={[{ kind: "wildcard", count: countWords(n, reasons.length, n === reasons.length) }]} />;
+}
+
 export function NotInDocument({
   doc,
   client,
@@ -536,13 +550,18 @@ export function NotInDocument({
       )}
       {doc.unrepresentable.length > 0 && (
         <div className="grid gap-1.5" data-testid="unrepresentable">
-          <div className={HEAD}>Paths OpenAPI 3.1 cannot express ({doc.unrepresentable.length})</div>
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <span className={HEAD}>Paths OpenAPI 3.1 cannot express ({doc.unrepresentable.length})</span>
+            <WildcardLegend reasons={doc.unrepresentable.map((u) => u.reason)} />
+          </div>
           <ul className="rounded-md border text-[12.5px]">
             {doc.unrepresentable.map((u) => (
-              <li key={`${u.route}-${u.key}`} className="flex flex-wrap items-center gap-2 border-t px-3 py-1.5 first:border-t-0">
+              <li key={`${u.route}-${u.key}`} className="group/mrow flex flex-wrap items-center gap-2 border-t px-3 py-1.5 first:border-t-0 hover:bg-accent/40">
                 <MethodBadge method={u.method} />
                 <PathKey path={u.key} />
-                <span className="text-muted-foreground">{u.reason.replace(/_/g, " ")}</span>
+                {u.reason !== WILDCARD && <span className="text-muted-foreground">{u.reason.replace(/_/g, " ")}</span>}
+                <span className="flex-1" />
+                <MarkerSlots columns={doc.unrepresentable.some((x) => x.reason === WILDCARD) ? ["wildcard"] : []} hits={u.reason === WILDCARD ? [{ kind: "wildcard" }] : []} />
               </li>
             ))}
           </ul>

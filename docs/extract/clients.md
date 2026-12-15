@@ -306,6 +306,29 @@ above, Request objects,
 XMLHttpRequest, WebSocket, EventSource or other generated clients. Helper evaluation
 is restricted to the statement subset and resource bounds above.
 
+## Node.js clients and server-side calls (T119, ADR 0107)
+
+got, ky, undici and node-fetch calls are read by rows OB-TS1 to OB-TS4 of
+[the outbound HTTP contract](../contract/claims/outbound-http.md): the
+library is proven only by the shared resolver (an import or `require` of
+the external package), `got.extend`, `ky.create` and `ky.extend` give
+instances whose options chain, and the base options join as the real
+packages join them (the TS-O truth tables): got `prefixUrl` and ky `prefix`
+with one slash, ky `baseUrl` by the URL standard; a form the library
+refuses (got's leading slash, ky 2's `prefixUrl`) or that the reader does
+not read (ky's base options without a proven major-2 `package.json` range,
+undici's `path` and `origin` options, axios `allowAbsoluteUrls` with an
+absolute URL) has no template or an unresolved base. undici's `fetch` and
+node-fetch follow the fetch rules; the call reports its library.
+
+A call row OB-TS5 proves server-side (a Node-only library, a file that
+registers a server route, a `'use server'` module) is then decided by the
+server-side pass (`internal/extract/outboundts`) as a Python or Go call: the
+identity layer places its base, PL-L8 links it only to its endpoint's
+routes, its `calls_route` links of the rows above are dropped, and it
+carries `language`, `server_side` and the outbound attributes. Every other
+call keeps the rules of this document.
+
 ## Client precision corrections (T081)
 
 extractors-65, precision corrections that may remove links and add no

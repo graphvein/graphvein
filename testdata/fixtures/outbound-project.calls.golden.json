@@ -1,0 +1,527 @@
+[
+  {
+    "attributes": {
+      "base": "unresolved",
+      "base_env": "PAYMENTS_URL",
+      "base_expression": "os.Getenv(\"PAYMENTS_URL\")",
+      "external_host": "api.stripe.com",
+      "language": "go",
+      "library": "net/http",
+      "method": "POST",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "external",
+          "template": "/charges"
+        }
+      ],
+      "service_identity": {
+        "assumes": [
+          "SI-V12"
+        ],
+        "assumption_texts": [
+          "the environment variable `PAYMENTS_URL` has the value `compose.yml` gives it, naming external host `api.stripe.com`"
+        ],
+        "identity": "external_resolved",
+        "row": "SI-E2",
+        "source": "compose.yml:11"
+      },
+      "status": "external",
+      "url_expression": "os.Getenv(\"PAYMENTS_URL\")+\"/charges\"",
+      "wrapper": null
+    },
+    "identity": "client_call:orders/main.go#Charge.POST%20os.Getenv%28%22PAYMENTS_URL%22%29%2B%22%2Fcharges%22",
+    "links": [
+      "calls_external external_system:.#api.stripe.com"
+    ],
+    "status": "external"
+  },
+  {
+    "attributes": {
+      "authority": "literal",
+      "base": "none",
+      "language": "go",
+      "library": "net/http",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": "https://api.example.com",
+          "resolution": "literal",
+          "status": "unplaced",
+          "template": "/v1/items"
+        }
+      ],
+      "service_identity": {
+        "reason": "placeholder_host",
+        "row": "SI-6"
+      },
+      "status": "unplaced",
+      "unplaced_reason": "placeholder_host",
+      "url_expression": "\"https://api.example.com/v1/items\"",
+      "wrapper": null
+    },
+    "identity": "client_call:orders/main.go#Example.GET%20%22https%3A%2F%2Fapi.example.com%2Fv1%2Fitems%22",
+    "status": "unplaced"
+  },
+  {
+    "attributes": {
+      "authority": "literal",
+      "base": "none",
+      "language": "go",
+      "library": "net/http",
+      "method": "GET",
+      "paths": [
+        {
+          "assumes": [
+            "SI-V1"
+          ],
+          "candidate_count": 0,
+          "candidates": [
+            "route:inventory/main.go#GET%20%2Fhealth"
+          ],
+          "conditional": false,
+          "match": "exact",
+          "origin": "http://inventory:8080",
+          "resolution": "literal",
+          "status": "linked",
+          "template": "/health"
+        }
+      ],
+      "service_identity": {
+        "assumes": [
+          "SI-V1"
+        ],
+        "assumption_texts": [
+          "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)"
+        ],
+        "endpoint": "inventory",
+        "identity": "compose_host",
+        "row": "SI-1"
+      },
+      "status": "linked",
+      "url_expression": "\"http://inventory:8080/health\"",
+      "wrapper": null
+    },
+    "identity": "client_call:orders/main.go#Health.GET%20%22http%3A%2F%2Finventory%3A8080%2Fhealth%22",
+    "links": [
+      "calls_route route:inventory/main.go#GET%20%2Fhealth"
+    ],
+    "status": "linked"
+  },
+  {
+    "attributes": {
+      "base": "unresolved",
+      "base_env": "BILLING_URL",
+      "base_expression": "os.Getenv(\"BILLING_URL\")",
+      "language": "go",
+      "library": "net/http",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unplaced",
+          "template": "/invoices"
+        }
+      ],
+      "service_identity": {
+        "reason": "env_value_not_found",
+        "row": "SI-6"
+      },
+      "status": "unplaced",
+      "unplaced_reason": "env_value_not_found",
+      "url_expression": "os.Getenv(\"BILLING_URL\")+\"/invoices\"",
+      "wrapper": null
+    },
+    "identity": "client_call:orders/main.go#Invoices.GET%20os.Getenv%28%22BILLING_URL%22%29%2B%22%2Finvoices%22",
+    "status": "unplaced"
+  },
+  {
+    "attributes": {
+      "base": "unresolved",
+      "base_env": "INVENTORY_URL",
+      "base_expression": "os.Getenv(\"INVENTORY_URL\")",
+      "language": "go",
+      "library": "net/http",
+      "method": "GET",
+      "paths": [
+        {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "candidate_count": 0,
+          "candidates": [
+            "route:inventory/main.go#GET%20%2Fitems%2F%7Bid%7D"
+          ],
+          "conditional": false,
+          "match": "exact",
+          "origin": null,
+          "resolution": "literal",
+          "status": "linked",
+          "template": "/items/{}"
+        }
+      ],
+      "service_identity": {
+        "assumes": [
+          "SI-V1",
+          "SI-V4"
+        ],
+        "assumption_texts": [
+          "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)",
+          "the environment variable `INVENTORY_URL` has the value Compose file `compose.yml` sets for service `orders` (`inventory`), naming service `inventory`"
+        ],
+        "endpoint": "inventory",
+        "identity": "compose_environment",
+        "row": "SI-2",
+        "source": "compose.yml:10"
+      },
+      "status": "linked",
+      "url_expression": "os.Getenv(\"INVENTORY_URL\")+\"/items/\"+id",
+      "wrapper": null
+    },
+    "identity": "client_call:orders/main.go#Items.GET%20os.Getenv%28%22INVENTORY_URL%22%29%2B%22%2Fitems%2F%22%2Bid",
+    "links": [
+      "calls_route route:inventory/main.go#GET%20%2Fitems%2F%7Bid%7D"
+    ],
+    "status": "linked"
+  },
+  {
+    "attributes": {
+      "base": "unresolved",
+      "base_env": "LEDGER_URL",
+      "base_expression": "os.Getenv(\"LEDGER_URL\")",
+      "language": "go",
+      "library": "net/http",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unplaced",
+          "template": "/ledger"
+        }
+      ],
+      "service_identity": {
+        "reason": "env_value_not_found",
+        "row": "SI-6"
+      },
+      "status": "unplaced",
+      "unplaced_reason": "env_value_not_found",
+      "url_expression": "os.Getenv(\"LEDGER_URL\")+\"/ledger\"",
+      "wrapper": null
+    },
+    "identity": "client_call:orders/main.go#Ledger.GET%20os.Getenv%28%22LEDGER_URL%22%29%2B%22%2Fledger%22",
+    "status": "unplaced"
+  },
+  {
+    "attributes": {
+      "base": "unresolved",
+      "base_env": "PRICING_URL",
+      "base_env_default": "http://inventory:8080",
+      "base_expression": "os.Getenv(\"PRICING_URL\")",
+      "language": "go",
+      "library": "net/http",
+      "method": "GET",
+      "paths": [
+        {
+          "assumes": [
+            "SI-V1",
+            "SI-V3"
+          ],
+          "candidate_count": 0,
+          "candidates": [
+            "route:inventory/main.go#GET%20%2Fprices"
+          ],
+          "conditional": false,
+          "match": "exact",
+          "origin": null,
+          "resolution": "evaluated",
+          "status": "linked",
+          "template": "/prices"
+        }
+      ],
+      "service_identity": {
+        "assumes": [
+          "SI-V1",
+          "SI-V3"
+        ],
+        "assumption_texts": [
+          "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)",
+          "the environment variable `PRICING_URL` is unset where `orders` runs, so the default `inventory` names service `inventory`"
+        ],
+        "endpoint": "inventory",
+        "identity": "env_default",
+        "row": "SI-3"
+      },
+      "status": "linked",
+      "url_expression": "u+\"/prices\"",
+      "wrapper": null
+    },
+    "identity": "client_call:orders/main.go#Prices.GET%20u%2B%22%2Fprices%22",
+    "links": [
+      "calls_route route:inventory/main.go#GET%20%2Fprices"
+    ],
+    "status": "linked"
+  },
+  {
+    "attributes": {
+      "authority": "literal",
+      "base": "none",
+      "external_host": "api.github.com",
+      "language": "go",
+      "library": "net/http",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": "https://api.github.com",
+          "resolution": "literal",
+          "status": "external",
+          "template": "/repos/acme/shop/releases"
+        }
+      ],
+      "service_identity": {
+        "identity": "external_literal",
+        "row": "SI-E1"
+      },
+      "status": "external",
+      "url_expression": "\"https://api.github.com/repos/acme/shop/releases\"",
+      "wrapper": null
+    },
+    "identity": "client_call:orders/main.go#Releases.GET%20%22https%3A%2F%2Fapi.github.com%2Frepos%2Facme%2Fshop%2Freleases%22",
+    "links": [
+      "calls_external external_system:.#api.github.com"
+    ],
+    "status": "external"
+  },
+  {
+    "attributes": {
+      "base": "unresolved",
+      "base_env": "STOCK_URL",
+      "base_expression": "os.Getenv(\"STOCK_URL\")",
+      "language": "go",
+      "library": "net/http",
+      "method": "GET",
+      "paths": [
+        {
+          "assumes": [
+            "SI-V5",
+            "SI-V17",
+            "SI-V15"
+          ],
+          "candidate_count": 0,
+          "candidates": [
+            "route:inventory/main.go#GET%20%2Fitems%2F%7Bid%7D"
+          ],
+          "conditional": false,
+          "match": "exact",
+          "origin": null,
+          "resolution": "literal",
+          "status": "linked",
+          "template": "/items/1"
+        }
+      ],
+      "service_identity": {
+        "assumes": [
+          "SI-V5",
+          "SI-V17",
+          "SI-V15"
+        ],
+        "assumption_texts": [
+          "the environment variable `STOCK_URL` names Kubernetes Service `stock` as `k8s/app.yaml` configures it, served by the Deployment built from `inventory`",
+          "the image `shop/inventory:1.0` that Kubernetes workload `Deployment/inventory` runs is the one Compose builds from `inventory`",
+          "the caller runs in the namespace of Kubernetes Service `stock` (`shop`), so its bare name resolves to it"
+        ],
+        "endpoint": "inventory",
+        "identity": "kubernetes",
+        "row": "SI-5",
+        "source": "k8s/app.yaml:32"
+      },
+      "status": "linked",
+      "url_expression": "os.Getenv(\"STOCK_URL\")+\"/items/1\"",
+      "wrapper": null
+    },
+    "identity": "client_call:orders/main.go#Stock.GET%20os.Getenv%28%22STOCK_URL%22%29%2B%22%2Fitems%2F1%22",
+    "links": [
+      "calls_route route:inventory/main.go#GET%20%2Fitems%2F%7Bid%7D"
+    ],
+    "status": "linked"
+  },
+  {
+    "attributes": {
+      "authority": "literal",
+      "base": "none",
+      "language": "go",
+      "library": "net/http",
+      "method": "GET",
+      "paths": [
+        {
+          "assumes": [
+            "SI-V17"
+          ],
+          "candidate_count": 0,
+          "candidates": [
+            "route:inventory/main.go#GET%20%2Fitems%2F%7Bid%7D"
+          ],
+          "conditional": false,
+          "match": "exact",
+          "origin": "http://stock.shop.svc",
+          "resolution": "literal",
+          "status": "linked",
+          "template": "/items/2"
+        }
+      ],
+      "service_identity": {
+        "assumes": [
+          "SI-V17"
+        ],
+        "assumption_texts": [
+          "the image `shop/inventory:1.0` that Kubernetes workload `Deployment/inventory` runs is the one Compose builds from `inventory`"
+        ],
+        "endpoint": "inventory",
+        "identity": "kubernetes_host",
+        "row": "SI-16",
+        "source": "k8s/app.yaml"
+      },
+      "status": "linked",
+      "url_expression": "\"http://stock.shop.svc/items/2\"",
+      "wrapper": null
+    },
+    "identity": "client_call:orders/main.go#StockDirect.GET%20%22http%3A%2F%2Fstock.shop.svc%2Fitems%2F2%22",
+    "links": [
+      "calls_route route:inventory/main.go#GET%20%2Fitems%2F%7Bid%7D"
+    ],
+    "status": "linked"
+  },
+  {
+    "attributes": {
+      "base": "unresolved",
+      "base_env": "INVENTORY_URL",
+      "base_expression": "os.Getenv(\"INVENTORY_URL\")",
+      "language": "go",
+      "library": "net/http",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 2,
+          "candidates": [
+            "route:inventory/main.go#GET%20%2Fthings%2F%7Bid%7D",
+            "route:inventory/main.go#GET%20%2Fthings%2F%7Bname%7D"
+          ],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "ambiguous",
+          "template": "/things/{}"
+        }
+      ],
+      "service_identity": {
+        "assumes": [
+          "SI-V1",
+          "SI-V4"
+        ],
+        "assumption_texts": [
+          "this call runs in a container of the Compose project `compose.yml`, where host `inventory` is service `inventory` (built from `inventory`)",
+          "the environment variable `INVENTORY_URL` has the value Compose file `compose.yml` sets for service `orders` (`inventory`), naming service `inventory`"
+        ],
+        "endpoint": "inventory",
+        "identity": "compose_environment",
+        "row": "SI-2",
+        "source": "compose.yml:10"
+      },
+      "status": "ambiguous",
+      "url_expression": "os.Getenv(\"INVENTORY_URL\")+\"/things/\"+id",
+      "wrapper": null
+    },
+    "identity": "client_call:orders/main.go#Things.GET%20os.Getenv%28%22INVENTORY_URL%22%29%2B%22%2Fthings%2F%22%2Bid",
+    "status": "ambiguous"
+  },
+  {
+    "attributes": {
+      "base": "unresolved",
+      "base_env": "GATEWAY_URL",
+      "base_expression": "os.Getenv(\"GATEWAY_URL\")",
+      "language": "go",
+      "library": "net/http",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unplaced",
+          "template": "/api/items"
+        }
+      ],
+      "service_identity": {
+        "gateway": "web",
+        "gateway_form": "answered by web: static files at (the image's default)",
+        "reason": "gateway_not_read",
+        "row": "SI-G4"
+      },
+      "status": "unplaced",
+      "unplaced_reason": "gateway_not_read",
+      "url_expression": "os.Getenv(\"GATEWAY_URL\")+\"/api/items\"",
+      "wrapper": null
+    },
+    "identity": "client_call:orders/main.go#ThroughGateway.GET%20os.Getenv%28%22GATEWAY_URL%22%29%2B%22%2Fapi%2Fitems%22",
+    "status": "unplaced"
+  },
+  {
+    "attributes": {
+      "base": "unresolved",
+      "base_env": "ORDERS_API_TOKEN",
+      "base_expression": "os.Getenv(\"ORDERS_API_TOKEN\")",
+      "language": "go",
+      "library": "net/http",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unplaced",
+          "template": "/x"
+        }
+      ],
+      "service_identity": {
+        "reason": "value_withheld",
+        "row": "SI-6"
+      },
+      "status": "unplaced",
+      "unplaced_reason": "value_withheld",
+      "url_expression": "os.Getenv(\"ORDERS_API_TOKEN\")+\"/x\"",
+      "wrapper": null
+    },
+    "identity": "client_call:orders/main.go#Token.GET%20os.Getenv%28%22ORDERS_API_TOKEN%22%29%2B%22%2Fx%22",
+    "status": "unplaced"
+  }
+]

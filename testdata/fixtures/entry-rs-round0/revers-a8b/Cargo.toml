@@ -1,0 +1,10 @@
+[package]
+name = "r0-revers-a8b"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+
+[workspace]

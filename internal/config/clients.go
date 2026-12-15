@@ -20,6 +20,23 @@ type Clients struct {
 	// index reports as client_wrapper_invalid diagnostics.
 	Wrappers        []ClientWrapper
 	WrapperProblems []WrapperProblem
+	// EnvBases are the clients.env_bases declarations (ADR 0108), in file
+	// order.
+	EnvBases []EnvBase
+	// ExternalBases are the clients.external_bases declarations (ADR
+	// 0108): base keys declared external services.
+	ExternalBases []string
+	// ExampleBases (clients.example_bases) are base keys declared examples
+	// (placeholder hosts), RequestHelpers (clients.request_helpers) helper
+	// functions declared to send the request their caller passes them;
+	// both are read by the outbound identity pass.
+	ExampleBases   []string
+	RequestHelpers []string
+	// ServiceBases (clients.service_bases) are base keys declared to be
+	// one of the project's own services (row SI-D3 of the outbound claim
+	// contract): a Compose service or Kubernetes Service of this
+	// repository's deployment files, or a project member.
+	ServiceBases []ServiceBase
 }
 
 func decodeClients(n *yaml.Node) (Clients, error) {
@@ -30,7 +47,7 @@ func decodeClients(n *yaml.Node) (Clients, error) {
 	seen := map[string]bool{}
 	for i := 0; i < len(n.Content); i += 2 {
 		k, v := n.Content[i], n.Content[i+1]
-		if k.Kind != yaml.ScalarNode || k.Tag != "!!str" || k.Value != "base_paths" && k.Value != "link_generated_output" && k.Value != "wrappers" {
+		if k.Kind != yaml.ScalarNode || k.Tag != "!!str" || k.Value != "base_paths" && k.Value != "link_generated_output" && k.Value != "wrappers" && k.Value != "env_bases" && k.Value != "external_bases" && k.Value != "example_bases" && k.Value != "request_helpers" && k.Value != "service_bases" {
 			return c, fmt.Errorf("unknown clients key %s", k.Value)
 		}
 		if seen[k.Value] {
@@ -40,6 +57,39 @@ func decodeClients(n *yaml.Node) (Clients, error) {
 		if k.Value == "wrappers" {
 			var err error
 			if c.Wrappers, c.WrapperProblems, err = decodeWrappers(v); err != nil {
+				return c, err
+			}
+			continue
+		}
+		if k.Value == "example_bases" || k.Value == "request_helpers" {
+			list, err := decodeKeyList(v, "clients."+k.Value)
+			if err != nil {
+				return c, err
+			}
+			if k.Value == "example_bases" {
+				c.ExampleBases = list
+			} else {
+				c.RequestHelpers = list
+			}
+			continue
+		}
+		if k.Value == "service_bases" {
+			var err error
+			if c.ServiceBases, err = decodeServiceBases(v); err != nil {
+				return c, err
+			}
+			continue
+		}
+		if k.Value == "external_bases" {
+			var err error
+			if c.ExternalBases, err = decodeExternalBases(v); err != nil {
+				return c, err
+			}
+			continue
+		}
+		if k.Value == "env_bases" {
+			var err error
+			if c.EnvBases, err = decodeEnvBases(v); err != nil {
 				return c, err
 			}
 			continue

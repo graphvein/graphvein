@@ -223,9 +223,9 @@
   },
   {
     "id": "release-version",
-    "show": "v0.4.0",
+    "show": "v0.4.1",
     "file": "README.md",
-    "quote": "**Preview release (v0.4.0); contributions welcome**"
+    "quote": "**Preview release (v0.4.1); contributions welcome**"
   },
   {
     "id": "go-version",
@@ -256,5 +256,35 @@
     "show": "1:1",
     "file": "docs/contract/claims/README.md",
     "quote": "The contract tests keep the code tables and these tables 1:1."
+  },
+  {
+    "id": "mcp-python-checked",
+    "show": "104",
+    "file": "docs/contract/claims/entry-python.md",
+    "quote": "| mcp-python | EA-3 | 104 | 0 | checked | 0.90 |"
+  },
+  {
+    "id": "openwebui-before",
+    "show": "2",
+    "file": "docs/lang/typescript-sveltekit.md",
+    "quote": "went from 2 to 505"
+  },
+  {
+    "id": "openwebui-linked",
+    "show": "505",
+    "file": "docs/lang/typescript-sveltekit.md",
+    "quote": "went from 2 to 505"
+  },
+  {
+    "id": "python-claims",
+    "show": "266",
+    "file": "docs/contract/claims/entry-python.md",
+    "quote": "266 claims (159 typer, 104 mcp-python, 3 click)"
+  },
+  {
+    "id": "rust-claims",
+    "show": "66",
+    "file": "docs/contract/claims/entry-rust.md",
+    "quote": "66 claims of\nsix repositories, all correct"
   }
 ]

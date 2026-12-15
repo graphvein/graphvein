@@ -97,9 +97,22 @@ function SharedAssumption({ reason, count }: { reason: Reason; count: number }) 
           <span className="font-mono text-[11.5px] text-foreground/80 [overflow-wrap:anywhere]">{reason.detail}</span>
         </>
       ) : null}
+      {reason.detail !== null && DECLARED_DETAILS.has(reason.detail) && (
+        <>
+          {" "}
+          <a href="#/unread" className="text-brand-text underline decoration-brand-text/35 underline-offset-[3px]" data-testid="declared-change">
+            change or remove
+          </a>
+        </>
+      )}
     </p>
   );
 }
+
+/** DECLARED_DETAILS are the assumptions of answers given in "Help
+ * Graphvein read more" (ADR 0108, row HR-36): the note links to the
+ * question, where the answer is changed or removed. */
+const DECLARED_DETAILS = new Set(["user_declared_route_prefix", "user_declared_env_base", "user_declared_wrapper", "user_declared_external_base", "user_declared_example_base", "user_declared_request_helper", "user_declared_service_base"]);
 
 function Reasons({ reasons }: { reasons: Reason[] }) {
   if (reasons.length === 0) return null;

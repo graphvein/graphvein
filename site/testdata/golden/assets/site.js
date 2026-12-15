@@ -151,3 +151,54 @@
     dialog.querySelector('.lb-close').focus();
   });
 })();
+
+// 3. Hero clip. The home hero shows its poster image at once; this adds
+// the clip's sources (WebM first, then MP4) and plays it over the poster
+// only when the reader has not asked for reduced motion, the browser does
+// not ask to save data, and the connection is not slow (2g or 3g). A clip
+// that fails to load leaves the poster. Without this script, or when any
+// of these says no, the poster is all that loads.
+(function () {
+  function allowed() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    var c = navigator.connection;
+    if (c && (c.saveData || /(^|-)2g$|^3g$/.test(c.effectiveType || ''))) return false;
+    return true;
+  }
+
+  function setup() {
+    var video = document.querySelector('.hero-clip video[data-webm]');
+    if (!video || !allowed()) return;
+    var types = [['data-webm', 'video/webm'], ['data-mp4', 'video/mp4']];
+    for (var i = 0; i < types.length; i++) {
+      var src = video.getAttribute(types[i][0]);
+      if (!/^\/(?!\/)[A-Za-z0-9._\/-]+\.(?:webm|mp4)$/.test(src || '')) continue;
+      var source = document.createElement('source');
+      source.src = src;
+      source.type = types[i][1];
+      video.appendChild(source);
+    }
+    video.addEventListener('playing', function () {
+      video.hidden = false;
+      video.closest('figure').classList.add('playing');
+    });
+    video.preload = 'auto';
+    video.load();
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+    // A reader who later asks for reduced motion gets the poster back.
+    if (window.matchMedia) {
+      var q = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var stop = function () {
+        if (!q.matches) return;
+        video.pause();
+        video.hidden = true;
+        video.closest('figure').classList.remove('playing');
+      };
+      if (q.addEventListener) q.addEventListener('change', stop);
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();

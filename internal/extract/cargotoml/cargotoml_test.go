@@ -149,3 +149,33 @@ func TestParseKeyGrammar(t *testing.T) {
 		}
 	}
 }
+
+// TestParseLineEndingBackslash checks the line-ending backslash of TOML
+// 1.0 multi-line basic strings (a manifest's `extended-description`
+// written over several lines): the backslash, the white space after it,
+// the newline and the white space and newlines up to the next character
+// are trimmed; elsewhere a backslash before white space is refused. The
+// expected values are Python 3's tomllib (a TOML 1.0 reader) on the same
+// documents.
+func TestParseLineEndingBackslash(t *testing.T) {
+	read := map[string]string{
+		"a = \"\"\"\\\n  one \\\n\n   two\\   \n\tthree\"\"\"\n": "one twothree",
+		"a = \"\"\"x\\\r\n  y\"\"\"\n":                           "xy",
+		"a = \"\"\"keep\\\\\nnext\"\"\"\n":                       "keep\\\nnext",
+	}
+	for src, want := range read {
+		root, err := Parse(src)
+		if err != nil {
+			t.Errorf("%q: %v", src, err)
+			continue
+		}
+		if root["a"] != want {
+			t.Errorf("%q: got %q, want %q", src, root["a"], want)
+		}
+	}
+	for _, src := range []string{"a = \"\"\"x \\ y\"\"\"\n", "a = \"x \\\n\"\n"} {
+		if _, err := Parse(src); err == nil {
+			t.Errorf("%q: a backslash before white space was read", src)
+		}
+	}
+}

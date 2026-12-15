@@ -9,7 +9,7 @@ import { lazy, Suspense, useRef, type KeyboardEvent, type ReactNode } from "reac
 
 import { categoryCounts, CATEGORY_LABEL, neverCalledLabel, neverScoped, POSSIBLY_CALLED, TRANSPORT_LABEL } from "@/api/categories";
 import type { EndpointDetail as Detail, PresentedNode, TransportSummary } from "@/api/endpoints";
-import { NO_PATH_TITLE, NO_PATH_WORDS, isFullPathEntry, noPathKind, pathAssumptions, pathAssumptionTitle, prefixReasonText, prefixUnknownPaths, servedPath, shadowedPaths } from "@/lib/routePath";
+import { NO_PATH_TITLE, NO_PATH_WORDS, declaredPath, isFullPathEntry, noPathKind, pathAssumptions, pathAssumptionTitle, prefixReasonText, prefixUnknownPaths, servedPath, shadowedPaths } from "@/lib/routePath";
 import { cn } from "@/lib/utils";
 import { explorerRouteHash } from "@/sections/explorer/params";
 import { ProjectCallers } from "@/sections/api/ProjectCallers";
@@ -125,6 +125,15 @@ function EndpointMarker({ id }: { id: string }) {
 function PathAssumptionChip({ entry }: { entry: Attrs }) {
   const a = pathAssumptions(entry);
   if (a === null) return null;
+  if (declaredPath(a)) {
+    // A path placed by a declared route prefix (ADR 0108): labelled
+    // declared by you, never as read from code.
+    return (
+      <a href="#/unread" className={cn(BADGE, TONE_CLASS.dynamic, "no-underline")} title={`${pathAssumptionTitle(a)}. Change or remove it in Help Graphvein read more.`} data-testid="path-declared">
+        declared by you
+      </a>
+    );
+  }
   return (
     <span className={cn(BADGE, TONE_CLASS.dynamic)} title={pathAssumptionTitle(a)} data-testid="path-assumption">
       assumes {a.ids.join(", ")}

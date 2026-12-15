@@ -1,0 +1,434 @@
+[
+ {
+  "case": "NG-S1",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/"
+ },
+ {
+  "case": "NG-S6",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/"
+ },
+ {
+  "case": "NG-S2",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/index.html"
+ },
+ {
+  "case": "NG-S7",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/index.html"
+ },
+ {
+  "case": "NG-S3",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/documents/document.html"
+ },
+ {
+  "case": "NG-S8",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/documents/document.html"
+ },
+ {
+  "case": "NG-S4",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/images/1.gif"
+ },
+ {
+  "case": "NG-S9",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/images/1.gif"
+ },
+ {
+  "case": "NG-S5",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/documents/1.jpg"
+ },
+ {
+  "case": "NG-S10",
+  "fixture": "F-SELF",
+  "host": "t.test",
+  "path": "/documents/1.jpg"
+ },
+ {
+  "case": "NG-P1",
+  "fixture": "F-PRED",
+  "host": "t.test",
+  "path": "/documents/index.html?pred=1"
+ },
+ {
+  "case": "NG-P2",
+  "fixture": "F-PRED",
+  "host": "t.test",
+  "path": "/documents/index.html"
+ },
+ {
+  "case": "NG-P3",
+  "fixture": "F-PRED",
+  "host": "t.test",
+  "path": "/documents/index.html?pred=0"
+ },
+ {
+  "case": "NG-P4",
+  "fixture": "F-PRED",
+  "host": "t.test",
+  "path": "/images/1.gif?pred=1"
+ },
+ {
+  "case": "NG-P5",
+  "fixture": "F-PRED",
+  "host": "t.test",
+  "path": "/documents/1.jpg?pred=1"
+ },
+ {
+  "case": "NG-E1",
+  "fixture": "F-EXACT",
+  "host": "t.test",
+  "path": "/api"
+ },
+ {
+  "case": "NG-E2",
+  "fixture": "F-EXACT",
+  "host": "t.test",
+  "path": "/api?x=1"
+ },
+ {
+  "case": "NG-E3",
+  "fixture": "F-EXACT",
+  "host": "t.test",
+  "path": "/api/"
+ },
+ {
+  "case": "NG-E4",
+  "fixture": "F-EXACT",
+  "host": "t.test",
+  "path": "/api/v1/users"
+ },
+ {
+  "case": "NG-E5",
+  "fixture": "F-EXACT",
+  "host": "t.test",
+  "path": "/api/v10"
+ },
+ {
+  "case": "NG-E6",
+  "fixture": "F-EXACT",
+  "host": "t.test",
+  "path": "/apix"
+ },
+ {
+  "case": "NG-E7",
+  "fixture": "F-EXACT",
+  "host": "t.test",
+  "path": "/API"
+ },
+ {
+  "case": "NG-N1",
+  "fixture": "F-NORM",
+  "host": "t.test",
+  "path": "/api/../admin/x"
+ },
+ {
+  "case": "NG-N2",
+  "fixture": "F-NORM",
+  "host": "t.test",
+  "path": "/api//x"
+ },
+ {
+  "case": "NG-N3",
+  "fixture": "F-NORM",
+  "host": "t.test",
+  "path": "/%61pi/x"
+ },
+ {
+  "case": "NG-N4",
+  "fixture": "F-NORM",
+  "host": "t.test",
+  "path": "/api/./x?q=a%20b"
+ },
+ {
+  "case": "NG-R1",
+  "fixture": "F-SLASH",
+  "host": "t.test",
+  "path": "/user"
+ },
+ {
+  "case": "NG-R2",
+  "fixture": "F-SLASH",
+  "host": "t.test",
+  "path": "/user/"
+ },
+ {
+  "case": "NG-R3",
+  "fixture": "F-SLASH",
+  "host": "t.test",
+  "path": "/user/x"
+ },
+ {
+  "case": "NG-R4",
+  "fixture": "F-SLASH",
+  "host": "t.test",
+  "path": "/shop"
+ },
+ {
+  "case": "NG-R5",
+  "fixture": "F-SLASH",
+  "host": "t.test",
+  "path": "/shop?q=1"
+ },
+ {
+  "case": "NG-R6",
+  "fixture": "F-SLASH",
+  "host": "t.test",
+  "path": "/shop/a"
+ },
+ {
+  "case": "NG-U1",
+  "fixture": "F-URI",
+  "host": "t.test",
+  "path": "/name/x"
+ },
+ {
+  "case": "NG-U2",
+  "fixture": "F-URI",
+  "host": "t.test",
+  "path": "/name/"
+ },
+ {
+  "case": "NG-U3",
+  "fixture": "F-URI",
+  "host": "t.test",
+  "path": "/some/path/page?q=1"
+ },
+ {
+  "case": "NG-U4",
+  "fixture": "F-URI",
+  "host": "t.test",
+  "path": "/api/user/x"
+ },
+ {
+  "case": "NG-U5",
+  "fixture": "F-URI",
+  "host": "t.test",
+  "path": "/api/user/"
+ },
+ {
+  "case": "NG-U6",
+  "fixture": "F-URI",
+  "host": "t.test",
+  "path": "/api/cart/add/1"
+ },
+ {
+  "case": "NG-U7",
+  "fixture": "F-URI",
+  "host": "t.test",
+  "path": "/api/cartx"
+ },
+ {
+  "case": "NG-U8",
+  "fixture": "F-URI",
+  "host": "t.test",
+  "path": "/exact"
+ },
+ {
+  "case": "NG-U9",
+  "fixture": "F-URI",
+  "host": "t.test",
+  "path": "/exact?a=1"
+ },
+ {
+  "case": "NG-U10",
+  "fixture": "F-URI",
+  "host": "t.test",
+  "path": "/base/x"
+ },
+ {
+  "case": "NG-U11",
+  "fixture": "F-URI",
+  "host": "t.test",
+  "path": "/name/%41b"
+ },
+ {
+  "case": "NG-X1",
+  "fixture": "F-REGEX",
+  "host": "t.test",
+  "path": "/api/x"
+ },
+ {
+  "case": "NG-X2",
+  "fixture": "F-REGEX",
+  "host": "t.test",
+  "path": "/api/x.json"
+ },
+ {
+  "case": "NG-X3",
+  "fixture": "F-REGEX",
+  "host": "t.test",
+  "path": "/api/v2/x"
+ },
+ {
+  "case": "NG-X4",
+  "fixture": "F-REGEX",
+  "host": "t.test",
+  "path": "/API/V2/x"
+ },
+ {
+  "case": "NG-X5",
+  "fixture": "F-REGEX",
+  "host": "t.test",
+  "path": "/static/a.json"
+ },
+ {
+  "case": "NG-X6",
+  "fixture": "F-REGEX",
+  "host": "t.test",
+  "path": "/other.json"
+ },
+ {
+  "case": "NG-B3",
+  "fixture": "F-NAMED",
+  "host": "t.test",
+  "path": "/@back"
+ },
+ {
+  "case": "NG-T1",
+  "fixture": "F-NEST",
+  "host": "t.test",
+  "path": "/a/x"
+ },
+ {
+  "case": "NG-T2",
+  "fixture": "F-NEST",
+  "host": "t.test",
+  "path": "/a/b/x"
+ },
+ {
+  "case": "NG-T3",
+  "fixture": "F-NEST",
+  "host": "t.test",
+  "path": "/a/b"
+ },
+ {
+  "case": "NG-W1",
+  "fixture": "F-REWRITE",
+  "host": "t.test",
+  "path": "/name/bob"
+ },
+ {
+  "case": "NG-W2",
+  "fixture": "F-REWRITE",
+  "host": "t.test",
+  "path": "/n2/x/y"
+ },
+ {
+  "case": "NG-V1",
+  "fixture": "F-VAR",
+  "host": "t.test",
+  "path": "/name/x?q=1"
+ },
+ {
+  "case": "NG-V2",
+  "fixture": "F-VAR",
+  "host": "t.test",
+  "path": "/v2/x?q=1"
+ },
+ {
+  "case": "NG-L1",
+  "fixture": "F-UPSTREAM",
+  "host": "t.test",
+  "path": "/p"
+ },
+ {
+  "case": "NG-L2",
+  "fixture": "F-UPSTREAM",
+  "host": "t.test",
+  "path": "/p"
+ },
+ {
+  "case": "NG-L3",
+  "fixture": "F-UPSTREAM",
+  "host": "t.test",
+  "path": "/p"
+ },
+ {
+  "case": "NG-L4",
+  "fixture": "F-UPSTREAM",
+  "host": "t.test",
+  "path": "/p"
+ },
+ {
+  "case": "NG-H1",
+  "fixture": "F-SERVER",
+  "host": "a.example",
+  "path": "/"
+ },
+ {
+  "case": "NG-H2",
+  "fixture": "F-SERVER",
+  "host": "A.EXAMPLE",
+  "path": "/"
+ },
+ {
+  "case": "NG-H3",
+  "fixture": "F-SERVER",
+  "host": "unknown.test",
+  "path": "/"
+ },
+ {
+  "case": "NG-H4",
+  "fixture": "F-SERVER",
+  "host": "",
+  "path": "/"
+ },
+ {
+  "case": "NG-H5",
+  "fixture": "F-SERVER",
+  "host": "www.example.org",
+  "path": "/"
+ },
+ {
+  "case": "NG-H6",
+  "fixture": "F-SERVER",
+  "host": "x.y.example.org",
+  "path": "/"
+ },
+ {
+  "case": "NG-H7",
+  "fixture": "F-SERVER",
+  "host": "www.example.com",
+  "path": "/"
+ },
+ {
+  "case": "NG-H8",
+  "fixture": "F-SERVER",
+  "host": "api12.example.net",
+  "path": "/"
+ },
+ {
+  "case": "NG-H9",
+  "fixture": "F-SERVER",
+  "host": "a.example:8080",
+  "path": "/"
+ },
+ {
+  "case": "NG-B1",
+  "fixture": "F-BADURI1",
+  "host": "t.test",
+  "path": "/x/a"
+ },
+ {
+  "case": "NG-B2",
+  "fixture": "F-BADURI2",
+  "host": "t.test",
+  "path": "/missing"
+ }
+]

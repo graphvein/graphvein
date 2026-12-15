@@ -1,0 +1,5 @@
+[project]
+name = "p-cls-range-ea2"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["mcp>=1.28.0,<1.31"]

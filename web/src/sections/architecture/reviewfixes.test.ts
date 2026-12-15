@@ -33,4 +33,9 @@ describe("AG-RF review fixes", () => {
     expect(kindRow("unassigned_files")).toBe("CK7");
     expect(label("plain", "archKind", { kind: "unassigned_files", framework: null, row: "CK7" }).text).toBe("Unassigned files");
   });
+
+  it("names a Compose service's folder with no other kind a deploy service (CK12)", () => {
+    expect(kindRow("deploy_service")).toBe("CK12");
+    expect(label("plain", "archKind", { kind: "deploy_service", framework: null, row: "CK12" }).text).toBe("Deploy service");
+  });
 });

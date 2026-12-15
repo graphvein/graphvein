@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/secretclass"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -379,7 +380,8 @@ func keyValues(value *yaml.Node) ([]keyValue, error) {
 
 // environmentURLs is row DC-S2: an environment value that is a URL with a
 // literal scheme keeps its name, scheme and host only; user info,
-// password, port, path and query are never stored. An interpolated host
+// password, port, path and query are never stored, nor anything of a
+// value the shared classifier's key rules withhold (secretclass.KeyWithheld). An interpolated host
 // is null and named in `interpolated`. Every other value is not stored.
 func environmentURLs(env []keyValue) []any {
 	out := []any{}
@@ -388,6 +390,11 @@ func environmentURLs(env []keyValue) []any {
 			continue
 		}
 		scheme, host, hostInterpolated, ok := urlSchemeHost(kv.value)
+		if secretclass.KeyWithheld(kv.key, kv.value) {
+			// The shared classifier's key rules (SEC-1, SEC-6) withhold
+			// the whole value: not even its host.
+			ok = false
+		}
 		if !ok {
 			tag("DC-S2/other")
 			continue

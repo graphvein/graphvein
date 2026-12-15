@@ -1,0 +1,903 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "os"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            9
+          ]
+        },
+        {
+          "Import": 2,
+          "Kind": "import",
+          "Names": [
+            "sys"
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            10
+          ]
+        },
+        {
+          "Func": 2,
+          "Kind": "function",
+          "Names": [
+            "helper"
+          ],
+          "Span": [
+            5,
+            0,
+            9,
+            19
+          ]
+        },
+        {
+          "Func": 3,
+          "Kind": "function",
+          "Names": [
+            "raises"
+          ],
+          "Span": [
+            12,
+            0,
+            13,
+            28
+          ]
+        },
+        {
+          "Func": 4,
+          "Kind": "function",
+          "Names": [
+            "background"
+          ],
+          "Span": [
+            16,
+            0,
+            17,
+            34
+          ]
+        },
+        {
+          "Kind": "assign",
+          "Names": [
+            "CONFIG"
+          ],
+          "Op": "=",
+          "Span": [
+            21,
+            0,
+            21,
+            33
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 2
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          22,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "helper"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "append",
+              "Object": {
+                "Kind": "attr",
+                "Name": "commands",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "settings"
+                }
+              }
+            }
+          },
+          "Hash": "sha256:317b69c66fcc081bf9e91848c54a36cb304430f450d18c34a38f3f4af1315390",
+          "Span": [
+            20,
+            0,
+            20,
+            32
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "CONFIG"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "get",
+              "Object": {
+                "Kind": "attr",
+                "Name": "environ",
+                "Object": {
+                  "Kind": "ident",
+                  "Name": "os"
+                }
+              }
+            }
+          },
+          "Hash": "sha256:ac4a6d406986821decf790ab8d4e3d993bb09ed668a70706afa867a54819fded",
+          "Span": [
+            21,
+            9,
+            21,
+            33
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            9
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            2,
+            0,
+            2,
+            10
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            5,
+            0,
+            9,
+            19
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            12,
+            0,
+            13,
+            28
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            16,
+            0,
+            17,
+            34
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            20,
+            0,
+            20,
+            32
+          ]
+        },
+        {
+          "Span": [
+            21,
+            0,
+            21,
+            33
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        22,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "os",
+          "Span": [
+            1,
+            0,
+            1,
+            9
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "sys",
+          "Span": [
+            2,
+            0,
+            2,
+            10
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "settings",
+          "Path": [
+            "commands",
+            "append"
+          ],
+          "Span": [
+            20,
+            0,
+            20,
+            8
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "helper",
+          "Span": [
+            20,
+            25,
+            20,
+            31
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "os",
+          "Path": [
+            "environ",
+            "get"
+          ],
+          "Span": [
+            21,
+            9,
+            21,
+            11
+          ]
+        },
+        {
+          "Ctx": "target",
+          "Name": "CONFIG",
+          "Span": [
+            21,
+            0,
+            21,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          6,
+          4,
+          9,
+          19
+        ],
+        [
+          7,
+          4,
+          8,
+          19
+        ],
+        [
+          8,
+          8,
+          8,
+          19
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Cond": {
+            "Kind": "not",
+            "Object": {
+              "Kind": "ident",
+              "Name": "name"
+            }
+          },
+          "Kind": "if"
+        },
+        {
+          "Kind": "then",
+          "Parent": 1
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ref",
+                "Ref": 2
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "add_command",
+              "Object": {
+                "Kind": "ident",
+                "Name": "registry"
+              }
+            }
+          },
+          "Hash": "sha256:1f72e7b19911b29e4df85c03ef7d490b124dd3a24894b7390ecae276b27ed06d",
+          "Span": [
+            6,
+            4,
+            6,
+            36
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "name"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "make"
+            }
+          },
+          "Hash": "sha256:e8097d47e5e12ee99e21d0f024bcc5cc180c62724106d0382ad083368747dae8",
+          "Span": [
+            6,
+            25,
+            6,
+            35
+          ]
+        },
+        {
+          "Block": 2,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "number",
+                "Value": "1"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "exit",
+              "Object": {
+                "Kind": "ident",
+                "Name": "sys"
+              }
+            }
+          },
+          "Hash": "sha256:4cf92c48f933bb67bffe9764f7bf4fa98af66c42719f143ca2a536a25cd3315c",
+          "Span": [
+            8,
+            8,
+            8,
+            19
+          ],
+          "Statement": true
+        }
+      ],
+      "Exits": [
+        {
+          "Block": 2,
+          "Name": "sys.exit",
+          "Span": [
+            8,
+            8,
+            8,
+            19
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            6,
+            4,
+            6,
+            36
+          ]
+        },
+        {
+          "Next": [
+            3,
+            4
+          ],
+          "Span": [
+            7,
+            4,
+            8,
+            8
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            8,
+            8,
+            8,
+            19
+          ]
+        },
+        {
+          "Span": [
+            9,
+            4,
+            9,
+            19
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "helper",
+      "Params": [
+        {
+          "Kind": "positional",
+          "Name": "registry",
+          "Span": [
+            5,
+            11,
+            5,
+            19
+          ]
+        },
+        {
+          "Kind": "positional",
+          "Name": "name",
+          "Span": [
+            5,
+            21,
+            5,
+            25
+          ]
+        }
+      ],
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            9,
+            4,
+            9,
+            19
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "registry"
+          }
+        }
+      ],
+      "Span": [
+        5,
+        0,
+        9,
+        19
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "registry",
+          "Path": [
+            "add_command"
+          ],
+          "Span": [
+            6,
+            4,
+            6,
+            12
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "make",
+          "Span": [
+            6,
+            25,
+            6,
+            29
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "name",
+          "Span": [
+            6,
+            30,
+            6,
+            34
+          ]
+        },
+        {
+          "Block": 1,
+          "Name": "name",
+          "Span": [
+            7,
+            11,
+            7,
+            15
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "callee",
+          "Name": "sys",
+          "Path": [
+            "exit"
+          ],
+          "Span": [
+            8,
+            8,
+            8,
+            11
+          ]
+        },
+        {
+          "Name": "registry",
+          "Span": [
+            9,
+            11,
+            9,
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          13,
+          4,
+          13,
+          28
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "no"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "RuntimeError"
+            }
+          },
+          "Hash": "sha256:1f1dc6005fc67ef27ea4eaf70c97fc9ca04b9e0d5993813b8933122c7047967e",
+          "Span": [
+            13,
+            10,
+            13,
+            28
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            13,
+            4,
+            13,
+            28
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "raises",
+      "Parent": 1,
+      "Raises": [
+        {
+          "Kind": "raise",
+          "Span": [
+            13,
+            4,
+            13,
+            28
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "Span": [
+        12,
+        0,
+        13,
+        28
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "RuntimeError",
+          "Span": [
+            13,
+            10,
+            13,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "Async": true,
+      "BlockSpans": [
+        [
+          17,
+          4,
+          17,
+          34
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Awaited": true,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ref",
+                "Ref": 2
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "create_task",
+              "Object": {
+                "Kind": "ident",
+                "Name": "loop"
+              }
+            }
+          },
+          "Hash": "sha256:2dc25cccfd42428a48c670c86ff39438a448254940f5b21796025093e01f7346",
+          "Span": [
+            17,
+            10,
+            17,
+            34
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "work"
+            }
+          },
+          "Hash": "sha256:b88da2e917c4ca992720bcbefdcd802c12df585a59cde37731e0285369168309",
+          "Span": [
+            17,
+            27,
+            17,
+            33
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            17,
+            4,
+            17,
+            34
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "background",
+      "Params": [
+        {
+          "Kind": "positional",
+          "Name": "loop",
+          "Span": [
+            16,
+            21,
+            16,
+            25
+          ]
+        }
+      ],
+      "Parent": 1,
+      "Span": [
+        16,
+        0,
+        17,
+        34
+      ],
+      "Suspends": [
+        {
+          "Kind": "await",
+          "Span": [
+            17,
+            4,
+            17,
+            34
+          ]
+        }
+      ],
+      "Use": "declared",
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "loop",
+          "Path": [
+            "create_task"
+          ],
+          "Span": [
+            17,
+            10,
+            17,
+            14
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "work",
+          "Span": [
+            17,
+            27,
+            17,
+            31
+          ]
+        }
+      ]
+    }
+  ],
+  "Imports": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "os",
+          "Name": "os"
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        1,
+        9
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "sys",
+          "Name": "sys"
+        }
+      ],
+      "Span": [
+        2,
+        0,
+        2,
+        10
+      ]
+    }
+  ],
+  "Lite": true
+}

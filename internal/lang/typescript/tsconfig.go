@@ -306,6 +306,10 @@ func (r *ModuleResolver) mergeConfig(file string, stack map[string]bool) *tsConf
 	c := &tsConfig{file: file, dir: path.Dir(file)}
 	source, ok := r.sources[file]
 	if !ok {
+		// A configuration SvelteKit generates (rows SK-1..SK-6).
+		source, ok = r.generated[file]
+	}
+	if !ok {
 		c.unread = "configuration not in the inventory"
 		return c
 	}
@@ -395,10 +399,10 @@ func applySpecDefaults(c *tsConfig) {
 func (r *ModuleResolver) extendsTarget(dir, ext string) string {
 	if strings.HasPrefix(ext, "./") || strings.HasPrefix(ext, "../") || ext == "." || ext == ".." || strings.HasPrefix(ext, "/") {
 		p := path.Clean(path.Join(dir, ext))
-		if !r.isFile(p) && !strings.HasSuffix(p, ".json") {
+		if !r.isConfigFile(p) && !strings.HasSuffix(p, ".json") {
 			p += ".json"
 		}
-		if r.isFile(p) {
+		if r.isConfigFile(p) {
 			return p
 		}
 		return ""
@@ -414,6 +418,16 @@ func (r *ModuleResolver) extendsTarget(dir, ext string) string {
 		return ""
 	}
 	return p
+}
+
+// isConfigFile reports a scanned file or a configuration SvelteKit
+// generates (rows SK-1..SK-6), which only `extends` reaches.
+func (r *ModuleResolver) isConfigFile(p string) bool {
+	if r.isFile(p) {
+		return true
+	}
+	_, ok := r.generated[p]
+	return ok
 }
 
 // configDirTemplate is the template the compiler substitutes in path-valued

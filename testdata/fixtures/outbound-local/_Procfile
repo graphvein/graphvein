@@ -1,0 +1,1 @@
+c: uvicorn svc_c.main:app --port 8004

@@ -1,0 +1,200 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "click"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            12
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          6,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            12
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            3,
+            0,
+            3,
+            13
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            11
+          ]
+        },
+        {
+          "Span": [
+            5,
+            0,
+            5,
+            25
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        6,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "click",
+          "Span": [
+            1,
+            0,
+            1,
+            12
+          ]
+        },
+        {
+          "Name": "sys",
+          "Path": [
+            "stderr"
+          ],
+          "Span": [
+            5,
+            8,
+            5,
+            11
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "import",
+  "Imports": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "click",
+          "Name": "click"
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        1,
+        12
+      ]
+    }
+  ],
+  "Libraries": [
+    "click"
+  ],
+  "Refusals": [
+    {
+      "Func": 1,
+      "Kind": "print_statement",
+      "Row": "PYG-86",
+      "Span": [
+        3,
+        0,
+        3,
+        13
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "exec_statement",
+      "Row": "PYG-44",
+      "Span": [
+        4,
+        0,
+        4,
+        11
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "print_statement",
+      "Row": "PYG-86",
+      "Span": [
+        5,
+        0,
+        5,
+        25
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "chevron",
+      "Row": "PYG-22",
+      "Span": [
+        5,
+        6,
+        5,
+        18
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "print_statement",
+      "Row": "PYG-335",
+      "Span": [
+        1,
+        0,
+        6,
+        0
+      ]
+    }
+  ],
+  "RejectForm": "print_statement",
+  "Rejected": true
+}

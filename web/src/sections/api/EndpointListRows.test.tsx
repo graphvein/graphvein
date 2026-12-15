@@ -1,8 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { EndpointRow, TransportSummary } from "@/api/endpoints";
-import { EndpointList, quietAssumed } from "@/sections/api/EndpointList";
+import { EndpointList } from "@/sections/api/EndpointList";
 import { endpointsGolden } from "@/test/apiFixtures";
 
 // T073 (T071 questions 9 and 10): quiet row text instead of the "no linked
@@ -32,15 +32,6 @@ function list(t: TransportSummary, selected: string | null = null) {
   return render(<EndpointList transports={[t]} repository="owncast" scope="production" query="" onQuery={() => undefined} selected={selected} onSelect={() => undefined} />);
 }
 
-describe("quietAssumed", () => {
-  it("moves the icon to the header from half the group", () => {
-    expect(quietAssumed(0, 0)).toBe(false);
-    expect(quietAssumed(1, 3)).toBe(false);
-    expect(quietAssumed(2, 4)).toBe(true);
-    expect(quietAssumed(266, 273)).toBe(true);
-  });
-});
-
 describe("endpoint list rows (T073)", () => {
   it("says 0 linked as quiet text and n callers, never the chip", () => {
     list(group(0, 3));
@@ -55,27 +46,24 @@ describe("endpoint list rows (T073)", () => {
     for (const h of screen.getAllByTestId("group-no-caller")) expect(h.textContent).toBe("2 no linked caller in production");
   });
 
-  it("counts the assumption once in the header when half the group or more has it", () => {
+  it("marks the path assumption on every row that has it, always, and counts it once in the legend (T117 A')", () => {
     list(group(3, 4), "r1");
-    const head = screen.getAllByTestId("group-path-assumed")[0];
-    if (head === undefined) throw new Error("no header count");
-    expect(head.textContent).toBe("3 path assumed");
-    expect(head.getAttribute("title")).toContain("3 of 4 routes");
-    const icons = screen.getAllByTestId("row-path-assumed");
+    const legend = screen.getByTestId("group-path-assumed");
+    expect(legend.textContent).toBe("path rests on an assumption · 3 of 4");
+    expect(screen.getByTestId("endpoints-legend").contains(legend)).toBe(true);
+    const icons = document.querySelectorAll('[data-marker="path_assumed"]');
     expect(icons).toHaveLength(3);
-    // Hidden on the rows, except under the pointer and on the selected row.
-    const selected = document.getElementById("ep-r1");
-    const shown = icons.filter((i) => !i.className.includes("hidden"));
-    expect(shown).toHaveLength(1);
-    expect(selected === null ? null : within(selected).getByTestId("row-path-assumed")).toBe(shown[0]);
-    for (const i of icons) if (i !== shown[0]) expect(i.className).toContain("group-hover/row:inline");
+    // Never hidden at rest: colour only changes on hover or selection.
+    for (const i of icons) expect(i.className).not.toMatch(/\bhidden\b|opacity-0|group-hover\/row:inline/);
+    // The row without it keeps an empty slot, so nothing moves.
+    expect(document.querySelectorAll('[data-marker-gap="path_assumed"]')).toHaveLength(1);
+    // The pinned group header names the column.
+    expect(document.querySelector('[data-column="path_assumed"]')?.getAttribute("aria-label")).toBe("path rests on an assumption");
   });
 
-  it("keeps the icon on every row that has it below half the group, and no header count", () => {
+  it("keeps the icon on a single row below half the group", () => {
     list(group(1, 4));
-    expect(screen.queryByTestId("group-path-assumed")).toBeNull();
-    const icons = screen.getAllByTestId("row-path-assumed");
-    expect(icons).toHaveLength(1);
-    expect(icons[0]?.className ?? "").not.toContain("hidden");
-  });
+    expect(screen.getByTestId("group-path-assumed").textContent).toBe("path rests on an assumption · 1 of 4");
+    expect(document.querySelectorAll('[data-marker="path_assumed"]')).toHaveLength(1);
+});
 });

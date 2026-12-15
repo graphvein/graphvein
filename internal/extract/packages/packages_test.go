@@ -143,7 +143,9 @@ func TestPackagesContractRows(t *testing.T) {
 		if strings.HasPrefix(line, "## ") {
 			break
 		}
-		if strings.HasPrefix(line, "| CM-") && !strings.HasPrefix(line, "| CM-A") && !strings.HasPrefix(line, "| CM-R") {
+		// CM-A1, CM-R1 and CM-S1 (Compose service folders) are server
+		// rows (internal/server's componentRows).
+		if strings.HasPrefix(line, "| CM-") && !strings.HasPrefix(line, "| CM-A") && !strings.HasPrefix(line, "| CM-R") && !strings.HasPrefix(line, "| CM-S") {
 			ids = append(ids, strings.TrimSpace(strings.Split(line, "|")[1]))
 		}
 	}

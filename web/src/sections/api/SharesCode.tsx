@@ -16,12 +16,14 @@ import type {
   SharesCode,
   ShareEntry,
 } from "@/api/endpoints";
+import { MarkerLegend, MarkerSlots, type LegendItem } from "@/components/markers/Markers";
 import { depthSourceText, type DepthState } from "@/hooks/useDepth";
 import { MAX_DEPTH } from "@/lib/depthChoice";
 import { entryAssumptionLabel } from "@/lib/entryAssumptions";
 import { confidenceNumber } from "@/lib/labels";
+import { countWords, markerColumns, type MarkerHit, type MarkerKind } from "@/lib/markers";
 import { cn } from "@/lib/utils";
-import { AssumptionChip } from "@/sections/api/entryParts";
+import { assumptionTitle } from "@/sections/api/entryParts";
 import { BADGE, ENTRY_CLASS } from "@/sections/api/parts";
 
 /** KIND_BADGE names an entry point's kind, in the list's colours. */
@@ -37,6 +39,24 @@ const KIND_BADGE: Record<string, [string, string]> = {
 export function stepsText(e: ShareEntry, self: string): string {
   const n = (k: number) => (k === 1 ? "1 step" : `${String(k)} steps`);
   return `${n(e.steps_from_this)} from this ${self}, ${n(e.steps_from_other)} from it`;
+}
+
+/** sharedLine is an entry's second line: the first shared function and
+ * the steps from both sides. */
+export function sharedLine(e: ShareEntry, self: string): string {
+  return `first shared function ${e.shared.name}() · ${stepsText(e, self)}`;
+}
+
+/** shareHits are an entry's markers (T117 A'): its own assumptions when
+ * its record is inferred, "shares" or "may share", and the shared-detail
+ * icon when every entry has the same second line (said once in the
+ * legend). */
+export function shareHits(e: ShareEntry, self: string, sameLine: boolean): MarkerHit[] {
+  const out: MarkerHit[] = [];
+  if (e.entry_assumptions.length > 0) out.push({ kind: "assumption", text: assumptionTitle(e.entry_assumptions) });
+  out.push(e.tier !== "fact" ? { kind: "may_share", text: `may share: ${mayShareTitle(e, self)}` } : { kind: "shares", text: "shares: every step is a stored fact" });
+  if (sameLine) out.push({ kind: "shared_detail", text: sharedLine(e, self) });
+  return out;
 }
 
 /** depthFooter names the depth in use, where it comes from and where to
@@ -110,6 +130,7 @@ export function SharesCodeSection({
       {own.length > 0 && shares.entries.length > 0 && (
         <SelfInferred self={self} assumptions={own} />
       )}
+      {shares.entries.length > 0 && <ShareLegend shares={shares} self={self} />}
       {shares.entries.length === 0 ? (
         <p
           className="m-0 text-[13px] text-muted-foreground"
@@ -120,11 +141,7 @@ export function SharesCodeSection({
           none shares code.
         </p>
       ) : (
-        <ul className="m-0 grid list-none gap-1.5 p-0">
-          {shares.entries.map((e) => (
-            <ShareRow key={e.id} e={e} self={self} onOpen={onOpen} />
-          ))}
-        </ul>
+        <ShareList entries={shares.entries} self={self} onOpen={onOpen} />
       )}
       {shares.capped && (
         <p className="m-0 text-[12px] text-dynamic">
@@ -178,18 +195,56 @@ function SelfInferred({
   );
 }
 
+/** sameSharedLine: the list has two entries or more and every one has
+ * the same second line. */
+function sameSharedLine(entries: readonly ShareEntry[], self: string): boolean {
+  return entries.length >= 2 && entries.every((e) => sharedLine(e, self) === sharedLine(entries[0] ?? e, self));
+}
+
+/** ShareLegend is the list's legend: each marker of its entries once,
+ * with the count; a second line every entry shares is said here. */
+function ShareLegend({ shares, self }: { shares: SharesCode; self: string }) {
+  const same = sameSharedLine(shares.entries, self);
+  const hits = shares.entries.map((e) => shareHits(e, self, same));
+  const items: LegendItem[] = markerColumns(hits).map((k) => {
+    const n = hits.filter((h) => h.some((x) => x.kind === k)).length;
+    const count = countWords(n, hits.length, n === hits.length);
+    const first = shares.entries[0];
+    return k === "shared_detail" && first !== undefined ? { kind: k, count, text: `${sharedLine(first, self)} · ${count}`, title: "Said once: every entry below has the same first shared function and steps." } : { kind: k, count };
+  });
+  return <MarkerLegend items={items} className="py-0.5" />;
+}
+
+function ShareList({ entries, self, onOpen }: { entries: readonly ShareEntry[]; self: string; onOpen?: ((id: string) => void) | undefined }) {
+  const same = sameSharedLine(entries, self);
+  const hits = entries.map((e) => shareHits(e, self, same));
+  const columns = markerColumns(hits);
+  return (
+    <ul className="m-0 grid list-none gap-1.5 p-0">
+      {entries.map((e, i) => (
+        <ShareRow key={e.id} e={e} self={self} onOpen={onOpen} hits={hits[i] ?? []} columns={columns} sameLine={same} />
+      ))}
+    </ul>
+  );
+}
+
 function ShareRow({
   e,
   self,
   onOpen,
+  hits,
+  columns,
+  sameLine,
 }: {
   e: ShareEntry;
   self: string;
   onOpen?: ((id: string) => void) | undefined;
+  hits: readonly MarkerHit[];
+  columns: readonly MarkerKind[];
+  sameLine: boolean;
 }) {
   // The pair may rest on the endpoint or on an inferred step ("may
   // share"); the drawing (dashed, italic, chip) is the entry's own.
-  const mayShare = e.tier !== "fact";
   const record = e.entry_tier !== "fact";
   const [label, tone] = KIND_BADGE[e.kind] ?? [
     e.kind,
@@ -201,7 +256,7 @@ function ShareRow({
   );
   return (
     <li
-      className={cn("rounded-lg border px-3 py-2", record && "border-dashed")}
+      className={cn("group/mrow rounded-lg border px-3 py-2 hover:bg-accent/40", record && "border-dashed")}
       data-testid="share-entry"
       data-tier={e.tier}
       data-entry-tier={e.entry_tier}
@@ -226,26 +281,20 @@ function ShareRow({
           {e.file}
           {e.line !== null ? `:${String(e.line)}` : ""}
         </span>
-        {e.entry_assumptions.length > 0 && (
-          <AssumptionChip assumptions={e.entry_assumptions} />
-        )}
-        <span
-          className="ml-auto text-[12px] text-muted-foreground"
-          title={mayShare ? mayShareTitle(e, self) : "every step is a stored fact"}
-        >
-          {mayShare ? "may share" : "shares"}
-        </span>
+        <MarkerSlots columns={columns} hits={hits} className="ml-auto" />
       </div>
-      <div className="mt-0.5 text-[12px] text-muted-foreground">
-        first shared function{" "}
-        <span
-          className="font-mono text-brand-text"
-          title={`${e.shared.file}${e.shared.line !== null ? `:${String(e.shared.line)}` : ""}`}
-        >
-          {e.shared.name}()
-        </span>{" "}
-        · {stepsText(e, self)}
-      </div>
+      {!sameLine && (
+        <div className="mt-0.5 text-[12px] text-muted-foreground">
+          first shared function{" "}
+          <span
+            className="font-mono text-brand-text"
+            title={`${e.shared.file}${e.shared.line !== null ? `:${String(e.shared.line)}` : ""}`}
+          >
+            {e.shared.name}()
+          </span>{" "}
+          · {stepsText(e, self)}
+        </div>
+      )}
     </li>
   );
 }

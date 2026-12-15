@@ -89,6 +89,7 @@ pub fn call(c: &Cli) -> u8 {
 		{"version string", "DF-D", `clap = "4"`, "4.6.9", "src/lib.rs", src("use clap::Parser;\n", "Parser"), false},
 		{"other features", "DF-D", `clap = { version = "4", features = ["env"] }`, "4.6.9", "src/lib.rs", src("use clap::Parser;\n", "Parser"), false},
 		{"package feature", "DF-D", "clap = \"4\"\n\n[features]\ndefault = [\"clap/derive\"]", "4.6.9", "src/lib.rs", src("use clap::Parser;\n", "Parser"), false},
+		{"default feature through an own feature (the method-call rules refuse; the entry pass reads it under EA-7)", "DF-10", "clap = \"4\"\n\n[features]\ndefault = [\"cli\"]\ncli = [\"clap/derive\"]", "4.6.9", "src/lib.rs", src("use clap::Parser;\n", "Parser"), false},
 		{"target table", "DF-D", "clap = \"4\"\n\n[target.'cfg(unix)'.dependencies]\nclap = { version = \"4\", features = [\"derive\"] }", "4.6.9", "src/lib.rs", src("use clap::Parser;\n", "Parser"), false},
 		{"dev table", "DF-D", "clap = \"4\"\n\n[dev-dependencies]\nclap = { version = \"4\", features = [\"derive\"] }", "4.6.9", "src/lib.rs", src("use clap::Parser;\n", "Parser"), false},
 	}
@@ -333,6 +334,37 @@ pub fn call(c: &Cli) -> u8 {
 		}
 		if claimed != c.claimed {
 			t.Errorf("%q: claimed %v, want %v", c.use, claimed, c.claimed)
+		}
+	}
+}
+
+// TestDeriveFeatureDefault checks row DF-10's manifest forms: the feature
+// reached from `default` through the package's own features, with clap a
+// normal, non-optional dependency named by its key.
+func TestDeriveFeatureDefault(t *testing.T) {
+	parse := func(text string) cargotoml.Table {
+		doc, err := cargotoml.Parse(text)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return doc
+	}
+	for _, c := range []struct {
+		name, manifest string
+		want           bool
+	}{
+		{"default through cli", "[dependencies]\nclap = \"4\"\n[features]\ndefault = [\"cli\"]\ncli = [\"clap/derive\"]\n", true},
+		{"default directly", "[dependencies]\nclap = \"4\"\n[features]\ndefault = [\"clap/derive\"]\n", true},
+		{"weak form", "[dependencies]\nclap = { version = \"4\" }\n[features]\ndefault = [\"cli\"]\ncli = [\"clap?/derive\"]\n", true},
+		{"not from default", "[dependencies]\nclap = \"4\"\n[features]\ndefault = []\ncli = [\"clap/derive\"]\n", false},
+		{"optional dependency", "[dependencies]\nclap = { version = \"4\", optional = true }\n[features]\ndefault = [\"clap/derive\"]\n", false},
+		{"renamed dependency", "[dependencies]\ncli = { version = \"4\", package = \"clap\" }\n[features]\ndefault = [\"cli/derive\"]\n", false},
+		{"other feature", "[dependencies]\nclap = \"4\"\n[features]\ndefault = [\"clap/env\"]\n", false},
+		{"cycle", "[dependencies]\nclap = \"4\"\n[features]\ndefault = [\"a\"]\na = [\"b\"]\nb = [\"a\"]\n", false},
+		{"no features table", "[dependencies]\nclap = \"4\"\n", false},
+	} {
+		if got := deriveFeatureDefault(parse(c.manifest), "clap", []string{"derive"}); got != c.want {
+			t.Errorf("%s: %v, want %v", c.name, got, c.want)
 		}
 	}
 }

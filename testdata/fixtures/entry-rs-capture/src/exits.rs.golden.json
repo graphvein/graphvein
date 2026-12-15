@@ -1,0 +1,979 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Kind": "param",
+          "Names": [
+            "v"
+          ],
+          "Span": [
+            6,
+            9,
+            6,
+            22
+          ],
+          "Type": {
+            "Args": [
+              {
+                "Kind": "type",
+                "Name": "u8"
+              }
+            ],
+            "Kind": "type",
+            "Name": "Option"
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "x"
+          ],
+          "Span": [
+            18,
+            4,
+            18,
+            32
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 4
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "err"
+          ],
+          "Span": [
+            19,
+            4,
+            19,
+            54
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 6
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          6,
+          0,
+          22,
+          1
+        ],
+        [
+          7,
+          19,
+          9,
+          5
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Cond": {
+            "Kind": "ref_call",
+            "Ref": 1
+          },
+          "Kind": "then"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "method",
+            "Name": "is_none",
+            "Object": {
+              "Kind": "ident",
+              "Name": "v"
+            }
+          },
+          "Hash": "sha256:b0691424709d08de0a4047ab319ed5d4e2a74aa9909751dd248ed1a9c76a1a66",
+          "Span": [
+            7,
+            7,
+            7,
+            18
+          ]
+        },
+        {
+          "Block": 1,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "int",
+                "Value": "2"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "process::exit"
+            }
+          },
+          "Hash": "sha256:19b4b95297337c41cefdbd20a6f523cd5ef0443920ef517812dbaf15362b3481",
+          "Span": [
+            8,
+            8,
+            8,
+            24
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "std::process::abort"
+            }
+          },
+          "Hash": "sha256:ca80ecd5676c2d2931819d8dd107cfc84255c284b4bd3745efb8d5018cebad58",
+          "Span": [
+            10,
+            4,
+            10,
+            25
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "present"
+              }
+            ],
+            "Kind": "method",
+            "Name": "expect",
+            "Object": {
+              "Kind": "ident",
+              "Name": "v"
+            }
+          },
+          "Hash": "sha256:e2b96aa3bc22f8fabc0f5b69a0aae22d2f7c672af078657ae5c4e633b8247046",
+          "Span": [
+            18,
+            12,
+            18,
+            31
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "sh"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "std::process::Command::new"
+            }
+          },
+          "Hash": "sha256:5a74e0249f6fe7f0f88c1b93232cabde8ebd48286c202556400f280bfe51bfa3",
+          "Span": [
+            19,
+            14,
+            19,
+            46
+          ]
+        },
+        {
+          "Call": {
+            "Kind": "method",
+            "Name": "exec",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 5
+            }
+          },
+          "Hash": "sha256:2f63e9b428cf7e5b13cd0bde7a7f03eb8af5fccb96ef28e8870dffadfb501d22",
+          "Span": [
+            19,
+            14,
+            19,
+            53
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "int",
+                "Value": "1"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "std::panic::panic_any"
+            }
+          },
+          "Hash": "sha256:b93c8e81607f72b24853c8e5063c27f557cf66267d64743d71e47e7faa1b58a0",
+          "Span": [
+            20,
+            4,
+            20,
+            28
+          ],
+          "Statement": true
+        }
+      ],
+      "Exits": [
+        {
+          "Block": 1,
+          "Kind": "exit",
+          "Name": "process::exit",
+          "Span": [
+            8,
+            8,
+            8,
+            24
+          ]
+        },
+        {
+          "Kind": "exit",
+          "Name": "std::process::abort",
+          "Span": [
+            10,
+            4,
+            10,
+            25
+          ]
+        },
+        {
+          "Kind": "panic",
+          "Name": "panic",
+          "Span": [
+            11,
+            4,
+            11,
+            33
+          ]
+        },
+        {
+          "Kind": "panic",
+          "Name": "unreachable",
+          "Span": [
+            12,
+            4,
+            12,
+            18
+          ]
+        },
+        {
+          "Kind": "panic",
+          "Name": "todo",
+          "Span": [
+            13,
+            4,
+            13,
+            11
+          ]
+        },
+        {
+          "Kind": "panic",
+          "Name": "unimplemented",
+          "Span": [
+            14,
+            4,
+            14,
+            27
+          ]
+        },
+        {
+          "Kind": "assert",
+          "Name": "assert",
+          "Span": [
+            15,
+            4,
+            15,
+            28
+          ]
+        },
+        {
+          "Kind": "assert",
+          "Name": "assert_eq",
+          "Span": [
+            16,
+            4,
+            16,
+            24
+          ]
+        },
+        {
+          "Kind": "debug_assert",
+          "Name": "debug_assert_ne",
+          "Span": [
+            17,
+            4,
+            17,
+            30
+          ]
+        },
+        {
+          "Kind": "unwrap",
+          "Name": "expect",
+          "Span": [
+            18,
+            12,
+            18,
+            31
+          ]
+        },
+        {
+          "Kind": "exit",
+          "Name": "exec",
+          "Span": [
+            19,
+            14,
+            19,
+            53
+          ]
+        },
+        {
+          "Kind": "panic",
+          "Name": "std::panic::panic_any",
+          "Span": [
+            20,
+            4,
+            20,
+            28
+          ]
+        },
+        {
+          "Kind": "panic",
+          "Name": "core::panic",
+          "Span": [
+            21,
+            4,
+            21,
+            29
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2,
+            3
+          ],
+          "Span": [
+            7,
+            4,
+            7,
+            19
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            8,
+            8,
+            8,
+            24
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            10,
+            4,
+            10,
+            25
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            11,
+            4,
+            11,
+            33
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            12,
+            4,
+            12,
+            18
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            13,
+            4,
+            13,
+            11
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            14,
+            4,
+            14,
+            27
+          ]
+        },
+        {
+          "Next": [
+            9
+          ],
+          "Span": [
+            15,
+            4,
+            15,
+            28
+          ]
+        },
+        {
+          "Next": [
+            10
+          ],
+          "Span": [
+            16,
+            4,
+            16,
+            24
+          ]
+        },
+        {
+          "Next": [
+            11
+          ],
+          "Span": [
+            17,
+            4,
+            17,
+            30
+          ]
+        },
+        {
+          "Next": [
+            12
+          ],
+          "Span": [
+            18,
+            4,
+            18,
+            32
+          ]
+        },
+        {
+          "Next": [
+            13
+          ],
+          "Span": [
+            19,
+            4,
+            19,
+            54
+          ]
+        },
+        {
+          "Next": [
+            14
+          ],
+          "Span": [
+            20,
+            4,
+            20,
+            28
+          ]
+        },
+        {
+          "Span": [
+            21,
+            4,
+            21,
+            29
+          ]
+        }
+      ],
+      "Item": 3,
+      "Kind": "function",
+      "Name": "exits",
+      "Params": [
+        {
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "v"
+          },
+          "Span": [
+            6,
+            9,
+            6,
+            22
+          ],
+          "Type": {
+            "Args": [
+              {
+                "Kind": "type",
+                "Name": "u8"
+              }
+            ],
+            "Kind": "type",
+            "Name": "Option"
+          }
+        }
+      ],
+      "Span": [
+        6,
+        0,
+        22,
+        1
+      ],
+      "Uses": [
+        {
+          "Ctx": "recv",
+          "Name": "v",
+          "Span": [
+            7,
+            7,
+            7,
+            8
+          ]
+        },
+        {
+          "Block": 1,
+          "Ctx": "callee",
+          "Name": "process::exit",
+          "Span": [
+            8,
+            8,
+            8,
+            21
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "std::process::abort",
+          "Span": [
+            10,
+            4,
+            10,
+            23
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "v",
+          "Span": [
+            11,
+            22,
+            11,
+            23
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "unwrap",
+          "Span": [
+            11,
+            24,
+            11,
+            30
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "ok",
+          "Span": [
+            15,
+            12,
+            15,
+            14
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "a",
+          "Span": [
+            16,
+            15,
+            16,
+            16
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "b",
+          "Span": [
+            16,
+            20,
+            16,
+            21
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "c",
+          "Span": [
+            17,
+            21,
+            17,
+            22
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "d",
+          "Span": [
+            17,
+            26,
+            17,
+            27
+          ]
+        },
+        {
+          "Ctx": "recv",
+          "Name": "v",
+          "Span": [
+            18,
+            12,
+            18,
+            13
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "std::process::Command::new",
+          "Span": [
+            19,
+            14,
+            19,
+            40
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "std::panic::panic_any",
+          "Span": [
+            20,
+            4,
+            20,
+            25
+          ]
+        }
+      ]
+    }
+  ],
+  "Items": [
+    {
+      "Kind": "use",
+      "Span": [
+        3,
+        0,
+        3,
+        39
+      ],
+      "Use": {
+        "Path": "std::os::unix::process::CommandExt"
+      }
+    },
+    {
+      "Kind": "use",
+      "Span": [
+        4,
+        0,
+        4,
+        17
+      ],
+      "Use": {
+        "Path": "std::process"
+      }
+    },
+    {
+      "Kind": "fn",
+      "Name": "exits",
+      "Record": 1,
+      "Span": [
+        6,
+        0,
+        22,
+        1
+      ]
+    }
+  ],
+  "Lite": true,
+  "Macros": [
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "panic",
+      "Position": "statement",
+      "Read": "std",
+      "Span": [
+        11,
+        4,
+        11,
+        33
+      ],
+      "Tokens": [
+        {
+          "Col": 11,
+          "Kind": "lit",
+          "Line": 11,
+          "Text": "\"boom {}\"",
+          "Value": "boom {}"
+        },
+        {
+          "Kind": "punct",
+          "Text": ","
+        },
+        {
+          "Col": 22,
+          "Kind": "ident",
+          "Line": 11,
+          "Text": "v"
+        },
+        {
+          "Kind": "punct",
+          "Text": "."
+        },
+        {
+          "Col": 24,
+          "Kind": "ident",
+          "Line": 11,
+          "Text": "unwrap"
+        },
+        {
+          "Col": 30,
+          "Kind": "tree",
+          "Line": 11,
+          "Text": "("
+        }
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "unreachable",
+      "Position": "statement",
+      "Read": "std",
+      "Span": [
+        12,
+        4,
+        12,
+        18
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "todo",
+      "Position": "statement",
+      "Read": "std",
+      "Span": [
+        13,
+        4,
+        13,
+        11
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "unimplemented",
+      "Position": "statement",
+      "Read": "std",
+      "Span": [
+        14,
+        4,
+        14,
+        27
+      ],
+      "Tokens": [
+        {
+          "Col": 19,
+          "Kind": "lit",
+          "Line": 14,
+          "Text": "\"later\"",
+          "Value": "later"
+        }
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "assert",
+      "Position": "statement",
+      "Read": "std",
+      "Span": [
+        15,
+        4,
+        15,
+        28
+      ],
+      "Tokens": [
+        {
+          "Col": 12,
+          "Kind": "ident",
+          "Line": 15,
+          "Text": "ok"
+        },
+        {
+          "Col": 14,
+          "Kind": "tree",
+          "Line": 15,
+          "Text": "("
+        },
+        {
+          "Kind": "punct",
+          "Text": ","
+        },
+        {
+          "Col": 18,
+          "Kind": "lit",
+          "Line": 15,
+          "Text": "\"message\"",
+          "Value": "message"
+        }
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "assert_eq",
+      "Position": "statement",
+      "Read": "std",
+      "Span": [
+        16,
+        4,
+        16,
+        24
+      ],
+      "Tokens": [
+        {
+          "Col": 15,
+          "Kind": "ident",
+          "Line": 16,
+          "Text": "a"
+        },
+        {
+          "Col": 16,
+          "Kind": "tree",
+          "Line": 16,
+          "Text": "("
+        },
+        {
+          "Kind": "punct",
+          "Text": ","
+        },
+        {
+          "Col": 20,
+          "Kind": "ident",
+          "Line": 16,
+          "Text": "b"
+        },
+        {
+          "Col": 21,
+          "Kind": "tree",
+          "Line": 16,
+          "Text": "("
+        }
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "debug_assert_ne",
+      "Position": "statement",
+      "Read": "std",
+      "Span": [
+        17,
+        4,
+        17,
+        30
+      ],
+      "Tokens": [
+        {
+          "Col": 21,
+          "Kind": "ident",
+          "Line": 17,
+          "Text": "c"
+        },
+        {
+          "Col": 22,
+          "Kind": "tree",
+          "Line": 17,
+          "Text": "("
+        },
+        {
+          "Kind": "punct",
+          "Text": ","
+        },
+        {
+          "Col": 26,
+          "Kind": "ident",
+          "Line": 17,
+          "Text": "d"
+        },
+        {
+          "Col": 27,
+          "Kind": "tree",
+          "Line": 17,
+          "Text": "("
+        }
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "core::panic",
+      "Position": "statement",
+      "Read": "std",
+      "Span": [
+        21,
+        4,
+        21,
+        29
+      ],
+      "Tokens": [
+        {
+          "Col": 17,
+          "Kind": "lit",
+          "Line": 21,
+          "Text": "\"qualified\"",
+          "Value": "qualified"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,449 @@
+[
+  {
+    "base": "none",
+    "identity": "client_call:custom-alias/src/routes/%2Bpage.ts#load.GET%20BOTH",
+    "paths": [
+      {
+        "candidate_count": 0,
+        "candidates": [
+          "route:backend/main.py#GET%20%2Fapi%2Fv1%2Fboth"
+        ],
+        "conditional": false,
+        "match": "exact",
+        "origin": null,
+        "resolution": "constant",
+        "status": "linked",
+        "template": "/api/v1/both"
+      }
+    ],
+    "status": "linked"
+  },
+  {
+    "base": "none",
+    "identity": "client_call:custom-alias/src/routes/%2Bpage.ts#load.GET%20ITEMS",
+    "paths": [
+      {
+        "candidate_count": 0,
+        "candidates": [
+          "route:backend/main.py#GET%20%2Fapi%2Fv1%2Fitems"
+        ],
+        "conditional": false,
+        "match": "exact",
+        "origin": null,
+        "resolution": "constant",
+        "status": "linked",
+        "template": "/api/v1/items"
+      }
+    ],
+    "status": "linked"
+  },
+  {
+    "base": "none",
+    "identity": "client_call:custom-alias/src/routes/%2Bpage.ts#load.GET%20LIB",
+    "paths": [
+      {
+        "candidate_count": 0,
+        "candidates": [
+          "route:backend/main.py#GET%20%2Fapi%2Fv1%2Flib"
+        ],
+        "conditional": false,
+        "match": "exact",
+        "origin": null,
+        "resolution": "constant",
+        "status": "linked",
+        "template": "/api/v1/lib"
+      }
+    ],
+    "status": "linked"
+  },
+  {
+    "base": "none",
+    "identity": "client_call:custom-alias/src/routes/%2Bpage.ts#load.GET%20ORDERS",
+    "paths": [
+      {
+        "candidate_count": 0,
+        "candidates": [
+          "route:backend/main.py#GET%20%2Fapi%2Fv1%2Forders"
+        ],
+        "conditional": false,
+        "match": "exact",
+        "origin": null,
+        "resolution": "constant",
+        "status": "linked",
+        "template": "/api/v1/orders"
+      }
+    ],
+    "status": "linked"
+  },
+  {
+    "base": "none",
+    "identity": "client_call:custom-alias/src/routes/%2Bpage.ts#load.GET%20STAR",
+    "paths": [
+      {
+        "candidate_count": 0,
+        "candidates": [
+          "route:backend/main.py#GET%20%2Fapi%2Fv1%2Fstar"
+        ],
+        "conditional": false,
+        "match": "exact",
+        "origin": null,
+        "resolution": "constant",
+        "status": "linked",
+        "template": "/api/v1/star"
+      }
+    ],
+    "status": "linked"
+  },
+  {
+    "base": "none",
+    "identity": "client_call:custom-alias/src/routes/%2Bpage.ts#load.GET%20TAGS",
+    "paths": [
+      {
+        "candidate_count": 0,
+        "candidates": [
+          "route:backend/main.py#GET%20%2Fapi%2Fv1%2Ftags"
+        ],
+        "conditional": false,
+        "match": "exact",
+        "origin": null,
+        "resolution": "constant",
+        "status": "linked",
+        "template": "/api/v1/tags"
+      }
+    ],
+    "status": "linked"
+  },
+  {
+    "base": "none",
+    "identity": "client_call:custom-files/app/routes/%2Bpage.ts#load.GET%20LIB",
+    "paths": [
+      {
+        "candidate_count": 0,
+        "candidates": [
+          "route:backend/main.py#GET%20%2Fapi%2Fv1%2Flib"
+        ],
+        "conditional": false,
+        "match": "exact",
+        "origin": null,
+        "resolution": "constant",
+        "status": "linked",
+        "template": "/api/v1/lib"
+      }
+    ],
+    "status": "linked"
+  },
+  {
+    "base": "none",
+    "identity": "client_call:custom-lib/src/routes/%2Bpage.js#load.GET%20%60%24%7BAPI%7D%2Fshared%2Fping%60",
+    "paths": [
+      {
+        "candidate_count": 0,
+        "candidates": [
+          "route:backend/main.py#GET%20%2Fapi%2Fv1%2Fshared%2Fping"
+        ],
+        "conditional": false,
+        "match": "exact",
+        "origin": null,
+        "resolution": "constant",
+        "status": "linked",
+        "template": "/api/v1/shared/ping"
+      }
+    ],
+    "status": "linked"
+  },
+  {
+    "base": "none",
+    "identity": "client_call:default/src/lib/apis/index.ts#getUsers.GET%20%60%24%7BWEBUI_API_BASE_URL%7D%2Fusers%2F%60",
+    "paths": [
+      {
+        "candidate_count": 0,
+        "candidates": [
+          "route:backend/main.py#GET%20%2Fapi%2Fv1%2Fusers%2F"
+        ],
+        "conditional": false,
+        "match": "exact",
+        "origin": null,
+        "resolution": "evaluated",
+        "status": "linked",
+        "template": "/api/v1/users",
+        "trailing_slash": true
+      }
+    ],
+    "status": "linked"
+  },
+  {
+    "base": "unresolved",
+    "identity": "client_call:computed/src/routes/%2Bpage.ts#load.DYNAMIC%20ITEMS",
+    "paths": [
+      {
+        "candidate_count": 0,
+        "candidates": [],
+        "conditional": false,
+        "match": null,
+        "origin": null,
+        "resolution": "literal",
+        "status": "dynamic",
+        "template": null
+      }
+    ],
+    "status": "dynamic"
+  },
+  {
+    "base": "unresolved",
+    "identity": "client_call:computed/src/routes/%2Bpage.ts#load.DYNAMIC%20LIB",
+    "paths": [
+      {
+        "candidate_count": 0,
+        "candidates": [],
+        "conditional": false,
+        "match": null,
+        "origin": null,
+        "resolution": "literal",
+        "status": "dynamic",
+        "template": null
+      }
+    ],
+    "status": "dynamic"
+  },
+  {
+    "base": "unresolved",
+    "identity": "client_call:kit3/src/routes/%2Bpage.ts#load.DYNAMIC%20LIB",
+    "paths": [
+      {
+        "candidate_count": 0,
+        "candidates": [],
+        "conditional": false,
+        "match": null,
+        "origin": null,
+        "resolution": "literal",
+        "status": "dynamic",
+        "template": null
+      }
+    ],
+    "status": "dynamic"
+  },
+  {
+    "base": "unresolved",
+    "identity": "client_call:unpinned/src/routes/%2Bpage.ts#load.DYNAMIC%20LIB",
+    "paths": [
+      {
+        "candidate_count": 0,
+        "candidates": [],
+        "conditional": false,
+        "match": null,
+        "origin": null,
+        "resolution": "literal",
+        "status": "dynamic",
+        "template": null
+      }
+    ],
+    "status": "dynamic"
+  },
+  {
+    "base": "unresolved",
+    "identity": "client_call:vite-options/src/routes/%2Bpage.ts#load.DYNAMIC%20LIB",
+    "paths": [
+      {
+        "candidate_count": 0,
+        "candidates": [],
+        "conditional": false,
+        "match": null,
+        "origin": null,
+        "resolution": "literal",
+        "status": "dynamic",
+        "template": null
+      }
+    ],
+    "status": "dynamic"
+  },
+  {
+    "code": "sveltekit_config_unread",
+    "file": "computed/package.json",
+    "message": "SvelteKit's generated configuration is not read (computed/svelte.config.js: a spread may set any key): imports through $lib and kit.alias stay unresolved"
+  },
+  {
+    "code": "sveltekit_config_unread",
+    "file": "kit3/package.json",
+    "message": "SvelteKit's generated configuration is not read (kit3/package-lock.json locks @sveltejs/kit 3.1.1, outside the audited releases 2.0.0 to 2.70.4): imports through $lib and kit.alias stay unresolved"
+  },
+  {
+    "code": "sveltekit_config_unread",
+    "file": "unpinned/package.json",
+    "message": "SvelteKit's generated configuration is not read (no locked @sveltejs/kit version: no lockfile beside the package or above it): imports through $lib and kit.alias stay unresolved"
+  },
+  {
+    "code": "sveltekit_config_unread",
+    "file": "vite-options/package.json",
+    "message": "SvelteKit's generated configuration is not read (vite-options/vite.config.ts: the vite config passes options to sveltekit()): imports through $lib and kit.alias stay unresolved"
+  },
+  {
+    "code": "ts_structure_unread",
+    "file": "computed/src/routes/+page.ts",
+    "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (config_unread=2)"
+  },
+  {
+    "code": "ts_structure_unread",
+    "file": "default/vite.config.ts",
+    "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=1)"
+  },
+  {
+    "code": "ts_structure_unread",
+    "file": "kit3/src/routes/+page.ts",
+    "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (config_unread=1)"
+  },
+  {
+    "code": "ts_structure_unread",
+    "file": "unpinned/src/routes/+page.ts",
+    "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (config_unread=1)"
+  },
+  {
+    "code": "ts_structure_unread",
+    "file": "vite-options/src/routes/+page.ts",
+    "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (config_unread=1)"
+  },
+  {
+    "code": "ts_structure_unread",
+    "file": "vite-options/vite.config.ts",
+    "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (config_unread=2)"
+  },
+  {
+    "confidence": 0.9,
+    "kind": "calls_route",
+    "provenance": "inferred",
+    "source": "client_call:custom-alias/src/routes/%2Bpage.ts#load.GET%20BOTH",
+    "target": "route:backend/main.py#GET%20%2Fapi%2Fv1%2Fboth"
+  },
+  {
+    "confidence": 0.9,
+    "kind": "calls_route",
+    "provenance": "inferred",
+    "source": "client_call:custom-alias/src/routes/%2Bpage.ts#load.GET%20ITEMS",
+    "target": "route:backend/main.py#GET%20%2Fapi%2Fv1%2Fitems"
+  },
+  {
+    "confidence": 0.9,
+    "kind": "calls_route",
+    "provenance": "inferred",
+    "source": "client_call:custom-alias/src/routes/%2Bpage.ts#load.GET%20LIB",
+    "target": "route:backend/main.py#GET%20%2Fapi%2Fv1%2Flib"
+  },
+  {
+    "confidence": 0.9,
+    "kind": "calls_route",
+    "provenance": "inferred",
+    "source": "client_call:custom-alias/src/routes/%2Bpage.ts#load.GET%20ORDERS",
+    "target": "route:backend/main.py#GET%20%2Fapi%2Fv1%2Forders"
+  },
+  {
+    "confidence": 0.9,
+    "kind": "calls_route",
+    "provenance": "inferred",
+    "source": "client_call:custom-alias/src/routes/%2Bpage.ts#load.GET%20STAR",
+    "target": "route:backend/main.py#GET%20%2Fapi%2Fv1%2Fstar"
+  },
+  {
+    "confidence": 0.9,
+    "kind": "calls_route",
+    "provenance": "inferred",
+    "source": "client_call:custom-alias/src/routes/%2Bpage.ts#load.GET%20TAGS",
+    "target": "route:backend/main.py#GET%20%2Fapi%2Fv1%2Ftags"
+  },
+  {
+    "confidence": 0.9,
+    "kind": "calls_route",
+    "provenance": "inferred",
+    "source": "client_call:custom-files/app/routes/%2Bpage.ts#load.GET%20LIB",
+    "target": "route:backend/main.py#GET%20%2Fapi%2Fv1%2Flib"
+  },
+  {
+    "confidence": 0.9,
+    "kind": "calls_route",
+    "provenance": "inferred",
+    "source": "client_call:custom-lib/src/routes/%2Bpage.js#load.GET%20%60%24%7BAPI%7D%2Fshared%2Fping%60",
+    "target": "route:backend/main.py#GET%20%2Fapi%2Fv1%2Fshared%2Fping"
+  },
+  {
+    "confidence": 0.9,
+    "kind": "calls_route",
+    "provenance": "inferred",
+    "source": "client_call:default/src/lib/apis/index.ts#getUsers.GET%20%60%24%7BWEBUI_API_BASE_URL%7D%2Fusers%2F%60",
+    "target": "route:backend/main.py#GET%20%2Fapi%2Fv1%2Fusers%2F"
+  },
+  {
+    "confidence": 1,
+    "kind": "imports",
+    "provenance": "fact",
+    "source": "file:custom-alias/src/routes/%2Bpage.ts#custom-alias%2Fsrc%2Froutes%2F%2Bpage.ts",
+    "target": "file:custom-alias/src/api/index.ts#custom-alias%2Fsrc%2Fapi%2Findex.ts"
+  },
+  {
+    "confidence": 1,
+    "kind": "imports",
+    "provenance": "fact",
+    "source": "file:custom-alias/src/routes/%2Bpage.ts#custom-alias%2Fsrc%2Froutes%2F%2Bpage.ts",
+    "target": "file:custom-alias/src/both-star/deep.ts#custom-alias%2Fsrc%2Fboth-star%2Fdeep.ts"
+  },
+  {
+    "confidence": 1,
+    "kind": "imports",
+    "provenance": "fact",
+    "source": "file:custom-alias/src/routes/%2Bpage.ts#custom-alias%2Fsrc%2Froutes%2F%2Bpage.ts",
+    "target": "file:custom-alias/src/both/index.ts#custom-alias%2Fsrc%2Fboth%2Findex.ts"
+  },
+  {
+    "confidence": 1,
+    "kind": "imports",
+    "provenance": "fact",
+    "source": "file:custom-alias/src/routes/%2Bpage.ts#custom-alias%2Fsrc%2Froutes%2F%2Bpage.ts",
+    "target": "file:custom-alias/src/lib/index.ts#custom-alias%2Fsrc%2Flib%2Findex.ts"
+  },
+  {
+    "confidence": 1,
+    "kind": "imports",
+    "provenance": "fact",
+    "source": "file:custom-alias/src/routes/%2Bpage.ts#custom-alias%2Fsrc%2Froutes%2F%2Bpage.ts",
+    "target": "file:custom-alias/src/settings.ts#custom-alias%2Fsrc%2Fsettings.ts"
+  },
+  {
+    "confidence": 1,
+    "kind": "imports",
+    "provenance": "fact",
+    "source": "file:custom-alias/src/routes/%2Bpage.ts#custom-alias%2Fsrc%2Froutes%2F%2Bpage.ts",
+    "target": "file:custom-alias/src/utils/paths.ts#custom-alias%2Fsrc%2Futils%2Fpaths.ts"
+  },
+  {
+    "confidence": 1,
+    "kind": "imports",
+    "provenance": "fact",
+    "source": "file:custom-files/app/routes/%2Bpage.ts#custom-files%2Fapp%2Froutes%2F%2Bpage.ts",
+    "target": "file:custom-files/app/lib/index.ts#custom-files%2Fapp%2Flib%2Findex.ts"
+  },
+  {
+    "confidence": 1,
+    "kind": "imports",
+    "provenance": "fact",
+    "source": "file:custom-lib/src/routes/%2Bpage.js#custom-lib%2Fsrc%2Froutes%2F%2Bpage.js",
+    "target": "file:custom-lib/src/shared/constants.js#custom-lib%2Fsrc%2Fshared%2Fconstants.js"
+  },
+  {
+    "confidence": 1,
+    "kind": "imports",
+    "provenance": "fact",
+    "source": "file:default/src/lib/apis/index.ts#default%2Fsrc%2Flib%2Fapis%2Findex.ts",
+    "target": "file:default/src/lib/constants.ts#default%2Fsrc%2Flib%2Fconstants.ts"
+  },
+  {
+    "confidence": 1,
+    "kind": "imports",
+    "provenance": "fact",
+    "source": "file:default/src/routes/%2Bpage.ts#default%2Fsrc%2Froutes%2F%2Bpage.ts",
+    "target": "file:default/src/lib/apis/index.ts#default%2Fsrc%2Flib%2Fapis%2Findex.ts"
+  },
+  {
+    "confidence": 1,
+    "kind": "imports",
+    "provenance": "fact",
+    "source": "file:default/tests/users.test.ts#default%2Ftests%2Fusers.test.ts",
+    "target": "file:default/src/lib/constants.ts#default%2Fsrc%2Flib%2Fconstants.ts"
+  }
+]

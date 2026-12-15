@@ -1,0 +1,11 @@
+[package]
+name = "r0-revers3-a10-hy"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+pmac = { path = "pmac", package = "pmac-revers3-a10-hy" }
+
+[workspace]

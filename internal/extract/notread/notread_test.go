@@ -219,9 +219,9 @@ func TestNotReadForms(t *testing.T) {
 		// (Revision 4: Go's and TypeScript's are read, so their manifests
 		// declare none).
 		{"npm cli and mcp", "package.json", `{"dependencies":{"commander":"15","yargs":"18","@modelcontextprotocol/sdk":"1","commander-plus":"1"},"devDependencies":{"@commander-js/extra-typings":"15","@modelcontextprotocol/server":"2"}}`, nil},
-		{"python cli and mcp", "pyproject.toml", "[project]\nname='p'\ndependencies=['mcp[cli]>=1.2', 'Click>=8', 'typer']\n[dependency-groups]\ndev=['FastMCP_Slim']\n[tool.poetry.dependencies]\nfastmcp='2'\nclick-plugins='1'\n", []string{"click", "fastmcp", "fastmcp-slim", "mcp", "typer"}},
+		{"python cli and mcp", "pyproject.toml", "[project]\nname='p'\ndependencies=['mcp[cli]>=1.2', 'Click>=8', 'typer']\n[dependency-groups]\ndev=['FastMCP_Slim']\n[tool.poetry.dependencies]\nfastmcp='2'\nclick-plugins='1'\n", nil},
 		{"go cli and mcp", "go.mod", "module m\nrequire (\n\tgithub.com/spf13/cobra v1.10.2\n\tgithub.com/spf13/cobra-cli v1.3.0\n\tgithub.com/modelcontextprotocol/go-sdk v1.9.0\n\tgithub.com/mark3labs/mcp-go v1.7.0 // indirect\n)\nrequire github.com/mark3labs/mcp-go/v2 v2.0.0\n", nil},
-		{"cargo cli and mcp", "Cargo.toml", "[package]\nname='c'\n[dependencies]\nclap='4'\nclap-verbosity-flag='3'\nrmcp='0.8'\n[dev-dependencies]\nclap_builder='4'\nm = { package = 'rmcp-macros' }\n[build-dependencies]\nclap_derive='4'\n", []string{"clap", "clap_builder", "clap_derive", "rmcp", "rmcp-macros"}},
+		{"cargo cli and mcp", "Cargo.toml", "[package]\nname='c'\n[dependencies]\nstructopt='0.3'\nclap='4'\nclap-verbosity-flag='3'\nrust-mcp-sdk='0.8'\nrmcp='0.8'\n[dev-dependencies]\nbpaf='0.9'\nm = { package = 'lexopt' }\n[build-dependencies]\npico-args='0.5'\n", []string{"bpaf", "lexopt", "pico-args", "rust-mcp-sdk", "structopt"}},
 		{"other files", "setup.py", "install_requires=['flask']", nil},
 		{"pom", "pom.xml", "<artifactId>spring-boot-starter-web</artifactId>", nil},
 	}

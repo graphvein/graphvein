@@ -1,0 +1,136 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "main"
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            21
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          4,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "main"
+            }
+          },
+          "Hash": "sha256:ea1a0f9102305e02f12ac58acc01ab6365ca5bb5e56e25b917139808b9c932c1",
+          "Span": [
+            3,
+            0,
+            3,
+            6
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            1,
+            21
+          ]
+        },
+        {
+          "Span": [
+            3,
+            0,
+            3,
+            6
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        4,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "main",
+          "Span": [
+            1,
+            0,
+            1,
+            21
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "main",
+          "Span": [
+            3,
+            0,
+            3,
+            4
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "main",
+  "Imports": [
+    {
+      "Func": 1,
+      "Kind": "from",
+      "Level": 1,
+      "Module": ".cli",
+      "Names": [
+        {
+          "Local": "main",
+          "Name": "main"
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        1,
+        21
+      ]
+    }
+  ],
+  "Main": true
+}

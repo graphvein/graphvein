@@ -30,6 +30,8 @@ type Config struct {
 	IDECustom bool
 	Egress    Egress
 	Clients   Clients
+	// Routes holds the routes declarations (routes.prefixes, ADR 0108).
+	Routes Routes
 	// Changes holds the change journal limits.
 	Changes Changes
 	// UI holds the web UI defaults (T025b); a browser's choice wins.
@@ -130,6 +132,12 @@ func decode(path string, f io.Reader) (Config, error) {
 		case "clients":
 			var err error
 			c.Clients, err = decodeClients(value)
+			if err != nil {
+				return fail(value.Line, err.Error())
+			}
+		case "routes":
+			var err error
+			c.Routes, err = decodeRoutes(value)
 			if err != nil {
 				return fail(value.Line, err.Error())
 			}

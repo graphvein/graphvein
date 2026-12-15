@@ -1,0 +1,272 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Func": 2,
+          "Kind": "function",
+          "Names": [
+            "main"
+          ],
+          "Span": [
+            1,
+            0,
+            2,
+            12
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          7,
+          0
+        ],
+        [
+          5,
+          0,
+          6,
+          28
+        ],
+        [
+          6,
+          4,
+          6,
+          28
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Cond": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "__main__"
+              },
+              {
+                "Kind": "ident",
+                "Name": "__name__"
+              }
+            ],
+            "Kind": "compare",
+            "Name": "=="
+          },
+          "Kind": "if"
+        },
+        {
+          "Kind": "then",
+          "Parent": 1
+        }
+      ],
+      "Calls": [
+        {
+          "Block": 2,
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ref",
+                "Ref": 2
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "SystemExit"
+            }
+          },
+          "Hash": "sha256:e777ded109c8cba056ed38a7c1915eab90541c9282d4188de5f302b02ead12d8",
+          "Span": [
+            6,
+            10,
+            6,
+            28
+          ]
+        },
+        {
+          "Block": 2,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "main"
+            }
+          },
+          "Hash": "sha256:ea1a0f9102305e02f12ac58acc01ab6365ca5bb5e56e25b917139808b9c932c1",
+          "Span": [
+            6,
+            21,
+            6,
+            27
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            1,
+            0,
+            2,
+            12
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            5,
+            0,
+            6,
+            4
+          ]
+        },
+        {
+          "Span": [
+            6,
+            4,
+            6,
+            28
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Raises": [
+        {
+          "Block": 2,
+          "Kind": "raise",
+          "Span": [
+            6,
+            4,
+            6,
+            28
+          ],
+          "Value": {
+            "Kind": "ref",
+            "Ref": 1
+          }
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        7,
+        0
+      ],
+      "Uses": [
+        {
+          "Block": 1,
+          "Ctx": "compare",
+          "Name": "__name__",
+          "Span": [
+            5,
+            17,
+            5,
+            25
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "callee",
+          "Name": "SystemExit",
+          "Span": [
+            6,
+            10,
+            6,
+            20
+          ]
+        },
+        {
+          "Block": 2,
+          "Ctx": "callee",
+          "Name": "main",
+          "Span": [
+            6,
+            21,
+            6,
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "BlockSpans": [
+        [
+          2,
+          4,
+          2,
+          12
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            2,
+            4,
+            2,
+            12
+          ]
+        }
+      ],
+      "Kind": "function",
+      "Name": "main",
+      "Parent": 1,
+      "Returns": [
+        {
+          "Span": [
+            2,
+            4,
+            2,
+            12
+          ],
+          "Value": {
+            "Kind": "number",
+            "Value": "0"
+          }
+        }
+      ],
+      "Span": [
+        1,
+        0,
+        2,
+        12
+      ],
+      "Use": "declared"
+    }
+  ],
+  "Gate": "guard",
+  "Guard": true
+}

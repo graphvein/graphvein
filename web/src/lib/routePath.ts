@@ -114,7 +114,15 @@ export const PATH_ASSUMPTION_TEXT: Record<string, string> = {
   "GR-V5": "the path is served through a wrapper not proven to keep it: assumes the wrapper passes the request on unchanged",
   "RO-V1": "a mount at an unknown prefix may answer first: assumes the mount added before the route, whose prefix the code does not read, does not take this path",
   "RO-V2": "a mounted app's catch-all may answer first: assumes the app or router mounted earlier below this path's prefix passes the request on",
+  // Declared route prefixes (ADR 0108): the server's routes.PathAssumptionText.
+  user_declared_route_prefix: "declared by you in graphvein.yaml (routes.prefixes): the hop above this route adds the declared prefix; Graphvein did not read it from the code",
+  user_declared_route_prefix_shadowing: "another pattern beside the declared hop may answer this path first: Graphvein could not check the routers beside the hop without its prefix",
 };
+
+/** declaredPath reports a path entry placed by a declared route prefix. */
+export function declaredPath(a: PathAssumptions): boolean {
+  return a.ids.includes("user_declared_route_prefix");
+}
 
 /** PathAssumptions are the assumptions one stored full path rests on, with
  * what they name (wrappers, earlier mounts). */

@@ -146,6 +146,30 @@ script's Wilson function:
 The hidden-call bounds are 170 / (172 + 2), 25 / (27 + 61) and
 28 / (81 + 4).
 
+## Re-measurement at extractors-69
+
+Method. The three corpora were indexed at their pins as at extractors-68
+(fresh store, `graphvein index --repository <corpus> .` from the corpus
+root, no `graphvein.yaml`), with extractor version `extractors-69` (the
+v0.4.1 integration), and every stored `calls_route` edge and every unlinked
+production client call exported with `scripts/linkprecision/link_precision.py`
+and compared with the `-extractors-68` data files. Index exit 0 for all
+three; each corpus checkout was clean after the runs; no corpus code was
+executed.
+
+Result: the 766 adjudicated links (langflow 567, owncast 25, seerr 174) are
+all present, each with the same call, route, tier, template and every
+other exported field, so 766 of 766 stays correct. What is new lies
+outside the extractors-68 sample, which counted the TypeScript client
+links: langflow gains 372 Python `requests` links (documentation examples
+linked by the in-repository documentation rules of the outbound HTTP
+contract) and 205 unlinked Python calls; owncast 11 unlinked Go `net/http`
+calls. Eight seerr server calls that were unlinked (anime-lists, Pushbullet,
+Pushover, `www.google.com`) are now calls to external systems, their
+files proven server-side through the import graph; every other unlinked
+call keeps its status and templates. The new Python links have not been
+adjudicated; the figures on this page cover the TypeScript links only.
+
 ## Re-measurement at extractors-68
 
 Method. The three corpora were indexed at their pins the same way as at

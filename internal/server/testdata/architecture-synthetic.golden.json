@@ -82,7 +82,85 @@
     },
     {
       "counts": {
+        "client_calls": 1,
+        "client_wrapper_calls": 0,
+        "files": 2,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 0,
+        "routes": 1,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "pay",
+      "frameworks": [
+        "flask"
+      ],
+      "hidden_by": null,
+      "id": "pay",
+      "kinds": [
+        "server"
+      ],
+      "manifests": [],
+      "markers": [
+        {
+          "file": "deploy/compose.yml",
+          "kind": "compose_service",
+          "label": "compose service pay (deploy/compose.yml)",
+          "row": "CD3"
+        }
+      ],
+      "name": "pay",
+      "reason": "no package manifest; Compose service pay (deploy/compose.yml) builds from this folder",
+      "rows": [
+        "CK1"
+      ],
+      "state": "deploy_service",
+      "visibility": "shown"
+    },
+    {
+      "counts": {
         "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 1,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 0,
+        "routes": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "queue",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "queue",
+      "kinds": [
+        "deploy_service"
+      ],
+      "manifests": [],
+      "markers": [
+        {
+          "file": "deploy/compose.yml",
+          "kind": "compose_service",
+          "label": "compose service worker (deploy/compose.yml)",
+          "row": "CD3"
+        }
+      ],
+      "name": "worker",
+      "reason": "no package manifest; Compose service worker (deploy/compose.yml) builds from this folder",
+      "rows": [
+        "CK12"
+      ],
+      "state": "deploy_service",
+      "visibility": "shown"
+    },
+    {
+      "counts": {
+        "client_calls": 2,
         "client_wrapper_calls": 0,
         "files": 6,
         "ipc_calls": 0,
@@ -178,7 +256,7 @@
     },
     {
       "counts": {
-        "client_calls": 5,
+        "client_calls": 6,
         "client_wrapper_calls": 0,
         "files": 2,
         "ipc_calls": 2,
@@ -385,6 +463,50 @@
       "target": "svc"
     }
   ],
+  "external_systems": [
+    {
+      "callers": [
+        {
+          "calls": 1,
+          "component": "svc",
+          "facts": 1,
+          "inferred": 0,
+          "weakest": 0
+        },
+        {
+          "calls": 1,
+          "component": "ui",
+          "facts": 0,
+          "inferred": 1,
+          "weakest": 0.3
+        }
+      ],
+      "calls": 2,
+      "facts": 1,
+      "host": "api.github.com",
+      "id": "external:api.github.com",
+      "inferred": 1,
+      "row": "CE9"
+    },
+    {
+      "callers": [
+        {
+          "calls": 1,
+          "component": "svc",
+          "facts": 0,
+          "inferred": 1,
+          "weakest": 0.9
+        }
+      ],
+      "calls": 1,
+      "declared": 1,
+      "facts": 0,
+      "host": "declared: MAILER_URL",
+      "id": "external:declared: MAILER_URL",
+      "inferred": 1,
+      "row": "CE9"
+    }
+  ],
   "frameworks_not_read": {
     "frameworks": [],
     "known": false,
@@ -423,6 +545,63 @@
     "links_out": 0
   },
   "links": [
+    {
+      "back_count": 0,
+      "by_kind": {
+        "calls_route": 1
+      },
+      "cells": {
+        "auth": {
+          "rows": [
+            "AAD"
+          ],
+          "source": "unknown: no stored auth form covers these routes",
+          "state": "unknown",
+          "value": "auth ?"
+        },
+        "protocol": {
+          "rows": [
+            "AP1"
+          ],
+          "source": "proven: route and client-call facts",
+          "state": "proven",
+          "value": "HTTP"
+        },
+        "tls": {
+          "rows": [
+            "ATD",
+            "AT2"
+          ],
+          "source": "unknown: transport security comes from deployment; no deploy config proves this hop; svc has ingress TLS as configured in deploy/compose.deploy.yml, deploy/compose.yml (see the component), not proven for this hop",
+          "state": "unknown",
+          "value": "TLS ?"
+        }
+      },
+      "count": 1,
+      "family": "http",
+      "id": "http:pay-\u003esvc",
+      "members": [
+        {
+          "auth": "auth ?",
+          "method": "GET",
+          "path": "/x",
+          "source": "client_call:pay/app.py#pay.GET%20%2Fx",
+          "target": "route:svc/src/server.ts#GET%20%2Fx",
+          "tier": "inferred 0.3"
+        }
+      ],
+      "methods": [
+        "GET"
+      ],
+      "origins": [],
+      "row": "CE1",
+      "source": "pay",
+      "target": "svc",
+      "tiers": {
+        "inferred 0.3": 1
+      },
+      "weakest": "inferred 0.3"
+    },
     {
       "back_count": 0,
       "by_kind": {

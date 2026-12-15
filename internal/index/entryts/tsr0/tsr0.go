@@ -492,3 +492,22 @@ func presence(label string, conditional, changed, unproven, errored, constrained
 	}
 	return nil
 }
+
+// Presence is presence for the other language families' round 0
+// (internal/index/entrypy): the same rule on where a claim is served.
+func Presence(label string, conditional, changed, unproven, errored, constrained bool, served, absent, quiet, panicked int) []string {
+	return presence(label, conditional, changed, unproven, errored, constrained, served, absent, quiet, panicked)
+}
+
+// BreaksAllowed reports an inferred claim naming an assumption the
+// allowed breaks list (the other language families' round 0).
+func BreaksAllowed(allowed []string, n contract.Node) bool {
+	var p Probe
+	p.Allowed.Breaks = allowed
+	return breaksAllowed(p, n)
+}
+
+// PremiseAllowed reports allowed breaks naming the standing premise EP-1.
+func PremiseAllowed(allowed []string) bool {
+	return slices.Contains(allowed, entry.Premise.ID)
+}

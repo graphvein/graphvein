@@ -1,0 +1,349 @@
+{
+  "calls": [
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V18"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:svc_b/main.py#GET%20%2Fb%2Fitems"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://10.0.0.7:8002",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V18"
+              ],
+              "assumption_texts": [
+                "port `8002` on `10.0.0.7` is served by service `svc_b`, which listens on it per `svc_b/main.py`, and no other program on that machine uses it"
+              ],
+              "endpoint": "svc_b",
+              "identity": "local_listener",
+              "row": "SI-15"
+            },
+            "status": "linked",
+            "template": "/b/items"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V18"
+          ],
+          "assumption_texts": [
+            "port `8002` on `10.0.0.7` is served by service `svc_b`, which listens on it per `svc_b/main.py`, and no other program on that machine uses it"
+          ],
+          "endpoint": "svc_b",
+          "identity": "local_listener",
+          "row": "SI-15"
+        },
+        "status": "linked",
+        "url_expression": "\"http://10.0.0.7:8002/b/items\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:svc_b/main.py#GET%20%2Fb%2Fitems"
+        }
+      ],
+      "identity": "client_call:svc_a/main.py#ping.GET%20%22http%3A%2F%2F10.0.0.7%3A8002%2Fb%2Fitems%22",
+      "line": 16
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V18"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:svc_b/main.py#GET%20%2Fb%2Fitems"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://localhost:8002",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V18"
+              ],
+              "assumption_texts": [
+                "port `8002` on `localhost` is served by service `svc_b`, which listens on it per `svc_b/main.py`, and no other program on that machine uses it"
+              ],
+              "endpoint": "svc_b",
+              "identity": "local_listener",
+              "row": "SI-15"
+            },
+            "status": "linked",
+            "template": "/b/items"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V18"
+          ],
+          "assumption_texts": [
+            "port `8002` on `localhost` is served by service `svc_b`, which listens on it per `svc_b/main.py`, and no other program on that machine uses it"
+          ],
+          "endpoint": "svc_b",
+          "identity": "local_listener",
+          "row": "SI-15"
+        },
+        "status": "linked",
+        "url_expression": "\"http://localhost:8002/b/items\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:svc_b/main.py#GET%20%2Fb%2Fitems"
+        }
+      ],
+      "identity": "client_call:svc_a/main.py#ping.GET%20%22http%3A%2F%2Flocalhost%3A8002%2Fb%2Fitems%22",
+      "line": 14
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "form": "literal_absolute",
+            "match": null,
+            "origin": "http://localhost:8003",
+            "resolution": "evaluated",
+            "service_identity": {
+              "candidates": [
+                "svc_a",
+                "svc_b",
+                "svc_c",
+                "svc_d"
+              ],
+              "reason": "local_port_not_unique",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "template": "/c",
+            "unplaced_reason": "local_port_not_unique"
+          }
+        ],
+        "service_identity": {
+          "candidates": [
+            "svc_a",
+            "svc_b",
+            "svc_c",
+            "svc_d"
+          ],
+          "reason": "local_port_not_unique",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "local_port_not_unique",
+        "url_expression": "\"http://localhost:8003/c\"",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:svc_a/main.py#ping.GET%20%22http%3A%2F%2Flocalhost%3A8003%2Fc%22",
+      "line": 20
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "form": "literal_absolute",
+            "match": null,
+            "origin": "http://printer.local:8004",
+            "resolution": "evaluated",
+            "service_identity": {
+              "candidates": [
+                "svc_c",
+                "svc_d"
+              ],
+              "reason": "local_port_not_unique",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "template": "/status",
+            "unplaced_reason": "local_port_not_unique"
+          }
+        ],
+        "service_identity": {
+          "candidates": [
+            "svc_c",
+            "svc_d"
+          ],
+          "reason": "local_port_not_unique",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "local_port_not_unique",
+        "url_expression": "\"http://printer.local:8004/status\"",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:svc_a/main.py#ping.GET%20%22http%3A%2F%2Fprinter.local%3A8004%2Fstatus%22",
+      "line": 22
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "B_URL",
+        "base_env_default": "http://localhost:8002",
+        "base_expression": "os.getenv(\"B_URL\", \"http://localhost:8002\")",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V18",
+              "SI-V3"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:svc_b/main.py#GET%20%2Fb%2Fitems"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V18",
+                "SI-V3"
+              ],
+              "assumption_texts": [
+                "port `8002` on `localhost` is served by service `svc_b`, which listens on it per `svc_b/main.py`, and no other program on that machine uses it",
+                "the environment variable `B_URL` is unset where `svc_a/main.py` runs, so the default `localhost` names service `svc_b`"
+              ],
+              "endpoint": "svc_b",
+              "identity": "local_listener",
+              "row": "SI-15"
+            },
+            "status": "linked",
+            "template": "/b/items"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V18",
+            "SI-V3"
+          ],
+          "assumption_texts": [
+            "port `8002` on `localhost` is served by service `svc_b`, which listens on it per `svc_b/main.py`, and no other program on that machine uses it",
+            "the environment variable `B_URL` is unset where `svc_a/main.py` runs, so the default `localhost` names service `svc_b`"
+          ],
+          "endpoint": "svc_b",
+          "identity": "local_listener",
+          "row": "SI-15"
+        },
+        "status": "linked",
+        "url_expression": "f\"{B_URL}/b/items\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:svc_b/main.py#GET%20%2Fb%2Fitems"
+        }
+      ],
+      "identity": "client_call:svc_a/main.py#ping.GET%20f%22%7BB_URL%7D%2Fb%2Fitems%22",
+      "line": 18
+    }
+  ],
+  "external_systems": null,
+  "listeners": [
+    {
+      "attributes": {
+        "detail": "uvicorn in Procfile",
+        "folder": "svc_c",
+        "line": 1,
+        "port": "8004",
+        "source": "command"
+      },
+      "identity": "service_listener:Procfile#listen%208004%20command%3A1"
+    },
+    {
+      "attributes": {
+        "detail": "uvicorn.run port=8001 in svc_a/main.py",
+        "folder": "svc_a",
+        "line": 27,
+        "port": "8001",
+        "source": "code"
+      },
+      "identity": "service_listener:svc_a/main.py#listen%208001%20code%3A27"
+    },
+    {
+      "attributes": {
+        "detail": "uvicorn.run port (the default of PORT) in svc_b/main.py",
+        "folder": "svc_b",
+        "line": 14,
+        "port": "8002",
+        "source": "code"
+      },
+      "identity": "service_listener:svc_b/main.py#listen%208002%20code%3A14"
+    },
+    {
+      "attributes": {
+        "detail": "uvicorn in Dockerfile",
+        "folder": "svc_d",
+        "line": 4,
+        "port": "8004",
+        "source": "command"
+      },
+      "identity": "service_listener:svc_d/Dockerfile#listen%208004%20command%3A4"
+    },
+    {
+      "attributes": {
+        "detail": "EXPOSE in svc_d/Dockerfile",
+        "folder": "svc_d",
+        "line": 3,
+        "port": "8004",
+        "source": "dockerfile_expose"
+      },
+      "identity": "service_listener:svc_d/Dockerfile#listen%208004%20dockerfile_expose%3A3"
+    }
+  ]
+}

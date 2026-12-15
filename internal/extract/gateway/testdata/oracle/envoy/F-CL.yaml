@@ -1,0 +1,8 @@
+name: cl
+virtual_hosts:
+- name: all
+  domains: ["*"]
+  routes:
+  - {match: {prefix: "/ch"}, route: {cluster_header: x-cluster}}
+  - {match: {prefix: "/w"}, route: {weighted_clusters: {clusters: [{name: c1, weight: 50}, {name: c2, weight: 50}]}}}
+  - {match: {prefix: "/"}, route: {cluster: c6}}

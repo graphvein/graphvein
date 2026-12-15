@@ -1,0 +1,94 @@
+[
+  {
+    "assumptions": [
+      "user_declared_route_prefix",
+      "user_declared_route_prefix_shadowing",
+      "user_declared_env_base"
+    ],
+    "confidence": 0.9,
+    "site": "web/calls.ts:4",
+    "target": "route:server/api.go#GET%20%2Fhrm%2Fstatus"
+  },
+  {
+    "assumptions": [
+      "user_declared_route_prefix",
+      "user_declared_route_prefix_shadowing",
+      "user_declared_env_base"
+    ],
+    "confidence": 0.9,
+    "site": "web/calls.ts:5",
+    "target": "route:server/api.go#GET%20%2Fhrm%2Fitems%2F%7Bid%7D"
+  },
+  {
+    "assumptions": [
+      "user_declared_route_prefix",
+      "user_declared_route_prefix_shadowing"
+    ],
+    "confidence": 0.9,
+    "site": "web/calls.ts:15",
+    "target": "route:server/api.go#GET%20%2Fhrm%2Fstatus"
+  },
+  {
+    "assumptions": [
+      "user_declared_route_prefix",
+      "user_declared_route_prefix_shadowing"
+    ],
+    "confidence": 0.9,
+    "site": "web/calls.ts:2",
+    "target": "route:server/api.go#GET%20%2Fhrm%2Fitems%2F%7Bid%7D"
+  },
+  {
+    "assumptions": [
+      "user_declared_route_prefix",
+      "user_declared_route_prefix_shadowing"
+    ],
+    "confidence": 0.9,
+    "site": "web/calls.ts:3",
+    "target": "route:server/api.go#POST%20%2Fhrm%2Fitems"
+  },
+  {
+    "identity": "route:server/api.go#GET%20%2Fhrm%2Fitems%2F%7Bid%7D",
+    "paths": [
+      {
+        "assumptions": [
+          "user_declared_route_prefix",
+          "user_declared_route_prefix_shadowing"
+        ],
+        "conditional": false,
+        "declared_prefix": "mount:server/api.go#API%20r.Route%28base%29",
+        "resolution": "literal",
+        "template": "/api/hrm/items/{id}"
+      }
+    ]
+  },
+  {
+    "identity": "route:server/api.go#GET%20%2Fhrm%2Fstatus",
+    "paths": [
+      {
+        "assumptions": [
+          "user_declared_route_prefix",
+          "user_declared_route_prefix_shadowing"
+        ],
+        "conditional": false,
+        "declared_prefix": "mount:server/api.go#API%20r.Route%28base%29",
+        "resolution": "literal",
+        "template": "/api/hrm/status"
+      }
+    ]
+  },
+  {
+    "identity": "route:server/api.go#POST%20%2Fhrm%2Fitems",
+    "paths": [
+      {
+        "assumptions": [
+          "user_declared_route_prefix",
+          "user_declared_route_prefix_shadowing"
+        ],
+        "conditional": false,
+        "declared_prefix": "mount:server/api.go#API%20r.Route%28base%29",
+        "resolution": "literal",
+        "template": "/api/hrm/items"
+      }
+    ]
+  }
+]

@@ -1,0 +1,24 @@
+version = 1
+revision = 3
+requires-python = ">=3.14"
+
+[[package]]
+name = "fastmcp"
+version = "4.2.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "fastmcp-slim", extra = ["client", "server"] },
+]
+
+[[package]]
+name = "fastmcp-slim"
+version = "4.2.5"
+source = { git = "https://example.invalid/fastmcp.git?rev=0123456789abcdef0123456789abcdef01234567#0123456789abcdef0123456789abcdef01234567" }
+
+[[package]]
+name = "p-revepy3-h9-v03"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "fastmcp" },
+]

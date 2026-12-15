@@ -775,11 +775,59 @@ func (m *methodResolver) ownDependency(file string, b Binding) bool {
 // own manifest enables one of features of the chain's first crate in every
 // build (T113 Revision 1, rows DF-4 to DF-7 and DF-D).
 func (m *methodResolver) featureOn(file string, chain []string, features []string) bool {
+	return m.featureOnCrates(file, chain, features, false)
+}
+
+// featureDefaultCrates reports row DF-10 for every crate holding file
+// (programs only, as featureOnCrates with programs): each crate's package
+// proves the feature by rows DF-4 to DF-6, or reaches it from its own
+// `default` feature (deriveFeatureDefault), and at least one by DF-10.
+func (m *methodResolver) featureDefaultCrates(file string, chain []string, features []string) bool {
+	crates := m.r.members[file]
+	read, viaDefault := 0, false
+	for _, c := range crates {
+		if c.pkg != nil && c.build {
+			continue
+		}
+		read++
+		if c.pkg == nil {
+			return false
+		}
+		_, root, _, ok := m.cargoLock(c.pkg.dir, chain)
+		if !ok {
+			return false
+		}
+		var wsDeps cargotoml.Table
+		if ws, ok := m.r.tomlManifests[root]["workspace"].(cargotoml.Table); ok {
+			wsDeps, _ = ws["dependencies"].(cargotoml.Table)
+		}
+		pkg := m.r.tomlManifests[c.pkg.dir]
+		if _, on := deriveFeature(pkg, wsDeps, chain[0], features); on {
+			continue
+		}
+		if !deriveFeatureDefault(pkg, chain[0], features) {
+			return false
+		}
+		viaDefault = true
+	}
+	return read > 0 && viaDefault
+}
+
+// featureOnCrates is featureOn; with programs, a build script's crate
+// holding the file is left out (a build script is no program: the
+// feature proof of a program's commands needs the program's crates only),
+// and at least one other crate must hold the file.
+func (m *methodResolver) featureOnCrates(file string, chain []string, features []string, programs bool) bool {
 	crates := m.r.members[file]
 	if len(crates) == 0 {
 		return false
 	}
+	read := 0
 	for _, c := range crates {
+		if programs && c.pkg != nil && c.build {
+			continue
+		}
+		read++
 		if c.pkg == nil || c.build {
 			// Row DF-7: a build script's dependencies resolve their
 			// features apart (resolver 2); no package is no proof.
@@ -797,7 +845,7 @@ func (m *methodResolver) featureOn(file string, chain []string, features []strin
 			return false
 		}
 	}
-	return true
+	return read > 0
 }
 
 // reviewedAttr is one row of the reviewed attribute macro table (T109

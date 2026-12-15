@@ -1,0 +1,8 @@
+[project]
+name = "p-revepy2-g3-t13"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["typer==0.29.2"]
+
+[project.scripts]
+pcli = "p.cli:app"

@@ -491,6 +491,88 @@ not make that function a wrapper: declare it too. The declarations apply
 at the next index run; the Settings page lists them read-only (Matching),
 and the YAML view edits them. See [client extraction](extract/clients.md#user-declared-wrappers-t088).
 
+Optional `clients.env_bases` declares the value an unresolved client base
+expression holds per environment, and which environment links use
+([ADR 0108](adr/0108-help-graphvein-read-more.md)). It is usually written by
+answering a question of "Help Graphvein read more" on the "What Graphvein
+couldn't read" page.
+
+```yaml
+version: 1
+clients:
+  env_bases:
+    - expression: process.env.NEXT_PUBLIC_API_HOST   # the stored base expression, exactly
+      environments:
+        production: /
+        development: http://localhost:8080
+      use: production                                # the environment links use
+```
+
+`expression` is the base expression as Graphvein stores it on the calls;
+`environments` maps lower-case environment names to a path starting with
+`/` or an `http(s)` origin (no user information, query or fragment); `use`
+names one of them. A call whose unresolved base is exactly the expression
+gets the used value as its configured base when that value is a path, so
+it is matched by its full path; every such call carries the assumption
+`user_declared_env_base` and is labelled "declared by you". An origin is
+shown and offered to try-it but never applied to links. Unknown keys,
+duplicates and invalid values make the file not load. Applies at the next
+index run (no file is parsed again).
+
+Optional `clients.external_bases` lists base keys (an environment
+variable, a literal host or a base expression) declared external services,
+not in the project; `clients.example_bases` lists base keys declared
+examples (a placeholder host that names no real service); and
+`clients.request_helpers` lists helpers declared to send what their
+caller passes them (a Go helper by name, a Python function by its node
+identity). The outbound passes read them at the next index run: a call
+whose base key is external is a call to an external system, one whose key
+is an example is read as a documentation example of the repository's own
+server, a request passed to a declared Go helper is read as sent where it
+is built, and a declared Python function's URL argument is read as a call
+at each of its call sites. Every record they make carries the declaration
+and is labelled "declared by you". Each is a list of one-line strings
+without duplicates; changing one re-links at the next index run without
+parsing a file again.
+
+Optional `clients.service_bases` declares base keys one of the project's
+own services: a list of `{base, service}` mappings, `service` being
+`compose:<service>` (a Compose service of this repository's files),
+`kubernetes:<namespace>/<name>` (a Kubernetes Service of its plain
+manifests) or `member:<repository>` (another project member). The Go,
+Python, Rust and TypeScript server-side outbound passes read it at the
+next index run for calls no deployment file places: a call to a Compose
+or Kubernetes service is matched against the routes of the folder that
+service builds from; a call to a member is linked by the project link pass
+to that member's routes. Every such call and link carries the assumption
+`user_declared_service_base` and is labelled "declared by you". A base is
+listed once; unknown keys and invalid values make the file not load.
+
+## Routes
+
+Optional `routes.prefixes` declares the prefix an unresolved route hop
+adds to the routes below it ([ADR 0108](adr/0108-help-graphvein-read-more.md)).
+Unlike an [explorer path value](#explorer) it feeds the index: the routes
+below the hop get full paths, labelled "declared by you" (assumption
+`user_declared_route_prefix`), and client calls are matched against them.
+
+```yaml
+version: 1
+routes:
+  prefixes:
+    - hop: "mount:internal/web/routes.go#createRouter%20r.Route%28base%29"
+      value: /api
+      registration: sha256:3d172e4a...   # the hop's hash when the answer was given
+```
+
+`hop` is the hop's key (the same key explorer path values use), `value` is
+`/` (the hop adds nothing) or a path without a trailing `/`, a query or
+template syntax, and `registration` is the hop's content hash. A
+declaration whose hop is not in the index, whose registration changed or
+whose hop is ambiguous applies to nothing and is reported as
+`route_prefix_not_used`. A route whose path a linker withholds is never
+placed. Applies at the next index run.
+
 ## Tests
 
 Optional tests.include and tests.exclude are lists of nonempty string patterns,

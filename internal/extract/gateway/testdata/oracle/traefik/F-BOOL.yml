@@ -1,0 +1,13 @@
+http:
+  services:
+    U1: {loadBalancer: {servers: [{url: "http://127.0.0.1:9101"}]}}
+    U2: {loadBalancer: {servers: [{url: "http://127.0.0.1:9102"}]}}
+    U3: {loadBalancer: {servers: [{url: "http://127.0.0.1:9103"}]}}
+    U4: {loadBalancer: {servers: [{url: "http://127.0.0.1:9104"}]}}
+    U5: {loadBalancer: {servers: [{url: "http://127.0.0.1:9105"}]}}
+    U6: {loadBalancer: {servers: [{url: "http://127.0.0.1:9106"}]}}
+  routers:
+    r1: {rule: 'Host(`a.test`) && (PathPrefix(`/api`) || Path(`/health`))', service: U1, entryPoints: [web]}
+    r2: {rule: 'Host(`a.test`)', service: U2, entryPoints: [web]}
+    r3: {rule: 'PathPrefix(`/api`)', service: U3, entryPoints: [web]}
+    r4: {rule: 'PathPrefix(`/apix`)', service: U4, entryPoints: [web]}

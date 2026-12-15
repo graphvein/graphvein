@@ -1,0 +1,95 @@
+{
+  "Funcs": [
+    {
+      "BlockSpans": [
+        [
+          2,
+          0,
+          4,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "go"
+            }
+          },
+          "Hash": "sha256:e4a62ff8f51ba28e61fb4f9802d1913dbc2fe5dfd0c731ec94fe181a751ac51c",
+          "Span": [
+            3,
+            4,
+            3,
+            8
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Span": [
+            3,
+            4,
+            3,
+            8
+          ]
+        }
+      ],
+      "Item": 1,
+      "Kind": "function",
+      "Name": "main",
+      "Span": [
+        2,
+        0,
+        4,
+        1
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "go",
+          "Span": [
+            3,
+            4,
+            3,
+            6
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "main",
+  "Items": [
+    {
+      "Kind": "fn",
+      "Name": "main",
+      "Record": 1,
+      "Span": [
+        2,
+        0,
+        4,
+        1
+      ]
+    }
+  ],
+  "Main": true
+}

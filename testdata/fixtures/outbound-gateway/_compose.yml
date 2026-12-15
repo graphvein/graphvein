@@ -1,0 +1,52 @@
+# Three gateways in front of two Go services (inert name: restored as
+# compose.yml). Synthetic values.
+services:
+  orders:
+    build: orders
+    environment:
+      EDGE_URL: http://edge:8080
+      PROXY_URL: http://proxy
+      MESH_URL: http://mesh:10000
+  worker:
+    build: worker
+    environment:
+      EDGE_URL: http://edge:8080
+  edge:
+    image: nginx:1.27
+    volumes:
+      - ./edge/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8080:8080"
+  proxy:
+    image: traefik:v3.1
+    command:
+      - --providers.docker=true
+      - --entrypoints.web.address=:80
+  mesh:
+    build: mesh
+    environment:
+      - CATALOG_HOST
+      - CATALOG_PORT
+      - GW_TOKEN
+    ports:
+      - "10000:10000"
+  legacy:
+    image: caddy:2.8
+  catalog:
+    build: catalog
+    image: gw/catalog:1.0
+    ports:
+      - "8080"
+    labels:
+      - traefik.http.routers.shop.rule=PathPrefix(`/shop`)
+      - traefik.http.routers.shop.middlewares=strip
+      - traefik.http.middlewares.strip.stripprefix.prefixes=/shop
+      - traefik.http.services.shop.loadbalancer.server.port=8080
+  billing:
+    build: billing
+    expose:
+      - "9000"
+    labels:
+      - traefik.http.routers.re.rule=PathRegexp(`^/re/.*`)
+      - traefik.http.routers.re.priority=1
+      - traefik.http.services.re.loadbalancer.server.port=9000

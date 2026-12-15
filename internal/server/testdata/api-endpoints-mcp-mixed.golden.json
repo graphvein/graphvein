@@ -5,7 +5,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-68"
+      "version": "extractors-69"
     }
   },
   "premise": {
@@ -76,17 +76,8 @@
         "fastmcp",
         "mcp_python"
       ],
-      "languages_not_read": [
-        "python",
-        "rust"
-      ],
-      "languages_read": [
-        "go",
-        "typescript"
-      ],
       "never_called": null,
       "openapi": null,
-      "partial": "MCP tools are read in Go and TypeScript and JavaScript code only: this repository's Python, Rust code is not read for them, so the list may be incomplete",
       "precision": {
         "label": "best_effort",
         "reason": "default_branch",

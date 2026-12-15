@@ -1,0 +1,521 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Kind": "let",
+          "Names": [
+            "p"
+          ],
+          "Span": [
+            5,
+            4,
+            5,
+            29
+          ],
+          "Value": {
+            "Kind": "block",
+            "Name": "unsafe_block",
+            "Ref": 2
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "g"
+          ],
+          "Span": [
+            7,
+            4,
+            7,
+            29
+          ],
+          "Value": {
+            "Kind": "unknown",
+            "Name": "gen_block"
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "t"
+          ],
+          "Span": [
+            8,
+            4,
+            8,
+            40
+          ],
+          "Type": {
+            "Args": [
+              {
+                "Kind": "type",
+                "Name": "u8"
+              },
+              {
+                "Kind": "type",
+                "Name": "E"
+              }
+            ],
+            "Kind": "type",
+            "Name": "Result"
+          },
+          "Value": {
+            "Kind": "unknown",
+            "Name": "try_block"
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          4,
+          0,
+          9,
+          1
+        ],
+        [
+          5,
+          19,
+          5,
+          28
+        ],
+        [
+          7,
+          16,
+          7,
+          28
+        ],
+        [
+          8,
+          31,
+          8,
+          39
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Kind": "unsafe"
+        },
+        {
+          "Kind": "block"
+        },
+        {
+          "Kind": "block"
+        }
+      ],
+      "Calls": [
+        {
+          "Block": 1,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "raw"
+            }
+          },
+          "Hash": "sha256:ae1c7f7ea37a877dc124acad99762825bc875647f0b538e611cd5fe967ce5ecd",
+          "Span": [
+            5,
+            21,
+            5,
+            26
+          ]
+        },
+        {
+          "Block": 3,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "f"
+            }
+          },
+          "Hash": "sha256:19c1041342240f320fe4443a0d765a0cf391a93e514c110b5fc172cf283dcafa",
+          "Span": [
+            8,
+            33,
+            8,
+            36
+          ],
+          "Tried": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            5,
+            21,
+            5,
+            26
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            5,
+            4,
+            5,
+            29
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            6,
+            4,
+            6,
+            39
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            7,
+            18,
+            7,
+            25
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            7,
+            4,
+            7,
+            29
+          ]
+        },
+        {
+          "Early": true,
+          "Next": [
+            7
+          ],
+          "Span": [
+            8,
+            33,
+            8,
+            37
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            8,
+            33,
+            8,
+            37
+          ]
+        },
+        {
+          "Span": [
+            8,
+            4,
+            8,
+            40
+          ]
+        }
+      ],
+      "Item": 2,
+      "Jumps": [
+        {
+          "Block": 1,
+          "Kind": "tail",
+          "Span": [
+            5,
+            21,
+            5,
+            26
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        },
+        {
+          "Block": 3,
+          "Kind": "tail",
+          "Span": [
+            8,
+            33,
+            8,
+            37
+          ],
+          "Value": {
+            "Kind": "try",
+            "Object": {
+              "Kind": "ref_call",
+              "Ref": 2
+            },
+            "Ref": 1
+          }
+        }
+      ],
+      "Kind": "function",
+      "Name": "refused",
+      "Span": [
+        4,
+        0,
+        9,
+        1
+      ],
+      "Tries": [
+        {
+          "Block": 3,
+          "Span": [
+            8,
+            33,
+            8,
+            37
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 2
+          }
+        }
+      ],
+      "Uses": [
+        {
+          "Block": 1,
+          "Ctx": "callee",
+          "Name": "raw",
+          "Span": [
+            5,
+            21,
+            5,
+            24
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "Command",
+          "Span": [
+            6,
+            21,
+            6,
+            28
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "new",
+          "Span": [
+            6,
+            30,
+            6,
+            33
+          ]
+        },
+        {
+          "Block": 3,
+          "Ctx": "callee",
+          "Name": "f",
+          "Span": [
+            8,
+            33,
+            8,
+            34
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "library",
+  "Items": [
+    {
+      "Kind": "use",
+      "Span": [
+        2,
+        0,
+        2,
+        18
+      ],
+      "Use": {
+        "Path": "clap::Command"
+      }
+    },
+    {
+      "Kind": "fn",
+      "Name": "refused",
+      "Record": 1,
+      "Span": [
+        4,
+        0,
+        9,
+        1
+      ]
+    },
+    {
+      "Fields": [
+        {
+          "Name": "a",
+          "Span": [
+            11,
+            10,
+            11,
+            15
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "u8"
+          }
+        }
+      ],
+      "Kind": "union",
+      "Name": "U",
+      "Shape": "named",
+      "Span": [
+        11,
+        0,
+        11,
+        17
+      ]
+    }
+  ],
+  "Libraries": [
+    "clap"
+  ],
+  "Macros": [
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "proc_macro_call",
+      "Position": "statement",
+      "Read": "crate",
+      "Span": [
+        6,
+        4,
+        6,
+        39
+      ],
+      "Tokens": [
+        {
+          "Col": 21,
+          "Kind": "ident",
+          "Line": 6,
+          "Text": "Command"
+        },
+        {
+          "Kind": "punct",
+          "Text": "::"
+        },
+        {
+          "Col": 30,
+          "Kind": "ident",
+          "Line": 6,
+          "Text": "new"
+        },
+        {
+          "Col": 33,
+          "Kind": "tree",
+          "Line": 6,
+          "Text": "(",
+          "Tokens": [
+            {
+              "Col": 34,
+              "Kind": "lit",
+              "Line": 6,
+              "Text": "\"x\"",
+              "Value": "x"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "Refusals": [
+    {
+      "Func": 1,
+      "Kind": "unsafe_block",
+      "Row": "RSG-158",
+      "Span": [
+        5,
+        12,
+        5,
+        28
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "macro_invocation",
+      "Name": "proc_macro_call",
+      "Row": "RSG-194",
+      "Span": [
+        6,
+        4,
+        6,
+        39
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "gen_block",
+      "Row": "RSG-64",
+      "Span": [
+        7,
+        12,
+        7,
+        28
+      ]
+    },
+    {
+      "Block": 2,
+      "Func": 1,
+      "Kind": "yield_expression",
+      "Row": "RSG-169",
+      "Span": [
+        7,
+        18,
+        7,
+        25
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "try_block",
+      "Row": "RSG-141",
+      "Span": [
+        8,
+        27,
+        8,
+        39
+      ]
+    },
+    {
+      "Kind": "union_item",
+      "Row": "RSG-155",
+      "Span": [
+        11,
+        0,
+        11,
+        17
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1723 @@
+{
+  "Funcs": [
+    {
+      "Attrs": [
+        {
+          "Attrs": [
+            {
+              "Args": [
+                {
+                  "Col": 10,
+                  "Kind": "ident",
+                  "Line": 26,
+                  "Text": "debug_assertions"
+                }
+              ],
+              "Cfg": {
+                "Kind": "option",
+                "Name": "debug_assertions"
+              },
+              "Delim": "(",
+              "Path": "cfg",
+              "Span": [
+                26,
+                4,
+                26,
+                28
+              ]
+            }
+          ],
+          "Span": [
+            27,
+            4,
+            27,
+            17
+          ]
+        },
+        {
+          "Attrs": [
+            {
+              "Args": [
+                {
+                  "Col": 15,
+                  "Kind": "ident",
+                  "Line": 28,
+                  "Text": "test"
+                },
+                {
+                  "Kind": "punct",
+                  "Text": ","
+                },
+                {
+                  "Col": 21,
+                  "Kind": "ident",
+                  "Line": 28,
+                  "Text": "allow"
+                },
+                {
+                  "Col": 26,
+                  "Kind": "tree",
+                  "Line": 28,
+                  "Text": "(",
+                  "Tokens": [
+                    {
+                      "Col": 27,
+                      "Kind": "ident",
+                      "Line": 28,
+                      "Text": "unused"
+                    }
+                  ]
+                }
+              ],
+              "Cfg": {
+                "Kind": "option",
+                "Name": "test"
+              },
+              "Delim": "(",
+              "Path": "cfg_attr",
+              "Span": [
+                28,
+                4,
+                28,
+                36
+              ],
+              "Then": [
+                {
+                  "Args": [
+                    {
+                      "Col": 27,
+                      "Kind": "ident",
+                      "Line": 28,
+                      "Text": "unused"
+                    }
+                  ],
+                  "Delim": "(",
+                  "Path": "allow",
+                  "Span": [
+                    28,
+                    4,
+                    28,
+                    36
+                  ]
+                }
+              ]
+            }
+          ],
+          "Span": [
+            29,
+            4,
+            29,
+            14
+          ]
+        }
+      ],
+      "Bindings": [
+        {
+          "Kind": "param",
+          "Names": [
+            "p"
+          ],
+          "Span": [
+            15,
+            23,
+            15,
+            28
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "u8"
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "a"
+          ],
+          "Span": [
+            16,
+            4,
+            16,
+            22
+          ],
+          "Value": {
+            "Kind": "macro",
+            "Name": "sub",
+            "Ref": 1
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "v"
+          ],
+          "Span": [
+            17,
+            4,
+            17,
+            49
+          ],
+          "Value": {
+            "Kind": "macro",
+            "Name": "vec",
+            "Ref": 2
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "s"
+          ],
+          "Span": [
+            22,
+            4,
+            22,
+            29
+          ],
+          "Value": {
+            "Kind": "macro",
+            "Name": "format",
+            "Ref": 7
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "x"
+          ],
+          "Span": [
+            29,
+            4,
+            29,
+            14
+          ],
+          "Value": {
+            "Kind": "int",
+            "Value": "1"
+          }
+        },
+        {
+          "Block": 3,
+          "Kind": "arm",
+          "Pattern": {
+            "Kind": "int",
+            "Value": "1"
+          },
+          "Scope": 3,
+          "Span": [
+            32,
+            8,
+            32,
+            9
+          ]
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "e"
+          ],
+          "Span": [
+            36,
+            4,
+            36,
+            31
+          ],
+          "Value": {
+            "Kind": "macro",
+            "Name": "matches",
+            "Ref": 10
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          15,
+          0,
+          38,
+          1
+        ],
+        [
+          23,
+          27,
+          25,
+          5
+        ],
+        [
+          30,
+          4,
+          34,
+          5
+        ],
+        [
+          31,
+          8,
+          32,
+          20
+        ],
+        [
+          33,
+          8,
+          33,
+          15
+        ],
+        [
+          33,
+          13,
+          33,
+          15
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        },
+        {
+          "Cond": {
+            "Kind": "macro",
+            "Name": "cfg",
+            "Ref": 8
+          },
+          "Kind": "then"
+        },
+        {
+          "Cond": {
+            "Kind": "ident",
+            "Name": "x"
+          },
+          "Kind": "match"
+        },
+        {
+          "Cond": {
+            "Kind": "int",
+            "Value": "1"
+          },
+          "Kind": "arm",
+          "Parent": 2
+        },
+        {
+          "Cond": {
+            "Kind": "wild"
+          },
+          "Irrefutable": true,
+          "Kind": "arm",
+          "Parent": 2
+        },
+        {
+          "Kind": "block",
+          "Parent": 4
+        }
+      ],
+      "Calls": [
+        {
+          "Block": 1,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "configured"
+            }
+          },
+          "Hash": "sha256:c5aa2b77b4a6d86760ce5cc2587eea1d772ee447459fc79d8dae1212b63aa2da",
+          "Span": [
+            24,
+            8,
+            24,
+            20
+          ],
+          "Statement": true
+        },
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "debug_only"
+            }
+          },
+          "Hash": "sha256:497d9e085198583baefea4b6c869ad913d6ab363e434a312d42c90355674263d",
+          "Span": [
+            27,
+            4,
+            27,
+            16
+          ],
+          "Statement": true
+        },
+        {
+          "Block": 3,
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "unix"
+            }
+          },
+          "Hash": "sha256:8215a2afd3b5585809720441e2542f0b5fe9018b600e80e979b6c3f7a0e4a8f5",
+          "Span": [
+            32,
+            13,
+            32,
+            19
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            16,
+            4,
+            16,
+            22
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            17,
+            4,
+            17,
+            49
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            18,
+            4,
+            18,
+            44
+          ]
+        },
+        {
+          "Next": [
+            5
+          ],
+          "Span": [
+            19,
+            4,
+            19,
+            42
+          ]
+        },
+        {
+          "Next": [
+            6
+          ],
+          "Span": [
+            20,
+            4,
+            20,
+            18
+          ]
+        },
+        {
+          "Next": [
+            7
+          ],
+          "Span": [
+            21,
+            4,
+            21,
+            25
+          ]
+        },
+        {
+          "Next": [
+            8
+          ],
+          "Span": [
+            22,
+            4,
+            22,
+            29
+          ]
+        },
+        {
+          "Next": [
+            9,
+            10
+          ],
+          "Span": [
+            23,
+            4,
+            23,
+            27
+          ]
+        },
+        {
+          "Next": [
+            10
+          ],
+          "Span": [
+            24,
+            8,
+            24,
+            20
+          ]
+        },
+        {
+          "Next": [
+            11
+          ],
+          "Span": [
+            27,
+            4,
+            27,
+            16
+          ]
+        },
+        {
+          "Next": [
+            12
+          ],
+          "Span": [
+            29,
+            4,
+            29,
+            14
+          ]
+        },
+        {
+          "Next": [
+            13
+          ],
+          "Span": [
+            30,
+            4,
+            30,
+            12
+          ]
+        },
+        {
+          "Next": [
+            14,
+            15
+          ],
+          "Span": [
+            31,
+            8,
+            32,
+            13
+          ]
+        },
+        {
+          "Next": [
+            16
+          ],
+          "Span": [
+            32,
+            13,
+            32,
+            19
+          ]
+        },
+        {
+          "Next": [
+            16
+          ],
+          "Span": [
+            33,
+            8,
+            33,
+            13
+          ]
+        },
+        {
+          "Next": [
+            17
+          ],
+          "Span": [
+            35,
+            4,
+            35,
+            49
+          ]
+        },
+        {
+          "Next": [
+            18
+          ],
+          "Span": [
+            36,
+            4,
+            36,
+            31
+          ]
+        },
+        {
+          "Span": [
+            37,
+            4,
+            37,
+            39
+          ]
+        }
+      ],
+      "Item": 4,
+      "Kind": "function",
+      "Matches": [
+        {
+          "Arms": [
+            {
+              "Arm": 3,
+              "Pattern": {
+                "Kind": "int",
+                "Value": "1"
+              },
+              "Span": [
+                31,
+                8,
+                32,
+                20
+              ],
+              "Value": {
+                "Kind": "ref_call",
+                "Ref": 3
+              }
+            },
+            {
+              "Arm": 4,
+              "Pattern": {
+                "Kind": "wild"
+              },
+              "Span": [
+                33,
+                8,
+                33,
+                15
+              ],
+              "Value": {
+                "Kind": "block",
+                "Name": "block",
+                "Ref": 6
+              }
+            }
+          ],
+          "Span": [
+            30,
+            4,
+            34,
+            5
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "x"
+          }
+        }
+      ],
+      "Name": "macros",
+      "Params": [
+        {
+          "Attrs": [
+            {
+              "Args": [
+                {
+                  "Col": 16,
+                  "Kind": "ident",
+                  "Line": 15,
+                  "Text": "unix"
+                }
+              ],
+              "Cfg": {
+                "Kind": "option",
+                "Name": "unix"
+              },
+              "Delim": "(",
+              "Path": "cfg",
+              "Span": [
+                15,
+                10,
+                15,
+                22
+              ]
+            }
+          ],
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "p"
+          },
+          "Span": [
+            15,
+            23,
+            15,
+            28
+          ],
+          "Type": {
+            "Kind": "type",
+            "Name": "u8"
+          }
+        }
+      ],
+      "Span": [
+        15,
+        0,
+        38,
+        1
+      ],
+      "Uses": [
+        {
+          "Ctx": "macro",
+          "Name": "unix",
+          "Span": [
+            15,
+            16,
+            15,
+            20
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "run",
+          "Span": [
+            16,
+            17,
+            16,
+            20
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "sub",
+          "Span": [
+            17,
+            17,
+            17,
+            20
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "build",
+          "Span": [
+            17,
+            22,
+            17,
+            27
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "Command",
+          "Span": [
+            17,
+            30,
+            17,
+            37
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "new",
+          "Span": [
+            17,
+            39,
+            17,
+            42
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "a",
+          "Span": [
+            18,
+            22,
+            18,
+            23
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "get_name",
+          "Span": [
+            18,
+            24,
+            18,
+            32
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "v",
+          "Span": [
+            18,
+            36,
+            18,
+            37
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "len",
+          "Span": [
+            18,
+            38,
+            18,
+            41
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "a",
+          "Span": [
+            19,
+            29,
+            19,
+            30
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "get_name",
+          "Span": [
+            19,
+            31,
+            19,
+            39
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "a",
+          "Span": [
+            20,
+            13,
+            20,
+            14
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "v",
+          "Span": [
+            20,
+            16,
+            20,
+            17
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "a",
+          "Span": [
+            21,
+            23,
+            21,
+            24
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "feature",
+          "Span": [
+            23,
+            12,
+            23,
+            19
+          ]
+        },
+        {
+          "Block": 1,
+          "Ctx": "callee",
+          "Name": "configured",
+          "Span": [
+            24,
+            8,
+            24,
+            18
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "debug_assertions",
+          "Span": [
+            26,
+            10,
+            26,
+            26
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "debug_only",
+          "Span": [
+            27,
+            4,
+            27,
+            14
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "test",
+          "Span": [
+            28,
+            15,
+            28,
+            19
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "allow",
+          "Span": [
+            28,
+            21,
+            28,
+            26
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "unused",
+          "Span": [
+            28,
+            27,
+            28,
+            33
+          ]
+        },
+        {
+          "Name": "x",
+          "Span": [
+            30,
+            10,
+            30,
+            11
+          ]
+        },
+        {
+          "Block": 3,
+          "Ctx": "callee",
+          "Name": "unix",
+          "Span": [
+            32,
+            13,
+            32,
+            17
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "concat",
+          "Span": [
+            35,
+            13,
+            35,
+            19
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "env",
+          "Span": [
+            35,
+            21,
+            35,
+            24
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "x",
+          "Span": [
+            36,
+            21,
+            36,
+            22
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "T",
+          "Span": [
+            37,
+            27,
+            37,
+            28
+          ]
+        }
+      ]
+    },
+    {
+      "Async": true,
+      "BlockSpans": [
+        [
+          41,
+          0,
+          41,
+          18
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Flow": [
+        {
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Item": 5,
+      "Kind": "function",
+      "Name": "main",
+      "Span": [
+        41,
+        0,
+        41,
+        18
+      ]
+    }
+  ],
+  "Gate": "library",
+  "Items": [
+    {
+      "Kind": "use",
+      "Span": [
+        5,
+        0,
+        5,
+        17
+      ],
+      "Use": {
+        "Path": "clap::Parser"
+      }
+    },
+    {
+      "Kind": "macro_rules",
+      "Name": "sub",
+      "Rules": [
+        {
+          "Body": [
+            {
+              "Col": 20,
+              "Kind": "ident",
+              "Line": 8,
+              "Text": "Command"
+            },
+            {
+              "Kind": "punct",
+              "Text": "::"
+            },
+            {
+              "Col": 29,
+              "Kind": "ident",
+              "Line": 8,
+              "Text": "new"
+            },
+            {
+              "Col": 32,
+              "Kind": "tree",
+              "Line": 8,
+              "Text": "(",
+              "Tokens": [
+                {
+                  "Col": 33,
+                  "Kind": "ident",
+                  "Line": 8,
+                  "Text": "stringify"
+                },
+                {
+                  "Kind": "punct",
+                  "Text": "!"
+                },
+                {
+                  "Col": 43,
+                  "Kind": "tree",
+                  "Line": 8,
+                  "Text": "(",
+                  "Tokens": [
+                    {
+                      "Col": 44,
+                      "Kind": "meta",
+                      "Line": 8,
+                      "Text": "$n"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "Pattern": [
+            {
+              "Col": 5,
+              "Kind": "meta",
+              "Line": 8,
+              "Text": "$n",
+              "Value": "ident"
+            }
+          ],
+          "Span": [
+            8,
+            4,
+            8,
+            50
+          ]
+        }
+      ],
+      "Span": [
+        7,
+        0,
+        9,
+        1
+      ]
+    },
+    {
+      "Attrs": [
+        {
+          "Args": [
+            {
+              "Col": 9,
+              "Kind": "ident",
+              "Line": 11,
+              "Text": "Parser"
+            },
+            {
+              "Kind": "punct",
+              "Text": ","
+            },
+            {
+              "Col": 17,
+              "Kind": "ident",
+              "Line": 11,
+              "Text": "serde"
+            },
+            {
+              "Kind": "punct",
+              "Text": "::"
+            },
+            {
+              "Col": 24,
+              "Kind": "ident",
+              "Line": 11,
+              "Text": "Serialize"
+            },
+            {
+              "Kind": "punct",
+              "Text": ","
+            },
+            {
+              "Col": 35,
+              "Kind": "ident",
+              "Line": 11,
+              "Text": "Clone"
+            }
+          ],
+          "Delim": "(",
+          "Derives": [
+            "Parser",
+            "serde::Serialize",
+            "Clone"
+          ],
+          "Path": "derive",
+          "Span": [
+            11,
+            0,
+            11,
+            42
+          ]
+        },
+        {
+          "Path": "some_crate::attr_macro",
+          "Span": [
+            12,
+            0,
+            12,
+            25
+          ]
+        }
+      ],
+      "Kind": "struct",
+      "Name": "Opts",
+      "Shape": "named",
+      "Span": [
+        13,
+        0,
+        13,
+        14
+      ]
+    },
+    {
+      "Kind": "fn",
+      "Name": "macros",
+      "Record": 1,
+      "Span": [
+        15,
+        0,
+        38,
+        1
+      ]
+    },
+    {
+      "Attrs": [
+        {
+          "Path": "tokio::main",
+          "Span": [
+            40,
+            0,
+            40,
+            14
+          ]
+        }
+      ],
+      "Kind": "fn",
+      "Name": "main",
+      "Record": 2,
+      "Span": [
+        41,
+        0,
+        41,
+        18
+      ]
+    }
+  ],
+  "Libraries": [
+    "clap"
+  ],
+  "Macros": [
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "sub",
+      "Position": "expression",
+      "Read": "local",
+      "Span": [
+        16,
+        12,
+        16,
+        21
+      ],
+      "Tokens": [
+        {
+          "Col": 17,
+          "Kind": "ident",
+          "Line": 16,
+          "Text": "run"
+        }
+      ]
+    },
+    {
+      "Delim": "[",
+      "Func": 1,
+      "Name": "vec",
+      "Position": "expression",
+      "Read": "std",
+      "Span": [
+        17,
+        12,
+        17,
+        48
+      ],
+      "Tokens": [
+        {
+          "Col": 17,
+          "Kind": "ident",
+          "Line": 17,
+          "Text": "sub"
+        },
+        {
+          "Kind": "punct",
+          "Text": "!"
+        },
+        {
+          "Col": 21,
+          "Kind": "tree",
+          "Line": 17,
+          "Text": "(",
+          "Tokens": [
+            {
+              "Col": 22,
+              "Kind": "ident",
+              "Line": 17,
+              "Text": "build"
+            }
+          ]
+        },
+        {
+          "Kind": "punct",
+          "Text": ","
+        },
+        {
+          "Col": 30,
+          "Kind": "ident",
+          "Line": 17,
+          "Text": "Command"
+        },
+        {
+          "Kind": "punct",
+          "Text": "::"
+        },
+        {
+          "Col": 39,
+          "Kind": "ident",
+          "Line": 17,
+          "Text": "new"
+        },
+        {
+          "Col": 42,
+          "Kind": "tree",
+          "Line": 17,
+          "Text": "(",
+          "Tokens": [
+            {
+              "Col": 43,
+              "Kind": "lit",
+              "Line": 17,
+              "Text": "\"x\"",
+              "Value": "x"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "println",
+      "Position": "statement",
+      "Read": "std",
+      "Span": [
+        18,
+        4,
+        18,
+        44
+      ],
+      "Tokens": [
+        {
+          "Col": 13,
+          "Kind": "lit",
+          "Line": 18,
+          "Text": "\"{} {}\"",
+          "Value": "{} {}"
+        },
+        {
+          "Kind": "punct",
+          "Text": ","
+        },
+        {
+          "Col": 22,
+          "Kind": "ident",
+          "Line": 18,
+          "Text": "a"
+        },
+        {
+          "Kind": "punct",
+          "Text": "."
+        },
+        {
+          "Col": 24,
+          "Kind": "ident",
+          "Line": 18,
+          "Text": "get_name"
+        },
+        {
+          "Col": 32,
+          "Kind": "tree",
+          "Line": 18,
+          "Text": "("
+        },
+        {
+          "Kind": "punct",
+          "Text": ","
+        },
+        {
+          "Col": 36,
+          "Kind": "ident",
+          "Line": 18,
+          "Text": "v"
+        },
+        {
+          "Kind": "punct",
+          "Text": "."
+        },
+        {
+          "Col": 38,
+          "Kind": "ident",
+          "Line": 18,
+          "Text": "len"
+        },
+        {
+          "Col": 41,
+          "Kind": "tree",
+          "Line": 18,
+          "Text": "("
+        }
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "log::info",
+      "Position": "statement",
+      "Read": "reviewed",
+      "Span": [
+        19,
+        4,
+        19,
+        42
+      ],
+      "Tokens": [
+        {
+          "Col": 15,
+          "Kind": "lit",
+          "Line": 19,
+          "Text": "\"started {}\"",
+          "Value": "started {}"
+        },
+        {
+          "Kind": "punct",
+          "Text": ","
+        },
+        {
+          "Col": 29,
+          "Kind": "ident",
+          "Line": 19,
+          "Text": "a"
+        },
+        {
+          "Kind": "punct",
+          "Text": "."
+        },
+        {
+          "Col": 31,
+          "Kind": "ident",
+          "Line": 19,
+          "Text": "get_name"
+        },
+        {
+          "Col": 39,
+          "Kind": "tree",
+          "Line": 19,
+          "Text": "("
+        }
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "my_proc",
+      "Position": "statement",
+      "Read": "crate",
+      "Span": [
+        20,
+        4,
+        20,
+        18
+      ],
+      "Tokens": [
+        {
+          "Col": 13,
+          "Kind": "ident",
+          "Line": 20,
+          "Text": "a"
+        },
+        {
+          "Kind": "punct",
+          "Text": ","
+        },
+        {
+          "Col": 16,
+          "Kind": "ident",
+          "Line": 20,
+          "Text": "v"
+        }
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "other_crate::make",
+      "Position": "statement",
+      "Span": [
+        21,
+        4,
+        21,
+        25
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "format",
+      "Position": "expression",
+      "Read": "std",
+      "Span": [
+        22,
+        12,
+        22,
+        28
+      ],
+      "Tokens": [
+        {
+          "Col": 20,
+          "Kind": "lit",
+          "Line": 22,
+          "Text": "\"{a:?}\"",
+          "Value": "{a:?}"
+        }
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "cfg",
+      "Position": "expression",
+      "Read": "std",
+      "Span": [
+        23,
+        7,
+        23,
+        26
+      ],
+      "Tokens": [
+        {
+          "Col": 12,
+          "Kind": "ident",
+          "Line": 23,
+          "Text": "feature"
+        },
+        {
+          "Kind": "punct",
+          "Text": "="
+        },
+        {
+          "Col": 22,
+          "Kind": "lit",
+          "Line": 23,
+          "Text": "\"x\"",
+          "Value": "x"
+        }
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "include",
+      "Position": "statement",
+      "Read": "std",
+      "Span": [
+        35,
+        4,
+        35,
+        49
+      ],
+      "Tokens": [
+        {
+          "Col": 13,
+          "Kind": "ident",
+          "Line": 35,
+          "Text": "concat"
+        },
+        {
+          "Kind": "punct",
+          "Text": "!"
+        },
+        {
+          "Col": 20,
+          "Kind": "tree",
+          "Line": 35,
+          "Text": "(",
+          "Tokens": [
+            {
+              "Col": 21,
+              "Kind": "ident",
+              "Line": 35,
+              "Text": "env"
+            },
+            {
+              "Kind": "punct",
+              "Text": "!"
+            },
+            {
+              "Col": 25,
+              "Kind": "tree",
+              "Line": 35,
+              "Text": "(",
+              "Tokens": [
+                {
+                  "Col": 26,
+                  "Kind": "lit",
+                  "Line": 35,
+                  "Text": "\"OUT_DIR\"",
+                  "Value": "OUT_DIR"
+                }
+              ]
+            },
+            {
+              "Kind": "punct",
+              "Text": ","
+            },
+            {
+              "Col": 38,
+              "Kind": "lit",
+              "Line": 35,
+              "Text": "\"/gen.rs\"",
+              "Value": "/gen.rs"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "matches",
+      "Position": "expression",
+      "Read": "std",
+      "Span": [
+        36,
+        12,
+        36,
+        30
+      ],
+      "Tokens": [
+        {
+          "Col": 21,
+          "Kind": "ident",
+          "Line": 36,
+          "Text": "x"
+        },
+        {
+          "Kind": "punct",
+          "Text": ","
+        },
+        {
+          "Col": 24,
+          "Kind": "lit",
+          "Line": 36,
+          "Text": "1"
+        },
+        {
+          "Kind": "punct",
+          "Text": "|"
+        },
+        {
+          "Col": 28,
+          "Kind": "lit",
+          "Line": 36,
+          "Text": "2"
+        }
+      ]
+    },
+    {
+      "Delim": "{",
+      "Func": 1,
+      "Name": "thread_local",
+      "Position": "statement",
+      "Read": "std",
+      "Span": [
+        37,
+        4,
+        37,
+        39
+      ],
+      "Tokens": [
+        {
+          "Kind": "ident",
+          "Text": "static"
+        },
+        {
+          "Col": 27,
+          "Kind": "ident",
+          "Line": 37,
+          "Text": "T"
+        },
+        {
+          "Kind": "punct",
+          "Text": ":"
+        },
+        {
+          "Col": 30,
+          "Kind": "ident",
+          "Line": 37,
+          "Text": "u8"
+        },
+        {
+          "Kind": "punct",
+          "Text": "="
+        },
+        {
+          "Col": 35,
+          "Kind": "lit",
+          "Line": 37,
+          "Text": "1"
+        },
+        {
+          "Kind": "punct",
+          "Text": ";"
+        }
+      ]
+    }
+  ],
+  "Main": true,
+  "Refusals": [
+    {
+      "Kind": "attribute",
+      "Name": "some_crate::attr_macro",
+      "Row": "RSG-196",
+      "Span": [
+        12,
+        0,
+        12,
+        25
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "macro_invocation",
+      "Name": "my_proc",
+      "Row": "RSG-194",
+      "Span": [
+        20,
+        4,
+        20,
+        18
+      ]
+    },
+    {
+      "Func": 1,
+      "Kind": "macro_invocation",
+      "Name": "other_crate::make",
+      "Row": "RSG-194",
+      "Span": [
+        21,
+        4,
+        21,
+        25
+      ]
+    },
+    {
+      "Kind": "attribute",
+      "Name": "tokio::main",
+      "Row": "RSG-196",
+      "Span": [
+        40,
+        0,
+        40,
+        14
+      ]
+    }
+  ]
+}

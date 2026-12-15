@@ -1,0 +1,6 @@
+FROM python:3.12-slim AS base
+ENV SHIPPING_URL=http://shipping:8080 MODE=live
+FROM base
+ENV LEGACY_HOST user
+ENV SUBST_URL=http://${SHIPPING_HOST}:80
+EXPOSE 8080

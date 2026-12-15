@@ -16,13 +16,13 @@
 # origin/main; fetch first) holding ONE commit whose tree is the snapshot:
 # the whole tree is replaced, so deletions propagate. --initial makes the
 # first public commit, without a parent, in a clone that has no commit yet.
-# FILE (--body) holds public notes for the commit message and the pull
-# request description; SUBJECT is the commit subject and pull request title.
-# GitHub shows commit messages and pull request descriptions with every line
-# break kept, so both are written with one line per paragraph and per list
-# item: scripts/unwrap-markdown.awk joins the hard-wrapped lines of FILE and
-# of scripts/export-pr-template.md (blank lines, headings, code blocks and
-# lists keep their structure).
+# SUBJECT is the commit subject and pull request title. FILE (--body) holds
+# the changelog notes: one to six short "- " bullets in the project's voice,
+# which become the rest of the commit message and the pull request
+# description (scripts/export-pr-template.md, @NOTES@), so the squash commit
+# on public main reads as a changelog entry. GitHub shows both with every
+# line break kept, so scripts/unwrap-markdown.awk joins each bullet's
+# hard-wrapped lines into one line.
 # TASK_ID is a task id (T050) or a short slug (launch).
 #
 # Check mode (after the maintainer squash-merged the pull request): compares
@@ -202,24 +202,36 @@ if ! cmp -s "$tmp/checked.txt" "$tmp/committed.txt"; then
   die "the checked snapshot and the export tree differ (scripts/public-snapshot.sh and this script disagree)"
 fi
 
-# 3. Commit message and pull request text, checked like the tree.
+# 3. Commit message and pull request text, checked like the tree. Both are
+# public changelog text: the subject, then the notes of FILE (a short list
+# of "- " bullets, at most six) and nothing else. How exports work is
+# explained once in CONTRIBUTING.md, not in every commit.
+: > "$tmp/notes.md"
+if [ -n "$body" ]; then
+  awk -f "$here/unwrap-markdown.awk" "$body" | sed '/^[[:space:]]*$/d' > "$tmp/notes.md"
+  [ -s "$tmp/notes.md" ] || die "body file $body is empty"
+  if grep -v '^- [^ ]' "$tmp/notes.md" > "$tmp/notbullets.txt"; then
+    sed 's/^/  /' "$tmp/notbullets.txt" >&2
+    die "the body must be a list of short '- ' bullets, nothing else"
+  fi
+  [ "$(wc -l < "$tmp/notes.md" | tr -d ' ')" -le 6 ] || die "the body has more than six bullets"
+fi
 {
   printf '%s\n' "$subject"
-  if [ -n "$body" ]; then
+  if [ -s "$tmp/notes.md" ]; then
     printf '\n'
-    awk -f "$here/unwrap-markdown.awk" "$body" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'
+    cat "$tmp/notes.md"
   fi
-  printf '\nTask: %s\n' "$task"
 } > "$tmp/message.txt"
 gitdir=$(cd "$clone" && cd "$(git rev-parse --git-dir)" && pwd)
 pr=$gitdir/export-pr-$task.md
 while IFS= read -r line || [ -n "$line" ]; do
   if [ "$line" = "@NOTES@" ]; then
-    if [ -n "$body" ]; then cat "$body"; fi
+    cat "$tmp/notes.md"
   else
-    printf '%s\n' "$line" | sed "s/@TASK@/$task/g"
+    printf '%s\n' "$line"
   fi
-done < "$here/export-pr-template.md" | cat -s | awk -f "$here/unwrap-markdown.awk" > "$tmp/pr.md"
+done < "$here/export-pr-template.md" > "$tmp/pr.md"
 mkdir "$tmp/text"
 cp "$tmp/public/AGENTS.md" "$tmp/text/AGENTS.md"
 cp "$tmp/message.txt" "$tmp/pr.md" "$tmp/text/"

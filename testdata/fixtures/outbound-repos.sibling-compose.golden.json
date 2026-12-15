@@ -1,0 +1,67 @@
+{
+  "links": [
+    {
+      "assumes": [
+        "SI-V1",
+        "SI-V4"
+      ],
+      "assumption": "placed across project members by the project's deployment files: this call runs in a container of the Compose project `billing/compose.yml`, where host `ledger` is service `ledger` (built from `ledger`); the environment variable `LEDGER_URL` has the value Compose file `billing/compose.yml` sets for service `billing` (`ledger`), naming service `ledger`",
+      "attributes": {
+        "endpoint": "ledger",
+        "identity_row": "SI-2",
+        "identity_source": "billing/compose.yml",
+        "match": "exact",
+        "row": "PL-L8",
+        "template": "/entries"
+      },
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "main.go",
+          "span": {
+            "end_column": 54,
+            "end_line": 13,
+            "start_column": 8,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": {
+        "content_hash": "sha256:046548b43fdef02c09b7e7264f00d270291fc1efdc16f046d448958a3a828654",
+        "identity": "client_call:main.go#Entries.GET%20os.Getenv%28%22LEDGER_URL%22%29%2B%22%2Fentries%22",
+        "repository": "billing",
+        "run": ""
+      },
+      "target": {
+        "content_hash": "sha256:ec8fab4f10981a131db501059125be14cafba9aa2a83feb03cab4a76f07291c6",
+        "identity": "route:main.go#GET%20%2Fentries",
+        "repository": "ledger",
+        "run": ""
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "candidate_count": 0,
+      "candidates": [
+        {
+          "identity": "route:main.go#GET%20%2Fentries",
+          "repository": "ledger"
+        }
+      ],
+      "kind": "calls_route",
+      "row": "PL-L8",
+      "source": {
+        "identity": "client_call:main.go#Entries.GET%20os.Getenv%28%22LEDGER_URL%22%29%2B%22%2Fentries%22",
+        "repository": "billing"
+      },
+      "status": "linked",
+      "target": {
+        "identity": "route:main.go#GET%20%2Fentries",
+        "repository": "ledger"
+      }
+    }
+  ]
+}

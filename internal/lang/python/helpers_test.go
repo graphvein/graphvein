@@ -66,3 +66,23 @@ func TestHelperArgumentBinding(t *testing.T) {
 		})
 	}
 }
+
+// TestScopeParameterKinds: a scope's Parameters with where keyword-only
+// parameters start (after a bare `*` or `*args`) and how many are
+// positional-only (before `/`), which the outbound pass's call-site
+// binding reads.
+func TestScopeParameterKinds(t *testing.T) {
+	for src, want := range map[string][2]int{
+		"def f(session, *, url):\n    pass\n":       {2, 0},
+		"def f(url, /, session):\n    pass\n":       {0, 1},
+		"def f(a, *args, url):\n    pass\n":         {3, 0},
+		"def f(session, url):\n    pass\n":          {0, 0},
+		"def f(a, /, b, *, url, **kw):\n    pass\n": {3, 1},
+	} {
+		files, _ := syntaxFiles(t, map[string]string{"main.py": src})
+		s := files["main.py"].Python.Scopes[1]
+		if s.KeywordOnlyAt != want[0] || s.PositionalOnly != want[1] {
+			t.Errorf("%q: keyword-only at %d, positional-only %d, want %v (parameters %v)", src, s.KeywordOnlyAt, s.PositionalOnly, want, s.Parameters)
+		}
+	}
+}

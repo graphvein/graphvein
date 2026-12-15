@@ -64,10 +64,25 @@ Each item links to the decision record (ADR) that describes it in full.
   from another directory may import different files; ambiguous cases are
   refused, not guessed ([ADR 0069](adr/0069-python-structure-contract.md)).
 - **Deployment files are partly read.** For the architecture map, Docker
-  Compose override merging, `extends` and `include`, nginx, CDK, Kubernetes
-  and Helm are not read. Guard-style auth (Starlette, Nest) and Tauri
-  capabilities are not modelled. Graphvein never states that a route has
-  no middleware ([ADR 0079](adr/0079-architecture-graph.md)).
+  Compose override merging, `extends` and `include`, CDK and Helm
+  templates that do not evaluate are not read. Kubernetes is read only in
+  plain manifests (Service, Deployment, `env` literals, ConfigMap
+  literals, Ingress); `envFrom`, Secrets and Kustomize overlays are not
+  read. nginx, Traefik labels in Compose, Envoy static routes and
+  Kubernetes Ingress are read only as gateway hops of outgoing calls, in
+  the forms their audits cover; another form is listed as "gateway: this
+  routing form is not read", and haproxy and Caddy are never read.
+  Guard-style auth (Starlette, Nest) and Tauri capabilities are not
+  modelled. Graphvein never states that a route has no middleware
+  ([ADR 0079](adr/0079-architecture-graph.md),
+  [ADR 0107](adr/0107-outbound-http-calls-and-service-identity.md)).
+- **Vue and Svelte component files are not read.** `.vue` and `.svelte`
+  files are listed as files only: their imports, calls and client calls
+  are not seen. SvelteKit's `$lib` and `kit.alias` imports resolve in the
+  TypeScript and JavaScript files of a SvelteKit 2 package whose lockfile
+  pins a release from 2.0.0 to 2.70.4; SvelteKit 1 and 3, and a
+  configuration Graphvein cannot read as written, leave those imports
+  unresolved ([SvelteKit](lang/typescript-sveltekit.md)).
 
 ## Routes and calls
 
@@ -101,30 +116,40 @@ Each item links to the decision record (ADR) that describes it in full.
   declared only elsewhere (peer dependencies, `setup.py`, Maven, Gradle),
   still shows nothing; Spring is not detected
   ([ADR 0095](adr/0095-frameworks-found-not-read.md)).
-- **CLI commands and MCP tools are read in Go, TypeScript and JavaScript
-  only.** Go: Cobra commands and the tools of the MCP Go SDK and mcp-go.
-  TypeScript and JavaScript: commander (also with
-  `@commander-js/extra-typings`) and yargs commands, and the tools of the
-  MCP TypeScript SDK v1 (`@modelcontextprotocol/sdk`) and of its v2
-  server package (`@modelcontextprotocol/server`)
-  ([ADR 0103](adr/0103-cli-and-tool-table-entry-points.md), Revision 4).
-  Python and Rust are not read yet: Click, Typer, clap and the Python and
-  Rust MCP SDKs are only named as found, not read. A repository without code in those languages shows its
-  commands and tools as not extracted, and one with them beside other
-  languages says which languages its list covers. Commands and tools that
-  hold only under a named assumption (the inferred tier) are shown with
-  that assumption, separately from the fact answers.
-- **TypeScript and JavaScript CLI commands and MCP tools are shown as
-  inferred in this release.** Every commander and yargs command and every
-  MCP TypeScript SDK tool is shown as inferred with its assumptions: each
-  names that the program starts (EA-3) and that it runs as its source
-  reads, its build steps, module loading and launchers changing neither
-  which code runs nor in what order (EA-7), besides the assumptions its
-  own code needs. None of them is part of a fact answer or a fact count,
-  so a TypeScript repository's CLI and MCP tabs say "no fact" beside the
-  inferred count. A fact tier for TypeScript is not offered
-  ([ADR 0103](adr/0103-cli-and-tool-table-entry-points.md), Revision 4;
-  developer decision 2026-12-10).
+- **CLI commands and MCP tools are read in Go, TypeScript and
+  JavaScript, Python and Rust only.** Go: Cobra commands and the tools of
+  the MCP Go SDK and mcp-go. TypeScript and JavaScript: commander (also
+  with `@commander-js/extra-typings`) and yargs commands, and the tools of
+  the MCP TypeScript SDK v1 (`@modelcontextprotocol/sdk`) and of its v2
+  server package (`@modelcontextprotocol/server`). Python: click and
+  Typer commands and the tools of the MCP Python SDK and FastMCP. Rust:
+  clap's derive and builder and rmcp's tool routers
+  ([ADR 0103](adr/0103-cli-and-tool-table-entry-points.md), Revisions 4
+  to 6). Each is read at the library releases its audit covered. Other
+  command-line and MCP libraries of a closed list (oclif, urfave/cli, Kong
+  and others) are named as found, not read; one outside that list is not
+  detected. Commands and tools that hold only under a named assumption
+  (the inferred tier) are shown with that assumption, separately from the
+  fact answers.
+- **TypeScript, JavaScript and Python CLI commands and MCP tools are
+  shown as inferred in this release.** Every commander and yargs command,
+  every MCP TypeScript SDK tool, and every click, Typer, MCP Python SDK
+  and FastMCP command and tool is shown as inferred with its assumptions:
+  each names that the program starts (EA-3) and that it runs as its
+  source reads, its build steps, module loading and launchers changing
+  neither which code runs nor in what order (EA-7), besides the
+  assumptions its own code needs. None of them is part of a fact answer
+  or a fact count, so the CLI and MCP tabs of a TypeScript or Python
+  repository say "no fact" beside the inferred count. A fact tier for
+  TypeScript or Python is not offered
+  ([ADR 0103](adr/0103-cli-and-tool-table-entry-points.md), Revisions 4
+  and 5; developer decisions 2026-12-10).
+- **Some evidence bands of commands and tools are limited or not yet
+  checked on real code**, among them click, FastMCP, rmcp's EA-1, EA-3
+  and EA-5, clap's EA-6 and EA-7, and the MCP Go SDK. The band is shown
+  on every inferred claim
+  ([Python](contract/claims/entry-python.md),
+  [Rust](contract/claims/entry-rust.md)).
 - **Some route paths are not known.** A router mounted through a form
   Graphvein cannot follow (a variable prefix, a wrapper function, an app
   started from a command line Graphvein does not read) keeps its route
@@ -140,6 +165,13 @@ Each item links to the decision record (ADR) that describes it in full.
   `functools.partial` factory) keeps
   its path, marked conditional
   ([ADR 0096](adr/0096-fastapi-router-factories.md)).
+- **Go routers held in struct fields have no root.** A router stored in
+  a struct field or a package variable is not followed to where it is
+  served, so its routes keep no full path, even where the field is
+  written once from a proven router. A chi router mounted below
+  net/http's `DefaultServeMux` gives no path through that mount, because
+  other packages (such as `net/http/pprof`) register on it in their
+  `init` functions ([ADR 0076](adr/0076-go-http-routers.md)).
 - **Route order is not modelled.** When two routes can answer the same
   request, both are shown as candidates; which one the framework picks
   first is not decided ([ADR 0081](adr/0081-openapi-explorer-try-it.md),
@@ -155,6 +187,14 @@ Each item links to the decision record (ADR) that describes it in full.
   after it; a base joined without a slash, as in
   `${NEXT_PUBLIC_API_HOST}api/...`, makes the call dynamic, so it does not
   link ([client calls](extract/clients.md)).
+- **A URL piece from a function parameter is matched as one path
+  segment.** In a wrapper such as `fetch(`/files/${path}`)`, the
+  parameter is matched as a single segment, so when its callers pass a
+  value with a slash or one that a literal route beside it takes
+  (`'user/search'`, `'search'`), the call can be linked to the parameter
+  route (`/files/{id}`) although the request goes to another route. Such
+  links are inferred; a fix is planned
+  ([client calls](extract/clients.md)).
 - **`fetch` values known only at run time are not checked.** Header values
   and URL pieces whose text is only known at run time can still make a
   request throw for some values.
@@ -173,6 +213,40 @@ Each item links to the decision record (ADR) that describes it in full.
   and link says it rests on the declaration. A function that forwards to
   a declared wrapper is not a wrapper itself and needs its own declaration
   ([ADR 0097](adr/0097-user-declared-client-wrappers.md)).
+- **Outgoing calls of server code are read in the listed libraries
+  only.** Go `net/http` and `httputil` reverse proxies, Python
+  `requests`, `httpx`, `aiohttp` and `urllib`, Rust `reqwest`, `ureq` and
+  hyper's request builder, and in TypeScript and JavaScript code proven to
+  run in Node.js the browser clients plus got, ky, undici, node-fetch and
+  npm `request`. resty, `go-retryablehttp`, awc, surf, superagent,
+  `node:http`, undici `Pool` and `Client` and the openapi-fetch client are
+  not read. A client passed as a parameter, a rebound session and
+  configuration objects give no placed base. A TypeScript file whose side
+  no form proves (a library module of a Node.js server, a Next.js server
+  component) keeps the browser client rules
+  ([ADR 0107](adr/0107-outbound-http-calls-and-service-identity.md),
+  [outbound HTTP](contract/claims/outbound-http.md)).
+- **Links between services are inferred and not yet checked on real
+  code.** A server-side call links to another service's route only when
+  Compose, environment files, Dockerfile `ENV` lines or plain Kubernetes
+  manifests prove which service its base names, or when you declare it;
+  the link names the assumption it rests on and carries the band "not
+  yet checked on real code" (confidence 0.3). A base that nothing places
+  leaves the call `unplaced`, never linked by its path alone. Calls to
+  the repository's own server outside documentation folders (health
+  checks, an SDK built with its server) are not linked yet. Indexing
+  reads local environment files the repository does not commit, so two
+  machines can index the same commit differently; such a link names the
+  file. Values of secret-looking keys and any value that is not a host or
+  a plain URL are never stored
+  ([service identity](extract/service-identity.md)).
+- **A declaration is taken on your word.** An answer given in "Help
+  Graphvein read more" (a route prefix, an environment base, a service or
+  external base, a request helper) is a statement, not a proof: what it
+  changes is inferred, names the declaration and is labelled "declared by
+  you". A declaration whose code moved applies to nothing and is listed
+  first. The panel shows on a single repository, not in project mode
+  ([ADR 0108](adr/0108-help-graphvein-read-more.md)).
 - **Supabase**: `.rpc`, storage, auth and realtime calls are not modelled
   ([ADR 0077](adr/0077-nextjs-and-supabase.md)).
 - **The generated OpenAPI document leaves things out.** Routes behind
@@ -286,10 +360,12 @@ Each item links to the decision record (ADR) that describes it in full.
   first index, 50 for a re-index; a `GOGC` or `GOMEMLIMIT` value of your
   own replaces it). How much memory a run needs grows with the number of
   source files it parses. A first index peaks at about 0.45 GB plus
-  0.25 GB per 1,000 parsed source files (about 3 GB for 10,000 files),
-  and up to about 0.45 GB per 1,000 files for TypeScript code with many
-  routes or command-line programs; a re-index of an unchanged repository
-  needs about four fifths of that (measured on Linux with four workers;
+  0.2 GB per 1,000 parsed source files (about 2.5 GB for 10,000 files),
+  up to about 0.35 GB per 1,000 files for TypeScript code with many
+  routes or command-line programs, and up to about 0.8 GB per 1,000 files
+  for large TypeScript monorepos (one of about 9,800 files peaked at
+  7.6 GB); a re-index of an unchanged repository
+  needs about as much (measured on Linux with four workers;
   other systems may differ somewhat). Excluding vendored and
   generated folders in `.graphveinignore` reduces what is held: one
   TypeScript monorepo of about 28,000 files, most of them in one vendored

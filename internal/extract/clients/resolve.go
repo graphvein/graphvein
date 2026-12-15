@@ -18,8 +18,17 @@ type object struct {
 	scope                 int
 	base                  *expr
 	returns               []expr
+	// options are a got or ky instance's options, in chain order (rows
+	// OB-TS1, OB-TS2).
+	options []nodeOptions
+	// absoluteAppended marks an axios instance created with
+	// allowAbsoluteUrls (TA-08).
+	absoluteAppended bool
 }
 type resolver struct {
+	// sources are the retained sources (package.json files give the ky
+	// version, row OB-TS2).
+	sources           map[string][]byte
 	heyClients        map[string]*heyClient
 	angularBases      map[string]angularBase
 	angularTouches    bool
@@ -196,6 +205,9 @@ func (r *resolver) resolve(file string, scope int, e expr, depth int, seen map[s
 			}
 		}
 		callee := *e.Object
+		if v, ok := r.nodeInstance(file, scope, e, depth, seen); ok {
+			return v
+		}
 		if callee.Kind == "member_expression" && callee.Name == "create" && callee.Object != nil {
 			v := r.resolve(file, scope, *callee.Object, depth, seen)
 			if isAxios(v) {
@@ -203,6 +215,11 @@ func (r *resolver) resolve(file string, scope int, e expr, depth int, seen map[s
 				if len(e.Args) > 0 {
 					if b, ok := property(e.Args[0], "baseURL"); ok {
 						v.base = &b
+					}
+					if _, ok := property(e.Args[0], "allowAbsoluteUrls"); ok {
+						// An absolute URL may then be appended to the base
+						// (TA-08): absolute URLs of the instance are not read.
+						v.absoluteAppended = true
 					}
 				}
 				return v

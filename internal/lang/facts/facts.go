@@ -31,6 +31,11 @@ type Import struct {
 	// (docs/lang/rust-method-calls.md, "Configured code"); import edges
 	// still read it (the cfg union).
 	Cfg bool `json:",omitempty"`
+	// TypeOnly marks a TypeScript import the compiler erases (`import
+	// type`, or only `type` specifiers): it loads no module at run time,
+	// so the server-side import graph of the TypeScript outbound pass
+	// (row OB-TS5) does not follow it.
+	TypeOnly bool `json:",omitempty"`
 }
 
 // Call retains a callee and lexical scope without caching a cross-file edge.

@@ -39,7 +39,7 @@
   ],
   "reads": {
     "title": "What it reads",
-    "note": "Structure is Precise in Go, Python, Rust and TypeScript/JavaScript; calls are Best effort in every language. Client calls are read in TypeScript/JavaScript; the outgoing HTTP calls of Go, Python and Rust code are not read yet. CLI commands and MCP tools are facts in Go (some details inferred) and inferred in TypeScript.",
+    "note": "Structure is Precise in Go, Python, Rust and TypeScript/JavaScript; calls are Best effort in every language. Client calls are read in TypeScript/JavaScript, and the outgoing HTTP calls of Go, Python, Rust and Node.js code, linked between services where the deployment files prove the service. CLI commands and MCP tools are facts in Go and Rust (some details inferred) and inferred in TypeScript and Python.",
     "link": "Full status →",
     "page": "/status/",
     "columns": [
@@ -54,7 +54,7 @@
         "note": "",
         "cells": [
           "Express, Next.js",
-          "fetch, axios, Angular HttpClient, hey-api, Orval, Supabase JS",
+          "fetch, axios, Angular HttpClient, hey-api, Orval, Supabase JS; in Node.js also got, ky, undici, node-fetch",
           "Prisma, Drizzle, Sequelize, TypeORM, Supabase types",
           "commander, yargs, MCP SDK (inferred)"
         ],
@@ -65,7 +65,7 @@
         "note": "",
         "cells": [
           "net/http, chi, gin, echo, gorilla/mux",
-          "not read yet",
+          "net/http",
           "GORM",
           "cobra, MCP Go SDK, mcp-go"
         ],
@@ -76,9 +76,9 @@
         "note": "",
         "cells": [
           "FastAPI",
-          "not read yet",
+          "requests, httpx, aiohttp, urllib",
           "SQLModel",
-          "not read yet"
+          "click, Typer, MCP SDK, FastMCP (inferred)"
         ],
         "span": ""
       },
@@ -87,9 +87,9 @@
         "note": "",
         "cells": [
           "Axum, Tauri commands",
-          "not read yet",
+          "reqwest, ureq, hyper",
           "Diesel",
-          "not read yet"
+          "clap, rmcp"
         ],
         "span": ""
       },

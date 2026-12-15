@@ -150,7 +150,7 @@ expect_fail 'both docs/public/dependabot.yml and .github/dependabot.yml' bash "$
 expect_fail 'both docs/public/dependabot.yml and .github/dependabot.yml' export_public T008 "$pub" 'Both'
 git -C "$priv" reset -q --hard HEAD~1
 [ "$(git -C "$pub" log -1 --format='%an <%ae> %G?' "$c1")" = "Maintainer <maintainer@example.org> N" ] || fail "export author or signature"
-[ "$(git -C "$pub" log -1 --format=%B "$c1" | sed "/^$/d" | tr "\n" "|")" = "First public snapshot|Task: launch|" ] || fail "export message"
+[ "$(git -C "$pub" log -1 --format=%B "$c1" | sed "/^$/d" | tr "\n" "|")" = "First public snapshot|" ] || fail "export message: $(git -C "$pub" log -1 --format=%B "$c1" | tr '\n' '|')"
 [ -z "$(git -C "$pub" status --porcelain)" ] || fail "the export touched the clone's working tree"
 expect_fail 'already has branch' export_public --initial launch "$pub" 'Again'
 expect_fail 'already has commits' export_public --initial launch2 "$pub" 'Again'
@@ -270,20 +270,32 @@ printf 'package a\n\nfunc C() {}\n' > "$priv/src/c.go"
 git -C "$priv" rm -q src/a.go
 git -C "$priv" add -A
 git -C "$priv" commit -qm 'Add C'
-# Hard-wrapped notes become one line per paragraph and per bullet in the
-# commit message and in the pull request description.
-printf '%s\n' 'Adds C and removes' 'a.go.' '' '- First bullet,' '  wrapped.' '- Second.' '' '' > "$t/notes.md"
+# The notes are changelog bullets; hard-wrapped bullets become one line
+# each in the commit message and in the pull request description, which is
+# the bullets and nothing else. Notes that are not bullets, or more than six
+# bullets, are refused.
+printf '%s\n' 'An intro paragraph.' '' '- A bullet.' > "$t/notes.md"
+expect_fail "the body must be a list of short '- ' bullets" export_public --body "$t/notes.md" T002 "$pub" 'Add C'
+printf -- '- %s.\n' one two three four five six seven > "$t/notes.md"
+expect_fail 'more than six bullets' export_public --body "$t/notes.md" T002 "$pub" 'Add C'
+printf '%s\n' '- Add the C' '  function.' '' '- Remove a.go.' '- Keep' 'B.' '' '' > "$t/notes.md"
 export_public --body "$t/notes.md" T002 "$pub" 'Add C' > "$t/out.txt" 2>&1 || fail "second export"
 grep -qF 'gh pr create' "$t/out.txt" || fail "no pull request command"
-grep -qF 'Export of task T002' "$t/out.txt" || fail "no pull request text"
 pr2=$(git -C "$pub" rev-parse --absolute-git-dir)/export-pr-T002.md
-grep -qxF 'Adds C and removes a.go.' "$pr2" || fail "pull request notes are not unwrapped"
-grep -qxF -- '- First bullet, wrapped.' "$pr2" || fail "pull request bullet is not unwrapped"
-grep -q '^Export of task T002 from .* squashed commit whose tree .* after this task\.$' "$pr2" ||
-  fail "pull request template text is not unwrapped"
+[ "$(tr '\n' '|' < "$pr2")" = '- Add the C function.|- Remove a.go.|- Keep B.|' ] ||
+  fail "pull request description: $(tr '\n' '|' < "$pr2")"
+grep -qF -- '  | - Add the C function.' "$t/out.txt" || fail "the pull request description is not printed"
 c2=$(git -C "$pub" rev-parse export/T002)
-[ "$(git -C "$pub" log -1 --format=%B "$c2" | tr '\n' '|')" = 'Add C||Adds C and removes a.go.||- First bullet, wrapped.|- Second.||Task: T002||' ] ||
+[ "$(git -C "$pub" log -1 --format=%B "$c2" | tr '\n' '|')" = 'Add C||- Add the C function.|- Remove a.go.|- Keep B.||' ] ||
   fail "export message: $(git -C "$pub" log -1 --format=%B "$c2" | tr '\n' '|')"
+# No process text: none of the former template sentences, script names or
+# task trailer in the commit message or the pull request description.
+git -C "$pub" log -1 --format=%B "$c2" > "$t/message.txt"
+for f in "$t/message.txt" "$pr2"; do
+  for p in 'Export of task' 'squashed commit' 'maintainer' 'This pull request' 'CI matrix' 'scripts/' '.sh' 'Task:'; do
+    grep -qF -- "$p" "$f" && fail "process text '$p' in $f"
+  done
+done
 [ "$(git -C "$pub" rev-parse "$c2^")" = "$(git -C "$pub" rev-parse origin/main)" ] || fail "export parent is not the base"
 git -C "$pub" cat-file -e "$c2:src/a.go" 2> /dev/null && fail "deletion not exported"
 [ "$(git -C "$pub" diff --name-status origin/main "$c2" | tr '\t\n' ' |')" = "D src/a.go|A src/c.go|" ] ||

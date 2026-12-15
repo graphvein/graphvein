@@ -1,0 +1,189 @@
+{
+  "Bin": true,
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Kind": "let",
+          "Names": [
+            "code"
+          ],
+          "Span": [
+            5,
+            4,
+            5,
+            21
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          4,
+          0,
+          7,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "call",
+            "Object": {
+              "Kind": "ident",
+              "Name": "run"
+            }
+          },
+          "Hash": "sha256:02fcae88bd120f599563734dc51f95daea3e96193a44c16bcad5a646de82ac94",
+          "Span": [
+            5,
+            15,
+            5,
+            20
+          ]
+        },
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "ident",
+                "Name": "code"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "path",
+              "Name": "std::process::exit"
+            }
+          },
+          "Hash": "sha256:8b83fcb6c1987d2212c9b9126b8a3bda28b27215ce6b60ff4a6a76840406190c",
+          "Span": [
+            6,
+            4,
+            6,
+            28
+          ],
+          "Statement": true
+        }
+      ],
+      "Exits": [
+        {
+          "Kind": "exit",
+          "Name": "std::process::exit",
+          "Span": [
+            6,
+            4,
+            6,
+            28
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            5,
+            4,
+            5,
+            21
+          ]
+        },
+        {
+          "Span": [
+            6,
+            4,
+            6,
+            28
+          ]
+        }
+      ],
+      "Item": 2,
+      "Kind": "function",
+      "Name": "main",
+      "Span": [
+        4,
+        0,
+        7,
+        1
+      ],
+      "Uses": [
+        {
+          "Ctx": "callee",
+          "Name": "run",
+          "Span": [
+            5,
+            15,
+            5,
+            18
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "std::process::exit",
+          "Span": [
+            6,
+            4,
+            6,
+            22
+          ]
+        },
+        {
+          "Ctx": "arg",
+          "Name": "code",
+          "Span": [
+            6,
+            23,
+            6,
+            27
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "bin",
+  "Items": [
+    {
+      "Kind": "mod",
+      "Name": "items",
+      "Span": [
+        2,
+        0,
+        2,
+        10
+      ]
+    },
+    {
+      "Kind": "fn",
+      "Name": "main",
+      "Record": 1,
+      "Span": [
+        4,
+        0,
+        7,
+        1
+      ]
+    }
+  ],
+  "Main": true
+}

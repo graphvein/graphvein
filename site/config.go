@@ -153,19 +153,32 @@ type number struct {
 // mediaManifest is site/content/media.json: every image and terminal
 // transcript the site shows, with how it was made.
 type mediaManifest struct {
-	Hero     string      `json:"hero"`
-	Social   string      `json:"social"`
-	Terminal string      `json:"terminal"`
-	Gallery  []string    `json:"gallery"`
-	Files    []mediaFile `json:"files"`
-	Assets   []asset     `json:"assets"`
+	Hero string `json:"hero"`
+	// HeroVideo names the clip the home hero plays over its poster (the
+	// screenshot named by Hero), loaded only where the reader's motion,
+	// data and connection settings allow; without it the hero is the
+	// screenshot alone.
+	HeroVideo *heroVideo  `json:"hero_video,omitempty"`
+	Social    string      `json:"social"`
+	Terminal  string      `json:"terminal"`
+	Gallery   []string    `json:"gallery"`
+	Files     []mediaFile `json:"files"`
+	Assets    []asset     `json:"assets"`
 }
 
-// mediaFile is one manifest entry of a screenshot, a transcript or an
-// image derived from a screenshot.
+// heroVideo is the home hero's clip in two encodings, each a file of
+// site/media with a manifest entry of kind video: WebM first, MP4 for
+// browsers without WebM.
+type heroVideo struct {
+	WebM string `json:"webm"`
+	MP4  string `json:"mp4"`
+}
+
+// mediaFile is one manifest entry of a screenshot, a transcript, a video
+// or an image derived from a screenshot.
 type mediaFile struct {
 	File              string   `json:"file"`
-	Kind              string   `json:"kind"` // screenshot, terminal or derived
+	Kind              string   `json:"kind"` // screenshot, terminal, video or derived
 	MainCommit        string   `json:"main_commit"`
 	ExtractorVersion  string   `json:"extractor_version"`
 	Corpus            string   `json:"corpus"`

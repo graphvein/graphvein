@@ -1,14 +1,78 @@
 {
-  "hero": "hero-seerr-light.png",
+  "hero": "hero-clip-poster.png",
+  "hero_video": {
+    "webm": "hero-clip.webm",
+    "mp4": "hero-clip.mp4"
+  },
   "social": "social.png",
   "terminal": "graphvein-changes-impact-fastapi.txt",
   "gallery": [],
   "files": [
     {
+      "file": "hero-clip-poster.png",
+      "kind": "screenshot",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "langflow",
+      "corpus_repository": "https://github.com/langflow-ai/langflow",
+      "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 1,
+      "theme": "light",
+      "shown": "Hero poster, uncropped: the first frame of the hero clip, the Overview of langflow before the first caption (version footer hidden). The clip plays over it where motion, data and connection allow.",
+      "alt": "The Overview page of Graphvein on langflow: its parts and the links between them, its interfaces with the routes and client calls linked, and what Graphvein could not read.",
+      "caption": "langflow and Open WebUI: routes, their callers and the flow between them.",
+      "webp": {
+        "png_sha256": "48841ed6b1d3120552addfa137acde767bc1336cefebec812be8fd5cb5bb231c",
+        "widths": [
+          800,
+          1200,
+          1440
+        ]
+      }
+    },
+    {
+      "file": "hero-clip.webm",
+      "kind": "video",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "langflow, open-webui",
+      "corpus_repository": "https://github.com/langflow-ai/langflow; https://github.com/open-webui/open-webui",
+      "corpus_pin": "langflow 504c02fc47e76087b82b0e7cbe4186e9cdd916d4; open-webui f8e9e6cef585b4bb83029d717ac4bef47ddb2a28",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "shown": "VP9, 30 fps. 49.4 s, recorded with the release build on langflow (33.5 s) and Open WebUI (15.9 s), light theme, 1440 x 900, version footer hidden; captions: Overview of the langflow repository; The parts and their links; A component and its chain; Frontend calls linked to the route; From each caller to the handler; Then what the handler calls; What it couldn't read, and why; Open WebUI: 505 calls linked to routes; Four frontend calls, one route; From the Svelte app to FastAPI; Then what the handler calls. Numbers on screen: langflow 296 FastAPI routes, 1,167 client calls, 930 linked (79 %), src/frontend 170 of 181 linked, GET /api/v1/flows/{flow_id} with 3 frontend callers; Open WebUI 757 routes, 648 client calls, 505 linked (77 %), GET /api/config with 4 callers.",
+      "alt": "A 49-second clip of Graphvein on langflow, then Open WebUI: the Overview, the Architecture map and a component's chain, a route with its frontend callers linked to it, the Flow from each caller to the handler and what it calls, and what Graphvein couldn't read; then Open WebUI's 505 calls linked to routes, four frontend calls of one route, and the Flow from the Svelte app to the FastAPI handler.",
+      "caption": ""
+    },
+    {
+      "file": "hero-clip.mp4",
+      "kind": "video",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "langflow, open-webui",
+      "corpus_repository": "https://github.com/langflow-ai/langflow; https://github.com/open-webui/open-webui",
+      "corpus_pin": "langflow 504c02fc47e76087b82b0e7cbe4186e9cdd916d4; open-webui f8e9e6cef585b4bb83029d717ac4bef47ddb2a28",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "shown": "H.264, 30 fps. 49.4 s, recorded with the release build on langflow (33.5 s) and Open WebUI (15.9 s), light theme, 1440 x 900, version footer hidden; captions: Overview of the langflow repository; The parts and their links; A component and its chain; Frontend calls linked to the route; From each caller to the handler; Then what the handler calls; What it couldn't read, and why; Open WebUI: 505 calls linked to routes; Four frontend calls, one route; From the Svelte app to FastAPI; Then what the handler calls. Numbers on screen: langflow 296 FastAPI routes, 1,167 client calls, 930 linked (79 %), src/frontend 170 of 181 linked, GET /api/v1/flows/{flow_id} with 3 frontend callers; Open WebUI 757 routes, 648 client calls, 505 linked (77 %), GET /api/config with 4 callers.",
+      "alt": "A 49-second clip of Graphvein on langflow, then Open WebUI: the Overview, the Architecture map and a component's chain, a route with its frontend callers linked to it, the Flow from each caller to the handler and what it calls, and what Graphvein couldn't read; then Open WebUI's 505 calls linked to routes, four frontend calls of one route, and the Flow from the Svelte app to the FastAPI handler.",
+      "caption": ""
+    },
+    {
       "file": "hero-seerr-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "seerr",
       "corpus_repository": "https://github.com/seerr-team/seerr",
       "corpus_pin": "8331f36c919cf4af79ece4d308434fd8d7002390",
@@ -18,12 +82,12 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "Hero, uncropped. seerr API: one summary strip, 217 routes (express), 78% linked of 219 client calls: 172 linked, 21 unmatched, 20 dynamic, 3 wrapper, 105 no linked caller in production, 3 ambiguous; Tauri IPC, Server actions, CLI and MCP tools shown as \"none found\" tabs, the Include tests box and the source-root selector (All roots) on the row below; the top bar shows the appearance button. POST /api/v1/request (3 callers) selected; the route header (POST /api/v1/request, 2 composed paths, facts line HTTP · express · seerr, Fact 1.0) and the Overview / Callers 3 / Flow tabs stay visible while the peek is open; the peek splitter is dragged 28 px down so the caller row shows whole. Caller CollectionRequestModal peeking, Linked, \"Exact path match · 0.9\"; peek of CollectionRequestModal.tsx:205 with lines 205-210 axios.post<MediaRequest>('/api/v1/request', { ... }) highlighted. The endpoint list reads \"0 linked\" as text. Status Fresh.",
+      "shown": "Uncropped (the source of the social image). seerr API: one summary strip, 217 routes (express), 78% linked of 219 client calls: 172 linked, 13 unmatched, 20 dynamic, 3 wrapper, 105 no linked caller in production, 3 ambiguous, 8 other; Tauri IPC, Server actions, CLI and MCP tools shown as \"none found\" tabs, the Include tests box and the source-root selector (All roots) on the row below; the top bar shows the appearance button. POST /api/v1/request (3 callers) selected; the route header (POST /api/v1/request, 2 composed paths, facts line HTTP · express · seerr, Routes Best effort, Fact 1.0) and the Overview / Callers 3 / Flow tabs stay visible while the peek is open; the peek splitter is dragged 28 px down so the caller row shows whole. Caller CollectionRequestModal peeking, Linked, \"Exact path match · 0.9\"; peek of CollectionRequestModal.tsx:205 with lines 205-210 axios.post<MediaRequest>('/api/v1/request', { ... }) highlighted. The endpoint list reads \"0 linked\" as text; its legend: only registered on some code paths 1 of 217, path rests on an assumption 1 of 217, in test code 74 of 217. Status Fresh.",
       "alt": "The API section of Graphvein on seerr: the route POST /api/v1/request is selected with its tabs in view, and the code peek of its caller CollectionRequestModal highlights axios.post('/api/v1/request', ...), labelled 'Exact path match · 0.9'; the summary shows 78% of client calls linked with the unmatched, dynamic and ambiguous counts.",
       "caption": "seerr: a route, the frontend call behind it, and the exact line.",
       "dark": "hero-seerr-dark.png",
       "webp": {
-        "png_sha256": "835057afc0b6c5ccef0ced9a55470e8c641b6cc707449c1fbc1c057c6cd11988",
+        "png_sha256": "913e56ccc61b9706cad0eed5733d42f3e92a7d4130446bb17a5b494a7b9a4fa6",
         "widths": [
           800,
           1200,
@@ -34,8 +98,8 @@
     {
       "file": "hero-seerr-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "seerr",
       "corpus_repository": "https://github.com/seerr-team/seerr",
       "corpus_pin": "8331f36c919cf4af79ece4d308434fd8d7002390",
@@ -45,11 +109,11 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "Hero, uncropped. seerr API: one summary strip, 217 routes (express), 78% linked of 219 client calls: 172 linked, 21 unmatched, 20 dynamic, 3 wrapper, 105 no linked caller in production, 3 ambiguous; Tauri IPC, Server actions, CLI and MCP tools shown as \"none found\" tabs, the Include tests box and the source-root selector (All roots) on the row below; the top bar shows the appearance button. POST /api/v1/request (3 callers) selected; the route header (POST /api/v1/request, 2 composed paths, facts line HTTP · express · seerr, Fact 1.0) and the Overview / Callers 3 / Flow tabs stay visible while the peek is open; the peek splitter is dragged 28 px down so the caller row shows whole. Caller CollectionRequestModal peeking, Linked, \"Exact path match · 0.9\"; peek of CollectionRequestModal.tsx:205 with lines 205-210 axios.post<MediaRequest>('/api/v1/request', { ... }) highlighted. The endpoint list reads \"0 linked\" as text. Status Fresh.",
+      "shown": "Uncropped (the source of the social image). seerr API: one summary strip, 217 routes (express), 78% linked of 219 client calls: 172 linked, 13 unmatched, 20 dynamic, 3 wrapper, 105 no linked caller in production, 3 ambiguous, 8 other; Tauri IPC, Server actions, CLI and MCP tools shown as \"none found\" tabs, the Include tests box and the source-root selector (All roots) on the row below; the top bar shows the appearance button. POST /api/v1/request (3 callers) selected; the route header (POST /api/v1/request, 2 composed paths, facts line HTTP · express · seerr, Routes Best effort, Fact 1.0) and the Overview / Callers 3 / Flow tabs stay visible while the peek is open; the peek splitter is dragged 28 px down so the caller row shows whole. Caller CollectionRequestModal peeking, Linked, \"Exact path match · 0.9\"; peek of CollectionRequestModal.tsx:205 with lines 205-210 axios.post<MediaRequest>('/api/v1/request', { ... }) highlighted. The endpoint list reads \"0 linked\" as text; its legend: only registered on some code paths 1 of 217, path rests on an assumption 1 of 217, in test code 74 of 217. Status Fresh.",
       "alt": "The API section of Graphvein on seerr: the route POST /api/v1/request is selected with its tabs in view, and the code peek of its caller CollectionRequestModal highlights axios.post('/api/v1/request', ...), labelled 'Exact path match · 0.9'; the summary shows 78% of client calls linked with the unmatched, dynamic and ambiguous counts.",
       "caption": "seerr: a route, the frontend call behind it, and the exact line.",
       "webp": {
-        "png_sha256": "af7564400d2be00a6b97a29dd7586200574746c2c09b0d3f3b70cfcad136e165",
+        "png_sha256": "f2e59a9642eaa75b500812ce7ad6907e1065b138d41c5799daa075cf40047e89",
         "widths": [
           800,
           1200,
@@ -60,8 +124,8 @@
     {
       "file": "overview-owncast-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "owncast",
       "corpus_repository": "https://github.com/owncast/owncast",
       "corpus_pin": "b2c4e69553f87884c856a1a71147fe8138d21cc3",
@@ -71,18 +135,18 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "Overview of owncast (the home page): header (owncast, index time, extractors-68); Parts: 2 components on the map (github.com/owncast/owncast, chi server: 273 routes, 148 client calls, 11 more through wrappers, 1,310 files; owncast-web, Client: 33 client calls, 3 more through wrappers, 594 files), Workspace libraries in the band below the cards (10 packages), HTTP owncast-web -> github.com/owncast/owncast, 25 calls linked; Interfaces: 273 HTTP routes (chi, net/http), 195 client calls (14 through wrappers), 25 linked to a route (12 %), 251 routes with no linked caller in production, Tauri IPC and Server actions none found in the indexed production files; Data: no migration set or model table found, \"This does not mean there is no database\"; What Graphvein could not read: 226 files not read (1 read with syntax errors), 444 files with no fact stored, 22 client calls not resolved (8 dynamic, 14 through a wrapper), 1 route without a full path, 260 routes with parts of their shape not read, 82.2K in-code calls to unknown code (15.9K to external code); Start here links. Status Fresh.",
-      "alt": "The Overview page of Graphvein on owncast: its two parts, a Go chi server and a web client linked by 25 HTTP calls, and their workspace libraries; its interfaces, 273 routes and 195 client calls of which 25 are linked; no database found, with a note that this does not mean there is none; and what Graphvein could not read, counted.",
-      "caption": "Start from one page: the parts, the interfaces, the data, and what it couldn't read.",
+      "shown": "Overview of owncast (the home page): header (owncast, index time, extractors-69); Parts: 2 components on the map · 10 workspace libraries in the band · 1 link: github.com/owncast/owncast, chi server (./ · go.mod): 273 routes, 159 client calls, 11 more through wrappers, 1,310 files; owncast-web, Client (web/ · package.json): 33 client calls, 3 more through wrappers, 594 files; Workspace libraries in the band below the cards (10 packages); HTTP owncast-web -> github.com/owncast/owncast, 25 calls linked; Interfaces: 273 HTTP routes (chi, net/http), 206 client calls (14 through wrappers), 25 linked to a route (12 %), 251 routes with no linked caller in production, Tauri IPC and Server actions none found in the indexed production files; What Graphvein could not read: 226 files not read (1 read with syntax errors), 444 files with no fact stored, 30 client calls not resolved (16 dynamic, 14 through a wrapper), 1 route without a full path, 260 routes with parts of their shape not read, 82.2K in-code calls to unknown code (15.9K to external code); Start here links. The crop ends below Interfaces; the Data card (no migration set or model table found, \"This does not mean there is no database\") is below it. Status Fresh.",
+      "alt": "The Overview page of Graphvein on owncast: its two parts, a Go chi server and a web client linked by 25 HTTP calls, and their workspace libraries; its interfaces, 273 routes and 206 client calls of which 25 are linked; and what Graphvein could not read, counted.",
+      "caption": "Start from one page: the parts, the interfaces, and what it couldn't read.",
       "crop": {
         "x": 490,
         "y": 130,
         "w": 2370,
-        "h": 1060
+        "h": 1085
       },
       "dark": "overview-owncast-dark.png",
       "webp": {
-        "png_sha256": "ddc16cd898e4adc01e3bfe3d1155421f5878a6c80791e4d74150275e00d1793b",
+        "png_sha256": "78c6957cb3d07160f177115e436786d174cabefbc48959be1d24ae0d3c6dc2ec",
         "widths": [
           800,
           1200,
@@ -92,7 +156,7 @@
           "x": 490,
           "y": 130,
           "w": 2370,
-          "h": 1060
+          "h": 1085
         },
         "crop_widths": [
           800,
@@ -104,8 +168,8 @@
     {
       "file": "overview-owncast-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "owncast",
       "corpus_repository": "https://github.com/owncast/owncast",
       "corpus_pin": "b2c4e69553f87884c856a1a71147fe8138d21cc3",
@@ -115,17 +179,17 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "Overview of owncast (the home page): header (owncast, index time, extractors-68); Parts: 2 components on the map (github.com/owncast/owncast, chi server: 273 routes, 148 client calls, 11 more through wrappers, 1,310 files; owncast-web, Client: 33 client calls, 3 more through wrappers, 594 files), Workspace libraries in the band below the cards (10 packages), HTTP owncast-web -> github.com/owncast/owncast, 25 calls linked; Interfaces: 273 HTTP routes (chi, net/http), 195 client calls (14 through wrappers), 25 linked to a route (12 %), 251 routes with no linked caller in production, Tauri IPC and Server actions none found in the indexed production files; Data: no migration set or model table found, \"This does not mean there is no database\"; What Graphvein could not read: 226 files not read (1 read with syntax errors), 444 files with no fact stored, 22 client calls not resolved (8 dynamic, 14 through a wrapper), 1 route without a full path, 260 routes with parts of their shape not read, 82.2K in-code calls to unknown code (15.9K to external code); Start here links. Status Fresh.",
-      "alt": "The Overview page of Graphvein on owncast: its two parts, a Go chi server and a web client linked by 25 HTTP calls, and their workspace libraries; its interfaces, 273 routes and 195 client calls of which 25 are linked; no database found, with a note that this does not mean there is none; and what Graphvein could not read, counted.",
-      "caption": "Start from one page: the parts, the interfaces, the data, and what it couldn't read.",
+      "shown": "Overview of owncast (the home page): header (owncast, index time, extractors-69); Parts: 2 components on the map · 10 workspace libraries in the band · 1 link: github.com/owncast/owncast, chi server (./ · go.mod): 273 routes, 159 client calls, 11 more through wrappers, 1,310 files; owncast-web, Client (web/ · package.json): 33 client calls, 3 more through wrappers, 594 files; Workspace libraries in the band below the cards (10 packages); HTTP owncast-web -> github.com/owncast/owncast, 25 calls linked; Interfaces: 273 HTTP routes (chi, net/http), 206 client calls (14 through wrappers), 25 linked to a route (12 %), 251 routes with no linked caller in production, Tauri IPC and Server actions none found in the indexed production files; What Graphvein could not read: 226 files not read (1 read with syntax errors), 444 files with no fact stored, 30 client calls not resolved (16 dynamic, 14 through a wrapper), 1 route without a full path, 260 routes with parts of their shape not read, 82.2K in-code calls to unknown code (15.9K to external code); Start here links. The crop ends below Interfaces; the Data card (no migration set or model table found, \"This does not mean there is no database\") is below it. Status Fresh.",
+      "alt": "The Overview page of Graphvein on owncast: its two parts, a Go chi server and a web client linked by 25 HTTP calls, and their workspace libraries; its interfaces, 273 routes and 206 client calls of which 25 are linked; and what Graphvein could not read, counted.",
+      "caption": "Start from one page: the parts, the interfaces, and what it couldn't read.",
       "crop": {
         "x": 490,
         "y": 130,
         "w": 2370,
-        "h": 1060
+        "h": 1085
       },
       "webp": {
-        "png_sha256": "5511105caeddc8001dc838811c74280fb88744797a7c2029def303d4a6603081",
+        "png_sha256": "e972a20a8b61d2823081a9469e83a5de5e79068cc682dd39b7834968378f2cd2",
         "widths": [
           800,
           1200,
@@ -135,7 +199,7 @@
           "x": 490,
           "y": 130,
           "w": 2370,
-          "h": 1060
+          "h": 1085
         },
         "crop_widths": [
           800,
@@ -147,8 +211,8 @@
     {
       "file": "api-owncast-callers-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "owncast",
       "corpus_repository": "https://github.com/owncast/owncast",
       "corpus_pin": "b2c4e69553f87884c856a1a71147fe8138d21cc3",
@@ -158,8 +222,8 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "owncast API (messy): tabs All 273, HTTP 273, Tauri IPC and Server actions none found, CLI and MCP tools \"none in Go and TypeScript/JavaScript\"; one summary strip, 273 routes (chi, net/http), 12% linked of 195 client calls: 25 linked, 2 unmatched, 8 dynamic, 14 wrapper, 251 no linked caller in production, 146 other (the per-source-root split is behind \"Coverage and roots\", closed). Endpoint list header \"273 routes · 251 no linked caller in production · 266 path assumed\", rows \"0 linked\" as text. GET /api/config selected: path and one facts line (HTTP · chi · owncast, 1 composed path, same as above, literal, assumes GR-V5, Routes Precise, 4 parts unverified, Fact 1.0); Callers 2 linked, with \"Both callers rest on one assumption\" stated once above them: Help (web/pages/admin/help.tsx:95) and ClientConfigService.getConfig (web/services/client-config-service.ts:12), each Linked, \"Exact path match · 0.9\". Status Fresh.",
-      "alt": "The API section on owncast: of 195 client calls, 25 linked, 2 unmatched, 8 dynamic, 14 behind a wrapper and 146 other, and 251 routes with no linked caller in production; the route GET /api/config has two linked callers, and the one assumption both rest on is stated once above them.",
+      "shown": "owncast API (messy): tabs All 273, HTTP 273, Tauri IPC, Server actions, CLI and MCP tools none found; one summary strip, 273 routes (chi, net/http), 12% linked of 206 client calls: 25 linked, 2 unmatched, 16 dynamic, 14 wrapper, 251 no linked caller in production, 149 other (the per-source-root split is behind \"Coverage and roots\", closed). Endpoint list header \"273 routes · 251 no linked caller in production\" with the marker column icons, rows \"0 linked\" as text, the marker of each row in a fixed slot at its end; the legend under the list: only registered on some code paths 6 of 273, path withheld 1 of 273, path rests on an assumption 266 of 273. GET /api/config selected: path and one facts line (HTTP · chi · owncast · 1 composed path, same as above · literal · assumes GR-V5; Routes Precise, 4 parts unverified, Fact 1.0); Callers 2 linked, with \"Both callers rest on one assumption\" stated once above them: Help (web/pages/admin/help.tsx:95) and ClientConfigService.getConfig (web/services/client-config-service.ts:12), each Linked, \"Exact path match · 0.9\". Status Fresh.",
+      "alt": "The API section on owncast: of 206 client calls, 25 linked, 2 unmatched, 16 dynamic, 14 behind a wrapper and 149 other, and 251 routes with no linked caller in production; the route GET /api/config has two linked callers, and the one assumption both rest on is stated once above them.",
       "caption": "On a messy repository, every call it couldn't link is counted by reason.",
       "crop": {
         "x": 500,
@@ -169,7 +233,7 @@
       },
       "dark": "api-owncast-callers-dark.png",
       "webp": {
-        "png_sha256": "e8d4c28c0a7b912e4e83ef5420f9ac97662de85e736bbefa5382bdffbaf3d4a7",
+        "png_sha256": "70e1dedff4045a947a090f512a6dd591acd353f22b585929045cda216517de20",
         "widths": [
           800,
           1200,
@@ -191,8 +255,8 @@
     {
       "file": "api-owncast-callers-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "owncast",
       "corpus_repository": "https://github.com/owncast/owncast",
       "corpus_pin": "b2c4e69553f87884c856a1a71147fe8138d21cc3",
@@ -202,8 +266,8 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "owncast API (messy): tabs All 273, HTTP 273, Tauri IPC and Server actions none found, CLI and MCP tools \"none in Go and TypeScript/JavaScript\"; one summary strip, 273 routes (chi, net/http), 12% linked of 195 client calls: 25 linked, 2 unmatched, 8 dynamic, 14 wrapper, 251 no linked caller in production, 146 other (the per-source-root split is behind \"Coverage and roots\", closed). Endpoint list header \"273 routes · 251 no linked caller in production · 266 path assumed\", rows \"0 linked\" as text. GET /api/config selected: path and one facts line (HTTP · chi · owncast, 1 composed path, same as above, literal, assumes GR-V5, Routes Precise, 4 parts unverified, Fact 1.0); Callers 2 linked, with \"Both callers rest on one assumption\" stated once above them: Help (web/pages/admin/help.tsx:95) and ClientConfigService.getConfig (web/services/client-config-service.ts:12), each Linked, \"Exact path match · 0.9\". Status Fresh.",
-      "alt": "The API section on owncast: of 195 client calls, 25 linked, 2 unmatched, 8 dynamic, 14 behind a wrapper and 146 other, and 251 routes with no linked caller in production; the route GET /api/config has two linked callers, and the one assumption both rest on is stated once above them.",
+      "shown": "owncast API (messy): tabs All 273, HTTP 273, Tauri IPC, Server actions, CLI and MCP tools none found; one summary strip, 273 routes (chi, net/http), 12% linked of 206 client calls: 25 linked, 2 unmatched, 16 dynamic, 14 wrapper, 251 no linked caller in production, 149 other (the per-source-root split is behind \"Coverage and roots\", closed). Endpoint list header \"273 routes · 251 no linked caller in production\" with the marker column icons, rows \"0 linked\" as text, the marker of each row in a fixed slot at its end; the legend under the list: only registered on some code paths 6 of 273, path withheld 1 of 273, path rests on an assumption 266 of 273. GET /api/config selected: path and one facts line (HTTP · chi · owncast · 1 composed path, same as above · literal · assumes GR-V5; Routes Precise, 4 parts unverified, Fact 1.0); Callers 2 linked, with \"Both callers rest on one assumption\" stated once above them: Help (web/pages/admin/help.tsx:95) and ClientConfigService.getConfig (web/services/client-config-service.ts:12), each Linked, \"Exact path match · 0.9\". Status Fresh.",
+      "alt": "The API section on owncast: of 206 client calls, 25 linked, 2 unmatched, 16 dynamic, 14 behind a wrapper and 149 other, and 251 routes with no linked caller in production; the route GET /api/config has two linked callers, and the one assumption both rest on is stated once above them.",
       "caption": "On a messy repository, every call it couldn't link is counted by reason.",
       "crop": {
         "x": 500,
@@ -212,7 +276,7 @@
         "h": 1150
       },
       "webp": {
-        "png_sha256": "2164852ebb5edfeaaccba23f539527ff4f02f6147461473b1f38e8c9e23a6e98",
+        "png_sha256": "b0c60ad42ea7586feeb7557fdb54b8163ca9b009e4365b17a28ff929ec282cf0",
         "widths": [
           800,
           1200,
@@ -234,8 +298,8 @@
     {
       "file": "flow-axum-downstream-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -256,7 +320,7 @@
       },
       "dark": "flow-axum-downstream-dark.png",
       "webp": {
-        "png_sha256": "e957cd43618e4744440845583697e36ea8ce8a6500acd2f3023d0099a18bb336",
+        "png_sha256": "c7947e60c33adf7f264ef83e51bcc66b9b2719c405a9f1c59efd2cad3c64cb53",
         "widths": [
           800,
           1200,
@@ -278,8 +342,8 @@
     {
       "file": "flow-axum-downstream-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -299,7 +363,7 @@
         "h": 1380
       },
       "webp": {
-        "png_sha256": "7ccc7684ad20064af3b8ca4b81fd389ec28c5c04ea88e6a1769c2e690ed9f198",
+        "png_sha256": "1a460137184d0dea65b582f41ac32087566239b5f13b8de7d9053b7c575c4289",
         "widths": [
           800,
           1200,
@@ -321,8 +385,8 @@
     {
       "file": "changes-langflow-impact-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -332,9 +396,9 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "Changes (DEMO EDIT: a one-line edit made in the scratch copy, not an upstream change): previous run -> current index (run 2, dirty, both partial), chips 1 body changed, 1 changed and \"Architecture: not extracted\" (the sidebar counts CLI commands 0 and MCP tools 0), \"Partial comparison\" notice naming the files whose facts are unknown in both runs; 1 body changed: get_messages (monitor.py:297); Impact at depth 5, 29 dependents: GET /api/v1/monitor/messages (handled by the changed code, Fact 1.0, monitor.py:297), its OpenAPI operation (documents this route, Inferred 0.9, docs/openapi/openapi.json:8782), \"calls this route\" 12 paths, the first ones in view being documentation examples (GET url client calls in docs/docs/API-Reference/javascript-examples/api-monitor/get-messages*.js:11 and the versioned copy version-1.10.0, whose links say \"assumes versioned docs\"), each \"may depend on\", Inferred 0.9, ... Status Fresh.",
+      "shown": "Changes (DEMO EDIT: a one-line edit made in the scratch copy, not an upstream change): previous run -> current index (run 2, dirty, both partial), 2 changes, 87 moves counted, chips 1 body changed, 1 changed and \"Architecture: not extracted\" (the sidebar counts CLI commands 0 and MCP tools 0), \"Partial comparison\" notice naming the files whose facts are unknown in both runs; 1 body changed: get_messages (monitor.py:297); Impact at depth 5, 54 dependents: GET /api/v1/monitor/messages (handled by the changed code, Fact 1.0, monitor.py:297), its OpenAPI operation (documents this route, Inferred 0.9, docs/openapi/openapi.json:8782), \"calls this route\" 37 paths, the first ones in view being documentation examples (GET url client calls in docs/docs/API-Reference/javascript-examples/api-monitor/get-messages*.js:11 and Python examples such as GET f\"{base}/api/v1/monitor/messages\"), each \"may depend on\", Inferred 0.9. Status Fresh.",
       "demo_edit": true,
-      "alt": "The Changes section on langflow after a demo one-line edit to the function get_messages: the Impact tab at depth 5 lists the route it handles as a fact, its OpenAPI operation and the client calls of that route, here documentation examples first, each 'may depend on' and inferred 0.9.",
+      "alt": "The Changes section on langflow after a demo one-line edit to the function get_messages: the Impact tab at depth 5 lists the route it handles as a fact, its OpenAPI operation and the client calls of that route, here JavaScript and Python documentation examples first, each 'may depend on' and inferred 0.9.",
       "caption": "A demo one-line edit, and everything it may reach across the stack.",
       "crop": {
         "x": 1560,
@@ -344,7 +408,7 @@
       },
       "dark": "changes-langflow-impact-dark.png",
       "webp": {
-        "png_sha256": "817b9e019b465d42af0e4a40d5f2e6cf78e38719ee1be8e8c85f8bd752354bc7",
+        "png_sha256": "59fa2666e00f09460194a1e90c11fab80834cbdbd24a6dd5521f91c84eb32076",
         "widths": [
           800,
           1200,
@@ -366,8 +430,8 @@
     {
       "file": "changes-langflow-impact-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -377,9 +441,9 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "Changes (DEMO EDIT: a one-line edit made in the scratch copy, not an upstream change): previous run -> current index (run 2, dirty, both partial), chips 1 body changed, 1 changed and \"Architecture: not extracted\" (the sidebar counts CLI commands 0 and MCP tools 0), \"Partial comparison\" notice naming the files whose facts are unknown in both runs; 1 body changed: get_messages (monitor.py:297); Impact at depth 5, 29 dependents: GET /api/v1/monitor/messages (handled by the changed code, Fact 1.0, monitor.py:297), its OpenAPI operation (documents this route, Inferred 0.9, docs/openapi/openapi.json:8782), \"calls this route\" 12 paths, the first ones in view being documentation examples (GET url client calls in docs/docs/API-Reference/javascript-examples/api-monitor/get-messages*.js:11 and the versioned copy version-1.10.0, whose links say \"assumes versioned docs\"), each \"may depend on\", Inferred 0.9, ... Status Fresh.",
+      "shown": "Changes (DEMO EDIT: a one-line edit made in the scratch copy, not an upstream change): previous run -> current index (run 2, dirty, both partial), 2 changes, 87 moves counted, chips 1 body changed, 1 changed and \"Architecture: not extracted\" (the sidebar counts CLI commands 0 and MCP tools 0), \"Partial comparison\" notice naming the files whose facts are unknown in both runs; 1 body changed: get_messages (monitor.py:297); Impact at depth 5, 54 dependents: GET /api/v1/monitor/messages (handled by the changed code, Fact 1.0, monitor.py:297), its OpenAPI operation (documents this route, Inferred 0.9, docs/openapi/openapi.json:8782), \"calls this route\" 37 paths, the first ones in view being documentation examples (GET url client calls in docs/docs/API-Reference/javascript-examples/api-monitor/get-messages*.js:11 and Python examples such as GET f\"{base}/api/v1/monitor/messages\"), each \"may depend on\", Inferred 0.9. Status Fresh.",
       "demo_edit": true,
-      "alt": "The Changes section on langflow after a demo one-line edit to the function get_messages: the Impact tab at depth 5 lists the route it handles as a fact, its OpenAPI operation and the client calls of that route, here documentation examples first, each 'may depend on' and inferred 0.9.",
+      "alt": "The Changes section on langflow after a demo one-line edit to the function get_messages: the Impact tab at depth 5 lists the route it handles as a fact, its OpenAPI operation and the client calls of that route, here JavaScript and Python documentation examples first, each 'may depend on' and inferred 0.9.",
       "caption": "A demo one-line edit, and everything it may reach across the stack.",
       "crop": {
         "x": 1560,
@@ -388,7 +452,7 @@
         "h": 1290
       },
       "webp": {
-        "png_sha256": "f1cf227c09e235703e522f279f5daca4abd23d522b15fcfd2f5ddc28ff588453",
+        "png_sha256": "a8d688cabdf8c9ad5ff720c9af60b3c24c467f20e222c97f7071a4b5afbf3ac0",
         "widths": [
           800,
           1200,
@@ -410,8 +474,8 @@
     {
       "file": "architecture-axum-link-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -432,7 +496,7 @@
       },
       "dark": "architecture-axum-link-dark.png",
       "webp": {
-        "png_sha256": "9f148a525995ab3ed1dcf6c70238a23d9487c9ecab9c1a25129baee5529f1757",
+        "png_sha256": "f213c6c9fddbc9d5d0fdcc0af02dcb1726cc9b63323ba114a84dc1de2acab2e3",
         "widths": [
           800,
           1200,
@@ -454,8 +518,8 @@
     {
       "file": "architecture-axum-link-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -475,7 +539,7 @@
         "h": 1190
       },
       "webp": {
-        "png_sha256": "302242c8c50038198a9e6c21589459f09af6f37baed8731230ab77b27e7a8cae",
+        "png_sha256": "2de0408946e48629aff1b83dc0e1c16741a807931bc2f441c16b6932d205f6b4",
         "widths": [
           800,
           1200,
@@ -497,8 +561,8 @@
     {
       "file": "schema-axum-article-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -519,7 +583,7 @@
       },
       "dark": "schema-axum-article-dark.png",
       "webp": {
-        "png_sha256": "3e221e4a24d539a7d43ec58ede58ca2d978857f0b39347231e9b09aac64a4216",
+        "png_sha256": "869c2c39d59b129bd1b2f757fe8f1c4184a87cf4b178a968b4aae8c6dde629f2",
         "widths": [
           800,
           1200,
@@ -541,8 +605,8 @@
     {
       "file": "schema-axum-article-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -562,7 +626,7 @@
         "h": 1060
       },
       "webp": {
-        "png_sha256": "033fe1e98bb3b6f16cc6cfd1776257dcbc6e6d578877b5eef8df67b3df75d92d",
+        "png_sha256": "79e04ea3a3dca23490e0e7f7786a27e23e914d7b717862a8f122341fb4af247f",
         "widths": [
           800,
           1200,
@@ -584,8 +648,8 @@
     {
       "file": "explorer-axum-try-it-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -595,18 +659,18 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "Explorer of axum: 19 operations, 12 paths, 19 with a stored shape, 0 committed specs; filter update_user; PUT /api/user (handler update_user, Fact 1.0, http/users.rs:18) expanded with the Try it out panel open: \"No environment is configured ...\" and \"Add an environment...\"; nothing sent. Below: Parameters (path none proven, query and headers partial with \"more may exist\"), Responses 200 object, Security \"Not read by Graphvein\", Auth as written (the router's layers). The page is scrolled to the operation, so the page header is above the frame. Status Fresh.",
+      "shown": "Explorer of axum, scrolled to the operation (the page header is above the frame): PUT /api/user (handler update_user, Fact 1.0, http/users.rs:18) expanded with the Try it out panel open: \"No environment is configured: add one in the environment bar above (a URL you type, or a suggestion you pick).\" and \"Add an environment...\"; nothing sent. Below: Parameters (path none proven, query and headers partial with \"more may exist\"), Responses 200 object, Security \"Not read by Graphvein\", Auth as written (the router's layers). Status Fresh.",
       "alt": "The Explorer on an axum backend: PUT /api/user with its handler update_user as a fact, and the Try it out panel open with no environment configured, so nothing is sent.",
       "caption": "Try it out, guarded: no environment, no request.",
       "crop": {
         "x": 504,
-        "y": 240,
+        "y": 130,
         "w": 2336,
-        "h": 560
+        "h": 520
       },
       "dark": "explorer-axum-try-it-dark.png",
       "webp": {
-        "png_sha256": "74ff52f46031ff47d8d4add4f230b15dd0572fc7d7f2f520e6dd47782419329b",
+        "png_sha256": "8036b86051d22913796ad645220f436b073db07038616d4f6b2ec47d13ccad8a",
         "widths": [
           800,
           1200,
@@ -614,9 +678,9 @@
         ],
         "crop_from": {
           "x": 504,
-          "y": 240,
+          "y": 130,
           "w": 2336,
-          "h": 560
+          "h": 520
         },
         "crop_widths": [
           800,
@@ -628,8 +692,8 @@
     {
       "file": "explorer-axum-try-it-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -639,17 +703,17 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "Explorer of axum: 19 operations, 12 paths, 19 with a stored shape, 0 committed specs; filter update_user; PUT /api/user (handler update_user, Fact 1.0, http/users.rs:18) expanded with the Try it out panel open: \"No environment is configured ...\" and \"Add an environment...\"; nothing sent. Below: Parameters (path none proven, query and headers partial with \"more may exist\"), Responses 200 object, Security \"Not read by Graphvein\", Auth as written (the router's layers). The page is scrolled to the operation, so the page header is above the frame. Status Fresh.",
+      "shown": "Explorer of axum, scrolled to the operation (the page header is above the frame): PUT /api/user (handler update_user, Fact 1.0, http/users.rs:18) expanded with the Try it out panel open: \"No environment is configured: add one in the environment bar above (a URL you type, or a suggestion you pick).\" and \"Add an environment...\"; nothing sent. Below: Parameters (path none proven, query and headers partial with \"more may exist\"), Responses 200 object, Security \"Not read by Graphvein\", Auth as written (the router's layers). Status Fresh.",
       "alt": "The Explorer on an axum backend: PUT /api/user with its handler update_user as a fact, and the Try it out panel open with no environment configured, so nothing is sent.",
       "caption": "Try it out, guarded: no environment, no request.",
       "crop": {
         "x": 504,
-        "y": 240,
+        "y": 130,
         "w": 2336,
-        "h": 560
+        "h": 520
       },
       "webp": {
-        "png_sha256": "ab169e4afd5668a001a7f5bb9f2cf2992164f36eb62ab354fb6a67e29278dcf9",
+        "png_sha256": "7616c69ca30aa5fd032d9c3f53dacf3ba227ad7f501716870b8a32fa6ef7dff3",
         "widths": [
           800,
           1200,
@@ -657,9 +721,9 @@
         ],
         "crop_from": {
           "x": 504,
-          "y": 240,
+          "y": 130,
           "w": 2336,
-          "h": 560
+          "h": 520
         },
         "crop_widths": [
           800,
@@ -671,8 +735,8 @@
     {
       "file": "project-axum-cross-repo-callers-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -682,8 +746,8 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "Project conduit-rust, member axum: API strip 19 routes, 0 client calls inside axum, \"0 no linked caller in the project\", and \"clap found in 1 manifest, not read\" under the strip; endpoint list rows \"0 +n callers\"; POST /api/articles/{slug}/favorite, Callers 0 +3: \"No caller inside axum; 3 calls of other repositories are linked to this route below\", \"Callers in other repositories: 3 calls linked by project conduit-rust, pass 1\": articleFavoriteToggleAction in react (src/pages/article/actions/article-favorite-toggle.action.ts:21, src/pages/home/..., src/pages/profile/...), each \"Inferred · 0.7\" with its cross-repository assumption. Status Fresh.",
-      "alt": "A project of two repositories: the Rust route POST /api/articles/{slug}/favorite has no caller inside its own repository and three callers in the React repository, each inferred 0.7 with the assumption it rests on.",
+      "shown": "Project conduit-rust, member axum: API strip 19 routes, 0 client calls inside axum, \"0 no linked caller in the project\"; CLI and MCP tools none found; endpoint list rows \"0 +n callers\"; POST /api/articles/{slug}/favorite, Callers 0 +3: \"No caller inside axum; 3 calls of other repositories are linked to this route below\", \"Callers in other repositories: 3 calls linked by project conduit-rust, pass 1\", with the shared label stated once (all 3 Inferred 0.7; all 3 rest on one assumption: matched across project repositories; base URL not proven; origin assumed to be axum's server): articleFavoriteToggleAction in react (src/pages/article/actions/article-favorite-toggle.action.ts:21, src/pages/home/..., src/pages/profile/...), each row with its markers. Status Fresh.",
+      "alt": "A project of two repositories: the Rust route POST /api/articles/{slug}/favorite has no caller inside its own repository and three callers in the React repository, all inferred 0.7 and resting on one assumption, stated once above them.",
       "caption": "Callers from another repository, each with the assumption it rests on.",
       "crop": {
         "x": 1520,
@@ -693,7 +757,7 @@
       },
       "dark": "project-axum-cross-repo-callers-dark.png",
       "webp": {
-        "png_sha256": "8c1897d0d0e8190477f0a24d87634b6edabaebfd25eb6a6154866094bdbda187",
+        "png_sha256": "580f852f9bf85038cc61fc25ad44c382c1b1c2baaa40408eca2cff9fd099bd8f",
         "widths": [
           800,
           1200,
@@ -715,8 +779,8 @@
     {
       "file": "project-axum-cross-repo-callers-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -726,8 +790,8 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "Project conduit-rust, member axum: API strip 19 routes, 0 client calls inside axum, \"0 no linked caller in the project\", and \"clap found in 1 manifest, not read\" under the strip; endpoint list rows \"0 +n callers\"; POST /api/articles/{slug}/favorite, Callers 0 +3: \"No caller inside axum; 3 calls of other repositories are linked to this route below\", \"Callers in other repositories: 3 calls linked by project conduit-rust, pass 1\": articleFavoriteToggleAction in react (src/pages/article/actions/article-favorite-toggle.action.ts:21, src/pages/home/..., src/pages/profile/...), each \"Inferred · 0.7\" with its cross-repository assumption. Status Fresh.",
-      "alt": "A project of two repositories: the Rust route POST /api/articles/{slug}/favorite has no caller inside its own repository and three callers in the React repository, each inferred 0.7 with the assumption it rests on.",
+      "shown": "Project conduit-rust, member axum: API strip 19 routes, 0 client calls inside axum, \"0 no linked caller in the project\"; CLI and MCP tools none found; endpoint list rows \"0 +n callers\"; POST /api/articles/{slug}/favorite, Callers 0 +3: \"No caller inside axum; 3 calls of other repositories are linked to this route below\", \"Callers in other repositories: 3 calls linked by project conduit-rust, pass 1\", with the shared label stated once (all 3 Inferred 0.7; all 3 rest on one assumption: matched across project repositories; base URL not proven; origin assumed to be axum's server): articleFavoriteToggleAction in react (src/pages/article/actions/article-favorite-toggle.action.ts:21, src/pages/home/..., src/pages/profile/...), each row with its markers. Status Fresh.",
+      "alt": "A project of two repositories: the Rust route POST /api/articles/{slug}/favorite has no caller inside its own repository and three callers in the React repository, all inferred 0.7 and resting on one assumption, stated once above them.",
       "caption": "Callers from another repository, each with the assumption it rests on.",
       "crop": {
         "x": 1520,
@@ -736,7 +800,7 @@
         "h": 1240
       },
       "webp": {
-        "png_sha256": "bbe8612f595df69768383de0a1342c41cf707a011e0fd9f1c7dc2c61e0abdfba",
+        "png_sha256": "d3635ba049c86f88edcce0611c52fde1943f90e4b84059ebaef4538ff103890c",
         "widths": [
           800,
           1200,
@@ -758,8 +822,8 @@
     {
       "file": "unread-langflow-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -769,18 +833,18 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "What Graphvein couldn't read, langflow (before the demo edit): 0 routes without a full path, 27 client calls not resolved (25 with a URL or method not known statically, 2 through a wrapper; in-code calls not resolved: 39.9K to external code, 45K unknown), 39 routes with parts of their shape not read, 0 route shapes cut at the depth cap, 2,736 files with no fact stored (116 not read, 1 read with syntax errors, 91 with TypeScript structure outside the contract); route paths list (0 routes, 6 patterns built at run time, 1 mount whose router is not known, no path claimed). Status Fresh.",
-      "alt": "What Graphvein couldn't read on langflow: no route without a full path, 27 client calls not resolved and 39 routes with parts of their shape not read, each with its breakdown.",
+      "shown": "What Graphvein couldn't read, langflow (before the demo edit), the \"Help Graphvein read more\" panel collapsed to its one line (26 questions, answers add or change up to 550 links and records; environment base 14, outside service 12): 0 routes without a full path (6 patterns built at run time, 1 mount whose router is not known, no path claimed), 55 client calls not resolved (53 with a URL or method not known statically, 2 through a wrapper; in-code calls not resolved: 39.9K to external code, 45K unknown, in 4,680 files counted), 39 routes with parts of their shape not read (0 with no stored request or response shape), 0 route shapes cut at the depth cap, 2,736 files with no fact stored (116 not read, 1 read with syntax errors, 91 files with TypeScript structure outside the contract). Status Fresh.",
+      "alt": "What Graphvein couldn't read on langflow: no route without a full path, 55 client calls not resolved and 39 routes with parts of their shape not read, each with its breakdown, under the collapsed list of questions that would help it read more.",
       "caption": "What it couldn't read, counted up front instead of guessed.",
       "crop": {
         "x": 495,
         "y": 130,
-        "w": 1405,
-        "h": 600
+        "w": 2350,
+        "h": 710
       },
       "dark": "unread-langflow-dark.png",
       "webp": {
-        "png_sha256": "f7e00b659cc17a3abdc2c7491d18fd500afa7fd3a0d0b24f3c6231c739a736c8",
+        "png_sha256": "2b2c3a68532ac0dedba7a345ef7bf5e74f3467fa9c797a6dbfc403b0408c2f2c",
         "widths": [
           800,
           1200,
@@ -789,21 +853,21 @@
         "crop_from": {
           "x": 495,
           "y": 130,
-          "w": 1405,
-          "h": 600
+          "w": 2350,
+          "h": 710
         },
         "crop_widths": [
           800,
           1200,
-          1405
+          1800
         ]
       }
     },
     {
       "file": "unread-langflow-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -813,17 +877,17 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "What Graphvein couldn't read, langflow (before the demo edit): 0 routes without a full path, 27 client calls not resolved (25 with a URL or method not known statically, 2 through a wrapper; in-code calls not resolved: 39.9K to external code, 45K unknown), 39 routes with parts of their shape not read, 0 route shapes cut at the depth cap, 2,736 files with no fact stored (116 not read, 1 read with syntax errors, 91 with TypeScript structure outside the contract); route paths list (0 routes, 6 patterns built at run time, 1 mount whose router is not known, no path claimed). Status Fresh.",
-      "alt": "What Graphvein couldn't read on langflow: no route without a full path, 27 client calls not resolved and 39 routes with parts of their shape not read, each with its breakdown.",
+      "shown": "What Graphvein couldn't read, langflow (before the demo edit), the \"Help Graphvein read more\" panel collapsed to its one line (26 questions, answers add or change up to 550 links and records; environment base 14, outside service 12): 0 routes without a full path (6 patterns built at run time, 1 mount whose router is not known, no path claimed), 55 client calls not resolved (53 with a URL or method not known statically, 2 through a wrapper; in-code calls not resolved: 39.9K to external code, 45K unknown, in 4,680 files counted), 39 routes with parts of their shape not read (0 with no stored request or response shape), 0 route shapes cut at the depth cap, 2,736 files with no fact stored (116 not read, 1 read with syntax errors, 91 files with TypeScript structure outside the contract). Status Fresh.",
+      "alt": "What Graphvein couldn't read on langflow: no route without a full path, 55 client calls not resolved and 39 routes with parts of their shape not read, each with its breakdown, under the collapsed list of questions that would help it read more.",
       "caption": "What it couldn't read, counted up front instead of guessed.",
       "crop": {
         "x": 495,
         "y": 130,
-        "w": 1405,
-        "h": 600
+        "w": 2350,
+        "h": 710
       },
       "webp": {
-        "png_sha256": "9e14475153f2b9375985d7c7e0a15d53ac3691f4662e9eb6d4bd2c28155fd071",
+        "png_sha256": "d0847d91d2c888e010a3ba8e2aca8849a3d2ca0aa1956c6653206ac5043db977",
         "widths": [
           800,
           1200,
@@ -832,21 +896,21 @@
         "crop_from": {
           "x": 495,
           "y": 130,
-          "w": 1405,
-          "h": 600
+          "w": 2350,
+          "h": 710
         },
         "crop_widths": [
           800,
           1200,
-          1405
+          1800
         ]
       }
     },
     {
       "file": "graphvein-changes-impact-fastapi.txt",
       "kind": "terminal",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -857,8 +921,8 @@
     {
       "file": "social.png",
       "kind": "derived",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "derived_from": "hero-seerr-dark.png",
       "text": "Trace any route, call or table across your stack.",
       "shown": "Social preview (1200 x 630): logo, lead and the dark hero screenshot.",
@@ -867,8 +931,8 @@
     {
       "file": "cli-gh-tree-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "cli/cli (gh)",
       "corpus_repository": "https://github.com/cli/cli",
       "corpus_pin": "aec38089147ae38264668843fa6126022c56a0e4",
@@ -878,8 +942,8 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "API section, CLI tab of cli/cli: program gh with 109 commands (cobra), 110 records, 109 with inferred details, 7 hidden, 109 conditional; the EP-1 premise line under the strip; \"callers not modelled: invoked from outside the repository\"; the command tree (accessibility, actions, agent-task, alias with delete/import/list/set, api, attestation ...), each row \"handler not proven\". No command selected. Status Fresh.",
-      "alt": "The CLI tab of Graphvein on the GitHub CLI: the program gh and its 109 cobra commands as a tree, each labelled handler not proven, with the line that callers are not modelled.",
+      "shown": "API section, CLI tab of cli/cli: tabs All 110, HTTP 0, CLI 110 · 109 with inferred details; strip \"program gh with 109 commands cobra\" and the one-line EP-1 premise \"Assumes the program is valid for its runtime (EP-1)\"; Facts 110 / Inferred 109; the program group's legend: only registered on some code paths 109, hidden from --help 7 of 109, more known if an assumption holds 109 (see Inferred), handler function not confirmed all; the command tree (gh, accessibility, actions, agent-task with list, alias with delete/import/list/set, api, attestation ...), each row's markers in a fixed column at its end. No command selected. Status Fresh.",
+      "alt": "The CLI tab of Graphvein on the GitHub CLI: the program gh and its 109 cobra commands as a tree, each marked as registered only on some code paths and with its handler not confirmed, explained once in the legend.",
       "caption": "gh: its cobra commands as one tree. Their handlers are not proven, so none is claimed.",
       "crop": {
         "x": 470,
@@ -889,7 +953,7 @@
       },
       "dark": "cli-gh-tree-dark.png",
       "webp": {
-        "png_sha256": "66ed98d577cc1e1d9498cf726a632f19ba0811186dea6c567f49612a206fb968",
+        "png_sha256": "8ec10f58aabceb721029282eec3c5b8721701c299efabf65c526c99ff40f8677",
         "widths": [
           800,
           1200,
@@ -911,8 +975,8 @@
     {
       "file": "cli-gh-tree-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "cli/cli (gh)",
       "corpus_repository": "https://github.com/cli/cli",
       "corpus_pin": "aec38089147ae38264668843fa6126022c56a0e4",
@@ -922,8 +986,8 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "API section, CLI tab of cli/cli: program gh with 109 commands (cobra), 110 records, 109 with inferred details, 7 hidden, 109 conditional; the EP-1 premise line under the strip; \"callers not modelled: invoked from outside the repository\"; the command tree (accessibility, actions, agent-task, alias with delete/import/list/set, api, attestation ...), each row \"handler not proven\". No command selected. Status Fresh.",
-      "alt": "The CLI tab of Graphvein on the GitHub CLI: the program gh and its 109 cobra commands as a tree, each labelled handler not proven, with the line that callers are not modelled.",
+      "shown": "API section, CLI tab of cli/cli: tabs All 110, HTTP 0, CLI 110 · 109 with inferred details; strip \"program gh with 109 commands cobra\" and the one-line EP-1 premise \"Assumes the program is valid for its runtime (EP-1)\"; Facts 110 / Inferred 109; the program group's legend: only registered on some code paths 109, hidden from --help 7 of 109, more known if an assumption holds 109 (see Inferred), handler function not confirmed all; the command tree (gh, accessibility, actions, agent-task with list, alias with delete/import/list/set, api, attestation ...), each row's markers in a fixed column at its end. No command selected. Status Fresh.",
+      "alt": "The CLI tab of Graphvein on the GitHub CLI: the program gh and its 109 cobra commands as a tree, each marked as registered only on some code paths and with its handler not confirmed, explained once in the legend.",
       "caption": "gh: its cobra commands as one tree. Their handlers are not proven, so none is claimed.",
       "crop": {
         "x": 470,
@@ -932,7 +996,7 @@
         "h": 1660
       },
       "webp": {
-        "png_sha256": "4923e90ad431f9ed066106434328e0eee3e62413d036b422125d51501daf1df7",
+        "png_sha256": "bc709684804e58a4824511f23c24376ea79025f3b473acd24acb17dae22cd97d",
         "widths": [
           800,
           1200,
@@ -954,8 +1018,8 @@
     {
       "file": "mcp-slack-shares-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "slack-mcp-server",
       "corpus_repository": "https://github.com/korotovsky/slack-mcp-server",
       "corpus_pin": "b88c0de3f706f4f07337c9eda7133c736d1c9524",
@@ -965,7 +1029,7 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "API section, MCP tools tab of slack-mcp-server: 22 MCP tools (mcp_go_mark3labs), 22 with inferred details, 22 conditional; EP-1 line. conversations_history selected: server file pkg/server/server.go, hint read-only, handler named but not proven; Inferred details: adds handler ConversationsHandler.ConversationsHistoryHandler (pkg/handler/conversations.go:526), holds only if middleware passes calls (EA-4), checked on 170 claims, confidence 0.9; Shares code with: conversations_replies, first shared function marshalMessagesToCSV, 2 steps each, \"if middleware passes calls\", may share. Status Fresh.",
+      "shown": "API section, MCP tools tab of slack-mcp-server: 22 MCP tools (mcp_go_mark3labs), 22 with inferred details; EP-1 line. The group legend: only registered on some code paths all, the server says it changes nothing 10 of 22, may delete or overwrite 9 of 22, only adds 1 of 22, more known if an assumption holds all, handler function not confirmed all. conversations_history selected (Get Conversation History, pkg/server/server.go:130): server file, hint read-only, library mcp_go_mark3labs, handler named but not proven; Inferred details: adds handler ConversationsHandler.ConversationsHistoryHandler() (pkg/handler/conversations.go:526), holds only if middleware passes calls (EA-4), checked on 170 claims, confidence 0.9; Shares code with: conversations_replies, first shared function marshalMessagesToCSV(), 2 steps each, and conversations_search_messages; legend holds only if its assumptions hold all, may share all. Status Fresh.",
       "alt": "The MCP tools tab on slack-mcp-server: the tool conversations_history, its handler method named under one assumption about middleware, and the other tools whose handlers reach the same function.",
       "caption": "slack-mcp-server: a Go MCP tool, its handler under one stated assumption, and the tools it shares code with.",
       "crop": {
@@ -976,7 +1040,7 @@
       },
       "dark": "mcp-slack-shares-dark.png",
       "webp": {
-        "png_sha256": "f7889d9597d6a12280c64b18895c402872fa649a80f513f7a965b460c0f156f7",
+        "png_sha256": "8fa1362615ab916911b14bf8a99599159998ca9317b3aa6dc6fa786afad2102e",
         "widths": [
           800,
           1200,
@@ -998,8 +1062,8 @@
     {
       "file": "mcp-slack-shares-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "slack-mcp-server",
       "corpus_repository": "https://github.com/korotovsky/slack-mcp-server",
       "corpus_pin": "b88c0de3f706f4f07337c9eda7133c736d1c9524",
@@ -1009,7 +1073,7 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "API section, MCP tools tab of slack-mcp-server: 22 MCP tools (mcp_go_mark3labs), 22 with inferred details, 22 conditional; EP-1 line. conversations_history selected: server file pkg/server/server.go, hint read-only, handler named but not proven; Inferred details: adds handler ConversationsHandler.ConversationsHistoryHandler (pkg/handler/conversations.go:526), holds only if middleware passes calls (EA-4), checked on 170 claims, confidence 0.9; Shares code with: conversations_replies, first shared function marshalMessagesToCSV, 2 steps each, \"if middleware passes calls\", may share. Status Fresh.",
+      "shown": "API section, MCP tools tab of slack-mcp-server: 22 MCP tools (mcp_go_mark3labs), 22 with inferred details; EP-1 line. The group legend: only registered on some code paths all, the server says it changes nothing 10 of 22, may delete or overwrite 9 of 22, only adds 1 of 22, more known if an assumption holds all, handler function not confirmed all. conversations_history selected (Get Conversation History, pkg/server/server.go:130): server file, hint read-only, library mcp_go_mark3labs, handler named but not proven; Inferred details: adds handler ConversationsHandler.ConversationsHistoryHandler() (pkg/handler/conversations.go:526), holds only if middleware passes calls (EA-4), checked on 170 claims, confidence 0.9; Shares code with: conversations_replies, first shared function marshalMessagesToCSV(), 2 steps each, and conversations_search_messages; legend holds only if its assumptions hold all, may share all. Status Fresh.",
       "alt": "The MCP tools tab on slack-mcp-server: the tool conversations_history, its handler method named under one assumption about middleware, and the other tools whose handlers reach the same function.",
       "caption": "slack-mcp-server: a Go MCP tool, its handler under one stated assumption, and the tools it shares code with.",
       "crop": {
@@ -1019,7 +1083,7 @@
         "h": 1660
       },
       "webp": {
-        "png_sha256": "b74c0f5f1e529dafd5d4799cb23205f50b0a9dc550e988c6021b8810d4f818ed",
+        "png_sha256": "05419b5a1f69021f9e97d4b751961b06d36448c12b0dcf66961881219ef25419",
         "widths": [
           800,
           1200,
@@ -1041,8 +1105,8 @@
     {
       "file": "mcp-kaneo-inferred-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "kaneo",
       "corpus_repository": "https://github.com/usekaneo/kaneo",
       "corpus_pin": "b832ab6ab2feac06e3e2a1bca91a468f11418fc5",
@@ -1052,7 +1116,7 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "API section, MCP tools tab of kaneo, Inferred list: MCP tools no fact, 42 inferred (assumptions shown); EP-1 line; groups \"Checked on real code\", \"Inferred only\" (TypeScript and JavaScript have no fact tier), \"Holds if startup checks pass EA-3\", rows with inline handler. create_task selected: inferred, holds only if startup checks pass (EA-3) and build and loading change nothing (EA-7), checked on 75 claims; handler written inline; Shares code with: none within depth 6, a lower bound; callers not modelled. Status Fresh.",
+      "shown": "API section, MCP tools tab of kaneo, Inferred list: MCP tools no fact, + 42 inferred (assumptions shown); EP-1 line; Facts 0 / Inferred 42; groups \"Checked on real code\" 42 tools, \"Inferred only\" (TypeScript, JavaScript and Python have no fact tier) 42, \"Holds if startup checks pass EA-3\" 42 with its legend (only registered on some code paths all, holds only if its assumptions hold all, handler written in place all), rows with markers. create_task selected: inferred, holds only if startup checks pass (EA-3) and build and loading change nothing (EA-7), checked on 75 claims; server file packages/mcp/src/tools/register.ts, library mcp_typescript, handler written inline; Shares code with: none within depth 6, a lower bound; callers not modelled. Status Fresh.",
       "alt": "The MCP tools tab on kaneo: 42 TypeScript MCP tools, all inferred; the tool create_task holds only if its startup checks pass and the build changes nothing, and each assumption is written out.",
       "caption": "kaneo: TypeScript MCP tools are all inferred, each with the assumptions it rests on.",
       "crop": {
@@ -1063,7 +1127,7 @@
       },
       "dark": "mcp-kaneo-inferred-dark.png",
       "webp": {
-        "png_sha256": "2f4669cf6d4e566c53682740a25f8b3678ea4f70688fa808d93af9cd41f750c7",
+        "png_sha256": "0cfdf7c1a361e764052ed24039d0e24832cc2c0eeaa56d993bbd7b165480c9b8",
         "widths": [
           800,
           1200,
@@ -1085,8 +1149,8 @@
     {
       "file": "mcp-kaneo-inferred-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "kaneo",
       "corpus_repository": "https://github.com/usekaneo/kaneo",
       "corpus_pin": "b832ab6ab2feac06e3e2a1bca91a468f11418fc5",
@@ -1096,7 +1160,7 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "API section, MCP tools tab of kaneo, Inferred list: MCP tools no fact, 42 inferred (assumptions shown); EP-1 line; groups \"Checked on real code\", \"Inferred only\" (TypeScript and JavaScript have no fact tier), \"Holds if startup checks pass EA-3\", rows with inline handler. create_task selected: inferred, holds only if startup checks pass (EA-3) and build and loading change nothing (EA-7), checked on 75 claims; handler written inline; Shares code with: none within depth 6, a lower bound; callers not modelled. Status Fresh.",
+      "shown": "API section, MCP tools tab of kaneo, Inferred list: MCP tools no fact, + 42 inferred (assumptions shown); EP-1 line; Facts 0 / Inferred 42; groups \"Checked on real code\" 42 tools, \"Inferred only\" (TypeScript, JavaScript and Python have no fact tier) 42, \"Holds if startup checks pass EA-3\" 42 with its legend (only registered on some code paths all, holds only if its assumptions hold all, handler written in place all), rows with markers. create_task selected: inferred, holds only if startup checks pass (EA-3) and build and loading change nothing (EA-7), checked on 75 claims; server file packages/mcp/src/tools/register.ts, library mcp_typescript, handler written inline; Shares code with: none within depth 6, a lower bound; callers not modelled. Status Fresh.",
       "alt": "The MCP tools tab on kaneo: 42 TypeScript MCP tools, all inferred; the tool create_task holds only if its startup checks pass and the build changes nothing, and each assumption is written out.",
       "caption": "kaneo: TypeScript MCP tools are all inferred, each with the assumptions it rests on.",
       "crop": {
@@ -1106,7 +1170,7 @@
         "h": 1660
       },
       "webp": {
-        "png_sha256": "5e468f5a90943bbeb71c7b3e0796eb6df0a7d54ef897fc4ec8adaf33c2b7f444",
+        "png_sha256": "f053017a185f15b3c8104ed471e2676664492b969d5039b1268ec416299405c2",
         "widths": [
           800,
           1200,
@@ -1128,8 +1192,8 @@
     {
       "file": "architecture-umami-mcp-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "umami",
       "corpus_repository": "https://github.com/umami-software/umami",
       "corpus_pin": "559e3c607c23d2c72d9bd4f6481bda428255323c",
@@ -1139,7 +1203,7 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "Architecture map of umami: components umami (Next.js server, 203 routes, 10 client calls, 26 tables), @umami/api-client (Client, 1 client call not linked), @umami/mcp (Binary, 38 files, SDK 4, dashed box \"23 tools, all inferred\", chip \"if library version as read +2\"), Prisma schema (Database, 26 tables) linked by SQL 183. Side panel: not proven in this repository (6), counted not drawn, 1 link between 3 components. Status Fresh.",
+      "shown": "Architecture map of umami: components umami (Next.js server, 203 routes, 10 client calls, 26 tables, Dockerfile and Compose service), @umami/api-client (Client, 1 client call, 1 call not linked, 15 files), @umami/mcp (Binary, 38 files, SDK 4, dashed box \"23 tools, all inferred\", chip \"if library version as read +2\", checked on ...), Prisma schema (Database, 26 tables, engine ?, may also use 50) linked by SQL 183. Side panel: not proven in this repository (6), deploy services not tied to a component (3), counted not drawn, 1 link between 3 components. Status Fresh.",
       "alt": "The Architecture map of umami: the MCP server package drawn beside the Next.js server and its database, with its 23 tools marked as all inferred.",
       "caption": "umami: the MCP server beside the web server it reads from, its tools marked inferred.",
       "crop": {
@@ -1150,7 +1214,7 @@
       },
       "dark": "architecture-umami-mcp-dark.png",
       "webp": {
-        "png_sha256": "9eed78d7599935337416fce3bc483e07889ac280cd423dabfb701e13f8993615",
+        "png_sha256": "ff2ab20dac089eb51393b2110dbd7b89f37393170e19300fa6285eb9960ea76b",
         "widths": [
           800,
           1200,
@@ -1172,8 +1236,8 @@
     {
       "file": "architecture-umami-mcp-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "umami",
       "corpus_repository": "https://github.com/umami-software/umami",
       "corpus_pin": "559e3c607c23d2c72d9bd4f6481bda428255323c",
@@ -1183,7 +1247,7 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "Architecture map of umami: components umami (Next.js server, 203 routes, 10 client calls, 26 tables), @umami/api-client (Client, 1 client call not linked), @umami/mcp (Binary, 38 files, SDK 4, dashed box \"23 tools, all inferred\", chip \"if library version as read +2\"), Prisma schema (Database, 26 tables) linked by SQL 183. Side panel: not proven in this repository (6), counted not drawn, 1 link between 3 components. Status Fresh.",
+      "shown": "Architecture map of umami: components umami (Next.js server, 203 routes, 10 client calls, 26 tables, Dockerfile and Compose service), @umami/api-client (Client, 1 client call, 1 call not linked, 15 files), @umami/mcp (Binary, 38 files, SDK 4, dashed box \"23 tools, all inferred\", chip \"if library version as read +2\", checked on ...), Prisma schema (Database, 26 tables, engine ?, may also use 50) linked by SQL 183. Side panel: not proven in this repository (6), deploy services not tied to a component (3), counted not drawn, 1 link between 3 components. Status Fresh.",
       "alt": "The Architecture map of umami: the MCP server package drawn beside the Next.js server and its database, with its 23 tools marked as all inferred.",
       "caption": "umami: the MCP server beside the web server it reads from, its tools marked inferred.",
       "crop": {
@@ -1193,7 +1257,7 @@
         "h": 1660
       },
       "webp": {
-        "png_sha256": "19fea68e9688c90ef121ae4259f33f9bd395039c8a4ce1c337395f8181ce762a",
+        "png_sha256": "96abf1c5c23213be424f6b6227460f08fb63d21497663b758458d8abdb22474c",
         "widths": [
           800,
           1200,
@@ -1215,8 +1279,8 @@
     {
       "file": "api-memos-all-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "memos",
       "corpus_repository": "https://github.com/usememos/memos",
       "corpus_pin": "051ece474152e12cf54a28c0b2af8eca07816421",
@@ -1226,7 +1290,7 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "API section, All tab of memos: HTTP 10 routes (net/http), 0% linked of 6 client calls, 10 no linked caller in production; gRPC-Gateway, Connect and gRPC found, not read; one list with the HTTP group (routes with prefix unknown, /mcp path not known) and the CLI group (7 commands, callers not modelled; memos, memos config, memos config apply, memos config plan, handler not proven). Status Fresh.",
+      "shown": "API section, All tab of memos: HTTP 10 routes (net/http), 0% linked of 11 client calls: 0 linked, 3 unmatched, 6 dynamic, 2 wrapper, 10 no linked caller in production; gRPC-Gateway, Connect and gRPC found in 1 manifest, not read; one list with the HTTP group (routes with prefix unknown, /mcp path not known) and the CLI group (7 commands, callers not modelled; memos); the legends under the list per group (HTTP: in test code 1 of 10; CLI: only registered on some code paths 1 of 7, more known if an assumption holds all, handler function not confirmed all). Status Fresh.",
       "alt": "The API section on memos: its HTTP routes and its CLI commands in one list; the commands say that callers are not modelled.",
       "caption": "memos: HTTP routes and CLI commands in one list.",
       "crop": {
@@ -1237,7 +1301,7 @@
       },
       "dark": "api-memos-all-dark.png",
       "webp": {
-        "png_sha256": "6b96ab295dd776186a9430c81fe1716dedd0c1c84baa62c4296e1193918e9030",
+        "png_sha256": "8650c776ad1ab8ee4dfe12dc9c45a983946f8b5027a4863a4f7b7a67f777e495",
         "widths": [
           800,
           1200,
@@ -1259,8 +1323,8 @@
     {
       "file": "api-memos-all-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "memos",
       "corpus_repository": "https://github.com/usememos/memos",
       "corpus_pin": "051ece474152e12cf54a28c0b2af8eca07816421",
@@ -1270,7 +1334,7 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "API section, All tab of memos: HTTP 10 routes (net/http), 0% linked of 6 client calls, 10 no linked caller in production; gRPC-Gateway, Connect and gRPC found, not read; one list with the HTTP group (routes with prefix unknown, /mcp path not known) and the CLI group (7 commands, callers not modelled; memos, memos config, memos config apply, memos config plan, handler not proven). Status Fresh.",
+      "shown": "API section, All tab of memos: HTTP 10 routes (net/http), 0% linked of 11 client calls: 0 linked, 3 unmatched, 6 dynamic, 2 wrapper, 10 no linked caller in production; gRPC-Gateway, Connect and gRPC found in 1 manifest, not read; one list with the HTTP group (routes with prefix unknown, /mcp path not known) and the CLI group (7 commands, callers not modelled; memos); the legends under the list per group (HTTP: in test code 1 of 10; CLI: only registered on some code paths 1 of 7, more known if an assumption holds all, handler function not confirmed all). Status Fresh.",
       "alt": "The API section on memos: its HTTP routes and its CLI commands in one list; the commands say that callers are not modelled.",
       "caption": "memos: HTTP routes and CLI commands in one list.",
       "crop": {
@@ -1280,7 +1344,7 @@
         "h": 1660
       },
       "webp": {
-        "png_sha256": "5be8439b509df501fec09ce983571a0c2017666d55f172251039b627fe6a0776",
+        "png_sha256": "b4c3ef2d505c42bb3588c8cded2de78d7a9d41234d127c33f2c08b51800240e3",
         "widths": [
           800,
           1200,
@@ -1302,8 +1366,8 @@
     {
       "file": "schema-umami-prisma-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "umami",
       "corpus_repository": "https://github.com/umami-software/umami",
       "corpus_pin": "559e3c607c23d2c72d9bd4f6481bda428255323c",
@@ -1313,7 +1377,7 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "Schema of umami (tabs Tables 26, Model files 1, Assumptions 64, Overview; source models): Models card models/prisma/prisma/ (prisma, 26 tables, 1 model file, prisma models Precise), Migrations card \"Prisma migrations found, not read yet\" (26 files); Table list complete, All 26 tables complete, facts rest on Pins, Schema deployed, Provider, Schema location, Default schema; read as prisma 7.10.0, 229 columns, 0 FK pairs. Table website selected: Complete, model · prisma, Precise, schema.prisma:98, primary key (website_id), rests on the same five assumptions, no foreign keys; 12 columns with Prisma types, null, defaults (CURRENT_TIMESTAMP, false, updated_at unknown), keys IX and PK, source lines. Status Fresh.",
+      "shown": "Schema of umami (tabs Tables 26, Model files 1, Assumptions 64, Overview; source models): Models card models/prisma/prisma/ (prisma, 26 tables, 1 model file, prisma models Precise), Migrations card \"Prisma migrations found, not read yet\" (26 files); Table list complete, All 26 tables complete, facts rest on Pins, Schema deployed, Provider, Schema location, Default schema; read as prisma 7.10.0, 229 columns, 0 FK pairs. Table website selected (the map shows its neighbourhood, 1 hop): Complete, model · prisma, Precise, schema.prisma:98, primary key (website_id), rests on the same five assumptions, no foreign keys; 12 columns with Prisma types, null, defaults (CURRENT_TIMESTAMP, false, updated_at unknown), keys IX and PK, source lines. Status Fresh.",
       "alt": "The Schema section on umami: the Prisma model file read as 26 complete tables, the Prisma migrations listed as found but not read, and the table website with its typed columns, keys and the assumptions its facts rest on.",
       "caption": "umami: tables read from a Prisma schema, each resting on stated assumptions; its migrations are found, not read.",
       "crop": {
@@ -1324,7 +1388,7 @@
       },
       "dark": "schema-umami-prisma-dark.png",
       "webp": {
-        "png_sha256": "f106c2cd5d50cb573bf9f0d756d95fc854fc986931331fdb6d8a0cdbeeafb5ce",
+        "png_sha256": "5c605a9f4c8b3562557d91b450d70a0bd1c0166db3737ef4ac87a2f64496b982",
         "widths": [
           800,
           1200,
@@ -1346,8 +1410,8 @@
     {
       "file": "schema-umami-prisma-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "umami",
       "corpus_repository": "https://github.com/umami-software/umami",
       "corpus_pin": "559e3c607c23d2c72d9bd4f6481bda428255323c",
@@ -1357,7 +1421,7 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "Schema of umami (tabs Tables 26, Model files 1, Assumptions 64, Overview; source models): Models card models/prisma/prisma/ (prisma, 26 tables, 1 model file, prisma models Precise), Migrations card \"Prisma migrations found, not read yet\" (26 files); Table list complete, All 26 tables complete, facts rest on Pins, Schema deployed, Provider, Schema location, Default schema; read as prisma 7.10.0, 229 columns, 0 FK pairs. Table website selected: Complete, model · prisma, Precise, schema.prisma:98, primary key (website_id), rests on the same five assumptions, no foreign keys; 12 columns with Prisma types, null, defaults (CURRENT_TIMESTAMP, false, updated_at unknown), keys IX and PK, source lines. Status Fresh.",
+      "shown": "Schema of umami (tabs Tables 26, Model files 1, Assumptions 64, Overview; source models): Models card models/prisma/prisma/ (prisma, 26 tables, 1 model file, prisma models Precise), Migrations card \"Prisma migrations found, not read yet\" (26 files); Table list complete, All 26 tables complete, facts rest on Pins, Schema deployed, Provider, Schema location, Default schema; read as prisma 7.10.0, 229 columns, 0 FK pairs. Table website selected (the map shows its neighbourhood, 1 hop): Complete, model · prisma, Precise, schema.prisma:98, primary key (website_id), rests on the same five assumptions, no foreign keys; 12 columns with Prisma types, null, defaults (CURRENT_TIMESTAMP, false, updated_at unknown), keys IX and PK, source lines. Status Fresh.",
       "alt": "The Schema section on umami: the Prisma model file read as 26 complete tables, the Prisma migrations listed as found but not read, and the table website with its typed columns, keys and the assumptions its facts rest on.",
       "caption": "umami: tables read from a Prisma schema, each resting on stated assumptions; its migrations are found, not read.",
       "crop": {
@@ -1367,7 +1431,7 @@
         "h": 1620
       },
       "webp": {
-        "png_sha256": "32ae3847846ebc14d4a8968179d39fdb99d14f66b164a93a6863462483845cfa",
+        "png_sha256": "f10a2bd50b67c50dd59d417a581f572f1616eaa5a26cd0c8650cbc732855ba38",
         "widths": [
           800,
           1200,
@@ -1389,8 +1453,8 @@
     {
       "file": "changes-fastapi-impact-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -1412,7 +1476,7 @@
       "demo_edit": true,
       "dark": "changes-fastapi-impact-dark.png",
       "webp": {
-        "png_sha256": "5be647dacf33a63832ac1126ee1a944a697b2705b0d08de7b5a8d03ad49efe72",
+        "png_sha256": "7e64b6e39cb6c8f94c505774b88369b195afef8d172a3c4920faf4f34f360628",
         "widths": [
           800,
           1200,
@@ -1434,8 +1498,8 @@
     {
       "file": "changes-fastapi-impact-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -1456,7 +1520,7 @@
       },
       "demo_edit": true,
       "webp": {
-        "png_sha256": "7b4ce61325fda5f9a237c87e4112962d2eae222bf53c04734e29ef0112b24a81",
+        "png_sha256": "0bbdf9a4df7ce894927f3a4ecddde187eb3a84cd821e186f4b2dec56f1603a6f",
         "widths": [
           800,
           1200,
@@ -1478,8 +1542,8 @@
     {
       "file": "mcp-endpoint-fastapi.txt",
       "kind": "terminal",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -1490,8 +1554,8 @@
     {
       "file": "mcp-impact-fastapi.txt",
       "kind": "terminal",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -1502,8 +1566,8 @@
     {
       "file": "schema-axum-assumptions-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -1524,7 +1588,7 @@
       },
       "dark": "schema-axum-assumptions-dark.png",
       "webp": {
-        "png_sha256": "f426984f825f205d563527f3daf16f71f201defbca3c35c6f4cd5dba03231666",
+        "png_sha256": "c55672c29aba646f72ce077cf8afa0c9dbe0392b07069a962d44cb7bb60541fa",
         "widths": [
           800,
           1200,
@@ -1546,8 +1610,8 @@
     {
       "file": "schema-axum-assumptions-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -1567,7 +1631,7 @@
         "h": 1520
       },
       "webp": {
-        "png_sha256": "6e446a703e2f591aca54ad4d0b467df44a8904bffd06a9de8b2c3611342cd5f3",
+        "png_sha256": "d0fc24a2238176db395401fd9c749aa92a904159ec106cad6d68d15e8d154523",
         "widths": [
           800,
           1200,
@@ -1589,8 +1653,8 @@
     {
       "file": "project-conduit-view-light.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -1611,7 +1675,7 @@
       },
       "dark": "project-conduit-view-dark.png",
       "webp": {
-        "png_sha256": "c69a53128b2b338602bae4feaa061da48730e66ff39174fa1af9071a863940e0",
+        "png_sha256": "6ecfb46cdc92e684926a785268834218104dfbce4339756e3703061067613467",
         "widths": [
           800,
           1200,
@@ -1633,8 +1697,8 @@
     {
       "file": "project-conduit-view-dark.png",
       "kind": "screenshot",
-      "main_commit": "9f144d0b2032114a1f97d0328795268305ee573c",
-      "extractor_version": "extractors-68",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -1654,7 +1718,7 @@
         "h": 1270
       },
       "webp": {
-        "png_sha256": "322da2127fd4a7e35d99c36a23f98eaaa1a9b483962be9ec40e58add76e5e8fd",
+        "png_sha256": "571a8c2464b4df8c18d570bb6e2d7b331ab2c78f6575dfcad4c68597200e39d4",
         "widths": [
           800,
           1200,
@@ -1665,6 +1729,615 @@
           "y": 130,
           "w": 2220,
           "h": 1270
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "mcp-langflow-python-light.png",
+      "kind": "screenshot",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "langflow",
+      "corpus_repository": "https://github.com/langflow-ai/langflow",
+      "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "light",
+      "shown": "API section, MCP tools tab of langflow, Inferred list: tabs All 296 +150, HTTP 296, CLI no fact +46, MCP tools no fact +104; strip \"MCP tools: no fact + 104 inferred (assumptions shown)\"; EP-1 line; Facts 0 / Inferred 104; groups \"Checked on real code\" 104 tools, \"Inferred only\" (TypeScript, JavaScript and Python have no fact tier) 104, \"Holds if no run-time rewriting EA-1\" 104 with its legend (only registered on some code paths all, holds only if its assumptions hold all, handler function not confirmed all); rows search_templates, get_template, list_all_tags, count_templates, create_flow_from_template (each twice: the agentic server's module runs in two programs), each with the chip runtime_changed_unknown. search_templates selected (src/backend/base/langflow/agentic/mcp/server.py:150): inferred, holds only if no run-time rewriting (EA-1), startup checks pass (EA-3) and build and loading change nothing (EA-7), each written out, Evidence: checked on 104 claims; library mcp_python, handler named but not proven; Shares code with: none within depth 6, a lower bound. Status Fresh.",
+      "alt": "The MCP tools tab on langflow: 104 Python MCP tools, all inferred; the tool search_templates holds only if three named assumptions hold, each written out, and its kind of claim was checked on 104 claims of real code.",
+      "caption": "langflow: Python MCP tools are inferred, each with its assumptions and the evidence behind them.",
+      "crop": {
+        "x": 470,
+        "y": 130,
+        "w": 2400,
+        "h": 1660
+      },
+      "dark": "mcp-langflow-python-dark.png",
+      "webp": {
+        "png_sha256": "35a1f966ee609acb703718efc66289b86c1e424273e81a61bc4869d3177b8605",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 470,
+          "y": 130,
+          "w": 2400,
+          "h": 1660
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "mcp-langflow-python-dark.png",
+      "kind": "screenshot",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "langflow",
+      "corpus_repository": "https://github.com/langflow-ai/langflow",
+      "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "dark",
+      "shown": "API section, MCP tools tab of langflow, Inferred list: tabs All 296 +150, HTTP 296, CLI no fact +46, MCP tools no fact +104; strip \"MCP tools: no fact + 104 inferred (assumptions shown)\"; EP-1 line; Facts 0 / Inferred 104; groups \"Checked on real code\" 104 tools, \"Inferred only\" (TypeScript, JavaScript and Python have no fact tier) 104, \"Holds if no run-time rewriting EA-1\" 104 with its legend (only registered on some code paths all, holds only if its assumptions hold all, handler function not confirmed all); rows search_templates, get_template, list_all_tags, count_templates, create_flow_from_template (each twice: the agentic server's module runs in two programs), each with the chip runtime_changed_unknown. search_templates selected (src/backend/base/langflow/agentic/mcp/server.py:150): inferred, holds only if no run-time rewriting (EA-1), startup checks pass (EA-3) and build and loading change nothing (EA-7), each written out, Evidence: checked on 104 claims; library mcp_python, handler named but not proven; Shares code with: none within depth 6, a lower bound. Status Fresh.",
+      "alt": "The MCP tools tab on langflow: 104 Python MCP tools, all inferred; the tool search_templates holds only if three named assumptions hold, each written out, and its kind of claim was checked on 104 claims of real code.",
+      "caption": "langflow: Python MCP tools are inferred, each with its assumptions and the evidence behind them.",
+      "crop": {
+        "x": 470,
+        "y": 130,
+        "w": 2400,
+        "h": 1660
+      },
+      "webp": {
+        "png_sha256": "a766538ecc0962670d87d72f730bcaec00a11a3d9337e82e042228613b4cbdbb",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 470,
+          "y": 130,
+          "w": 2400,
+          "h": 1660
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "cli-crates-io-rust-light.png",
+      "kind": "screenshot",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "crates.io",
+      "corpus_repository": "https://github.com/rust-lang/crates.io",
+      "corpus_pin": "4e6ac5a46387d41656746507e0b6d7b5d863cddf",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "light",
+      "shown": "API section, CLI tab of crates.io (Rust, clap), Inferred list: tabs All 2 +42, HTTP 2, CLI no fact +42; strip \"Command-line commands: no fact + 40 inferred, 2 inferred programs (assumptions shown)\"; EP-1 line; Facts 0 / Inferred 42; band \"Checked on real code\" 1 command (Holds if startup checks pass EA-3: crates_io_smoke_test, handler function not confirmed), band \"Limited evidence\" 41 commands (5 to 29 claims of real repositories, all correct, confidence at most 0.6), \"Holds if no run-time rewriting EA-1\" 41 commands with its legend (registered but cannot run 4 of 41, holds only if its assumptions hold all, handler function not confirmed 35 of 41, nothing runs for it 4 of 41); rows crates-io, crates-io analyze-crates. No command selected. Status Fresh.",
+      "alt": "The CLI tab on crates.io: its Rust clap commands, grouped by the assumption they rest on and how much real code that kind of claim was checked against: one command checked, 41 with limited evidence.",
+      "caption": "crates.io: Rust clap commands, grouped by the assumption they rest on and the evidence behind it.",
+      "crop": {
+        "x": 470,
+        "y": 130,
+        "w": 2400,
+        "h": 1660
+      },
+      "dark": "cli-crates-io-rust-dark.png",
+      "webp": {
+        "png_sha256": "9345c91c95e372819515df4d75b8e7d9fa9df66a211c62774f3ff04c86a5434e",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 470,
+          "y": 130,
+          "w": 2400,
+          "h": 1660
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "cli-crates-io-rust-dark.png",
+      "kind": "screenshot",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "crates.io",
+      "corpus_repository": "https://github.com/rust-lang/crates.io",
+      "corpus_pin": "4e6ac5a46387d41656746507e0b6d7b5d863cddf",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "dark",
+      "shown": "API section, CLI tab of crates.io (Rust, clap), Inferred list: tabs All 2 +42, HTTP 2, CLI no fact +42; strip \"Command-line commands: no fact + 40 inferred, 2 inferred programs (assumptions shown)\"; EP-1 line; Facts 0 / Inferred 42; band \"Checked on real code\" 1 command (Holds if startup checks pass EA-3: crates_io_smoke_test, handler function not confirmed), band \"Limited evidence\" 41 commands (5 to 29 claims of real repositories, all correct, confidence at most 0.6), \"Holds if no run-time rewriting EA-1\" 41 commands with its legend (registered but cannot run 4 of 41, holds only if its assumptions hold all, handler function not confirmed 35 of 41, nothing runs for it 4 of 41); rows crates-io, crates-io analyze-crates. No command selected. Status Fresh.",
+      "alt": "The CLI tab on crates.io: its Rust clap commands, grouped by the assumption they rest on and how much real code that kind of claim was checked against: one command checked, 41 with limited evidence.",
+      "caption": "crates.io: Rust clap commands, grouped by the assumption they rest on and the evidence behind it.",
+      "crop": {
+        "x": 470,
+        "y": 130,
+        "w": 2400,
+        "h": 1660
+      },
+      "webp": {
+        "png_sha256": "3526106ddcb44805c44a897bc4a872ffec8e60ba8c7363b096bbf1ef3442bc31",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 470,
+          "y": 130,
+          "w": 2400,
+          "h": 1660
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "architecture-robot-shop-services-light.png",
+      "kind": "screenshot",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "robot-shop",
+      "corpus_repository": "https://github.com/instana/robot-shop",
+      "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "light",
+      "shown": "Architecture map of robot-shop: 12 components: deploy services from its Compose and Dockerfiles (dispatch, load, mongodb, mysql, ratings, shipping, web, unassigned files), payment (Client, 4 client calls), cart (Express server, 8 routes, 1 client call), user (Express server, 8 routes), catalogue (Express server, 6 routes) and paypal.com (external system, 1 call, 1 inferred, host inferred); links payment -> cart HTTP 1, payment -> user HTTP 2, payment -> paypal.com dashed, cart -> catalogue HTTP 1 selected (the rest dimmed). Inspector: link cart -> catalogue, HTTP; protocol HTTP proven (route and client-call facts), auth \"no route middleware (as written)\" and the app's middleware as written, TLS unknown; Links 1, Inferred 0.3, method GET; evidence getProduct server.js:362 -> GET /product/{sku}. Status Fresh.",
+      "alt": "The Architecture map on robot-shop: its services from the Compose file, the cart service's call to the catalogue service drawn as an inferred HTTP link, and paypal.com as an external system; the selected link shows its protocol as proven, its middleware as written and TLS as unknown.",
+      "caption": "robot-shop: one service calling another, and a public API as an external system.",
+      "crop": {
+        "x": 470,
+        "y": 200,
+        "w": 2400,
+        "h": 1600
+      },
+      "dark": "architecture-robot-shop-services-dark.png",
+      "webp": {
+        "png_sha256": "fec1c81b26e481baebeafc8464c85b02596178c4c8c9ed8dc41784f4cf2d9ba3",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 470,
+          "y": 200,
+          "w": 2400,
+          "h": 1600
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "architecture-robot-shop-services-dark.png",
+      "kind": "screenshot",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "robot-shop",
+      "corpus_repository": "https://github.com/instana/robot-shop",
+      "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "dark",
+      "shown": "Architecture map of robot-shop: 12 components: deploy services from its Compose and Dockerfiles (dispatch, load, mongodb, mysql, ratings, shipping, web, unassigned files), payment (Client, 4 client calls), cart (Express server, 8 routes, 1 client call), user (Express server, 8 routes), catalogue (Express server, 6 routes) and paypal.com (external system, 1 call, 1 inferred, host inferred); links payment -> cart HTTP 1, payment -> user HTTP 2, payment -> paypal.com dashed, cart -> catalogue HTTP 1 selected (the rest dimmed). Inspector: link cart -> catalogue, HTTP; protocol HTTP proven (route and client-call facts), auth \"no route middleware (as written)\" and the app's middleware as written, TLS unknown; Links 1, Inferred 0.3, method GET; evidence getProduct server.js:362 -> GET /product/{sku}. Status Fresh.",
+      "alt": "The Architecture map on robot-shop: its services from the Compose file, the cart service's call to the catalogue service drawn as an inferred HTTP link, and paypal.com as an external system; the selected link shows its protocol as proven, its middleware as written and TLS as unknown.",
+      "caption": "robot-shop: one service calling another, and a public API as an external system.",
+      "crop": {
+        "x": 470,
+        "y": 200,
+        "w": 2400,
+        "h": 1600
+      },
+      "webp": {
+        "png_sha256": "317d1ac1b28ef10eee095e47a8a5fcee3a2b3b1f689629f2b16741537d4953fa",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 470,
+          "y": 200,
+          "w": 2400,
+          "h": 1600
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "api-robot-shop-service-call-light.png",
+      "kind": "screenshot",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "robot-shop",
+      "corpus_repository": "https://github.com/instana/robot-shop",
+      "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "light",
+      "shown": "API section of robot-shop: 22 routes (express), 80% linked of 5 client calls: 4 linked, 0 unmatched, 0 dynamic, 0 wrapper, 18 no linked caller in production, 1 other; Flask found in 1 manifest, not read. GET /product/{sku} of the catalogue service selected (HTTP · express · robot-shop, Routes Best effort, Fact 1.0), Callers 1: getProduct (cart/server.js:362, 'http://'+catalogueHost+':8080/product/'+sku), Linked, \"Exact path match · 0.3\", peeking: lines 362-369 of cart/server.js, request('http://' + catalogueHost + ':8080/product/' + sku, ...), javascript Precise. Status Fresh.",
+      "alt": "The API section on robot-shop: the catalogue service's route GET /product/{sku} with its one caller in the cart service, an npm request call to 'http://' + catalogueHost + ':8080/product/' + sku, linked and labelled 'Exact path match · 0.3', with the code shown.",
+      "caption": "robot-shop: the cart service's request to the catalogue service, linked to its route.",
+      "crop": {
+        "x": 1520,
+        "y": 470,
+        "w": 1320,
+        "h": 1290
+      },
+      "dark": "api-robot-shop-service-call-dark.png",
+      "webp": {
+        "png_sha256": "aa392dd8033980ed0aa9b5c150f2da4cdc01f839520ec2fcd1780fb6f2d3778f",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 1520,
+          "y": 470,
+          "w": 1320,
+          "h": 1290
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1320
+        ]
+      }
+    },
+    {
+      "file": "api-robot-shop-service-call-dark.png",
+      "kind": "screenshot",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "robot-shop",
+      "corpus_repository": "https://github.com/instana/robot-shop",
+      "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "dark",
+      "shown": "API section of robot-shop: 22 routes (express), 80% linked of 5 client calls: 4 linked, 0 unmatched, 0 dynamic, 0 wrapper, 18 no linked caller in production, 1 other; Flask found in 1 manifest, not read. GET /product/{sku} of the catalogue service selected (HTTP · express · robot-shop, Routes Best effort, Fact 1.0), Callers 1: getProduct (cart/server.js:362, 'http://'+catalogueHost+':8080/product/'+sku), Linked, \"Exact path match · 0.3\", peeking: lines 362-369 of cart/server.js, request('http://' + catalogueHost + ':8080/product/' + sku, ...), javascript Precise. Status Fresh.",
+      "alt": "The API section on robot-shop: the catalogue service's route GET /product/{sku} with its one caller in the cart service, an npm request call to 'http://' + catalogueHost + ':8080/product/' + sku, linked and labelled 'Exact path match · 0.3', with the code shown.",
+      "caption": "robot-shop: the cart service's request to the catalogue service, linked to its route.",
+      "crop": {
+        "x": 1520,
+        "y": 470,
+        "w": 1320,
+        "h": 1290
+      },
+      "webp": {
+        "png_sha256": "adab1eb0dfc075bf250e83dac9ab2f2da4d0e98aeaa0db2b25237e5142301686",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 1520,
+          "y": 470,
+          "w": 1320,
+          "h": 1290
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1320
+        ]
+      }
+    },
+    {
+      "file": "unread-langflow-help-light.png",
+      "kind": "screenshot",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "langflow",
+      "corpus_repository": "https://github.com/langflow-ai/langflow",
+      "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "light",
+      "shown": "What Graphvein couldn't read, langflow, with \"Help Graphvein read more\" open: 26 questions, answers add or change up to 550 links and records; filters All 26, Environment base 14, Outside service 12; the first questions (175, 152, 111 calls build their URL on an environment read), each with its evidence files. The third, \"Where does os.environ.get(\"LANGFLOW_URL\") or os.environ.get(\"LANGFLOW_SERVER_URL\", \"\") point when the program runs? 111 calls build their URL on it.\" (places 111 calls on the project's service, 111 links), is open at step 1 Answer: presets \"Our service langflow (Compose service, built from ./)\" with evidence docker/dev.docker-compose.yml:5, \"An external service, not in this project\", and Other with an example; the note \"The path matches one route of this repository: GET /api/v1/build/{job_id}/events ... (a suggestion, not a link)\"; Preview disabled until an answer is chosen. Status Fresh.",
+      "alt": "The Help Graphvein read more panel on langflow: a question about an environment variable that 111 calls build their URL on, answered from presets the index found: the Compose service langflow with the line that defines it, or an external service.",
+      "caption": "Questions it can't answer alone, with answers it found in the repository.",
+      "crop": {
+        "x": 504,
+        "y": 300,
+        "w": 2336,
+        "h": 1290
+      },
+      "dark": "unread-langflow-help-dark.png",
+      "webp": {
+        "png_sha256": "46928f724c168ad7945caed1d03f1e23fec6f54d3747c5ebb985fd613ecf9d47",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 504,
+          "y": 300,
+          "w": 2336,
+          "h": 1290
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "unread-langflow-help-dark.png",
+      "kind": "screenshot",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "langflow",
+      "corpus_repository": "https://github.com/langflow-ai/langflow",
+      "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "dark",
+      "shown": "What Graphvein couldn't read, langflow, with \"Help Graphvein read more\" open: 26 questions, answers add or change up to 550 links and records; filters All 26, Environment base 14, Outside service 12; the first questions (175, 152, 111 calls build their URL on an environment read), each with its evidence files. The third, \"Where does os.environ.get(\"LANGFLOW_URL\") or os.environ.get(\"LANGFLOW_SERVER_URL\", \"\") point when the program runs? 111 calls build their URL on it.\" (places 111 calls on the project's service, 111 links), is open at step 1 Answer: presets \"Our service langflow (Compose service, built from ./)\" with evidence docker/dev.docker-compose.yml:5, \"An external service, not in this project\", and Other with an example; the note \"The path matches one route of this repository: GET /api/v1/build/{job_id}/events ... (a suggestion, not a link)\"; Preview disabled until an answer is chosen. Status Fresh.",
+      "alt": "The Help Graphvein read more panel on langflow: a question about an environment variable that 111 calls build their URL on, answered from presets the index found: the Compose service langflow with the line that defines it, or an external service.",
+      "caption": "Questions it can't answer alone, with answers it found in the repository.",
+      "crop": {
+        "x": 504,
+        "y": 300,
+        "w": 2336,
+        "h": 1290
+      },
+      "webp": {
+        "png_sha256": "82277c0b3d2ada62da278997b1f3a97ae5eebd247736f2f1fd873d0dfacfb7a7",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 504,
+          "y": 300,
+          "w": 2336,
+          "h": 1290
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "unread-langflow-help-preview-light.png",
+      "kind": "screenshot",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "langflow",
+      "corpus_repository": "https://github.com/langflow-ai/langflow",
+      "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "light",
+      "shown": "The same question after choosing \"Our service langflow\": step 2 Preview, \"Exact preview: 111 calls declared, 111 links added\", the first five calls (documentation examples such as GET url in build-flow-and-stream-events-3.py:15 and POST f\"{base}/api/v1/run/{flow_id}\"), each \"unplaced -> linked · 0.9\" with the declared marker, \"and 106 more\", the start of the graphvein.yaml diff, and the buttons Back and \"Confirm and write graphvein.yaml\"; nothing written yet. Status Fresh.",
+      "alt": "The preview of an answer on langflow: 111 calls declared and 111 links added, each call listed from unplaced to linked, and the change to graphvein.yaml shown before anything is written.",
+      "caption": "Every answer is previewed before anything is written.",
+      "crop": {
+        "x": 504,
+        "y": 300,
+        "w": 2336,
+        "h": 1290
+      },
+      "dark": "unread-langflow-help-preview-dark.png",
+      "webp": {
+        "png_sha256": "7e2d6b36c3fe7396c05fab4c56a42ec2fda05db18724c9bc197252807a142539",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 504,
+          "y": 300,
+          "w": 2336,
+          "h": 1290
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "unread-langflow-help-preview-dark.png",
+      "kind": "screenshot",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "langflow",
+      "corpus_repository": "https://github.com/langflow-ai/langflow",
+      "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "dark",
+      "shown": "The same question after choosing \"Our service langflow\": step 2 Preview, \"Exact preview: 111 calls declared, 111 links added\", the first five calls (documentation examples such as GET url in build-flow-and-stream-events-3.py:15 and POST f\"{base}/api/v1/run/{flow_id}\"), each \"unplaced -> linked · 0.9\" with the declared marker, \"and 106 more\", the start of the graphvein.yaml diff, and the buttons Back and \"Confirm and write graphvein.yaml\"; nothing written yet. Status Fresh.",
+      "alt": "The preview of an answer on langflow: 111 calls declared and 111 links added, each call listed from unplaced to linked, and the change to graphvein.yaml shown before anything is written.",
+      "caption": "Every answer is previewed before anything is written.",
+      "crop": {
+        "x": 504,
+        "y": 300,
+        "w": 2336,
+        "h": 1290
+      },
+      "webp": {
+        "png_sha256": "97962fa459d8b3e998321ae58a5ac005b5be4c43d24810cc52ba41dae832c209",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 504,
+          "y": 300,
+          "w": 2336,
+          "h": 1290
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "api-openwebui-callers-light.png",
+      "kind": "screenshot",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "open-webui",
+      "corpus_repository": "https://github.com/open-webui/open-webui",
+      "corpus_pin": "f8e9e6cef585b4bb83029d717ac4bef47ddb2a28",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "light",
+      "shown": "API section of Open WebUI (SvelteKit frontend, FastAPI backend): 757 routes (fastapi), 77% linked of 648 client calls: 505 linked, 9 unmatched, 65 dynamic, 5 wrapper, 254 no linked caller in production, 64 other. GET /api/v1/prompts/list selected (HTTP · fastapi · open-webui, Fact 1.0), Callers 2 linked: getPromptItems (src/lib/apis/prompts/index.ts:173, `${WEBUI_API_BASE_URL}/prompts/list?${searchParams.toString()}`) and getPromptList (src/lib/apis/prompts/index.ts:206, `${WEBUI_API_BASE_URL}/prompts/list`), each Linked, \"Exact path match · 0.9\"; the base WEBUI_API_BASE_URL comes from $lib/constants, imported through SvelteKit's $lib alias. Status Fresh.",
+      "alt": "The API section on Open WebUI: 505 of 648 client calls linked; the FastAPI route GET /api/v1/prompts/list has two callers in the Svelte app's src/lib/apis, each building its URL on WEBUI_API_BASE_URL, labelled 'Exact path match · 0.9'.",
+      "caption": "Open WebUI: the Svelte app's API helpers, linked to their FastAPI routes.",
+      "crop": {
+        "x": 500,
+        "y": 300,
+        "w": 2350,
+        "h": 1150
+      },
+      "dark": "api-openwebui-callers-dark.png",
+      "webp": {
+        "png_sha256": "5221088384c07396fe8265b23b96cebd6add7e795462e1aae15632627a4d7175",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 500,
+          "y": 300,
+          "w": 2350,
+          "h": 1150
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "api-openwebui-callers-dark.png",
+      "kind": "screenshot",
+      "main_commit": "815ca8ec21e3e6bb619d0d5fc189e085cd269ea0",
+      "extractor_version": "extractors-69",
+      "corpus": "open-webui",
+      "corpus_repository": "https://github.com/open-webui/open-webui",
+      "corpus_pin": "f8e9e6cef585b4bb83029d717ac4bef47ddb2a28",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "dark",
+      "shown": "API section of Open WebUI (SvelteKit frontend, FastAPI backend): 757 routes (fastapi), 77% linked of 648 client calls: 505 linked, 9 unmatched, 65 dynamic, 5 wrapper, 254 no linked caller in production, 64 other. GET /api/v1/prompts/list selected (HTTP · fastapi · open-webui, Fact 1.0), Callers 2 linked: getPromptItems (src/lib/apis/prompts/index.ts:173, `${WEBUI_API_BASE_URL}/prompts/list?${searchParams.toString()}`) and getPromptList (src/lib/apis/prompts/index.ts:206, `${WEBUI_API_BASE_URL}/prompts/list`), each Linked, \"Exact path match · 0.9\"; the base WEBUI_API_BASE_URL comes from $lib/constants, imported through SvelteKit's $lib alias. Status Fresh.",
+      "alt": "The API section on Open WebUI: 505 of 648 client calls linked; the FastAPI route GET /api/v1/prompts/list has two callers in the Svelte app's src/lib/apis, each building its URL on WEBUI_API_BASE_URL, labelled 'Exact path match · 0.9'.",
+      "caption": "Open WebUI: the Svelte app's API helpers, linked to their FastAPI routes.",
+      "crop": {
+        "x": 500,
+        "y": 300,
+        "w": 2350,
+        "h": 1150
+      },
+      "webp": {
+        "png_sha256": "40332d0303042a906171bf079c7524efba2fd9dea21d96534ed9662d3b2ec058",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 500,
+          "y": 300,
+          "w": 2350,
+          "h": 1150
         },
         "crop_widths": [
           800,

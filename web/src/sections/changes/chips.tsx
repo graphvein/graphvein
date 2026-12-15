@@ -7,6 +7,7 @@
 
 import type { ReactNode } from "react";
 
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import type { Label } from "@/lib/labels";
 import { CAUSE_LABEL, CAUSE_TITLE, changeLabel, itemLabel, type RouteTitle } from "@/sections/changes/words";
@@ -48,6 +49,64 @@ export function ChangeChip({ change, label, className }: { change: string; label
       )}
       {label ?? changeLabel(change)}
     </span>
+  );
+}
+
+/** GLYPH_TONE is the text colour of a change sign drawn without its chip
+ * (the list rows, T117 A'): the chip's own diff colour. */
+const GLYPH_TONE: Record<string, string> = {
+  added: "text-linked",
+  removed: "text-unmatched",
+  changed: "text-brand-text",
+  body_changed: "text-brand-text",
+  unknown_now: "text-dynamic",
+  known_now: "text-linked",
+  link_lost: "text-unmatched",
+  link_gained: "text-linked",
+  link_unknown_now: "text-dynamic",
+  became_partial: "text-dynamic",
+  recovered: "text-linked",
+  unclassified: "text-other",
+};
+
+/** CHANGE_GLYPHS are the signs the Help page's icon table lists, with
+ * their words (the chips' own table). */
+export const CHANGE_GLYPHS: readonly { change: string; sign: string; word: string }[] = ["added", "removed", "changed"].map((c) => ({ change: c, sign: changeStyle(c).sign, word: changeLabel(c) }));
+
+/** ChangeSign is a change's sign in its diff colour, for the filter
+ * chips above the list: they are the key of the rows' glyphs. on: the
+ * chip is pressed (the sign takes the chip's text colour). */
+export function ChangeSign({ change, on = false }: { change: string; on?: boolean }) {
+  const st = changeStyle(change);
+  if (st.sign === "") return null;
+  return (
+    <span aria-hidden="true" className={cn("mr-1 font-mono font-bold", on ? "" : (GLYPH_TONE[change] ?? ""))}>
+      {st.sign}
+    </span>
+  );
+}
+
+/** ChangeGlyph is a list row's change: its sign in the diff colour, in a
+ * fixed 22 px box, the word in the app tooltip and the accessible name
+ * (the filter chips above the list count the words). A kind without a
+ * sign keeps its chip. */
+export function ChangeGlyph({ change, label }: { change: string; label?: string }) {
+  const st = changeStyle(change);
+  const word = label ?? changeLabel(change);
+  if (st.sign === "") return <ChangeChip change={change} label={word} />;
+  return (
+    <TooltipProvider delayDuration={200}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span role="img" aria-label={word} className={cn("inline-flex h-5 w-[22px] flex-none items-center justify-center font-mono text-[13px] font-bold", GLYPH_TONE[change] ?? "text-foreground")} data-change={change} data-testid="change-glyph">
+            {st.sign}
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={6}>
+          {word}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
 

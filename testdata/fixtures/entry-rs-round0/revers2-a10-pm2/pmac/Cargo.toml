@@ -1,0 +1,9 @@
+[package]
+name = "pmac-revers2-a10-pm2"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "pmac"
+proc-macro = true

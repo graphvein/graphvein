@@ -18,6 +18,7 @@ import { helpHash, parseHashQuery, useHash } from "@/router";
 import { loadExamples, type Examples } from "@/sections/help/examples";
 import { GuideExampleChip } from "@/components/precision/ProvChip";
 import { GUIDE } from "@/sections/help/guide";
+import { ICONS_HEADING, MarkerHelp } from "@/sections/help/MarkerHelp";
 import { plainText, type Block, type ExampleKind, type FixedExample, type GuidePage, type Inline } from "@/sections/help/markdown";
 
 /** headingId is the element id of a guide heading. */
@@ -287,7 +288,7 @@ export function HelpSection({
     el.focus({ preventScroll: true });
   }, [at]);
 
-  const titles = guide.map((p) => p.blocks[0]).filter((b): b is Extract<Block, { t: "heading" }> => b?.t === "heading");
+  const titles = [...guide.map((p) => p.blocks[0]).filter((b): b is Extract<Block, { t: "heading" }> => b?.t === "heading"), ICONS_HEADING];
   return (
     <div className="mx-auto grid w-full max-w-[760px] min-w-0 gap-5 pb-10 text-[14px]" data-testid="help-section">
       <header className="grid gap-2">
@@ -307,6 +308,10 @@ export function HelpSection({
       {guide.map((p) => (
         <PageView key={p.file} page={p} at={at} examples={examples} />
       ))}
+      <section className="grid gap-2.5" aria-labelledby={headingId(ICONS_HEADING.slug)}>
+        <Heading block={ICONS_HEADING} current={at === ICONS_HEADING.slug} />
+        <MarkerHelp />
+      </section>
     </div>
   );
 }

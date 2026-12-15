@@ -1,0 +1,166 @@
+[
+  {
+    "candidate_count": 0,
+    "candidates": [],
+    "kind": "calls_route",
+    "reason": "external system api.stripe.com",
+    "row": "PL-R16",
+    "source": {
+      "identity": "client_call:orders/main.go#Charge.POST%20os.Getenv%28%22PAYMENTS_URL%22%29%2B%22%2Fcharges%22",
+      "repository": "shop"
+    },
+    "status": "external"
+  },
+  {
+    "candidate_count": 0,
+    "candidates": [],
+    "kind": "calls_route",
+    "reason": "unplaced: the host of https://api.example.com names no service Graphvein can place (placeholder_host)",
+    "row": "PL-R14",
+    "source": {
+      "identity": "client_call:orders/main.go#Example.GET%20%22https%3A%2F%2Fapi.example.com%2Fv1%2Fitems%22",
+      "repository": "shop"
+    },
+    "status": "unplaced"
+  },
+  {
+    "candidate_count": 0,
+    "candidates": [],
+    "kind": "calls_route",
+    "row": "PL-R1",
+    "source": {
+      "identity": "client_call:orders/main.go#Health.GET%20%22http%3A%2F%2Finventory%3A8080%2Fhealth%22",
+      "repository": "shop"
+    },
+    "status": "in_repository"
+  },
+  {
+    "candidate_count": 0,
+    "candidates": [
+      {
+        "identity": "route:main.go#GET%20%2Finvoices",
+        "repository": "billing"
+      }
+    ],
+    "kind": "calls_route",
+    "reason": "unplaced: the environment variable BILLING_URL names no service Graphvein can place (env_value_not_found); suggested target (not linked): billing route:main.go#GET%20%2Finvoices",
+    "row": "PL-R14",
+    "source": {
+      "identity": "client_call:orders/main.go#Invoices.GET%20os.Getenv%28%22BILLING_URL%22%29%2B%22%2Finvoices%22",
+      "repository": "shop"
+    },
+    "status": "unplaced"
+  },
+  {
+    "candidate_count": 0,
+    "candidates": [],
+    "kind": "calls_route",
+    "row": "PL-R1",
+    "source": {
+      "identity": "client_call:orders/main.go#Items.GET%20os.Getenv%28%22INVENTORY_URL%22%29%2B%22%2Fitems%2F%22%2Bid",
+      "repository": "shop"
+    },
+    "status": "in_repository"
+  },
+  {
+    "candidate_count": 0,
+    "candidates": [
+      {
+        "identity": "route:main.go#GET%20%2Fledger",
+        "repository": "billing"
+      }
+    ],
+    "kind": "calls_route",
+    "row": "PL-L3",
+    "source": {
+      "identity": "client_call:orders/main.go#Ledger.GET%20os.Getenv%28%22LEDGER_URL%22%29%2B%22%2Fledger%22",
+      "repository": "shop"
+    },
+    "status": "linked",
+    "target": {
+      "identity": "route:main.go#GET%20%2Fledger",
+      "repository": "billing"
+    },
+    "template": "/ledger"
+  },
+  {
+    "candidate_count": 0,
+    "candidates": [],
+    "kind": "calls_route",
+    "row": "PL-R1",
+    "source": {
+      "identity": "client_call:orders/main.go#Prices.GET%20u%2B%22%2Fprices%22",
+      "repository": "shop"
+    },
+    "status": "in_repository"
+  },
+  {
+    "candidate_count": 0,
+    "candidates": [],
+    "kind": "calls_route",
+    "reason": "external system api.github.com",
+    "row": "PL-R16",
+    "source": {
+      "identity": "client_call:orders/main.go#Releases.GET%20%22https%3A%2F%2Fapi.github.com%2Frepos%2Facme%2Fshop%2Freleases%22",
+      "repository": "shop"
+    },
+    "status": "external"
+  },
+  {
+    "candidate_count": 0,
+    "candidates": [],
+    "kind": "calls_route",
+    "row": "PL-R1",
+    "source": {
+      "identity": "client_call:orders/main.go#Stock.GET%20os.Getenv%28%22STOCK_URL%22%29%2B%22%2Fitems%2F1%22",
+      "repository": "shop"
+    },
+    "status": "in_repository"
+  },
+  {
+    "candidate_count": 0,
+    "candidates": [],
+    "kind": "calls_route",
+    "row": "PL-R1",
+    "source": {
+      "identity": "client_call:orders/main.go#StockDirect.GET%20%22http%3A%2F%2Fstock.shop.svc%2Fitems%2F2%22",
+      "repository": "shop"
+    },
+    "status": "in_repository"
+  },
+  {
+    "candidate_count": 0,
+    "candidates": [],
+    "kind": "calls_route",
+    "row": "PL-R1",
+    "source": {
+      "identity": "client_call:orders/main.go#Things.GET%20os.Getenv%28%22INVENTORY_URL%22%29%2B%22%2Fthings%2F%22%2Bid",
+      "repository": "shop"
+    },
+    "status": "in_repository"
+  },
+  {
+    "candidate_count": 0,
+    "candidates": [],
+    "kind": "calls_route",
+    "reason": "gateway: this routing form is not read (gateway web)",
+    "row": "PL-R15",
+    "source": {
+      "identity": "client_call:orders/main.go#ThroughGateway.GET%20os.Getenv%28%22GATEWAY_URL%22%29%2B%22%2Fapi%2Fitems%22",
+      "repository": "shop"
+    },
+    "status": "unplaced"
+  },
+  {
+    "candidate_count": 0,
+    "candidates": [],
+    "kind": "calls_route",
+    "reason": "unplaced: the environment variable ORDERS_API_TOKEN names no service Graphvein can place (value_withheld)",
+    "row": "PL-R14",
+    "source": {
+      "identity": "client_call:orders/main.go#Token.GET%20os.Getenv%28%22ORDERS_API_TOKEN%22%29%2B%22%2Fx%22",
+      "repository": "shop"
+    },
+    "status": "unplaced"
+  }
+]

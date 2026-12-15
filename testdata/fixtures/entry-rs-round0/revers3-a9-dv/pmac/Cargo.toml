@@ -1,0 +1,9 @@
+[package]
+name = "pmac-revers3-a9-dv"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "pmac"
+proc-macro = true

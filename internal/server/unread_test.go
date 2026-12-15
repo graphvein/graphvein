@@ -1072,3 +1072,14 @@ func TestRoutePatternOnlyLabel(t *testing.T) {
 		}
 	})
 }
+
+// TestUnreadPathAsSent: row CR-45 reads the reason and the path sent.
+func TestUnreadPathAsSent(t *testing.T) {
+	c := contract.Node{Attributes: map[string]any{"status": "unplaced", "paths": []any{map[string]any{"status": "unplaced", "unplaced_reason": "path_double_slash", "template": "//users"}}}}
+	if r, p, ok := pathAsSent(c); !ok || r != "path_double_slash" || p != "//users" {
+		t.Errorf("path as sent %v %v %v", r, p, ok)
+	}
+	if _, _, ok := pathAsSent(contract.Node{Attributes: map[string]any{"status": "unplaced", "unplaced_reason": "base_not_read"}}); ok {
+		t.Errorf("another reason is listed")
+	}
+}

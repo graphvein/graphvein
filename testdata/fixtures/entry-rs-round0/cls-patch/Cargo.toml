@@ -1,0 +1,13 @@
+[package]
+name = "r0-cls-patch"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+clap = "4"
+
+[patch.crates-io]
+clap = { path = "vendor/clap" }
+
+[workspace]

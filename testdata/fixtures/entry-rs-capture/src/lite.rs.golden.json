@@ -1,0 +1,302 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Kind": "param",
+          "Names": [
+            "v"
+          ],
+          "Span": [
+            2,
+            14,
+            2,
+            22
+          ],
+          "Type": {
+            "Kind": "reftype",
+            "Name": "\u0026",
+            "Object": {
+              "Kind": "arrtype",
+              "Object": {
+                "Kind": "type",
+                "Name": "u8"
+              }
+            }
+          }
+        },
+        {
+          "Kind": "let",
+          "Names": [
+            "n"
+          ],
+          "Span": [
+            3,
+            4,
+            3,
+            20
+          ],
+          "Value": {
+            "Kind": "ref_call",
+            "Ref": 1
+          }
+        }
+      ],
+      "BlockSpans": [
+        [
+          2,
+          0,
+          7,
+          1
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Kind": "method",
+            "Name": "len",
+            "Object": {
+              "Kind": "ident",
+              "Name": "v"
+            }
+          },
+          "Hash": "sha256:ed6e7de39c4e06cf5b429e58b632942d2a7a8bfa60076e7a092a3f324eac9893",
+          "Span": [
+            3,
+            12,
+            3,
+            19
+          ]
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            3,
+            4,
+            3,
+            20
+          ]
+        },
+        {
+          "Next": [
+            3
+          ],
+          "Span": [
+            4,
+            4,
+            4,
+            19
+          ]
+        },
+        {
+          "Next": [
+            4
+          ],
+          "Span": [
+            5,
+            4,
+            5,
+            24
+          ]
+        },
+        {
+          "Span": [
+            6,
+            4,
+            6,
+            5
+          ]
+        }
+      ],
+      "Item": 1,
+      "Jumps": [
+        {
+          "Kind": "tail",
+          "Span": [
+            6,
+            4,
+            6,
+            5
+          ],
+          "Value": {
+            "Kind": "ident",
+            "Name": "n"
+          }
+        }
+      ],
+      "Kind": "function",
+      "Name": "helper",
+      "Params": [
+        {
+          "Pattern": {
+            "Kind": "bind",
+            "Name": "v"
+          },
+          "Span": [
+            2,
+            14,
+            2,
+            22
+          ],
+          "Type": {
+            "Kind": "reftype",
+            "Name": "\u0026",
+            "Object": {
+              "Kind": "arrtype",
+              "Object": {
+                "Kind": "type",
+                "Name": "u8"
+              }
+            }
+          }
+        }
+      ],
+      "Return": {
+        "Kind": "type",
+        "Name": "usize"
+      },
+      "Span": [
+        2,
+        0,
+        7,
+        1
+      ],
+      "Uses": [
+        {
+          "Ctx": "recv",
+          "Name": "v",
+          "Span": [
+            3,
+            12,
+            3,
+            13
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "n",
+          "Span": [
+            4,
+            17,
+            4,
+            18
+          ]
+        },
+        {
+          "Ctx": "macro",
+          "Name": "n",
+          "Span": [
+            5,
+            22,
+            5,
+            23
+          ]
+        },
+        {
+          "Name": "n",
+          "Span": [
+            6,
+            4,
+            6,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "Items": [
+    {
+      "Kind": "fn",
+      "Name": "helper",
+      "Record": 1,
+      "Span": [
+        2,
+        0,
+        7,
+        1
+      ],
+      "Vis": "pub"
+    }
+  ],
+  "Lite": true,
+  "Macros": [
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "local_macro",
+      "Position": "statement",
+      "Span": [
+        4,
+        4,
+        4,
+        19
+      ]
+    },
+    {
+      "Delim": "(",
+      "Func": 1,
+      "Name": "log::debug",
+      "Position": "statement",
+      "Read": "reviewed",
+      "Span": [
+        5,
+        4,
+        5,
+        24
+      ],
+      "Tokens": [
+        {
+          "Col": 16,
+          "Kind": "lit",
+          "Line": 5,
+          "Text": "\"{}\"",
+          "Value": "{}"
+        },
+        {
+          "Kind": "punct",
+          "Text": ","
+        },
+        {
+          "Col": 22,
+          "Kind": "ident",
+          "Line": 5,
+          "Text": "n"
+        }
+      ]
+    }
+  ],
+  "Refusals": [
+    {
+      "Func": 1,
+      "Kind": "macro_invocation",
+      "Name": "local_macro",
+      "Row": "RSG-194",
+      "Span": [
+        4,
+        4,
+        4,
+        19
+      ]
+    }
+  ]
+}

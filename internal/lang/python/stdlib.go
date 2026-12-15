@@ -315,3 +315,9 @@ zipimport
 zlib
 zoneinfo
 `
+
+// StdlibModule reports whether a top-level module name is one the
+// structure contract classes as the standard library of the reference
+// interpreter (stdlibSet). The entry pass (T104) reads it to tell a
+// standard-library call (runtime audit) from a call into a dependency.
+func StdlibModule(name string) bool { return stdlibSet[name] }

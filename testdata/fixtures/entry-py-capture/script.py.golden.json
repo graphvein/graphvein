@@ -1,0 +1,147 @@
+{
+  "Funcs": [
+    {
+      "Bindings": [
+        {
+          "Import": 1,
+          "Kind": "import",
+          "Names": [
+            "requests"
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            15
+          ]
+        }
+      ],
+      "BlockSpans": [
+        [
+          1,
+          0,
+          7,
+          0
+        ]
+      ],
+      "Blocks": [
+        {
+          "Kind": "body"
+        }
+      ],
+      "Calls": [
+        {
+          "Call": {
+            "Args": [
+              {
+                "Kind": "string",
+                "Value": "https://example.invalid"
+              }
+            ],
+            "Kind": "call",
+            "Object": {
+              "Kind": "attr",
+              "Name": "get",
+              "Object": {
+                "Kind": "ident",
+                "Name": "requests"
+              }
+            }
+          },
+          "Hash": "sha256:2b01614a8a1c5b7a852dd52c9cb836c90d1439ab6b8daeadd4315be1516dc7ae",
+          "Span": [
+            6,
+            0,
+            6,
+            39
+          ],
+          "Statement": true
+        }
+      ],
+      "Flow": [
+        {
+          "Next": [
+            1
+          ],
+          "Span": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Next": [
+            2
+          ],
+          "Span": [
+            4,
+            0,
+            4,
+            15
+          ]
+        },
+        {
+          "Span": [
+            6,
+            0,
+            6,
+            39
+          ]
+        }
+      ],
+      "Kind": "module",
+      "Span": [
+        1,
+        0,
+        7,
+        0
+      ],
+      "Uses": [
+        {
+          "Ctx": "target",
+          "Name": "requests",
+          "Span": [
+            4,
+            0,
+            4,
+            15
+          ]
+        },
+        {
+          "Ctx": "callee",
+          "Name": "requests",
+          "Path": [
+            "get"
+          ],
+          "Span": [
+            6,
+            0,
+            6,
+            8
+          ]
+        }
+      ]
+    }
+  ],
+  "Gate": "script",
+  "Imports": [
+    {
+      "Func": 1,
+      "Kind": "import",
+      "Names": [
+        {
+          "Local": "requests",
+          "Name": "requests"
+        }
+      ],
+      "Span": [
+        4,
+        0,
+        4,
+        15
+      ]
+    }
+  ],
+  "Script": true
+}

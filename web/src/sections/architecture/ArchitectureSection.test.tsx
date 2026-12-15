@@ -231,7 +231,12 @@ describe("ArchitectureSection", { timeout: 20_000 }, () => {
     }, SLOW);
     expect(document.querySelector('[data-arch-card="c:svc"] [data-testid="card-markers"]')?.textContent).toContain("Dockerfile svc/Dockerfile");
     const lines = [...document.querySelectorAll("[data-arch-line]")].map((l) => l.getAttribute("data-type"));
-    expect(lines.filter((t) => t === "link")).toHaveLength(5);
+    // Five links, and the link of the Compose service pay (a CM-S1
+    // component) to svc.
+    expect(lines.filter((t) => t === "link")).toHaveLength(6);
+    // A Compose service's folder with no manifest is its own card (CM-S1),
+    // a deploy service when its code states no role (CK12).
+    expect(document.querySelector('[data-arch-card="c:queue"]')?.textContent).toContain("Deploy service");
   });
 
   it("draws an inferred-only CLI and MCP server as dashed inferred lines with the assumption chip (CK10, CK11)", async () => {
@@ -279,8 +284,9 @@ describe("ArchitectureSection", { timeout: 20_000 }, () => {
     setHash("#/architecture?tab=links");
     renderSection("synthetic");
     const tab = await screen.findByTestId("links-tab", {}, SLOW);
-    // Six links, and the server action link of TOP-2 of 2026-11-18 (CE7).
-    expect(within(tab).getAllByTestId("link-row")).toHaveLength(7);
+    // Six links, the server action link of TOP-2 of 2026-11-18 (CE7) and
+    // the Compose service pay's link (CM-S1).
+    expect(within(tab).getAllByTestId("link-row")).toHaveLength(8);
     // 12 entries: the 7 compose services and the unmapped ingress fold into
     // one collapsed group; db and cache, whose images AE2 ties to database
     // cards, are noted, not listed (AG-C2 fix (a)).

@@ -10,7 +10,7 @@ import type { ChangeItem, ChangesItems, GroupCount } from "@/api/changes";
 import { cn } from "@/lib/utils";
 import { useLabel, useLabelStyle } from "@/hooks/useLabels";
 import { label as labelFor } from "@/lib/labels";
-import { ChangeChip, LabelChip, LabelRowTag, NotExtractedChip, RouteName } from "@/sections/changes/chips";
+import { ChangeGlyph, ChangeSign, LabelChip, LabelRowTag, NotExtractedChip, RouteName } from "@/sections/changes/chips";
 import type { Paged } from "@/sections/changes/usePaged";
 import { changeLabel, fileLine, GROUP_ROWS, groupLabel, itemChangeLabel, itemRouteTitle, itemTitle, plural, type GroupEntry } from "@/sections/changes/words";
 import { OUTLINE_BUTTON } from "@/sections/schema/parts";
@@ -36,7 +36,7 @@ function Row({ item, selected, onSelect, onKey, tabbable }: { item: ChangeItem; 
           selected && "bg-brand-soft shadow-[inset_3px_0_0_hsl(var(--brand))]",
         )}
       >
-        <ChangeChip change={item.change} label={itemChangeLabel(item)} />
+        <ChangeGlyph change={item.change} label={itemChangeLabel(item)} />
         <span className="flex min-w-0 items-center gap-1.5">
           <span className="min-w-0 truncate font-mono text-[12.5px]" title={route !== null ? `${route.title}\n${item.identity}` : item.identity}>
             {route !== null ? <RouteName route={route} /> : itemTitle(item)}
@@ -151,7 +151,14 @@ export function ItemList(p: ItemListProps) {
                   p.onChange(k);
                 }}
               >
-                {k === null ? "all" : `${changeLabel(k)} ${String(group.changes[k] ?? 0)}`}
+                {k === null ? (
+                  "all"
+                ) : (
+                  <>
+                    <ChangeSign change={k} on={p.change === k} />
+                    {`${changeLabel(k)} ${String(group.changes[k] ?? 0)}`}
+                  </>
+                )}
               </button>
             ))}
           </div>

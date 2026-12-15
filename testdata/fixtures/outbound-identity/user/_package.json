@@ -1,0 +1,8 @@
+{
+  "name": "user",
+  "scripts": {
+    "serve": "http-server -p 8081",
+    "preview": "vite --port $PORT",
+    "start": "node server.js"
+  }
+}

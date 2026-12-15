@@ -1,7 +1,6 @@
 package entrygo_test
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -17,71 +16,15 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/entry/entrytest"
 	"github.com/graphvein/graphvein/internal/golden"
+	"github.com/graphvein/graphvein/internal/index/entrygo"
 )
 
-// entryGoRecords indexes a Go entry fixture (T104 EGO) and returns its
-// cli_command and mcp_tool nodes, the edges touching them and the entry
-// diagnostics, in stream order.
-func entryGoRecords(t *testing.T, fixture string) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
-	t.Helper()
-	root := t.TempDir()
-	if err := os.CopyFS(root, os.DirFS(filepath.Join("../../../testdata/fixtures", fixture))); err != nil {
-		t.Fatal(err)
-	}
-	return entryGoRecordsAt(t, root)
-}
-
-// entryGoShipped makes entryGoRecordsAt read the inferred tier table as
-// shipped (entry.GoInferred) instead of the fact tier.
-var entryGoShipped bool
-
-// entryGoRecordsAt indexes a directory and returns its entry records as
-// entryGoRecords does: the fact tier (no assumption set admitted), unless
-// the test override switches the inferred tier on or entryGoShipped asks
-// for the table as shipped.
-func entryGoRecordsAt(t *testing.T, root string) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
-	t.Helper()
-	if !entryGoShipped {
-		defer entry.SetFactOnly()()
-	}
-	data, _, _ := emit(t, root, open(t), options(t))
-	var nodes []contract.Node
-	var edges []contract.Edge
-	var diags []contract.Diagnostic
-	for _, line := range bytes.Split(bytes.TrimSpace(data), []byte("\n")) {
-		var head struct {
-			Type string `json:"type"`
-			Kind string `json:"kind"`
-			Code string `json:"code"`
-		}
-		if err := json.Unmarshal(line, &head); err != nil {
-			t.Fatal(err)
-		}
-		switch {
-		case head.Type == "node" && (head.Kind == entry.KindCommand || head.Kind == entry.KindTool):
-			var n contract.Node
-			if err := json.Unmarshal(line, &n); err != nil {
-				t.Fatal(err)
-			}
-			nodes = append(nodes, n)
-		case head.Type == "edge":
-			var e contract.Edge
-			if err := json.Unmarshal(line, &e); err != nil {
-				t.Fatal(err)
-			}
-			if strings.HasPrefix(e.Target, entry.KindCommand+":") || strings.HasPrefix(e.Target, entry.KindTool+":") {
-				edges = append(edges, e)
-			}
-		case head.Type == "diagnostic" && slices.Contains(entry.DiagnosticCodes, head.Code):
-			var d contract.Diagnostic
-			if err := json.Unmarshal(line, &d); err != nil {
-				t.Fatal(err)
-			}
-			diags = append(diags, d)
-		}
-	}
-	return nodes, edges, diags
-}
+// entryGoRecords and entryGoRecordsAt are entrygo.Records and
+// entrygo.RecordsAt, shared with round 0 (entrygo.Round0).
+var (
+	entryGoRecords   = entrygo.Records
+	entryGoRecordsAt = entrygo.RecordsAt
+)
 
 // entryLines renders records for the golden: one line per node with its
 // attributes, per edge and per diagnostic.

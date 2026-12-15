@@ -1,0 +1,17 @@
+# Project-level Compose file (inert name: restored as compose.yml). It
+# lies in the project folder, outside every member, and builds the
+# members orders and users and the non-member folder legacy.
+services:
+  orders:
+    build: ./orders
+    environment:
+      USERS_URL: http://users:8000
+      ORDERS_SELF_URL: http://orders:8000
+  users:
+    build: ./users
+    expose:
+      - "8000"
+  legacy:
+    build: ./legacy
+    expose:
+      - "9000"

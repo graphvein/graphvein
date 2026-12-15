@@ -41,6 +41,9 @@ var ReadPaths = []string{
 	// CR-39): readable in process; no MCP tool reads them.
 	"/api/v0/search",
 	"/api/v0/unread",
+	// Help Graphvein read more (ADR 0108, row HR-35): the questions list
+	// only; the preview and the edits are not readable in process.
+	"/api/v0/questions",
 }
 
 // ReadError is a view's own error answer (its HTTP status, code and

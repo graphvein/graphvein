@@ -28,6 +28,9 @@ type entryCache struct {
 	// (restore).
 	deferred map[string]string
 	hashes   map[string]entry.FileDigest
+	// staged marks the deferred files parsed by this run, whose payload is
+	// in their staged row until cache save promotes it (staging.go).
+	staged map[string]bool
 	// err is the first store error; the run fails with it.
 	err error
 }
@@ -93,32 +96,73 @@ func (c *entryCache) flush() error {
 type entryPayloads struct {
 	TypeScript *struct{ Entry *facts.TSEntry }
 	Go         *struct{ Entry *facts.GoEntry }
+	Rust       *struct{ Entry *facts.RsEntry }
 }
 
 // restore implements entry.Input.Restore: it reads back, from the fact
 // cache entry each was replayed from, the payloads the cache phase left
-// out of the view's TypeScript and Go facts (entryMark). The entry is the one the
-// cache phase validated (same path, content hash and version; the index
-// lock keeps other runs out). A store error or an entry that no longer
-// decodes fails the run (err).
+// out of the view's TypeScript, Go and Rust facts (entryMark). The entry is the
+// one the cache phase validated (same path, content hash and version; the
+// index lock keeps other runs out), or, for a file this run parsed, its
+// staged entry, which is promoted only after linking. A store error or an
+// entry that no longer decodes fails the run (err). Python payloads are
+// read one file at a time by the Python pass (pyEntry).
 func (c *entryCache) restore(in entry.Input) entry.Input {
-	in.TypeScript = c.restoreFamily(in.TypeScript, false)
-	in.Go = c.restoreFamily(in.Go, true)
+	in.TypeScript = c.restoreFamily(in.TypeScript, familyTypeScript)
+	in.Go = c.restoreFamily(in.Go, familyGo)
+	in.Rust = c.restoreFamily(in.Rust, familyRust)
 	return in
 }
 
-// restoreFamily restores the TypeScript payloads of files (golang false)
-// or the Go ones. The TypeScript map holds every file, the others with
-// placeholder facts: only a file whose facts are of the family has a
-// payload to restore there.
-func (c *entryCache) restoreFamily(files map[string]facts.Facts, golang bool) map[string]facts.Facts {
+// The families whose entry point payloads restore reads back.
+const (
+	familyTypeScript = iota
+	familyGo
+	familyRust
+)
+
+// pyEntry implements entry.Input.PyEntry: it reads one Python file's
+// payload from the row restore would read it from, with the row's size,
+// or returns nil for a file whose payload was not left out. The pass may
+// read a payload again for a later program, so nothing here keeps it. A store
+// error or a row that no longer decodes fails the run (err), as in
+// restore.
+func (c *entryCache) pyEntry(file string) (*facts.PyEntry, int) {
+	repo, ok := c.deferred[file]
+	if !ok || c.err != nil {
+		return nil, 0
+	}
+	version := c.version
+	if c.staged[file] {
+		version = stagedVersion(version)
+	}
+	data, err := c.store.FactCache(c.ctx, repo, file, c.hashes[file].Hash, version)
+	var payload struct {
+		Python *struct{ Entry *facts.PyEntry }
+	}
+	if err == nil && (len(data) == 0 || json.Unmarshal(data, &payload) != nil || payload.Python == nil || payload.Python.Entry == nil) {
+		err = fmt.Errorf("the cached facts of %s changed during the run", file)
+	}
+	if err != nil {
+		c.err = fmt.Errorf("reading the entry point payload of %s: %w", file, err)
+		return nil, 0
+	}
+	payload.Python.Entry.Intern()
+	return payload.Python.Entry, len(data)
+}
+
+// restoreFamily restores the payloads of one family's files. The
+// TypeScript map holds every file, the others with placeholder facts:
+// only a file whose facts are of the family has a payload to restore
+// there.
+func (c *entryCache) restoreFamily(files map[string]facts.Facts, family int) map[string]facts.Facts {
 	if c.err != nil || len(files) == 0 {
 		return files
 	}
 	var out map[string]facts.Facts
 	for file := range files {
 		repo, ok := c.deferred[file]
-		if fx := files[file]; !ok || golang && fx.Go == nil || !golang && fx.TypeScript == nil {
+		if fx := files[file]; !ok || family == familyGo && fx.Go == nil || family == familyTypeScript && fx.TypeScript == nil || family == familyRust && fx.Rust == nil {
 			continue
 		}
 		if out == nil {
@@ -127,7 +171,11 @@ func (c *entryCache) restoreFamily(files map[string]facts.Facts, golang bool) ma
 				out[k] = v
 			}
 		}
-		data, err := c.store.FactCache(c.ctx, repo, file, c.hashes[file].Hash, c.version)
+		version := c.version
+		if c.staged[file] {
+			version = stagedVersion(version)
+		}
+		data, err := c.store.FactCache(c.ctx, repo, file, c.hashes[file].Hash, version)
 		var payload entryPayloads
 		if err == nil && (len(data) == 0 || json.Unmarshal(data, &payload) != nil) {
 			err = fmt.Errorf("the cached facts of %s changed during the run", file)
@@ -138,14 +186,20 @@ func (c *entryCache) restoreFamily(files map[string]facts.Facts, golang bool) ma
 		}
 		fx := out[file]
 		switch {
-		case !golang && payload.TypeScript != nil && payload.TypeScript.Entry != nil:
+		case family == familyTypeScript && payload.TypeScript != nil && payload.TypeScript.Entry != nil:
 			t := *fx.TypeScript
 			t.Entry = payload.TypeScript.Entry
 			fx.TypeScript = &t
-		case golang && payload.Go != nil && payload.Go.Entry != nil:
+		case family == familyGo && payload.Go != nil && payload.Go.Entry != nil:
 			g := *fx.Go
 			g.Entry = payload.Go.Entry
 			fx.Go = &g
+		case family == familyRust && payload.Rust != nil:
+			// A Rust file of the current payload version may hold no entry
+			// payload at all (nothing to restore).
+			r := *fx.Rust
+			r.Entry = payload.Rust.Entry
+			fx.Rust = &r
 		default:
 			c.err = fmt.Errorf("reading the entry point payload of %s: the cached facts of %s changed during the run", file, file)
 			return files

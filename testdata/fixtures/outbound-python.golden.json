@@ -1,0 +1,2242 @@
+{
+  "calls": [
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 2,
+            "candidates": [
+              "route:billing/main.py#GET%20%2Fhealth",
+              "route:catalog/main.py#GET%20%2Fhealth"
+            ],
+            "conditional": false,
+            "form": "literal_absolute",
+            "match": null,
+            "origin": "http://localhost:8000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "identity": "documentation",
+              "row": "SI-7"
+            },
+            "status": "ambiguous",
+            "template": "/health/"
+          }
+        ],
+        "service_identity": {
+          "identity": "documentation",
+          "row": "SI-7"
+        },
+        "status": "ambiguous",
+        "url_expression": "\"http://localhost:8000/health/\"",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:docs/examples/client.py#GET%20%22http%3A%2F%2Flocalhost%3A8000%2Fhealth%2F%22",
+      "line": 9
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fapi%2Fstock"
+            ],
+            "conditional": false,
+            "confidence": 0.7,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "https://example.com",
+            "resolution": "evaluated",
+            "service_identity": {
+              "identity": "documentation",
+              "row": "SI-7"
+            },
+            "status": "linked",
+            "template": "/api/stock"
+          }
+        ],
+        "service_identity": {
+          "identity": "documentation",
+          "row": "SI-7"
+        },
+        "status": "linked",
+        "url_expression": "\"https://example.com/api/stock\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.7,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fapi%2Fstock"
+        }
+      ],
+      "identity": "client_call:docs/examples/client.py#GET%20%22https%3A%2F%2Fexample.com%2Fapi%2Fstock%22",
+      "line": 10
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "APP_URL",
+        "base_env_default": "http://localhost:8000",
+        "base_expression": "os.environ.get(\"APP_URL\", \"http://localhost:8000\")",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fapi%2Fstock"
+            ],
+            "conditional": false,
+            "confidence": 0.9,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "identity": "documentation",
+              "row": "SI-7"
+            },
+            "status": "linked",
+            "template": "/api/stock"
+          }
+        ],
+        "service_identity": {
+          "identity": "documentation",
+          "row": "SI-7"
+        },
+        "status": "linked",
+        "url_expression": "f\"{BASE}/api/stock\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fapi%2Fstock"
+        }
+      ],
+      "identity": "client_call:docs/examples/client.py#GET%20f%22%7BBASE%7D%2Fapi%2Fstock%22",
+      "line": 8
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "POST",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:billing/main.py#POST%20%2Finvoices"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://billing:9000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `billing` is service `billing` (built from `billing`)"
+              ],
+              "endpoint": "billing",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/invoices"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `billing` is service `billing` (built from `billing`)"
+          ],
+          "endpoint": "billing",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "\"http://billing:9000/invoices\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:billing/main.py#POST%20%2Finvoices"
+        }
+      ],
+      "identity": "client_call:orders/app.py#Billing.invoice.POST%20%22http%3A%2F%2Fbilling%3A9000%2Finvoices%22",
+      "line": 88
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "aiohttp base_url (version not proven)",
+        "language": "python",
+        "library": "aiohttp",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "form": "template_other_base",
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "reason": "base_not_read",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "suggested_target": "route:catalog/main.py#GET%20%2Fitems",
+            "template": "/items",
+            "unplaced_reason": "base_not_read"
+          }
+        ],
+        "service_identity": {
+          "reason": "base_not_read",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "suggested_target": "route:catalog/main.py#GET%20%2Fitems",
+        "unplaced_reason": "base_not_read",
+        "url_expression": "\"/items\"",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:orders/app.py#aiohttp_calls.GET%20%22%2Fitems%22",
+      "line": 125
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "aiohttp",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fhealth"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://catalog:8000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/health"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "\"http://catalog:8000/health\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fhealth"
+        }
+      ],
+      "identity": "client_call:orders/app.py#aiohttp_calls.GET%20%22http%3A%2F%2Fcatalog%3A8000%2Fhealth%22",
+      "line": 123
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "httpx",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fitems"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "relative_on_base",
+            "match": "exact",
+            "origin": "http://catalog:8000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/items"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "\"/items\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fitems"
+        }
+      ],
+      "identity": "client_call:orders/app.py#async_client.GET%20%22%2Fitems%22",
+      "line": 110
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "may_call_one_of": 2,
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V19"
+            ],
+            "authority": "literal",
+            "base": "none",
+            "branch": [
+              {
+                "file": "orders/app.py",
+                "line": 152,
+                "name": "url"
+              }
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fapi%2Fstock"
+            ],
+            "conditional": true,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://catalog:8000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V19"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)",
+                "the branch at `orders/app.py:152` that picks `catalog` runs on some executions"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/api/stock"
+          },
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V19"
+            ],
+            "authority": "literal",
+            "base": "none",
+            "branch": [
+              {
+                "file": "orders/app.py",
+                "line": 154,
+                "name": "url"
+              }
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:billing/main.py#GET%20%2Fhealth"
+            ],
+            "conditional": true,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://billing:9000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V19"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `billing` is service `billing` (built from `billing`)",
+                "the branch at `orders/app.py:154` that picks `billing` runs on some executions"
+              ],
+              "endpoint": "billing",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/health"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:billing/main.py#GET%20%2Fhealth"
+        },
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fapi%2Fstock"
+        }
+      ],
+      "identity": "client_call:orders/app.py#branches.GET%20url",
+      "line": 155
+    },
+    {
+      "attributes": {
+        "authority": "composed",
+        "authority_host_env": "CATALOG_HOST",
+        "authority_port": "8000",
+        "base": "unresolved",
+        "base_env_default": "catalog",
+        "base_expression": "os.getenv(\"CATALOG_HOST\", \"catalog\")",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fapi%2Fitems%2F%7Bitem_id%7D"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "composed_authority",
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)",
+                "the environment variable `CATALOG_HOST` has the value Compose file `compose.yml` sets for service `orders` (`catalog`), naming service `catalog`"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:7"
+            },
+            "status": "linked",
+            "template": "/api/items/{}"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)",
+            "the environment variable `CATALOG_HOST` has the value Compose file `compose.yml` sets for service `orders` (`catalog`), naming service `catalog`"
+          ],
+          "endpoint": "catalog",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:7"
+        },
+        "status": "linked",
+        "url_expression": "\"http://{h}:8000/api/items/{i}\".format(h=host, i=item_id)",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fapi%2Fitems%2F%7Bitem_id%7D"
+        }
+      ],
+      "identity": "client_call:orders/app.py#composed.GET%20%22http%3A%2F%2F%7Bh%7D%3A8000%2Fapi%2Fitems%2F%7Bi%7D%22.format%28h%3Dhost%2C%20i%3Ditem_id%29",
+      "line": 63
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "CATALOG_URL",
+        "base_expression": "os.environ.get(\"CATALOG_URL\")",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fapi%2Fitems%2F%7Bitem_id%7D"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)",
+                "the environment variable `CATALOG_URL` has the value Compose file `compose.yml` sets for service `orders` (`catalog`), naming service `catalog`"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:6"
+            },
+            "status": "linked",
+            "template": "/api/items/{}"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)",
+            "the environment variable `CATALOG_URL` has the value Compose file `compose.yml` sets for service `orders` (`catalog`), naming service `catalog`"
+          ],
+          "endpoint": "catalog",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:6"
+        },
+        "status": "linked",
+        "url_expression": "f\"{CATALOG}/items/{item_id}\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fapi%2Fitems%2F%7Bitem_id%7D"
+        }
+      ],
+      "identity": "client_call:orders/app.py#env_base.GET%20f%22%7BCATALOG%7D%2Fitems%2F%7Bitem_id%7D%22",
+      "line": 42
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "BILLING_URL",
+        "base_env_default": "http://billing:9000",
+        "base_expression": "os.getenv(\"BILLING_URL\", \"http://billing:9000\")",
+        "language": "python",
+        "library": "requests",
+        "method": "POST",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:billing/main.py#POST%20%2Finvoices"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `billing` is service `billing` (built from `billing`)",
+                "the environment variable `BILLING_URL` has the value Compose file `compose.yml` sets for service `orders` (`billing`), naming service `billing`"
+              ],
+              "endpoint": "billing",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:8"
+            },
+            "status": "linked",
+            "template": "/invoices"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `billing` is service `billing` (built from `billing`)",
+            "the environment variable `BILLING_URL` has the value Compose file `compose.yml` sets for service `orders` (`billing`), naming service `billing`"
+          ],
+          "endpoint": "billing",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:8"
+        },
+        "status": "linked",
+        "url_expression": "BILLING + \"/invoices\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:billing/main.py#POST%20%2Finvoices"
+        }
+      ],
+      "identity": "client_call:orders/app.py#env_default.POST%20BILLING%20%2B%20%22%2Finvoices%22",
+      "line": 52
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "external_host": "api.github.com",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "external_host": "api.github.com",
+            "form": "literal_absolute",
+            "match": null,
+            "origin": "https://api.github.com",
+            "resolution": "evaluated",
+            "service_identity": {
+              "identity": "external_literal",
+              "row": "SI-E1"
+            },
+            "status": "external",
+            "template": "/repos"
+          }
+        ],
+        "service_identity": {
+          "identity": "external_literal",
+          "row": "SI-E1"
+        },
+        "status": "external",
+        "url_expression": "\"https://api.github.com/repos\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 1,
+          "kind": "calls_external",
+          "provenance": "fact",
+          "target": "external_system:.#api.github.com"
+        }
+      ],
+      "identity": "client_call:orders/app.py#external.GET%20%22https%3A%2F%2Fapi.github.com%2Frepos%22",
+      "line": 161
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "PAYMENTS_URL",
+        "base_expression": "os.environ[\"PAYMENTS_URL\"]",
+        "external_host": "api.stripe.com",
+        "language": "python",
+        "library": "requests",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "external_host": "api.stripe.com",
+            "form": "template_env_base",
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V12"
+              ],
+              "assumption_texts": [
+                "the environment variable `PAYMENTS_URL` has the value `compose.yml` gives it, naming external host `api.stripe.com`"
+              ],
+              "identity": "external_resolved",
+              "row": "SI-E2",
+              "source": "compose.yml:9"
+            },
+            "status": "external",
+            "template": "/charges"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V12"
+          ],
+          "assumption_texts": [
+            "the environment variable `PAYMENTS_URL` has the value `compose.yml` gives it, naming external host `api.stripe.com`"
+          ],
+          "identity": "external_resolved",
+          "row": "SI-E2",
+          "source": "compose.yml:9"
+        },
+        "status": "external",
+        "url_expression": "os.environ[\"PAYMENTS_URL\"] + \"/charges\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_external",
+          "provenance": "inferred",
+          "target": "external_system:.#api.stripe.com"
+        }
+      ],
+      "identity": "client_call:orders/app.py#external.POST%20os.environ%5B%22PAYMENTS_URL%22%5D%20%2B%20%22%2Fcharges%22",
+      "line": 162
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "CATALOG_URL",
+        "base_expression": "os.environ[\"CATALOG_URL\"]",
+        "language": "python",
+        "library": "httpx",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fapi%2Fstock"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "relative_on_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)",
+                "the environment variable `CATALOG_URL` has the value Compose file `compose.yml` sets for service `orders` (`catalog`), naming service `catalog`"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:6"
+            },
+            "status": "linked",
+            "template": "/api/stock"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)",
+            "the environment variable `CATALOG_URL` has the value Compose file `compose.yml` sets for service `orders` (`catalog`), naming service `catalog`"
+          ],
+          "endpoint": "catalog",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:6"
+        },
+        "status": "linked",
+        "url_expression": "\"/stock\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fapi%2Fstock"
+        }
+      ],
+      "identity": "client_call:orders/app.py#httpx_env_client.GET%20%22%2Fstock%22",
+      "line": 98
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "httpx",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:billing/main.py#GET%20%2Fhealth"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://billing:9000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `billing` is service `billing` (built from `billing`)"
+              ],
+              "endpoint": "billing",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/health"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `billing` is service `billing` (built from `billing`)"
+          ],
+          "endpoint": "billing",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "\"http://billing:9000/health\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:billing/main.py#GET%20%2Fhealth"
+        }
+      ],
+      "identity": "client_call:orders/app.py#httpx_literal_client.GET%20%22http%3A%2F%2Fbilling%3A9000%2Fhealth%22",
+      "line": 104
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "httpx",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fapi%2Fstock"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "relative_on_base",
+            "match": "exact",
+            "origin": "http://catalog:8000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/api/stock"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "\"stock\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fapi%2Fstock"
+        }
+      ],
+      "identity": "client_call:orders/app.py#httpx_literal_client.GET%20%22stock%22",
+      "line": 103
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "httpx",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fitems"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://catalog:8000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/items"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "\"http://catalog:8000/items\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fitems"
+        }
+      ],
+      "identity": "client_call:orders/app.py#httpx_module.GET%20%22http%3A%2F%2Fcatalog%3A8000%2Fitems%22",
+      "line": 47
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fapi%2Fstock"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "urljoin",
+            "match": "exact",
+            "origin": "http://catalog:8000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/api/stock"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "urljoin(\"http://catalog:8000/api/\", \"stock\")",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fapi%2Fstock"
+        }
+      ],
+      "identity": "client_call:orders/app.py#joined.GET%20urljoin%28%22http%3A%2F%2Fcatalog%3A8000%2Fapi%2F%22%2C%20%22stock%22%29",
+      "line": 138
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "CATALOG_URL",
+        "base_expression": "os.environ[\"CATALOG_URL\"]",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fhealth"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "urljoin",
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)",
+                "the environment variable `CATALOG_URL` has the value Compose file `compose.yml` sets for service `orders` (`catalog`), naming service `catalog`"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:6"
+            },
+            "status": "linked",
+            "template": "/health"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)",
+            "the environment variable `CATALOG_URL` has the value Compose file `compose.yml` sets for service `orders` (`catalog`), naming service `catalog`"
+          ],
+          "endpoint": "catalog",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:6"
+        },
+        "status": "linked",
+        "url_expression": "urljoin(os.environ[\"CATALOG_URL\"], \"/health\")",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fhealth"
+        }
+      ],
+      "identity": "client_call:orders/app.py#joined.GET%20urljoin%28os.environ%5B%22CATALOG_URL%22%5D%2C%20%22%2Fhealth%22%29",
+      "line": 139
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fitems"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://catalog:8000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/items"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "\"http://catalog:8000/items\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fitems"
+        }
+      ],
+      "identity": "client_call:orders/app.py#literal_host.GET%20%22http%3A%2F%2Fcatalog%3A8000%2Fitems%22",
+      "line": 32
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fitems%2F%7Bitem_id%7D"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_literal_origin",
+            "match": "exact",
+            "origin": "http://catalog:8000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/items/{}"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "f\"http://catalog:8000/items/{item_id}\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fitems%2F%7Bitem_id%7D"
+        }
+      ],
+      "identity": "client_call:orders/app.py#literal_template.GET%20f%22http%3A%2F%2Fcatalog%3A8000%2Fitems%2F%7Bitem_id%7D%22",
+      "line": 37
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "form": "literal_absolute",
+            "match": null,
+            "origin": "http://127.0.0.1:9999",
+            "resolution": "evaluated",
+            "service_identity": {
+              "reason": "localhost_in_container",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "template": "/metrics",
+            "unplaced_reason": "localhost_in_container"
+          }
+        ],
+        "service_identity": {
+          "reason": "localhost_in_container",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "localhost_in_container",
+        "url_expression": "\"http://127.0.0.1:9999/metrics\"",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:orders/app.py#local_calls.GET%20%22http%3A%2F%2F127.0.0.1%3A9999%2Fmetrics%22",
+      "line": 178
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V18"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:orders/app.py#GET%20%2Forders%2F%7Border_id%7D"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://localhost:8000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V18"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `localhost` is service `orders` (built from `orders`)",
+                "port `8000` on `localhost` is served by service `orders`, which listens on it per `compose.yml`, and no other program on that machine uses it"
+              ],
+              "endpoint": "orders",
+              "identity": "local_self",
+              "row": "SI-14"
+            },
+            "status": "linked",
+            "template": "/orders/1"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V18"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `localhost` is service `orders` (built from `orders`)",
+            "port `8000` on `localhost` is served by service `orders`, which listens on it per `compose.yml`, and no other program on that machine uses it"
+          ],
+          "endpoint": "orders",
+          "identity": "local_self",
+          "row": "SI-14"
+        },
+        "status": "linked",
+        "url_expression": "\"http://localhost:8000/orders/1\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:orders/app.py#GET%20%2Forders%2F%7Border_id%7D"
+        }
+      ],
+      "identity": "client_call:orders/app.py#local_calls.GET%20%22http%3A%2F%2Flocalhost%3A8000%2Forders%2F1%22",
+      "line": 177
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "UNSET_CATALOG",
+        "base_env_default": "http://catalog:8000",
+        "base_expression": "os.getenv(\"UNSET_CATALOG\") or \"http://catalog:8000\"",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V3"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fitems"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V3"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)",
+                "the environment variable `UNSET_CATALOG` is unset where `orders` runs, so the default `catalog` names service `catalog`"
+              ],
+              "endpoint": "catalog",
+              "identity": "env_default",
+              "row": "SI-3"
+            },
+            "status": "linked",
+            "template": "/items"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V3"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)",
+            "the environment variable `UNSET_CATALOG` is unset where `orders` runs, so the default `catalog` names service `catalog`"
+          ],
+          "endpoint": "catalog",
+          "identity": "env_default",
+          "row": "SI-3"
+        },
+        "status": "linked",
+        "url_expression": "base + \"/items\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fitems"
+        }
+      ],
+      "identity": "client_call:orders/app.py#or_default.GET%20base%20%2B%20%22%2Fitems%22",
+      "line": 146
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "settings.API_URL",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "form": "template_other_base",
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "reason": "base_not_read",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "suggested_target": "route:catalog/main.py#GET%20%2Fitems",
+            "template": "/items",
+            "unplaced_reason": "base_not_read"
+          }
+        ],
+        "service_identity": {
+          "reason": "base_not_read",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "suggested_target": "route:catalog/main.py#GET%20%2Fitems",
+        "unplaced_reason": "base_not_read",
+        "url_expression": "f\"{settings.API_URL}/items\"",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:orders/app.py#other_base.GET%20f%22%7Bsettings.API_URL%7D%2Fitems%22",
+      "line": 183
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "form": "not_resolved",
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "reason": "url_from_parameter",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "template": null,
+            "unplaced_reason": "url_from_parameter",
+            "url_parameter": {
+              "function": "function:orders/app.py#parameter",
+              "function_name": "parameter",
+              "name": "url"
+            }
+          }
+        ],
+        "service_identity": {
+          "reason": "url_from_parameter",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "url_from_parameter",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:orders/app.py#parameter.GET%20url",
+      "line": 187
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fitems%2F%7Bitem_id%7D"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://catalog:8000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/items/x"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "\"http://catalog:8000/items/%s\" % (\"x\",)",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fitems%2F%7Bitem_id%7D"
+        }
+      ],
+      "identity": "client_call:orders/app.py#percent.GET%20%22http%3A%2F%2Fcatalog%3A8000%2Fitems%2F%25s%22%20%25%20%28%22x%22%2C%29",
+      "line": 68
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "form": "literal_absolute",
+            "match": null,
+            "origin": "https://api.example.com",
+            "resolution": "evaluated",
+            "service_identity": {
+              "reason": "placeholder_host",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "template": "/v1/things",
+            "unplaced_reason": "placeholder_host"
+          }
+        ],
+        "service_identity": {
+          "reason": "placeholder_host",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "placeholder_host",
+        "url_expression": "\"https://api.example.com/v1/things\"",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:orders/app.py#placeholder.GET%20%22https%3A%2F%2Fapi.example.com%2Fv1%2Fthings%22",
+      "line": 172
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "TOKEN_URL",
+        "base_expression": "os.getenv(\"TOKEN_URL\", \"\u003cwithheld\u003e\")",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "form": "template_env_base",
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "reason": "value_withheld",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "suggested_target": "route:catalog/main.py#GET%20%2Fitems",
+            "template": "/items",
+            "unplaced_reason": "value_withheld"
+          }
+        ],
+        "service_identity": {
+          "reason": "value_withheld",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "suggested_target": "route:catalog/main.py#GET%20%2Fitems",
+        "unplaced_reason": "value_withheld",
+        "url_expression": "os.getenv(\"TOKEN_URL\", \"\u003cwithheld\u003e\") + \"/items\"",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:orders/app.py#planted.GET%20os.getenv%28%22TOKEN_URL%22%2C%20%22%3Cwithheld%3E%22%29%20%2B%20%22%2Fitems%22",
+      "line": 167
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "CATALOG_URL",
+        "base_expression": "os.environ['CATALOG_URL']",
+        "language": "python",
+        "library": "requests",
+        "method": "POST",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#POST%20%2Fapi%2Freserve"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1",
+                "SI-V4"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)",
+                "the environment variable `CATALOG_URL` has the value Compose file `compose.yml` sets for service `orders` (`catalog`), naming service `catalog`"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_environment",
+              "row": "SI-2",
+              "source": "compose.yml:6"
+            },
+            "status": "linked",
+            "template": "/api/reserve"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)",
+            "the environment variable `CATALOG_URL` has the value Compose file `compose.yml` sets for service `orders` (`catalog`), naming service `catalog`"
+          ],
+          "endpoint": "catalog",
+          "identity": "compose_environment",
+          "row": "SI-2",
+          "source": "compose.yml:6"
+        },
+        "status": "linked",
+        "url_expression": "f\"{os.environ['CATALOG_URL']}/reserve\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#POST%20%2Fapi%2Freserve"
+        }
+      ],
+      "identity": "client_call:orders/app.py#request_method.POST%20f%22%7Bos.environ%5B%27CATALOG_URL%27%5D%7D%2Freserve%22",
+      "line": 57
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fhealth"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://catalog:8000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/health"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "\"http://catalog:8000/health\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fhealth"
+        }
+      ],
+      "identity": "client_call:orders/app.py#session_module.GET%20%22http%3A%2F%2Fcatalog%3A8000%2Fhealth%22",
+      "line": 73
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:billing/main.py#GET%20%2Fhealth"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://billing:9000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `billing` is service `billing` (built from `billing`)"
+              ],
+              "endpoint": "billing",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/health"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `billing` is service `billing` (built from `billing`)"
+          ],
+          "endpoint": "billing",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "\"http://billing:9000/health\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:billing/main.py#GET%20%2Fhealth"
+        }
+      ],
+      "identity": "client_call:orders/app.py#session_with.GET%20%22http%3A%2F%2Fbilling%3A9000%2Fhealth%22",
+      "line": 79
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "form": "literal_absolute",
+            "match": null,
+            "origin": "http://inventory:8000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "reason": "host_not_a_service",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "template": "/api/reserve",
+            "unplaced_reason": "host_not_a_service"
+          }
+        ],
+        "service_identity": {
+          "reason": "host_not_a_service",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "host_not_a_service",
+        "url_expression": "\"http://inventory:8000/api/reserve\"",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:orders/app.py#unknown_host.GET%20%22http%3A%2F%2Finventory%3A8000%2Fapi%2Freserve%22",
+      "line": 199
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "language": "python",
+        "library": "urllib3",
+        "method": "DYNAMIC",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "reason": "library_not_read",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "template": null,
+            "unplaced_reason": "library_not_read"
+          }
+        ],
+        "service_identity": {
+          "reason": "library_not_read",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "library_not_read",
+        "url_expression": "urllib3",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:orders/app.py#unread_library.DYNAMIC%20urllib3",
+      "line": 193
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "urllib",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#GET%20%2Fitems"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://catalog:8000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/items"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "\"http://catalog:8000/items\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#GET%20%2Fitems"
+        }
+      ],
+      "identity": "client_call:orders/app.py#urllib_calls.GET%20%22http%3A%2F%2Fcatalog%3A8000%2Fitems%22",
+      "line": 130
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "urllib",
+        "method": "POST",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:billing/main.py#POST%20%2Finvoices"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://billing:9000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `billing` is service `billing` (built from `billing`)"
+              ],
+              "endpoint": "billing",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/invoices"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `billing` is service `billing` (built from `billing`)"
+          ],
+          "endpoint": "billing",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "\"http://billing:9000/invoices\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:billing/main.py#POST%20%2Finvoices"
+        }
+      ],
+      "identity": "client_call:orders/app.py#urllib_calls.POST%20%22http%3A%2F%2Fbilling%3A9000%2Finvoices%22",
+      "line": 131
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "python",
+        "library": "urllib",
+        "method": "POST",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.py#POST%20%2Fapi%2Freserve"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "literal_absolute",
+            "match": "exact",
+            "origin": "http://catalog:8000",
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "SI-V1"
+              ],
+              "assumption_texts": [
+                "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+              ],
+              "endpoint": "catalog",
+              "identity": "compose_host",
+              "row": "SI-1"
+            },
+            "status": "linked",
+            "template": "/api/reserve"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "identity": "compose_host",
+          "row": "SI-1"
+        },
+        "status": "linked",
+        "url_expression": "\"http://catalog:8000/api/reserve\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:catalog/main.py#POST%20%2Fapi%2Freserve"
+        }
+      ],
+      "identity": "client_call:orders/app.py#urllib_calls.POST%20%22http%3A%2F%2Fcatalog%3A8000%2Fapi%2Freserve%22",
+      "line": 133
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "external_host": "hooks.chat-relay.net",
+        "language": "python",
+        "library": "requests",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "external_host": "hooks.chat-relay.net",
+            "form": "literal_absolute",
+            "match": null,
+            "origin": "https://hooks.chat-relay.net",
+            "resolution": "evaluated",
+            "service_identity": {
+              "identity": "external_literal",
+              "row": "SI-E1"
+            },
+            "status": "external",
+            "template": "/services/T0PLANT01/B0PLANT02/{redacted}"
+          }
+        ],
+        "service_identity": {
+          "identity": "external_literal",
+          "row": "SI-E1"
+        },
+        "status": "external",
+        "url_expression": "\"https://hooks.chat-relay.net/services/T0PLANT01/B0PLANT02/{redacted}\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 1,
+          "kind": "calls_external",
+          "provenance": "fact",
+          "target": "external_system:.#hooks.chat-relay.net"
+        }
+      ],
+      "identity": "client_call:orders/app.py#webhook.POST%20%22https%3A%2F%2Fhooks.chat-relay.net%2Fservices%2FT0PLANT01%2FB0PLANT02%2F%7Bredacted%7D%22",
+      "line": 205
+    }
+  ],
+  "external_systems": [
+    "external_system:.#api.github.com",
+    "external_system:.#api.stripe.com",
+    "external_system:.#hooks.chat-relay.net"
+  ],
+  "listeners": [
+    {
+      "attributes": {
+        "detail": "uvicorn.run port=8000 in orders/app.py",
+        "folder": "orders",
+        "line": 209,
+        "port": "8000",
+        "source": "code"
+      },
+      "identity": "service_listener:orders/app.py#listen%208000%20code%3A209"
+    }
+  ]
+}

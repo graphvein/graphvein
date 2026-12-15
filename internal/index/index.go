@@ -20,6 +20,7 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/clients"
 	"github.com/graphvein/graphvein/internal/extract/deploy"
 	"github.com/graphvein/graphvein/internal/extract/entry"
+	"github.com/graphvein/graphvein/internal/extract/identity"
 	"github.com/graphvein/graphvein/internal/extract/models/diesel"
 	"github.com/graphvein/graphvein/internal/extract/models/drizzle"
 	"github.com/graphvein/graphvein/internal/extract/models/gorm"
@@ -30,7 +31,12 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/models/typeorm"
 	"github.com/graphvein/graphvein/internal/extract/notread"
 	"github.com/graphvein/graphvein/internal/extract/openapi"
+	"github.com/graphvein/graphvein/internal/extract/outbound"
+	"github.com/graphvein/graphvein/internal/extract/outboundgo"
+	"github.com/graphvein/graphvein/internal/extract/outboundrs"
+	"github.com/graphvein/graphvein/internal/extract/outboundts"
 	"github.com/graphvein/graphvein/internal/extract/packages"
+	"github.com/graphvein/graphvein/internal/extract/pycalls"
 	"github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/extract/routeshape"
 	"github.com/graphvein/graphvein/internal/extract/schema"
@@ -53,7 +59,7 @@ import (
 )
 
 // Version invalidates cached facts when any language or asset semantics change.
-const Version = "extractors-68"
+const Version = "extractors-69"
 
 func supported(language string) bool {
 	return language == "typescript" || language == "tsx" || language == "javascript" || language == "go" || language == "python" || language == "rust" || language == "html" || bestEffort(language)
@@ -334,6 +340,56 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 	profileBoundary("parse+extract")
 	parseStarted := time.Now()
 	report(Progress{Phase: PhaseParsing, Total: len(jobs), Counted: true})
+	// staged marks the parsed files whose facts wait in the fact cache
+	// under the staging version (staging.go) until they are read back.
+	staged := map[string]bool{}
+	// stagedPayloads marks the staged files whose entry point payload was
+	// left out of their facts when they were read back (entryCache.restore
+	// reads it from the staged row).
+	stagedPayloads := map[string]bool{}
+	var st *stager
+	if stageFacts && len(jobs) > 0 {
+		st = newStager(ctx, s, options.Repository, stagedVersion(version))
+		defer st.finish()
+	}
+	// stage hands a parsed file's cache entry to the stager and drops it
+	// from memory. A TypeScript file with an inline template that
+	// captureInline still parses, and a Rust file row RS-F4 may read again,
+	// change after their callback and stay in memory, as before.
+	stage := func(f scan.File) {
+		if st == nil {
+			return
+		}
+		p := f.Record.Path
+		var value any
+		switch {
+		case f.Record.Language == "html":
+			value = templates[p]
+			delete(templates, p)
+		case isTypeScript(f.Record.Language):
+			syntax := templateSyntax[p]
+			for _, in := range syntax.Inline {
+				if in.Reason == "" {
+					return
+				}
+			}
+			d := declarations[p]
+			injection := injections[p]
+			router := routers[p]
+			value = typescript.CachedFacts{Facts: facts[p], TemplateSyntax: &syntax, Declarations: &d, Injections: &injection, Router: &router, Models: modelPayloads[p]}
+			delete(templateSyntax, p)
+			delete(declarations, p)
+			delete(injections, p)
+			delete(routers, p)
+			delete(modelPayloads, p)
+			delete(facts, p)
+		default:
+			value = facts[p]
+			delete(facts, p)
+		}
+		staged[p] = true
+		st.stage(p, f.Record.ContentHash, value)
+	}
 	if len(jobs) > 0 {
 		e := pipeline(ctx, jobs, options.Parser, func(i int, result parse.Result) {
 			f := scanned.Files[pending[i]]
@@ -369,6 +425,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 				}
 				templates[f.Record.Path] = captured
 				fresh[f.Record.Path] = true
+				stage(f)
 				return
 			}
 			extracted, e := safeExtract(extract, f.Record.Path, f.Source, result.Root, f.Record.Language)
@@ -383,6 +440,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 				// Row GS-F3: the text Graphvein parsed is not the text Go reads.
 				extracted = golang.RefuseLoneCR(extracted)
 			}
+			recovering := false
 			if f.Record.Language == "rust" && (f.LoneCR || result.SyntaxError) {
 				// Rows RS-F2, RS-F3: a file tree-sitter recovered, or whose
 				// text Rust reads differently, claims nothing beyond its file.
@@ -392,6 +450,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 					if rec := rust.PatternAttributes(result.Root, f.Source); rec != nil {
 						rustRecoveries = append(rustRecoveries, rec)
 						rustRecovered = append(rustRecovered, pending[i])
+						recovering = true
 					}
 				}
 			}
@@ -453,8 +512,16 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 				}
 			}
 			fresh[f.Record.Path] = true
+			if !recovering {
+				stage(f)
+			}
 		})
 		if e != nil {
+			return summary, e
+		}
+	}
+	if st != nil {
+		if e := st.finish(); e != nil {
 			return summary, e
 		}
 	}
@@ -480,6 +547,51 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 	// parse. Only byte ranges and ordinary facts cross this phase boundary.
 	if e := captureInline(ctx, scanned.Files, templateSyntax, fresh, options.Parser, pipeline); e != nil {
 		return summary, e
+	}
+	// The parsers are closed: the staged files' facts are read back, in
+	// file order, and decoded on a few goroutines, as the cache phase does.
+	if len(staged) > 0 {
+		reload := make([]*cacheLookup, len(scanned.Files))
+		for i, f := range scanned.Files {
+			if !staged[f.Record.Path] {
+				continue
+			}
+			data, e := s.FactCache(ctx, options.Repository, f.Record.Path, f.Record.ContentHash, stagedVersion(version))
+			if e != nil {
+				return summary, fmt.Errorf("reading staged facts for %s: %w", f.Record.Path, e)
+			}
+			reload[i] = decoder.decodeWith(f, data, options.Repository, decodeStaged)
+		}
+		for i, f := range scanned.Files {
+			lookup := reload[i]
+			if lookup == nil {
+				continue
+			}
+			reload[i] = nil
+			decoded := lookup.wait()
+			switch {
+			case decoded.invalid != nil:
+				return summary, decoded.invalid
+			case decoded.template != nil:
+				templates[f.Record.Path] = *decoded.template
+			case decoded.payload != nil:
+				payload := decoded.payload
+				facts[f.Record.Path] = payload.Facts
+				templateSyntax[f.Record.Path] = *payload.TemplateSyntax
+				declarations[f.Record.Path] = *payload.Declarations
+				injections[f.Record.Path] = *payload.Injections
+				routers[f.Record.Path] = *payload.Router
+				if payload.Models != nil {
+					modelPayloads[f.Record.Path] = payload.Models
+				}
+			case decoded.facts != nil:
+				facts[f.Record.Path] = *decoded.facts
+			}
+			if decoded.deferred {
+				deferred[f.Record.Path] = options.Repository
+				stagedPayloads[f.Record.Path] = true
+			}
+		}
 	}
 	profileBoundary("local-validation")
 	summary.Parse = time.Since(parseStarted)
@@ -523,7 +635,13 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 			Extracted: fresh[f.Record.Path] || replayed[f.Record.Path]}
 	}
 	linkCache := &entryCache{ctx: ctx, store: s, repository: options.Repository, fallback: options.CacheFallback, version: version,
-		deferred: deferred, hashes: digests}
+		deferred: deferred, staged: stagedPayloads, hashes: digests}
+	// SvelteKit's configuration files are read once for every link pass
+	// (rows SK-1..SK-6 of docs/lang/typescript-sveltekit.md).
+	svelteKit, err := readSvelteKit(ctx, scanned.Files, dropped, options.Parser, pipeline, linkCache)
+	if err != nil {
+		return summary, err
+	}
 	for {
 
 		tsFiles := map[string]typescript.Facts{}
@@ -565,7 +683,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		for file := range dropped {
 			unreadPaths = append(unreadPaths, file)
 		}
-		moduleResolver := typescript.NewModuleResolver(tsFiles, sources).WithUnread(unreadPaths)
+		moduleResolver := typescript.NewModuleResolver(tsFiles, sources, typescript.WithSvelteKit(svelteKit, unreadPaths)).WithUnread(unreadPaths)
 		external, edges, linkedDiagnostics = typescript.LinkWithResolver(tsFiles, moduleResolver)
 		routeNodes, routeEdges, routeDiagnostics := routes.LinkWithResolver(tsFiles, moduleResolver, cfg.Tests)
 		external = append(external, routeNodes...)
@@ -647,6 +765,17 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// list after every other linker has read it.
 		deployNodes, deployDiagnostics := deploy.Link(sources)
 		linkedDiagnostics = append(linkedDiagnostics, deployDiagnostics...)
+		// Declared route prefixes (ADR 0108): after every route linker,
+		// before any HTTP consumer reads the routes.
+		_, prefixDiagnostics := routes.ApplyDeclaredPrefixes(external, cfg.Routes.Prefixes)
+		linkedDiagnostics = append(linkedDiagnostics, prefixDiagnostics...)
+		// Service identity facts (ADR 0107, docs/extract/service-identity.md):
+		// Compose environments after Compose's precedence, env files
+		// (local ones read from the working tree, never stored), Dockerfile
+		// ENV, Kubernetes manifests and Helm charts, reduced to what the
+		// secret classifier keeps. Cached in the shared re-index cache.
+		identityNodes, identityDiagnostics := identity.Link(identity.Input{Sources: sources, Local: localEnvReader(root, sources), Cache: linkCache, Version: version})
+		linkedDiagnostics = append(linkedDiagnostics, identityDiagnostics...)
 		openapiStarted := time.Now()
 		specNodes, specEdges, specDiagnostics := openapi.Link(sources, cfg.OpenAPI, cfg.Tests, openapi.LinkOptions{Matcher: clients.NewRouteMatcher(tsFiles, moduleResolver, external), BasePaths: cfg.OpenAPIBasePaths,
 			// Mapped shape items from linked committed operations (T029
@@ -656,14 +785,36 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		external = append(external, specNodes...)
 		edges = append(edges, specEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, specDiagnostics...)
-		clientNodes, clientEdges, clientDiagnostics := clients.LinkWithRoot(tsFiles, moduleResolver, external, edges, clients.Options{BasePaths: cfg.Clients.BasePaths, LinkGeneratedOutput: cfg.Clients.LinkGeneratedOutput, Wrappers: cfg.Clients.Wrappers, WrapperProblems: cfg.Clients.WrapperProblems}, sources, root, cfg.Tests)
+		clientNodes, clientEdges, clientDiagnostics := clients.LinkWithRoot(tsFiles, moduleResolver, external, edges, clients.Options{BasePaths: cfg.Clients.BasePaths, LinkGeneratedOutput: cfg.Clients.LinkGeneratedOutput, Wrappers: cfg.Clients.Wrappers, WrapperProblems: cfg.Clients.WrapperProblems, EnvBases: cfg.Clients.EnvBases}, sources, root, cfg.Tests)
 		linkedDiagnostics = append(linkedDiagnostics, clientDiagnostics...)
 		// What a call provably sends (T029 W4, rows SD-1..SD-5 of
 		// docs/contract/claims/shape-differences.md); the server compares
 		// it with the linked route's shape.
 		linkedDiagnostics = append(linkedDiagnostics, routes.LinkClientSends(clientNodes, tsFiles, moduleResolver)...)
+		// Server-side TypeScript calls (ADR 0107 plan step 9, row OB-TS5 of
+		// docs/contract/claims/outbound-http.md): the calls that provably
+		// run in Node.js are placed by the identity layer and linked only to
+		// the routes of the endpoint their base names, as Python and Go
+		// calls; browser code keeps the client pass's result. Cached in the
+		// shared re-index cache (pass outbound-ts).
+		tsServer := outboundts.Link(outboundts.Input{TypeScript: tsFiles, Calls: clientNodes, Edges: clientEdges,
+			Nodes: append(append([]contract.Node{}, external...), identityNodes...), Cache: linkCache, Version: version,
+			Modules: moduleResolver, Sources: sources, Declared: outboundDeclarations(cfg), Resolver: identity.NewResolver(identity.NewModel(identityNodes))})
+		clientNodes, clientEdges = tsServer.Calls, tsServer.Edges
+		external = append(external, tsServer.External...)
 		external = append(external, clientNodes...)
 		edges = append(edges, clientEdges...)
+		// Python outbound HTTP calls (ADR 0107, docs/contract/claims/outbound-http.md):
+		// requests, httpx, aiohttp and urllib calls from the cached
+		// outbound syntax, placed by the identity pass's model and linked
+		// only to the routes of the endpoint their base names. Cached in
+		// the shared re-index cache (pass outbound).
+		pyCallNodes, pyCallEdges, pyCallDiagnostics := pycalls.Link(pycalls.Input{Python: pyFiles, Modules: pythonResolver,
+			Nodes: append(append([]contract.Node{}, external...), identityNodes...), Tests: cfg.Tests, Digests: digests, Cache: linkCache, Version: version,
+			Declared: outboundDeclarations(cfg), Source: indexedSource(root, digests)})
+		external = append(external, pyCallNodes...)
+		edges = append(edges, pyCallEdges...)
+		linkedDiagnostics = append(linkedDiagnostics, pyCallDiagnostics...)
 		attrs, angularNodes, angularEdges, angularDiagnostics := angular.Link(tsFiles, moduleResolver, templateSyntax, declarations, templates, sources, edges, root, cfg.Tests, injections, routers)
 		angularAttributes = attrs
 		edges = append(edges, angularEdges...)
@@ -698,7 +849,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// reads its own cached syntax and the package nodes' entry targets.
 		entryNodes, entryEdges, entryDiagnostics := entry.Link(entry.Input{TypeScript: tsFiles, Modules: moduleResolver, Python: pyFiles, PyModules: pythonResolver,
 			Go: goFiles, Rust: rsFiles, RustModules: rustResolver, Sources: sources, Packages: packageNodes, Tests: cfg.Tests,
-			GoVendor: goVendorFiles(root, sources), Unread: unreadPaths, Digests: digests, Version: version, Cache: linkCache, Restore: linkCache.restore})
+			GoVendor: goVendorFiles(root, sources), Unread: unreadPaths, Dirs: scanned.Dirs, Digests: digests, Version: version, Cache: linkCache, Restore: linkCache.restore, PyEntry: linkCache.pyEntry})
 		if linkCache.err != nil {
 			return summary, linkCache.err
 		}
@@ -780,10 +931,38 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		edges = reanchorWithheld(edges, withheld)
 		external = append(external, packageNodes...)
 		external = append(external, deployNodes...)
+		external = append(external, identityNodes...)
+		// Go outbound HTTP calls (T119, ADR 0107) read the cached outbound
+		// payload, the Go route nodes (the mounts of a reverse proxy), the
+		// identity facts (identity.Resolver places each base) and, for a
+		// placed call, the routes of every framework under its endpoint
+		// folder (row PL-L8 inside the repository).
+		outboundResolver := identity.NewResolver(identity.NewModel(identityNodes))
+		outboundNodes, outboundEdges, outboundDiagnostics := linkGuarded("Go outbound HTTP", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
+			return outboundgo.Link(outboundgo.Input{Files: goFiles, Modules: golang.ModulePaths(sources), Routes: goRoutes,
+				Resolver: outboundResolver, AllRoutes: routeKinds(external), Tests: cfg.Tests, Declared: outboundDeclarations(cfg)})
+		})
+		external = append(external, outboundNodes...)
+		edges = append(edges, outboundEdges...)
+		linkedDiagnostics = append(linkedDiagnostics, outboundDiagnostics...)
+		// Rust outbound HTTP calls (T119, ADR 0107): reqwest, ureq and
+		// hyper requests from the cached outbound payload, their crates
+		// proven by the Rust module resolver, placed by the identity facts
+		// and matched only against the routes of their endpoint.
+		rsOutNodes, rsOutEdges, rsOutDiagnostics := linkGuarded("Rust outbound HTTP", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
+			return outboundrs.Link(outboundrs.Input{Files: rsFiles, Modules: rustResolver,
+				Resolver: outboundResolver, AllRoutes: routeKinds(external), Tests: cfg.Tests, Declared: outboundDeclarations(cfg)})
+		})
+		external = append(external, rsOutNodes...)
+		edges = append(edges, rsOutEdges...)
+		linkedDiagnostics = append(linkedDiagnostics, rsOutDiagnostics...)
 		// Model-type edges (T029 W2, docs/contract/claims/route-model-types.md):
 		// a route's model uses whose declaration node is emitted become
 		// uses_model edges; the others are dropped from the route.
 		edges = append(edges, routeshape.LinkModelUses(external, declarationNodes(scanned.Files, facts, dropped))...)
+		// One external_system record per host, whichever language passes
+		// name it (ADR 0107, row CE9 of the architecture graph).
+		external = dedupeExternalSystems(external)
 		sort.Slice(external, func(i, j int) bool { return external[i].Identity < external[j].Identity })
 		edges = append(append(edges, goEdges...), pyEdges...)
 		edges = append(edges, rsEdges...)
@@ -898,12 +1077,18 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		}
 	}
 	profileBoundary("cache-save")
-	// Only validated, successfully linked files are eligible for replay.
+	// Only validated, successfully linked files are eligible for replay: a
+	// staged file's entry is promoted, the few others are encoded now.
+	var promote []store.FactCacheKey
 	for _, f := range scanned.Files {
 		if !fresh[f.Record.Path] {
 			continue
 		}
 		if _, bad := dropped[f.Record.Path]; bad {
+			continue
+		}
+		if staged[f.Record.Path] {
+			promote = append(promote, store.FactCacheKey{Path: f.Record.Path, ContentHash: f.Record.ContentHash})
 			continue
 		}
 		var cached any = facts[f.Record.Path]
@@ -924,6 +1109,12 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 			return summary, fmt.Errorf("saving fact cache for %s: %w", f.Record.Path, e)
 		}
 	}
+	if e := s.PromoteFactCache(ctx, options.Repository, stagedVersion(version), version, promote); e != nil {
+		return summary, e
+	}
+	// Only the facts and the link output are read from here on; each
+	// file's facts are released once its records are written.
+	templates, templateSyntax, declarations, injections, routers, modelPayloads = nil, nil, nil, nil, nil, nil
 
 	if e := linkCache.flush(); e != nil {
 		return summary, e
@@ -976,6 +1167,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 			summary.Nodes++
 		}
 		diagnostics = append(diagnostics, facts[f.Record.Path].Diagnostics...)
+		delete(facts, f.Record.Path)
 	}
 	for _, n := range external {
 		if err := writer.Write(n); err != nil {
@@ -1185,6 +1377,35 @@ func linkGuarded(tool string, link func() ([]contract.Node, []contract.Edge, []c
 		}
 	}()
 	return link()
+}
+
+// dedupeExternalSystems keeps the first external_system node of each
+// identity: every language pass builds it with outbound.ExternalSystemNode,
+// so two passes naming one host give the same record.
+func dedupeExternalSystems(nodes []contract.Node) []contract.Node {
+	seen := map[string]bool{}
+	out := nodes[:0]
+	for _, n := range nodes {
+		if n.Kind == outbound.KindExternalSystem {
+			if seen[n.Identity] {
+				continue
+			}
+			seen[n.Identity] = true
+		}
+		out = append(out, n)
+	}
+	return out
+}
+
+// routeKinds are the route nodes among nodes.
+func routeKinds(nodes []contract.Node) []contract.Node {
+	var out []contract.Node
+	for _, n := range nodes {
+		if n.Kind == "route" {
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 // declarationNodes maps the identity of every emitted source node of a

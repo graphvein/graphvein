@@ -1,0 +1,5 @@
+[project]
+name = "p-revepy-f3-c5"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["click==8.5.1"]

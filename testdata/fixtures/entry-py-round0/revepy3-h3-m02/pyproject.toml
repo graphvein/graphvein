@@ -1,0 +1,5 @@
+[project]
+name = "p-revepy3-h3-m02"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["mcp==1.30.0"]

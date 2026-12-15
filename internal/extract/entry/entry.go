@@ -278,6 +278,11 @@ type Input struct {
 	Go          map[string]facts.Facts
 	Rust        map[string]facts.Facts
 	RustModules *rust.ModuleResolver
+	// ResolverKey is what a pass's resolver read beyond the view's facts
+	// and sources, for the cache key: the Rust pass's view sets the cargo
+	// configurations the index read from disk and whether the indexed
+	// root is a repository root (rust.ModuleResolver.EntryKey).
+	ResolverKey string
 	Sources     map[string][]byte
 	// Packages are the package nodes of internal/extract/packages.
 	Packages []contract.Node
@@ -290,6 +295,10 @@ type Input struct {
 	// Unread are the paths the module resolver treats as on disk but
 	// unread (the scanner's skipped entries and the dropped files).
 	Unread []string
+	// Dirs are the directories the scan walked (scan.Result.Dirs), those
+	// holding no scanned file included: the Python module resolver reads
+	// each as a namespace portion, so the Python pass's view keys them.
+	Dirs []string
 	// Digests holds, per retained file, what its facts and source are a
 	// function of; Version is the index's extractor version (with its
 	// bounds). With Cache, they let Link replay a pass whose view has not
@@ -303,6 +312,13 @@ type Input struct {
 	// passes alone, and a re-index whose passes are all replayed never
 	// needs them). Link calls it only before running a pass.
 	Restore func(Input) Input
+	// PyEntry, when set, reads the entry point payload (PythonFacts.Entry)
+	// of a Python file whose facts the index left without it, with its
+	// encoded size, or returns nil for a file without one. The Python pass
+	// reads each payload through it when it needs it and keeps only the
+	// recently run ones between programs (pyResidentBudget), so the
+	// payloads are never all held at once; Restore leaves them out.
+	PyEntry func(file string) (*facts.PyEntry, int)
 }
 
 // pass is one language family's linker: it reads in and claims through b.
@@ -327,9 +343,9 @@ type pass struct {
 // not depend on map iteration.
 var passes = []pass{
 	{"typescript", passTypeScript, tsView, tsCacheData},
-	{"python", passPython, nil, nil},
+	{"python", passPython, pyView, pyCacheData},
 	{"go", passGo, goView, goCacheData},
-	{"rust", passRust, nil, nil},
+	{"rust", passRust, rsView, rsCacheData},
 	{"declared", passDeclared, nil, nil},
 }
 
@@ -393,9 +409,10 @@ func linkPass(p pass, in Input) ([]contract.Node, []contract.Edge, []contract.Di
 	// nothing the tables do not admit.
 	//
 	// The TypeScript pass has no fact tier as shipped
-	// (TypeScriptFactTier): every record it makes is inferred, with
-	// all its parts, and no fact run splits it.
-	if b.hasInferred() && (p.name != "typescript" || TypeScriptFactTier()) {
+	// (TypeScriptFactTier), nor has the Python pass (PythonFactTier):
+	// every record they make is inferred, with all its parts, and no
+	// fact run splits it.
+	if b.hasInferred() && (p.name != "typescript" || TypeScriptFactTier()) && (p.name != "python" || PythonFactTier()) {
 		fact := NewBuilder(in.Tests)
 		fact.factTier = true
 		if err := runPass(p, in, fact); err != nil {

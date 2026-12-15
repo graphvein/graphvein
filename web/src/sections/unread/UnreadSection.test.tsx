@@ -35,7 +35,7 @@ function page(gap: "none" | "failed" | "mount" | "withheld"): UnreadPage {
       forms: 0,
       form_files_not_counted: 0,
     },
-    client_calls: { dynamic: list([]), wrapper: list([]) },
+    client_calls: { dynamic: list([]), wrapper: list([]), path_as_sent: list([]) },
     shapes: { routes: 3, without_shape: list([]), shape_invalid: list([]), sections: {}, sections_not_read: list([]) },
     depth_caps: { routes: list([]) },
     files: {
@@ -121,7 +121,12 @@ describe("UnreadSection route paths", () => {
     await screen.findByTestId("unread-document-scope");
     expect(screen.queryByText(/Mounts whose router is not known/)).toBeNull();
     expect(screen.getByText(/ANY "\/\*" \(another pattern of the ServeMux/)).toBeTruthy();
-    expect(screen.getByText("path withheld")).toBeTruthy();
+    // T117 A': the aside is a marker on the row, said once in the title's
+    // legend.
+    expect(document.querySelector('[data-marker="path_withheld"]')?.getAttribute("aria-label")).toBe("path withheld");
+    // One listed item: the legend names the icon without a count.
+    expect(within(document.querySelector("[data-testid=marker-legend]") as HTMLElement).getByText("path withheld")).toBeTruthy();
+    expect(document.body.textContent).not.toContain("all 1 listed");
   });
 
   // JX-R2 B3: b.js has one Latin-1 byte (file_not_utf8); every list of

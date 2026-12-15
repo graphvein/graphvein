@@ -9,6 +9,106 @@ Unreleased.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-15
+
+### Added
+
+- CLI commands and MCP tools in Python: click and Typer (also
+  `typer-slim`) commands and the tools of the MCP Python SDK (`mcp`) and
+  FastMCP (also `fastmcp-slim`), at the releases the API audit read. Every
+  Python command and tool is inferred: each names EA-3 (the program
+  starts) and EA-7 (it runs as its source reads), besides the assumptions
+  its own code needs; the CLI and MCP tabs say "no fact" beside the
+  inferred count (ADR 0103 Revision 5). 266 claims of four public
+  repositories read against their source, all correct; Typer and the MCP
+  Python SDK are checked on real code for their main assumptions, click
+  and FastMCP are not yet.
+- CLI commands and MCP tools in Rust: clap's derive and builder and
+  rmcp's tool routers, as facts where the forms read prove them, with
+  startup code Graphvein cannot follow, clap's parse-time checks and
+  macros it has not reviewed put in the inferred tier under a named
+  assumption (ADR 0103 Revision 6). 66 claims of six public repositories,
+  all correct; clap is checked for EA-3 and EA-5 and has limited evidence
+  for EA-1.
+- Outgoing HTTP calls in Go (`net/http`, `httputil` reverse proxies),
+  Python (`requests`, `httpx`, `aiohttp`, `urllib`), Rust (`reqwest`,
+  `ureq`, hyper) and TypeScript and JavaScript code proven to run in
+  Node.js (also got, ky, undici, node-fetch and npm `request`), with each
+  client library's own URL joining (ADR 0107).
+- Service identity: a call's base is placed on a project service from
+  Docker Compose (`environment`, `env_file`), `.env` files, Dockerfile
+  `ENV` lines and plain Kubernetes Services, Deployments and ConfigMaps,
+  and links to that service's routes as an inferred link with its
+  assumption. nginx, Traefik labels, Envoy static routes and Kubernetes
+  Ingress are read as inferred gateway hops. A call to a literal public
+  host is an external system, drawn on the architecture map and listed in
+  the API view and over MCP. A base Graphvein cannot place makes the call
+  `unplaced`, with its reason and, where one route matches, a suggested
+  target; it is never linked by path alone. Values of secret-looking
+  keys, URLs with credentials and any value that is not a host or a plain
+  URL are never stored or shown.
+- "Help Graphvein read more" on the "What Graphvein couldn't read" page:
+  ranked questions (route prefix, environment base, client wrapper,
+  unplaced outgoing call, service base, folder to leave out), answers
+  chosen from presets the index found, a preview of every call or route
+  an answer changes, and a confirm that writes `graphvein.yaml` or
+  `.graphveinignore` with the guarded edit. What an answer makes is
+  inferred and labelled "declared by you"; every answer can be changed or
+  removed (ADR 0108). New `graphvein.yaml` keys `routes.prefixes`,
+  `clients.env_bases`, `clients.external_bases`, `clients.example_bases`,
+  `clients.request_helpers` and `clients.service_bases`. The MCP server
+  has a read-only `unknowns` tool.
+- SvelteKit 2 `$lib` and `kit.alias` imports resolve through the
+  configuration `svelte-kit sync` writes for the locked release (2.0.0 to
+  2.70.4), read from `svelte.config.js` without running it and checked
+  byte for byte against SvelteKit. On Open WebUI, linked client calls
+  went from 2 to 505.
+- README and website: a short clip of Graphvein on a real repository at
+  the top; the site loads its video only when reduced motion and data
+  saving are off and the connection is not slow, and shows a still image
+  otherwise. Feature sections for commands and tools in four languages,
+  services and their outgoing calls, and "Help Graphvein read more".
+
+### Changed
+
+- Lower peak memory for a first index: each parsed file's facts are
+  staged in the store's fact cache and read back once parsing is done
+  (ADR 0094 Revision 2); output is byte-identical. Against v0.4.0,
+  medians of three pairs: first index peak memory -14% to -28% (langflow
+  2,224 to 1,919 MiB, polar 2,380 to 1,712 MiB); re-index -1% to +4%.
+  Time: within -9% and +4% on four repositories; polar's first index
+  takes 11% longer (its Python programs decode the cached Python data of
+  the modules they import again). Rule of thumb in known gaps: about
+  0.45 GB plus 0.2 GB per 1,000 parsed files.
+- Lists show every row marker in a fixed slot at the row's end, muted
+  until the row is hovered, focused or selected, with a legend of plain
+  words and counts; rows no longer shift on hover.
+- click, Typer, the MCP Python SDK, FastMCP, clap and rmcp moved from
+  "found, not read" to read.
+- The extractor version is `extractors-69`: the first index after
+  upgrading parses every file again and rebuilds the caches.
+- Development dependencies: cross-spawn 7.1.2 and minimatch 11.0.10.
+
+### Fixed
+
+- A call whose path the client sends with `//` or a `.` or `..` segment
+  is unplaced with its reason instead of being matched against a route
+  it may not reach.
+
+### Known limits
+
+- Python commands and tools are inferred only; TypeScript and JavaScript
+  stay inferred only.
+- Service-to-service, gateway and documentation-example links are not
+  yet checked on real code; the new Python documentation links of the
+  link evidence are not adjudicated.
+- Go routers held in struct fields or package variables give no full
+  path; RPC frameworks (gRPC, Connect, tRPC) are found, not read; `.vue`
+  and `.svelte` component files are not read.
+- Kubernetes `envFrom`, Secrets, Kustomize overlays and Helm templates
+  that do not evaluate are not read; the questions panel shows on a
+  single repository only.
+
 ## [0.4.0] - 2026-12-10
 
 ### Added

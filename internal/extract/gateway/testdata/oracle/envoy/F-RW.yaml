@@ -1,0 +1,10 @@
+name: rw
+virtual_hosts:
+- name: all
+  domains: ["*"]
+  routes:
+  - {match: {prefix: "/loadgen/"}, route: {cluster: c1, prefix_rewrite: "/"}}
+  - {match: {prefix: "/feature"},  route: {cluster: c2, prefix_rewrite: "/"}}
+  - {match: {prefix: "/svc/"},     route: {cluster: c3, prefix_rewrite: "/v2/"}}
+  - {match: {path: "/p"},          route: {cluster: c4, prefix_rewrite: "/q"}}
+  - {match: {prefix: "/"},         route: {cluster: c6}}

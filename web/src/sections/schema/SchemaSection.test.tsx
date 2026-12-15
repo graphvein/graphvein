@@ -179,9 +179,13 @@ describe("Schema home", () => {
     const client = fakeSchemaClient({ summary: summaryGolden("fixture"), sets, pending: true });
     const { unmount } = show(`#/schema?sel=${enc(inSource.node.identity)}`, client);
     let grid = await screen.findByTestId("column-grid");
-    const defaults = within(grid).getAllByTestId("cell-default").map((c) => c.textContent);
-    expect(defaults).toContain("none ◑");
-    expect(defaults).not.toContain("none");
+    // T117 A': a stated none is a dash (the word for screen readers and
+    // in the tooltip), never the unknown glyph.
+    const absent = within(grid).getAllByTestId("absent-default");
+    expect(absent.map((c) => c.querySelector("[aria-hidden]")?.textContent)).toContain("— ◑");
+    expect(absent.map((c) => c.querySelector(".sr-only")?.textContent)).toContain("none ◑");
+    expect(absent.map((c) => c.querySelector(".sr-only")?.textContent)).not.toContain("none");
+    expect(within(grid).queryAllByTestId("cell-default").some((c) => c.querySelector("[data-testid=unknown-glyph]") !== null && c.querySelector("[data-testid=absent-default]") !== null)).toBe(false);
     expect(screen.getByTestId("half-key")).toBeTruthy();
     unmount();
     show(`#/schema?sel=${enc(partial.node.identity)}`, client);

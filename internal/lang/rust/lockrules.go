@@ -480,3 +480,80 @@ func deriveFeature(pkg, wsDeps cargotoml.Table, crate string, features []string)
 	}
 	return row, row != "DF-D"
 }
+
+// deriveFeatureDefault is row DF-10 (T104 Session 43b, review finding
+// RV-C1): the enabling feature is reached from the package's own
+// `default` feature through its `[features]` table (`default = ["cli"]`,
+// `cli = ["clap/derive"]`; also `clap?/derive`), where crate is a normal,
+// non-optional dependency of the package (an entry of `[dependencies]`
+// naming it by key: rows DF-4 to DF-6 for the entry's form). Cargo turns
+// the default feature on unless the build is run with
+// `--no-default-features` (or the package is a dependency built without
+// its defaults), a build option the index does not read: the derive is
+// on under EA-7, never as a fact. Every value on the way must be a string
+// array of feature names, `dep:` entries or `crate/feature` entries;
+// anything else, or no path to the feature, is no proof (row DF-D).
+func deriveFeatureDefault(pkg cargotoml.Table, crate string, features []string) bool {
+	table, ok := pkg["features"].(cargotoml.Table)
+	if !ok {
+		return false
+	}
+	deps, ok := pkg["dependencies"].(cargotoml.Table)
+	if !ok {
+		return false
+	}
+	// The dependency entry: a table without `optional`, `package`,
+	// `workspace` (the dependency is named by its key) or a version string.
+	entry, has := deps[crate]
+	if !has {
+		for k := range deps {
+			if lockName(k) == lockName(crate) {
+				entry, has = deps[k], true
+			}
+		}
+	}
+	if !has {
+		return false
+	}
+	if t, isTable := entry.(cargotoml.Table); isTable {
+		if t["optional"] != nil && t["optional"] != cargotoml.Scalar("false") || t["package"] != nil || t["workspace"] != nil {
+			return false
+		}
+	}
+	seen := map[string]bool{}
+	var reach func(name string, depth int) bool
+	reach = func(name string, depth int) bool {
+		if seen[name] || depth > 32 {
+			return false
+		}
+		seen[name] = true
+		list, ok := table[name].([]any)
+		if !ok {
+			return false
+		}
+		found := false
+		for _, v := range list {
+			s, ok := v.(string)
+			if !ok {
+				return false
+			}
+			if dep, feat, isDep := strings.Cut(s, "/"); isDep {
+				dep = strings.TrimSuffix(dep, "?")
+				if lockName(dep) == lockName(crate) {
+					for _, want := range features {
+						found = found || feat == want
+					}
+				}
+				continue
+			}
+			if strings.HasPrefix(s, "dep:") {
+				continue
+			}
+			if _, own := table[s]; own && reach(s, depth+1) {
+				found = true
+			}
+		}
+		return found
+	}
+	return reach("default", 0)
+}

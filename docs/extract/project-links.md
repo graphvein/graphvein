@@ -245,6 +245,9 @@ B5) was removed when B5 implemented scopes; its ID is not reused. The code table
 | PL-R1 | a source the member's own index decided, other than PL-S1 to PL-S3: a call whose own status is `wrapper`, `linked`, `ambiguous`, `test_only` or `generated` (committed bundler output, ADR 0085), an alternative (of a call with several or conditional alternatives) whose own status is `linked`, `ambiguous` or `test_only`, or an operation path whose own status is `linked`, `ambiguous` or `test_only` | none: the repository's own result stands (outcome `in_repository`) | - |
 | PL-R2 | a source without a template: own status `dynamic` (a call with one unconditional alternative, or an alternative) or `unresolved` (operation), a null template, or a call with no paths (an Orval call bound to the wrong generated file) | none (outcome `dynamic`) | - |
 | PL-R3 | an unmatched alternative of a call with several or conditional alternatives that has no stored `base` (an index before extractors-47) | none (outcome `unproven`): the alternative's base is not known | - |
+| PL-R16 | a server-side call (a Python, Go or Rust `client_call`, or a TypeScript or JavaScript one with `server_side`, ADR 0107) whose base is an external system (status `external`, rows SI-E1, SI-E2 and SI-D of [the outbound HTTP contract](../contract/claims/outbound-http.md)), per alternative | none (outcome `external`, reason naming the host, and for SI-D the declared key "declared by you"): the member's own `external_system` record and `calls_external` edge stand | - |
+| PL-R15 | a server-side call alternative whose base names a gateway whose routing form is not read (SI-G4) | none (outcome `unplaced`, reason "gateway: this routing form is not read" with the gateway service) | - |
+| PL-R14 | a server-side call alternative with status `unplaced` (no SI identity) that no `consumes` entry of its consumer covers through `bases` (its `base_env` or base expression) or `origins` | none (outcome `unplaced`, reason naming the variable, the base expression or the literal host and the identity layer's reason, never a value); when the method and path match exactly one route of the project (any member, the source's own included), that route is the only candidate and the reason names it as the suggested target, not linked | - |
 | PL-R5 | a call alternative with a literal origin that no covering `consumes` entry names in `origins` | none (outcome `unmatched`, reason literal origin) | - |
 | PL-R6 | a source in a member with `consumes` that no entry covers | none (outcome `unmatched`, reason not declared) | - |
 | PL-R12 | an operation path entry without `consumes`, in a member that itself stores route nodes (a server's own spec documents its own server; T022 review) | none (outcome `unmatched`, reason "spec of a server repository"): only a `consumes` entry naming the provider links it across (PL-L6) | - |
@@ -254,6 +257,8 @@ B5) was removed when B5 implemented scopes; its ID is not reused. The code table
 | PL-R9 | only test-scope routes match a production source | none (outcome `test_only`, candidates listed) | - |
 | PL-R10 | exactly one possible provider (a member, or one link scope of a member), with tied routes | none (outcome `ambiguous`, candidates listed) | - |
 | PL-R11 | two or more possible providers (members, or link scopes of one or more members) | none (outcome `ambiguous`, candidates of every provider listed) | - |
+| PL-L8 | a server-side call alternative (one unconditional alternative) with status `unplaced` in its own index, that the project's deployment files place on a service whose endpoint folder lies in another member's checkout (see "Server-side calls across members") | `calls_route` to the one route of that member under the endpoint (method and path only, the endpoint's nested service folders excluded), inferred at the lower of the matcher's tier and the evidence band of the placement's assumption sets; assumption "placed across project members by the project's deployment files: " and the placement's assumption texts; attributes `identity_row`, `endpoint`, `identity_source` | a placement on the caller's own member, on a folder of no member (PL-R14, the reason names the service and its folder), on two members with the same checkout folder, or a refusal of the identity layer: PL-R14; no route of the member matches: PL-R8 naming the member; tied routes: PL-R10; only test routes: PL-R9 |
+| PL-L9 | a server-side call alternative with status `unplaced` and reason `declared_member` in its own index: its member's graphvein.yaml declares its base key a call to another project member (`clients.service_bases` value `member:<repository>`, row SI-D3 of [the outbound HTTP contract](../contract/claims/outbound-http.md)) | `calls_route` to the one route of that member the method and path match (every route of the member is a candidate), inferred at the declaration tier (0.9 at most), assumption and reason the declaration's text "declared by you ..." (`user_declared_service_base`); tied routes give PL-R10 or PL-R9, no match PL-R8, a member that is not indexed PL-R14 | - |
 | PL-L1 | a call alternative without `consumes`, one possible provider, one route | `calls_route` at the matcher's tier and confidence, assumption "matched across project repositories; base URL not proven" | - |
 | PL-L7 | a call alternative covered by a `consumes` entry that names the provider, another member (for a literal origin, an entry whose `origins` names it: row UP-21), one possible provider, one route, matched only on its `unresolved_prefix_paths` entries (row UP-26 of the [unknown-prefix contract](../contract/claims/unknown-prefix-paths.md)) | `calls_route`, inferred, 0.6, `match: "suffix"`, link attribute `route_prefix: "unresolved"`, `assumes` UP-V1 (UP-V2 for an unresolved base) and UP-V3, assumption naming the entry (and its selector) and ending "route prefix not read from code: assumes ..." | - |
 | PL-L2 | a call alternative covered by a `consumes` entry without a selector, one possible provider, one route | `calls_route` at the matcher's tier and confidence, assumption naming the entry | - |
@@ -262,6 +267,59 @@ B5) was removed when B5 implemented scopes; its ID is not reused. The code table
 | PL-L5 | an operation path entry without `consumes`, in a member that stores no route nodes (a frontend's or client's spec), one possible provider, one route (exact tier only) | `documents_route`, 0.9 or 0.7 as inside one repository, assumption "matched across project repositories; base URL not proven" | - |
 | PL-L6 | an operation path entry covered by a `consumes` entry, one possible provider, one route (exact tier only) | `documents_route`, 0.9 or 0.7, assumption naming the entry (its selector only when an `origins` entry named the server origin) | - |
 | PL-U | anything else: attributes that do not decode to the shapes above, an own status outside the listed values | none (outcome `unknown`) | - |
+
+Server-side calls (ADR 0107): a Python, Go or Rust call, and a TypeScript
+or JavaScript call the indexer proved server-side (attribute `server_side`,
+row OB-TS5 of the outbound HTTP contract; browser code keeps PL-L1), is never matched
+by its path alone (rows PL-R14 to PL-R16). Its identity (row SI of
+[the outbound HTTP contract](../contract/claims/outbound-http.md)) places it
+on an endpoint of its own repository (a service folder) at indexing time,
+where the in-repository linker applies row PL-L8 of that contract: the
+call is matched by method and path against the endpoint's routes only,
+`calls_route` inferred at the lower of the matcher's tier and the evidence
+band of the identity's assumption sets (stored in the path entry's
+`assumes` and the `service_identity` attribute's `assumption_texts`). The
+project pass keeps that result (PL-R1 for `linked`, `ambiguous`,
+`test_only`; PL-R8 with the endpoint named for `unmatched`; PL-R2 for
+`dynamic`). An unplaced call links across only through a `consumes` entry
+that covers it through `bases` (a listed base equal to its `base_env`, row
+SI-4) or `origins`; it then takes the declaration rows (PL-L2 to PL-L4)
+like any call. An entry without a selector does not cover it: a declaration
+names which variable reaches the provider. Inside one repository the identity
+layer never places a call on another member (its service folders lie
+inside the repository); across members, row PL-L8 below applies.
+
+### Server-side calls across members
+
+Microservices often live in separate repositories that no single
+repository's deployment names together. The project pass then reads the
+project's deployment files from disk when a server-side call is still
+unplaced (only then, once per pass):
+
+- the project folder's own files outside every member (a project-level
+  Compose file, Kubernetes manifests, env files), and
+- every member checkout's files (a member's Compose file whose build
+  contexts name sibling members, `build: ../ledger`),
+
+each at its path below the folder that holds the project folder and every
+member checkout, so that a build context leaving one member lands in the
+sibling's checkout it names. The identity pass reads that tree as it reads
+one repository: the same SI rows, the same secret classifier and env file
+rules (an ignored env file is a local file), and nothing of it is stored.
+The call's stored base (`base_env` with its shown default, a literal
+origin, or a composed authority) is asked again, the caller's file at its
+path in the tree. A placement whose endpoint folder lies inside exactly one
+other member's checkout (the deepest when checkouts nest) links the call by
+method and path to that member's routes under the endpoint (PL-L8). Which
+file names which member is therefore fixed by the manifest's member paths
+and the deployment file's build context; nothing is matched by name or by
+path alone. Refused, keeping PL-R14: a member without a checkout (its
+files cannot be read), a placement on the caller's own member (its own
+index decided), a folder of no member (the reason names the service and its
+folder), two members sharing a checkout folder, a call with several or
+conditional alternatives, and every refusal of the identity layer (a
+service name the Compose projects that hold the caller define differently
+is `identity_ambiguous`). Fixture `testdata/fixtures/outbound-repos`.
 
 Notes:
 

@@ -11,24 +11,27 @@
 // Project mode: the project scope (the members' sums, then each member's
 // sections) or one member (row CR-28, CR-29).
 
-import { Fragment, useMemo, useState, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useMemo, useState, type ReactNode } from "react";
 
 import type { SchemaSummary } from "@/api/schema";
 import { fetchUnread, type FileWithoutFacts, type UnreadFetcher, type UnreadList, type UnreadPage } from "@/api/unread";
 import type { IdeLink, IdeStatus } from "@/api/endpoints";
+import { MarkerLegend, MarkerSlots } from "@/components/markers/Markers";
 import { ParseFailedNotice, ProjectParseFailedNotice } from "@/components/ParseFailedNotice";
 import { useApiRequest } from "@/hooks/useApiRequest";
 import { useEditor, withEditor } from "@/hooks/useEditor";
 import type { StatusView } from "@/hooks/useStatus";
 import { copyText } from "@/lib/clipboard";
 import { formatCount } from "@/lib/count";
+import { markerColumns, MARKERS, type MarkerHit, type MarkerKind } from "@/lib/markers";
 import { cn } from "@/lib/utils";
 import { replaceHash, useHash } from "@/router";
 import { IdeButton, Method, WrappedPath } from "@/sections/api/parts";
 import { apiHash, parseApiParams } from "@/sections/api/params";
 import { explorerPrefixHash } from "@/sections/explorer/params";
 import { refusalReason, toolLabel } from "@/sections/schema/tools";
-import { COPY_HEADER, DOCUMENT_SCOPE_PRODUCTION, DOCUMENT_SCOPE_TESTS, ROUTES_WITHHELD_TITLE, SCHEMA_REFUSED_TITLE, cards, schemaText, extensionLabel, fileGroups, pageText, pathsSentence, parseUnreadParams, projectText, reasonText, routePathsComplete, unplacedText, unreadHash, type Card } from "@/sections/unread/model";
+import { COPY_HEADER, DOCUMENT_SCOPE_PRODUCTION, PATH_AS_SENT_TITLE, pathReasonText, DOCUMENT_SCOPE_TESTS, ROUTES_WITHHELD_TITLE, SCHEMA_REFUSED_TITLE, cards, schemaText, extensionLabel, fileGroups, pageText, pathsSentence, parseUnreadParams, projectText, reasonText, routePathsComplete, unplacedText, unreadHash, type Card } from "@/sections/unread/model";
+import { HelpPanel } from "@/sections/unread/HelpPanel";
 import { useProject } from "@/shell/project";
 
 /** SHOWN is how many items a list shows before "Show all". */
@@ -70,16 +73,38 @@ function Panel({ id, title, chip, source, children }: { id: string; title: strin
   );
 }
 
+/** Columns is the marker column set of the bounded list an item is in
+ * (T117 A': an aside the list's rows share becomes an icon, its words in
+ * the list title's legend). */
+const Columns = createContext<readonly MarkerKind[]>([]);
+
+/** runtimeMarker, withheldMarker, sectionsMarker and fileMarker give the
+ * asides that have a marker one: built at run time, path withheld, the
+ * security section not read, a binary file without a record. Every other
+ * aside stays words (it names the row: "in fetchData"). */
+function runtimeMarker(aside: string): MarkerHit {
+  return { kind: "built_at_runtime", text: aside };
+}
+const WITHHELD: MarkerHit = { kind: "path_withheld", text: "path withheld" };
+function sectionsMarker(sections: readonly string[]): MarkerHit | null {
+  return sections.length === 1 && sections[0] === "security" ? { kind: "security_not_read", text: "security not read" } : null;
+}
+function fileMarker(f: { stored: boolean; code: string }): MarkerHit | null {
+  return !f.stored && f.code === "file_binary" ? { kind: "binary", text: "file_binary (no record stored)" } : null;
+}
+
 /** Item is one row: what, where (linked to the editor) and an action. */
-function Item({ what, file, line, ide, status, aside, note, testId }: { what: ReactNode; file: string; line: number | null; ide: IdeLink | null; status: IdeStatus; aside?: ReactNode; note?: ReactNode; testId?: string }) {
+function Item({ what, file, line, ide, status, aside, marker = null, note, testId }: { what: ReactNode; file: string; line: number | null; ide: IdeLink | null; status: IdeStatus; aside?: ReactNode; marker?: MarkerHit | null; note?: ReactNode; testId?: string }) {
+  const columns = useContext(Columns);
   return (
-    <li className="grid gap-0.5 border-b border-dashed py-1.5 last:border-b-0" data-testid={testId ?? "unread-item"}>
+    <li className="group/mrow grid gap-0.5 border-b border-dashed py-1.5 last:border-b-0" data-testid={testId ?? "unread-item"}>
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]">
         <span className="min-w-0 [overflow-wrap:anywhere]">{what}</span>
         <span className="text-muted-foreground">·</span>
         <WrappedPath file={file} line={line} />
         <span className="flex-1" />
-        {aside !== undefined && <span className="text-[12.5px] text-muted-foreground">{aside}</span>}
+        {aside !== undefined && marker === null && <span className="text-[12.5px] text-muted-foreground">{aside}</span>}
+        <MarkerSlots columns={columns} hits={marker === null ? [] : [marker]} />
         <IdeButton ide={ide} status={status} place={`${file}:${String(line ?? "")}`} />
       </div>
       {note !== undefined && <div className="text-[12.5px] text-muted-foreground">{note}</div>}
@@ -89,16 +114,29 @@ function Item({ what, file, line, ide, status, aside, note, testId }: { what: Re
 
 /** Bounded shows the first items of a list and a "Show all" switch; it
  * says when the server's list was cut at the request limit. */
-function Bounded<T>({ id, title, list, render, empty }: { id?: string; title: ReactNode; list: UnreadList<T>; render: (item: T, i: number) => ReactNode; empty?: string }) {
+function Bounded<T>({ id, title, list, render, empty, markerOf }: { id?: string; title: ReactNode; list: UnreadList<T>; render: (item: T, i: number) => ReactNode; empty?: string; markerOf?: (item: T) => MarkerHit | null }) {
   const [all, setAll] = useState(false);
   if (list.total === 0) return empty !== undefined ? <p className="m-0 text-[13px] text-muted-foreground">{empty}</p> : null;
   const items = all ? list.items : list.items.slice(0, SHOWN);
+  const hits = markerOf === undefined ? [] : list.items.map((x) => { const h = markerOf(x); return h === null ? [] : [h]; });
+  const columns = markerColumns(hits);
+  const n = list.items.length;
+  const legend = columns.map((k) => {
+    const c = hits.filter((h) => h.some((x) => x.kind === k)).length;
+    // A single listed item: the legend names the icon, no count.
+    return { kind: k, count: String(c), text: n === 1 ? MARKERS[k].plain : `${MARKERS[k].plain} · ${c === n ? `all ${formatCount(n)} listed` : `${formatCount(c)} of the ${formatCount(n)} listed`}` };
+  });
   return (
     <div id={id} className="scroll-mt-3 grid gap-1">
-      <div className="text-[13px] font-medium">
-        {title} <span className="font-normal text-muted-foreground tabular-nums">{formatCount(list.total)}</span>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[13px] font-medium">
+        <span>
+          {title} <span className="font-normal text-muted-foreground tabular-nums">{formatCount(list.total)}</span>
+        </span>
+        <MarkerLegend items={legend} className="w-auto" />
       </div>
-      <ul className="m-0 grid list-none p-0">{items.map(render)}</ul>
+      <Columns.Provider value={columns}>
+        <ul className="m-0 grid list-none p-0">{items.map(render)}</ul>
+      </Columns.Provider>
       <div className="flex flex-wrap gap-3 text-[12.5px] text-muted-foreground">
         {list.items.length > SHOWN && (
           <button
@@ -296,8 +334,9 @@ function PageSections({ page, prefix }: { page: UnreadPage; prefix: string }) {
         />
         <Bounded
           title="Patterns built at run time"
+          markerOf={(d) => runtimeMarker(d.code === "route_dynamic_methods" ? "methods built at run time" : "pattern built at run time")}
           list={rp.dynamic}
-          render={(d, i) => <Item key={`${d.file}:${String(i)}`} what={<span className="font-mono text-[12.5px]">{d.expression ?? d.message}</span>} file={d.file} line={d.line} ide={d.ide} status={ide} aside={d.code === "route_dynamic_methods" ? "methods built at run time" : "pattern built at run time"} />}
+          render={(d, i) => <Item key={`${d.file}:${String(i)}`} what={<span className="font-mono text-[12.5px]">{d.expression ?? d.message}</span>} file={d.file} line={d.line} ide={d.ide} status={ide} marker={runtimeMarker(d.code === "route_dynamic_methods" ? "methods built at run time" : "pattern built at run time")} />}
         />
         <Bounded
           title="Router forms outside the route contract"
@@ -322,8 +361,9 @@ function PageSections({ page, prefix }: { page: UnreadPage; prefix: string }) {
         />
         <Bounded
           title={ROUTES_WITHHELD_TITLE}
+          markerOf={() => WITHHELD}
           list={rp.routes_withheld}
-          render={(d, i) => <Item key={`${d.file}:${String(i)}`} what={<span className="font-mono text-[12.5px]">{d.expression ?? d.message}</span>} file={d.file} line={d.line} ide={d.ide} status={ide} aside="path withheld" />}
+          render={(d, i) => <Item key={`${d.file}:${String(i)}`} what={<span className="font-mono text-[12.5px]">{d.expression ?? d.message}</span>} file={d.file} line={d.line} ide={d.ide} status={ide} marker={WITHHELD} />}
         />
         <Bounded
           title="Go route recognition failed (these routes are not known)"
@@ -357,7 +397,7 @@ function PageSections({ page, prefix }: { page: UnreadPage; prefix: string }) {
             </p>
           ))}
       </Panel>
-      <Panel id={`${prefix}calls`} title="Calls" chip={`${formatCount(cc.dynamic.total + cc.wrapper.total)} client calls`} source="client calls from the API section; in-code calls from the stored per-file counts">
+      <Panel id={`${prefix}calls`} title="Calls" chip={`${formatCount(cc.dynamic.total + cc.wrapper.total + cc.path_as_sent.total)} client calls`} source="client calls from the API section; in-code calls from the stored per-file counts">
         <Bounded
           title="Client calls with a URL or method not known statically"
           list={cc.dynamic}
@@ -367,6 +407,11 @@ function PageSections({ page, prefix }: { page: UnreadPage; prefix: string }) {
           title="Client calls through a wrapper"
           list={cc.wrapper}
           render={(c) => <Item key={c.id} what={<span className="font-mono text-[12.5px]">{c.name}</span>} file={c.file} line={c.line} ide={c.ide} status={ide} aside={c.owner !== null ? `in ${c.owner}` : undefined} />}
+        />
+        <Bounded
+          title={PATH_AS_SENT_TITLE}
+          list={cc.path_as_sent}
+          render={(c) => <Item key={c.id} what={<span className="font-mono text-[12.5px]">{c.name}</span>} file={c.file} line={c.line} ide={c.ide} status={ide} aside={`sends ${c.path} · ${pathReasonText(c.reason)}`} />}
         />
         {code.available ? (
           <Bounded
@@ -394,7 +439,7 @@ function PageSections({ page, prefix }: { page: UnreadPage; prefix: string }) {
         </div>
         <Bounded title="Routes without a stored shape (every section not read)" list={sh.without_shape} render={(r) => <Item key={r.id} what={<RouteLink id={r.id} label={r.label} method={r.method} tests={tests} />} file={r.file} line={r.line} ide={r.ide} status={ide} />} />
         <Bounded title="Stored shapes that do not decode" list={sh.shape_invalid} render={(r) => <Item key={r.id} what={<RouteLink id={r.id} label={r.label} method={r.method} tests={tests} />} file={r.file} line={r.line} ide={r.ide} status={ide} />} />
-        <Bounded title="Routes with sections not read" list={sh.sections_not_read} render={(r) => <Item key={r.id} what={<RouteLink id={r.id} label={r.label} method={r.method} tests={tests} />} file={r.file} line={r.line} ide={r.ide} status={ide} aside={r.sections.join(", ")} />} />
+        <Bounded title="Routes with sections not read" list={sh.sections_not_read} markerOf={(r) => sectionsMarker(r.sections)} render={(r) => <Item key={r.id} what={<RouteLink id={r.id} label={r.label} method={r.method} tests={tests} />} file={r.file} line={r.line} ide={r.ide} status={ide} aside={r.sections.join(", ")} marker={sectionsMarker(r.sections)} />} />
       </Panel>
       <Panel id={`${prefix}depth`} title="Depth caps" chip={`${formatCount(page.depth_caps.routes.total)} routes`} source="route shapes that stopped following a chain at the depth limit">
         <Bounded
@@ -409,8 +454,9 @@ function PageSections({ page, prefix }: { page: UnreadPage; prefix: string }) {
         <Bounded
           id={`${prefix}files-not-read`}
           title="Files not read"
+          markerOf={fileMarker}
           list={fi.not_read}
-          render={(f) => <Item key={f.file} what={f.message} file={f.file} line={f.line} ide={f.ide} status={ide} aside={f.stored ? f.code : `${f.code} (no record stored)`} />}
+          render={(f) => <Item key={f.file} what={f.message} file={f.file} line={f.line} ide={f.ide} status={ide} aside={f.stored ? f.code : `${f.code} (no record stored)`} marker={fileMarker(f)} />}
         />
         <Bounded
           id={`${prefix}syntax-errors`}
@@ -499,7 +545,10 @@ export function UnreadSection({ status, fetcher = fetchUnread, schema = null }: 
   const cardList = answer === null ? null : answer.kind === "page" ? cards(answer.page.counts, {}, answer.page.scope) : cards(answer.project.totals, answer.project.not_available, answer.project.scope);
   const firstPage = answer === null ? null : answer.kind === "page" ? answer.page : null;
   const ext = status.kind === "ok" ? status.status.extractor.current : null;
-  const indexed = firstPage?.index ?? null;
+  // The header line reads the status until the page answers (the same
+  // index), so it does not grow and move the Help panel down when the
+  // page arrives after the panel.
+  const indexed = firstPage?.index ?? (status.kind === "ok" ? status.status.index.last_run : null);
 
   const copy = () => {
     if (answer === null) return;
@@ -515,7 +564,7 @@ export function UnreadSection({ status, fetcher = fetchUnread, schema = null }: 
         <div className="grid min-w-0 flex-1 gap-1">
           <h1 className="m-0 text-[22px] leading-tight font-semibold tracking-[-0.01em]">What Graphvein couldn&apos;t read</h1>
           <p className="m-0 text-[13px] text-muted-foreground">
-            {project !== null ? `Project ${project.project.project}` : (firstPage?.repository ?? "")}
+            {project !== null ? `Project ${project.project.project}` : (firstPage?.repository ?? (status.kind === "ok" ? status.status.repository : ""))}
             {indexed !== null && ` · index of ${new Date(indexed.finished_at).toLocaleString()}`}
             {ext !== null && ` · ${ext}`}. Facts behind these items are shown as unknown in the other views, never as absent.{" "}
             {params.tests ? "Production and test code." : "Production code only."}
@@ -568,6 +617,7 @@ export function UnreadSection({ status, fetcher = fetchUnread, schema = null }: 
         </div>
       </div>
       {load.kind === "failed" && <p className="m-0 text-[13px] text-destructive">The page could not be loaded: {load.error.message}</p>}
+      {project === null && status.kind === "ok" && <HelpPanel run={run} />}
       <div className="grid grid-cols-5 gap-3 max-[1180px]:grid-cols-3 max-[700px]:grid-cols-2" data-testid="unread-cards">
         {cardList === null
           ? Array.from({ length: 5 }, (_, i) => <div key={i} className="h-[118px] animate-pulse rounded-[calc(var(--radius)+2px)] border bg-muted/40" />)

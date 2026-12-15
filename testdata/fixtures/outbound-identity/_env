@@ -1,0 +1,6 @@
+# Project .env (inert name: restored as .env). Synthetic values only.
+TAG=2.1.0
+DISPATCH_URL=http://dispatch:8080
+SHIPPING_HOST=shipping
+DATABASE_URL=postgresql://app:Planted-Pass-4417@db:5432/app
+BARE_FROM_SHELL

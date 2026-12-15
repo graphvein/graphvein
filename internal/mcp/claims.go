@@ -56,6 +56,7 @@ var claimRows = []claimRow{
 	{"MC-42", "overview: inferred component kinds"},
 	{"MC-43", "layers in the instructions and tool descriptions"},
 	{"MC-44", "standing premise of CLI and MCP records"},
+	{"MC-45", "unknowns: questions that help Graphvein read more"},
 	{"MC-D", "default"},
 }
 

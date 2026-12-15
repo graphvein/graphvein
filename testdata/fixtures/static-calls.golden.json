@@ -288,25 +288,6 @@
       "type": "edge"
     },
     {
-      "confidence": 0.9,
-      "evidence": [
-        {
-          "file": "app.ts",
-          "span": {
-            "end_column": 32,
-            "end_line": 25,
-            "start_column": 2,
-            "start_line": 25
-          }
-        }
-      ],
-      "kind": "calls_route",
-      "provenance": "inferred",
-      "source": "client_call:app.ts#invoke.GET%20%27%2Ft012f%2Fwrapped%27",
-      "target": "route:app.ts#GET%20%2Ft012f%2Fwrapped",
-      "type": "edge"
-    },
-    {
       "confidence": 1,
       "evidence": [
         {
@@ -2348,23 +2329,36 @@
     {
       "attributes": {
         "base": "none",
+        "language": "typescript",
         "library": "fetch",
         "method": "GET",
         "paths": [
           {
             "candidate_count": 0,
-            "candidates": [
-              "route:app.ts#GET%20%2Ft012f%2Fwrapped"
-            ],
+            "candidates": [],
             "conditional": false,
-            "match": "exact",
+            "form": "not_resolved",
+            "match": null,
             "origin": null,
             "resolution": "literal",
-            "status": "linked",
-            "template": "/t012f/wrapped"
+            "service_identity": {
+              "reason": "relative_url_without_base",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "suggested_target": "route:app.ts#GET%20%2Ft012f%2Fwrapped",
+            "template": "/t012f/wrapped",
+            "unplaced_reason": "relative_url_without_base"
           }
         ],
-        "status": "linked",
+        "server_side": "route_file",
+        "service_identity": {
+          "reason": "relative_url_without_base",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "suggested_target": "route:app.ts#GET%20%2Ft012f%2Fwrapped",
+        "unplaced_reason": "relative_url_without_base",
         "url_expression": "'/t012f/wrapped'",
         "wrapper": "method:service.ts#Service.send"
       },

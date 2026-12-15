@@ -160,11 +160,17 @@ a comment explaining it.
 **Why the history looks the way it does.** The maintainer works in a
 separate working repository and brings each finished task here as one
 squashed export commit, on a branch named `export/<task-id>` with its own
-pull request that runs the full CI matrix. So `main` shows one commit per
-task rather than the work in progress behind it. Contributor pull requests
-are reviewed and squash-merged here, and the maintainer then imports them
-into the working repository with their author kept, so later exports carry
-them unchanged.
+pull request. The commit's tree is the public snapshot of the working
+repository's `main` after that task; before the export, the snapshot passes
+the public tree check (`scripts/check-public-tree.sh`) and the privacy check
+(`scripts/check-public-privacy.sh`). The pull request runs the full CI
+matrix, and after the squash-merge the maintainer compares the merged tree
+with the snapshot (`scripts/export-public.sh --check-merged`). So `main`
+shows one commit per task rather than the work in progress behind it, and
+each commit message is a short changelog entry: a title and a few bullets.
+Contributor pull requests are reviewed and squash-merged here, and the
+maintainer then imports them into the working repository with their author
+kept, so later exports carry them unchanged.
 
 Keep a pull request small enough to review in one sitting and focused on one
 change. Fill in the pull request template; note anything you noticed but did

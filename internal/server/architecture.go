@@ -11,6 +11,7 @@ import (
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
+	"github.com/graphvein/graphvein/internal/extract/identity"
 	"github.com/graphvein/graphvein/internal/extract/packages"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/testscope"
@@ -38,8 +39,8 @@ type archRow struct {
 // componentRows are the server rows of the components contract, in table
 // order (the indexer rows CM-M1..CM-U1 are internal/extract/packages').
 var componentRows = []archRow{
-	{ID: "CM-A1"}, {ID: "CM-R1"},
-	{ID: "CK1"}, {ID: "CK2"}, {ID: "CK3"}, {ID: "CK4"}, {ID: "CK5"}, {ID: "CK6"}, {ID: "CK7"}, {ID: "CK8"}, {ID: "CK9"}, {ID: "CK10"}, {ID: "CK11"}, {ID: "CKD"},
+	{ID: "CM-S1"}, {ID: "CM-A1"}, {ID: "CM-R1"},
+	{ID: "CK1"}, {ID: "CK2"}, {ID: "CK3"}, {ID: "CK4"}, {ID: "CK5"}, {ID: "CK6"}, {ID: "CK7"}, {ID: "CK8"}, {ID: "CK9"}, {ID: "CK10"}, {ID: "CK11"}, {ID: "CK12"}, {ID: "CKD"},
 	{ID: "CV1"}, {ID: "CV2"}, {ID: "CV3"}, {ID: "CV4"}, {ID: "CVD"},
 	{ID: "CD1"}, {ID: "CD2"}, {ID: "CD3"}, {ID: "CD4"}, {ID: "CDD"},
 }
@@ -67,6 +68,9 @@ const (
 	componentRead       = "read"
 	componentUnread     = "unread"
 	componentUnassigned = "unassigned"
+	// componentService (row CM-S1) is a deploy service's folder that no
+	// package manifest claims: a Compose service builds from it.
+	componentService = "deploy_service"
 )
 
 // Component kinds (CK rows).
@@ -83,7 +87,10 @@ const (
 	kindDocsSite     = "docs_site"
 	kindPackage      = "package"
 	kindUnassigned   = "unassigned_files"
-	kindUnknown      = "unknown"
+	// kindDeployService (row CK12): a CM-S1 component with no other
+	// kind; a service Compose builds, no role read in its code.
+	kindDeployService = "deploy_service"
+	kindUnknown       = "unknown"
 )
 
 // Visibility values (CV rows).
@@ -160,7 +167,13 @@ type archComponent struct {
 
 	packages     []contract.Node
 	dependencies map[string][]string // dependency name -> manifests declaring it
+	// services are the Compose services (name and file) that build from
+	// a CM-S1 component's folder.
+	services []archService
 }
+
+// archService is one Compose service a CM-S1 component is made of.
+type archService struct{ name, file string }
 
 // archInferredKind is a component kind whose every record holds only
 // under named assumptions (rows CK10 and CK11; ADR 0103 Revision 4 tiers):
@@ -247,7 +260,7 @@ func identityFile(id string) (string, bool) {
 }
 
 // archKinds are the node kinds the model reads besides package nodes.
-var archKinds = []string{"route", "client_call", "ipc_command", "ipc_call", "table", "dockerfile", "deploy_service", "cli_command", "mcp_tool"}
+var archKinds = []string{"route", "client_call", "ipc_command", "ipc_call", "table", "dockerfile", "deploy_service", "cli_command", "mcp_tool", "external_system", identity.KindCompose}
 
 // buildComponents applies rows CM-A1, CM-R1, CK, CV and CD to the stored
 // facts.
@@ -327,6 +340,7 @@ func buildComponents(rd *reader, cfg config.Config) (*archModel, error) {
 			}
 		}
 	}
+	m.serviceComponents(component)
 	// CM-A1: each file to the nearest enclosing component directory, else
 	// the root (CM-R1).
 	for _, p := range m.files {
@@ -383,11 +397,78 @@ func buildComponents(rd *reader, cfg config.Config) (*archModel, error) {
 			reason := "files under no package manifest"
 			c.Reason = &reason
 		}
+		if c.State == componentService {
+			reason := "no package manifest; " + serviceWords(c.services) + " builds from this folder"
+			c.Reason = &reason
+		}
 		sort.Strings(c.Rows)
 	}
 	m.unmappedServices()
 	m.ingress()
 	return m, nil
+}
+
+// serviceComponents applies row CM-S1: the folder of a Compose service
+// as the identity layer stores it (compose_identity `folder`: the build
+// context, or the Dockerfile's folder when services share a context)
+// becomes a component when it holds stored files and no CM-M or CM-U1
+// component is at it or above it, so its files would otherwise fall to
+// the CM-R1 root. The repository root is never such a component (the
+// unassigned root stays what it is). It runs before CM-A1, so the folder's
+// files, routes and calls belong to the service.
+func (m *archModel) serviceComponents(component func(string) *archComponent) {
+	claimed := func(dir string) bool {
+		for {
+			if _, ok := m.components[dir]; ok {
+				return true
+			}
+			if dir == "." {
+				return false
+			}
+			dir = path.Dir(dir)
+		}
+	}
+	byFolder := map[string][]archService{}
+	for _, n := range m.nodesByKind[identity.KindCompose] {
+		folder, _ := n.Attributes["folder"].(string)
+		name, _ := n.Attributes["service"].(string)
+		if folder == "" || folder == "." || name == "" || claimed(folder) {
+			continue
+		}
+		byFolder[folder] = append(byFolder[folder], archService{name: name, file: n.File})
+	}
+	for folder, services := range byFolder {
+		prefix := folder + "/"
+		i := sort.SearchStrings(m.files, prefix)
+		if i == len(m.files) || !strings.HasPrefix(m.files[i], prefix) {
+			// A folder with no stored file has nothing to hold.
+			continue
+		}
+		tagRow("CM-S1")
+		sort.Slice(services, func(i, j int) bool {
+			if services[i].name != services[j].name {
+				return services[i].name < services[j].name
+			}
+			return services[i].file < services[j].file
+		})
+		c := component(folder)
+		c.State = componentService
+		c.services = services
+	}
+}
+
+// serviceWords names a CM-S1 component's services: "Compose service
+// payment (docker-compose.yaml)", several joined.
+func serviceWords(list []archService) string {
+	var parts []string
+	for _, s := range list {
+		parts = append(parts, s.name+" ("+s.file+")")
+	}
+	word := "Compose service "
+	if len(list) > 1 {
+		word = "Compose services "
+	}
+	return word + strings.Join(parts, ", ")
 }
 
 // componentName is the package names joined, else the directory.
@@ -399,6 +480,12 @@ func componentName(c *archComponent) string {
 		}
 	}
 	names = distinct(names)
+	if c.State == componentService {
+		for _, s := range c.services {
+			names = append(names, s.name)
+		}
+		return strings.Join(distinct(names), ", ")
+	}
 	switch {
 	case c.State == componentUnassigned:
 		return "unassigned"
@@ -525,6 +612,10 @@ func (m *archModel) kinds(c *archComponent, hashes map[string]string) {
 		// CK7 (review fix): the CM-R1 root holds files under no
 		// manifest; it is no package, so it is never folded (CV3).
 		add("CK7", kindUnassigned)
+	case len(c.Kinds) == 0 && c.State == componentService:
+		// CK12: a Compose service's folder whose code states no role is
+		// a deploy service, never a folded library.
+		add("CK12", kindDeployService)
 	case len(c.Kinds) == 0:
 		add("CKD", kindPackage)
 	}
@@ -759,17 +850,20 @@ type architectureResponse struct {
 	// ParseFailed counts the files the run could not parse (T074): the
 	// components, links and counts below miss their facts. Omitted when
 	// zero; GET /api/v0/unread lists the files.
-	ParseFailed int               `json:"parse_failed,omitempty"`
-	Components  []*archComponent  `json:"components"`
-	Links       []*archLink       `json:"links"`
-	Databases   []*archDatabase   `json:"databases"`
-	Stubs       []archStub        `json:"stubs"`
-	Ghosts      []archGhost       `json:"ghosts"`
-	Documents   []archDocuments   `json:"documents"`
-	Hidden      archHidden        `json:"hidden"`
-	NotDrawn    map[string]int    `json:"not_drawn"`
-	NotProven   []archNotProven   `json:"not_proven"`
-	Libraries   archLibrariesCard `json:"libraries"`
+	ParseFailed int              `json:"parse_failed,omitempty"`
+	Components  []*archComponent `json:"components"`
+	Links       []*archLink      `json:"links"`
+	Databases   []*archDatabase  `json:"databases"`
+	// ExternalSystems are the CE9 cards, one per external host; omitted
+	// when the repository's calls target none.
+	ExternalSystems []*archExternal   `json:"external_systems,omitempty"`
+	Stubs           []archStub        `json:"stubs"`
+	Ghosts          []archGhost       `json:"ghosts"`
+	Documents       []archDocuments   `json:"documents"`
+	Hidden          archHidden        `json:"hidden"`
+	NotDrawn        map[string]int    `json:"not_drawn"`
+	NotProven       []archNotProven   `json:"not_proven"`
+	Libraries       archLibrariesCard `json:"libraries"`
 	// FrameworksNotRead are the frameworks the manifests declare and no
 	// reader reads, counts only (T084, ADR 0095, rows FN-S1..FN-S5).
 	FrameworksNotRead archNotRead `json:"frameworks_not_read"`
@@ -847,7 +941,7 @@ func computeArchitecture(h *apiHandler, q url.Values) (readFunc, error) {
 			return nil, err
 		}
 		out := architectureResponse{Repository: h.opt.Repository, Index: indexOf(runs), Scope: scope, Manifests: m.manifests, Notice: m.notice,
-			Components: []*archComponent{}, Links: g.links, Databases: g.databases, Stubs: g.stubs, Ghosts: g.ghosts, Documents: g.documents,
+			Components: []*archComponent{}, Links: g.links, Databases: g.databases, ExternalSystems: g.externals, Stubs: g.stubs, Ghosts: g.ghosts, Documents: g.documents,
 			Hidden: archHidden{TestEdges: g.testEdges}, NotDrawn: g.notDrawn, NotProven: []archNotProven{}, Libraries: archLibrariesCard{Components: []string{}}}
 		if out.FrameworksNotRead, err = readNotRead(rd, out.Index, cfg.Tests, scope); err != nil {
 			return nil, err

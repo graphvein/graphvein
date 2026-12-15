@@ -11,7 +11,9 @@ describe("LinkAssumptions", () => {
     render(<LinkAssumptions list={[{ id: "user_declared_wrapper", text }]} />);
     const abbr = screen.getByText("declared wrapper");
     expect(abbr.getAttribute("title")).toBe(text);
-    expect(screen.getByTestId("link-assumptions").textContent).toBe("assumes declared wrapper");
+    // Row HR-36: a declaration links to its question, to change or remove it.
+    expect(screen.getByTestId("link-assumptions").textContent).toBe("assumes declared wrapper change or remove");
+    expect(screen.getByTestId("declared-change").getAttribute("href")).toBe("#/unread");
   });
   it("names a versioned documentation copy's assumption (T096 D)", () => {
     const text = "this call is in the documentation copy docs/versioned_docs/version-1.9.0 for version 1.9.0 (Docusaurus versioned docs): it is matched against today's routes, which that version's server may not have had";
