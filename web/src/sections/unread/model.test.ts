@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { parseUnread, unreadPath, type FileWithoutFacts, type UnreadPage } from "@/api/unread";
-import { cards, codeFilesNotRead, DOCUMENT_SCOPE_PRODUCTION, DOCUMENT_SCOPE_TESTS, fileGroups, filesNotReadText, NO_ROUTES, NO_ROUTES_IN_FILES_READ, NO_ROUTES_IN_FILES_READ_WITHOUT_ERRORS, pageText, parseUnreadParams, PATHS_COMPLETE, PATHS_COMPLETE_IN_FILES_READ, PATTERN_ONLY, pathsSentence, syntaxErrorsText, projectText, ROUTES_WITHHELD_TITLE, routePathsComplete, unplacedText, unreadHash } from "@/sections/unread/model";
+import { cards, codeFilesNotRead, DOCUMENT_SCOPE_PRODUCTION, DOCUMENT_SCOPE_TESTS, fileGroups, filesNotReadText, NO_ROUTES, NO_ROUTES_IN_FILES_READ, NO_ROUTES_IN_FILES_READ_WITHOUT_ERRORS, pageText, parseUnreadParams, PATHS_COMPLETE, PATHS_COMPLETE_IN_FILES_READ, PATTERN_ONLY, pathsSentence, REGISTRATIONS_NOT_STORED_TITLE, syntaxErrorsText, projectText, ROUTES_WITHHELD_TITLE, routePathsComplete, unplacedText, unreadHash } from "@/sections/unread/model";
 
 const COUNTS = {
   unplaced_routes: 85,
@@ -27,6 +27,7 @@ const COUNTS = {
   route_failures: 0,
   mounts_unresolved: 0,
   routes_withheld: 0,
+  registrations_not_stored: 0,
   files_records_dropped: 0,
   files_structure_outside_contract: 0,
 };
@@ -68,6 +69,7 @@ function page(): UnreadPage {
       failed: list([]),
       mounts_unresolved: list([]),
       routes_withheld: list([]),
+      registrations_not_stored: list([]),
       forms: 7,
       form_files_not_counted: 0,
     },
@@ -167,6 +169,9 @@ describe("couldn't-read model", () => {
         p.route_paths.routes_withheld = list([{ code: "route_mount_unresolved", file: "a.go", line: 90, ide: null, expression: 'ANY "/*" (another pattern of the ServeMux, ...)', message: "x" }]);
       },
       (p) => {
+        p.route_paths.registrations_not_stored = list([{ code: "route_registration_unread", file: "a.py", line: 12, ide: null, expression: '@router.websocket("/ws") (a websocket route: routes are HTTP routes in contract v1)', message: "x" }]);
+      },
+      (p) => {
         p.files.records_dropped = list([{ file: "a.go", line: null, ide: null, category: "code_with_reader" as const, stored: true, code: "extract_invalid_record", message: "bad", test: false }]);
       },
       (p) => {
@@ -204,6 +209,18 @@ describe("couldn't-read model", () => {
     expect(text).toContain(`${ROUTES_WITHHELD_TITLE} (1):`);
     expect(text).toContain('  - ANY "/*" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it) at webserver/router/router.go:90');
     expect(text).not.toContain("Mounts whose router is not known");
+  });
+
+  // T127 (row CR-46): registrations found but not stored as routes are
+  // counted and listed with their reasons.
+  it("lists registrations not stored as routes with their reasons", () => {
+    const c = cards({ ...COUNTS, registrations_not_stored: 2 });
+    expect(c[0]?.lines).toContain("2 registrations found but not stored as a route (the reason is listed)");
+    const p = page();
+    p.route_paths.registrations_not_stored = list([{ code: "route_registration_unread", file: "app/main.py", line: 12, ide: null, expression: '@router.websocket("/ws") (a websocket route: routes are HTTP routes in contract v1)', message: "m" }]);
+    const text = pageText(p).join("\n");
+    expect(text).toContain(`${REGISTRATIONS_NOT_STORED_TITLE} (1):`);
+    expect(text).toContain('  - @router.websocket("/ws") (a websocket route: routes are HTTP routes in contract v1) at app/main.py:12');
   });
 
   // JX-R2 B3: a code file not read (file_not_utf8) may hold routes, so the

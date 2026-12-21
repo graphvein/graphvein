@@ -130,13 +130,13 @@ func TestOutboundContract(t *testing.T) {
 			want = "evidence band"
 		case r.ID == RowDeclared || r.ID == RowDocumentation || r.ID == RowDeclaredExample:
 			want = "matcher tier"
-		case r.ID == RowDeclaredExternal || r.ID == RowDeclaredService:
+		case r.ID == RowDeclaredExternal || r.ID == RowDeclaredService || r.ID == RowDeclaredValue:
 			want = "declaration"
 		}
 		if confCell != want {
 			t.Errorf("%s: confidence cell %q, want %q", r.ID, confCell, want)
 		}
-		if r.ID == RowDeclared || r.ID == RowDocumentation || r.ID == RowDeclaredExample || r.ID == RowDeclaredExternal || r.ID == RowDeclaredService {
+		if r.ID == RowDeclared || r.ID == RowDocumentation || r.ID == RowDeclaredExample || r.ID == RowDeclaredExternal || r.ID == RowDeclaredService || r.ID == RowDeclaredValue {
 			continue
 		}
 		head, cond, _ := strings.Cut(assumeCell, "(")

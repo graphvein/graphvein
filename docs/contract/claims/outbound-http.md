@@ -12,7 +12,7 @@ SI-5, SI-16, SI-11 (`helm_not_evaluable` only), SI-14, SI-15, SI-E1, SI-E2
 and SI-6 (`identity.Model.Resolve`, asked by the language passes through
 `identity.Resolver`); the secret classifier is `outbound.ClassifyValue`
 and `outbound.Shown`, the public host test `outbound.PublicHost`, one
-implementation for every pass. The Go rows (OB-GO1 to OB-GO4, OB-GO6, with
+implementation for every pass. The Go rows (OB-GO1 to OB-GO6, with
 OB-A and OB-E3) are implemented by the Go outbound pass
 (`internal/extract/outboundgo`, extractors-69), which asks the identity
 layer for every base: a placed call is matched by method and path only
@@ -33,7 +33,10 @@ PL-L8 across members from the project's deployment files (a project-level
 Compose file, or a member's Compose file building a sibling's checkout).
 The Go and Python passes apply the declarations of graphvein.yaml (rows
 SI-D, SI-D2 and SI-D3, section "Declarations"); the Rust and TypeScript
-server-side passes apply SI-D and SI-D3. The Rust rows (OB-RS1 to OB-RS6, with
+server-side passes apply SI-D and SI-D3. Every server-side pass applies
+SI-D4 (a declared base value with a host, T123) through
+`identity.Model.DeclaredValue`, the same code the Help panel's preview
+runs. The Rust rows (OB-RS1 to OB-RS6, with
 OB-A and OB-E4) are implemented by the Rust outbound pass
 (`internal/extract/outboundrs`, extractors-69), which proves every crate
 with the Rust module resolver and uses the same identity layer, linker,
@@ -151,6 +154,7 @@ not known). Added attributes:
 | `client_expression` | OB-GO2 | the receiver of the `Do` that sends a request when no row proves it a client (reason `client_not_read`: an oauth2 client, an interface) |
 | `gateway_route` | OB-GO6 | `{row, route, pattern, strip_prefix, forwarded_prefix}`: the route a reverse proxy is mounted on (the gateway route of an inferred hop), its incoming prefix, the literal `http.StripPrefix` prefix or null, and the outgoing prefix |
 | `declared_base` | SI-D, SI-D2, SI-D3 | the base key a `clients.external_bases`, `clients.example_bases` or `clients.service_bases` declaration names |
+| `declared_env_base` | SI-D4 | `{expression, environment, value}` of the `clients.env_bases` declaration that names the call's base expression, whether or not it placed the call |
 | `declared_service` | SI-D3 | the `clients.service_bases` value of the declared base: `compose:<service>`, `kubernetes:<namespace>/<name>` or `member:<repository>` |
 | `declared_request_helper` | declarations | the declared request helper (`clients.request_helpers`) a call's URL is read through: on the helper's own request (status `wrapper`) and on each call it makes, with `request_helper_call_sites` on the helper's own request |
 | `server_side` | OB-TS5 | the evidence that a TypeScript or JavaScript call runs in Node.js: `node_library`, `route_file`, `use_server` or `import_graph` |
@@ -250,7 +254,7 @@ the declaration is read. `<verb>` is one of `Get`, `Head`, `Post`,
 | OB-GO2 | v1 | `req, err := http.NewRequest(m, url, body)` or `http.NewRequestWithContext(ctx, m, url, body)`, `req` a local stored only there and never addressed, sent in the same function by `x.Do(req)` with `x` an `*http.Client` value | `call:http.NewRequest`, `call:http.NewRequestWithContext`, `call:Client.Do` | one call at the `NewRequest` site; the method from `http.MethodX`, a literal or a constant (an empty method is GET); any other method keeps the call with a dynamic method and its path | the request not stored to one local (`request_not_stored`), stored again (`request_reassigned`, except a request built once in every arm of one exhaustive `if`/`else` or `switch` over literal cases and sent after it: one call per arm, attribute `branch`, SI-V19), not sent (`request_not_sent`) or sent inside the branch statement: OB-U; passed to a function or method of the module instead (`helper`) or sent by a receiver not proven (`client_expression`): an unplaced call (reasons `request_passed_to_helper`, `client_not_read`), never resolved or linked, so that the Help panel can ask which client sends it |
 | OB-GO3 | v1 | `c.<verb>(url, ...)` with `c` an `*http.Client` value | `call:Client.<verb>`, `type:http.Client` | as OB-GO1 | a receiver type not proven: OB-U |
 | OB-GO4 | v1 | the URL argument: a literal, `+`, a constant of the package or of a module package, a local stored once, a package-level var stored only by its declaration (every file of the package read), `fmt.Sprintf` with a literal format whose verbs are `%s`, `%v` and `%d`, `url.JoinPath(base, elem...)` stored as `u, err := ...` | `format:fmt.Sprintf`, `join:net/url` | the OB-A rows: `%s` and `%v` give the argument's value, `%d` and any value not read give `{}` in the path; `url.JoinPath` joins as net/url does (the standard library joins a literal base; elements below an unread base are joined as JoinPath joins them, checked by the net/url oracle) | another verb, a flag, a width, an argument index, `%%` aside: OB-A6; an element with a `.` or `..` segment below an unread base: OB-A6; `url.Parse(...).ResolveReference`, `(*URL).JoinPath`: OB-A6 |
-| OB-GO5 | later | a method on a struct whose field holds the base assigned from a constructor parameter, forwarding a path parameter (an SDK built with its server) | `call:go_wrapper` | a wrapper whose invocations are the calls, linked in the repository only through the self rule | - |
+| OB-GO5 | v1 | a wrapper (T126): a method of a module struct whose one OB-GO2 request, sent in the method, is built from `u.String()` with `u := c.F.JoinPath(p)` stored once (only its query or fragment fields stored, never passed on; T126 review 2: never written through a pointer `*u = v`, its fields' addresses `&u.F` never taken, and never read as a whole value: copied, returned, sent or put in a literal) or `c.F.JoinPath(p).String()` written in place, `c` the receiver, `F` a field declared `*url.URL`, `p` a parameter the method never writes or addresses, and the method a method the rows read or another such parameter; a method that passes its own unwritten parameter as the path to a wrapper on its receiver (and a method or forwarded method parameter), up to three levels; invoked as `c.M(..)` on the receiver of a method of the same type in the same file | `call:go_wrapper` | the wrapper's own request: status `wrapper` (no template); each invocation whose path argument is not forwarded: one `client_call` at the invocation, attribute `wrapper` (the method invoked), method from the wrapper or the argument, `url_expression` `c.F.JoinPath(<arg>)`, the path the argument gives (OB-A rows) joined below the base as net/url joins it (checked by the net/url oracle on synthetic bases), the base row OB-A7 (`base: unresolved`, `base_expression` `c.F`, never placed by its path) | the parameter written or addressed, a URL local stored again, passed on or with a path field stored, a field of another type, a request not sent in the method, a call in a function literal, `ResolveReference`, string concatenation or `fmt.Sprintf` with the field, a wrapper and its invocations in different files, an invocation on a value other than the receiver: the inner site stays an OB-GO2 call (OB-A6); a joined path holding a `.` or `..` segment, or one net/url escapes or unescapes (a space, `?`, `#`, `%`): OB-A6 at the invocation |
 | OB-GO6 | v1 | `p := httputil.NewSingleHostReverseProxy(t)` with `t, err := url.Parse(x)` stored once (`x` a literal `http`/`https` URL without query or fragment, or an environment read), `p` stored once and its `Director` and `Rewrite` never set, mounted in the same function by one `Handle(pattern, p)` or `Handle(pattern, http.StripPrefix(lit, p))` call that the Go route linker reads as a route | `library:net/http/httputil`, `call:httputil.NewSingleHostReverseProxy`, `join:httputil` | one `client_call` (method any) with `gateway_route`: the route is the gateway route of an inferred hop; the forwarded path is the target's path joined to the incoming path (after the literal prefix is stripped) with exactly one slash, as the library joins them (checked by the httputil oracle); the incoming path is never stripped otherwise | a `ReverseProxy` literal, another `Director` or `Rewrite`, a target not read, a mount not read or not one route, a prefix the pattern does not start with: OB-U (`proxy_*` forms) |
 
 The forms OB-U counts for a Go file (rows OB-GO2 and OB-GO6, a dot import)
@@ -367,6 +371,7 @@ links nothing).
 | SI-D | v1 | the call's base key (`base_env`, else the base expression, else its literal origin) is listed in graphvein.yaml's `clients.external_bases` and no SI row below places the call (it would be SI-6) | `identity:declared_external` | the external system the key names, declared by you: status `external`, `external_host` the key's host (an origin key) or the key itself, a `calls_external` edge to the `external_system` record of that host (the SI-E1 record of the same host) or of the key (`declared_base` set), `declared_base` on the call, assumption `user_declared_external_base` | declaration | - | - |
 | SI-D2 | v1 | the call's base key is listed in graphvein.yaml's `clients.example_bases` (and not in `clients.external_bases`) and no SI row below places the call | `identity:declared_example` | a documentation example of the repository itself, declared by you: SI-7's in-repository rules for the same form, `declared_base` on the call, every link naming `user_declared_example_base` (confidence the lower of the matcher's and 0.9) | matcher tier | - | - |
 | SI-D3 | v1 | the call's base key is listed in graphvein.yaml's `clients.service_bases` (and in neither `clients.external_bases` nor `clients.example_bases`) and no SI row below places the call | `identity:declared_service`, `reason:declared_member` | the project's own service declared by you: for `compose:<s>` the one folder the Compose service `s` builds from (in any Compose project of the repository; several folders: SI-6 `identity_ambiguous`), for `kubernetes:<ns>/<name>` the folder the Service's workload image joins to as for SI-16; the call is linked by PL-L8 inside the repository to that folder's routes; for `member:<repository>` the call stays `unplaced` with reason `declared_member` and the project pass links it to that member's routes (PL-L9); `declared_base` and `declared_service` on the call, every link naming `user_declared_service_base` (0.9 at most) | declaration | - | a service the files do not hold: SI-6 `host_not_a_service`; a service without a folder: SI-6 `service_folder_unknown` |
+| SI-D4 | v1 | the call's whole base expression (row OB-A4 or OB-A7, not a composed authority) is a `clients.env_bases` declaration whose used value is an http(s) URL with a host (no user information, query or fragment), no base key declaration of SI-D to SI-D3 names the call, and no SI row below places it | `identity:declared_value` | the value's host and port placed as a literal origin of the caller's file is by the rows below (Compose and Kubernetes names, a gateway hop, SI-14 and SI-15 for a local host, an external host), the value's path joined before the call's path; a placed call is linked by PL-L8 only to that endpoint's routes, never by its path alone; an external host is an `external_system` record with an inferred `calls_external` edge; `declared_env_base` on the call, every record naming `user_declared_env_base` first, then the sets of the row that placed the host (0.9 at most). A value without a host (a path) places no server-side call: the call keeps its own row and reason, with `declared_env_base` naming the declaration (Help: "declared but not placed") | declaration | `user_declared_env_base` and the placing row's sets | a host the rows below leave unplaced: the call stays `unplaced` with that row's reason (for example `local_port_not_unique`, `localhost_in_container`) |
 | SI-G1 | v1 | the host, identified by a later SI row, names an nginx gateway service whose configuration the audited nginx rules read (the files its Dockerfile copies and its Compose bind mounts put under `/etc/nginx`, the image's own `nginx.conf` and `conf.d/default.conf` where nothing replaces them, `include` resolved, `templates/*.template` rendered by the image's template step): `server` selection by port and Host (exact, wildcard, regular expression, default server), `location` selection in nginx's matching order (exact `=`, the trailing-slash redirect, longest prefix, `^~`), and `proxy_pass` to a literal host or an `upstream` group with or without a URI part (the replaced prefix) | `gateway:nginx` | the service the matched location passes to, placed by SI-1 on the gateway's Compose files, with the path nginx sends it | evidence band | SI-V9 (SI-V20 when the configuration is rendered from a template, SI-V19 when an if or a switch over literal cases picks the URL; and the sets of the row that identified the gateway and of the upstream's placement) | a form the audit does not read in the selected server or location (`rewrite`, `if`, server-level `return`, regular expression or predicate locations, nested locations, variables in `proxy_pass`, a replaced URI holding `//`, `include` of a file not read, a path that is not normalised, a custom entrypoint or command, a mount outside the repository), an upstream group of several services, a route nginx answers itself (static files, `return`, the 301 redirect, 404): SI-G4 with the form named |
 | SI-G2 | v1 | as SI-G1 for a Traefik gateway, through the routers of the Docker provider (container labels of the Compose services, after Compose interpolation; `deploy.labels` only with the Swarm provider) and of the file provider (YAML files the gateway mounts) as the static configuration in its command enables them: `Path`, `PathPrefix`, `Host` rules with `&&`, `\|\|` and parentheses, priorities (rule length or the `priority` label), entry points by port, the `stripPrefix`, `addPrefix` and `replacePath` middlewares in order, services with a `loadbalancer.server.port` label or one server URL | `gateway:traefik` | the service of the matched router, with the path after its middlewares | evidence band | SI-V9 (SI-V20 when the configuration is rendered from a template, SI-V19 when an if or a switch over literal cases picks the URL; and the sets of the row that identified the gateway and of the upstream's placement) | a rule matcher, negation, middleware, provider or service form the audit does not read (`PathRegexp`, `HostRegexp`, `Header`, `Method`, `!`, `ruleSyntax`, `stripPrefixRegex`, `replacePathRegex`, a service port the labels do not give, another provider, TCP routers, a static configuration file), a router of equal priority, a redirect middleware (it answers): SI-G4 with the form named |
 | SI-G3 | v1 | as SI-G1 for an Envoy gateway with a static bootstrap configuration (the file its command loads, copied or mounted, or rendered by an `envsubst` step of its Dockerfile entrypoint from values of its Compose environment): the listener on the call's port, virtual host by domain order, the first route whose `prefix`, `path` or `path_separated_prefix` match (with `case_sensitive`) takes the path, `prefix_rewrite`, and a static cluster's endpoint addresses | `gateway:envoy` | the service of the matched cluster, with the rewritten path | evidence band | SI-V9 (SI-V20 when the configuration is rendered from a template, SI-V19 when an if or a switch over literal cases picks the URL; and the sets of the row that identified the gateway and of the upstream's placement) | dynamic configuration (xDS, RDS, file-based `dynamic_resources`), an HTTP filter that can reroute, several filter chains, a match or rewrite the audit does not read (`safe_regex`, header and query conditions, `regex_rewrite`, `cluster_header`, `weighted_clusters`, a rewrite to `//`), a cluster with an endpoint not read, a redirect or direct response (it answers): SI-G4 with the form named |
@@ -400,8 +405,11 @@ One row per inferred SI row (the family) and assumption set its links can
 name (for the fact row SI-E1, only the branch set SI-V19, under which its
 edge is inferred), and the branch row OB-A9 with SI-V19; a gateway hop and a resolved external host also take the
 entries of the row that identified the host. Band and confidence follow from the
-counts by the evidence band rule; no link has been adjudicated yet, so
-every set starts unchecked. An adjudication changes only the counts.
+counts by the evidence band rule; a set starts unchecked, and an
+adjudication changes only the counts. Adjudicated so far: 9 SI-5 links
+of one public repository, each naming SI-V5, SI-V15 and SI-V17, all
+right ("limited evidence: checked on 9 claims", the Wilson lower bound
+0.70 capped at 0.6); every other set is unchecked.
 
 | row | set | adjudicated | wrong | band | confidence |
 |---|---|---|---|---|---|
@@ -463,9 +471,9 @@ every set starts unchecked. An adjudication changes only the counts.
 | SI-3 | SI-V7 | 0 | 0 | unchecked | 0.30 |
 | SI-3 | SI-V8 | 0 | 0 | unchecked | 0.30 |
 | SI-3 | SI-V19 | 0 | 0 | unchecked | 0.30 |
-| SI-5 | SI-V5 | 0 | 0 | unchecked | 0.30 |
-| SI-5 | SI-V17 | 0 | 0 | unchecked | 0.30 |
-| SI-5 | SI-V15 | 0 | 0 | unchecked | 0.30 |
+| SI-5 | SI-V5 | 9 | 0 | limited | 0.60 |
+| SI-5 | SI-V17 | 9 | 0 | limited | 0.60 |
+| SI-5 | SI-V15 | 9 | 0 | limited | 0.60 |
 | SI-5 | SI-V16 | 0 | 0 | unchecked | 0.30 |
 | SI-5 | SI-V7 | 0 | 0 | unchecked | 0.30 |
 | SI-5 | SI-V8 | 0 | 0 | unchecked | 0.30 |
@@ -528,7 +536,9 @@ every set starts unchecked. An adjudication changes only the counts.
 
 SI-V1 to SI-V10 and SI-V14 to SI-V16 are approved (2026-12-13), SI-V13 was
 given with the decision on templates, SI-V17 (the image join of reading
-row KS-6, named on every SI-5 and SI-16 link) and SI-V19 (the branch rule
+row KS-6, named on every SI-5 and SI-16 link; widened by the developer on
+2026-12-15: `<source>` is the Compose file, or the skaffold.yaml or build
+script and line of rows KS-19 and KS-20) and SI-V19 (the branch rule
 of 2026-12-13, shared by every language pass and row OB-A9) and SI-V18
 (local hosts, rows SI-14 and SI-15) are approved (2026-12-14); SI-V11 and
 SI-V12 are proposed, derived from the approved texts. SI-V20 (a gateway
@@ -560,7 +570,7 @@ same id.
 | SI-V14 | v1 | `the environment variable <X> has the value Dockerfile <path> sets for service <caller> (<value>), naming service <s>, as Compose sets none` |
 | SI-V15 | v1 | `the caller runs in the namespace of Kubernetes Service <s> (<namespace>), so its bare name resolves to it` |
 | SI-V16 | v1 | `Kubernetes Service <s> existed when the caller's Pod started, so Kubernetes set <X>` |
-| SI-V17 | v1 | `the image <image> that Kubernetes workload <w> runs is the one Compose builds from <folder>` |
+| SI-V17 | v1 | `the image <image> that Kubernetes workload <w> runs is the one <source> builds from <folder>` |
 | SI-V18 | v1 | `port <p> on <host> is served by service <s>, which listens on it per <source>, and no other program on that machine uses it` |
 | SI-V19 | v1 | `the branch at <file:line> that picks <target> runs on some executions` |
 | SI-V20 | v1 | `the template <template> is rendered with <values> before gateway <g> starts` |
@@ -689,6 +699,19 @@ gives a suggested target.
   SI-D3) and linked to its folder's routes, or, for a member, linked by
   the project pass (PL-L9). The Go, Python, Rust and TypeScript server-side
   passes apply it, and SI-D, as the Go and Python passes do.
+- **`clients.env_bases`** (ADR 0108, written by the environment base kind):
+  the value a base expression holds. For a server-side call it is a
+  statement about the host and port the call reaches (row SI-D4, T123): a
+  value with an http(s) host places the call whose whole base expression
+  it names as a literal origin of that host and port is placed, and the
+  call is linked only to the routes of that endpoint; a value without a
+  host places no server-side call (the call keeps its reason and
+  `declared_env_base`, listed "declared but not placed" by the Help kind).
+  A server-side call is never linked by the path part of the value. The
+  client call pass keeps the released rule for browser calls (rows HR-22
+  and HR-23 of [help-read-more.md](help-read-more.md)); it no longer
+  applies a declaration to a call the TypeScript server-side pass takes,
+  which reads the call as written and applies SI-D4 instead.
 - **`clients.request_helpers`**: helpers the user declared send what they
   are given. A Go helper a request is passed to (reason
   `request_passed_to_helper`, named as the `helper` attribute names it):
@@ -705,8 +728,8 @@ gives a suggested target.
   bare `*` or `*args` binds by keyword only, one before `/` by position
   only) or whose line is
   not readable from the text the index read is not followed.
-- Every record a declaration makes carries `declared_base` or
-  `declared_request_helper` and is labelled "declared by you" (inferred:
+- Every record a declaration makes carries `declared_base`,
+  `declared_env_base` or `declared_request_helper` and is labelled "declared by you" (inferred:
   the user's statement, not proven by the repository). A declaration that
   matches no call of the index is listed as not used by the Help kind.
   The declarations are index inputs: a changed list re-links (the Python
@@ -768,7 +791,7 @@ identity rows the identity pass answers (SI-G4, SI-1 to SI-3, SI-5, SI-8 to
 SI-13, SI-E1, SI-E2, SI-6) in one robot-shop-shaped repository with two
 Compose projects, env files (committed, local, a template), Dockerfiles,
 Kubernetes manifests and a Helm chart, with planted secrets that no output
-may hold. `outbound-go` (OB-GO1 to OB-GO4, OB-GO6, OB-A1 and OB-A3 to
+may hold. `outbound-go` (OB-GO1 to OB-GO6, OB-A1 and OB-A3 to
 OB-A7, OB-E3, SI-E1, SI-6, OB-U) has its golden. `outbound-rust` (golden
 `outbound-rust.golden.json`): OB-RS1 to OB-RS6, OB-E4, OB-A1, OB-A3,
 OB-A4, OB-A6, OB-A7, OB-A9 and OB-U in a two-service Compose project of

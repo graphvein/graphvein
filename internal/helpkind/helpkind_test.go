@@ -40,6 +40,11 @@ func TestEnvVariables(t *testing.T) {
 	if !reflect.DeepEqual(got, []string{"API", "VITE_X", "Y", "Z"}) {
 		t.Errorf("%v", got)
 	}
+	// Go (os.Getenv, os.LookupEnv) and Rust (env::var, env::var_os, env!).
+	got = EnvVariables(`os.Getenv("A") + os.LookupEnv("B") + std::env::var("C") + env::var_os("D") + env!("E")`)
+	if !reflect.DeepEqual(got, []string{"A", "B", "C", "D", "E"}) {
+		t.Errorf("%v", got)
+	}
 }
 
 func TestBuildRowsHidesSecrets(t *testing.T) {

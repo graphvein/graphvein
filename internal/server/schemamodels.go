@@ -770,6 +770,12 @@ func modelListMarker(set string) string {
 	return "; the table list of model group " + set + " may be incomplete"
 }
 
+// sqlalchemyMarker ends every diagnostic of the SQLAlchemy model front end
+// (internal/extract/models/sqlalchemy DiagnosticMarker; a test keeps the
+// two equal): the SQLModel group, which takes every Python file's
+// schema_model_ diagnostics, leaves those out (T101).
+const sqlalchemyMarker = " [SQLAlchemy front end]"
+
 // modelDiagnosticCount reads the count of a schema_model_unread or
 // schema_model_core_tables message ("<file>: <n> ..."). A message about
 // one declaration ("<file>:<line>: ...", the TypeScript linkers' form)
@@ -883,7 +889,10 @@ func modelGroupState(s *schemaSet, tables []contract.Node, diagnostics, unfiled 
 	for _, d := range diagnostics {
 		py := strings.HasSuffix(d.File, ".py")
 		listed := !sqlmodel && marker != "" && strings.HasSuffix(d.Message, marker)
-		mine := sqlmodel && py && strings.HasPrefix(d.Code, "schema_model_") || files[d.File] != nil && strings.HasPrefix(d.Code, "schema_") || listed && strings.HasPrefix(d.Code, "schema_")
+		// The SQLAlchemy front end's diagnostics (T101) are Python files'
+		// schema_model_ diagnostics too, but never the SQLModel group's.
+		other := strings.HasSuffix(d.Message, sqlalchemyMarker)
+		mine := sqlmodel && py && !other && strings.HasPrefix(d.Code, "schema_model_") || files[d.File] != nil && strings.HasPrefix(d.Code, "schema_") || listed && strings.HasPrefix(d.Code, "schema_")
 		if !mine {
 			continue
 		}

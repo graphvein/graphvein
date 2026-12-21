@@ -142,7 +142,7 @@ export function describeActive(state: EditorState): Active {
     warnings.push("Not verified: custom link_template from graphvein.yaml, not verified by Graphvein");
     return {
       name,
-      mark: { kind: "custom", letters: name.slice(0, 2) },
+      mark: { kind: "custom" },
       marker: "repo",
       badge: "warn",
       words: `${name}, the repository default from graphvein.yaml`,
@@ -338,7 +338,7 @@ function options(state: EditorState): Option[] {
   } else if (repo.custom || repo.editor === null) {
     repoName = repo.label?.replace(/^Open in /, "") ?? "custom link";
     repoNote = "graphvein.yaml link_template; not verified by Graphvein";
-    repoMark = { kind: "custom", letters: repoName.slice(0, 2) };
+    repoMark = { kind: "custom" };
   } else {
     repoName = editorName(state, repo.editor, repo.label);
     repoNote = repo.source === "builtin" ? "Graphvein's default; graphvein.yaml sets no editor" : `graphvein.yaml ide: ${repo.editor}`;

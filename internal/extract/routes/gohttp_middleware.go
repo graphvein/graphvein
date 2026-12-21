@@ -447,7 +447,7 @@ func (l *goLinker) edgePoints(e goEdge, child string) []goEdgePoint {
 			continue
 		}
 		ep := goEdgePoint{point: goPoint{rec: c.at.rec, span: c.call.Span}}
-		if (c.kind == "mux" || c.kind == "muxchi") && c.value != nil && c.value.Kind == facts.GoCall {
+		if goMuxComposition(c.kind) && c.value != nil && c.value.Kind == facts.GoCall {
 			if _, _, _, wrapper := l.wrapperCall(c.at, c.value); wrapper {
 				tagShape("SH-S18/served-wrapper")
 				ep.unknown = append(ep.unknown, goMWUnknown{reason: "the router is mounted through a wrapper that may run first", expression: goArgText(*c.value), file: c.at.rec.file, span: c.call.Span})

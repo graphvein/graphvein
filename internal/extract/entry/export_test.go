@@ -25,3 +25,13 @@ func SetTSTrace(f func(string)) { tsTrace = f }
 
 // TSBuiltinRows exposes the rows of closed list 3b (pass_typescript_shape.go).
 func TSBuiltinRows() []string { return tsBuiltinRows }
+
+// GoRangeSwitchAudit returns the forms and dispositions of the range and
+// switch audit (T126 class 3b).
+func GoRangeSwitchAudit() [][2]string {
+	var out [][2]string
+	for _, f := range goRangeSwitchAudit {
+		out = append(out, [2]string{f.form, f.disposition})
+	}
+	return out
+}

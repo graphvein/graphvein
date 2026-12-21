@@ -84,7 +84,7 @@ describe("guards for the T018f fields", () => {
   it("reads model groups, rests_on, overlaps and opaque sites from /sets", () => {
     const s = setsGolden("models");
     const models = s.sets.find((g) => g.source === "models");
-    expect(models?.files?.length).toBe(9);
+    expect(models?.files?.length).toBe(8);
     expect(models?.rests_on).toEqual(["V1", "V4", "V6", "V7"]);
     expect(models?.tables_by_scope).toEqual({ production: 19, test: 0 });
     const team = s.sets[0]?.tables[0];
@@ -409,7 +409,7 @@ describe("model groups", () => {
     expect(screen.getByTestId("tab-migrations").textContent).toContain("Model files");
     fireEvent.click(screen.getByTestId("tab-migrations"));
     const files = await screen.findAllByTestId("model-file");
-    expect(files).toHaveLength(9);
+    expect(files).toHaveLength(8);
   });
 
   it("Include tests governs test-scope model tables per table (O3)", () => {
@@ -453,12 +453,12 @@ describe("the Assumptions tab", () => {
     // T019b part 2: the code-to-table assumptions (TA-V ids) are a third source.
     // Model rows are listed per tool after the shared Models assumptions,
     // each tool with its own default row D (T018g6 Revision 3 addendum 3).
-    expect(within(tab).getAllByTestId("assumption-source").map((x) => x.getAttribute("data-source"))).toEqual(["migrations", "models", "models/diesel", "models/drizzle", "models/gorm", "models/prisma", "models/sequelize", "models/sqlmodel", "models/supabase_types", "models/typeorm", "table_access"]);
+    expect(within(tab).getAllByTestId("assumption-source").map((x) => x.getAttribute("data-source"))).toEqual(["migrations", "models", "models/diesel", "models/drizzle", "models/gorm", "models/prisma", "models/sequelize", "models/sqlalchemy", "models/sqlmodel", "models/supabase_types", "models/typeorm", "table_access"]);
     expect(within(tab).getByRole("heading", { name: "Models: typeorm contract" })).toBeTruthy();
     const dRows = within(tab).getAllByTestId("contract-row").filter((r) => r.getAttribute("data-entry")?.startsWith("row:models/") === true && r.getAttribute("data-entry")?.endsWith(":D") === true);
-    expect(dRows.map((r) => r.getAttribute("data-entry"))).toEqual(["row:models/diesel:D", "row:models/drizzle:D", "row:models/gorm:D", "row:models/prisma:D", "row:models/sequelize:D", "row:models/sqlmodel:D", "row:models/supabase_types:D", "row:models/typeorm:D"]);
-    expect(dRows[7]?.textContent).toContain("typeorm");
-    expect(dRows[5]?.textContent).not.toContain("typeorm");
+    expect(dRows.map((r) => r.getAttribute("data-entry"))).toEqual(["row:models/diesel:D", "row:models/drizzle:D", "row:models/gorm:D", "row:models/prisma:D", "row:models/sequelize:D", "row:models/sqlalchemy:D", "row:models/sqlmodel:D", "row:models/supabase_types:D", "row:models/typeorm:D"]);
+    expect(dRows[8]?.textContent).toContain("typeorm");
+    expect(dRows[6]?.textContent).not.toContain("typeorm");
     expect(within(tab).getByRole("heading", { name: "Code to tables" })).toBeTruthy();
     // The table list stays beside the tab.
     expect(screen.getByTestId("table-list-rows")).toBeTruthy();

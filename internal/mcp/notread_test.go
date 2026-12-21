@@ -25,7 +25,7 @@ func TestOverviewFrameworksNotRead(t *testing.T) {
 		summary, _ := env["summary"].(map[string]any)
 		fnr, _ := summary["frameworks_not_read"].(map[string]any)
 		list, _ := fnr["frameworks"].([]any)
-		if known, _ := fnr["known"].(bool); !known || len(list) != 10 {
+		if known, _ := fnr["known"].(bool); !known || len(list) != 18 {
 			t.Fatalf("frameworks_not_read %v", fnr)
 		}
 		found := false
@@ -34,7 +34,7 @@ func TestOverviewFrameworksNotRead(t *testing.T) {
 			if m["kind"] == "frameworks_not_read" {
 				found = true
 				text, _ := m["text"].(string)
-				if !strings.HasPrefix(text, "10 frameworks declared") || !strings.Contains(text, "does not say they are used") {
+				if !strings.HasPrefix(text, "18 frameworks declared") || !strings.Contains(text, "does not say they are used") {
 					t.Errorf("unknown text %q", text)
 				}
 			}

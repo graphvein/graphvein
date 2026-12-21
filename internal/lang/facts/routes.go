@@ -234,8 +234,12 @@ type RouteBinding struct {
 	// that needs a const binding (a Supabase client, row SB-K1 of
 	// docs/extract/table-access.md) can refuse it; Async marks an async
 	// function declaration, whose call yields a promise.
-	Mutable        bool `json:",omitempty"`
-	Async          bool `json:",omitempty"`
+	Mutable bool `json:",omitempty"`
+	Async   bool `json:",omitempty"`
+	// Generator marks a generator function declaration (async or not):
+	// its call yields a generator object, never its return value (an
+	// Express router factory, row EF-1 of docs/extract/routes.md).
+	Generator      bool `json:",omitempty"`
 	Module, Export string
 	// MemberWritten marks an import binding (Module set) of the URL
 	// scopes whose member this module writes, assigns through
@@ -254,6 +258,36 @@ type RouteBinding struct {
 	// export's name.
 	ImportAliased []MemberPath `json:",omitempty"`
 	Evaluation    *URLBinding  `json:",omitempty"`
+	// Pattern is the property a `const` object pattern of one declarator
+	// binds this name to (row DO-1 of docs/extract/clients.md,
+	// "Destructured options wrappers (T125 DO)"): `const { method = 'GET' }
+	// = options || {}`. Evaluation stays nil, so every other reader keeps
+	// treating the name as an opaque pattern binding (row CP-7).
+	Pattern *PatternProperty `json:",omitempty"`
+}
+
+// PatternProperty is a name bound by a shorthand element of a `const`
+// object pattern whose every element is a shorthand name with or without
+// a default: the property Key of Source (the declarator's initializer),
+// replaced by Default when that property is undefined.
+type PatternProperty struct {
+	Source  RouteExpr
+	Key     string
+	Default *RouteExpr `json:",omitempty"`
+}
+
+// URLMemberWrite is an assignment statement `O.Key = Value` (or `O[KeyExpr]
+// = Value`) of a built object (URLBinding.Built, rows DO-2 to DO-4): Scope
+// is the URL scope of the statement, Guards the conditions of the `if`
+// statements (without `else`) it sits in, outermost first, Offset its
+// start.
+type URLMemberWrite struct {
+	Key     string     `json:",omitempty"`
+	KeyExpr *RouteExpr `json:",omitempty"`
+	Value   RouteExpr
+	Guards  []RouteExpr `json:",omitempty"`
+	Scope   int
+	Offset  int
 }
 
 // RouteScope separates anonymous and block bindings without changing identities.
@@ -377,6 +411,19 @@ type URLBinding struct {
 	// primitive form excepted); ContentEscaped does not count these
 	// references.
 	InitBody bool `json:",omitempty"`
+	// Built marks a `const` of one identifier declarator initialised with
+	// an object literal whose every reference, other than its
+	// declaration, lies in the function that declares it and is an
+	// assignment statement `O.k = v` or `O[k] = v` at the function body's
+	// level or inside `if` statements without `else` (BuiltWrites, in
+	// source order), the init argument of a direct fetch (BuiltFetches)
+	// or the right side of such an assignment statement to another object
+	// (BuiltValues): rows DO-2 to DO-4 of docs/extract/clients.md read
+	// the object the fetch receives from it.
+	Built        bool             `json:",omitempty"`
+	BuiltWrites  []URLMemberWrite `json:",omitempty"`
+	BuiltFetches int              `json:",omitempty"`
+	BuiltValues  int              `json:",omitempty"`
 }
 
 // URLWrite is one appending write of an Incremental binding (row QM-1):

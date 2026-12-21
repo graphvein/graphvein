@@ -1,6 +1,6 @@
 // Package ranged is the "ranged" program: stores to Hidden and Run through
-// a range variable (R2): every command of this module has hidden and its
-// handler unknown.
+// a range variable over a command table (R2, ECB-K4): x and y have hidden
+// and their handlers unknown; the root is not written.
 package ranged
 
 import "github.com/spf13/cobra"

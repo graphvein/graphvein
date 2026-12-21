@@ -338,3 +338,21 @@ func TestColumnTypeChainAlias(t *testing.T) {
 		t.Fatalf("data has no K1b reason: %v", data.Attributes)
 	}
 }
+
+// TestPartialIndexNotClaimed checks row TA2's partial index refusal: an
+// Index carrying a <dialect>_where keyword holds only for the rows its
+// predicate selects, so it is not claimed and the constraint set is
+// partial; another dialect option keeps the index.
+func TestPartialIndexNotClaimed(t *testing.T) {
+	src := header + "from sqlalchemy import Index, text\n" +
+		"class Live(SQLModel, table=True):\n    __table_args__ = (Index(\"ix_live_email\", \"email\", unique=True, postgresql_where=text(\"gone IS NULL\")), Index(\"ix_live_name\", \"name\", postgresql_using=\"btree\"))\n    id: int = Field(primary_key=True)\n    email: str\n    name: str\n    gone: int | None = None\n"
+	nodes, _, _ := linkSources(t, map[string]string{"m.py": src})
+	live, ok := nodeByID(nodes, "table:m.py#Live")
+	if !ok {
+		t.Fatal("table Live missing")
+	}
+	ix, _ := live.Attributes["indexes"].([]map[string]any)
+	if len(ix) != 1 || ix[0]["name"] != "ix_live_name" || live.Attributes["constraint_set"] != "partial" {
+		t.Fatalf("Live: indexes %v, constraint_set %v", live.Attributes["indexes"], live.Attributes["constraint_set"])
+	}
+}

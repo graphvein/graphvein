@@ -57,15 +57,18 @@ type fastapiInclude struct {
 }
 
 type fastapiResolver struct {
-	modules     *python.ModuleResolver
-	files       map[string]facts.Facts
-	objects     map[string]pythonObject
-	bindings    map[string]pythonObject
-	helperFile  string
-	helperScope int
-	context     string
-	rules       testscope.Rules
-	helperTest  testscope.Scope
+	modules *python.ModuleResolver
+	// registrationHelpers are the bound calls of the functions whose only
+	// ADR 0019 relevance is a registration on a parameter (row FP-1).
+	registrationHelpers map[string][]helperInstance
+	files               map[string]facts.Facts
+	objects             map[string]pythonObject
+	bindings            map[string]pythonObject
+	helperFile          string
+	helperScope         int
+	context             string
+	rules               testscope.Rules
+	helperTest          testscope.Scope
 	// includes are the include_router calls whose router is read, also
 	// when the including object or the prefix is not (row SH-F24).
 	includes []fastapiInclude
@@ -117,7 +120,10 @@ func (r *fastapiResolver) object(file string, scope int, e facts.RouteExpr, seen
 	seen[key] = true
 	defer delete(seen, key)
 	if e.Kind == "identifier" || e.Kind == "attribute" {
-		b := r.modules.Expression(file, scope, e)
+		// Positioned: a registration binds the object its receiver names
+		// when it runs, so a name rebound later (or conditionally, or read
+		// from a nested function) is no object here (T125 FXD).
+		b := r.modules.ExpressionAt(file, scope, e)
 		if b.File != "" && !b.External && b.Module == nil {
 			// A local object belongs to exactly the function that binds it.
 			if b.Scope != 0 && (b.File != file || b.Scope != scope) {
@@ -350,6 +356,11 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 		file   string
 		syntax facts.PythonRoute
 		object pythonObject
+		// helper marks a registration read through its helper's one
+		// unconditional bound call in a start position (row FP-1): the
+		// body runs, so only its own statement context makes it
+		// conditional.
+		helper bool
 	}
 	var registrations []registration
 	var mounts []mount
@@ -373,7 +384,8 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 	// shadows are the Starlette mounts of each object, in entry order:
 	// a mount takes every request below its prefix.
 	shadows := map[string][]fastapiShadow{}
-	instances := r.helperInstances(files)
+	instances, registrationHelpers := r.helperInstances(files)
+	r.registrationHelpers = registrationHelpers
 	r.started = r.startedFunctions(files, sources)
 	for _, file := range facts.Paths(files) {
 		r.bindings, r.helperFile, r.context = nil, "", ""
@@ -397,6 +409,17 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 		}
 		for _, syntax := range p.Routes {
 			contexts := []helperInstance{{}}
+			// unreadReason is why a registration on a parameter receiver
+			// is not read (row FP-2).
+			unreadReason := ""
+			if param := parameterReceiver(p, syntax.Call); param != "" && syntax.Call.Method != "include_router" && syntax.Call.Method != "mount" && syntax.Call.Method != "Mount" {
+				if in, reason := r.helperRegistration(p, file, syntax.Call, param, instances); reason == "" {
+					fpTag("FP-1/helper")
+					contexts = []helperInstance{in}
+				} else {
+					unreadReason = fmt.Sprintf("receiver %s is a parameter of the enclosing function; %s", param, reason)
+				}
+			}
 			if syntax.Call.Method == "include_router" || syntax.Call.Method == "mount" {
 				if resolved := instances[helperKey(file, syntax.Call.Scope)]; len(resolved) > 0 {
 					if helperParameterMount(p, syntax) {
@@ -469,14 +492,29 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 							}
 						}
 					}
+					if c.Method != "include_router" && c.Method != "mount" && (syntax.Decorator || c.Method == "add_api_route" || websocketMethod(c.Method)) && importsFastAPI(files[file].Imports) {
+						// Rows FP-2: a registration whose receiver no
+						// row reads is listed, never dropped silently.
+						reason := unreadReason
+						if reason == "" {
+							fpTag("FP-2/receiver")
+							reason = fmt.Sprintf("receiver %s is not a read FastAPI app or router", facts.CompactPython(c.Receiver.Text))
+						} else {
+							fpTag("FP-2/parameter")
+						}
+						diagnostic(file, codeRegistrationUnread, "info", fmt.Sprintf("%s (%s)", registrationText(syntax), reason), c.Span)
+					}
 					continue
 				}
-				if c.Method == "websocket" || c.Method == "websocket_route" {
+				if websocketMethod(c.Method) {
+					// Row FP-3: contract v1 stores HTTP routes only.
+					fpTag("FP-3/websocket")
+					diagnostic(file, codeRegistrationUnread, "info", fmt.Sprintf("%s (a websocket route: routes are HTTP routes in contract v1)", registrationText(syntax)), c.Span)
 					continue
 				}
 				if c.Method != "mount" && c.Method != "include_router" {
 					if syntax.Decorator || c.Method == "add_api_route" {
-						registrations = append(registrations, registration{file, syntax, o})
+						registrations = append(registrations, registration{file, syntax, o, instance.callFile != ""})
 					}
 					continue
 				}
@@ -663,7 +701,7 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 		// does: unconditional only for an ADR 0019 helper with an
 		// unconditional bound call (T092 Revision 1); factory instances
 		// and helper-context copies exist only through such calls.
-		unread := r.bodyConditional(files[file].Python, file, c.Scope, instances)
+		unread := !reg.helper && r.bodyConditional(files[file].Python, file, c.Scope, instances)
 		var copies []string
 		conditional := map[string]bool{reg.object.key: c.Conditional || unread}
 		for _, key := range keys {
@@ -676,6 +714,13 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 			}
 			conditional[key] = state == frUnknown || !isFactory && c.Conditional
 			copies = append(copies, key)
+		}
+		if reg.helper && len(copies) > 0 {
+			// Row FP-1: a router factory's router is copied per
+			// instance; a helper's registration on it is not read.
+			fpTag("FP-2/parameter")
+			diagnostic(file, codeRegistrationUnread, "info", fmt.Sprintf("%s (receiver %s is a parameter of the enclosing function; the bound router is a router factory's, copied per instance)", registrationText(syntax), facts.CompactPython(c.Receiver.Text)), c.Span)
+			continue
 		}
 		for _, key := range copies {
 			chains = append(chains, dependencyChains[key]...)

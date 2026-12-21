@@ -2,7 +2,9 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -268,6 +270,31 @@ type content struct {
 	// Features is content/features.json: the home page's map of what
 	// Graphvein answers and the feature pages it links.
 	Features featuresCopy
+	// Stale is content/stale-media.json: the media the build accepts
+	// although they were taken with an older extractor version.
+	Stale staleMedia
+}
+
+// staleMedia lists, file by file, the media kept although they were taken
+// with an older extractor version than the code's. The build accepts a
+// stale medium only when it is listed here, and refuses a listed medium
+// that is no longer stale, so the list is emptied once the media are
+// retaken. A missing file is an empty list.
+type staleMedia struct {
+	About string       `json:"about"`
+	Files []staleEntry `json:"files"`
+}
+
+// staleEntry is one allowed stale medium: the extractor version it was
+// taken with (the manifest's), the check its caption, alt and shown texts
+// passed against the current release, and, when the picture shows
+// something the current release does differently, the note the page
+// shows under it ({id} placeholders expand from the number registry).
+type staleEntry struct {
+	File      string `json:"file"`
+	TakenWith string `json:"taken_with"`
+	Checked   string `json:"checked"`
+	Note      string `json:"note,omitempty"`
 }
 
 func loadJSON(path string, v any) error {
@@ -304,6 +331,14 @@ func loadContent(siteDir string) (*content, error) {
 	}
 	if c.Config.PublicRepository && !strings.HasPrefix(c.Config.Repository, "https://github.com/") {
 		return nil, fmt.Errorf("site.json: repository must be a https://github.com/ address")
+	}
+	stale := filepath.Join(siteDir, "content", "stale-media.json")
+	if _, err := os.Stat(stale); err == nil {
+		if err := loadJSON(stale, &c.Stale); err != nil {
+			return nil, err
+		}
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
 	}
 	c.Config.SiteURL = strings.TrimSuffix(c.Config.SiteURL, "/")
 	return c, nil

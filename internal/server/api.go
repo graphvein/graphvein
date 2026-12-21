@@ -398,10 +398,10 @@ func scopeParam(q url.Values) (string, error) {
 		return scopeProduction, err
 	}
 	switch v {
-	case scopeProduction, scopeTest, scopeAll:
+	case scopeProduction, scopeTest, scopeDocumentation, scopeWithDocumentation, scopeAll:
 		return v, nil
 	}
-	return "", badRequest("scope must be production, test or all, not %q", v)
+	return "", badRequest("scope must be production, test, documentation, with_documentation or all, not %q", v)
 }
 
 func rootParam(q url.Values) (*string, error) {
@@ -531,6 +531,44 @@ type transportSummary struct {
 	// another member (T022 B9); calls.by_status keeps the repository's own
 	// statuses.
 	ProjectLinkedCalls *int `json:"project_linked_calls,omitempty"`
+	// DocumentationLeftOut (production scope, T124 row DS-A1) counts the
+	// calls in documentation examples the counts above leave out; absent
+	// when there is none.
+	DocumentationLeftOut *documentationLeftOut `json:"documentation_left_out,omitempty"`
+}
+
+// documentationLeftOut is what production scope left out of a transport's
+// counts because it is in documentation examples (row DS-A1): the calls,
+// the endpoints whose only stored callers they are (counted in
+// never_called), and how to see them.
+type documentationLeftOut struct {
+	Calls                     int    `json:"calls"`
+	CalledOnlyByDocumentation int    `json:"called_only_by_documentation"`
+	How                       string `json:"how"`
+}
+
+// documentationCallers is an endpoint's callers in documentation
+// examples that production scope left out, and how to see them.
+type documentationCallers struct {
+	Count int    `json:"count"`
+	How   string `json:"how"`
+}
+
+// documentationHow is how to see what production scope left out.
+const documentationHow = "scope=with_documentation"
+
+// leftOutOf builds the transport's documentation_left_out (row DS-A1).
+func leftOutOf(cov coverage) *documentationLeftOut {
+	if cov.DocumentationCalls == 0 {
+		return nil
+	}
+	out := &documentationLeftOut{Calls: cov.DocumentationCalls, How: documentationHow}
+	for _, e := range cov.Endpoints {
+		if cov.Callers[e.Identity] == 0 && cov.DocumentationCallers[e.Identity] > 0 {
+			out.CalledOnlyByDocumentation++
+		}
+	}
+	return out
 }
 
 type openAPISummary struct {
@@ -555,8 +593,11 @@ type routeRow struct {
 	Line          *int             `json:"line"`
 	Scope         any              `json:"scope"`
 	CallerCount   int              `json:"caller_count"`
-	Documented    bool             `json:"documented"`
-	Flags         []string         `json:"flags"`
+	// DocumentationCallerCount (production scope, row DS-A1) counts the
+	// callers in documentation examples caller_count leaves out.
+	DocumentationCallerCount int      `json:"documentation_caller_count,omitempty"`
+	Documented               bool     `json:"documented"`
+	Flags                    []string `json:"flags"`
 	// ProjectCallerCount (serve --project only) counts the calls of other
 	// members linked to the route by the stored link pass.
 	ProjectCallerCount *int `json:"project_caller_count,omitempty"`
@@ -809,6 +850,8 @@ func summarizeCalls(rd *reader, t transport, endpoints []contract.Node, scope st
 		NeverCalled:   &cov.NeverCalled,
 		Calls:         cov.Calls,
 		Roots:         cov.Roots,
+		// Row DS-A1: what production scope left out, said.
+		DocumentationLeftOut: leftOutOf(cov),
 	}
 	if t.Name == actionTransport.Name {
 		rows := make([]actionRow, 0, len(cov.Endpoints))
@@ -869,7 +912,7 @@ func summarizeCalls(rd *reader, t transport, endpoints []contract.Node, scope st
 			ID: n.Identity, Name: n.Name, Method: stringAttr(n, "method"), Path: routePath(n, scope), PathCount: len(paths), PrefixUnknown: routePrefix(n, scope),
 			Pattern: stringAttr(n, "pattern"), Framework: stringAttr(n, "framework"), File: n.File, Line: lineOf(n),
 			Scope: n.Attributes["scope"], CallerCount: cov.Callers[n.Identity], Documented: documented[n.Identity], Flags: routeFlags(n, withheld),
-			Shape: routeShapeSummary(n),
+			Shape: routeShapeSummary(n), DocumentationCallerCount: cov.DocumentationCallers[n.Identity],
 		})
 	}
 	sortRoutes(rows)
@@ -1114,11 +1157,15 @@ type endpointResponse struct {
 	// same repository functions within the chain depth (rows EF-34,
 	// EF-35): routes, Tauri commands, server actions, CLI commands and
 	// MCP tools, each with the first shared function.
-	SharesCode           *sharesCode     `json:"shares_code"`
-	OpenAPI              *openAPIDetail  `json:"openapi"`
-	Callers              []callerEntry   `json:"callers"`
-	NearMisses           []nearMissEntry `json:"near_misses"`
-	NearMissesIncomplete int             `json:"near_misses_incomplete"`
+	SharesCode *sharesCode    `json:"shares_code"`
+	OpenAPI    *openAPIDetail `json:"openapi"`
+	Callers    []callerEntry  `json:"callers"`
+	// DocumentationCallers (production scope, row DS-A1) counts the
+	// callers in documentation examples Callers leaves out; absent when
+	// there is none.
+	DocumentationCallers *documentationCallers `json:"documentation_callers,omitempty"`
+	NearMisses           []nearMissEntry       `json:"near_misses"`
+	NearMissesIncomplete int                   `json:"near_misses_incomplete"`
 	// Precision is the scope label of the endpoint's family (routes or IPC
 	// commands) and CallersPrecision that of its calls (client calls or
 	// IPC calls); both fall to the default branch today (T020).
@@ -1311,6 +1358,9 @@ func computeEndpoint(h *apiHandler, q url.Values) (readFunc, error) {
 		}
 		callers, misses, missOf, edgesFrom := sel.callers, sel.misses, sel.missOf, sel.edgesFrom
 		out.NearMissesIncomplete = sel.incomplete
+		if sel.documentation > 0 {
+			out.DocumentationCallers = &documentationCallers{Count: sel.documentation, How: documentationHow}
+		}
 		owners, err := rd.owners(append(identities(callers), identities(misses)...))
 		if err != nil {
 			return nil, err
@@ -1369,6 +1419,9 @@ type endpointCalls struct {
 	incomplete int
 	// edgesFrom holds the stored call edges to the endpoint by caller.
 	edgesFrom map[string][]contract.Edge
+	// documentation counts, in production scope, the callers in
+	// documentation examples left out (row DS-A1).
+	documentation int
 }
 
 // selectCalls reads the calls of t and selects, in scope and root, the
@@ -1393,6 +1446,11 @@ func selectCalls(rd *reader, roots *rootFinder, t transport, id, scope string, r
 		}
 	}
 	for _, c := range calls {
+		if scope == scopeProduction && documentationScoped(c) && len(out.edgesFrom[c.Identity]) > 0 && (root == nil || roots.find(c.File).root == *root) {
+			// Row DS-A1: a documentation caller production scope leaves
+			// out, counted.
+			out.documentation++
+		}
 		if !inScope(c, scope) || root != nil && roots.find(c.File).root != *root {
 			continue
 		}
@@ -1766,6 +1824,8 @@ func newAPIRoutes(opt Options) map[string]http.Handler {
 		"/api/v0/architecture":           &apiHandler{opt: opt, compute: computeArchitecture},
 		"/api/v0/architecture/component": &apiHandler{opt: opt, compute: computeArchitectureComponent},
 		"/api/v0/architecture/chain":     &apiHandler{opt: opt, compute: computeArchitectureChain},
+		// The frameworks found, not read, on their own (T124 row FN-S6).
+		frameworksNotReadPath: &apiHandler{opt: opt, compute: computeFrameworksNotRead},
 		// The generated OpenAPI document and the explorer's path values
 		// (T029, openapi.go).
 		openapiPath:        openapiHandler{opt: opt},

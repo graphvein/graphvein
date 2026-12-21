@@ -24,11 +24,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-69",
+          "extractor_current": "extractors-70",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-69"
+          "indexer_version": "extractors-70"
         },
         "state": "fresh"
       },
@@ -82,6 +82,7 @@
         }
       ],
       "page": {
+        "list": "results[0].callers",
         "more": 0,
         "returned": 1,
         "total": 1
@@ -276,11 +277,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-69",
+          "extractor_current": "extractors-70",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-69"
+          "indexer_version": "extractors-70"
         },
         "reused": true,
         "state": "fresh",
@@ -435,7 +436,7 @@
           },
           "kind": "test_scope_unfiltered",
           "row": "MC-31",
-          "text": "production scope leaves out the results and '? not modelled' ends in test code only: the walk itself still follows test code, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+          "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
         }
       ]
     },
@@ -471,11 +472,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-69",
+          "extractor_current": "extractors-70",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-69"
+          "indexer_version": "extractors-70"
         },
         "reused": true,
         "state": "fresh",
@@ -636,7 +637,7 @@
           },
           "kind": "test_scope_unfiltered",
           "row": "MC-31",
-          "text": "production scope leaves out the results and '? not modelled' ends in test code only: the walk itself still follows test code, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+          "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
         }
       ]
     },
@@ -667,11 +668,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-69",
+          "extractor_current": "extractors-70",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-69"
+          "indexer_version": "extractors-70"
         },
         "reused": true,
         "state": "fresh",
@@ -849,7 +850,7 @@
           },
           "kind": "test_scope_unfiltered",
           "row": "MC-31",
-          "text": "production scope leaves out the results and '? not modelled' ends in test code only: the walk itself still follows test code, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+          "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
         }
       ]
     },
@@ -890,11 +891,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-69",
+          "extractor_current": "extractors-70",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-69"
+          "indexer_version": "extractors-70"
         },
         "reused": true,
         "state": "fresh",
@@ -1017,7 +1018,7 @@
           },
           "kind": "test_scope_unfiltered",
           "row": "MC-31",
-          "text": "production scope leaves out the results and '? not modelled' ends in test code only: the walk itself still follows test code, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+          "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
         }
       ]
     },
@@ -1059,11 +1060,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-69",
+          "extractor_current": "extractors-70",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-69"
+          "indexer_version": "extractors-70"
         },
         "reused": true,
         "state": "fresh",

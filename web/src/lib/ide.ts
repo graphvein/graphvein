@@ -158,7 +158,7 @@ export function presentIde(
   const suffix = notes.length > 0 ? ` (${notes.join("; ")})` : "";
   const moved = link.exact || link.line_only || link.caveat !== null ? "" : " (the file changed; the line may have moved)";
   const mark: MarkKind | null =
-    preset !== null ? { kind: "preset", editor: preset } : custom ? { kind: "custom", letters: name.slice(0, 2) || "?" } : null;
+    preset !== null ? { kind: "preset", editor: preset } : custom ? { kind: "custom" } : null;
   return {
     text,
     mark,

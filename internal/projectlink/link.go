@@ -622,6 +622,8 @@ func match(c candidate, s source) clients.CallResult {
 		if len(s.origins) > 0 {
 			r.Confidence = 0.7
 		}
+		// A draft path assumption (GR-V7): "not yet checked on real code".
+		r.Confidence = clients.CapPendingPathConfidence(r.Confidence, r.Assumes)
 	}
 	return r
 }

@@ -246,6 +246,12 @@ func (w wrapper) apply(args []expr, identity string) request {
 	return q
 }
 func (r *resolver) wrapperShape(file string, c facts.ClientCall, q request, params []facts.ClientParameter) bool {
+	if q.library == "fetch" && q.config.Kind == "identifier" {
+		// Rows DO-2 to DO-4: an init object the wrapper builds.
+		if object, ok := r.destructuredInit(file, c, q.config, params); ok {
+			q.config = object
+		}
+	}
 	// Row PW-C1 (T082): a wrapper forwards its parameters unchanged, so a
 	// request that reads a parameter the wrapper may write is no wrapper.
 	written := map[string]bool{}
@@ -339,6 +345,15 @@ func (r *resolver) wrapperShape(file string, c facts.ClientCall, q request, para
 		if e.Kind == "member_expression" && e.Name == "method" && e.Object != nil && parameter(*e.Object) {
 			return true
 		}
+		if e.Kind == "pattern_property" && e.Object != nil && parameter(*e.Object) {
+			// Row DO-1: the options parameter's destructured method, with
+			// a literal default or none.
+			if len(e.Parts()) == 0 {
+				return true
+			}
+			_, ok := r.literal(file, c.Scope, e.Parts()[0], nil)
+			return ok
+		}
 		return e.Kind == "binary_expression" && len(e.Parts()) == 2 && (e.Operator() == "??" || e.Operator() == "||") && method(e.Parts()[0]) && e.Parts()[1].Kind == "literal"
 	}
 	if q.library == "fetch" && q.config.Kind == "object" {
@@ -396,6 +411,7 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 		rules = scopeRules[0]
 	}
 	r := resolver{files: files, modules: modules, defaults: map[string][]baseAssignment{}, memo: map[string]memoValue{}, sources: sources}
+	r.setupNextEnv(sources, root, rules)
 	diagnostics := r.setupAngular(sources, rules)
 	diagnostics = append(diagnostics, r.setupHeyAPI(sources, rules, root)...)
 	for _, file := range facts.Paths(files) {
@@ -471,6 +487,12 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 				}
 				q.url = r.freeze(file, c.Scope, q.url)
 				q.method = r.freeze(file, c.Scope, q.method)
+				if q.library == "fetch" && q.config.Kind == "identifier" {
+					// Rows DO-2 to DO-4, as wrapperShape read them.
+					if object, ok := r.destructuredInit(file, c, q.config, params); ok {
+						q.config = object
+					}
+				}
 				if q.library == "fetch" {
 					q.url = r.freezeEnvironmentBase(file, c.Scope, q.url)
 					q.config = r.freezeFetchConfig(file, c.URLScope, q.config, params)
@@ -667,12 +689,15 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 					// callers pass literals for.
 					check = matcher.parameterRefusal(identity, file, c.Span, values, r.parameterExpansion(file, c, q, method, static, basePaths, envBases))
 				}
-				edges = append(edges, matcher.linkPathsChecked(identity, file, c.Span, attrs, evaluation, check)...)
+				linked := matcher.linkPathsChecked(identity, file, c.Span, attrs, evaluation, check)
+				capNextEnvEdges(attrs, linked)
+				edges = append(edges, linked...)
 			}
 			if declaredFrom != nil {
 				declaredAttributes(attrs, *declaredFrom)
 			}
 			declaredEnvBaseAttributes(attrs)
+			nextEnvAssumes(attrs)
 			nodes = append(nodes, contract.Node{Type: "node", Kind: "client_call", Level: 4, Identity: identity, Name: name, QualifiedName: qualified, File: file, Span: &c.Span, ContentHash: c.Hash, Attributes: attrs})
 			edges = append(edges, facts.Edge("contains", c.Owner, identity, file, c.Span))
 		}

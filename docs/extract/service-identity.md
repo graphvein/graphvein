@@ -1,7 +1,8 @@
 # Service identity
 
 T119, ADR 0107 (Proposed); the shared unreleased extractors-69 (this
-change: "service identity facts"); contract v1 unchanged (the node kinds
+change: "service identity facts"; extractors-70 adds the image build
+records of rows KS-19 to KS-21); contract v1 unchanged (the node kinds
 below are extensible kinds, their attributes additive). The claim rows are
 the SI table of [the outbound HTTP claim contract](../contract/claims/outbound-http.md);
 this page lists the reading rows the identity pass implements
@@ -77,6 +78,12 @@ namespace, pod_labels, containers}`; a container is `{name, image,
 image_name, image_tag, env, blocked_by}`, its `env` entries `{name, source
 (value, config_map, env_from, secret, runtime), config_map, file, line,
 value, withheld, unread}`, resolved against the repository's ConfigMaps.
+
+**`image_build`** (level 3), one per image a skaffold.yaml artifact
+(row KS-19) or a build command (KS-20) builds: `{image (as written),
+repository, tag (null for skaffold, which tags the image itself), folder,
+source (skaffold, build_script), line, unread}`; `repository`, `tag` and
+`folder` are null and `unread` names the form when the build is not read.
 
 **`helm_chart`** (level 3), one per `Chart.yaml`: `{chart_dir, templates,
 env_names}`. Templates are never rendered; `env_names` are the literal
@@ -158,7 +165,7 @@ its kept value and the file that set it (assumption SI-V20).
 | KS-3 | no `metadata.namespace` | caller and Service must both have none or the same literal one |
 | KS-4 | URL port | must be one of the Service's ports (`port_mismatch`) |
 | KS-5 | Service selector | must select exactly one workload (equality selectors); none or no selector: `service_folder_unknown` |
-| KS-6 | workload image to folder | the folder of the one Compose service that builds the image and names it with its `image` (registry images without one: `service_folder_unknown`); every link through it names SI-V17 |
+| KS-6 | workload image to folder | the folder the repository builds the image from: the one Compose service that builds the image and names it with its `image`, a skaffold.yaml artifact (KS-19) or a build command (KS-20); every source that builds the image must give the same folder, and a folder another image is built from too is no image's folder, nor is a skaffold or build command folder that row KS-22 refuses (registry images no source builds: `service_folder_unknown`); every link through it names SI-V17 with its source (the Compose file, or the file and line of the artifact or command) |
 | KS-7 | `env[].value` | the container's value |
 | KS-8 | `$(VAR)` references | replaced by earlier `env` entries; `$$` is a literal `$` |
 | KS-9 | `configMapKeyRef` | the ConfigMap's literal value when every definition in the repository agrees |
@@ -171,6 +178,10 @@ its kept value and the file that set it (assumption SI-V20).
 | KS-16 | Helm templates | not rendered (`helm_chart` node, `helm_not_evaluable`) |
 | KS-17 | kustomize overlays | not rendered; a complete object in an overlay is a variant (KS-15) |
 | KS-18 | Ingress | recorded as not read (a gateway reader's row) |
+| KS-19 | `skaffold.yaml` (or `skaffold.yml`) build artifacts | every `Config` document of an audited apiVersion (`skaffold/v1beta5` to `v1beta17`, `v1`, `v2alpha1` to `v2alpha4`, `v2beta1` to `v2beta29`, `v3alpha1`, `v3`, `v4beta1` to `v4beta14`: the versions whose `Artifact` has `image` and `context` with the default `.`): an artifact's `image` (a repository; skaffold tags it and rewrites the manifests that name it, so any tag matches) is built from its `context` relative to the file's folder (skaffold runs from there), with the docker builder written or by default; a `docker.dockerfile` (relative to the context, as every audited schema says) not in the top folder of the context, another builder (`bazel`, `buildpack`, `buildpacks`, `custom`, `jib`, `jibGradle`, `jibMaven`, `kaniko`, `ko`, `plugin`), a profile that sets `build` or patches a path under `/build`, another apiVersion, a context outside the repository, absolute, expanded or naming no folder, and an image with a tag or that the grammar refuses are recorded as not read (`unread`) |
+| KS-20 | `docker build`, `docker image build`, `docker builder build`, `docker buildx build` (and `b`) in a committed `*.sh` script or a Makefile recipe | each literal `-t`/`--tag` (also `-t=`, `--tag=`, `-tNAME`) is built from the one context argument, a literal relative folder of the repository, resolved from the command's working folder (`internal/extract/shellcmd`: a literal relative `cd` is followed; a directory change it cannot follow makes the later commands Lost; the script's folder and the repository root must give the same folder; a Makefile recipe line is its own shell, and with `.ONESHELL` (anywhere in the makefile) the recipe is one shell, so a `cd` moves its later lines; where the reading is not known (a makefile that includes another, a `.mk` file, a conditional inside a `.ONESHELL` recipe) every command the two readings place differently is Lost); a `-f`/`--file` Dockerfile (relative to the working folder, docker/cli `GetContextFromLocalDir`) that is not in the top folder of the context, read from standard input, absolute or expanded; options outside the audited list (docker/cli v29.10.1 and docker/buildx v0.39.1: the value options `--add-host`, `--allow`, `--annotation`, `--attest`, `--build-arg`, `--build-context`, `--builder`, `--cache-from`, `--cache-to`, `--call`, `--cgroup-parent`, `--cpu-period`, `--cpu-quota`, `--cpu-shares`/`-c`, `--cpuset-cpus`, `--cpuset-mems`, `--file`/`-f`, `--iidfile`, `--isolation`, `--label`, `--memory`/`-m`, `--memory-swap`, `--metadata-file`, `--network`, `--no-cache-filter`, `--output`/`-o`, `--platform`, `--policy`, `--print`, `--progress`, `--provenance`, `--resource`, `--sbom`, `--secret`, `--security-opt`, `--shm-size`, `--ssh`, `--tag`/`-t`, `--target`, `--ulimit`; the flags `--check`, `--compress`, `--disable-content-trust`, `--force-rm`, `--load`, `--no-cache`, `--pull`, `--push`, `--quiet`/`-q`, `--rm`, `--squash`), a tag or context the shell expands, a URL or `-` context and a Lost working folder are recorded as not read |
+| KS-21 | image references | compared as the image reference grammar normalises them: the registry is the first path component when it holds `.` or `:`, is `localhost` or has an upper-case letter, else `docker.io` (`index.docker.io` is `docker.io`), whose one-component names gain `library/`; the tag is `latest` when none is written; a digest, a `$` and a name the grammar refuses are not compared |
+| KS-22 | a build folder holding other services | a skaffold artifact's or build command's folder that is the repository root, or that holds the folder of a Compose service, a listener (LP rows) or another image build, joins no image (KS-6: `service_folder_unknown`): which of its folders the image's code comes from needs the Dockerfile's COPY sources, which no row reads |
 | KS-U | other kinds (CRDs, Istio objects) | not read |
 | SI-folder | service folders | build context, else the Dockerfile's folder (SI-V7), else none |
 | SI-G4 | gateway services | a call to one is `gateway_not_read` until a gateway reader reads its routing |

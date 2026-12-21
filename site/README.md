@@ -21,7 +21,13 @@ fails:
 - every number on the home, feature, download, status and explanation pages comes from
   `content/numbers.json`, whose quotes must appear in their evidence files;
 - every image has an entry in `content/media.json`, and screenshots and
-  transcripts carry the extractor version of `internal/index/index.go`;
+  transcripts carry the extractor version of `internal/index/index.go`,
+  unless `content/stale-media.json` lists the file: each entry names the
+  version it was taken with, what its caption and alt text were checked
+  against, and, when the picture shows something the current release does
+  differently, the note shown under it. A listed file that is no longer
+  stale fails the build, so the list is emptied once the media are
+  retaken;
 - every screenshot has its WebP copies (`tools/webp.py`) at the widths
   recorded in its entry, made from the current PNG and crop box;
 - every feature page is in one group of the map, with a card label of one

@@ -296,6 +296,13 @@ export function isTestScope(node: PresentedNode): boolean {
   return attr(node, "scope") === "test";
 }
 
+/** isDocumentationScope says whether a call is in a documentation example
+ * (T124 row DS-L1: scope "documentation"); production scope leaves such
+ * calls out and counts them. */
+export function isDocumentationScope(node: PresentedNode): boolean {
+  return attr(node, "scope") === "documentation";
+}
+
 /** viaWrapper says whether a call reaches its endpoint through a wrapper
  * function (http `wrapper`, ipc `wrapper_identity`). */
 export function viaWrapper(node: PresentedNode): boolean {

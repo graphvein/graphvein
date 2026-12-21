@@ -17,6 +17,18 @@ table:
   an `-r` include and a URL line (skipped).
 - `rs/Cargo.toml` (FN-M5): a renamed `actix-web`, `tonic` under a target,
   `axum` (read).
+- `java/pom.xml` (FN-M6, T124): Spring Web MVC and Spring Data JPA as
+  direct dependencies; a `${...}` group (FN-U: not read), `javalin` only
+  under `dependencyManagement` and the Boot parent (not read).
+  `java/build.gradle` (FN-M7): Jersey in a Groovy string; a map
+  declaration (`group: ..., name: ...`, FN-U).
+- `kt/build.gradle.kts` (FN-M7): Spring WebFlux; Hibernate under
+  `testImplementation` with a trailing comment; `platform(...)`, a
+  catalog alias, a block-commented line, `classpath` and an interpolated
+  version: none read.
+- `php/composer.json` (FN-M8): Symfony (`symfony/http-kernel`,
+  `symfony/routing`), `Doctrine/ORM` (case-insensitive name), Slim in
+  `require-dev`; `laravel/framework` only under `suggest` (not read).
 - `lib/package.json`: declares nothing of the table (no record).
 - `broken/package.json`: invalid JSON (FN-U: nothing from this pass).
 - `tests/fixture/package.json`: `koa`, a manifest the default test rules

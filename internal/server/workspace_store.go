@@ -179,12 +179,12 @@ func (s *workspaceServer) commandLineEntry(id string) bool {
 
 // entryLocation resolves an entry's store as its index opens it.
 func (s *workspaceServer) entryLocation(e workspace.Entry) (storeloc.Location, error) {
-	return s.ws.Stores.Resolve(e.Path, storeloc.Scope{CommandLine: s.commandLineEntry(e.ID)})
+	return s.stores().Resolve(e.Path, storeloc.Scope{CommandLine: s.commandLineEntry(e.ID)})
 }
 
 // entryStoreDoc is an entry's store, or nil without a resolver.
 func (s *workspaceServer) entryStoreDoc(e workspace.Entry) *storeDoc {
-	if s.ws.Stores == nil {
+	if s.stores() == nil {
 		return nil
 	}
 	loc, err := s.entryLocation(e)
@@ -226,7 +226,7 @@ func registeredFolders(entries []workspace.Entry) []string {
 // applies the check's place (WS-74, WS-75): the store the folder gets, the
 // places it could get, or a refusal.
 func (s *workspaceServer) placeOf(folder string, choice storeChoice, entries []workspace.Entry) (*storeDoc, *storePlaces, *refusal) {
-	cur, err := s.ws.Stores.Resolve(folder, storeloc.Scope{})
+	cur, err := s.stores().Resolve(folder, storeloc.Scope{})
 	if err != nil {
 		d := errorDoc(err)
 		if *d.ErrorCode == "store_error" {
@@ -235,9 +235,8 @@ func (s *workspaceServer) placeOf(folder string, choice storeChoice, entries []w
 		return nil, nil, &refusal{Row: "WS-71", Code: *d.ErrorCode, Message: err.Error()}
 	}
 	places := &storePlaces{Choosable: true}
-	key := storeloc.Key(cur.Folder)
 	if cur.StoresDir != "" {
-		places.Default = newPtr(filepath.Join(cur.StoresDir, key, storeloc.StoreFile))
+		places.Default = newPtr(filepath.Join(cur.StoresDir, storeloc.KeyIn(cur.StoresDir, cur.Folder), storeloc.StoreFile))
 	}
 	places.Inside = newPtr(filepath.Join(cur.Folder, storeloc.InFolderDir, storeloc.StoreFile))
 	switch {
@@ -257,7 +256,7 @@ func (s *workspaceServer) placeOf(folder string, choice storeChoice, entries []w
 	if choice.Place == storeloc.PlaceFolder && !filepath.IsAbs(choice.Dir) {
 		return nil, nil, &refusal{Row: "WS-75", Code: "not_absolute", Message: "type the absolute path of the folder to keep the index in; ~ and variables are not expanded"}
 	}
-	loc, err := s.ws.Stores.PlanPlace(folder, choice.Place, choice.Dir, registeredFolders(entries))
+	loc, err := s.stores().PlanPlace(folder, choice.Place, choice.Dir, registeredFolders(entries))
 	if err != nil {
 		return nil, nil, placeRefusal(err)
 	}
@@ -295,18 +294,18 @@ func placeRefusal(err error) *refusal {
 // default place, and for the folder's own .graphvein an empty store there
 // (an in-folder store is found by its file).
 func (s *workspaceServer) recordPlace(ctx context.Context, folder string, choice storeChoice) error {
-	if choice.Place == "" || s.ws.Stores == nil {
+	if choice.Place == "" || s.stores() == nil {
 		return nil
 	}
 	entries, _ := s.entries()
-	loc, err := s.ws.Stores.PlanPlace(folder, choice.Place, choice.Dir, registeredFolders(entries))
+	loc, err := s.stores().PlanPlace(folder, choice.Place, choice.Dir, registeredFolders(entries))
 	if err != nil {
 		return &apiError{http.StatusConflict, "path_changed", err.Error()}
 	}
 	if loc.Exists {
 		return nil
 	}
-	if err := s.ws.Stores.RecordPlace(loc); err != nil {
+	if err := s.stores().RecordPlace(loc); err != nil {
 		return fmt.Errorf("recording where the index of %s is kept: %w", folder, err)
 	}
 	if loc.Origin == storeloc.OriginInFolder {
@@ -357,6 +356,8 @@ type storeSettingsResponse struct {
 	// SQLitePath is GRAPHVEIN_SQLITE_PATH: set, and the entry named on
 	// serve's command line that uses it (null when none does).
 	SQLitePath envEntryDoc `json:"sqlite_path"`
+	// DataFolder is Graphvein's data folder and portable mode (WS-82).
+	DataFolder dataFolderDoc `json:"data_folder"`
 	// DefaultDir is where new indexes are kept ("New indexes are kept
 	// in").
 	DefaultDir defaultDirDoc `json:"default_dir"`
@@ -412,17 +413,18 @@ type entryDocs struct {
 }
 
 func (s *workspaceServer) storeSettings(w http.ResponseWriter, r *http.Request) {
-	if s.ws.Stores == nil {
+	if s.stores() == nil {
 		writeError(w, http.StatusServiceUnavailable, "store_unavailable", "this server has no store resolver")
 		return
 	}
 	out := storeSettingsResponse{APIVersion: 0,
-		TeamMode:   envDoc{Env: storeloc.EnvPostgres, Set: s.ws.Stores.Env(storeloc.EnvPostgres) != ""},
-		SQLitePath: envEntryDoc{Env: storeloc.EnvSQLitePath, Set: s.ws.Stores.Env(storeloc.EnvSQLitePath) != ""},
-		StoresFile: fileDoc{Path: pathOrNull(s.ws.Stores.StoresFile)},
-		Registry:   fileDoc{Path: pathOrNull(s.ws.Registry.Path())},
+		TeamMode:   envDoc{Env: storeloc.EnvPostgres, Set: s.stores().Env(storeloc.EnvPostgres) != ""},
+		SQLitePath: envEntryDoc{Env: storeloc.EnvSQLitePath, Set: s.stores().Env(storeloc.EnvSQLitePath) != ""},
+		StoresFile: fileDoc{Path: pathOrNull(s.stores().StoresFile)},
+		Registry:   fileDoc{Path: pathOrNull(s.registry().Path())},
 		Entries:    []entryDocs{},
 	}
+	out.DataFolder = s.dataFolder()
 	out.DefaultDir = s.defaultDirDoc(out.TeamMode.Set)
 	if out.DefaultDir.Error != nil {
 		out.StoresFile.Error = out.DefaultDir.Error
@@ -471,7 +473,7 @@ func pathOrNull(p string) *string {
 // defaultDirDoc is "New indexes are kept in" (WS-77, WS-80).
 func (s *workspaceServer) defaultDirDoc(teamMode bool) defaultDirDoc {
 	d := defaultDirDoc{Env: storeloc.EnvStoreDir}
-	dir, source, err := s.ws.Stores.StoresDir()
+	dir, source, err := s.stores().StoresDir()
 	if err != nil {
 		d.Error = newPtr(err.Error())
 	} else {
@@ -480,9 +482,9 @@ func (s *workspaceServer) defaultDirDoc(teamMode bool) defaultDirDoc {
 	switch {
 	case teamMode:
 		d.Reason = newPtr("every index is in the Postgres database from " + storeloc.EnvPostgres + " (team mode)")
-	case s.ws.Stores.Env(storeloc.EnvStoreDir) != "":
+	case s.stores().Env(storeloc.EnvStoreDir) != "":
 		d.Reason = newPtr(storeloc.EnvStoreDir + " is set in the environment of graphvein serve; it decides the folder until it is unset")
-	case err != nil && s.ws.Stores.DataDir != "":
+	case err != nil && s.stores().DataDir != "":
 		// stores.yaml does not load: it is never rewritten.
 		d.Reason = newPtr(err.Error())
 	default:
@@ -522,6 +524,9 @@ type storeCheckRequest struct {
 	// DefaultDir checks a new folder for new indexes ("" for the
 	// platform's).
 	DefaultDir *string `json:"default_dir"`
+	// Portable checks a switch of portable mode: true makes this copy
+	// portable, false goes back to the per-user folders (WS-83).
+	Portable *bool `json:"portable"`
 }
 
 type storeCheckResponse struct {
@@ -534,8 +539,10 @@ type storeCheckResponse struct {
 	Move *movePlanDoc `json:"move"`
 	// DefaultDir is a ready change of the folder for new indexes.
 	DefaultDir *defaultChangeDoc `json:"default_dir"`
-	Confirm    *string           `json:"confirm"`
-	Expires    *string           `json:"confirm_expires_at"`
+	// Portable is a ready switch of portable mode.
+	Portable *portablePlanDoc `json:"portable"`
+	Confirm  *string          `json:"confirm"`
+	Expires  *string          `json:"confirm_expires_at"`
 	// Command is the terminal command that does the same move.
 	Command *string `json:"command"`
 }
@@ -564,18 +571,20 @@ func (s *workspaceServer) storeCheck(w http.ResponseWriter, r *http.Request, bod
 	if err := decodeWorkspaceBody(body, &req); err != nil {
 		return err
 	}
-	if s.ws.Stores == nil {
+	if s.stores() == nil {
 		return &apiError{http.StatusServiceUnavailable, "store_unavailable", "this server has no store resolver"}
 	}
 	var out storeCheckResponse
 	var err error
 	switch {
-	case req.DefaultDir != nil && req.ID == nil && req.DestDir == nil:
+	case req.DefaultDir != nil && req.ID == nil && req.DestDir == nil && req.Portable == nil:
 		out, err = s.checkDefault(*req.DefaultDir)
-	case req.ID != nil && req.DestDir != nil && req.DefaultDir == nil:
+	case req.ID != nil && req.DestDir != nil && req.DefaultDir == nil && req.Portable == nil:
 		out, err = s.checkMove(*req.ID, *req.DestDir)
+	case req.Portable != nil && req.ID == nil && req.DestDir == nil && req.DefaultDir == nil:
+		out, err = s.checkPortable(*req.Portable)
 	default:
-		return badRequest("give either id and dest_dir (a move) or default_dir")
+		return badRequest("give either id and dest_dir (a move), default_dir or portable")
 	}
 	if err != nil {
 		return err
@@ -644,7 +653,7 @@ func (s *workspaceServer) planMove(id, dest string) (storeloc.MovePlan, *refusal
 		return storeloc.MovePlan{}, &refusal{Row: "WS-75", Code: "not_absolute", Message: "type the absolute path of the folder to move the index to; ~ and variables are not expanded"}, nil
 	}
 	entries, _ := s.entries()
-	plan, err := s.ws.Stores.PlanMove(e.Path, dest, registeredFolders(entries))
+	plan, err := s.stores().PlanMove(e.Path, dest, registeredFolders(entries))
 	if err != nil {
 		rf := placeRefusal(err)
 		if rf.Row == "WS-74" {
@@ -663,13 +672,13 @@ func (s *workspaceServer) checkDefault(dir string) (storeCheckResponse, error) {
 		out.Refusal = &refusal{Row: row, Code: code, Message: message}
 		return out, nil
 	}
-	cur := s.defaultDirDoc(s.ws.Stores.Env(storeloc.EnvPostgres) != "")
+	cur := s.defaultDirDoc(s.stores().Env(storeloc.EnvPostgres) != "")
 	if !cur.Editable {
 		code := "store_error"
 		switch {
-		case s.ws.Stores.Env(storeloc.EnvPostgres) != "":
+		case s.stores().Env(storeloc.EnvPostgres) != "":
 			code = "team_mode"
-		case s.ws.Stores.Env(storeloc.EnvStoreDir) != "":
+		case s.stores().Env(storeloc.EnvStoreDir) != "":
 			code = "set_by_environment"
 		}
 		return refuse("WS-80", code, *cur.Reason)
@@ -707,10 +716,10 @@ func (s *workspaceServer) checkDefault(dir string) (storeCheckResponse, error) {
 
 // platformStoresDir is the per-user data folder's stores folder.
 func (s *workspaceServer) platformStoresDir() (string, error) {
-	if s.ws.Stores.DataDir == "" {
+	if s.stores().DataDir == "" {
 		return "", fmt.Errorf("no per-user data folder is known on this system; type a folder")
 	}
-	return filepath.Join(s.ws.Stores.DataDir, "graphvein", "stores"), nil
+	return filepath.Join(s.stores().DataDir, "graphvein", "stores"), nil
 }
 
 // shellQuote quotes a path for POSIX shells and Git Bash.
@@ -753,7 +762,7 @@ func (s *workspaceServer) storeMove(w http.ResponseWriter, r *http.Request, body
 	if req.ID == nil || req.DestDir == nil || req.Confirm == nil {
 		return badRequest("id, dest_dir and confirm are required")
 	}
-	if s.ws.Stores == nil {
+	if s.stores() == nil {
 		return &apiError{http.StatusServiceUnavailable, "store_unavailable", "this server has no store resolver"}
 	}
 	c, ok := s.takeConfirm(*req.Confirm, opMove)
@@ -780,7 +789,7 @@ func (s *workspaceServer) storeMove(w http.ResponseWriter, r *http.Request, body
 		return err
 	}
 	defer release()
-	res, err := s.ws.Stores.Move(r.Context(), plan, storeloc.MoveOptions{Wait: indexrun.LockWait})
+	res, err := s.stores().Move(r.Context(), plan, storeloc.MoveOptions{Wait: indexrun.LockWait})
 	var moveErr *storeloc.MoveError
 	switch {
 	case errors.Is(err, storeloc.ErrLocked):
@@ -885,7 +894,7 @@ func (s *workspaceServer) storeDefault(w http.ResponseWriter, r *http.Request, b
 	if req.DefaultDir == nil || req.Confirm == nil {
 		return badRequest("default_dir and confirm are required")
 	}
-	if s.ws.Stores == nil {
+	if s.stores() == nil {
 		return &apiError{http.StatusServiceUnavailable, "store_unavailable", "this server has no store resolver"}
 	}
 	c, ok := s.takeConfirm(*req.Confirm, opDefault)
@@ -907,9 +916,9 @@ func (s *workspaceServer) storeDefault(w http.ResponseWriter, r *http.Request, b
 	if again.DefaultDir.ToPlatform {
 		dir = ""
 	}
-	if err := s.ws.Stores.SetDefaultDir(dir); err != nil {
+	if err := s.stores().SetDefaultDir(dir); err != nil {
 		return fmt.Errorf("changing the folder for new indexes: %w", err)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"api_version": 0, "default_dir": s.defaultDirDoc(s.ws.Stores.Env(storeloc.EnvPostgres) != "")})
+	writeJSON(w, http.StatusOK, map[string]any{"api_version": 0, "default_dir": s.defaultDirDoc(s.stores().Env(storeloc.EnvPostgres) != "")})
 	return nil
 }

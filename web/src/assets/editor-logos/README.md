@@ -9,9 +9,10 @@ files.
 
 Official editor logos shown by the editor picker and the "Open in" buttons
 (T016k, T016k2, ADR 0050), under the conditions of
-the T016k task record (internal). Every other editor is drawn as a
-monogram by `src/components/EditorMark.tsx`. VS Code Insiders stays a
-monogram: Microsoft's brand page (<https://code.visualstudio.com/brand>,
+the T016k task record (internal). Every other editor is drawn with one
+generic editor icon (Lucide's
+`code`) by `src/components/EditorMark.tsx`. VS Code Insiders stays on the
+generic icon: Microsoft's brand page (<https://code.visualstudio.com/brand>,
 "The wrong icons") says "Do not use the green icon (VS Code Insiders)",
 and the icon package holds no Insiders file.
 
@@ -25,7 +26,7 @@ and the icon package holds no Insiders file.
 
 `src/components/EditorMark.tsx` places the source marker and caveat badge
 beside a logo's tile, outside the logo and its clear space (`CLEAR_SPACE`),
-never on it; only monograms carry them on their corners.
+never on it; only generic tiles carry them on their corners.
 
 `web/scripts/third-party-licenses.mjs` records each file's SHA-256 and its
 attribution text, writes them to `/third-party-licenses.txt` (the only place

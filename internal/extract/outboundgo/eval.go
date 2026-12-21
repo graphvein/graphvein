@@ -367,11 +367,22 @@ func (ev *evaluator) sprintf(s scope, e facts.GoOutExpr) ([]segment, bool) {
 // when an element holds a "." or ".." segment that could climb into it.
 func (ev *evaluator) joinPath(s scope, e facts.GoOutExpr) ([]segment, bool) {
 	base := ev.eval(s, e.Args[0])
+	var parts [][]segment
+	for _, a := range e.Args[1:] {
+		parts = append(parts, ev.eval(s, a))
+	}
+	return ev.join(base, parts)
+}
+
+// join joins evaluated elements below an evaluated base as net/url's
+// JoinPath does (url.JoinPath and (*URL).JoinPath share the join: the
+// function parses its base and calls the method).
+func (ev *evaluator) join(base []segment, parts [][]segment) ([]segment, bool) {
 	var elems []string
 	var holes []segment
-	for _, a := range e.Args[1:] {
+	for _, part := range parts {
 		var b strings.Builder
-		for _, seg := range ev.eval(s, a) {
+		for _, seg := range part {
 			switch seg.Kind {
 			case SegLiteral:
 				b.WriteString(seg.Text)
@@ -403,6 +414,12 @@ func (ev *evaluator) joinPath(s scope, e facts.GoOutExpr) ([]segment, bool) {
 	p := path.Join(append([]string{"/"}, elems...)...)
 	if len(elems) > 0 && strings.HasSuffix(elems[len(elems)-1], "/") && !strings.HasSuffix(p, "/") {
 		p += "/"
+	}
+	if strings.Contains(p, "%") || (&url.URL{Path: p}).EscapedPath() != p {
+		// A path net/url escapes (a space, `?`, `#`) or unescapes (`%`)
+		// before sending it: the joined text is not the path sent
+		// (T126, the net/url oracle of row OB-GO5).
+		return nil, false
 	}
 	if len(elems) == 0 || p == "/" {
 		return base, true

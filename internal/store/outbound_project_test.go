@@ -141,8 +141,14 @@ func TestOutboundProject(t *testing.T) {
 				if e.Provenance != "inferred" && w.row != "SI-E1" {
 					t.Errorf("%s: %s edge is %s", name, e.Kind, e.Provenance)
 				}
-				if e.Kind == "calls_route" && e.Confidence != 0.3 {
-					t.Errorf("%s: confidence %v, want the unchecked band 0.3", name, e.Confidence)
+				// SI-5's sets SI-V5, SI-V15 and SI-V17 are adjudicated
+				// (limited band, 0.6); every other set is unchecked (0.3).
+				band := 0.3
+				if w.row == "SI-5" {
+					band = 0.6
+				}
+				if e.Kind == "calls_route" && e.Confidence != band {
+					t.Errorf("%s: confidence %v, want the band's %v", name, e.Confidence, band)
 				}
 			}
 			if w.target == "" && len(targets) > 0 || w.target != "" && (len(targets) != 1 || targets[0] != w.target) {

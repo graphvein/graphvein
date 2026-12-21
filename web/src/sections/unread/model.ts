@@ -58,6 +58,9 @@ export function cards(c: UnreadCounts, notAvailable: Record<string, string[]> = 
   // Row CR-44: route registrations, counted in routes, not mounts.
   const withheld = n(c.routes_withheld);
   if (withheld !== null && withheld > 0) routes.push(`${plural(withheld, "route", "routes")} whose path is withheld (another pattern or route may answer it; no path claimed)`);
+  // Row CR-46: registrations found whose route is not stored.
+  const registrations = n(c.registrations_not_stored);
+  if (registrations !== null && registrations > 0) routes.push(`${plural(registrations, "registration", "registrations")} found but not stored as a route (the reason is listed)`);
   const failures = n(c.route_failures);
   if (failures !== null && failures > 0) routes.push(`${plural(failures, "Go route recognition", "Go route recognitions")} failed`);
 
@@ -240,6 +243,11 @@ export function unplacedText(r: UnplacedRoute): UnplacedText {
  * mount. */
 export const ROUTES_WITHHELD_TITLE = "Routes whose path is withheld (another pattern or route may answer it; no path claimed)";
 
+/** REGISTRATIONS_NOT_STORED_TITLE names the list of route registrations the
+ * linker found but stores no route for (row CR-46): a websocket route, a
+ * receiver no row reads; each item carries its reason. */
+export const REGISTRATIONS_NOT_STORED_TITLE = "Registrations found but not stored as routes (reason given)";
+
 /** pageText is one repository's page as plain text ("Copy as text"). */
 export function pageText(p: UnreadPage): string[] {
   const out: string[] = [];
@@ -257,6 +265,7 @@ export function pageText(p: UnreadPage): string[] {
   out.push(...listLines("Router forms outside the route contract", rp.router_forms.total, rp.router_forms.truncated, rp.router_forms.items.map((r) => `${r.file}: ${r.message}`)));
   out.push(...listLines("Mounts whose router is not known (no path claimed)", rp.mounts_unresolved.total, rp.mounts_unresolved.truncated, rp.mounts_unresolved.items.map((d) => `${d.expression ?? d.message} at ${where(d.file, d.line)}`)));
   out.push(...listLines(ROUTES_WITHHELD_TITLE, rp.routes_withheld.total, rp.routes_withheld.truncated, rp.routes_withheld.items.map((d) => `${d.expression ?? d.message} at ${where(d.file, d.line)}`)));
+  out.push(...listLines(REGISTRATIONS_NOT_STORED_TITLE, rp.registrations_not_stored.total, rp.registrations_not_stored.truncated, rp.registrations_not_stored.items.map((d) => `${d.expression ?? d.message} at ${where(d.file, d.line)}`)));
   out.push(...listLines("Go route recognition failed", rp.failed.total, rp.failed.truncated, rp.failed.items.map((d) => d.message)));
   const cc = p.client_calls;
   out.push(...listLines("Client calls with a URL or method not known statically", cc.dynamic.total, cc.dynamic.truncated, cc.dynamic.items.map((c) => `${c.name} at ${where(c.file, c.line)}`)));
@@ -301,7 +310,7 @@ export function projectText(p: UnreadProject): string[] {
 export function routePathsComplete(p: UnreadPage): boolean {
   const rp = p.route_paths;
   if (!rp.document.available) return false;
-  return rp.unplaced.total + rp.mounts.total + rp.dynamic.total + rp.router_forms.total + rp.failed.total + rp.mounts_unresolved.total + rp.routes_withheld.total + p.files.records_dropped.total === 0;
+  return rp.unplaced.total + rp.mounts.total + rp.dynamic.total + rp.router_forms.total + rp.failed.total + rp.mounts_unresolved.total + rp.routes_withheld.total + rp.registrations_not_stored.total + p.files.records_dropped.total === 0;
 }
 
 /** codeFilesNotRead is the number of files in a language Graphvein reads

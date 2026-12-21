@@ -181,6 +181,13 @@ var Cases = []Case{
 	{"caller in two service folders", identity.Query{File: "api/admin/main.py", Host: "cart", Scheme: "http", Port: "8080"}, outbound.RowNotPlaced, outbound.ReasonCallerNotInOneService, ""},
 	{"variable set nowhere", identity.Query{File: "payment/payment.py", Env: "NOWHERE_URL"}, outbound.RowNotPlaced, outbound.ReasonEnvValueNotFound, ""},
 	{"configuration object", identity.Query{File: "payment/payment.py"}, outbound.RowNotPlaced, outbound.ReasonBaseNotRead, ""},
+	{"KS-19 skaffold artifact builds the image (any tag)", identity.Query{File: "payment/payment.py", Host: "reviews.store.svc", Port: "7000", Scheme: "http"}, outbound.RowKubernetesHost, "", "reviews"},
+	{"KS-20 build script after cd, docker.io normalised", identity.Query{File: "payment/payment.py", Host: "inventory.store.svc", Port: "7100", Scheme: "http"}, outbound.RowKubernetesHost, "", "inventory"},
+	{"KS-21 tag the build script does not build", identity.Query{File: "payment/payment.py", Host: "inventory-old.store.svc", Port: "7100", Scheme: "http"}, outbound.RowNotPlaced, outbound.ReasonServiceFolderUnknown, ""},
+	{"KS-20 buildx with a registry port, latest implied", identity.Query{File: "payment/payment.py", Host: "billing.store.svc", Port: "7200", Scheme: "http"}, outbound.RowKubernetesHost, "", "billing"},
+	{"KS-19 builder other than docker refused", identity.Query{File: "payment/payment.py", Host: "mailer.store.svc", Port: "7300", Scheme: "http"}, outbound.RowNotPlaced, outbound.ReasonServiceFolderUnknown, ""},
+	{"KS-22 build from the repository root joins no folder", identity.Query{File: "payment/payment.py", Host: "toolbox.store.svc", Port: "7400", Scheme: "http"}, outbound.RowNotPlaced, outbound.ReasonServiceFolderUnknown, ""},
+	{"SI-5 caller and target joined by a build script and skaffold", identity.Query{File: "billing/app.py", Env: "REVIEWS_URL"}, outbound.RowKubernetes, "", "reviews"},
 }
 
 // identityKinds are the node kinds of the identity pass.

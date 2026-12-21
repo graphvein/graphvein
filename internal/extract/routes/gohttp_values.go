@@ -272,6 +272,9 @@ type goValue struct {
 	// way answers itself: routes of those methods (and
 	// ANY routes) get no path through it.
 	methods []string
+	// viaField reports objects read from a struct field (GR-F1, GR-F2):
+	// paths through them rest on GR-V9.
+	viaField bool
 }
 
 func (v goValue) proven() bool { return len(v.objects) > 0 && !v.unproven }
@@ -282,7 +285,7 @@ func goObjects(ids ...string) goValue { return goValue{objects: ids} }
 
 // merge is the value of either of a and b.
 func merge(a, b goValue) goValue {
-	out := goValue{unproven: a.unproven || b.unproven, evidence: a.evidence || b.evidence || len(a.objects)+len(b.objects) > 0, zero: a.zero && b.zero}
+	out := goValue{unproven: a.unproven || b.unproven, evidence: a.evidence || b.evidence || len(a.objects)+len(b.objects) > 0, zero: a.zero && b.zero, viaField: a.viaField || b.viaField}
 	out.plain = a.plain && b.plain
 	out.methods = goUnion(a.methods, b.methods)
 	out.alternative = a.alternative || b.alternative || a.plain && len(b.objects) > 0 || b.plain && len(a.objects) > 0
@@ -463,7 +466,7 @@ func (l *goLinker) bindingValue(rec *goRecord, j int, name string) goValue {
 		if fw == goNetHTTP && value && len(bd.Names) >= 1 {
 			l.tag("GR-K4")
 			l.tag("GR-K4/`var m http.ServeMux`")
-			v = goObjects(l.object(goObject{id: key, framework: goNetHTTP, kind: "zero", file: rec.file, span: bd.Span}))
+			v = goObjects(l.made(rec, l.object(goObject{id: key, framework: goNetHTTP, kind: "zero", file: rec.file, span: bd.Span})))
 			v.zero = true
 		} else {
 			v = goValue{unproven: true, evidence: fw != ""}
@@ -473,7 +476,7 @@ func (l *goLinker) bindingValue(rec *goRecord, j int, name string) goValue {
 		if l.zeroComposite(at, &e) {
 			l.tag("GR-K4")
 			l.tag("GR-K4/`m := http.ServeMux{}`")
-			v = goObjects(l.object(goObject{id: key, framework: goNetHTTP, kind: "zero", file: rec.file, span: bd.Span}))
+			v = goObjects(l.made(rec, l.object(goObject{id: key, framework: goNetHTTP, kind: "zero", file: rec.file, span: bd.Span})))
 			v.zero = true
 		} else {
 			v = copied(l.eval(at, &e, key))
@@ -569,7 +572,7 @@ func (l *goLinker) eval(at goAt, e *facts.GoExpr, site string) goValue {
 		if e.Object.Kind == facts.GoComposite && l.zeroComposite(at, e.Object) {
 			l.tag("GR-K4")
 			l.tag("GR-K4/`&http.ServeMux{}`")
-			return goObjects(l.object(goObject{id: site, framework: goNetHTTP, kind: "zero", file: at.rec.file}))
+			return goObjects(l.made(at.rec, l.object(goObject{id: site, framework: goNetHTTP, kind: "zero", file: at.rec.file})))
 		}
 		v := l.eval(at, e.Object, site+"/&")
 		v.zero = false
@@ -613,6 +616,13 @@ func (l *goLinker) defaultMux(file string) string {
 // no proven object (GR-K3). It is evidence when the field's declared type
 // is a router type.
 func (l *goLinker) field(at goAt, e *facts.GoExpr) goValue {
+	if fw, key := l.routerField(at, e); fw != "" {
+		// T126: a router field GR-F1 or GR-F2 reads.
+		if v, ok := l.fieldRead(at, e, fw, key); ok {
+			return v
+		}
+		return goValue{unproven: true, evidence: true}
+	}
 	t, file := l.typeOf(at, e.Object)
 	if t == nil {
 		return goUnproven()
@@ -689,7 +699,7 @@ func (l *goLinker) callValue(at goAt, e *facts.GoExpr, site string) goValue {
 		if fw == "new" {
 			l.tag("GR-K4")
 			l.tag("GR-K4/`new(http.ServeMux)`")
-			return goObjects(l.object(goObject{id: site, framework: goNetHTTP, kind: "zero", file: at.rec.file}))
+			return goObjects(l.made(at.rec, l.object(goObject{id: site, framework: goNetHTTP, kind: "zero", file: at.rec.file})))
 		}
 		switch fw {
 		case goEcho:
@@ -702,7 +712,7 @@ func (l *goLinker) callValue(at goAt, e *facts.GoExpr, site string) goValue {
 			l.tag("GR-K2/`" + goCtorText(fw, e.Callee.Name) + "`")
 			l.recordCtor(site, fw, at, e)
 		}
-		return goObjects(l.object(goObject{id: site, framework: fw, kind: "ctor", file: at.rec.file}))
+		return goObjects(l.made(at.rec, l.object(goObject{id: site, framework: fw, kind: "ctor", file: at.rec.file})))
 	}
 	c := e.Callee
 	if c == nil {
@@ -882,6 +892,7 @@ func (l *goLinker) factory(at goAt, e *facts.GoExpr, rec *goRecord, i, n int, si
 	if len(fn.Results) != n || len(fn.Returns) == 0 {
 		out = goUnproven()
 	}
+	first, errReturns := true, 0
 	for k, ret := range fn.Returns {
 		if out.unproven {
 			break
@@ -890,11 +901,34 @@ func (l *goLinker) factory(at goAt, e *facts.GoExpr, rec *goRecord, i, n int, si
 			out = goUnproven()
 			break
 		}
-		v := copied(l.eval(goAt{rec, ret.Block, goStart(ret.Span)}, &ret.Values[i], fmt.Sprintf("%s/r%d/%d", rec.key, k, i)))
-		if k == 0 {
-			out = v
+		at := goAt{rec, ret.Block, goStart(ret.Span)}
+		if l.errReturn(at, rec, ret, i, n) {
+			errReturns++
+			continue
+		}
+		v := copied(l.eval(at, &ret.Values[i], fmt.Sprintf("%s/r%d/%d", rec.key, k, i)))
+		if first {
+			out, first = v, false
 		} else {
 			out = merge(out, v)
+		}
+	}
+	if first {
+		// Every return is an error return: no router.
+		out = goUnproven()
+	}
+	if errReturns > 0 && out.proven() {
+		// GR-O5's error-path rule (T126): the router is
+		// inferred under GR-V8 only when every call checks the error.
+		if why := l.uncheckedCalls(rec); why != "" {
+			out = goValue{unproven: true, evidence: true}
+		} else {
+			for _, id := range out.objects {
+				if o := l.objects[id]; o != nil {
+					o.assume = goUnion(o.assume, []string{goFactoryErrorAssumption})
+				}
+			}
+			l.tag("GR-O5/error path")
 		}
 	}
 	if out.proven() {
@@ -910,6 +944,8 @@ func (l *goLinker) factory(at goAt, e *facts.GoExpr, rec *goRecord, i, n int, si
 	}
 	if out.proven() {
 		l.tag("GR-O5")
+		// The routers leave the factory's run (V6).
+		l.expose(out.objects)
 	}
 	l.factories[key] = out
 	return out
@@ -1033,6 +1069,9 @@ func (l *goLinker) child(at goAt, e *facts.GoExpr, recv goValue, site string) go
 	var out []string
 	for _, parent := range recv.objects {
 		o := goObject{id: site + "<" + parent, framework: fw, kind: kind, file: at.rec.file, parent: parent, prefix: prefix, at: at, expr: e}
+		if recv.viaField {
+			o.assume = []string{goFieldAssumption}
+		}
 		o.conditional = conditional(at) || l.reachCond(at, e.Callee.Object, parent, map[string]bool{})
 		if kind == "with" {
 			if p := l.objects[parent]; p.kind == "with" {
@@ -1245,4 +1284,72 @@ func (l *goLinker) callable(files []string, name string, kinds ...string) string
 		}
 	}
 	return identity
+}
+
+// goFactoryErrorAssumption is the path assumption of a router a
+// (router, error) factory returns beside error returns of a nil router
+// (contract row GR-O5, T126; text approved 2026-12-20).
+const goFactoryErrorAssumption = "GR-V8"
+
+// errReturn reports an error return of result i of n of rec (GR-O5's
+// error-path rule): rec's last declared result is error, i is another
+// result, and the return gives nil (the payload's nil) at i and anything but
+// the literal nil as the error.
+func (l *goLinker) errReturn(at goAt, rec *goRecord, ret facts.GoRouteReturn, i, n int) bool {
+	if n < 2 || i >= n-1 || len(rec.fn.Results) != n {
+		return false
+	}
+	t := rec.fn.Results[n-1].Type
+	if t.Kind != facts.GoIdentifier || t.Name != "error" || l.lookup(at, "error").kind != "" {
+		return false
+	}
+	return ret.Values[i].Kind == facts.GoNil && l.nonNilError(at, ret, &ret.Values[n-1])
+}
+
+// nonNilError reports an error value proven non-nil (GR-O5's error path,
+// T126 review 2, V3): a call of errors.New or fmt.Errorf (each returns a
+// non-nil error), a composite literal or its address, or a name the
+// enclosing `if name != nil` tests with no statement naming it before the
+// return (GoRouteReturn.Guarded). Any other value may be nil at run time:
+// the caller would then use a nil router without an error.
+func (l *goLinker) nonNilError(at goAt, ret facts.GoRouteReturn, e *facts.GoExpr) bool {
+	switch e.Kind {
+	case facts.GoIdentifier:
+		return ret.Guarded && l.lookup(at, e.Name).kind == "local"
+	case facts.GoComposite:
+		return e.Type != nil
+	case facts.GoUnary:
+		return e.Value == "&" && goLiteral(e) != nil
+	case facts.GoCall:
+		c := e.Callee
+		if c == nil || c.Kind != facts.GoSelector {
+			return false
+		}
+		imp, ok := l.importOf(at, c.Object)
+		return ok && (imp.path == "errors" && c.Name == "New" || imp.path == "fmt" && c.Name == "Errorf")
+	}
+	return false
+}
+
+// uncheckedCalls names a call of rec that does not check the error it
+// returns (row RN-unchecked: a binding whose next statement does not
+// check the error and leave, a return passing the results on, a var
+// declaration), or a call whose whole result list is an argument; "" when
+// every call checks it. Names are matched by spelling, as unreadNameUses.
+func (l *goLinker) uncheckedCalls(rec *goRecord) string {
+	why := ""
+	l.nameUsesOf(rec, func(file string, nu facts.GoNameUse) {
+		for _, u := range nu.Results {
+			if why != "" {
+				return
+			}
+			if u.Use == facts.GoResultUnchecked || u.Result == -1 && u.Use == facts.GoResultArgument {
+				why = fmt.Sprintf("%s:%d", file, u.Line)
+			}
+		}
+	})
+	if why == "" && l.unreadNameUses(rec) != "" {
+		why = "used other than by a call"
+	}
+	return why
 }

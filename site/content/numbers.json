@@ -1,9 +1,9 @@
 [
   {
     "id": "links-correct",
-    "show": "1,138",
+    "show": "1,181",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, extractors-69 | 1,138 | 1,138 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |"
+    "quote": "| all three, extractors-70 | 1,181 | 1,181 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |"
   },
   {
     "id": "links-total",
@@ -33,7 +33,7 @@
     "id": "precision-low-current",
     "show": "99.7%",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, extractors-69 | 1,138 | 1,138 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |"
+    "quote": "| all three, extractors-70 | 1,181 | 1,181 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |"
   },
   {
     "id": "links-python-docs",
@@ -235,9 +235,9 @@
   },
   {
     "id": "release-version",
-    "show": "v0.4.1",
+    "show": "v0.4.2",
     "file": "README.md",
-    "quote": "**Preview release (v0.4.1); contributions welcome**"
+    "quote": "**Preview release (v0.4.2); contributions welcome**"
   },
   {
     "id": "go-version",
@@ -298,5 +298,59 @@
     "show": "66",
     "file": "docs/contract/claims/entry-rust.md",
     "quote": "66 claims of\nsix repositories, all correct"
+  },
+  {
+    "id": "langflow-calls",
+    "show": "1,167",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "Of langflow's 1,167 client calls outside tests, 898 are documentation examples and 269 production calls, 170 of them linked"
+  },
+  {
+    "id": "langflow-docs-calls",
+    "show": "898",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "Of langflow's 1,167 client calls outside tests, 898 are documentation examples and 269 production calls, 170 of them linked"
+  },
+  {
+    "id": "langflow-prod-calls",
+    "show": "269",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "Of langflow's 1,167 client calls outside tests, 898 are documentation examples and 269 production calls, 170 of them linked"
+  },
+  {
+    "id": "langflow-prod-linked",
+    "show": "170",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "Of langflow's 1,167 client calls outside tests, 898 are documentation examples and 269 production calls, 170 of them linked"
+  },
+  {
+    "id": "langflow-links",
+    "show": "939",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "| langflow | 939 | 939 | 0 | 100.0% [99.6%, 100.0%] | 0.0% [0.0%, 0.4%] |"
+  },
+  {
+    "id": "owncast-links-before",
+    "show": "25",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "owncast's 68 are the 25 links of extractors-69, unchanged, and 43 new links of its admin console."
+  },
+  {
+    "id": "owncast-links-new",
+    "show": "43",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "owncast's 68 are the 25 links of extractors-69, unchanged, and 43 new links of its admin console."
+  },
+  {
+    "id": "owncast-links",
+    "show": "68",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "owncast's 68 are the 25 links of extractors-69, unchanged, and 43 new links of its admin console."
+  },
+  {
+    "id": "service-links-checked",
+    "show": "9",
+    "file": "docs/known-gaps.md",
+    "quote": "(0.6, 9 links checked)"
   }
 ]

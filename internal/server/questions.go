@@ -18,6 +18,7 @@ import (
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
+	"github.com/graphvein/graphvein/internal/extract/identity"
 	"github.com/graphvein/graphvein/internal/extract/outbound"
 	"github.com/graphvein/graphvein/internal/extract/outboundlink"
 	routepaths "github.com/graphvein/graphvein/internal/extract/routes"
@@ -94,6 +95,13 @@ var helpRows = []helpRow{
 	{"HR-37", "unplaced outbound: reasons", "TestQuestionsUnplacedReasons"},
 	{"HR-38", "unplaced outbound: our service", "TestQuestionsUnplacedServices"},
 	{"HR-39", "one question per base", "TestQuestionsOneBaseOneQuestion"},
+	{"HR-40", "environment base: server-side calls", "TestQuestionsServerSideBases"},
+	{"HR-41", "environment base: server-side values", "TestQuestionsServerSideBases"},
+	{"HR-42", "presets that place", "TestQuestionsPresetsThatPlace"},
+	{"HR-43", "declared but not placed", "TestQuestionsDeclaredNotPlaced"},
+	{"HR-44", "one question after an answer", "TestQuestionsMergedAfterAnswer"},
+	{"HR-45", "preview and re-link", "TestQuestionsServerSideBases"},
+	{"HR-46", "removing what placed nothing", "TestQuestionsDeclaredNotPlaced"},
 	{"HR-D", "default", "TestHelpContractTable"},
 }
 
@@ -204,12 +212,32 @@ type helpData struct {
 	// edges (a declared helper's preview).
 	siteCounter func(string) int
 	// mergedUnplaced are the outbound questions merged into an
-	// environment base question, by its key (mergeBaseQuestions).
+	// environment base question, by its key (mergeBaseQuestions), and
+	// mergedEnv the environment base questions they merged with.
 	mergedUnplaced map[string]helpkind.Question
+	mergedEnv      map[string]helpkind.Question
 	// services are the "our service X" choices of an unplaced question
 	// (row HR-38): the identity layer's Compose services and Kubernetes
 	// Services, then the other project members.
 	services []serviceChoice
+	// identity is the stored identity facts as the outbound passes read
+	// them: a preview places a declared service or value with the same
+	// code as the next index run (rows HR-42, HR-45).
+	identity *identity.Model
+	// endpoints is the endpoint linker over the stored routes, built on
+	// first use (serverValue).
+	endpoints *outboundlink.Linker
+	// storedMatcher is the link pass's matcher over the stored routes,
+	// built on first use (linkChanges without declared prefixes).
+	storedMatcher *clients.RouteMatcher
+	// replacing is the base key whose outbound declaration a value answer
+	// replaces (a merged base, row HR-44): serverValue places its calls as
+	// if that declaration were gone.
+	replacing string
+	// envPresets are each environment base question's value presets
+	// before the server-side filter (row HR-42), for a merged question
+	// whose outbound answer a value would replace.
+	envPresets map[string][]helpkind.Preset
 }
 
 // serviceChoice is one "this base is our service X" preset: the
@@ -224,6 +252,15 @@ type serviceChoice struct {
 // loadServices reads the service choices from the stored identity
 // records and the project's members.
 func (d *helpData) loadServices(opt Options, rd *reader) error {
+	var stored []contract.Node
+	for _, kind := range identityKinds {
+		list, err := rd.nodes(kind)
+		if err != nil {
+			return err
+		}
+		stored = append(stored, list...)
+	}
+	d.identity = identity.NewModel(stored)
 	compose, err := rd.nodes("compose_identity")
 	if err != nil {
 		return err
@@ -269,6 +306,10 @@ func (d *helpData) loadServices(opt Options, rd *reader) error {
 	sort.SliceStable(d.services, func(i, j int) bool { return d.services[i].value < d.services[j].value })
 	return nil
 }
+
+// identityKinds are the node kinds identity.NewModel reads.
+var identityKinds = []string{identity.KindCompose, identity.KindKubernetesService, identity.KindKubernetesWorkload, identity.KindHelmChart,
+	identity.KindListener, identity.KindGateway, identity.KindIngress, identity.KindImageBuild}
 
 type wrapperInfo struct {
 	fn, call contract.Node
@@ -448,9 +489,11 @@ func readQuestions(ctx context.Context, opt Options, rd *reader, runs []store.Ru
 	return out, nil
 }
 
-// previewGains replaces the estimated link counts of the exact kinds by
-// the preview of their first path preset (the matcher rerun), so the
-// ranking and the preview agree (row HR-5); the method id says which.
+// previewGains replaces the estimated link counts of the route prefix
+// questions by the preview of their first path preset (the matcher
+// rerun), so the ranking and the preview agree (row HR-5); the method id
+// says which. Environment base questions carry the preview of their best
+// value preset already (valuePresets).
 func (d *helpData) previewGains(list []helpkind.Question) {
 	for i := range list {
 		q := &list[i]
@@ -467,12 +510,6 @@ func (d *helpData) previewGains(list []helpkind.Question) {
 				}
 			}
 			counts, _ = d.linkChanges([]config.RoutePrefix{{Hop: q.Key, Value: q.Presets[0].Value, Registration: reg}}, nil, q.Key)
-		case helpkind.EnvBase:
-			p := q.Presets[0]
-			if p.Source != "env_file" && p.Source != "" || config.EnvBaseLinkPath(p.Value) == "" {
-				continue
-			}
-			counts, _ = d.linkChanges(nil, []config.EnvBase{{Expression: q.Key, Environments: []config.EnvValue{{Name: p.Environment, Value: p.Value}}, Use: p.Environment}}, "")
 		default:
 			continue
 		}
@@ -483,9 +520,6 @@ func (d *helpData) previewGains(list []helpkind.Question) {
 		delete(q.Gain.Parts, "linked_suffix")
 		q.Gain.Parts["links_added"], q.Gain.Parts["links_changed"], q.Gain.Parts["links_removed"] = counts["links_added"], counts["links_changed"], counts["links_removed"]
 		q.Gain.Total = q.Gain.Parts["routes_placed"] + links
-		if q.Kind == helpkind.EnvBase {
-			q.Gain.Total = links
-		}
 		q.Gain.Method = q.Kind + ".preview_of_first_preset"
 	}
 }
@@ -818,6 +852,11 @@ func baseExpressions(calls []contract.Node) (map[string][]contract.Node, []strin
 		if c.Attributes["base"] != "unresolved" || e == "" {
 			continue
 		}
+		if _, server := c.Attributes["language"].(string); server && statusOf(c) != outbound.CallStatusUnplaced && c.Attributes["declared_env_base"] == nil {
+			// Row HR-40: a server-side call an SI row placed (or made
+			// external) is answered by the repository's own files.
+			continue
+		}
 		out[e] = append(out[e], c)
 	}
 	keys := make([]string, 0, len(out))
@@ -913,15 +952,23 @@ func (d *helpData) envBaseQuestions() []helpkind.Question {
 			}
 			return q.Presets[i].ID < q.Presets[j].ID
 		})
+		if d.envPresets == nil {
+			d.envPresets = map[string][]helpkind.Preset{}
+		}
+		d.envPresets[e] = append([]helpkind.Preset(nil), q.Presets...)
+		var best map[string]int
+		q.Presets, best = d.valuePresets(e, calls, q.Presets)
 		q.Answer = d.envBaseAnswer(e, calls, q.Presets)
 		if len(vars) == 0 {
 			q.Notes = append(q.Notes, "The expression names no environment variable Graphvein reads: no environment file can suggest its value.")
 		}
 		q.Gain = helpkind.Gain{Unit: helpkind.UnitReadsMore, Method: "env_base.v1", Total: len(calls), Parts: map[string]int{"calls": len(calls), "linked_suffix": linked}}
+		if best != nil {
+			q.Gain = valueGain(best)
+		}
 		if b, ok := declared[e]; ok {
 			q.Declared = &helpkind.Declared{Value: b.UsedValue(), Line: b.Line, Used: true}
-			if b.LinkPath() == "" {
-				reason := "the used value implies no path for links"
+			if reason, placed := declaredValueState(b, calls); !placed {
 				q.Declared.Used, q.Declared.Reason = false, &reason
 			}
 		}
@@ -939,7 +986,7 @@ func (d *helpData) envBaseQuestions() []helpkind.Question {
 	}
 	for _, b := range d.cfg.Clients.EnvBases {
 		if _, open := byExpr[b.Expression]; open || applied[b.Expression] {
-			if applied[b.Expression] {
+			if applied[b.Expression] && !open {
 				n := 0
 				for _, c := range d.calls {
 					if m, ok := c.Attributes["declared_env_base"].(map[string]any); ok && m["expression"] == b.Expression {
@@ -962,6 +1009,100 @@ func (d *helpData) envBaseQuestions() []helpkind.Question {
 	return out
 }
 
+// valuePresets gives each value preset of an environment base question
+// its preview's gain (rows HR-5, HR-42): the links the preview adds or
+// changes, a call made external counted as a change, for server-side
+// calls (placed by the value's host and port, row SI-D4) and browser calls
+// (the path rule, rows HR-22, HR-23) alike. When the expression has
+// server-side calls, a preset whose preview changes nothing is not offered
+// (it cannot place them). best is the counts of the preset with the
+// largest gain (the first of equal ones), nil when none is kept.
+func (d *helpData) valuePresets(e string, calls []contract.Node, presets []helpkind.Preset) ([]helpkind.Preset, map[string]int) {
+	server := false
+	for _, c := range calls {
+		if serverSide(c) {
+			server = true
+		}
+	}
+	kept := []helpkind.Preset{}
+	var best map[string]int
+	bestGain := -1
+	for _, p := range presets {
+		counts, items := d.valueEffect(e, p)
+		if server && len(items) == 0 {
+			continue
+		}
+		g := counts["links_added"] + counts["links_changed"]
+		p.Gain = &g
+		kept = append(kept, p)
+		if g > bestGain {
+			best, bestGain = counts, g
+		}
+	}
+	return kept, best
+}
+
+// valueEffect is the preview of one value preset: the link changes the
+// declaration of that value alone would make (linkChanges, the code of
+// the preview and the next index run).
+func (d *helpData) valueEffect(e string, p helpkind.Preset) (map[string]int, []previewItem) {
+	env := p.Environment
+	if env == "" {
+		env = "production"
+	}
+	return d.linkChanges(nil, []config.EnvBase{{Expression: e, Environments: []config.EnvValue{{Name: env, Value: p.Value}}, Use: env}}, "")
+}
+
+// valueGain is an environment base question's gain: the preview of its
+// best value preset (row HR-5).
+func valueGain(counts map[string]int) helpkind.Gain {
+	parts := map[string]int{"links_added": counts["links_added"], "links_changed": counts["links_changed"], "links_removed": counts["links_removed"]}
+	return helpkind.Gain{Unit: helpkind.UnitReadsMore, Method: helpkind.EnvBase + ".preview_of_best_preset", Total: parts["links_added"] + parts["links_changed"], Parts: parts}
+}
+
+// declaredValueState says whether a clients.env_bases declaration placed
+// the calls of its expression (rows HR-22, HR-23, HR-43): placed when a
+// browser call took its path, or a server-side call was placed by row
+// SI-D4; else the reason, "declared but not placed: ...", from the calls
+// the index read with the declaration (a server-side call needs a host:
+// a path value places none). A declaration the index has not read yet is
+// placed (pending: the next index run reads it).
+func declaredValueState(b config.EnvBase, calls []contract.Node) (string, bool) {
+	marked, reason := 0, ""
+	for _, c := range calls {
+		m, ok := c.Attributes["declared_env_base"].(map[string]any)
+		if !ok || m["expression"] != b.Expression {
+			continue
+		}
+		marked++
+		if !serverSide(c) {
+			return "", true
+		}
+		if si, _ := c.Attributes["service_identity"].(map[string]any); si != nil && si["row"] == outbound.RowDeclaredValue {
+			return "", true
+		}
+		if r, _ := c.Attributes["unplaced_reason"].(string); r != "" && reason == "" {
+			reason = r
+		}
+	}
+	server := len(calls) > 0
+	for _, c := range calls {
+		if !serverSide(c) {
+			server = false
+		}
+	}
+	_, _, _, _, origin := (outbound.DeclaredValue{Value: b.UsedValue()}).Origin()
+	switch {
+	case server && !origin:
+		return "declared but not placed: the value has no host, and a server-side call is placed by the host and port it reaches, never by a path alone; answer with the service's address (http://host:port) or choose the service", false
+	case marked > 0:
+		return declaredNotPlaced(reason), false
+	case !server && b.LinkPath() == "":
+		return "the used value implies no path for links", false
+	}
+	return "", true
+}
+
 // expressionWords names a base expression in a question: "the variable
 // `base`" for a bare name, else the expression in code quotes.
 func expressionWords(e string) string {
@@ -982,11 +1123,23 @@ func expressionWords(e string) string {
 // when there is one. The example never doubles a path part.
 func (d *helpData) envBaseAnswer(e string, calls []contract.Node, presets []helpkind.Preset) helpkind.Answer {
 	name := "`" + e + "`"
-	a := helpkind.Answer{Form: "base", Other: true,
-		More: "A path starting with / (for example /api) is added in front of each call's path and makes the links exact at the next index run; / says the calls already carry the whole path. A server address (http:// or https://) is used by Try it, and links use the path it holds after the host (/ when it holds none)."}
+	server, browser := callSides(calls)
+	a := helpkind.Answer{Form: "base", Other: true, More: envBaseRule(server, browser)}
 	template, missing := baseShape(calls, d.routes)
+	if browser == 0 && server > 0 {
+		// Server-side calls are placed by a server address only (row
+		// HR-41): the example is one.
+		missing = ""
+		template = ""
+		for _, p := range presets {
+			if !config.ValidPrefixValue(p.Value) {
+				a.Example = p.Value
+				break
+			}
+		}
+	}
 	for _, p := range presets {
-		if !doubles(p.Value, template) {
+		if a.Example == "" && !doubles(p.Value, template) && (browser > 0 || !config.ValidPrefixValue(p.Value)) {
 			a.Example = p.Value
 			break
 		}
@@ -1007,6 +1160,41 @@ func (d *helpData) envBaseAnswer(e string, calls []contract.Node, presets []help
 		a.Result = strings.TrimSuffix(a.Example, "/") + template
 	}
 	return a
+}
+
+// callSides counts an expression's server-side calls (decided by an
+// outbound pass) and browser calls.
+func callSides(calls []contract.Node) (server, browser int) {
+	for _, c := range calls {
+		if serverSide(c) {
+			server++
+		} else {
+			browser++
+		}
+	}
+	return server, browser
+}
+
+// Rule texts of an environment base question (rows HR-22, HR-23, HR-41):
+// how a value places the calls, by their side.
+const (
+	serverRuleText  = "a server address (http:// or https://) places them by its host and port, and they link only to the routes of the service there; a path places none of them"
+	browserRuleText = "a path starting with / (for example /api) is added in front of each call's path and makes the links exact at the next index run, and / says the calls already carry the whole path; a server address (http:// or https://) links them by the path it holds after the host (/ when it holds none)"
+)
+
+// envBaseRule is the answer's rule text for the calls' sides: server-side
+// calls are placed by host and port (row HR-41), browser calls by the
+// path (rows HR-22, HR-23); a question with both says each, with its
+// count. Try it uses the whole address.
+func envBaseRule(server, browser int) string {
+	switch {
+	case browser == 0 && server > 0:
+		return fmt.Sprintf("%s on a server: %s. Try it uses the whole address.", pluralWord(server, "This call runs", "These calls run"), serverRuleText)
+	case server == 0:
+		return "A path starting with / (for example /api) is added in front of each call's path and makes the links exact at the next index run; / says the calls already carry the whole path. A server address (http:// or https://) is used by Try it, and links use the path it holds after the host (/ when it holds none)."
+	}
+	return fmt.Sprintf("%d %s on a server: %s. %d %s in the browser: %s. Try it uses the whole address.",
+		server, pluralWord(server, "call runs", "calls run"), serverRuleText, browser, pluralWord(browser, "call runs", "calls run"), browserRuleText)
 }
 
 // doubles reports whether a path value would repeat the first part of
@@ -1545,6 +1733,50 @@ var unplacedReasonWords = map[string]string{
 	unplacedLocalPort:      "several services of the project, or none, listen on the local port",
 }
 
+// notPlacedWords are the outbound passes' unplaced reasons in plain
+// words, for "declared but not placed: <reason>" (row HR-43).
+var notPlacedWords = map[string]string{
+	outbound.ReasonGatewayNotRead:        "the gateway's routing for it is not read",
+	outbound.ReasonIdentityAmbiguous:     "the deployment files name more than one service for it",
+	outbound.ReasonHostNotAService:       "its host names no service of this project",
+	outbound.ReasonServiceFolderUnknown:  "the service's code folder is not known (no Compose build, skaffold.yaml artifact or build command builds its image)",
+	outbound.ReasonLoopbackHost:          "a loopback address in a deployment value is not read",
+	outbound.ReasonLocalhostInContainer:  "localhost inside the caller's container is the caller itself, and it does not listen on that port",
+	outbound.ReasonLocalPortNotUnique:    "no single service of the project is known to listen on that port",
+	outbound.ReasonPlaceholderHost:       "the address is a placeholder or documentation name",
+	outbound.ReasonURLFromParameter:      "the whole URL is a parameter of the function",
+	outbound.ReasonLibraryNotRead:        "the call uses a client library Graphvein does not read",
+	outbound.ReasonCallerNotInOneService: "the calling file is not in exactly one service's folder",
+	outbound.ReasonEnvValueNotFound:      "no deployment file sets the variable",
+	outbound.ReasonDotenvKeyUndefined:    "the .env file does not define the variable",
+	outbound.ReasonEnvExampleOnly:        "only an example file sets the variable",
+	outbound.ReasonHelmNotEvaluable:      "the Helm template that sets it is not evaluated",
+	outbound.ReasonPortMismatch:          "the port is not one the service declares",
+	outbound.ReasonValueWithheld:         "the value looks secret and is not read",
+	outbound.ReasonBaseNotRead:           "the base is not read",
+	outbound.ReasonRequestPassedToHelper: "the request is passed to a helper that may send it",
+	outbound.ReasonClientNotRead:         "the request is sent by a client Graphvein cannot prove is an HTTP client",
+	outbound.ReasonRelativeURL:           "a relative URL with no base reaches no server",
+	outbound.ReasonPathDoubleSlash:       "the path has an empty segment",
+	outbound.ReasonPathDotSegment:        "the path has a dot segment",
+	outbound.ReasonDeclaredMember:        "the calls are linked by the project link pass",
+}
+
+// notPlaced is the plain words of a reason, the reason id when the table
+// has none.
+func notPlaced(reason string) string {
+	if w, ok := notPlacedWords[reason]; ok {
+		return w
+	}
+	return reason
+}
+
+// declaredNotPlaced is the Help panel's reason of a declaration that
+// places none of its calls (row HR-43).
+func declaredNotPlaced(reason string) string {
+	return "declared but not placed: " + notPlaced(reason)
+}
+
 // suggestedRoute is a suggested target as the user sees routes: the
 // method and shown path, the file and line; a route the index no longer
 // holds is named by its identity's file only.
@@ -1586,6 +1818,12 @@ func suggestedRoute(id string, routes []contract.Node) *helpkind.Suggested {
 type unplacedGroup struct {
 	facts unplacedFacts
 	calls []contract.Node
+	// key is the question's key and model the stored identity facts: a
+	// service answer is placed by the identity layer as the outbound
+	// passes place it (row SI-D3), so the preview and the next index run
+	// are one computation (rows HR-42, HR-45).
+	key   string
+	model *identity.Model
 }
 
 // unplacedEffect is what one answer of an unplaced question changes, as
@@ -1599,6 +1837,10 @@ type unplacedEffect struct {
 	exact bool
 	// notRun says what the next index run decides (an estimated effect).
 	notRun []string
+	// unplacedReason is set when the answer places none of the calls
+	// (a service whose folder the identity layer does not find): the
+	// identity layer's reason. Such a preset is not offered (row HR-42).
+	unplacedReason string
 }
 
 // effectOf computes an answer's effect on a group: external (row SI-D)
@@ -1646,32 +1888,38 @@ func effectOfChoices(value string, g *unplacedGroup, routes []contract.Node, sit
 			out.items = append(out.items, item(c, after))
 		}
 		out.parts["calls_examples"], out.parts["links_added"], out.total = n, linked, n
-	case config.ValidServiceValue(value):
-		// Row HR-38: the calls are matched against the service's routes
-		// (its folder's), as the next index run matches them; a member's
-		// routes are in its own index.
-		folder := ""
-		for _, sc := range services {
-			if sc.value == value {
-				folder = sc.folder
-			}
+	case strings.HasPrefix(value, "member:"):
+		// Row HR-38: a member's routes are in its own index.
+		out.parts["calls_declared"], out.total, out.exact = n, n, false
+		for _, c := range g.calls {
+			out.items = append(out.items, item(c, linkState{Status: "declared", Assumes: []string{outbound.AssumeDeclaredService}}))
 		}
-		if folder == "" {
-			out.parts["calls_declared"], out.total, out.exact = n, n, false
-			for _, c := range g.calls {
-				out.items = append(out.items, item(c, linkState{Status: "declared", Assumes: []string{outbound.AssumeDeclaredService}}))
+		out.notRun = append(out.notRun, "which routes the calls link to: a project member's routes are matched by the project link pass")
+	case config.ValidServiceValue(value):
+		// Rows HR-38, HR-42: the service is placed by the identity layer
+		// (row SI-D3, Model.DeclaredService) and each call is linked by the
+		// endpoint linker the outbound passes use, so the gain is the
+		// next index run's links.
+		model := g.model
+		if model == nil {
+			model = identity.NewModel(nil)
+		}
+		id := identity.NewResolver(model).DeclaredService(g.key, value)
+		if !id.Placed {
+			out.unplacedReason = id.Reason
+			if out.unplacedReason == "" {
+				out.unplacedReason = outbound.ReasonBaseNotRead
 			}
-			out.notRun = append(out.notRun, "which routes the calls link to: the service's routes are matched at the next index run (a project member's by the project link pass)")
+			out.parts["calls_declared"] = 0
 			break
 		}
 		l := outboundlink.New(routes)
-		id := outbound.Identity{Placed: true, Endpoint: folder, Confidence: outbound.DeclaredConfidence, Assumes: []string{outbound.AssumeDeclaredService}}
 		linked := 0
 		for _, c := range g.calls {
 			method, _ := c.Attributes["method"].(string)
 			template, _ := unplacedPath(c)
-			r := l.Link(id, method, template, false, false)
-			after := linkState{Status: r.Status, Assumes: []string{outbound.AssumeDeclaredService}}
+			r := l.Link(id, method, outboundlink.JoinBase(id.BasePath, template), false, false)
+			after := linkState{Status: r.Status, Assumes: append([]string{}, id.Assumes...)}
 			if r.Status == "linked" {
 				linked++
 				target := r.Candidates[0]
@@ -1680,7 +1928,7 @@ func effectOfChoices(value string, g *unplacedGroup, routes []contract.Node, sit
 			}
 			out.items = append(out.items, item(c, after))
 		}
-		out.parts["calls_declared"], out.parts["links_added"], out.total = n, linked, n
+		out.parts["calls_declared"], out.parts["links_added"], out.total = n, linked, linked
 	case value == "yes" && g.facts.reason == unplacedHelper:
 		out.parts["requests_followed"], out.total, out.exact = n, n, false
 		for _, c := range g.calls {
@@ -1719,9 +1967,28 @@ func (d *helpData) unplacedQuestions(rd *reader) []helpkind.Question {
 		}
 		return n
 	}
-	list, groups := unplacedQuestionsChoices(d.calls, d.routes, d.cfg, sites, d.services)
+	list, groups := unplacedQuestionsChoices(d.calls, d.routes, d.cfg, sites, d.services, d.identity)
 	d.unplaced, d.siteCounter = groups, sites
 	return list
+}
+
+// hasBaseKey reports a stored production call whose base key (as the
+// outbound passes and the Help questions group calls) is key.
+func hasBaseKey(calls []contract.Node, key string) bool {
+	for _, c := range calls {
+		if !production(c) {
+			continue
+		}
+		for _, e := range anyList(c.Attributes["paths"]) {
+			if m, ok := e.(map[string]any); ok && outbound.BaseKey(c.Attributes, m) == key {
+				return true
+			}
+		}
+		if outbound.BaseKey(c.Attributes, map[string]any{}) == key {
+			return true
+		}
+	}
+	return false
 }
 
 // declaredBy reports a stored call a declaration of key made.
@@ -1795,10 +2062,10 @@ func unplacedQuestions(calls, routes []contract.Node, cfg config.Config) []helpk
 }
 
 func unplacedQuestionsWith(calls, routes []contract.Node, cfg config.Config, sites func(string) int) ([]helpkind.Question, map[string]*unplacedGroup) {
-	return unplacedQuestionsChoices(calls, routes, cfg, sites, nil)
+	return unplacedQuestionsChoices(calls, routes, cfg, sites, nil, nil)
 }
 
-func unplacedQuestionsChoices(calls, routes []contract.Node, cfg config.Config, sites func(string) int, services []serviceChoice) ([]helpkind.Question, map[string]*unplacedGroup) {
+func unplacedQuestionsChoices(calls, routes []contract.Node, cfg config.Config, sites func(string) int, services []serviceChoice, model *identity.Model) ([]helpkind.Question, map[string]*unplacedGroup) {
 	// One question per base key (else the URL's origin), per helper for a
 	// request passed to a helper, per function for a URL parameter; the
 	// stored reasons pick the choices (rows HR-27, HR-28, HR-37).
@@ -1830,7 +2097,7 @@ func unplacedQuestionsChoices(calls, routes []contract.Node, cfg config.Config, 
 		}
 		g := byKey[key]
 		if g == nil {
-			g = &unplacedGroup{facts: f}
+			g = &unplacedGroup{facts: f, key: key, model: model}
 			byKey[key] = g
 		}
 		for _, cand := range f.candidates {
@@ -1921,8 +2188,12 @@ func unplacedQuestionsChoices(calls, routes []contract.Node, cfg config.Config, 
 		default:
 			q.Question = fmt.Sprintf("Which service does `%s` point to? %d %s it as the start of their URL.", k, n, pluralWord(n, "call uses", "calls use"))
 			// Row HR-38: "this base is our service X", one preset per
-			// service of the deployment files and per other member.
+			// service of the deployment files and per other member; row
+			// HR-42: only a service the identity layer places is offered.
 			for _, sc := range services {
+				if e := effectOfChoices(sc.value, g, routes, sites, services); e.unplacedReason != "" {
+					continue
+				}
 				q.Presets = append(q.Presets, helpkind.Preset{ID: "service:" + sc.value, Value: sc.value, Label: sc.label, Source: "services", Count: n, Evidence: []helpkind.Evidence{sc.evidence}})
 			}
 			q.Presets = append(q.Presets, helpkind.Preset{ID: "external", Value: "external", Label: "An external service, not in this project", Source: "choice", Count: n, Evidence: []helpkind.Evidence{}})
@@ -1950,7 +2221,21 @@ func unplacedQuestionsChoices(calls, routes []contract.Node, cfg config.Config, 
 		}
 		if a, ok := answers[k]; ok {
 			q.Declared = &helpkind.Declared{Value: a, Used: true}
-			q.Notes = append(q.Notes, "Answered; the calls are read with the answer at the next index run.")
+			// Row HR-43: the index ran with the declaration and its calls
+			// are still unplaced: the declaration placed nothing.
+			applied := false
+			for _, c := range list {
+				if declaredBy(c, k) {
+					applied = true
+				}
+			}
+			if applied {
+				reason := declaredNotPlaced(g.facts.reason)
+				q.Declared.Used, q.Declared.Reason = false, &reason
+				q.Notes = append(q.Notes, "Declared, but the next index run placed none of the calls: "+notPlaced(g.facts.reason)+".")
+			} else {
+				q.Notes = append(q.Notes, "Answered; the calls are read with the answer at the next index run.")
+			}
 		}
 		out = append(out, q)
 	}
@@ -1976,6 +2261,11 @@ func unplacedQuestionsChoices(calls, routes []contract.Node, cfg config.Config, 
 				Answer:   helpkind.Answer{Form: "choice"}, Gain: helpkind.Gain{Unit: helpkind.UnitReadsMore, Method: "unplaced.v1", Parts: map[string]int{}},
 				Declared: &helpkind.Declared{Value: value, Used: true}}
 			switch {
+			case used[k] == 0 && hasBaseKey(calls, k):
+				// Row HR-43: the calls with this key are placed by the
+				// repository's own files before any declaration.
+				reason := "declared but not placed: the calls with this base are placed by the repository's deployment files, so the declaration changes nothing"
+				q.Declared.Used, q.Declared.Reason = false, &reason
 			case used[k] == 0:
 				reason := "no call of the latest index has this key: the declaration changes nothing"
 				q.Declared.Used, q.Declared.Reason = false, &reason
@@ -2153,7 +2443,9 @@ func (d *helpData) mergeBaseQuestions(env, unplaced []helpkind.Question) []helpk
 		return out
 	}
 	mergeable := func(u helpkind.Question) bool {
-		if u.Declared != nil || u.Answer.Form != "choice" {
+		// A declared question merges too (row HR-44): the base keeps one
+		// question after a partial answer.
+		if u.Answer.Form != "choice" {
 			return false
 		}
 		for _, p := range u.Presets {
@@ -2165,11 +2457,8 @@ func (d *helpData) mergeBaseQuestions(env, unplaced []helpkind.Question) []helpk
 	}
 	used := map[int]bool{}
 	var out []helpkind.Question
+	d.mergedEnv = map[string]helpkind.Question{}
 	for _, e := range env {
-		if e.Declared != nil {
-			out = append(out, e)
-			continue
-		}
 		match := -1
 		for i, u := range unplaced {
 			if used[i] || !mergeable(u) {
@@ -2196,8 +2485,21 @@ func (d *helpData) mergeBaseQuestions(env, unplaced []helpkind.Question) []helpk
 		}
 		used[match] = true
 		u := unplaced[match]
-		d.mergedUnplaced[e.Key] = u
+		d.mergedUnplaced[e.Key], d.mergedEnv[e.Key] = u, e
 		m := e
+		replacing := ""
+		if m.Declared == nil && u.Declared != nil {
+			replacing = u.Key
+			// The outbound declaration is the base's answer (row HR-44); a
+			// value would replace it, so the values are offered as if it
+			// were gone.
+			m.Declared = u.Declared
+			if all, ok := d.envPresets[e.Key]; ok {
+				d.replacing = u.Key
+				e.Presets, _ = d.valuePresets(e.Key, byExpr[e.Key], all)
+				d.replacing = ""
+			}
+		}
 		if u.Records > m.Records {
 			m.Records = u.Records
 		}
@@ -2217,10 +2519,24 @@ func (d *helpData) mergeBaseQuestions(env, unplaced []helpkind.Question) []helpk
 		if m.Suggested == nil {
 			m.Suggested = u.Suggested
 		}
-		if len(m.Presets) > 0 && m.Presets[0].Source != "env_file" {
-			// The first preset is a service or external: its preview is
-			// the outbound question's gain.
-			m.Gain = u.Gain
+		// The question's gain is its best preset's preview (row HR-5): a
+		// value's links, or a service's or external's effect.
+		bestAt := -1
+		for i, p := range m.Presets {
+			if p.Gain != nil && (bestAt < 0 || *p.Gain > *m.Presets[bestAt].Gain) {
+				bestAt = i
+			}
+		}
+		if bestAt >= 0 {
+			if p := m.Presets[bestAt]; p.Source == "env_file" {
+				d.replacing = replacing
+				counts, _ := d.valueEffect(e.Key, p)
+				d.replacing = ""
+				m.Gain = valueGain(counts)
+			} else if g := d.unplaced[u.Key]; g != nil {
+				eff := effectOfChoices(p.Value, g, d.routes, d.siteCounter, d.services)
+				m.Gain = helpkind.Gain{Unit: helpkind.UnitReadsMore, Method: helpkind.Unplaced + ".preview_of_best_preset", Total: eff.total, Parts: eff.parts}
+			}
 		}
 		out = append(out, m)
 	}

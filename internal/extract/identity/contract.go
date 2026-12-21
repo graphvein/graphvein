@@ -33,7 +33,7 @@ var ReadRows = []ReadRow{
 	{"CE-15", false}, {"CE-16", true}, {"CE-17", true}, {"CE-18", true}, {"CE-19", true}, {"CE-20", true}, {"CE-U", true},
 	{"KS-1", true}, {"KS-2", true}, {"KS-3", true}, {"KS-4", true}, {"KS-5", true}, {"KS-6", true}, {"KS-7", true},
 	{"KS-8", true}, {"KS-9", true}, {"KS-10", true}, {"KS-11", true}, {"KS-12", true}, {"KS-13", true}, {"KS-14", true},
-	{"KS-15", true}, {"KS-16", true}, {"KS-17", true}, {"KS-18", true}, {"KS-U", true},
+	{"KS-15", true}, {"KS-16", true}, {"KS-17", true}, {"KS-18", true}, {"KS-19", true}, {"KS-20", true}, {"KS-21", true}, {"KS-22", true}, {"KS-U", true},
 	{"SI-folder", true}, {"SI-G4", true}, {"SI-12", true},
 	{"LP-1", false}, {"LP-2", true}, {"LP-3", true}, {"LP-4", true}, {"LP-5", true}, {"LP-U", true},
 }

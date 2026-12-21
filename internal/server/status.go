@@ -154,6 +154,9 @@ func (h *statusHandler) compute(ctx context.Context) (statusResponse, error) {
 		return statusResponse{}, fmt.Errorf("reading runs: %w", err)
 	}
 	last := latestRun(runs)
+	if err := withGitCommit(ctx, opt.Store, opt.Repository, runs, last); err != nil {
+		return statusResponse{}, err
+	}
 	out := statusResponse{
 		APIVersion:    0,
 		Repository:    opt.Repository,
@@ -214,6 +217,31 @@ func latestRun(runs []store.Run) *lastRun {
 		ContractVersion: best.Header.ContractVersion,
 		Commit:          best.Header.Commit,
 	}
+}
+
+// withGitCommit fills the last run's commit, when its header names none,
+// with the commit the run recorded from the checkout's HEAD (ADR 0056: the
+// git state of a built-in run, on a branch or detached), kept with the
+// run's change journal entry. A run the journal no longer keeps, or one
+// that recorded no commit (not a git checkout), stays without one.
+func withGitCommit(ctx context.Context, s store.Store, repository string, runs []store.Run, last *lastRun) error {
+	if last == nil || last.Commit != "" {
+		return nil
+	}
+	best := latestStoreRun(runs)
+	if best == nil {
+		return nil
+	}
+	journal, err := s.ChangeRuns(ctx, repository)
+	if err != nil {
+		return fmt.Errorf("reading the change runs of %s: %w", repository, err)
+	}
+	for _, r := range journal {
+		if r.RunID == best.ID {
+			last.Commit = r.Commit
+		}
+	}
+	return nil
 }
 
 // extractorFor compares this binary's extractor version with the one that

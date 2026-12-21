@@ -241,6 +241,9 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 		return ev.expression(c, method.value)
 	case "url_object":
 		return ev.urlObject(c, e)
+	case "pattern_property":
+		// Row DO-1: a destructured options property at an invocation.
+		return ev.patternValues(c, e)
 	case "":
 		return valueSet{{kind: "undefined", text: "undefined"}}
 	case "literal":
@@ -321,6 +324,14 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 			ev.evaluated = true
 		} else {
 			ev.constant = true
+		}
+		if at == 0 && envMember(v.Value) {
+			// Rows NE-1 to NE-3: a module const bound to a Next.js public
+			// value (owncast's `export const NEXT_PUBLIC_API_HOST =
+			// process.env.NEXT_PUBLIC_API_HOST`).
+			if inlined, ok := ev.nextEnvRead(c.file, v.Value); ok {
+				return valueSet{inlined}
+			}
 		}
 		if at == 0 && envBase(v.Value) {
 			// Keep the spelling at the request site instead of the compacted
@@ -489,6 +500,11 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 		return out
 	case "member_expression", "subscript_expression":
 		if envMember(e) {
+			// Rows NE-1 to NE-3: a Next.js public value `next build`
+			// inlines from the app root's env files.
+			if v, ok := ev.nextEnvRead(c.file, e); ok {
+				return valueSet{v}
+			}
 			return dynamic()
 		}
 		if e.Object == nil {

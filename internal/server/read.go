@@ -44,6 +44,9 @@ var ReadPaths = []string{
 	// Help Graphvein read more (ADR 0108, row HR-35): the questions list
 	// only; the preview and the edits are not readable in process.
 	"/api/v0/questions",
+	// Frameworks found, not read (T124 row FN-S6): the MCP answers that
+	// cover routes, calls or a folder name what they do not cover.
+	"/api/v0/frameworks-not-read",
 }
 
 // ReadError is a view's own error answer (its HTTP status, code and

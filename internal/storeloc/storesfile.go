@@ -11,6 +11,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/graphvein/graphvein/internal/portable"
 	"github.com/graphvein/graphvein/internal/workspace"
 )
 
@@ -87,6 +88,13 @@ func (r *Resolver) readStores() (storesFile, error) {
 	if f.Version != storesVersion {
 		return storesFile{}, fmt.Errorf("%s has version %d; this binary reads version %d", r.StoresFile, f.Version, storesVersion)
 	}
+	// In a graphvein-data folder same-volume paths are relative to it.
+	base := portable.Base(filepath.Dir(r.StoresFile))
+	f.DefaultDir = portable.Load(base, f.DefaultDir)
+	for i := range f.Entries {
+		f.Entries[i].Path = portable.Load(base, f.Entries[i].Path)
+		f.Entries[i].Store = portable.Load(base, f.Entries[i].Store)
+	}
 	if f.DefaultDir != "" && !filepath.IsAbs(f.DefaultDir) {
 		return storesFile{}, fmt.Errorf("%s: default_dir %q is not absolute", r.StoresFile, f.DefaultDir)
 	}
@@ -115,11 +123,9 @@ func (r *Resolver) updateStores(change func(*storesFile)) error {
 	f, err := r.readStores()
 	if err == nil {
 		change(&f)
-		f.Version = storesVersion
 		var data []byte
-		data, err = yaml.Marshal(f)
+		data, err = encodeStores(portable.Base(filepath.Dir(r.StoresFile)), f)
 		if err == nil {
-			data = append([]byte("# Graphvein store locations (graphvein store). Each entry names the folder\n# holding a folder's index.db; folders without an entry use the default.\n"), data...)
 			err = workspace.WriteFileAtomic(r.StoresFile, data)
 		}
 	}
@@ -127,6 +133,21 @@ func (r *Resolver) updateStores(change func(*storesFile)) error {
 		err = fmt.Errorf("unlocking %s: %w", r.StoresFile, uerr)
 	}
 	return err
+}
+
+// encodeStores is stores.yaml holding f, as written into a file in the
+// folder base: in a graphvein-data folder same-volume paths are written
+// relative to it.
+func encodeStores(base string, f storesFile) ([]byte, error) {
+	out := storesFile{Version: storesVersion, DefaultDir: portable.Stored(base, f.DefaultDir)}
+	for _, e := range f.Entries {
+		out.Entries = append(out.Entries, StoreEntry{Path: portable.Stored(base, e.Path), Store: portable.Stored(base, e.Store)})
+	}
+	data, err := yaml.Marshal(out)
+	if err != nil {
+		return nil, fmt.Errorf("encoding %s: %w", StoresFileName, err)
+	}
+	return append([]byte("# Graphvein store locations (graphvein store). Each entry names the folder\n# holding a folder's index.db; folders without an entry use the default.\n"), data...), nil
 }
 
 // Assign records in stores.yaml that folder's index is kept in storeDir
@@ -150,7 +171,7 @@ func (r *Resolver) Assign(folder, storeDir string) error {
 				kept = append(kept, e)
 			}
 		}
-		if dir, _, err := r.storesDir(*f); err != nil || !SamePath(storeDir, filepath.Join(dir, Key(resolved))) {
+		if dir, _, err := r.storesDir(*f); err != nil || !SamePath(storeDir, filepath.Join(dir, KeyIn(dir, resolved))) {
 			kept = append(kept, StoreEntry{Path: resolved, Store: storeDir})
 		}
 		f.Entries = kept

@@ -26,6 +26,8 @@ type object struct {
 	absoluteAppended bool
 }
 type resolver struct {
+	// nextEnv is the Next.js public env table (rows NE-1 to NE-D).
+	nextEnv *nextEnvState
 	// sources are the retained sources (package.json files give the ky
 	// version, row OB-TS2).
 	sources           map[string][]byte

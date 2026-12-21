@@ -177,7 +177,7 @@ describe("GapSheet", () => {
     const dialog = screen.getByRole("dialog", { name: /^No linked caller in production/ });
     expect(dialog.textContent).not.toMatch(/never called|not called/i);
     expect(dialog.textContent).toContain(
-      "No production client call is linked to these (test calls are excluded; turn on Include tests to see them).",
+      "No production client call is linked to these (test calls and documentation examples are excluded; turn on Include tests or Include docs examples to see them).",
     );
   });
 

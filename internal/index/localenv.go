@@ -45,7 +45,11 @@ func outboundDeclarations(cfg config.Config) outbound.Declarations {
 	for _, b := range cfg.Clients.ServiceBases {
 		services[b.Base] = b.Service
 	}
-	return outbound.NewDeclarations(cfg.Clients.ExternalBases, cfg.Clients.ExampleBases, cfg.Clients.RequestHelpers).WithServices(services)
+	var values []outbound.DeclaredValue
+	for _, b := range cfg.Clients.EnvBases {
+		values = append(values, outbound.DeclaredValue{Expression: b.Expression, Environment: b.Use, Value: b.UsedValue()})
+	}
+	return outbound.NewDeclarations(cfg.Clients.ExternalBases, cfg.Clients.ExampleBases, cfg.Clients.RequestHelpers).WithServices(services).WithValues(values)
 }
 
 // indexedSource returns a file's text from the working tree when it is the

@@ -230,4 +230,4 @@ func TestTableAccessClaims(t *testing.T) {
 // site's SQL and the toSQL() SQL of every claimed CT-Z1/CT-Z2 site
 // (scripts/oracle/sql_tables_drizzle.mjs) through the analyzer; its CT-Z3
 // sites are mapped.
-var oracleFixtures = []string{fixtureRoot, sqlmodelFixtureRoot, prismaFixtureRoot, drizzleFixtureRoot}
+var oracleFixtures = []string{fixtureRoot, sqlmodelFixtureRoot, sqlalchemyFixtureRoot, prismaFixtureRoot, drizzleFixtureRoot}

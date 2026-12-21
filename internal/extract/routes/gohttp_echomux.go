@@ -83,6 +83,9 @@ func (l *goLinker) muxRoute(at goAt, c *facts.GoRouteCall, site string) bool {
 		return true
 	}
 	reg := goRegistration{file: file, site: site, record: at.rec, call: c, framework: goGorilla, objects: recv.objects, conditional: conditional(at)}
+	if recv.viaField {
+		reg.assume = []string{goFieldAssumption}
+	}
 	var pathArg *facts.GoExpr
 	paths, methodCalls := 0, 0
 	var methods []string
@@ -335,6 +338,9 @@ func (l *goLinker) muxSubrouter(at goAt, e *facts.GoExpr, site string) (goValue,
 	var out []string
 	for _, parent := range recv.objects {
 		o := goObject{id: site + "<" + parent, framework: goGorilla, kind: "muxSub", file: at.rec.file, parent: parent, prefix: &x.Args[0], at: at, expr: e}
+		if recv.viaField {
+			o.assume = []string{goFieldAssumption}
+		}
 		o.conditional = conditional(at) || l.reachCond(at, base, parent, map[string]bool{})
 		out = append(out, l.object(o))
 	}
@@ -880,7 +886,13 @@ func goMuxLeadDiffers(a, b string) bool {
 func (l *goLinker) goOrder(a, b goRegistration) int {
 	pa, ra, oka := l.entryPos(a)
 	pb, rb, okb := l.entryPos(b)
-	if !oka || !okb || ra != rb || goInLoop(a) && goInLoop(b) {
+	if !oka || !okb || ra != rb {
+		// GM-C2 across calls (T126): their entries in the
+		// lowest router both reach, ordered by the calls that make
+		// them.
+		return l.callOrder(a, b)
+	}
+	if goInLoop(a) && goInLoop(b) {
 		// Two loops (or one loop holding both) interleave; a loop and
 		// a registration outside every loop of the function do not:
 		// the whole loop runs at its position (T108).
@@ -1194,4 +1206,128 @@ func (l *goLinker) echoMuxTemplateRefusal(reg goRegistration, raw string) {
 			l.refusedWhy[reg.identity] = fmt.Sprintf("the composed path %q is not read (%s)", raw, form)
 		}
 	}
+}
+
+// goStep is one step of an entry time: a statement position in a record.
+type goStep struct {
+	rec   *goRecord
+	pos   goPos
+	block int
+}
+
+// entryTimes are the times at which a registration enters the route list
+// of each router above it (GM-C2 across calls, T126): its own
+// call in its router's list; a subrouter's creation in its parent's list;
+// a parameter object's single binding call prefixes the times below it
+// (the registrations run inside that call). nil when an object has more
+// than one binding or the registration more than one object.
+func (l *goLinker) entryTimes(r goRegistration) (map[string][]goStep, []string) {
+	if len(r.objects) != 1 {
+		return nil, nil
+	}
+	cur := r.objects[0]
+	path := []goStep{{r.record, goStart(r.call.Span), r.call.Block}}
+	out := map[string][]goStep{cur: path}
+	order := []string{cur}
+	for seen := map[string]bool{}; !seen[cur]; {
+		seen[cur] = true
+		o := l.objects[cur]
+		if o == nil {
+			break
+		}
+		if o.kind == "param" {
+			var bound *goBinding
+			for i := range l.bindings {
+				b := &l.bindings[i]
+				if b.param != cur {
+					continue
+				}
+				if bound != nil && (bound.object != b.object || bound.at.rec != b.at.rec || bound.at.pos != b.at.pos) {
+					return out, order
+				}
+				bound = b
+			}
+			if bound == nil {
+				break
+			}
+			path = append([]goStep{{bound.at.rec, bound.at.pos, bound.at.block}}, path...)
+			cur = bound.object
+			out[cur] = path
+			order = append(order, cur)
+			continue
+		}
+		if o.parent == "" || o.at.rec == nil {
+			break
+		}
+		path = []goStep{{o.at.rec, o.at.pos, o.at.block}}
+		cur = o.parent
+		out[cur] = path
+		order = append(order, cur)
+	}
+	return out, order
+}
+
+// callOrder orders two registrations by their entry times in the lowest
+// router both reach: the first differing steps must be statements of one
+// record outside loops and outside go and defer statements; 0 otherwise
+// (GM-C2 then refuses as before).
+func (l *goLinker) callOrder(a, b goRegistration) int {
+	ta, oa := l.entryTimes(a)
+	tb, _ := l.entryTimes(b)
+	if ta == nil || tb == nil {
+		return 0
+	}
+	var sa, sb []goStep
+	for _, id := range oa {
+		if s, ok := tb[id]; ok {
+			sa, sb = ta[id], s
+			break
+		}
+	}
+	if sa == nil {
+		return 0
+	}
+	for i := 0; i < len(sa) && i < len(sb); i++ {
+		x, y := sa[i], sb[i]
+		if x.rec == y.rec && x.pos == y.pos {
+			continue
+		}
+		if x.rec != y.rec || goStepInLoop(x) || goStepInLoop(y) || goDeferred(x.rec, x.block) || goDeferred(y.rec, y.block) {
+			return 0
+		}
+		l.tag("GM-C2/call order")
+		if goStartBefore(x.pos, y.pos) {
+			return -1
+		}
+		return 1
+	}
+	return 0
+}
+
+// goDeferred reports a position inside a go or defer statement of its
+// record (T126 review 2, V2 and V4): the call there runs at no statement
+// position (after the function's other statements, or concurrently), so
+// it has no registration order and binds no field value.
+func goDeferred(rec *goRecord, block int) bool {
+	fn := rec.fn
+	for b := block; b > 0 && b < len(fn.Blocks); b = fn.Blocks[b].Parent {
+		if k := fn.Blocks[b].Kind; k == facts.GoBlockGo || k == facts.GoBlockDefer {
+			return true
+		}
+	}
+	return false
+}
+
+// goStepInLoop reports a step inside a for or range body of its record.
+func goStepInLoop(s goStep) bool {
+	fn := s.rec.fn
+	for b := s.block; b >= 0 && b < len(fn.Blocks); b = fn.Blocks[b].Parent {
+		if fn.Blocks[b].Kind == facts.GoBlockFor {
+			return true
+		}
+		if b == 0 {
+			break
+		}
+	}
+	return false
 }

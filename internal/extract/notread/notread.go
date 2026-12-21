@@ -9,10 +9,13 @@
 package notread
 
 import (
+	"bytes"
 	"encoding/json"
+	"encoding/xml"
 	"fmt"
 	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -49,6 +52,10 @@ const (
 	ecosystemPython = "python"
 	ecosystemGo     = "go"
 	ecosystemCargo  = "cargo"
+	// T124 (ADR 0095 revision): Maven coordinates (pom.xml and Gradle
+	// builds, `group:artifact`) and Composer packages (composer.json).
+	ecosystemMaven    = "maven"
+	ecosystemComposer = "composer"
 )
 
 // Form is one manifest-form row of the claim table.
@@ -65,6 +72,9 @@ var Forms = []Form{
 	{"FN-M3", "requirements*.txt"},
 	{"FN-M4", "go.mod"},
 	{"FN-M5", "Cargo.toml"},
+	{"FN-M6", "pom.xml"},
+	{"FN-M7", "build.gradle, build.gradle.kts"},
+	{"FN-M8", "composer.json"},
 	{"FN-U", "(unknown, default)"},
 }
 
@@ -151,6 +161,32 @@ var Frameworks = []Framework{
 	{"FN-F67", ecosystemGo, "github.com/metoro-io/mcp-golang", "mcp-golang", AreaMCP},
 	{"FN-F68", ecosystemGo, "github.com/ThinkInAIXYZ/go-mcp", "go-mcp", AreaMCP},
 	{"FN-F69", ecosystemCargo, "rust-mcp-sdk", "rust-mcp-sdk", AreaMCP},
+	// T124 (ADR 0095 revision): Java (Maven coordinates, read from
+	// pom.xml and Gradle builds) and PHP (Composer) frameworks; no reader
+	// reads Java or PHP frameworks.
+	{"FN-F89", ecosystemMaven, "org.springframework.boot:spring-boot-starter-web", "Spring Web MVC", AreaHTTPRoutes},
+	{"FN-F90", ecosystemMaven, "org.springframework.boot:spring-boot-starter-webflux", "Spring WebFlux", AreaHTTPRoutes},
+	{"FN-F91", ecosystemMaven, "org.springframework:spring-webmvc", "Spring Web MVC", AreaHTTPRoutes},
+	{"FN-F92", ecosystemMaven, "org.springframework:spring-webflux", "Spring WebFlux", AreaHTTPRoutes},
+	{"FN-F93", ecosystemMaven, "org.glassfish.jersey.core:jersey-server", "Jersey", AreaHTTPRoutes},
+	{"FN-F94", ecosystemMaven, "org.jboss.resteasy:resteasy-core", "RESTEasy", AreaHTTPRoutes},
+	{"FN-F95", ecosystemMaven, "io.micronaut:micronaut-http-server-netty", "Micronaut", AreaHTTPRoutes},
+	{"FN-F96", ecosystemMaven, "io.quarkus:quarkus-rest", "Quarkus REST", AreaHTTPRoutes},
+	{"FN-F97", ecosystemMaven, "io.javalin:javalin", "Javalin", AreaHTTPRoutes},
+	{"FN-F98", ecosystemMaven, "com.sparkjava:spark-core", "Spark Java", AreaHTTPRoutes},
+	{"FN-F99", ecosystemMaven, "io.grpc:grpc-stub", "gRPC", AreaRPC},
+	{"FN-F100", ecosystemMaven, "org.springframework.boot:spring-boot-starter-data-jpa", "Spring Data JPA", AreaORM},
+	{"FN-F101", ecosystemMaven, "org.hibernate.orm:hibernate-core", "Hibernate", AreaORM},
+	{"FN-F102", ecosystemMaven, "org.hibernate:hibernate-core", "Hibernate", AreaORM},
+	{"FN-F103", ecosystemMaven, "org.mybatis:mybatis", "MyBatis", AreaORM},
+	{"FN-F104", ecosystemComposer, "symfony/framework-bundle", "Symfony", AreaHTTPRoutes},
+	{"FN-F105", ecosystemComposer, "symfony/http-kernel", "Symfony", AreaHTTPRoutes},
+	{"FN-F106", ecosystemComposer, "symfony/routing", "Symfony", AreaHTTPRoutes},
+	{"FN-F107", ecosystemComposer, "laravel/framework", "Laravel", AreaHTTPRoutes},
+	{"FN-F108", ecosystemComposer, "slim/slim", "Slim", AreaHTTPRoutes},
+	{"FN-F109", ecosystemComposer, "laminas/laminas-mvc", "Laminas MVC", AreaHTTPRoutes},
+	{"FN-F110", ecosystemComposer, "doctrine/orm", "Doctrine ORM", AreaORM},
+	{"FN-F111", ecosystemComposer, "illuminate/database", "Eloquent", AreaORM},
 	// ADR 0103 Revision 3: the libraries the T104 language families were
 	// to read moved to Read as each family merged (Go retired
 	// FN-F80..FN-F82, TypeScript FN-F70..FN-F74, Python FN-F75..FN-F79
@@ -190,9 +226,11 @@ func tag(row string) {
 
 // Link reads every retained manifest and returns one diagnostic per
 // manifest that declares a framework of the table, and the entries per
-// manifest path (for the manifest's file node). A manifest it cannot read
-// claims nothing (row FN-U); one manifest never affects another.
-func Link(sources map[string][]byte) ([]contract.Diagnostic, map[string][]Entry) {
+// manifest path (for the manifest's file node), and one diagnostic per
+// build manifest read only in part (row FN-P) with what it did not read
+// per path. A manifest it cannot read claims nothing (row FN-U); one
+// manifest never affects another.
+func Link(sources map[string][]byte) ([]contract.Diagnostic, map[string][]Entry, map[string]*Partial) {
 	files := make([]string, 0, len(sources))
 	for p := range sources {
 		files = append(files, p)
@@ -200,10 +238,17 @@ func Link(sources map[string][]byte) ([]contract.Diagnostic, map[string][]Entry)
 	sort.Strings(files)
 	var diags []contract.Diagnostic
 	entries := map[string][]Entry{}
+	partials := map[string]*Partial{}
 	for _, file := range files {
-		ecosystem, names, ok := declared(file, string(sources[file]))
+		ecosystem, names, partial, ok := declared(file, string(sources[file]))
 		if !ok {
 			continue
+		}
+		if partial != nil {
+			tag("FN-P")
+			partial.finish()
+			partials[file] = partial
+			diags = append(diags, contract.Diagnostic{Type: "diagnostic", File: file, Severity: "info", Code: PartialCode, Message: file + " was " + partial.Reason})
 		}
 		found := match(ecosystem, names)
 		if len(found) == 0 {
@@ -212,32 +257,158 @@ func Link(sources map[string][]byte) ([]contract.Diagnostic, map[string][]Entry)
 		entries[file] = found
 		diags = append(diags, contract.Diagnostic{Type: "diagnostic", File: file, Severity: "info", Code: Code, Message: message(file, found)})
 	}
-	return diags, entries
+	return diags, entries, partials
 }
 
-// declared returns the names a manifest declares (rows FN-M1..FN-M5); ok
-// is false for every file that is not one of the forms, or one the pass
-// cannot read (FN-U).
-func declared(file, source string) (ecosystem string, names []string, ok bool) {
+// PartialCode is the info diagnostic of a build manifest read only in part
+// (row FN-P, review finding F6): the frameworks its unread declarations
+// name are not in the list, so an answer covering its folder is not
+// complete. Consumers read the file node attribute PartialAttribute.
+const PartialCode = "manifest_read_in_part"
+
+// PartialAttribute is the manifest's file node attribute of row FN-P:
+// {reason, forms, declarations_not_read}.
+const PartialAttribute = "manifest_read_in_part"
+
+// The forms row FN-P names (PartialForms, in table order).
+const (
+	FormMalformed     = "malformed"
+	FormNotObject     = "not_an_object"
+	FormProperty      = "property_reference"
+	FormIncomplete    = "incomplete_coordinate"
+	FormProfile       = "profile_dependency"
+	FormCatalog       = "version_catalog"
+	FormPlatform      = "platform"
+	FormInterpolation = "interpolation"
+	FormMap           = "map_notation"
+	FormFiles         = "local_files"
+	FormOther         = "other_form"
+	FormUnclosed      = "unclosed_literal"
+)
+
+// PartialForms are the forms of row FN-P in table order, each with the
+// words the reason uses; TestNotReadContract keeps them 1:1 with the
+// table.
+var PartialForms = []struct{ Key, Words string }{
+	{FormMalformed, "not a well-formed manifest (a pom.xml is XML with a project root, a composer.json a JSON object), so nothing in it was read"},
+	{FormNotObject, "a require section that is not a JSON object was not read"},
+	{FormProperty, "property reference ${...}"},
+	{FormIncomplete, "no groupId or artifactId"},
+	{FormProfile, "profile dependencies"},
+	{FormCatalog, "version catalog reference libs.x"},
+	{FormPlatform, "platform(...)"},
+	{FormInterpolation, "interpolated coordinate $"},
+	{FormMap, "map notation group: ..."},
+	{FormFiles, "local files files(...)"},
+	{FormOther, "another form"},
+	{FormUnclosed, "a string or comment does not close, so the rest of the script was not read"},
+}
+
+// Partial is what row FN-P records for one manifest: the forms it did
+// not read, the declarations counted in them, whether a form hid a whole
+// file, section or rest of a script (Whole: the number not read is then
+// not known) and the reason in words.
+type Partial struct {
+	Forms   []string
+	NotRead int
+	Reason  string
+	counts  map[string]int
+	Whole   bool
+}
+
+func (p *Partial) add(form string, n int) {
+	if p.counts == nil {
+		p.counts = map[string]int{}
+	}
+	if _, seen := p.counts[form]; !seen {
+		p.Forms = append(p.Forms, form)
+	}
+	p.counts[form] += n
+	p.NotRead += n
+	if n == 0 {
+		p.Whole = true
+	}
+}
+
+// finish orders the forms as the table does and writes the reason:
+// "read in part: 3 declarations not read (version catalog reference
+// libs.x: 2, platform(...): 1); frameworks they declare are not listed".
+func (p *Partial) finish() {
+	var ordered, counted, whole []string
+	for _, f := range PartialForms {
+		if _, ok := p.counts[f.Key]; !ok {
+			continue
+		}
+		ordered = append(ordered, f.Key)
+		if n := p.counts[f.Key]; n > 0 {
+			counted = append(counted, fmt.Sprintf("%s: %d", f.Words, n))
+		} else {
+			whole = append(whole, f.Words)
+		}
+	}
+	p.Forms = ordered
+	var parts []string
+	if p.NotRead > 0 {
+		plural := "s"
+		if p.NotRead == 1 {
+			plural = ""
+		}
+		parts = append(parts, fmt.Sprintf("%d declaration%s not read (%s)", p.NotRead, plural, strings.Join(counted, ", ")))
+	}
+	parts = append(parts, whole...)
+	p.Reason = "read in part: " + strings.Join(parts, "; ") + "; frameworks they declare are not listed"
+}
+
+// PartialValue is the file node attribute value of a Partial: plain JSON
+// values, so a stored and a freshly built node compare equal.
+func PartialValue(p *Partial) map[string]any {
+	forms := make([]any, len(p.Forms))
+	for i, f := range p.Forms {
+		forms[i] = f
+	}
+	var notRead any = p.NotRead
+	if p.Whole {
+		// Not known: a whole file, section or rest of a script was not
+		// read.
+		notRead = nil
+	}
+	return map[string]any{"reason": p.Reason, "forms": forms, "declarations_not_read": notRead}
+}
+
+// declared returns the names a manifest declares (rows FN-M1..FN-M8) and,
+// for the build manifests FN-M6..FN-M8, what it did not read (row FN-P,
+// nil when it read every declaration); ok is false for every file that is
+// not one of the forms, or one the pass cannot read (FN-U).
+func declared(file, source string) (ecosystem string, names []string, partial *Partial, ok bool) {
 	base := path.Base(file)
 	switch {
 	case base == "package.json":
 		names, ok = packageJSON(source)
-		return ecosystemNPM, names, ok
+		return ecosystemNPM, names, nil, ok
 	case base == "pyproject.toml":
 		names, ok = pyproject(source)
-		return ecosystemPython, names, ok
+		return ecosystemPython, names, nil, ok
 	case strings.HasPrefix(base, "requirements") && strings.HasSuffix(base, ".txt"):
 		tag("FN-M3")
-		return ecosystemPython, requirements(source), true
+		return ecosystemPython, requirements(source), nil, true
 	case base == "go.mod":
 		tag("FN-M4")
-		return ecosystemGo, goRequires(source), true
+		return ecosystemGo, goRequires(source), nil, true
 	case base == "Cargo.toml":
 		names, ok = cargo(source)
-		return ecosystemCargo, names, ok
+		return ecosystemCargo, names, nil, ok
+	case base == "pom.xml":
+		names, partial = pom(source)
+		return ecosystemMaven, names, partial, true
+	case base == "build.gradle" || base == "build.gradle.kts":
+		tag("FN-M7")
+		names, partial := gradle(source, base == "build.gradle.kts")
+		return ecosystemMaven, names, partial, true
+	case base == "composer.json":
+		names, partial = composerJSON(source)
+		return ecosystemComposer, names, partial, true
 	}
-	return "", nil, false
+	return "", nil, nil, false
 }
 
 // packageJSON is row FN-M1: the keys of dependencies and devDependencies.
@@ -266,6 +437,188 @@ func packageJSON(source string) ([]string, bool) {
 		}
 	}
 	return names, true
+}
+
+// pomDocument is the part of a Maven POM row FN-M6 reads: the direct
+// dependencies of the project element, and the dependencies of its
+// profiles, which row FN-P counts as not read. Element names match in any
+// XML namespace (POM 4.0.0 declares one).
+type pomDocument struct {
+	XMLName      xml.Name        `xml:"project"`
+	Dependencies pomDependencies `xml:"dependencies"`
+	Profiles     struct {
+		Profile []struct {
+			Dependencies pomDependencies `xml:"dependencies"`
+		} `xml:"profile"`
+	} `xml:"profiles"`
+}
+
+type pomDependencies struct {
+	Dependency []struct {
+		GroupID    string `xml:"groupId"`
+		ArtifactID string `xml:"artifactId"`
+	} `xml:"dependency"`
+}
+
+// pom is row FN-M6: groupId:artifactId of each project/dependencies/
+// dependency. The POM is read as XML text, never built: a coordinate
+// with a property reference (${...}) names nothing the pass can read.
+// What it does not read is counted (row FN-P): a POM that is not
+// well-formed XML with a project root (nothing read), a coordinate with a
+// property reference or a missing part, and a profile's dependencies.
+func pom(source string) ([]string, *Partial) {
+	var doc pomDocument
+	d := xml.NewDecoder(bytes.NewReader([]byte(source)))
+	if err := d.Decode(&doc); err != nil {
+		tag("FN-U")
+		p := &Partial{}
+		p.add(FormMalformed, 0)
+		return nil, p
+	}
+	tag("FN-M6")
+	partial := &Partial{}
+	var names []string
+	for _, dep := range doc.Dependencies.Dependency {
+		group, artifact := strings.TrimSpace(dep.GroupID), strings.TrimSpace(dep.ArtifactID)
+		switch {
+		case strings.Contains(group+artifact, "${"):
+			tag("FN-U")
+			partial.add(FormProperty, 1)
+			continue
+		case group == "" || artifact == "":
+			tag("FN-U")
+			partial.add(FormIncomplete, 1)
+			continue
+		}
+		names = append(names, group+":"+artifact)
+	}
+	for _, p := range doc.Profiles.Profile {
+		if n := len(p.Dependencies.Dependency); n > 0 {
+			partial.add(FormProfile, n)
+		}
+	}
+	if len(partial.Forms) == 0 {
+		return names, nil
+	}
+	return names, partial
+}
+
+// gradleConfigurations are the dependency configurations row FN-M7 reads
+// (Gradle's Java plugin, its deprecated predecessors, and Spring Boot's
+// developmentOnly); classpath (build script dependencies) and every other
+// configuration are not read.
+var gradleConfigurations = []string{"implementation", "api", "compile", "compileOnly", "runtimeOnly", "runtime", "testImplementation", "testCompile",
+	"testRuntimeOnly", "developmentOnly"}
+
+// gradleLine is one dependency declaration on its own line: a
+// configuration, then one string literal (Groovy quotes or a Kotlin call),
+// optionally followed by a line comment.
+var gradleLine = regexp.MustCompile(`^\s*([A-Za-z]+)\s*(\(\s*)?(['"])([^'"$\\]*)(['"])\s*(\))?\s*(//.*)?$`)
+
+// gradleCoordinate is group:name with an optional version and classifier
+// or extension; group and name are the first two parts.
+var gradleCoordinate = regexp.MustCompile(`^([A-Za-z0-9_.-]+):([A-Za-z0-9_.-]+)(:[^:\s]*)*(@[A-Za-z0-9]+)?$`)
+
+// gradleDeclaration is a line that starts with a configuration of the
+// closed list and goes on as a dependency declaration does (an argument,
+// not a block, a property or an assignment): the lines row FN-P counts
+// when the line is not one FN-M7 reads.
+var gradleDeclaration = regexp.MustCompile(`^\s*([A-Za-z]+)\s*(\(|['"$A-Za-z])`)
+
+// gradleProject is a dependency on another project of the build
+// (`project(':lib')`): no package, nothing to read.
+var gradleProject = regexp.MustCompile(`^\s*[A-Za-z]+\s*\(?\s*project\s*\(`)
+
+// gradle is row FN-M7: the group:name of each dependency line. The build
+// script is text, never evaluated: it is lexed (GL rows) so that only
+// code is read, a line inside a comment or a multi-line string never.
+// Lines of a closed-list configuration that FN-M7 does not read are
+// counted by form (row FN-P).
+func gradle(source string, kotlin bool) ([]string, *Partial) {
+	var names []string
+	partial := &Partial{}
+	masked, complete := maskGradle(source, kotlin)
+	if !complete {
+		partial.add(FormUnclosed, 0)
+	}
+	for _, line := range strings.Split(masked, "\n") {
+		line = strings.TrimSuffix(line, "\r")
+		if m := gradleLine.FindStringSubmatch(line); m != nil && m[3] == m[5] && (m[2] == "") == (m[6] == "") && slices.Contains(gradleConfigurations, m[1]) {
+			if c := gradleCoordinate.FindStringSubmatch(m[4]); c != nil {
+				names = append(names, c[1]+":"+c[2])
+				continue
+			}
+			tag("FN-U")
+			partial.add(FormOther, 1)
+			continue
+		}
+		d := gradleDeclaration.FindStringSubmatch(line)
+		if d == nil || !slices.Contains(gradleConfigurations, d[1]) || gradleProject.MatchString(line) {
+			continue
+		}
+		tag("FN-U")
+		partial.add(gradleForm(line), 1)
+	}
+	if len(partial.Forms) == 0 {
+		return names, nil
+	}
+	return names, partial
+}
+
+// gradleMap is map notation: the configuration's argument starts with a
+// group key (Groovy `group: ...`, Kotlin `group = ...`).
+var gradleMap = regexp.MustCompile(`^\s*[A-Za-z]+\s*\(?\s*group\s*[:=]`)
+
+// gradleForm names the form of a declaration line FN-M7 does not read.
+func gradleForm(line string) string {
+	switch {
+	case strings.Contains(line, "libs."):
+		return FormCatalog
+	case strings.Contains(line, "platform(") || strings.Contains(line, "Platform("):
+		return FormPlatform
+	case strings.Contains(line, "$"):
+		return FormInterpolation
+	case gradleMap.MatchString(line):
+		return FormMap
+	case strings.Contains(line, "files(") || strings.Contains(line, "fileTree("):
+		return FormFiles
+	}
+	return FormOther
+}
+
+// composerJSON is row FN-M8: the keys of require and require-dev. A file
+// that is not a JSON object, or a section that is not one, is counted as
+// not read (row FN-P).
+func composerJSON(source string) ([]string, *Partial) {
+	var doc map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(source), &doc); err != nil {
+		tag("FN-U")
+		p := &Partial{}
+		p.add(FormMalformed, 0)
+		return nil, p
+	}
+	tag("FN-M8")
+	partial := &Partial{}
+	var names []string
+	for _, section := range []string{"require", "require-dev"} {
+		raw, present := doc[section]
+		if !present {
+			continue
+		}
+		var deps map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &deps); err != nil {
+			tag("FN-U")
+			partial.add(FormNotObject, 0)
+			continue
+		}
+		for name := range deps {
+			names = append(names, name)
+		}
+	}
+	if len(partial.Forms) == 0 {
+		return names, nil
+	}
+	return names, partial
 }
 
 // pyproject is row FN-M2.
@@ -530,6 +883,11 @@ func matches(ecosystem, table, name string) bool {
 		return normalizePython(name) == normalizePython(table)
 	case ecosystemGo:
 		return name == table || (strings.HasPrefix(name, table) && goMajor.MatchString(name[len(table):]))
+	}
+	if ecosystem == ecosystemComposer {
+		// Composer package names are case-insensitive (lower case by
+		// convention; Composer normalises them).
+		return strings.EqualFold(name, table)
 	}
 	return name == table
 }

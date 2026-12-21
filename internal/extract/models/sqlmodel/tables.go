@@ -492,11 +492,15 @@ func (l *linker) tableArgs(t *table, file string, scope int, m *facts.PythonMode
 				t.partial("TA-D", file, m.Line, "Index without a literal name", false, true)
 				continue
 			}
-			ix := map[string]any{"name": e.Args[0].Literal, "unique": false, "columns": nil}
+			var ixName any = e.Args[0].Literal
+			if l.namesUnknown {
+				ixName = nil
+			}
+			ix := map[string]any{"name": ixName, "unique": false, "columns": nil}
 			if cols, ok := strArgs(e.Args[1:]); ok {
 				ix["columns"] = cols
 			}
-			bad := false
+			bad, partialIndex := false, ""
 			for _, k := range e.Keywords {
 				switch {
 				case k.Name == "unique":
@@ -505,10 +509,18 @@ func (l *linker) tableArgs(t *table, file string, scope int, m *facts.PythonMode
 					} else {
 						bad = true
 					}
+				case len(k.Name) > len("_where") && strings.HasSuffix(k.Name, "_where"):
+					// A dialect predicate builds a partial index, which
+					// holds only for the rows the predicate selects.
+					partialIndex = k.Name
 				case strings.Contains(k.Name, "_") && !strings.HasPrefix(k.Name, "_"):
 				default:
 					bad = true
 				}
+			}
+			if partialIndex != "" {
+				t.partial("TA-D", file, m.Line, "Index keyword "+partialIndex+" (a partial index) is not claimed", false, true)
+				continue
 			}
 			if bad {
 				t.partial("TA-D", file, m.Line, "Index keyword the contract does not read", false, true)
@@ -552,6 +564,10 @@ func writtenName(l *linker, file string, scope int, e facts.PythonModelExpr, key
 		return nil, true
 	}
 	if v.Kind == "literal" && v.LitKind == "str" {
+		if l.namesUnknown {
+			// A naming convention may rewrite it (F19): unknown.
+			return nil, true
+		}
 		return v.Literal, true
 	}
 	if v.Kind == "call" && len(v.Args) == 1 && v.Args[0].Kind == "literal" && v.Args[0].LitKind == "str" && strings.HasSuffix(l.canon(file, scope, &v), ".conv") {

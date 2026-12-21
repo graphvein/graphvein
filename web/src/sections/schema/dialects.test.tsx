@@ -222,6 +222,30 @@ describe("per-dialect facts (ADR 0065)", () => {
     expect(sq).toEqual(["sqlite", "sqliteunknown"]);
   });
 
+  it("a per-dialect nullability shows one line per dialect with its verification (ADR 0110 Revision 2)", async () => {
+    show(
+      true,
+      (name, a) => {
+        if (name !== "id") return;
+        a.nullable = null;
+        const b = a.by_dialect as Record<string, Record<string, unknown>>;
+        for (const d of Object.keys(b)) {
+          const entry = b[d];
+          if (entry !== undefined) entry.nullable = d === "sqlite";
+        }
+      },
+      (name, cs) => (name === "id" ? [...cs.filter((c) => c.fact !== "nullable"), ...["mysql", "postgres", "sqlite"].map((d) => ({ ...cs[0], fact: "nullable", dialect: d, verification: d === "mysql" ? "mapped" : "oracle" }) as Claim)] : cs),
+    );
+    await loaded();
+    const cell = within(row("id")).getByTestId("cell-null");
+    expect(lines(cell)).toEqual([
+      ["mysql", "mysqlnot null unverified"],
+      ["postgres", "postgresnot null"],
+      ["sqlite", "sqlitenullable"],
+    ]);
+    expect(within(cell).getAllByTestId("dialect-oracle")).toHaveLength(2);
+  });
+
   it("the grid header of a model group says what it shows", async () => {
     show();
     await loaded();

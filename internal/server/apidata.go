@@ -109,6 +109,12 @@ const (
 	scopeProduction = "production"
 	scopeTest       = "test"
 	scopeAll        = "all"
+	// scopeDocumentation selects the calls in documentation examples
+	// (T124, ADR 0109, row DS-A1): scope attribute "documentation".
+	scopeDocumentation = "documentation"
+	// scopeWithDocumentation is production with the documentation
+	// examples switched back on (row DS-A1): tests stay out.
+	scopeWithDocumentation = "with_documentation"
 )
 
 // inScope applies the scope parameter: production is a node without a
@@ -121,15 +127,36 @@ func inScope(n contract.Node, scope string) bool {
 		return !present
 	case scopeTest:
 		return value == "test"
+	case scopeDocumentation:
+		return value == scopeDocumentation
+	case scopeWithDocumentation:
+		return !present || value == scopeDocumentation
 	default:
 		return true
 	}
 }
 
-// unknownScope reports a scope attribute that is neither absent nor "test".
+// endpointInScope applies the scope parameter to an endpoint: the
+// documentation scope lists the production endpoints, which the examples
+// call (row DS-A1); every other scope as inScope.
+func endpointInScope(n contract.Node, scope string) bool {
+	if scope == scopeDocumentation || scope == scopeWithDocumentation {
+		return inScope(n, scopeProduction)
+	}
+	return inScope(n, scope)
+}
+
+// unknownScope reports a scope attribute that is neither absent nor
+// "test" nor "documentation".
 func unknownScope(n contract.Node) bool {
 	value, present := n.Attributes["scope"]
-	return present && value != "test"
+	return present && value != "test" && value != scopeDocumentation
+}
+
+// documentationScoped reports a node labelled as documentation (row
+// DS-L1).
+func documentationScoped(n contract.Node) bool {
+	return n.Attributes["scope"] == scopeDocumentation
 }
 
 // statusOf is the raw call status; a missing or non-string status is "".
@@ -314,6 +341,11 @@ type coverage struct {
 	// Callers maps an endpoint identity to its number of distinct in-scope
 	// (and in-root) callers with a stored call edge to it.
 	Callers map[string]int
+	// DocumentationCalls counts, in production scope, the calls in
+	// documentation examples the counts leave out (row DS-A1), and
+	// DocumentationCallers those with a stored call edge per endpoint.
+	DocumentationCalls   int
+	DocumentationCallers map[string]int
 }
 
 // countCoverage applies the count definitions to one transport. endpoints
@@ -323,7 +355,7 @@ type coverage struct {
 func countCoverage(endpoints, calls []contract.Node, edges []contract.Edge, scope string, root *string, roots *rootFinder) coverage {
 	out := coverage{Calls: callCounts{ByStatus: map[string]int{}}, Roots: []rootCounts{}, Callers: map[string]int{}, Endpoints: []contract.Node{}}
 	for _, e := range endpoints {
-		if inScope(e, scope) {
+		if endpointInScope(e, scope) {
 			out.Endpoints = append(out.Endpoints, e)
 		}
 	}
@@ -338,8 +370,15 @@ func countCoverage(endpoints, calls []contract.Node, edges []contract.Edge, scop
 		}
 	}
 	selected := map[string]bool{}
+	documentation := map[string]bool{}
 	byRoot := map[string]*rootCounts{}
 	for _, c := range calls {
+		if scope == scopeProduction && documentationScoped(c) && (root == nil || roots.find(c.File).root == *root) {
+			// Row DS-A1: what production scope leaves out of the
+			// counts, counted so the answer can say so.
+			documentation[c.Identity] = true
+			out.DocumentationCalls++
+		}
 		if !inScope(c, scope) {
 			continue
 		}
@@ -375,11 +414,36 @@ func countCoverage(endpoints, calls []contract.Node, edges []contract.Edge, scop
 	seen := map[[2]string]bool{}
 	for _, x := range edges {
 		key := [2]string{x.Source, x.Target}
-		if !selected[x.Source] || !endpointIDs[x.Target] || seen[key] {
+		if !endpointIDs[x.Target] || seen[key] {
+			continue
+		}
+		if documentation[x.Source] {
+			seen[key] = true
+			if out.DocumentationCallers == nil {
+				out.DocumentationCallers = map[string]int{}
+			}
+			out.DocumentationCallers[x.Target]++
+			continue
+		}
+		if !selected[x.Source] {
 			continue
 		}
 		seen[key] = true
 		out.Callers[x.Target]++
+	}
+	if scope == scopeDocumentation {
+		// Row DS-A1 (T124 review follow-up): the documentation scope
+		// lists only the endpoints some documentation example calls; an
+		// endpoint no example calls is not "never called" in a scope that
+		// holds examples only.
+		called := []contract.Node{}
+		for _, e := range out.Endpoints {
+			if out.Callers[e.Identity] > 0 {
+				called = append(called, e)
+			}
+		}
+		out.Endpoints = called
+		return out
 	}
 	for _, e := range out.Endpoints {
 		if out.Callers[e.Identity] == 0 {

@@ -8,6 +8,261 @@
         "name": "endpoint"
       },
       "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-70",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-70"
+          },
+          "state": "fresh"
+        },
+        "labels": {
+          "file_state:unchanged": "the file still has the indexed content",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "handler:resolved": "the route's handler is a stored function",
+          "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+          "path:prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",
+          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+          "provenance:fact": "a stored fact: every edge of the path was read from the code",
+          "shape:not_read": "this part of the request or response was not read: no claim either way",
+          "shape:partial": "the items listed are facts; others may exist",
+          "shape:provably_none": "the code proves this part has no item"
+        },
+        "omitted": [
+          {
+            "field": "ide",
+            "how": "editor links: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.attributes",
+            "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+          },
+          {
+            "field": "node.content_hash",
+            "how": "the stored content hash: file_state says whether the file still has it"
+          },
+          {
+            "field": "node.ide",
+            "how": "editor link: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.level",
+            "how": "the presentation level of the node kind"
+          },
+          {
+            "field": "node.type",
+            "how": "the record type (always node)"
+          },
+          {
+            "field": "shape items' provenance (rule, file, line, call chain)",
+            "how": "call endpoint with detail full"
+          },
+          {
+            "field": "shape.*.evidence",
+            "how": "the declaration that proves provably_none or complete: call endpoint with detail full"
+          },
+          {
+            "field": "shape.follow.chains",
+            "how": "each followed chain with its steps and stop site: call endpoint with detail full"
+          },
+          {
+            "field": "shape_links",
+            "how": "editor links of shape items: the source tool shows the lines"
+          }
+        ],
+        "page": {
+          "list": "results[0].callers",
+          "more": 0,
+          "returned": 0,
+          "total": 0
+        },
+        "repository": "next",
+        "request": {
+          "cursor": "",
+          "depth": 6,
+          "detail": "compact",
+          "limit": 50,
+          "match": "identity",
+          "resolved": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch",
+          "scope": "production",
+          "target": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch"
+        },
+        "results": [
+          {
+            "callers": [],
+            "callers_precision": {
+              "label": "best_effort",
+              "reason": "default_branch",
+              "row": "D"
+            },
+            "documentation_callers": {
+              "count": 1,
+              "how": "scope=with_documentation"
+            },
+            "end_line": 3,
+            "file": "docs/app/api/search/route.js",
+            "file_state": "unchanged",
+            "framework": "nextjs",
+            "handler": {
+              "edge": {
+                "confidence": 1,
+                "kind": "exposes_route",
+                "provenance": "fact"
+              },
+              "expression": null,
+              "node": {
+                "end_line": 3,
+                "file": "docs/app/api/search/route.js",
+                "file_state": "unchanged",
+                "id": "function:docs/app/api/search/route.js#GET",
+                "kind": "function",
+                "line": 1,
+                "name": "GET",
+                "qualified_name": "GET"
+              },
+              "state": "resolved"
+            },
+            "id": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch",
+            "kind": "route",
+            "line": 1,
+            "method": "GET",
+            "model_tables": [],
+            "name": "GET /api/search",
+            "near_misses": [],
+            "near_misses_incomplete": 0,
+            "openapi": {
+              "operations": [],
+              "specs": 0
+            },
+            "pattern": "/api/search",
+            "precision": {
+              "label": "best_effort",
+              "reason": "default_branch",
+              "row": "D"
+            },
+            "prefix_unknown_paths": [
+              {
+                "hop": null,
+                "path": "…/api/search",
+                "reason": "nextjs_base_path_unresolved",
+                "scope": "production",
+                "template": "/api/search"
+              }
+            ],
+            "qualified_name": "GET /api/search",
+            "served_paths": [],
+            "shape": {
+              "body": {
+                "items": [],
+                "reason": "nothing read in the handler or the functions it passes the value to",
+                "state": "not_read"
+              },
+              "cookie": {
+                "items": [],
+                "reason": "nothing read in the handler or the functions it passes the value to",
+                "state": "not_read"
+              },
+              "follow": {
+                "chains": 5,
+                "depth_limit": 6,
+                "stops": {
+                  "ended": 5
+                }
+              },
+              "header": {
+                "items": [],
+                "reason": "nothing read in the handler or the functions it passes the value to",
+                "state": "not_read"
+              },
+              "models": [],
+              "path": {
+                "items": [],
+                "state": "provably_none"
+              },
+              "query": {
+                "items": [],
+                "reason": "nothing read in the handler or the functions it passes the value to",
+                "state": "not_read"
+              },
+              "responses": {
+                "items": [
+                  {
+                    "content_type": "application/json",
+                    "kind": "read_in_handler",
+                    "status": "200",
+                    "type": "object{results(presence unknown): unknown (value not read)} (additional fields unknown)"
+                  }
+                ],
+                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "state": "partial"
+              },
+              "security": {
+                "items": [],
+                "reason": "security is not read for Next.js route handlers and server actions",
+                "state": "not_read"
+              },
+              "security_schemes": []
+            },
+            "shares_code": {
+              "capped": false,
+              "depth": 6,
+              "entries": [],
+              "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+            },
+            "transport": "http"
+          }
+        ],
+        "summary": null,
+        "tool": "endpoint",
+        "unknowns": [
+          {
+            "data": {
+              "callers": 1,
+              "how": "scope: with_documentation"
+            },
+            "kind": "documentation_scope_hidden",
+            "row": "MC-46",
+            "text": "1 callers in documentation examples not shown (production scope): call again with scope with_documentation to include them"
+          },
+          {
+            "kind": "shape_partial",
+            "row": "MC-12",
+            "text": "responses: statuses read from returned responses; thrown errors, middleware and unread calls may add others"
+          },
+          {
+            "kind": "shares_code_lower_bound",
+            "row": "MC-40",
+            "text": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+          },
+          {
+            "kind": "no_stored_caller",
+            "row": "MC-12",
+            "text": "no stored caller in this scope: not proof that nothing calls it (dynamic, unmatched and ambiguous calls are listed by the near misses or not linked)"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "scope": "all",
+          "target": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch"
+        },
+        "name": "endpoint"
+      },
+      "envelope": {
         "assumptions": [
           {
             "id": "UP-V1",
@@ -30,13 +285,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
-          "state": "fresh"
+          "reused": true,
+          "state": "fresh",
+          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
         },
         "labels": {
           "claim:calls this route": "a stored calls_route edge links this call to the route",
@@ -96,6 +353,7 @@
           }
         ],
         "page": {
+          "list": "results[0].callers",
           "more": 0,
           "returned": 1,
           "total": 1
@@ -108,7 +366,7 @@
           "limit": 50,
           "match": "identity",
           "resolved": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch",
-          "scope": "production",
+          "scope": "all",
           "target": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch"
         },
         "results": [
@@ -294,6 +552,7 @@
     {
       "call": {
         "arguments": {
+          "scope": "all",
           "target": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch"
         },
         "name": "callers"
@@ -321,11 +580,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "reused": true,
           "state": "fresh",
@@ -334,6 +593,7 @@
         "labels": {
           "claim:called by": "a stored call path leads from this node to the target",
           "confidence:weakest_edge": "confidence = the lowest stored edge confidence on the shortest path; a fact path has none",
+          "documentation_scope:documentation": "the item is a documentation example (row DS-M1): a call labelled documentation, or code in a file the documentation rule classifies; it shows how the API is used, it is not a production caller",
           "file_state:unchanged": "the file still has the indexed content",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
           "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path"
@@ -381,7 +641,7 @@
           "limit": 50,
           "match": "identity",
           "resolved": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch",
-          "scope": "production",
+          "scope": "all",
           "target": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch",
           "unknowns_cursor": "",
           "unknowns_limit": 20
@@ -392,6 +652,7 @@
             "confidence": 0.6,
             "confidence_rule": "weakest_edge",
             "distance": 1,
+            "documentation": true,
             "end_line": 2,
             "file": "docs/app/search.js",
             "file_state": "unchanged",
@@ -422,6 +683,7 @@
             "confidence": 0.6,
             "confidence_rule": "weakest_edge",
             "distance": 2,
+            "documentation": true,
             "end_line": 4,
             "file": "docs/app/search.js",
             "file_state": "unchanged",
@@ -470,19 +732,6 @@
             "kind": "not_modelled_end",
             "row": "MC-17",
             "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
-          },
-          {
-            "data": {
-              "unfiltered": [
-                "bounds",
-                "possibly_missing_callers",
-                "near_miss",
-                "possible_caller"
-              ]
-            },
-            "kind": "test_scope_unfiltered",
-            "row": "MC-31",
-            "text": "production scope leaves out the results and '? not modelled' ends in test code only: the walk itself still follows test code, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
           }
         ]
       },
@@ -509,11 +758,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "state": "fresh"
         },
@@ -682,11 +931,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "reused": true,
           "state": "fresh",
@@ -739,6 +988,7 @@
           }
         ],
         "page": {
+          "list": "results[0].callers",
           "more": 0,
           "returned": 0,
           "total": 0
@@ -898,11 +1148,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "state": "fresh"
         },
@@ -1089,11 +1339,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "state": "fresh"
         },
@@ -1564,11 +1814,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "reused": true,
           "state": "fresh",
@@ -1628,6 +1878,7 @@
           }
         ],
         "page": {
+          "list": "results[0].callers",
           "more": 0,
           "returned": 2,
           "total": 2
@@ -2180,11 +2431,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "reused": true,
           "state": "fresh",
@@ -2409,7 +2660,7 @@
             },
             "kind": "test_scope_unfiltered",
             "row": "MC-31",
-            "text": "production scope leaves out the results and '? not modelled' ends in test code only: the walk itself still follows test code, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+            "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
           }
         ]
       },
@@ -2435,11 +2686,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "reused": true,
           "state": "fresh",
@@ -2561,7 +2812,7 @@
             },
             "kind": "test_scope_unfiltered",
             "row": "MC-31",
-            "text": "production scope leaves out the results and '? not modelled' ends in test code only: the walk itself still follows test code, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+            "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
           }
         ]
       },
@@ -2608,11 +2859,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "reused": true,
           "state": "fresh",
@@ -2770,11 +3021,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "reused": true,
           "state": "fresh",
@@ -2863,6 +3114,7 @@
         "repository": "up",
         "request": {
           "cursor": "",
+          "file": "",
           "limit": 50,
           "scope": "production",
           "status": "unmatched",
@@ -3365,11 +3617,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "reused": true,
           "state": "fresh",
@@ -3529,11 +3781,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "reused": true,
           "state": "fresh",

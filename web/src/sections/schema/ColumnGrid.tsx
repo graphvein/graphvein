@@ -13,7 +13,7 @@ import { useEditor } from "@/hooks/useEditor";
 import { EDITOR_OFF, ideLabel } from "@/lib/ide";
 import { cn } from "@/lib/utils";
 import { autoCell, defaultCell, dialectFacts, foreignKeyCell, keyChip, modelTypeCell, nullCell, referenceEntries, toolTypeCell, typeCell, type Cell } from "@/sections/schema/cells";
-import { columnDialects, columnUnclaimed, dialectDefault, dialectType, DialectValues } from "@/sections/schema/Dialects";
+import { columnDialects, columnUnclaimed, dialectDefault, dialectNullable, dialectType, DialectValues } from "@/sections/schema/Dialects";
 import { RowChip } from "@/sections/schema/RowChip";
 import { factLabel, mappedClaims, UnverifiedChip } from "@/sections/schema/Verification";
 import { WhyButton, type Why, type WhyReason } from "@/sections/schema/WhyPopover";
@@ -260,6 +260,7 @@ export function ColumnGrid({ columns, completeness, names, changed, onTable, vis
     c,
     dType: model ? dialectType(a, ds, completeness) : null,
     dDef: model ? dialectDefault(a, c.default_state, ds, completeness) : null,
+    dNul: model ? dialectNullable(a, ds) : null,
     tool: model ? toolTypeCell(a, why.tool ?? null) : null,
     ai: flatAuto ? autoCell(a.autoincrement, completeness) : null,
     type: model ? modelTypeCell(c.node.attributes) : typeCell(c.node.attributes),
@@ -305,7 +306,7 @@ export function ColumnGrid({ columns, completeness, names, changed, onTable, vis
               </tr>
             </thead>
             <tbody>
-              {cells.map(({ c, type, dType, dDef, tool, ai, nul, def, pk, uq, ix, fk }) => {
+              {cells.map(({ c, type, dType, dDef, dNul, tool, ai, nul, def, pk, uq, ix, fk }) => {
                 const name = typeof c.node.attributes.name === "string" ? c.node.attributes.name : c.node.name;
                 const pos = c.node.attributes.position;
                 const ide = off ? null : c.node.ide;
@@ -349,7 +350,13 @@ export function ColumnGrid({ columns, completeness, names, changed, onTable, vis
                       )}
                     </td>
                     <td className={cn(td, "whitespace-nowrap")} data-testid="cell-null">
-                      {nul.unknown ? <Unknown c={nul} why={() => cellWhy(why, c, name, "nullable", "Nullability")} /> : <CellText c={nul} />}
+                      {dNul !== null ? (
+                        <DialectValues value={dNul} attrs={c.node.attributes} claims={c.claims} tool={why.tool ?? null} testId="dialect-null" mono={false} why={(_, ds) => cellWhy(why, c, name, "nullable", `Nullability on ${ds.join(", ")}`)} />
+                      ) : nul.unknown ? (
+                        <Unknown c={nul} why={() => cellWhy(why, c, name, "nullable", "Nullability")} />
+                      ) : (
+                        <CellText c={nul} />
+                      )}
                     </td>
                     <td className={cn(td, "font-mono text-[12.5px]")} data-testid="cell-default">
                       {dDef !== null ? (

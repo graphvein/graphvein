@@ -704,7 +704,7 @@
           ],
           "assumption_texts": [
             "gateway `Ingress shop` routes `/api/items/4` to service `catalog` as `k8s/app.yaml:36 (Ingress path /api (Prefix))` configures it",
-            "the image `gw/catalog:1.0` that Kubernetes workload `Deployment/catalog` runs is the one Compose builds from `catalog`"
+            "the image `gw/catalog:1.0` that Kubernetes workload `Deployment/catalog` runs is the one `compose.yml` builds from `catalog`"
           ],
           "endpoint": "catalog",
           "gateway": "Ingress shop",

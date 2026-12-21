@@ -30,7 +30,7 @@ import { IdeButton, Method, WrappedPath } from "@/sections/api/parts";
 import { apiHash, parseApiParams } from "@/sections/api/params";
 import { explorerPrefixHash } from "@/sections/explorer/params";
 import { refusalReason, toolLabel } from "@/sections/schema/tools";
-import { COPY_HEADER, DOCUMENT_SCOPE_PRODUCTION, PATH_AS_SENT_TITLE, pathReasonText, DOCUMENT_SCOPE_TESTS, ROUTES_WITHHELD_TITLE, SCHEMA_REFUSED_TITLE, cards, schemaText, extensionLabel, fileGroups, pageText, pathsSentence, parseUnreadParams, projectText, reasonText, routePathsComplete, unplacedText, unreadHash, type Card } from "@/sections/unread/model";
+import { COPY_HEADER, DOCUMENT_SCOPE_PRODUCTION, PATH_AS_SENT_TITLE, pathReasonText, DOCUMENT_SCOPE_TESTS, REGISTRATIONS_NOT_STORED_TITLE, ROUTES_WITHHELD_TITLE, SCHEMA_REFUSED_TITLE, cards, schemaText, extensionLabel, fileGroups, pageText, pathsSentence, parseUnreadParams, projectText, reasonText, routePathsComplete, unplacedText, unreadHash, type Card } from "@/sections/unread/model";
 import { HelpPanel } from "@/sections/unread/HelpPanel";
 import { useProject } from "@/shell/project";
 
@@ -364,6 +364,11 @@ function PageSections({ page, prefix }: { page: UnreadPage; prefix: string }) {
           markerOf={() => WITHHELD}
           list={rp.routes_withheld}
           render={(d, i) => <Item key={`${d.file}:${String(i)}`} what={<span className="font-mono text-[12.5px]">{d.expression ?? d.message}</span>} file={d.file} line={d.line} ide={d.ide} status={ide} marker={WITHHELD} />}
+        />
+        <Bounded
+          title={REGISTRATIONS_NOT_STORED_TITLE}
+          list={rp.registrations_not_stored}
+          render={(d, i) => <Item key={`${d.file}:${String(i)}`} what={<span className="font-mono text-[12.5px]">{d.expression ?? d.message}</span>} file={d.file} line={d.line} ide={d.ide} status={ide} aside="no route stored" />}
         />
         <Bounded
           title="Go route recognition failed (these routes are not known)"

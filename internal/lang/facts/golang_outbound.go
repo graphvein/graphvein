@@ -110,6 +110,12 @@ type GoOutLocalVar struct {
 	// Addr marks a name whose address is taken (&v) or that is assigned
 	// inside a function literal.
 	Addr bool `json:",omitempty"`
+	// Alias marks a name whose pointee another expression may change
+	// (payload version 28, row OB-GO5, T126 review 2): a store through it
+	// (*v = e), a field's address (&v.F), or a read of the whole value as
+	// an assignment's value, a returned or sent value or a composite
+	// literal's element.
+	Alias bool `json:",omitempty"`
 	// Fields are the field names stored through the name (v.F = ...).
 	Fields []string `json:",omitempty"`
 	// PassedTo are the callee texts of the calls (other than a Do site)
@@ -118,6 +124,11 @@ type GoOutLocalVar struct {
 	PassedTo []string `json:",omitempty"`
 	// Line is the declaration's line.
 	Line int `json:",omitempty"`
+	// Pos is a declared function's parameter position, 1-based, counting
+	// blank and unnamed parameters (payload version 27; 0 for a receiver,
+	// a result, a function literal's parameter or a local): the argument
+	// of a call that binds it (row OB-GO5).
+	Pos int `json:",omitempty"`
 }
 
 // GoOutSite is one call a request may start from: a call of a function of
@@ -135,6 +146,11 @@ type GoOutSite struct {
 	Assign int `json:",omitempty"`
 	// Closure marks a site inside a function literal.
 	Closure bool `json:",omitempty"`
+	// Invoke marks a call of a function or method the file declares that
+	// holds a site itself (directly or through such calls, three levels at
+	// most), called on a local or as a package function: a wrapper's
+	// invocation (row OB-GO5; payload version 27).
+	Invoke bool `json:",omitempty"`
 	// Arm is set when the call's first result is stored by an assignment
 	// written directly in one arm of an exhaustive branch statement.
 	Arm  *GoOutArm     `json:",omitempty"`

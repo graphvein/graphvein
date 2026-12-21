@@ -1,0 +1,388 @@
+{
+  "api_version": 0,
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-70"
+    }
+  },
+  "repository": "scope",
+  "root": null,
+  "scope": "production",
+  "transports": [
+    {
+      "callers_precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "calls": {
+        "by_status": {
+          "linked": 4,
+          "unplaced": 1
+        },
+        "edges_from_unlinked": 0,
+        "linked_without_edge": 0,
+        "total": 5,
+        "unknown_scope": 0
+      },
+      "calls_modelled": true,
+      "documentation_left_out": {
+        "called_only_by_documentation": 2,
+        "calls": 6,
+        "how": "scope=with_documentation"
+      },
+      "endpoint_count": 6,
+      "endpoints": [
+        {
+          "caller_count": 0,
+          "documented": false,
+          "file": "docs/server/index.js",
+          "flags": [],
+          "framework": "express",
+          "id": "route:docs/server/index.js#GET%20%2Fdocuments%2F%3Aid",
+          "line": 12,
+          "method": "GET",
+          "name": "GET /documents/:id",
+          "path": "/documents/{id}",
+          "path_count": 1,
+          "pattern": "/documents/:id",
+          "scope": null,
+          "shape": {
+            "depth_cap": 0,
+            "depth_limit": 6,
+            "sections": {
+              "body": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "cookie": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "header": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "path": {
+                "items": 1,
+                "state": "complete"
+              },
+              "query": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "responses": {
+                "items": 1,
+                "state": "partial"
+              },
+              "security": {
+                "items": 0,
+                "state": "not_read"
+              }
+            }
+          }
+        },
+        {
+          "caller_count": 0,
+          "documentation_caller_count": 1,
+          "documented": false,
+          "file": "api/server.js",
+          "flags": [],
+          "framework": "express",
+          "id": "route:api/server.js#GET%20%2Fexport",
+          "line": 20,
+          "method": "GET",
+          "name": "GET /export",
+          "path": "/export",
+          "path_count": 1,
+          "pattern": "/export",
+          "scope": null,
+          "shape": {
+            "depth_cap": 0,
+            "depth_limit": 6,
+            "sections": {
+              "body": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "cookie": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "header": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "path": {
+                "items": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "responses": {
+                "items": 1,
+                "state": "partial"
+              },
+              "security": {
+                "items": 0,
+                "state": "not_read"
+              }
+            }
+          }
+        },
+        {
+          "caller_count": 3,
+          "documentation_caller_count": 1,
+          "documented": false,
+          "file": "api/server.js",
+          "flags": [],
+          "framework": "express",
+          "id": "route:api/server.js#GET%20%2Fflows%2F%3Aid",
+          "line": 17,
+          "method": "GET",
+          "name": "GET /flows/:id",
+          "path": "/flows/{id}",
+          "path_count": 1,
+          "pattern": "/flows/:id",
+          "scope": null,
+          "shape": {
+            "depth_cap": 0,
+            "depth_limit": 6,
+            "sections": {
+              "body": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "cookie": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "header": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "path": {
+                "items": 1,
+                "state": "complete"
+              },
+              "query": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "responses": {
+                "items": 1,
+                "state": "partial"
+              },
+              "security": {
+                "items": 0,
+                "state": "not_read"
+              }
+            }
+          }
+        },
+        {
+          "caller_count": 1,
+          "documentation_caller_count": 2,
+          "documented": false,
+          "file": "api/server.js",
+          "flags": [],
+          "framework": "express",
+          "id": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+          "line": 18,
+          "method": "DELETE",
+          "name": "DELETE /flows/:id",
+          "path": "/flows/{id}",
+          "path_count": 1,
+          "pattern": "/flows/:id",
+          "scope": null,
+          "shape": {
+            "depth_cap": 0,
+            "depth_limit": 6,
+            "sections": {
+              "body": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "cookie": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "header": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "path": {
+                "items": 1,
+                "state": "complete"
+              },
+              "query": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "responses": {
+                "items": 1,
+                "state": "partial"
+              },
+              "security": {
+                "items": 0,
+                "state": "not_read"
+              }
+            }
+          }
+        },
+        {
+          "caller_count": 0,
+          "documentation_caller_count": 1,
+          "documented": false,
+          "file": "api/server.js",
+          "flags": [],
+          "framework": "express",
+          "id": "route:api/server.js#GET%20%2Fhealth",
+          "line": 19,
+          "method": "GET",
+          "name": "GET /health",
+          "path": "/health",
+          "path_count": 1,
+          "pattern": "/health",
+          "scope": null,
+          "shape": {
+            "depth_cap": 0,
+            "depth_limit": 6,
+            "sections": {
+              "body": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "cookie": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "header": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "path": {
+                "items": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "responses": {
+                "items": 1,
+                "state": "partial"
+              },
+              "security": {
+                "items": 0,
+                "state": "not_read"
+              }
+            }
+          }
+        },
+        {
+          "caller_count": 0,
+          "documented": false,
+          "file": "doc/tools/preview.js",
+          "flags": [],
+          "framework": "express",
+          "id": "route:doc/tools/preview.js#GET%20%2Fpreview",
+          "line": 12,
+          "method": "GET",
+          "name": "GET /preview",
+          "path": "/preview",
+          "path_count": 1,
+          "pattern": "/preview",
+          "scope": null,
+          "shape": {
+            "depth_cap": 0,
+            "depth_limit": 6,
+            "sections": {
+              "body": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "cookie": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "header": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "path": {
+                "items": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "responses": {
+                "items": 1,
+                "state": "partial"
+              },
+              "security": {
+                "items": 0,
+                "state": "not_read"
+              }
+            }
+          }
+        }
+      ],
+      "frameworks": [
+        "express"
+      ],
+      "never_called": 4,
+      "openapi": {
+        "documented_endpoints": 0,
+        "specs": 0
+      },
+      "precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "roots": [
+        {
+          "by_status": {
+            "unplaced": 1
+          },
+          "manifest": "doc/tools/package.json",
+          "root": "doc/tools",
+          "total": 1
+        },
+        {
+          "by_status": {
+            "linked": 1
+          },
+          "manifest": "docs/package.json",
+          "root": "docs",
+          "total": 1
+        },
+        {
+          "by_status": {
+            "linked": 1
+          },
+          "manifest": "docs/server/package.json",
+          "root": "docs/server",
+          "total": 1
+        },
+        {
+          "by_status": {
+            "linked": 2
+          },
+          "manifest": "web/package.json",
+          "root": "web",
+          "total": 2
+        }
+      ],
+      "transport": "http"
+    }
+  ]
+}

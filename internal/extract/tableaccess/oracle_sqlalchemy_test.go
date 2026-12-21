@@ -28,6 +28,10 @@ type sqlalchemyRequest struct {
 	// Partial marks a site with a partial unknown record: its claims must
 	// be a subset of the oracle's tables, not equal to them.
 	Partial bool `json:"partial"`
+	// Candidates are the table names the partial records name: the
+	// statement's other tables must be among them. Null when a partial
+	// record names none (not known).
+	Candidates []string `json:"candidates"`
 }
 
 func TestSQLAlchemyOracle(t *testing.T) {
@@ -49,11 +53,15 @@ func TestSQLAlchemyOracle(t *testing.T) {
 // analysis with their statement text and claimed table names.
 func sqlalchemyRequests(t testing.TB, in Input, a analysis) []sqlalchemyRequest {
 	names := map[string]string{}
-	for _, m := range sqlmodelTables(in.Models) {
-		names[m.identity] = m.name
-		if m.schema != "" {
-			names[m.identity] = m.schema + "." + m.name
+	for _, n := range in.Models {
+		if n.Kind != "table" {
+			continue
 		}
+		name, _ := n.Attributes["name"].(string)
+		if schema, _ := n.Attributes["schema"].(string); schema != "" {
+			name = schema + "." + name
+		}
+		names[n.Identity] = name
 	}
 	tableNames := func(m map[string]map[string]bool) []string {
 		out := []string{}
@@ -73,7 +81,30 @@ func sqlalchemyRequests(t testing.TB, in Input, a analysis) []sqlalchemyRequest 
 			t.Fatalf("%s: no source for the span", siteKey(s))
 		}
 		module := strings.ReplaceAll(strings.TrimSuffix(s.file, ".py"), "/", ".")
-		requests = append(requests, sqlalchemyRequest{Key: siteKey(s), Row: s.row, Module: module, Text: text, Reads: tableNames(s.reads), Writes: tableNames(s.writes), Partial: s.unknown != nil && s.unknown.Partial})
+		partial := false
+		candidates := []string{}
+		for _, u := range append([]Unknown{}, s.extra...) {
+			if !u.Partial {
+				continue
+			}
+			partial = true
+			if u.Candidates == nil {
+				candidates = nil
+			}
+			if candidates != nil {
+				for _, id := range u.Candidates {
+					candidates = append(candidates, names[id])
+				}
+			}
+		}
+		if s.unknown != nil && s.unknown.Partial {
+			partial, candidates = true, nil
+		}
+		if !partial {
+			candidates = nil
+		}
+		sort.Strings(candidates)
+		requests = append(requests, sqlalchemyRequest{Key: siteKey(s), Row: s.row, Module: module, Text: text, Reads: tableNames(s.reads), Writes: tableNames(s.writes), Partial: partial, Candidates: candidates})
 	}
 	return requests
 }
@@ -89,14 +120,16 @@ func spanText(src []byte, startLine, startColumn, endLine, endColumn int) (strin
 // TestSQLAlchemyRequests keeps the requests phase working on the fixture:
 // every claimed CT-P1/CT-P2 site has its statement text.
 func TestSQLAlchemyRequests(t *testing.T) {
-	in := loadRoot(t, filepath.FromSlash(sqlmodelFixtureRoot))
-	requests := sqlalchemyRequests(t, in, analyze(in))
-	if len(requests) == 0 {
-		t.Fatal("no claimed CT-P1/CT-P2 site in the fixture")
-	}
-	for _, r := range requests {
-		if !strings.Contains(r.Text, "(") {
-			t.Errorf("%s: statement text %q", r.Key, r.Text)
+	for _, root := range []string{sqlmodelFixtureRoot, sqlalchemyFixtureRoot} {
+		in := loadRoot(t, filepath.FromSlash(root))
+		requests := sqlalchemyRequests(t, in, analyze(in))
+		if len(requests) == 0 {
+			t.Fatalf("%s: no claimed CT-P1/CT-P2 site in the fixture", root)
+		}
+		for _, r := range requests {
+			if !strings.Contains(r.Text, "(") {
+				t.Errorf("%s: statement text %q", r.Key, r.Text)
+			}
 		}
 	}
 }

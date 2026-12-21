@@ -27,6 +27,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/graphvein/graphvein/internal/portable"
 	"github.com/graphvein/graphvein/internal/workspace"
 )
 
@@ -81,6 +82,9 @@ const (
 	DirEnv DirSource = "env"
 	// DirStoresFile is default_dir in stores.yaml.
 	DirStoresFile DirSource = "stores_file"
+	// DirPortable is the stores folder of a portable copy's graphvein-data
+	// folder (ADR 0093 revision 1).
+	DirPortable DirSource = "portable"
 )
 
 // Scope says which folder Resolve is asked about.
@@ -185,18 +189,33 @@ type Resolver struct {
 	// folder goes under it); empty when the platform has none, which
 	// makes step 5 fail unless GRAPHVEIN_STORE_DIR or default_dir is set.
 	DataDir string
+	// Portable is the graphvein-data folder of a portable copy (ADR 0093
+	// revision 1), "" when the copy is not portable: new indexes then go
+	// to its stores folder unless GRAPHVEIN_STORE_DIR or default_dir says
+	// otherwise.
+	Portable string
 }
 
 // Default returns the resolver of this process: the real environment,
 // stores.yaml beside the workspace registry (so GRAPHVEIN_WORKSPACE_FILE
-// moves both), and the platform's per-user data folder.
+// moves both), the platform's per-user data folder and, in a portable
+// copy, its graphvein-data folder. A graphvein-data folder that cannot be
+// used is an error.
 func Default() (*Resolver, error) {
 	registry, err := workspace.DefaultPath()
 	if err != nil {
 		return nil, err
 	}
+	st, err := portable.Detect()
+	if err != nil {
+		return nil, err
+	}
 	data, _ := UserDataDir(runtime.GOOS, os.Getenv)
-	return &Resolver{StoresFile: filepath.Join(filepath.Dir(registry), StoresFileName), DataDir: data}, nil
+	r := &Resolver{StoresFile: filepath.Join(filepath.Dir(registry), StoresFileName), DataDir: data}
+	if st.On {
+		r.Portable = st.Dir
+	}
+	return r, nil
 }
 
 // Env reads a variable as this resolver does (tests replace the
@@ -211,8 +230,8 @@ func (r *Resolver) getenv(key string) string {
 }
 
 // StoresDir is the folder new indexes go to and where that came from:
-// GRAPHVEIN_STORE_DIR, then stores.yaml default_dir, then the platform's
-// data folder.
+// GRAPHVEIN_STORE_DIR, then stores.yaml default_dir, then a portable
+// copy's graphvein-data folder, then the platform's data folder.
 func (r *Resolver) StoresDir() (string, DirSource, error) {
 	f, err := r.readStores()
 	if err != nil {
@@ -231,6 +250,9 @@ func (r *Resolver) storesDir(f storesFile) (string, DirSource, error) {
 	}
 	if f.DefaultDir != "" {
 		return f.DefaultDir, DirStoresFile, nil
+	}
+	if r.Portable != "" {
+		return filepath.Join(r.Portable, StoresDirName), DirPortable, nil
 	}
 	if r.DataDir == "" {
 		return "", "", fmt.Errorf("no per-user data folder is known on this system; set %s to the folder for Graphvein's indexes", EnvStoreDir)
@@ -280,7 +302,7 @@ func (r *Resolver) Resolve(folder string, scope Scope) (Location, error) {
 	}
 	defaultPath := ""
 	if dirErr == nil {
-		defaultPath = filepath.Join(storesDir, Key(resolved), StoreFile)
+		defaultPath = filepath.Join(storesDir, KeyIn(storesDir, resolved), StoreFile)
 		candidates = append(candidates, candidate{OriginDefault, defaultPath})
 	}
 	var found []candidate
@@ -340,7 +362,7 @@ func (l Location) Prepare() error {
 	}
 	owner := filepath.Join(dir, FolderFile)
 	if _, err := os.Stat(owner); errors.Is(err, fs.ErrNotExist) {
-		if err := os.WriteFile(owner, []byte(l.Folder+"\n"), 0o600); err != nil {
+		if err := os.WriteFile(owner, []byte(portable.Stored(ownerBase(dir), l.Folder)+"\n"), 0o600); err != nil {
 			return fmt.Errorf("writing %s: %w", owner, err)
 		}
 	}
@@ -371,7 +393,14 @@ func readOwner(dir string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("reading %s: %w", filepath.Join(dir, FolderFile), err)
 	}
-	return strings.TrimSpace(string(data)), nil
+	return portable.Load(ownerBase(dir), strings.TrimSpace(string(data))), nil
+}
+
+// ownerBase is the graphvein-data folder whose stores folder holds the
+// store folder dir, "" for any other store folder: folder.txt there
+// names a same-volume folder relative to the data folder.
+func ownerBase(dir string) string {
+	return portable.Base(filepath.Dir(filepath.Dir(dir)))
 }
 
 // Key is the store folder name of a resolved folder in the stores folder:
@@ -380,6 +409,28 @@ func readOwner(dir string) (string, error) {
 // base name get two stores and the same folder always gets the same one.
 func Key(resolved string) string {
 	sum := sha256.Sum256([]byte(resolved))
+	return safeName(filepath.Base(resolved)) + "-" + hex.EncodeToString(sum[:4])
+}
+
+// StoresDirName is the stores folder inside a portable copy's
+// graphvein-data folder.
+const StoresDirName = "stores"
+
+// KeyIn is the store folder name of a resolved folder in storesDir. In
+// the stores folder of a graphvein-data folder a folder on the data
+// folder's drive or volume is keyed by its path relative to the data
+// folder (with forward slashes), so the store is found again when a USB
+// drive gets another letter; everywhere else it is Key.
+func KeyIn(storesDir, resolved string) string {
+	base := portable.Base(filepath.Dir(storesDir))
+	if base == "" || filepath.Base(storesDir) != StoresDirName {
+		return Key(resolved)
+	}
+	stored := portable.Stored(base, resolved)
+	if filepath.IsAbs(stored) {
+		return Key(resolved)
+	}
+	sum := sha256.Sum256([]byte("portable:" + filepath.ToSlash(stored)))
 	return safeName(filepath.Base(resolved)) + "-" + hex.EncodeToString(sum[:4])
 }
 

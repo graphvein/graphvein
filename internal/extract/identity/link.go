@@ -32,7 +32,7 @@ type Input struct {
 const CachePass = "identity"
 
 // cacheFormat changes with the stored output or the key's layout.
-const cacheFormat = "identity-cache-1"
+const cacheFormat = "identity-cache-2"
 
 // cached is the pass's stored output with the env files it read: the
 // files outside the key (env files and templates, committed or local)
@@ -179,6 +179,7 @@ func link(sources map[string][]byte, f *files) ([]contract.Node, []contract.Diag
 	}
 	nodes = append(nodes, kubernetesNodes(k8s, sources, known)...)
 	nodes = append(nodes, listenerNodes(sources)...)
+	nodes = append(nodes, imageBuildNodes(sources)...)
 	diags := k8s.diags
 	sort.Slice(nodes, func(i, j int) bool { return nodes[i].Identity < nodes[j].Identity })
 	return nodes, diags

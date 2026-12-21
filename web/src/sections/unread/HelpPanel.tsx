@@ -92,12 +92,19 @@ export function Code({ text }: { text: string }) {
   );
 }
 
+/** unusedWords is why a declaration is not used: a "declared but not
+ * placed: <reason>" as the server words it (row HR-43), else "not used". */
+function unusedWords(reason: string | null): string {
+  if (reason === null) return "not used";
+  return reason.startsWith("declared but not placed") ? reason : `not used: ${reason}`;
+}
+
 /** declaredHits is a question's "declared by you" marker (none when it is
  * open). */
 function declaredHits(q: Question): MarkerHit[] {
   if (q.declared === null) return [];
   const where = `graphvein.yaml line ${String(q.declared.line)}: ${q.declared.value}`;
-  if (!q.declared.used) return [{ kind: "declared_unused", text: `Declared by you, not used${q.declared.reason !== null ? `: ${q.declared.reason}` : ""} (${where})` }];
+  if (!q.declared.used) return [{ kind: "declared_unused", text: `Declared by you, ${unusedWords(q.declared.reason)} (${where})` }];
   return [{ kind: "declared", text: `Declared by you (${where}). Change or remove it here.` }];
 }
 
@@ -488,7 +495,7 @@ function QuestionRow({ q, columns, active, onAnswer, client, onDone, onClose }: 
         {q.declared !== null && (
           <span data-testid="help-answered">
             Answered: {q.declared.value}
-            {!q.declared.used && <span className="text-destructive">{` · not used${q.declared.reason !== null ? `: ${q.declared.reason}` : ""}`}</span>} ·{" "}
+            {!q.declared.used && <span className="text-destructive">{` · ${unusedWords(q.declared.reason)}`}</span>} ·{" "}
           </span>
         )}
         {q.evidence.slice(0, 2).map((e) => where(e)).join(" · ")}

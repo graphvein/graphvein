@@ -184,6 +184,9 @@ var legend = map[string]map[string]string{
 		"test_code":     "the item is test code by the code views' test-scope rule (scope attribute test, or a file the repository's test rules classify as test)",
 		"via_test_code": "the stored shortest path to the target passes through test code; a longer production-only path may exist, so this is not 'reached only through test code'",
 	},
+	"documentation_scope": {
+		"documentation": "the item is a documentation example (row DS-M1): a call labelled documentation, or code in a file the documentation rule classifies; it shows how the API is used, it is not a production caller",
+	},
 	"link_change": {
 		"added":   "the link is in the newer pass and not in the base pass",
 		"removed": "the link is in the base pass and not in the newer one",

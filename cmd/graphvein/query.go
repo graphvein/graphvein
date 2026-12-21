@@ -161,14 +161,19 @@ func queryCommand(command string, args []string, stdout, stderr io.Writer) int {
 			}
 			fmt.Fprintln(stdout)
 		}
+		scopes := newResultScopes(ctx, s, map[string]string{*repo: abs})
 		for _, r := range out.Results {
 			link := ""
 			if r.Node.IDE != nil {
 				link = " " + r.Node.IDE.Link
 			}
-			label := ""
+			label, err := scopes.label(*repo, r.Node.Node)
+			if err != nil {
+				fmt.Fprintln(stderr, err)
+				return 1
+			}
 			if r.Provenance == "inferred" {
-				label = " inferred confidence=" + contract.ConfidenceText(*r.Confidence)
+				label += " inferred confidence=" + contract.ConfidenceText(*r.Confidence)
 			}
 			fmt.Fprintf(stdout, "%d %s%s%s\n", r.Distance, r.Node.Identity, link, label)
 			for _, a := range r.EntryAssumptions {

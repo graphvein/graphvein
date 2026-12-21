@@ -41,7 +41,7 @@ var Assumptions = []Assumption{
 	{"SI-V14", VersionFirst, "the environment variable <X> has the value Dockerfile <path> sets for service <caller> (<value>), naming service <s>, as Compose sets none"},
 	{"SI-V15", VersionFirst, "the caller runs in the namespace of Kubernetes Service <s> (<namespace>), so its bare name resolves to it"},
 	{"SI-V16", VersionFirst, "Kubernetes Service <s> existed when the caller's Pod started, so Kubernetes set <X>"},
-	{"SI-V17", VersionFirst, "the image <image> that Kubernetes workload <w> runs is the one Compose builds from <folder>"},
+	{"SI-V17", VersionFirst, "the image <image> that Kubernetes workload <w> runs is the one <source> builds from <folder>"},
 	{"SI-V18", VersionFirst, "port <p> on <host> is served by service <s>, which listens on it per <source>, and no other program on that machine uses it"},
 	{"SI-V19", VersionFirst, "the branch at <file:line> that picks <target> runs on some executions"},
 	{"SI-V20", VersionFirst, "the template <template> is rendered with <values> before gateway <g> starts"},

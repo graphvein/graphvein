@@ -448,7 +448,7 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 				if previous := r.Scopes[scope].Bindings[name]; previous.Value.Kind == "function" || previous.Value.Kind == "ambiguous" {
 					kind = "ambiguous"
 				}
-				r.Scopes[scope].Bindings[name] = facts.RouteBinding{Value: facts.RouteExpr{Kind: kind}, ReturnScope: child, Async: hasToken(n, "async")}
+				r.Scopes[scope].Bindings[name] = facts.RouteBinding{Value: facts.RouteExpr{Kind: kind}, ReturnScope: child, Async: hasToken(n, "async"), Generator: n.Kind == "generator_function_declaration"}
 				if exported {
 					r.Exports[name] = name
 				}

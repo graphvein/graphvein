@@ -827,6 +827,9 @@ func (rd reducer) reduce(n *parse.Node, depth int) facts.GoExpr {
 	case "nil":
 		e, row = facts.GoExpr{Kind: facts.GoNil}, "E-nil"
 	case "selector_expression":
+		if rd.route != nil && rd.route.keptSel != nil {
+			rd.route.keptSel[n] = true
+		}
 		e, row = facts.GoExpr{Kind: facts.GoSelector, Object: sub(n.Fields["operand"]), Name: facts.Text(n.Fields["field"])}, "E-selector"
 	case "qualified_type":
 		e, row = facts.GoExpr{Kind: facts.GoSelector, Object: sub(n.Fields["package"]), Name: facts.Text(n.Fields["name"])}, "E-selector"
@@ -901,7 +904,30 @@ func (rd reducer) reduce(n *parse.Node, depth int) facts.GoExpr {
 	case "interface_type":
 		e, row = facts.GoExpr{Kind: facts.GoInterface}, "E-interface"
 	case "struct_type":
+		// Payload version 26 (T126): the fields, one element per name
+		// (Key the name, Value the type), an embedded field without Key.
 		e, row = facts.GoExpr{Kind: facts.GoStructType}, "E-struct"
+		for _, list := range n.Children {
+			if list.Kind != "field_declaration_list" {
+				continue
+			}
+			for _, f := range kids(list) {
+				if f.Kind != "field_declaration" || f.Fields["type"] == nil {
+					continue
+				}
+				t := rd.reduce(f.Fields["type"], depth+1)
+				named := false
+				for _, c := range f.Children {
+					if c.Kind == "field_identifier" {
+						named = true
+						e.Elements = append(e.Elements, facts.GoElement{Key: &facts.GoExpr{Kind: facts.GoIdentifier, Name: c.Text}, Value: t})
+					}
+				}
+				if !named {
+					e.Elements = append(e.Elements, facts.GoElement{Value: t})
+				}
+			}
+		}
 	default:
 		e, row = facts.GoExpr{Kind: facts.GoUnknown}, "E-unknown"
 	}
@@ -949,6 +975,11 @@ func (rd reducer) elements(body *parse.Node, depth int) []facts.GoElement {
 	for _, el := range kids(body) {
 		switch el.Kind {
 		case "keyed_element":
+			if rd.route != nil && rd.route.keptSel != nil {
+				// Row RN-stores: a kept keyed element is a write the
+				// link pass reads.
+				rd.route.keptSel[el] = true
+			}
 			key := rd.reduce(el.Fields["key"], depth+1)
 			g := facts.GoElement{Key: &key, Value: rd.reduce(el.Fields["value"], depth+1)}
 			tagGo("E-keyed", g)

@@ -5,23 +5,24 @@
 // - VS Code: the blue icon, unaltered, with clear space of at least 25% of
 //   the icon around it (the box is always larger than the icon by that);
 // - IntelliJ IDEA: the product icon, unaltered, never below 24 px, so the
-//   small (button) size shows the monogram instead;
+//   small (button) size shows the generic editor icon instead;
 // - Zed: the logomark in full black, or full white on the dark theme;
 // - Cursor: the 2D cube, the brand package's light-theme or dark-theme
 //   file (T016k2; cursor.com/brand states no clear space or minimum size);
 // - VSCodium: the project's icon (MIT, like the rest of its repository),
 //   unaltered, drawn like VS Code's with 25% clear space.
 // Every other editor (VS Code Insiders, whose green icon Microsoft's brand
-// page asks not to use, and custom templates) gets a neutral monogram
-// tile. The attribution lines are on
-// the third-party licences page only.
+// page asks not to use, IntelliJ IDEA below its minimum size, and custom
+// templates) gets one generic editor icon (Lucide's "code", ISC, already a
+// dependency) on a neutral tile. The attribution lines are on the
+// third-party licences page only.
 //
 // The source marker and caveat badge never touch an official logo or its
 // clear space (Microsoft: nothing added to the icon; JetBrains: unaltered,
 // never combined with other symbols, clear space of half the black
 // square's width): next to a logo they sit in a column beside the tile.
-// Only monograms, which are Graphvein's own drawing, carry them on the
-// corners. CLEAR_SPACE records each logo's rule for the geometry test.
+// Only generic tiles (the editor icon or a state symbol), which are
+// Graphvein's own drawing, carry them on the corners. CLEAR_SPACE records each logo's rule for the geometry test.
 
 import cursorDark from "@/assets/editor-logos/cursor-cube-2d-dark.svg";
 import cursorLight from "@/assets/editor-logos/cursor-cube-2d-light.svg";
@@ -30,6 +31,8 @@ import vscodeLogo from "@/assets/editor-logos/vscode.svg";
 import vscodiumLogo from "@/assets/editor-logos/vscodium.svg";
 import zedBlack from "@/assets/editor-logos/zed-logomark-black.png";
 import zedWhite from "@/assets/editor-logos/zed-logomark-white.png";
+import { Code } from "lucide-react";
+
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 
@@ -37,18 +40,10 @@ import { cn } from "@/lib/utils";
  * in the IDE buttons, md in the picker and the sidebar. */
 export type MarkSize = "xs" | "sm" | "md";
 
-/** The two letters of each preset's monogram (round-2 mockups). */
-const MONOGRAM: Record<string, string> = {
-  vscode: "VS",
-  "vscode-insiders": "VI",
-  vscodium: "VC",
-  jetbrains: "IJ",
-  zed: "Ze",
-};
-
-/** What a mark stands for: a preset, a custom repository template (letters
- * from its label), "No editor links", or no link at all (an error). */
-export type MarkKind = { kind: "preset"; editor: string } | { kind: "custom"; letters: string } | { kind: "off" } | { kind: "none" };
+/** What a mark stands for: a preset, a custom repository template (the
+ * generic editor icon, or a state symbol such as "…" while loading), "No
+ * editor links", or no link at all (an error). */
+export type MarkKind = { kind: "preset"; editor: string } | { kind: "custom"; letters?: string } | { kind: "off" } | { kind: "none" };
 
 /** The source marker on the corner: your choice (filled dot), the
  * repository default (ring), or none (Graphvein's default). */
@@ -60,12 +55,12 @@ export type MarkBadge = "warn" | "bad" | "info" | null;
 const SIZE = {
   // Provenance chips' icon-only buttons (T029): a bare 14 px box. VS Code
   // and VSCodium keep 25% clear space (9 px icon, 2.5 px each side); IntelliJ IDEA
-  // shows the monogram, which drops its angle brackets to fit.
-  xs: { box: "h-[14px] w-[14px] rounded-[3px] text-[7.5px]", vscode: 9, zed: 11, intellij: 0, cursor: 11 },
+  // shows the generic editor icon.
+  xs: { box: "h-[14px] w-[14px] rounded-[3px] text-[7.5px]", vscode: 9, zed: 11, intellij: 0, cursor: 11, generic: 10 },
   // Buttons: a bare 18 px box.
-  sm: { box: "h-[18px] w-[20px] rounded-[4px] text-[8.5px]", vscode: 11, zed: 13, intellij: 0, cursor: 13 },
+  sm: { box: "h-[18px] w-[20px] rounded-[4px] text-[8.5px]", vscode: 11, zed: 13, intellij: 0, cursor: 13, generic: 12 },
   // Picker rows, the sidebar row and the rail button: a 28 px tile.
-  md: { box: "h-[28px] w-[30px] rounded-[6px] text-[10.5px]", vscode: 16, zed: 18, intellij: 24, cursor: 18 },
+  md: { box: "h-[28px] w-[30px] rounded-[6px] text-[10.5px]", vscode: 16, zed: 18, intellij: 24, cursor: 18, generic: 16 },
 } as const;
 
 /** CURSOR_ASPECT is the Cursor cube's width over its height (the SVG
@@ -83,15 +78,16 @@ export const CURSOR_ASPECT = 466.73 / 532.09;
  * choice so the two look alike. Exported for tests. */
 export const CLEAR_SPACE: Record<string, number> = { vscode: 0.25, vscodium: 0.25, jetbrains: 0.125, zed: 0, cursor: 0 };
 
-function Monogram({ letters, bare = false }: { letters: string; bare?: boolean }) {
-  if (bare) return <span className="font-mono leading-none font-bold tracking-[-.04em]">{letters}</span>;
-  return (
-    <span className="inline-flex items-center font-mono leading-none font-bold tracking-[-.02em]">
-      <i className="mx-[.5px] font-medium text-muted-foreground not-italic">‹</i>
-      {letters}
-      <i className="mx-[.5px] font-medium text-muted-foreground not-italic">›</i>
-    </span>
-  );
+/** GenericIcon is the one mark of every editor without an approved logo. */
+function GenericIcon({ size }: { size: MarkSize }) {
+  const px = SIZE[size].generic;
+  return <Code aria-hidden="true" width={px} height={px} strokeWidth={2.25} data-testid="editor-generic" />;
+}
+
+/** StateSymbol is a state's one character ("…" loading, "?" unknown,
+ * "–" off or unset, "!" no link), not an editor's mark. */
+function StateSymbol({ symbol }: { symbol: string }) {
+  return <span className="font-mono leading-none font-bold">{symbol}</span>;
 }
 
 function Logo({ editor, size }: { editor: string; size: MarkSize }) {
@@ -123,7 +119,7 @@ export function hasLogo(editor: string, size: MarkSize): boolean {
 }
 
 /** EditorMark draws the tile with its marker and badge: on the tile's
- * corners for a monogram, in a column beside the tile for an official logo
+ * corners for a generic tile, in a column beside the tile for an official logo
  * (see the file comment). It is decorative: the control around it carries
  * the accessible name. */
 export function EditorMark({
@@ -140,8 +136,8 @@ export function EditorMark({
   className?: string;
 }) {
   const logo = mark.kind === "preset" && hasLogo(mark.editor, size);
-  const letters =
-    mark.kind === "preset" ? (MONOGRAM[mark.editor] ?? mark.editor.slice(0, 2)) : mark.kind === "custom" ? mark.letters : mark.kind === "off" ? "–" : "!";
+  // A state symbol, or null for the generic editor icon.
+  const symbol = mark.kind === "preset" ? null : mark.kind === "custom" ? (mark.letters ?? null) : mark.kind === "off" ? "–" : "!";
   const beside = logo && (marker !== null || badge !== null);
   const markerDot = marker !== null && (
     <span
@@ -181,7 +177,13 @@ export function EditorMark({
         size === "md" && logo && mark.editor !== "jetbrains" && "border-border bg-background",
       )}
     >
-      {mark.kind === "preset" && logo ? <Logo editor={mark.editor} size={size} /> : <Monogram letters={letters} bare={size === "xs"} />}
+      {mark.kind === "preset" && logo ? (
+        <Logo editor={mark.editor} size={size} />
+      ) : symbol === null ? (
+        <GenericIcon size={size} />
+      ) : (
+        <StateSymbol symbol={symbol} />
+      )}
       {!beside && markerDot}
       {!beside && badgeIcon}
     </span>

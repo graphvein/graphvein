@@ -137,3 +137,50 @@ leaves the server; a kept URL value is shown masked.
   list reader (names only); a destructured or unusual list offers no
   parameter preset.
 - Copy as text does not include the questions yet.
+
+## Revision 1 (T123): presets that place, declared but not placed, one question per base
+
+**Status:** Proposed
+
+Context. Reproduced on a small public microservice demo: every
+Kubernetes Service was offered as "our service" with the same gain
+although none could place a call; a declaration that placed nothing said
+"no call of the latest index has this key"; the merged base question
+(HR-39) split after a partial answer; a preview said 0 links added while
+the declaration added links; removing a declaration that placed nothing
+claimed it changed calls.
+
+Decision (rows HR-40 to HR-46 of the claim contract).
+
+- A server-side call that a service identity row placed is not asked
+  about (HR-40); a value answer for server-side calls is placed by its
+  host and port (row SI-D4 of the outbound contract, HR-41).
+- Only presets that place are offered; each preset's gain is its own
+  preview (HR-42).
+- A declaration that the index read and that placed nothing is
+  "declared but not placed: <reason>" in plain words (HR-43).
+- The merged base question stays one question after an answer of either
+  kind; changing to the other kind removes the written declaration in the
+  same edit (HR-44).
+- Previews of service and value answers for server-side calls run the
+  identity layer (`Model.DeclaredService`, `Model.DeclaredValue`) and the
+  outbound passes' endpoint linker, the code of the next index run
+  (HR-45).
+- Removing a declaration that placed nothing previews "changes nothing"
+  (HR-46).
+
+Review fixes. Each value preset's gain is its preview's change count
+(links added or changed, a call made external counted as a change),
+for server-side and browser calls alike, so questions whose calls are
+both get gains too; an expression with server-side calls offers only
+values whose preview changes a call. The question's gain is its best
+preset's (HR-5). The answer's text and a value's preview note state the
+rule of each side (server-side: host and port; browser: the path after
+the host; both: each with its count). A call a value of the expression
+placed at the last run is previewed from its stored outcome, so
+changing the value lists the links and external systems the next run
+removes, and removing it names them (HR-45, HR-46).
+
+Consequences. The questions endpoint reads the stored identity records
+(no new index pass). The panel shows "declared but not placed: <reason>"
+as given.

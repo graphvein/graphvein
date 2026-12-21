@@ -2,6 +2,7 @@ package outbound
 
 import (
 	"fmt"
+	"net/url"
 	"sort"
 	"strings"
 
@@ -37,6 +38,66 @@ type Declarations struct {
 	// `kubernetes:<namespace>/<name>` or `member:<repository>` (row
 	// SI-D3).
 	Services map[string]string
+	// Values (clients.env_bases) are the values the user declared a base
+	// expression holds, by the expression exactly as the calls store it:
+	// the used environment's value. A value with an http(s) host places a
+	// server-side call by that host and port (row SI-D4); a path value
+	// places none (a path does not say which service is reached).
+	Values map[string]DeclaredValue
+}
+
+// DeclaredValue is one clients.env_bases declaration as the outbound
+// passes read it: the expression, the environment links use and its
+// value.
+type DeclaredValue struct {
+	Expression, Environment, Value string
+}
+
+// Attribute is the declared_env_base attribute of a call the declaration
+// names (the client pass's shape), whether or not it places the call.
+func (v DeclaredValue) Attribute() map[string]any {
+	return map[string]any{"expression": v.Expression, "environment": v.Environment, "value": v.Value}
+}
+
+// Origin is the value's scheme, host and port and its path ("" when the
+// value is not an http(s) URL with a host, or carries user information, a
+// query or a fragment).
+func (v DeclaredValue) Origin() (scheme, host, port, path string, ok bool) {
+	u, err := url.Parse(v.Value)
+	if err != nil || u.Scheme != "http" && u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.Opaque != "" {
+		return "", "", "", "", false
+	}
+	path = strings.TrimRight(u.Path, "/")
+	return u.Scheme, strings.ToLower(u.Hostname()), u.Port(), path, true
+}
+
+// WithValues adds the clients.env_bases declarations.
+func (d Declarations) WithValues(values []DeclaredValue) Declarations {
+	d.Values = map[string]DeclaredValue{}
+	for _, v := range values {
+		d.Values[v.Expression] = v
+	}
+	return d
+}
+
+// Value is the declaration naming a base expression.
+func (d Declarations) Value(expression string) (DeclaredValue, bool) {
+	if expression == "" {
+		return DeclaredValue{}, false
+	}
+	v, ok := d.Values[expression]
+	return v, ok
+}
+
+// AssumeDeclaredValue is the assumption of a call a clients.env_bases
+// declaration places (row SI-D4): the id the client pass names for the
+// same declaration.
+const AssumeDeclaredValue = "user_declared_env_base"
+
+// DeclaredValueText is the shown text of AssumeDeclaredValue, the client
+// pass's text for the same declaration.
+func DeclaredValueText(v DeclaredValue) string {
+	return fmt.Sprintf("declared by you in graphvein.yaml (clients.env_bases): %s holds %s in %s, the environment links use; the source does not prove this value", v.Expression, v.Value, v.Environment)
 }
 
 // NewDeclarations keys the three lists.
@@ -63,7 +124,7 @@ func (d Declarations) WithServices(services map[string]string) Declarations {
 
 // Empty reports no declaration at all.
 func (d Declarations) Empty() bool {
-	return len(d.External) == 0 && len(d.Example) == 0 && len(d.Helpers) == 0 && len(d.Services) == 0
+	return len(d.External) == 0 && len(d.Example) == 0 && len(d.Helpers) == 0 && len(d.Services) == 0 && len(d.Values) == 0
 }
 
 // CacheKey is an order-free text of the declarations for a re-index
@@ -89,6 +150,18 @@ func (d Declarations) CacheKey() string {
 	b.WriteString("services")
 	for _, k := range keys {
 		b.WriteString("\x00" + k + "\x02" + d.Services[k])
+	}
+	if len(d.Values) > 0 {
+		keys = keys[:0]
+		for k := range d.Values {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		b.WriteString("\x01values")
+		for _, k := range keys {
+			v := d.Values[k]
+			b.WriteString("\x00" + k + "\x02" + v.Environment + "\x02" + v.Value)
+		}
 	}
 	return b.String()
 }

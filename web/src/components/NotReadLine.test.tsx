@@ -18,8 +18,22 @@ describe("NotReadLine", () => {
   });
 
   it("splits the frameworks by area for the Interfaces and Data cards", () => {
-    expect(notReadFrameworks(production, API_AREAS).map((f) => f.framework)).toEqual(["Actix Web", "Django REST framework", "Fiber", "Flask", "Hono", "Sanic", "gRPC", "tonic"]);
-    expect(notReadFrameworks(production, DATA_AREAS).map((f) => f.framework)).toEqual(["Mongoose", "Peewee"]);
+    expect(notReadFrameworks(production, API_AREAS).map((f) => f.framework)).toEqual([
+      "Actix Web",
+      "Django REST framework",
+      "Fiber",
+      "Flask",
+      "Hono",
+      "Jersey",
+      "Sanic",
+      "Slim",
+      "Spring Web MVC",
+      "Spring WebFlux",
+      "Symfony",
+      "gRPC",
+      "tonic",
+    ]);
+    expect(notReadFrameworks(production, DATA_AREAS).map((f) => f.framework)).toEqual(["Doctrine ORM", "Hibernate", "Mongoose", "Peewee", "Spring Data JPA"]);
   });
 
   it("writes plain words and the number, and the tooltip names the manifests", () => {
@@ -47,7 +61,7 @@ describe("NotReadLine", () => {
   it("renders one line per framework with its tooltip, and never says used", () => {
     render(<NotReadLines frameworks={notReadFrameworks(production, API_AREAS)} />);
     const items = screen.getByTestId("not-read-frameworks").querySelectorAll("li");
-    expect(items).toHaveLength(8);
+    expect(items).toHaveLength(13);
     for (const li of items) {
       expect(li.textContent).toMatch(/^.+ found in \d+ manifests?, not read$/);
       expect(li.getAttribute("title")).not.toMatch(/\bis used\b|\buses\b/);

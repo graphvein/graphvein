@@ -25,6 +25,14 @@ type value struct {
 	scope                 int
 	constant              bool
 	returns               []facts.RouteExpr
+	// async and generator mark a function value whose call yields a
+	// promise or a generator object (rows EF-2, EF-3).
+	async, generator bool
+	// instance marks a router or app a factory's call returned that the
+	// factory's own body creates (row EF-5): each call builds its own
+	// object, so a registration or mount on it outside the body holds
+	// for that one call only.
+	instance bool
 }
 
 type resolver struct {
@@ -32,6 +40,17 @@ type resolver struct {
 	objects     map[string]string
 	modules     *typescript.ModuleResolver
 	objectFiles map[string]string
+	// objectScopes is the route scope each app or router object is
+	// created in, so a factory can tell the objects its own body creates
+	// (row EF-5).
+	objectScopes map[string]int
+	// factoryBodies is, per object a router factory's body creates and
+	// returns, that body's file and function scope (rows EF-1, EF-4).
+	factoryBodies map[string]factoryBody
+	// factoryCalls is, per object a router factory's body creates, the
+	// call sites resolved to it (row EF-5): with one call, its object is
+	// the only one.
+	factoryCalls map[string]map[string]bool
 	// majors caches the Express major of each directory (EX5-W12).
 	majors map[string]int
 	// unscanned is the last unread entry a relative require would load
@@ -76,7 +95,7 @@ func (r *resolver) resolve(file string, scope int, e facts.RouteExpr, depth int,
 			return r.importValue(r.modules.ImportBinding(file, b.Module, b.Export, ""), depth, seen)
 		}
 		if b.Value.Kind == "function" {
-			return value{kind: "function", file: file, scope: b.ReturnScope, returns: b.Returns}
+			return value{kind: "function", file: file, scope: b.ReturnScope, returns: b.Returns, async: b.Async, generator: b.Generator}
 		}
 		v := r.resolve(file, at, b.Value, depth, seen)
 		v.constant = b.Constant && v.kind == "literal"
@@ -100,43 +119,186 @@ func (r *resolver) resolve(file string, scope int, e facts.RouteExpr, depth int,
 		if v.kind == "commonjs" {
 			return r.commonJSMember(v.file, e.Name, depth, seen)
 		}
-	case "call_expression":
-		if e.Object == nil {
+	case "await_expression":
+		// Row EF-3: `await F(...)` is the value F's body returns.
+		if e.Object == nil || e.Object.Kind != "call_expression" {
 			return value{}
 		}
-		if e.Object.Kind == "identifier" && e.Object.Name == "require" && len(e.Args) == 1 && e.Args[0].Kind == "literal" {
-			if _, _, shadowed := r.binding(file, scope, "require"); !shadowed {
-				if target, local := r.requiredFile(file, e.Args[0].Name); local {
-					return r.commonJSModule(target, depth, seen)
-				}
-				return value{kind: "import", file: e.Args[0].Name, name: "default"}
-			}
-		}
-		v := r.resolve(file, scope, *e.Object, depth, seen)
-		if v.kind == "import" {
-			if kind := factories[v.file][v.name]; kind != "" {
-				object := fmt.Sprintf("%s:%d", file, e.Offset)
-				r.objects[object] = kind
-				r.objectFiles[object] = file
-				return value{kind: kind, key: object}
-			}
-		}
-		if v.kind == "function" && depth == 0 && len(v.returns) > 0 {
-			var result value
-			for i, expression := range v.returns {
-				next := r.resolve(v.file, v.scope, expression, depth+1, seen)
-				if next.kind != "router" && next.kind != "app" {
-					return value{}
-				}
-				if i > 0 && result.key != next.key {
-					return value{}
-				}
-				result = next
-			}
-			return result
-		}
+		return r.call(file, scope, *e.Object, depth, seen, true)
+	case "call_expression":
+		return r.call(file, scope, e, depth, seen, false)
 	}
 	return value{}
+}
+
+// call resolves a call expression: a required module (rows CJ-U1..CJ-U4),
+// a factory of the allowlist, or a router factory's call (rows EF-1..EF-5),
+// awaited or not.
+func (r *resolver) call(file string, scope int, e facts.RouteExpr, depth int, seen map[string]bool, awaited bool) value {
+	if e.Object == nil {
+		return value{}
+	}
+	if e.Object.Kind == "identifier" && e.Object.Name == "require" && len(e.Args) == 1 && e.Args[0].Kind == "literal" {
+		if _, _, shadowed := r.binding(file, scope, "require"); !shadowed {
+			if target, local := r.requiredFile(file, e.Args[0].Name); local {
+				return r.commonJSModule(target, depth, seen)
+			}
+			return value{kind: "import", file: e.Args[0].Name, name: "default"}
+		}
+	}
+	v := r.resolve(file, scope, *e.Object, depth, seen)
+	if v.kind == "import" {
+		if kind := factories[v.file][v.name]; kind != "" {
+			object := fmt.Sprintf("%s:%d", file, e.Offset)
+			r.objects[object] = kind
+			r.objectFiles[object] = file
+			r.objectScopes[object] = scope
+			return value{kind: kind, key: object}
+		}
+	}
+	if v.kind != "function" || depth != 0 {
+		return value{}
+	}
+	// Row EF-1: the body ends with a return, and every return gives one
+	// app or router.
+	if len(v.returns) == 0 {
+		efTag("EF-1/no-final-return")
+		return value{}
+	}
+	// Rows EF-2 and EF-3: a generator's call is a generator object
+	// (awaited too: an async generator) and an async function's call a
+	// promise unless awaited; Express's use throws on each (no function).
+	switch {
+	case v.generator && awaited:
+		efTag("EF-3/async-generator")
+		return value{}
+	case v.generator:
+		efTag("EF-2/generator")
+		return value{}
+	case v.async && !awaited:
+		efTag("EF-2/async")
+		return value{}
+	}
+	var result value
+	for i, expression := range v.returns {
+		next := r.resolve(v.file, v.scope, expression, depth+1, seen)
+		if next.kind != "router" && next.kind != "app" || i > 0 && result.key != next.key {
+			efTag("EF-1/returns")
+			return value{}
+		}
+		result = next
+	}
+	if awaited {
+		efTag("EF-3/await")
+	} else {
+		efTag("EF-2/call")
+	}
+	result.instance = r.createdIn(result.key, v.file, v.scope)
+	if result.instance && r.factoryBodies != nil {
+		r.factoryBodies[result.key] = factoryBody{file: v.file, scope: v.scope}
+	}
+	if result.instance && r.factoryCalls != nil {
+		if r.factoryCalls[result.key] == nil {
+			r.factoryCalls[result.key] = map[string]bool{}
+		}
+		r.factoryCalls[result.key][fmt.Sprintf("%s:%d", file, e.Offset)] = true
+	}
+	return result
+}
+
+// countFactoryCalls resolves every binding and every route call's
+// receiver and arguments once, so factoryCalls holds every call site of a
+// router factory the composition reads before any key is chosen (row
+// EF-5).
+func (r *resolver) countFactoryCalls() {
+	r.factoryCalls = map[string]map[string]bool{}
+	for _, file := range facts.Paths(r.files) {
+		data := r.files[file].Routes
+		if data == nil {
+			continue
+		}
+		for scope, s := range data.Scopes {
+			for name := range s.Bindings {
+				r.resolve(file, scope, facts.RouteExpr{Kind: "identifier", Name: name}, 0, nil)
+			}
+		}
+		for _, c := range data.Calls {
+			r.resolve(file, c.Scope, c.Receiver, 0, nil)
+			for _, a := range c.Args {
+				r.resolve(file, c.Scope, a, 0, nil)
+			}
+		}
+	}
+	r.unscanned = ""
+}
+
+// sharedInstance reports an object one call of a router factory returned
+// while other calls return their own (row EF-5): its key is then that
+// call's alone.
+func (r *resolver) sharedInstance(v value) bool {
+	return v.instance && len(r.factoryCalls[v.key]) > 1
+}
+
+// factoryBody is a router factory's function body (row EF-1).
+type factoryBody struct {
+	file  string
+	scope int
+}
+
+// factoryConditional reports whether a registration on an object a
+// router factory's body creates may not run when the factory is called
+// (row EF-4): it is under a branch, loop, try or short-circuit operator
+// of the body, inside a function nested in it, or after a return or
+// throw of the body. Its paths are then conditional.
+func (r *resolver) factoryConditional(file string, c facts.RouteCall, key string) bool {
+	body, ok := r.factoryBodies[key]
+	if !ok || body.file != file {
+		return false
+	}
+	data := r.files[file].Routes
+	// Find the body above the registration, noting a nested function on
+	// the way; a registration outside the body is EF-5's (a single
+	// call's object read alone), not EF-4's.
+	nested, inside := false, false
+	for at := c.Scope; at >= 0 && at < len(data.Scopes); at = data.Scopes[at].Parent {
+		if at == body.scope {
+			inside = true
+			break
+		}
+		nested = nested || data.Scopes[at].Function
+	}
+	if !inside {
+		return false
+	}
+	if nested || c.Guarded {
+		efTag("EF-4/conditional")
+		return true
+	}
+	for _, exit := range data.Scopes[body.scope].Exits {
+		if spanBefore(exit, c.Span) {
+			efTag("EF-4/conditional")
+			return true
+		}
+	}
+	efTag("EF-4/unconditional")
+	return false
+}
+
+// createdIn reports whether the object key is created in the function
+// scope fn of file or a scope below it (row EF-5).
+func (r *resolver) createdIn(key, file string, fn int) bool {
+	at, ok := r.objectScopes[key]
+	if !ok || r.objectFiles[key] != file {
+		return false
+	}
+	data := r.files[file].Routes
+	for at >= 0 && at < len(data.Scopes) {
+		if at == fn {
+			return true
+		}
+		at = data.Scopes[at].Parent
+	}
+	return false
 }
 
 func (r *resolver) importValue(b typescript.ExportBinding, depth int, seen map[string]bool) value {
@@ -283,7 +445,8 @@ func Link(files map[string]facts.Facts) ([]contract.Node, []contract.Edge, []con
 // LinkWithResolver keeps route bindings consistent with import and call edges.
 func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleResolver, scopeRules ...testscope.Rules) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 	rules := selectedRules(scopeRules)
-	r := resolver{files: files, objects: map[string]string{}, objectFiles: map[string]string{}, modules: modules}
+	r := resolver{files: files, objects: map[string]string{}, objectFiles: map[string]string{}, objectScopes: map[string]int{}, factoryBodies: map[string]factoryBody{}, modules: modules}
+	r.countFactoryCalls()
 	var nodes []contract.Node
 	var edges []contract.Edge
 	var diagnostics []contract.Diagnostic
@@ -346,6 +509,14 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 		})
 		for _, c := range calls {
 			object := r.resolve(file, c.Scope, c.Receiver, 0, nil)
+			if r.sharedInstance(object) {
+				efTag("EF-5/instance")
+				// Row EF-5: one call's object of a router factory. A
+				// registration or mount on it outside the factory's
+				// body holds for that call only, and the calls share
+				// one object here: it is kept off every path.
+				object.key += fmt.Sprintf("@instance:%s:%d:%d", file, c.Span.StartLine, c.Span.StartColumn)
+			}
 			if object.kind != "app" && object.kind != "router" {
 				if c.Method == "use" && r.consumeUnread(file, c, consume) {
 					diagnostic(file, "route_mount_unresolved", "info", useText(c), c.Span)
@@ -600,10 +771,13 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 		if read.refusal != "" {
 			diagnostic(file, read.refusal, refusalSeverity(read.refusal), read.reason, c.Span)
 		}
+		// Row EF-4: a registration of a router factory's body that may
+		// not run when the factory is called.
+		factoryConditional := r.factoryConditional(file, c, reg.object.key)
 		var composed []pathEntry
 		for _, p := range paths[reg.object.key] {
 			for _, alternative := range read.alternatives {
-				composed = append(composed, pathEntry{Template: slashes(p.Template + "/" + alternative), Conditional: p.Conditional, Resolution: p.Resolution, Optional: p.Optional || read.optional, Scope: chainScope(p.Scope, registrationScope)})
+				composed = append(composed, pathEntry{Template: slashes(p.Template + "/" + alternative), Conditional: p.Conditional || factoryConditional, Resolution: p.Resolution, Optional: p.Optional || read.optional, Scope: chainScope(p.Scope, registrationScope)})
 			}
 		}
 		for _, entry := range composed {
@@ -656,7 +830,7 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 		production, testOnly := scopedPaths(scopes)
 		var hopMounts []mountEntry
 		if !production && read.refusal == "" {
-			if list := expressMountEntries(unknownMounts, relative, mountsAbove, reg.object.key, read, registrationScope); len(list) > 0 {
+			if list := expressMountEntries(unknownMounts, relative, mountsAbove, reg.object.key, read, registrationScope, factoryConditional); len(list) > 0 {
 				hopMounts = list
 				if len(entries) == 0 {
 					attrs[MountAttribute] = list
@@ -684,7 +858,12 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 				// A route reached through a stored hop is mounted, below
 				// a prefix the code does not fix: not
 				// unmounted.
-				diagnostic(file, "route_unmounted", "info", c.Receiver.Text, c.Span)
+				text := c.Receiver.Text
+				if strings.Contains(reg.object.key, "@instance:") {
+					// Row EF-5.
+					text += " (the object one call of a router factory returns; a registration outside the factory's body holds for that call only)"
+				}
+				diagnostic(file, "route_unmounted", "info", text, c.Span)
 			}
 		}
 		nodes = append(nodes, contract.Node{Type: "node", Identity: identity, Kind: "route", Level: 4, Name: q, QualifiedName: q, File: file, Span: &c.Span, ContentHash: c.Hash, Attributes: attrs})
@@ -739,7 +918,8 @@ func spanBefore(a, b contract.Span) bool {
 // routing object key stays internal; the groups it proves are stored as
 // equivalent_registrations (see equivalentRegistrations).
 func ExpressEquivalence(files map[string]facts.Facts, modules *typescript.ModuleResolver, nodes []contract.Node) map[string]string {
-	r := resolver{files: files, objects: map[string]string{}, objectFiles: map[string]string{}, modules: modules}
+	r := resolver{files: files, objects: map[string]string{}, objectFiles: map[string]string{}, objectScopes: map[string]int{}, modules: modules}
+	r.countFactoryCalls()
 	proof := map[string]string{}
 	for _, n := range nodes {
 		if n.Attributes["framework"] != "express" || n.Attributes["handler"] == nil || n.Attributes["handler_inline"] != false || n.Span == nil {
@@ -758,6 +938,10 @@ func ExpressEquivalence(files map[string]facts.Facts, modules *typescript.Module
 				continue
 			}
 			v := r.resolve(n.File, c.Scope, c.Receiver, 0, nil)
+			if r.sharedInstance(v) {
+				// Row EF-5: one call's router, as LinkWithResolver keys it.
+				v.key += fmt.Sprintf("@instance:%s:%d:%d", n.File, c.Span.StartLine, c.Span.StartColumn)
+			}
 			if v.kind == "app" || v.kind == "router" {
 				proof[n.Identity] = fmt.Sprintf("%s\x00%s\x00%s\x00%s\x00%s\x00%q", n.File, v.key, n.Attributes["method"], n.Attributes["pattern"], n.Attributes["handler"], n.Attributes["middleware"])
 			}

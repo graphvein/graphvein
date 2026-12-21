@@ -280,7 +280,9 @@ describe("overview helpers", () => {
     expect(lines.textContent).not.toContain("Mongoose");
     expect(within(lines).getByText("Hono found in 2 manifests, not read").getAttribute("title")).toContain("api/package.json, web/package.json");
     const data = within(screen.getByTestId("overview-data")).getByTestId("not-read-frameworks");
-    expect(data.textContent).toBe("Mongoose found in 1 manifest, not readPeewee found in 1 manifest, not read");
+    expect(data.textContent).toBe(
+      "Doctrine ORM found in 1 manifest, not readHibernate found in 1 manifest, not readMongoose found in 1 manifest, not readPeewee found in 1 manifest, not readSpring Data JPA found in 1 manifest, not read",
+    );
   });
 
   it("shows no framework line for a repository that declares none (T084)", async () => {

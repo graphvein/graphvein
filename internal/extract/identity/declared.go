@@ -46,8 +46,11 @@ func (m *Model) DeclaredService(key, value string) Placement {
 		ns, name, _ := strings.Cut(strings.TrimPrefix(value, "kubernetes:"), "/")
 		port := ""
 		for _, s := range m.services {
-			if s.name == name && s.namespace == ns && len(s.ports) > 0 {
-				port = s.ports[0]
+			// A Service written without a namespace is offered as
+			// namespace "default" (the Help panel's label): it is that
+			// Service.
+			if s.name == name && (s.namespace == ns || s.namespace == "" && ns == "default") && len(s.ports) > 0 {
+				port, ns = s.ports[0], s.namespace
 				break
 			}
 		}
@@ -74,4 +77,39 @@ func (m *Model) DeclaredService(key, value string) Placement {
 			Assumptions: []AssumptionRef{declared}}
 	}
 	return notPlaced(outbound.ReasonBaseNotRead)
+}
+
+// DeclaredValue places a call whose base expression the user declared
+// holds an http(s) origin (clients.env_bases, row SI-D4 of the outbound
+// HTTP claim contract): the origin's host and port are placed as a
+// literal origin of the caller's file is (Compose and Kubernetes names,
+// the local rows SI-14 and SI-15, a gateway hop, an external host), and
+// the answer names the declaration first. A server-side call is never
+// placed by the value's path alone: a value without a host is not this
+// row's (ok false). The placement is inferred, at most the declaration
+// tier (0.9); an answer that places nothing keeps its row and reason.
+// path is the call's path, for a gateway hop.
+func (m *Model) DeclaredValue(file string, v outbound.DeclaredValue, path string) (Placement, bool) {
+	scheme, host, port, basePath, ok := v.Origin()
+	if !ok {
+		return Placement{}, false
+	}
+	p := m.Resolve(Query{File: file, Host: host, Port: port, Scheme: scheme})
+	if p.Row == outbound.RowGatewayNotRead {
+		p = m.Hop(p, JoinPath(basePath, path))
+	}
+	if p.Status != StatusPlaced && p.Status != StatusExternal {
+		return p, true
+	}
+	tag(outbound.RowDeclaredValue)
+	p.Row = outbound.RowDeclaredValue
+	if p.GatewayPath == "" && basePath != "" {
+		p.BasePath = basePath
+	}
+	p.Source = nil
+	p.Assumptions = append([]AssumptionRef{{ID: outbound.AssumeDeclaredValue, Text: outbound.DeclaredValueText(v)}}, p.Assumptions...)
+	if p.Confidence > outbound.DeclaredConfidence || p.Confidence == 0 {
+		p.Confidence = outbound.DeclaredConfidence
+	}
+	return p, true
 }

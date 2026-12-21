@@ -8,7 +8,8 @@ server follow-ups, ADR 0089 Revision 1; rows `CR-40`..`CR-43` and the
 change to `CR-33` are ADR 0089 Revision 2; the `prefix_unknown` field of
 `CR-6` is Revision 3; row `CR-44`, the split of `CR-42` and the labels of
 `CR-16` are Revision 4; the label words of `CR-16` and `CR-44` are
-Revision 5; row `CR-45` is the v0.4.1 integration, refusal group 3). The code
+Revision 5; row `CR-45` is the v0.4.1 integration, refusal group 3; row
+`CR-46` is T127, ADR 0019 Revision 2, proposed). The code
 table is `unreadRows` in `internal/server/unread.go`, and
 `TestUnreadContractTable` keeps it 1:1 with the table below: every row is
 in both, in the same order with the same topic, and names a test that
@@ -85,6 +86,7 @@ never has two implementations.
 | CR-43 | structure not read | Stored `ts_structure_unread` diagnostics in scope, one item per file with the message verbatim (`files.structure_outside_contract`): TypeScript or JavaScript declarations or imports outside the structural claim contract, which claim nothing. No count is read from the message. |
 | CR-44 | route paths withheld | Stored `route_mount_unresolved` diagnostics in scope of a `.go` file whose expression is a route registration, `METHOD "pattern" (reason)` (`route_paths.routes_withheld`): the Go linker found the route but withholds its path, because another pattern of the ServeMux, its redirect, a forwarding closure or a route of the router it is mounted on may answer it; no path is claimed. Counted in routes (`routes_withheld`), apart from the mounts of CR-42; the expression and line come from the CR-9 message form. The page words them "routes whose path is withheld"; the same classification (`routes.IsWithheldRegistration`) marks the route `path_withheld` in the endpoint list and detail and in the change views (ADR 0089 Revision 5). |
 | CR-45 | calls with a path sent as written | `client_call` nodes in scope (any language, browser or server side) whose path, or one of whose alternatives' paths, is unplaced with reason `path_double_slash` or `path_dot_segment` (row OB-A10 of [the outbound HTTP contract](outbound-http.md)): the client sends the path with `//` or a dot segment as written, so which route receives it is the server's handling, which Graphvein does not read (`client_calls.path_as_sent`: each call with its reason and the path sent as the example; count `calls_path_as_sent`). Refusal group 3: no declaration changes them, so the Help panel asks nothing about them (row HR-37). |
+| CR-46 | registrations not read | Stored `route_registration_unread` diagnostics in scope (`route_paths.registrations_not_stored`; count `registrations_not_stored`): a route registration the linker found but stores no route for, with the reason in the message: a FastAPI or Starlette websocket route (contract v1 stores HTTP routes only), or a FastAPI registration whose receiver no row reads (a parameter of the enclosing function no call binds once from a start, or any other receiver), in a file that imports `fastapi` or `starlette` (rows FP-2 and FP-3 of [route extraction](../../extract/routes.md)). The expression and line come from the CR-9 message form; any other message is kept with `line: null`. |
 | D | default | A form no row above covers is not shown and claims nothing. |
 
 ## File categories (row CR-36)

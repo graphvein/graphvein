@@ -837,10 +837,11 @@ func TestUnreadReader(t *testing.T) {
 	})
 }
 
-// TestUnreadGapDiagnostics: CR-40..CR-43, the stored diagnostics of
-// records dropped, Go route recognition failures, mounts whose router is
-// not known and TypeScript structure outside the contract, listed with
-// their messages and counted, never parsed for a count.
+// TestUnreadGapDiagnostics: CR-40..CR-44 and CR-46, the stored
+// diagnostics of records dropped, Go route recognition failures, mounts
+// whose router is not known, TypeScript structure outside the contract,
+// withheld route paths and registrations not read, listed with their
+// messages and counted, never parsed for a count.
 func TestUnreadGapDiagnostics(t *testing.T) {
 	diagnostic := func(file, severity, code, message string) contract.Diagnostic {
 		return contract.Diagnostic{Type: "diagnostic", File: file, Severity: severity, Code: code, Message: message}
@@ -862,6 +863,11 @@ func TestUnreadGapDiagnostics(t *testing.T) {
 		// The same text in a file of another language is a mount (the
 		// writer is Go only).
 		diagnostic("src/odd.ts", "info", "route_mount_unresolved", `GET "/x" (looks like a registration) at 4:1-4:9`),
+		// Row CR-46: FastAPI registrations found whose route is not
+		// stored; the test file's only outside production.
+		diagnostic("app/main.py", "info", "route_registration_unread", `@router.websocket("/ws") (a websocket route: routes are HTTP routes in contract v1) at 12:1-12:24`),
+		diagnostic("app/main.py", "info", "route_registration_unread", `@app.get("/never") (receiver app is a parameter of the enclosing function; no call binds it to a read app or router) at 3:5-3:22`),
+		diagnostic("tests/test_app.py", "info", "route_registration_unread", `@app.get("/t") (receiver app is not a read FastAPI app or router) at 2:1-2:14`),
 	}
 	backends(t, func(t *testing.T, w, s store.Store) {
 		ingestGraph(t, w, unreadGraphWith(t, "fixture", builtinIndexer, extra))
@@ -894,7 +900,12 @@ func TestUnreadGapDiagnostics(t *testing.T) {
 		if withheld.Total != 2 || *withheld.Items[0].Line != 17 || *withheld.Items[1].Line != 90 || *withheld.Items[1].Expression != `ANY "/*" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)` {
 			t.Errorf("routes withheld %+v", withheld)
 		}
-		for name, want := range map[string]int{countRecordsDropped: 2, countStructureOutside: 1, countRouteFailures: 2, countMountsUnresolved: 3, countRoutesWithheld: 2} {
+		// CR-46: by line, apart from the dynamic patterns.
+		registrations := r.RoutePaths.RegistrationsNotStored
+		if registrations.Total != 2 || *registrations.Items[0].Line != 3 || *registrations.Items[1].Expression != `@router.websocket("/ws") (a websocket route: routes are HTTP routes in contract v1)` {
+			t.Errorf("registrations unread %+v", registrations)
+		}
+		for name, want := range map[string]int{countRecordsDropped: 2, countStructureOutside: 1, countRouteFailures: 2, countMountsUnresolved: 3, countRoutesWithheld: 2, countRegistrationsNotStored: 2} {
 			if v := r.Counts[name]; v == nil || *v != want {
 				t.Errorf("count %s = %v, want %d", name, v, want)
 			}
@@ -907,7 +918,7 @@ func TestUnreadGapDiagnostics(t *testing.T) {
 			t.Errorf("structure, all %d", all.Files.StructureOutside.Total)
 		}
 		// Every count equals the stored diagnostics of its code (scope all).
-		for code, got := range map[string]int{"extract_invalid_record": all.Files.RecordsDropped.Total, "go_routes_failed": all.RoutePaths.Failed.Total, "route_mount_unresolved": all.RoutePaths.MountsUnresolved.Total + all.RoutePaths.RoutesWithheld.Total, "ts_structure_unread": all.Files.StructureOutside.Total} {
+		for code, got := range map[string]int{"extract_invalid_record": all.Files.RecordsDropped.Total, "go_routes_failed": all.RoutePaths.Failed.Total, "route_mount_unresolved": all.RoutePaths.MountsUnresolved.Total + all.RoutePaths.RoutesWithheld.Total, "ts_structure_unread": all.Files.StructureOutside.Total, "route_registration_unread": all.RoutePaths.RegistrationsNotStored.Total} {
 			stored, err := s.DiagnosticsWithCodes(context.Background(), "fixture", []string{code}, nil)
 			if err != nil {
 				t.Fatal(err)
@@ -921,7 +932,7 @@ func TestUnreadGapDiagnostics(t *testing.T) {
 	backends(t, func(t *testing.T, w, s store.Store) {
 		ingestGraph(t, w, unreadGraph(t, "fixture", builtinIndexer))
 		r := unreadGet(t, testOptions(t.TempDir(), s), "/api/v0/unread")
-		if r.RoutePaths.Failed.Total != 0 || r.RoutePaths.MountsUnresolved.Total != 0 || r.RoutePaths.RoutesWithheld.Total != 0 || r.Counts[countRoutesWithheld] == nil || r.Files.RecordsDropped.Total != 0 || r.Files.StructureOutside.Total != 0 || r.Counts[countRouteFailures] == nil {
+		if r.RoutePaths.Failed.Total != 0 || r.RoutePaths.MountsUnresolved.Total != 0 || r.RoutePaths.RoutesWithheld.Total != 0 || r.Counts[countRoutesWithheld] == nil || r.RoutePaths.RegistrationsNotStored.Total != 0 || r.Counts[countRegistrationsNotStored] == nil || r.Files.RecordsDropped.Total != 0 || r.Files.StructureOutside.Total != 0 || r.Counts[countRouteFailures] == nil {
 			t.Errorf("empty %+v", r.Counts)
 		}
 	})

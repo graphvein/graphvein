@@ -121,6 +121,13 @@ type ServiceResolver interface {
 	DeclaredService(key, value string) Identity
 }
 
+// ValueResolver places a base expression the user declared holds an
+// origin (clients.env_bases, row SI-D4) for a caller file and the call's
+// path; the identity layer's Resolver implements it.
+type ValueResolver interface {
+	DeclaredValue(file string, v DeclaredValue, path string) Identity
+}
+
 // ExternalSystemNode is the external_system record of a public host (rows
 // SI-E1, SI-E2): one node per host, level 1, the same for every language,
 // so that the index stores one record however many calls name the host.

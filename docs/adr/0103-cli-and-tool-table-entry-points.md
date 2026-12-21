@@ -993,3 +993,104 @@ with `--no-default-features` is a build option the index does not read
 (checked with cargo 1.97 on the new probe `RS-S default feature`: the
 default build serves its commands, the build without default features
 does not compile). Round 0 has 99 probes.
+
+## Revision 7 (2026-12-20): pointer stores that hold no command (T126)
+
+**Status:** Proposed
+
+The held-out sweep of 2026-12-14 found ollama's cobra root refused as
+`cli_name_dynamic`. Diagnosis: no store renames it; the module-wide
+proof rule "a write on an unproven target" (A1) read thirteen `*p = v`
+stores elsewhere in the module (model loaders filling tables of
+anonymous structs, `new(T)` locals, a `(*cgo.Handle)(...)` conversion,
+`*p = T{...}` in `UnmarshalJSON` methods) as possible writes of a whole
+command, which refuses every name of the module.
+
+- A store `*p = v` is no write of a command when `p`'s static type is
+  proven a pointer to a type that holds no command by value, or the
+  stored value's type is proven such a type. Go's static types make the
+  first proof flow-insensitive: a local bound to `new(T)`, `&T{..}` or
+  `(*T)(v)` has type `*T` for its whole scope; a range variable bound once
+  over a table literal written with its type (or a local bound once to
+  one) has the table's element type, and a field of an anonymous struct
+  element has its declared type (the Go payload keeps those fields since
+  payload version 26, extractors-70). `(*pkg.T)(v)` with `pkg` a standard
+  library import is a standard library type either way (conversion or a
+  call through a package variable).
+- "Holds no command by value" replaces the earlier `moduleOnly` test at
+  this point: a reference type (pointer, slice, map, channel, function,
+  interface), a predeclared or standard library type (the standard
+  library never imports cobra), or an array or struct whose every field,
+  embedded or not, is such a type. A third-party library field, a type
+  parameter or an anonymous struct of unknown fields may hold a command:
+  the store stays a module-wide write. The earlier test checked only
+  embedded fields, so a struct with a named `cobra.Command` field passed;
+  it no longer does.
+- Fixtures `ca17` (kept) and `ca17n` (refused) of `entry-go-closed`.
+
+Not changed (proposed for the developer, Revision 2's decision stands):
+commands listed in a range table (`for _, c := range
+[]*cobra.Command{a, b}`) and compared in a `switch` stay elements of a
+composite, so ollama's eleven documented subcommands are still refused
+(`cli_name_dynamic`, "used where the rows cannot follow it").
+
+## Revision 8 (2026-12-20): command tables read element by element (T126)
+
+**Status:** Proposed
+
+Revision 2 refused a command listed in a composite literal (an element
+of a composite), so a range over a table of commands, the form ollama
+uses for eleven documented subcommands (`for _, cmd := range
+[]*cobra.Command{...}` with a `switch cmd { case runCmd: ... }` adding
+usage text), refused all of them as `cli_name_dynamic`. The developer
+asked for the table to be read as a class (T126 class 3b).
+
+Decision (row ECB-K4 of the Go claim table; section "Range tables and
+switches" of `docs/contract/claims/entry-go.md`):
+
+- A range over a slice or array composite literal of `*cobra.Command`,
+  declared with `:=`, whose value variable has no other binding in its
+  function (nor an assignment from a function literal), is read element
+  by element. The literal is evaluated once before the loop and each
+  iteration binds the variable to a copy of one element: a pointer to the
+  element's command (Go specification, "For statements with range
+  clause"). An element is then an audited occurrence when the variable is
+  itself closed (every occurrence one the closed world lists).
+- A write through the variable (a field store, `AddCommand` as parent or
+  child, `RemoveCommand`, `ResetCommands`, `SetHelpCommand`, `SetArgs`,
+  `GroupID`, `CompletionOptions`) applies to the elements it may run for:
+  every element, narrowed by each enclosing expression switch on the
+  variable whose case values are proven command objects to the elements
+  whose clause holds the write (the first clause with a matching case
+  value in source order, else `default` wherever written, then the
+  clauses a `fallthrough` passes to; Go specification, "Expression
+  switches"). The loop body is not the straight-line part, so such a
+  write makes the attribute unknown or the registration conditional; no
+  write is claimed as made.
+- The tag of an expression switch and the case values of a switch with a
+  tag are comparisons (`==`), which read no field: an occurrence the
+  closed world lists, as `x == y` already was. A switch on the variable
+  with an initializer, or with a case value that is no proven command,
+  refuses the elements.
+- Anything else keeps the Revision 2 refusal: a range over a name, a call
+  or `append`; an indexed element; another element type; `for k, v =
+  range`; the variable bound again, addressed or copied out.
+- The method calls on the variable are calls of cobra's own methods (as
+  on a local bound to a command literal), so they no longer read as calls
+  the pass cannot follow.
+- Payload version 27 (extractors-70) keeps the occurrences of such range
+  variables, marks the literal's elements (`GoEntryUse.Range`), the
+  switch tag (`Tag`) and case values (`Cmp`), and records switches on a
+  name (`GoEntrySwitch`).
+
+The audit of the forms is a finite list from the Go specification at Go
+1.27.5, kept 1:1 with the code (`TestGoRangeSwitchAudit`); the switch
+reading is checked against the Go runtime on every shape it reads
+(`TestGoSwitchRunsOracle`). Fixtures `ca18` and `ca18n` of
+`entry-go-closed`; the `ranged` program of `entry-go-cobra` now claims
+its two commands with `hidden_unknown` and leaves its root's `Hidden`
+known (the stores through the range variable were module-wide before).
+
+Not changed: commands registered through a non-literal table, a method
+value or an address of a field through the variable (module-wide, as on
+an unproven target), `AddGroup` through the variable.

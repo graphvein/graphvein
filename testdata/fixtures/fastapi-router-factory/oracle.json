@@ -33,7 +33,8 @@
     "star_alias",
     "crash_star_unlisted",
     "crash_star_private",
-    "crash_star_missing"
+    "crash_star_missing",
+    "rebound_receivers"
   ],
   "raising": [
     "crash_async",
@@ -113,6 +114,10 @@
     "GET /const/default/x",
     "GET /default-auto/workflows/status",
     "GET /duplicate-two/x",
+    "GET /fx-cond/c",
+    "GET /fx-first/x",
+    "GET /fx-helper/early",
+    "GET /fx-inner",
     "GET /helper",
     "GET /helper/{item_id}",
     "GET /ifexp-true/x",

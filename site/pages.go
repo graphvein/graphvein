@@ -68,12 +68,16 @@ type installView struct {
 	ServeNote, More          string
 }
 
-type terminalView struct{ Command, Output, Caption string }
+// terminalView is a transcript; Note is its stale-media.json note.
+type terminalView struct{ Command, Output, Caption, Note string }
 
 type mediaView struct {
 	Src, Alt, Caption string
-	Width, Height     int
-	Full              string // the whole screenshot, when Src is a crop
+	// Note is the stale-media.json note: what the current release does
+	// differently from the picture, shown under it.
+	Note          string
+	Width, Height int
+	Full          string // the whole screenshot, when Src is a crop
 	// DarkSrc and DarkFull are the dark-theme twin's image and whole
 	// screenshot; empty when the screenshot has no twin.
 	DarkSrc, DarkFull string
@@ -178,7 +182,7 @@ func (s *site) media(name string, cropped bool) (*mediaView, error) {
 	if !ok {
 		return nil, fmt.Errorf("media.json has no entry for %s", name)
 	}
-	m := &mediaView{Alt: f.Alt, Caption: f.Caption}
+	m := &mediaView{Alt: f.Alt, Caption: f.Caption, Note: s.staleNote(name)}
 	m.Src, m.Full = shownImage(f, cropped)
 	m.SrcSet, m.Preview = webpViews(f, cropped)
 	if f.Viewport.Width > 0 && f.DeviceScaleFactor > 0 {
@@ -195,6 +199,20 @@ func (s *site) media(name string, cropped bool) (*mediaView, error) {
 		m.DarkSrcSet, m.DarkPreview = webpViews(d, cropped)
 	} // a missing twin is reported by checkTwin
 	return m, nil
+}
+
+// staleNote is the expanded stale-media.json note of a media file, or ""
+// (a placeholder that does not expand is reported by checkStaleList).
+func (s *site) staleNote(name string) string {
+	e, ok := s.staleEntry(name)
+	if !ok || e.Note == "" {
+		return ""
+	}
+	note, err := s.c.expand(e.Note)
+	if err != nil {
+		return ""
+	}
+	return note
 }
 
 func (s *site) mediaEntry(name string) (mediaFile, bool) {

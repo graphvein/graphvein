@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/indexrun"
+	"github.com/graphvein/graphvein/internal/portable"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 	"github.com/graphvein/graphvein/internal/storeloc"
 	"github.com/graphvein/graphvein/internal/workspace"
@@ -417,5 +418,67 @@ func TestServeEntryAfterMove(t *testing.T) {
 	destResolved, _ := workspace.Resolve(dest)
 	if again.Options.StoreDir != filepath.Join(destResolved, storeloc.Key(root)) {
 		t.Fatalf("reopened at %s", again.Options.StoreDir)
+	}
+}
+
+// TestStorePortable: store portable says whether the copy is portable;
+// on moves the per-user index and lists into graphvein-data beside the
+// program, where store where then finds the index; off asks first and
+// goes back.
+func TestStorePortable(t *testing.T) {
+	home := t.TempDir()
+	for _, k := range []string{"XDG_CONFIG_HOME", "AppData"} {
+		t.Setenv(k, filepath.Join(home, "config"))
+	}
+	for _, k := range []string{"XDG_DATA_HOME", "LocalAppData"} {
+		t.Setenv(k, filepath.Join(home, "data"))
+	}
+	t.Setenv("HOME", home)
+	for _, k := range []string{workspace.EnvFile, storeloc.EnvStoreDir, "GRAPHVEIN_POSTGRES_URL", "GRAPHVEIN_SQLITE_PATH"} {
+		t.Setenv(k, "")
+	}
+	prog := filepath.Join(t.TempDir(), "graphvein-0.5.0")
+	if err := os.MkdirAll(prog, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(portable.SetExecutableForTest(filepath.Join(prog, "graphvein")))
+	data := filepath.Join(prog, portable.DirName)
+	root := fixtureFolder(t, "demo")
+	if code, out, errOut := runCLI("index", root, "--repository", "fixture"); code != 0 {
+		t.Fatalf("index = %d\n%s\n%s", code, out, errOut)
+	}
+	run := func(stdin string, args ...string) (int, string, string) {
+		var out, errOut bytes.Buffer
+		code := storeCommand(append([]string{"portable"}, args...), strings.NewReader(stdin), &out, &errOut)
+		return code, out.String(), errOut.String()
+	}
+	if code, out, _ := run(""); code != 0 || !strings.HasPrefix(out, "Not portable") || !strings.Contains(out, data) {
+		t.Fatalf("state = %d %q", code, out)
+	}
+	code, out, errOut := run("", "on", "--yes")
+	if code != 0 || !strings.Contains(out, "1 index in the default folder") || !strings.Contains(out, "Appearance") {
+		t.Fatalf("on = %d\n%s\n%s", code, out, errOut)
+	}
+	if info, err := os.Stat(data); err != nil || !info.IsDir() {
+		t.Fatalf("graphvein-data: %v", err)
+	}
+	var where bytes.Buffer
+	if storeCommand([]string{"where", root}, strings.NewReader(""), &where, &bytes.Buffer{}) != 0 || !strings.HasPrefix(where.String(), data) || !strings.Contains(where.String(), "portable data folder beside the program") {
+		t.Fatalf("where after on:\n%s", where.String())
+	}
+	if code, out, _ := run("n\n", "off"); code != 1 || !strings.Contains(out, "Nothing was changed") {
+		t.Fatalf("declined off = %d %q", code, out)
+	}
+	if _, err := os.Stat(data); err != nil {
+		t.Fatal("declining removed graphvein-data")
+	}
+	if code, out, errOut := run("", "off", "--yes"); code != 0 {
+		t.Fatalf("off = %d\n%s\n%s", code, out, errOut)
+	}
+	if _, err := os.Stat(data); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("graphvein-data is still there")
+	}
+	if code, _, errOut := run("", "sideways"); code != 2 || !strings.Contains(errOut, "usage") {
+		t.Fatalf("bad argument = %d %q", code, errOut)
 	}
 }

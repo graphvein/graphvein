@@ -575,6 +575,61 @@
         ]
       }
     },
+    "/api/ep1users": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [
+            {
+              "from": "path_entry",
+              "id": "GR-V8"
+            }
+          ],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "source/cases/errpath.go",
+          "framework": "chi",
+          "handler": null,
+          "handler_expression": "tg.T(\"EP1/users\")",
+          "line": 20,
+          "not_read": [
+            "query",
+            "header",
+            "cookie",
+            "requestBody",
+            "responses",
+            "operationId",
+            "summary",
+            "tags",
+            "security",
+            "path_parameter_types"
+          ],
+          "resolution": "literal",
+          "route": "route:source/cases/errpath.go#GET%20%2Fep1users",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "template": "/api/ep1users"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [
+              {
+                "from": "path_entry",
+                "id": "GR-V8"
+              }
+            ],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:source/cases/errpath.go#GET%20%2Fep1users"
+          }
+        ]
+      }
+    },
     "/api/handled": {
       "patch": {
         "x-graphvein": {
@@ -2051,91 +2106,6 @@
         ]
       }
     },
-    "/chain": {
-      "get": {
-        "x-graphvein": {
-          "assumptions": [],
-          "auth": {
-            "middleware": []
-          },
-          "conditional": false,
-          "confidence": 1,
-          "documented_by": [],
-          "file": "chiapp/router.go",
-          "framework": "chi",
-          "handler": "method:chiapp/router.go#api.list",
-          "handler_expression": null,
-          "line": 120,
-          "not_read": [
-            "operationId",
-            "summary",
-            "tags",
-            "security"
-          ],
-          "resolution": "literal",
-          "route": "route:chiapp/router.go#GET%20%2Fchain",
-          "rule": "Go routes, GR rows (ADR 0076)",
-          "shape": {
-            "depth_cap": [],
-            "depth_limit": 6,
-            "models": [],
-            "not_standard": [],
-            "sections": {
-              "body": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
-                "standard": 0,
-                "state": "partial"
-              },
-              "cookie": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
-                "standard": 0,
-                "state": "partial"
-              },
-              "header": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
-                "standard": 0,
-                "state": "partial"
-              },
-              "path": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
-                "standard": 0,
-                "state": "partial"
-              },
-              "query": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
-                "standard": 0,
-                "state": "partial"
-              },
-              "responses": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
-                "standard": 0,
-                "state": "partial"
-              },
-              "security": {
-                "standard": 0,
-                "state": "not_read"
-              }
-            },
-            "stops": {
-              "ended": 1
-            },
-            "version": 1
-          },
-          "template": "/chain"
-        }
-      },
-      "x-graphvein": {
-        "entries": [
-          {
-            "assumptions": [],
-            "conditional": false,
-            "method": "GET",
-            "resolution": "literal",
-            "route": "route:chiapp/router.go#GET%20%2Fchain"
-          }
-        ]
-      }
-    },
     "/chain/x": {
       "delete": {
         "x-graphvein": {
@@ -2955,6 +2925,138 @@
         ]
       }
     },
+    "/debug/vars": {
+      "post": {
+        "x-graphvein": {
+          "assumptions": [
+            {
+              "from": "route",
+              "id": "GR-V1"
+            },
+            {
+              "from": "route",
+              "id": "GR-V2"
+            },
+            {
+              "from": "path_entry",
+              "id": "GR-V7"
+            }
+          ],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "ginhop/ginhop.go",
+          "framework": "gin",
+          "handler": "method:ginhop/ginhop.go#Server.chat",
+          "handler_expression": null,
+          "line": 35,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:ginhop/ginhop.go#POST%20%2Fdebug%2Fvars",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "text/plain",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "ginhop/ginhop.go",
+                    "kind": "returned",
+                    "line": 41,
+                    "rule": "SH-G19"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "cookie": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "header": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "path": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "query": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "responses": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {
+              "ended": 1
+            },
+            "version": 1
+          },
+          "template": "/debug/vars"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [
+              {
+                "from": "route",
+                "id": "GR-V1"
+              },
+              {
+                "from": "route",
+                "id": "GR-V2"
+              },
+              {
+                "from": "path_entry",
+                "id": "GR-V7"
+              }
+            ],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:ginhop/ginhop.go#POST%20%2Fdebug%2Fvars"
+          }
+        ]
+      }
+    },
     "/default": {
       "x-graphvein": {
         "any_method": [
@@ -3167,6 +3269,138 @@
             "method": "GET",
             "resolution": "literal",
             "route": "route:nethttp/compose.go#GET%20%2Fdirect%2Fx"
+          }
+        ]
+      }
+    },
+    "/errpath/checked": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [
+            {
+              "from": "route",
+              "id": "GR-V1"
+            },
+            {
+              "from": "route",
+              "id": "GR-V2"
+            },
+            {
+              "from": "path_entry",
+              "id": "GR-V8"
+            }
+          ],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "ginhop/errpath.go",
+          "framework": "gin",
+          "handler": "method:ginhop/errpath.go#ErrServer.ok",
+          "handler_expression": null,
+          "line": 24,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:ginhop/errpath.go#GET%20%2Ferrpath%2Fchecked",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "text/plain",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "ginhop/errpath.go",
+                    "kind": "returned",
+                    "line": 37,
+                    "rule": "SH-G19"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "cookie": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "header": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "path": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "query": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "responses": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {
+              "ended": 1
+            },
+            "version": 1
+          },
+          "template": "/errpath/checked"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [
+              {
+                "from": "route",
+                "id": "GR-V1"
+              },
+              {
+                "from": "route",
+                "id": "GR-V2"
+              },
+              {
+                "from": "path_entry",
+                "id": "GR-V8"
+              }
+            ],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:ginhop/errpath.go#GET%20%2Ferrpath%2Fchecked"
           }
         ]
       }
@@ -3580,6 +3814,671 @@
         ]
       }
     },
+    "/ginhop": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [
+            {
+              "from": "route",
+              "id": "GR-V1"
+            },
+            {
+              "from": "route",
+              "id": "GR-V2"
+            },
+            {
+              "from": "path_entry",
+              "id": "GR-V7"
+            }
+          ],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "ginhop/ginhop.go",
+          "framework": "gin",
+          "handler": null,
+          "handler_expression": null,
+          "line": 22,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:ginhop/ginhop.go#GET%20%2Fginhop",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "text/plain",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "ginhop/ginhop.go",
+                    "kind": "returned",
+                    "line": 22,
+                    "rule": "SH-G19"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "cookie": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "header": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "path": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "query": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "responses": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {
+              "ended": 1
+            },
+            "version": 1
+          },
+          "template": "/ginhop"
+        }
+      },
+      "head": {
+        "x-graphvein": {
+          "assumptions": [
+            {
+              "from": "route",
+              "id": "GR-V1"
+            },
+            {
+              "from": "route",
+              "id": "GR-V2"
+            },
+            {
+              "from": "path_entry",
+              "id": "GR-V7"
+            }
+          ],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "ginhop/ginhop.go",
+          "framework": "gin",
+          "handler": null,
+          "handler_expression": null,
+          "line": 23,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:ginhop/ginhop.go#HEAD%20%2Fginhop",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "text/plain",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "ginhop/ginhop.go",
+                    "kind": "returned",
+                    "line": 23,
+                    "rule": "SH-G19"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "cookie": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "header": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "path": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "query": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "responses": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {
+              "ended": 1
+            },
+            "version": 1
+          },
+          "template": "/ginhop"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [
+              {
+                "from": "route",
+                "id": "GR-V1"
+              },
+              {
+                "from": "route",
+                "id": "GR-V2"
+              },
+              {
+                "from": "path_entry",
+                "id": "GR-V7"
+              }
+            ],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:ginhop/ginhop.go#GET%20%2Fginhop"
+          },
+          {
+            "assumptions": [
+              {
+                "from": "route",
+                "id": "GR-V1"
+              },
+              {
+                "from": "route",
+                "id": "GR-V2"
+              },
+              {
+                "from": "path_entry",
+                "id": "GR-V7"
+              }
+            ],
+            "conditional": false,
+            "method": "HEAD",
+            "resolution": "literal",
+            "route": "route:ginhop/ginhop.go#HEAD%20%2Fginhop"
+          }
+        ]
+      }
+    },
+    "/ginhop/api/chat": {
+      "post": {
+        "x-graphvein": {
+          "assumptions": [
+            {
+              "from": "route",
+              "id": "GR-V1"
+            },
+            {
+              "from": "route",
+              "id": "GR-V2"
+            },
+            {
+              "from": "path_entry",
+              "id": "GR-V7"
+            }
+          ],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "ginhop/ginhop.go",
+          "framework": "gin",
+          "handler": "method:ginhop/ginhop.go#Server.chat",
+          "handler_expression": null,
+          "line": 25,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:ginhop/ginhop.go#POST%20%2Fginhop%2Fapi%2Fchat",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "text/plain",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "ginhop/ginhop.go",
+                    "kind": "returned",
+                    "line": 41,
+                    "rule": "SH-G19"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "cookie": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "header": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "path": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "query": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "responses": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {
+              "ended": 1
+            },
+            "version": 1
+          },
+          "template": "/ginhop/api/chat"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [
+              {
+                "from": "route",
+                "id": "GR-V1"
+              },
+              {
+                "from": "route",
+                "id": "GR-V2"
+              },
+              {
+                "from": "path_entry",
+                "id": "GR-V7"
+              }
+            ],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:ginhop/ginhop.go#POST%20%2Fginhop%2Fapi%2Fchat"
+          }
+        ]
+      }
+    },
+    "/ginhop/api/models/{name}/show": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {},
+            "x-graphvein": {
+              "type": "not_read"
+            }
+          }
+        ],
+        "x-graphvein": {
+          "assumptions": [
+            {
+              "from": "route",
+              "id": "GR-V1"
+            },
+            {
+              "from": "route",
+              "id": "GR-V2"
+            },
+            {
+              "from": "path_entry",
+              "id": "GR-V7"
+            }
+          ],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "ginhop/ginhop.go",
+          "framework": "gin",
+          "handler": "method:ginhop/ginhop.go#Server.version",
+          "handler_expression": null,
+          "line": 26,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:ginhop/ginhop.go#GET%20%2Fginhop%2Fapi%2Fmodels%2F%3Aname%2Fshow",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "text/plain",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "ginhop/ginhop.go",
+                    "kind": "returned",
+                    "line": 39,
+                    "rule": "SH-G19"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "cookie": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "header": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "path": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "query": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "responses": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {
+              "ended": 1
+            },
+            "version": 1
+          },
+          "template": "/ginhop/api/models/{name}/show"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [
+              {
+                "from": "route",
+                "id": "GR-V1"
+              },
+              {
+                "from": "route",
+                "id": "GR-V2"
+              },
+              {
+                "from": "path_entry",
+                "id": "GR-V7"
+              }
+            ],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:ginhop/ginhop.go#GET%20%2Fginhop%2Fapi%2Fmodels%2F%3Aname%2Fshow"
+          }
+        ]
+      }
+    },
+    "/ginhop/api/version": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [
+            {
+              "from": "route",
+              "id": "GR-V1"
+            },
+            {
+              "from": "route",
+              "id": "GR-V2"
+            },
+            {
+              "from": "path_entry",
+              "id": "GR-V7"
+            }
+          ],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "ginhop/ginhop.go",
+          "framework": "gin",
+          "handler": "method:ginhop/ginhop.go#Server.version",
+          "handler_expression": null,
+          "line": 24,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:ginhop/ginhop.go#GET%20%2Fginhop%2Fapi%2Fversion",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "text/plain",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "ginhop/ginhop.go",
+                    "kind": "returned",
+                    "line": 39,
+                    "rule": "SH-G19"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "cookie": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "header": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "path": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "query": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "responses": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {
+              "ended": 1
+            },
+            "version": 1
+          },
+          "template": "/ginhop/api/version"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [
+              {
+                "from": "route",
+                "id": "GR-V1"
+              },
+              {
+                "from": "route",
+                "id": "GR-V2"
+              },
+              {
+                "from": "path_entry",
+                "id": "GR-V7"
+              }
+            ],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:ginhop/ginhop.go#GET%20%2Fginhop%2Fapi%2Fversion"
+          }
+        ]
+      }
+    },
     "/h": {
       "get": {
         "x-graphvein": {
@@ -3621,6 +4520,257 @@
             "method": "GET",
             "resolution": "literal",
             "route": "route:source/cases/chi.go#GET%20%2Fh"
+          }
+        ]
+      }
+    },
+    "/h15/chat": {
+      "post": {
+        "x-graphvein": {
+          "assumptions": [
+            {
+              "from": "route",
+              "id": "GR-V2"
+            }
+          ],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "source/cases/gin.go",
+          "framework": "gin",
+          "handler": null,
+          "handler_expression": "tg.G(\"H15/chat\")",
+          "line": 47,
+          "not_read": [
+            "query",
+            "header",
+            "cookie",
+            "requestBody",
+            "responses",
+            "operationId",
+            "summary",
+            "tags",
+            "security",
+            "path_parameter_types"
+          ],
+          "resolution": "literal",
+          "route": "route:source/cases/gin.go#POST%20%2Fh15%2Fchat",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "template": "/h15/chat"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [
+              {
+                "from": "route",
+                "id": "GR-V2"
+              }
+            ],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:source/cases/gin.go#POST%20%2Fh15%2Fchat"
+          }
+        ]
+      }
+    },
+    "/h15/exact": {
+      "x-graphvein": {
+        "any_method": [
+          {
+            "file": "source/cases/gin.go",
+            "framework": "net/http",
+            "line": 56,
+            "route": "route:source/cases/gin.go#ANY%20%2Fh15%2Fexact"
+          }
+        ],
+        "entries": [
+          {
+            "assumptions": [
+              {
+                "from": "route",
+                "id": "GR-V2"
+              }
+            ],
+            "conditional": false,
+            "method": "ANY",
+            "resolution": "literal",
+            "route": "route:source/cases/gin.go#ANY%20%2Fh15%2Fexact"
+          }
+        ]
+      }
+    },
+    "/h15/get-only": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [
+            {
+              "from": "route",
+              "id": "GR-V2"
+            }
+          ],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "source/cases/gin.go",
+          "framework": "net/http",
+          "handler": null,
+          "handler_expression": "tg.T(\"H15/mux-get-only\")",
+          "line": 57,
+          "not_read": [
+            "query",
+            "header",
+            "cookie",
+            "requestBody",
+            "responses",
+            "operationId",
+            "summary",
+            "tags",
+            "security",
+            "path_parameter_types"
+          ],
+          "resolution": "literal",
+          "route": "route:source/cases/gin.go#GET%20%2Fh15%2Fget-only%402",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "template": "/h15/get-only"
+        }
+      },
+      "post": {
+        "x-graphvein": {
+          "assumptions": [
+            {
+              "from": "route",
+              "id": "GR-V2"
+            }
+          ],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "source/cases/gin.go",
+          "framework": "gin",
+          "handler": null,
+          "handler_expression": "tg.G(\"H15/get-only-post\")",
+          "line": 51,
+          "not_read": [
+            "query",
+            "header",
+            "cookie",
+            "requestBody",
+            "responses",
+            "operationId",
+            "summary",
+            "tags",
+            "security",
+            "path_parameter_types"
+          ],
+          "resolution": "literal",
+          "route": "route:source/cases/gin.go#POST%20%2Fh15%2Fget-only",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "template": "/h15/get-only"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [
+              {
+                "from": "route",
+                "id": "GR-V2"
+              }
+            ],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:source/cases/gin.go#GET%20%2Fh15%2Fget-only%402"
+          },
+          {
+            "assumptions": [
+              {
+                "from": "route",
+                "id": "GR-V2"
+              }
+            ],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:source/cases/gin.go#POST%20%2Fh15%2Fget-only"
+          }
+        ]
+      }
+    },
+    "/h15/users/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {},
+            "x-graphvein": {
+              "type": "not_read"
+            }
+          }
+        ],
+        "x-graphvein": {
+          "assumptions": [
+            {
+              "from": "route",
+              "id": "GR-V2"
+            }
+          ],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "source/cases/gin.go",
+          "framework": "gin",
+          "handler": null,
+          "handler_expression": "tg.G(\"H15/user\")",
+          "line": 46,
+          "not_read": [
+            "query",
+            "header",
+            "cookie",
+            "requestBody",
+            "responses",
+            "operationId",
+            "summary",
+            "tags",
+            "security",
+            "path_parameter_types"
+          ],
+          "resolution": "literal",
+          "route": "route:source/cases/gin.go#GET%20%2Fh15%2Fusers%2F%3Aid",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "template": "/h15/users/{id}"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [
+              {
+                "from": "route",
+                "id": "GR-V2"
+              }
+            ],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:source/cases/gin.go#GET%20%2Fh15%2Fusers%2F%3Aid"
           }
         ]
       }
@@ -4696,6 +5846,69 @@
             "method": "GET",
             "resolution": "literal",
             "route": "route:chiapp/compose.go#GET%20%2F%7Bid%3A%5B0-9%5D%2B%7D"
+          }
+        ]
+      }
+    },
+    "/ok": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [
+            {
+              "from": "route",
+              "id": "GR-V2"
+            },
+            {
+              "from": "path_entry",
+              "id": "GR-V7"
+            }
+          ],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "source/cases/hop.go",
+          "framework": "chi",
+          "handler": null,
+          "handler_expression": "tg.T(\"H3/ok\")",
+          "line": 52,
+          "not_read": [
+            "query",
+            "header",
+            "cookie",
+            "requestBody",
+            "responses",
+            "operationId",
+            "summary",
+            "tags",
+            "security",
+            "path_parameter_types"
+          ],
+          "resolution": "literal",
+          "route": "route:source/cases/hop.go#GET%20%2Fok",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "template": "/ok"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [
+              {
+                "from": "route",
+                "id": "GR-V2"
+              },
+              {
+                "from": "path_entry",
+                "id": "GR-V7"
+              }
+            ],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:source/cases/hop.go#GET%20%2Fok"
           }
         ]
       }
@@ -5982,6 +7195,254 @@
             "method": "GET",
             "resolution": "literal",
             "route": "route:source/cases/hop.go#GET%20%2Fplugins"
+          }
+        ]
+      }
+    },
+    "/review/guarded": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [
+            {
+              "from": "route",
+              "id": "GR-V1"
+            },
+            {
+              "from": "path_entry",
+              "id": "GR-V8"
+            }
+          ],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "ginhop/review.go",
+          "framework": "gin",
+          "handler": "function:ginhop/review.go#grOK",
+          "handler_expression": null,
+          "line": 66,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:ginhop/review.go#GET%20%2Freview%2Fguarded",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "text/plain",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "ginhop/review.go",
+                    "kind": "returned",
+                    "line": 25,
+                    "rule": "SH-G19"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "cookie": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "header": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "path": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "query": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "responses": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {
+              "ended": 1
+            },
+            "version": 1
+          },
+          "template": "/review/guarded"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [
+              {
+                "from": "route",
+                "id": "GR-V1"
+              },
+              {
+                "from": "path_entry",
+                "id": "GR-V8"
+              }
+            ],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:ginhop/review.go#GET%20%2Freview%2Fguarded"
+          }
+        ]
+      }
+    },
+    "/review/made": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [
+            {
+              "from": "route",
+              "id": "GR-V1"
+            },
+            {
+              "from": "path_entry",
+              "id": "GR-V8"
+            }
+          ],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "ginhop/review.go",
+          "framework": "gin",
+          "handler": "function:ginhop/review.go#grOK",
+          "handler_expression": null,
+          "line": 83,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:ginhop/review.go#GET%20%2Freview%2Fmade",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "text/plain",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "ginhop/review.go",
+                    "kind": "returned",
+                    "line": 25,
+                    "rule": "SH-G19"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "cookie": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "header": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "path": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "query": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "responses": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {
+              "ended": 1
+            },
+            "version": 1
+          },
+          "template": "/review/made"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [
+              {
+                "from": "route",
+                "id": "GR-V1"
+              },
+              {
+                "from": "path_entry",
+                "id": "GR-V8"
+              }
+            ],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:ginhop/review.go#GET%20%2Freview%2Fmade"
           }
         ]
       }
@@ -7290,91 +8751,6 @@
             "method": "GET",
             "resolution": "literal",
             "route": "route:ginapp/engine.go#GET%20%2Ftyped"
-          }
-        ]
-      }
-    },
-    "/typed-factory": {
-      "get": {
-        "x-graphvein": {
-          "assumptions": [],
-          "auth": {
-            "middleware": []
-          },
-          "conditional": false,
-          "confidence": 1,
-          "documented_by": [],
-          "file": "chiapp/router.go",
-          "framework": "chi",
-          "handler": "method:chiapp/router.go#api.list",
-          "handler_expression": null,
-          "line": 122,
-          "not_read": [
-            "operationId",
-            "summary",
-            "tags",
-            "security"
-          ],
-          "resolution": "literal",
-          "route": "route:chiapp/router.go#GET%20%2Ftyped-factory",
-          "rule": "Go routes, GR rows (ADR 0076)",
-          "shape": {
-            "depth_cap": [],
-            "depth_limit": 6,
-            "models": [],
-            "not_standard": [],
-            "sections": {
-              "body": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
-                "standard": 0,
-                "state": "partial"
-              },
-              "cookie": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
-                "standard": 0,
-                "state": "partial"
-              },
-              "header": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
-                "standard": 0,
-                "state": "partial"
-              },
-              "path": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
-                "standard": 0,
-                "state": "partial"
-              },
-              "query": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
-                "standard": 0,
-                "state": "partial"
-              },
-              "responses": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
-                "standard": 0,
-                "state": "partial"
-              },
-              "security": {
-                "standard": 0,
-                "state": "not_read"
-              }
-            },
-            "stops": {
-              "ended": 1
-            },
-            "version": 1
-          },
-          "template": "/typed-factory"
-        }
-      },
-      "x-graphvein": {
-        "entries": [
-          {
-            "assumptions": [],
-            "conditional": false,
-            "method": "GET",
-            "resolution": "literal",
-            "route": "route:chiapp/router.go#GET%20%2Ftyped-factory"
           }
         ]
       }
@@ -8801,8 +10177,134 @@
           "template": "/via-default"
         }
       },
+      "post": {
+        "x-graphvein": {
+          "assumptions": [
+            {
+              "from": "route",
+              "id": "GR-V1"
+            },
+            {
+              "from": "route",
+              "id": "GR-V2"
+            },
+            {
+              "from": "path_entry",
+              "id": "GR-V7"
+            }
+          ],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "ginhop/ginhop.go",
+          "framework": "gin",
+          "handler": "method:ginhop/ginhop.go#Server.chat",
+          "handler_expression": null,
+          "line": 34,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:ginhop/ginhop.go#POST%20%2Fvia-default",
+          "rule": "Go routes, GR rows (ADR 0076)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "text/plain",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "ginhop/ginhop.go",
+                    "kind": "returned",
+                    "line": 41,
+                    "rule": "SH-G19"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "cookie": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "header": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "path": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "query": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "standard": 0,
+                "state": "partial"
+              },
+              "responses": {
+                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {
+              "ended": 1
+            },
+            "version": 1
+          },
+          "template": "/via-default"
+        }
+      },
       "x-graphvein": {
         "entries": [
+          {
+            "assumptions": [
+              {
+                "from": "route",
+                "id": "GR-V1"
+              },
+              {
+                "from": "route",
+                "id": "GR-V2"
+              },
+              {
+                "from": "path_entry",
+                "id": "GR-V7"
+              }
+            ],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:ginhop/ginhop.go#POST%20%2Fvia-default"
+          },
           {
             "assumptions": [
               {
@@ -9384,19 +10886,19 @@
     ],
     "contract_version": 1,
     "counts": {
-      "any_method": 6,
+      "any_method": 7,
       "conditional": 9,
       "conflicts": 13,
       "may_be_shadowed": 0,
-      "operations": 112,
-      "path_keys": 111,
-      "production_routes": 275,
-      "routes": 278,
+      "operations": 126,
+      "path_keys": 123,
+      "production_routes": 307,
+      "routes": 310,
       "set_by_you": 0,
       "settings_default": 0,
-      "unrepresentable": 40,
-      "unresolved": 97,
-      "with_shape": 80
+      "unrepresentable": 45,
+      "unresolved": 109,
+      "with_shape": 88
     },
     "excluded_test": {
       "path_entries": 1,
@@ -9461,6 +10963,18 @@
         "method": "GET",
         "reason": "wildcard",
         "route": "route:ginapp/serve.go#GET%20%2Fs%2F%2Arest"
+      },
+      {
+        "key": "/{*}",
+        "method": "ANY",
+        "reason": "wildcard",
+        "route": "route:ginhop/errpath.go#ANY%20%2F"
+      },
+      {
+        "key": "/ginhop/codex/{*path}",
+        "method": "ANY",
+        "reason": "wildcard",
+        "route": "route:ginhop/ginhop.go#ANY%20%2Fginhop%2Fcodex%2F%2Apath"
       },
       {
         "key": "/{*}",
@@ -9569,6 +11083,24 @@
         "method": "ANY",
         "reason": "wildcard",
         "route": "route:source/cases/escape.go#ANY%20%2Fapi%2F%404"
+      },
+      {
+        "key": "/h15/admin/{*}",
+        "method": "ANY",
+        "reason": "wildcard",
+        "route": "route:source/cases/gin.go#ANY%20%2Fh15%2Fadmin%2F"
+      },
+      {
+        "key": "/h15/files/{*rest}",
+        "method": "ANY",
+        "reason": "wildcard",
+        "route": "route:source/cases/gin.go#ANY%20%2Fh15%2Ffiles%2F%2Arest"
+      },
+      {
+        "key": "/h15/tree/{*}",
+        "method": "ANY",
+        "reason": "wildcard",
+        "route": "route:source/cases/gin.go#ANY%20%2Fh15%2Ftree%2F"
       },
       {
         "key": "/s/{*filepath}",
@@ -9736,6 +11268,21 @@
       {
         "file": "chiapp/router.go",
         "keys": [
+          "route:chiapp/router.go#GET%20%2Fchain"
+        ],
+        "line": 120,
+        "method": "GET",
+        "pattern": "/chain",
+        "reason": "no_path",
+        "route": "route:chiapp/router.go#GET%20%2Fchain",
+        "unknown": {
+          "part": "mount_or_prefix",
+          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+        }
+      },
+      {
+        "file": "chiapp/router.go",
+        "keys": [
           "route:chiapp/router.go#GET%20%2Fescaped",
           "mount:chiapp/router.go#Escapes%20router%3Ar"
         ],
@@ -9759,6 +11306,21 @@
         "pattern": "/raw/{path:.*}",
         "reason": "no_path",
         "route": "route:chiapp/router.go#GET%20%2Fraw%2F%7Bpath%3A.%2A%7D",
+        "unknown": {
+          "part": "mount_or_prefix",
+          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+        }
+      },
+      {
+        "file": "chiapp/router.go",
+        "keys": [
+          "route:chiapp/router.go#GET%20%2Ftyped-factory"
+        ],
+        "line": 122,
+        "method": "GET",
+        "pattern": "/typed-factory",
+        "reason": "no_path",
+        "route": "route:chiapp/router.go#GET%20%2Ftyped-factory",
         "unknown": {
           "part": "mount_or_prefix",
           "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
@@ -9792,6 +11354,106 @@
         "pattern": "/dyn",
         "reason": "no_path",
         "route": "route:ginapp/groups.go#GET%20%2Fdyn",
+        "unknown": {
+          "part": "mount_or_prefix",
+          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+        }
+      },
+      {
+        "file": "ginhop/errpath.go",
+        "keys": [
+          "route:ginhop/errpath.go#GET%20%2Ferrpath%2Floose",
+          "mount:ginhop/errpath.go#ErrServer.LooseRoutes%20r"
+        ],
+        "line": 33,
+        "method": "GET",
+        "pattern": "/errpath/loose",
+        "reason": "no_path",
+        "route": "route:ginhop/errpath.go#GET%20%2Ferrpath%2Floose",
+        "unknown": {
+          "part": "mount_or_prefix",
+          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+        }
+      },
+      {
+        "file": "ginhop/ginhop.go",
+        "keys": [
+          "route:ginhop/ginhop.go#GET%20%2Fdebug%2Fvars"
+        ],
+        "line": 32,
+        "method": "GET",
+        "pattern": "/debug/vars",
+        "reason": "no_path",
+        "route": "route:ginhop/ginhop.go#GET%20%2Fdebug%2Fvars",
+        "unknown": {
+          "diagnostic": "route_mount_unresolved",
+          "expression": "GET \"/debug/vars\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "part": "mount_or_prefix",
+          "text": "the router argument of a mount on the way to this route is not read"
+        }
+      },
+      {
+        "file": "ginhop/ginhop.go",
+        "keys": [
+          "route:ginhop/ginhop.go#GET%20%2Fdefault"
+        ],
+        "line": 29,
+        "method": "GET",
+        "pattern": "/default",
+        "reason": "no_path",
+        "route": "route:ginhop/ginhop.go#GET%20%2Fdefault",
+        "unknown": {
+          "diagnostic": "route_mount_unresolved",
+          "expression": "GET \"/default\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "part": "mount_or_prefix",
+          "text": "the router argument of a mount on the way to this route is not read"
+        }
+      },
+      {
+        "file": "ginhop/ginhop.go",
+        "keys": [
+          "route:ginhop/ginhop.go#GET%20%2Fdefault%2Ftree%2Fx"
+        ],
+        "line": 30,
+        "method": "GET",
+        "pattern": "/default/tree/x",
+        "reason": "no_path",
+        "route": "route:ginhop/ginhop.go#GET%20%2Fdefault%2Ftree%2Fx",
+        "unknown": {
+          "diagnostic": "route_mount_unresolved",
+          "expression": "GET \"/default/tree/x\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "part": "mount_or_prefix",
+          "text": "the router argument of a mount on the way to this route is not read"
+        }
+      },
+      {
+        "file": "ginhop/ginhop.go",
+        "keys": [
+          "route:ginhop/ginhop.go#GET%20%2Fvia-default"
+        ],
+        "line": 31,
+        "method": "GET",
+        "pattern": "/via-default",
+        "reason": "no_path",
+        "route": "route:ginhop/ginhop.go#GET%20%2Fvia-default",
+        "unknown": {
+          "diagnostic": "route_mount_unresolved",
+          "expression": "GET \"/via-default\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "part": "mount_or_prefix",
+          "text": "the router argument of a mount on the way to this route is not read"
+        }
+      },
+      {
+        "file": "ginhop/review.go",
+        "keys": [
+          "route:ginhop/review.go#GET%20%2Freview%2Fmaybe",
+          "mount:ginhop/review.go#maybeNil%20r"
+        ],
+        "line": 48,
+        "method": "GET",
+        "pattern": "/review/maybe",
+        "reason": "no_path",
+        "route": "route:ginhop/review.go#GET%20%2Freview%2Fmaybe",
         "unknown": {
           "part": "mount_or_prefix",
           "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
@@ -10386,6 +12048,22 @@
         }
       },
       {
+        "file": "source/cases/errpath.go",
+        "keys": [
+          "route:source/cases/errpath.go#GET%20%2Fr6uusers",
+          "mount:source/cases/errpath.go#newUncheckedAPI%20r"
+        ],
+        "line": 40,
+        "method": "GET",
+        "pattern": "/r6uusers",
+        "reason": "no_path",
+        "route": "route:source/cases/errpath.go#GET%20%2Fr6uusers",
+        "unknown": {
+          "part": "mount_or_prefix",
+          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+        }
+      },
+      {
         "file": "source/cases/escape.go",
         "keys": [
           "route:source/cases/escape.go#ANY%20%2Fr2users",
@@ -10495,6 +12173,74 @@
         "unknown": {
           "part": "mount_or_prefix",
           "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+        }
+      },
+      {
+        "file": "source/cases/gin.go",
+        "keys": [
+          "route:source/cases/gin.go#GET%20%2Fh15%2Fadmin%2Fx"
+        ],
+        "line": 49,
+        "method": "GET",
+        "pattern": "/h15/admin/x",
+        "reason": "no_path",
+        "route": "route:source/cases/gin.go#GET%20%2Fh15%2Fadmin%2Fx",
+        "unknown": {
+          "diagnostic": "route_mount_unresolved",
+          "expression": "GET \"/h15/admin/x\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "part": "mount_or_prefix",
+          "text": "the router argument of a mount on the way to this route is not read"
+        }
+      },
+      {
+        "file": "source/cases/gin.go",
+        "keys": [
+          "route:source/cases/gin.go#GET%20%2Fh15%2Fexact"
+        ],
+        "line": 50,
+        "method": "GET",
+        "pattern": "/h15/exact",
+        "reason": "no_path",
+        "route": "route:source/cases/gin.go#GET%20%2Fh15%2Fexact",
+        "unknown": {
+          "diagnostic": "route_mount_unresolved",
+          "expression": "GET \"/h15/exact\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "part": "mount_or_prefix",
+          "text": "the router argument of a mount on the way to this route is not read"
+        }
+      },
+      {
+        "file": "source/cases/gin.go",
+        "keys": [
+          "route:source/cases/gin.go#GET%20%2Fh15%2Fget-only"
+        ],
+        "line": 52,
+        "method": "GET",
+        "pattern": "/h15/get-only",
+        "reason": "no_path",
+        "route": "route:source/cases/gin.go#GET%20%2Fh15%2Fget-only",
+        "unknown": {
+          "diagnostic": "route_mount_unresolved",
+          "expression": "GET \"/h15/get-only\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "part": "mount_or_prefix",
+          "text": "the router argument of a mount on the way to this route is not read"
+        }
+      },
+      {
+        "file": "source/cases/gin.go",
+        "keys": [
+          "route:source/cases/gin.go#GET%20%2Fh15%2Ftree"
+        ],
+        "line": 53,
+        "method": "GET",
+        "pattern": "/h15/tree",
+        "reason": "no_path",
+        "route": "route:source/cases/gin.go#GET%20%2Fh15%2Ftree",
+        "unknown": {
+          "diagnostic": "route_mount_unresolved",
+          "expression": "GET \"/h15/tree\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "part": "mount_or_prefix",
+          "text": "the router argument of a mount on the way to this route is not read"
         }
       },
       {
@@ -10620,23 +12366,6 @@
         "unknown": {
           "part": "mount_or_prefix",
           "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
-        }
-      },
-      {
-        "file": "source/cases/hop.go",
-        "keys": [
-          "route:source/cases/hop.go#GET%20%2Fok"
-        ],
-        "line": 52,
-        "method": "GET",
-        "pattern": "/ok",
-        "reason": "no_path",
-        "route": "route:source/cases/hop.go#GET%20%2Fok",
-        "unknown": {
-          "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/ok\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
-          "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
         }
       },
       {

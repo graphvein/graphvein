@@ -10,9 +10,28 @@ its evidence, so each verdict can be checked again.
 
 ## Headline
 
-Current state: extractor version `extractors-69`, the same three corpora at
-the same pins (see "Re-measurement at extractors-69" below). Every link was
-adjudicated; no figure for this state is sampled.
+Current state: extractor version `extractors-70` (v0.4.2), the same three
+corpora at the same pins (see "Re-measurement at extractors-70" below).
+Every link was adjudicated; no figure for this state is sampled.
+
+| corpus | links | correct | wrong | precision [Wilson 95%] | false-link rate [Wilson 95%] |
+|---|---|---|---|---|---|
+| langflow | 939 | 939 | 0 | 100.0% [99.6%, 100.0%] | 0.0% [0.0%, 0.4%] |
+| owncast | 68 | 68 | 0 | 100.0% [94.7%, 100.0%] | 0.0% [0.0%, 5.3%] |
+| seerr | 174 | 174 | 0 | 100.0% [97.8%, 100.0%] | 0.0% [0.0%, 2.2%] |
+| all three, extractors-70 | 1,181 | 1,181 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |
+
+langflow's 939 links are those of extractors-69, unchanged apart from the
+scope label: 760 are links of documentation examples (388 TypeScript and
+372 Python), which the default answers now count apart from production
+code, 174 are production links and 5 test links. owncast's 68 are the 25
+links of extractors-69, unchanged, and 43 new links of its admin console.
+All 1,181 links are in the `exact-0.9` tier. The recall figures below
+count the TypeScript client calls of the extractors-68 state.
+
+The extractors-69 state: langflow 939, owncast 25 and seerr 174 links,
+all 1,138 correct (100.0% [99.7%, 100.0%]; see "Re-measurement at
+extractors-69").
 
 | corpus | links | correct | wrong | precision [Wilson 95%] | false-link rate [Wilson 95%] |
 |---|---|---|---|---|---|
@@ -20,14 +39,6 @@ adjudicated; no figure for this state is sampled.
 | owncast | 25 | 25 | 0 | 100.0% [86.7%, 100.0%] | 0.0% [0.0%, 13.3%] |
 | seerr | 174 | 174 | 0 | 100.0% [97.8%, 100.0%] | 0.0% [0.0%, 2.2%] |
 | all three, extractors-69 | 1,138 | 1,138 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |
-
-langflow's 939 links are the 567 TypeScript links of the extractors-68
-state, unchanged, and 372 links of its Python documentation examples
-(`requests` calls in `docs/`) to its FastAPI routes, new at extractors-69.
-All 1,138 links are in the `exact-0.9` tier. The recall figures below
-count the TypeScript client calls of the extractors-68 state; the 205
-unlinked Python calls of langflow and the 11 unlinked Go calls of owncast
-that extractors-69 adds were not adjudicated for recall.
 
 The extractors-68 state, the TypeScript client links: extractor version
 `extractors-68`, the same three corpora at the same pins (see
@@ -165,6 +176,57 @@ script's Wilson function:
 `python3 -c 'import sys; sys.path.insert(0, "scripts/linkprecision"); import link_precision as lp; print(lp.interval(766, 766), lp.interval(0, 766))'`.
 The hidden-call bounds are 170 / (172 + 2), 25 / (27 + 61) and
 28 / (81 + 4).
+
+## Re-measurement at extractors-70
+
+Method. The three corpora were indexed at their pins as before (fresh
+store, `graphvein index --repository <corpus> .` from the corpus root, no
+`graphvein.yaml`), with extractor version `extractors-70` (the v0.4.2
+release build), and every stored `calls_route` edge exported with
+`scripts/linkprecision/link_precision.py` and compared, on every exported
+field, with the `-extractors-68` data files and the extractors-69 Python
+links. Index exit 0 for all three; each corpus checkout was clean after
+the runs; no corpus code was executed.
+
+**langflow.** The same 939 links, each with the same call, route, tier,
+template and every other exported field, except the new `scope` field:
+388 TypeScript links and the 372 Python links are documentation examples
+(`docs/docs` and the four versioned copies). Of langflow's 1,167 client
+calls outside tests, 898 are documentation examples and 269 production
+calls, 170 of them linked; the default API view and MCP answers count the
+269 and say how many documentation callers they leave out, and 13 routes
+are called only by documentation examples. An outside reviewer read 40
+labelled calls, sampled by folder, against the source at the pin: all 40
+are documentation examples.
+
+**owncast.** The 25 links are unchanged. 43 links are new: the admin
+console's calls through `fetchData`, now read as a wrapper whose fetch
+init comes from a destructured options object, 40 of them on the base
+`NEXT_PUBLIC_API_HOST`, which the committed `web/.env.production` sets to
+`/` (row NE-1 of [client matching](../extract/clients.md), assumption
+NE-V1). Client calls 213 to 274. An outside reviewer judged each new link
+against owncast's public source at the pin, with file:line evidence and a
+check that no production build sets the variable otherwise: 43 of 43
+correct (two of the 25 earlier links were judged again in the same batch,
+both correct). The per-claim verdicts are kept in the maintainer's
+records.
+
+**seerr.** The same 174 links, every exported field unchanged.
+
+| corpus | links | correct | wrong | precision [Wilson 95%] |
+|---|---|---|---|---|
+| langflow | 939 | 939 | 0 | 100.0% [99.6%, 100.0%] |
+| owncast, new links | 43 | 43 | 0 | 100.0% [91.8%, 100.0%] |
+| owncast | 68 | 68 | 0 | 100.0% [94.7%, 100.0%] |
+| seerr | 174 | 174 | 0 | 100.0% [97.8%, 100.0%] |
+| all three | 1,181 | 1,181 | 0 | 100.0% [99.7%, 100.0%] |
+
+The intervals come from the same script's Wilson function:
+`python3 -c 'import sys; sys.path.insert(0, "scripts/linkprecision"); import link_precision as lp; print(lp.interval(1181, 1181), lp.interval(68, 68), lp.interval(43, 43))'`.
+Recall was not measured again: the owncast calls that are now read were
+hidden behind `fetchData` before (see "Recall in application code"), and
+the unlinked calls the new reads make visible were not adjudicated, so
+the recall figures stay those of the extractors-68 state.
 
 ## Re-measurement at extractors-69
 

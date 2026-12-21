@@ -53,8 +53,10 @@ Proof rules shared by both tables:
   declared result is the server's type, or from the `getServer` function
   of go-sdk's HTTP handlers), and a read of a value-typed field. Any other
   occurrence (a copy, an address, a store through `*p` or an index, a
-  method value, an element of a composite, a conversion, a comparison, a
-  call of a function the audit does not list) makes the object unproven:
+  method value, an element of a composite other than a command table's
+  (ECB-K4), a conversion, a comparison other than `==`, `!=` and an
+  expression switch whose case values are proven objects, a call of a
+  function the audit does not list) makes the object unproven:
   a command object gets no node (ECB-K1 refusal) and its subtree is not
   reached; a server's tools keep their names with `handler: unproven` and `runtime_changed_unknown`; a tool definition is not read
   (`mcp_tool_name_dynamic`). A non-test file of the module without
@@ -70,7 +72,17 @@ Proof rules shared by both tables:
   or without a library import, is module-wide (the refusals below say "on
   an unproven target"). Writes are read in every spelling: selector
   stores at any depth and inside tuple assignments, index stores into a
-  read field, `*p = v` when `p` may point to a command, method values of
+  read field, `*p = v` when `p` may point to a command (T126: not when
+  `p`'s static type is proven a pointer to a type that holds no command
+  by value, or the stored value's type is proven one: `p` a parameter,
+  receiver or var of a stated type, a local bound to `new(T)`, `&T{..}`
+  or `(*T)(v)` (with `pkg.T` of a standard library import also `(*pkg.T)(v)`),
+  a range variable bound once over a table literal written with its type
+  (or a local bound once to one), or a field of such a variable's
+  anonymous struct element; a type holds no command by value when it is
+  a reference type, a predeclared or standard library type, or an array
+  of or a struct whose every field, embedded or not, is such a type),
+  method values of
   read methods, calls through interfaces.
 - A string is a string literal or a constant of the own package or of a
   module package (`pkg.Name`) whose value is a string literal or `+` of
@@ -347,9 +359,10 @@ reach a production server.
 | ECB-K1 | `&cobra.Command{Use: "<lit>", ...}` or `cobra.Command{...}` literal | a command object; name = `Use` up to its first space (cobra `Name()`, command.go:1541) | `Use` absent, not a string literal, empty before its first space, a store `x.Use = ...` (also in a tuple assignment) on the object or on an unproven target of the module, or the object unproven by the closed world (a copy, an address, `*p = ..`, a method value, ...): no node, one `cli_name_dynamic` diagnostic per literal, its subtree not reached |
 | ECB-K2 | a function or method whose first declared result is `*cobra.Command` and whose every return (outside function literals) returns as first value one local bound once to an ECB-K1 literal, or one such literal directly (a single return), or `nil` (at least one is not `nil`) | each call's first result is a new object with the literal's fields and what the function does to it (gh's `NewCmdX(f)`, `NewCmdRoot`); children, stores and removals on one call's result belong to that call's object only | any other return (a call, a parameter, two locals, a reassigned local): the call's result is not proven |
 | ECB-K3 | a proven object on which `Execute()`, `ExecuteC()`, `ExecuteContext(ctx)` or `ExecuteContextC(ctx)` is called in a non-test file, and that is no `AddCommand` argument (of a proven object or of an unproven target) | the program root: a `cli_command` with empty path, `program` = its name; each such object is a root (several roots per module are kept; one per factory literal); the function calling it, and a function whose straight-line part calls such a function, is a root function | objects reached from no root: no node (the draft's `cli_root_unproven` code is not in the shared set); `SetArgs` on the root or an unproven target (any argument), or a use of `os.Args` other than a read (proof rule "The argument vector"; RG2 A1), in the module or in another module of the repository its build compiles (VF2 A3): every command of the program `handler: unproven` in both tiers; otherwise every command's handler and `runnable` rest on EA-6 (inferred tier; the fact tier: `handler: unproven`, `runnable_unknown`; VF2 B1) |
+| ECB-K4 | a command table (T126): `for k, v := range []*cobra.Command{a, b, ..}` (or an array literal) whose elements are proven objects, the value variable bound only there in its function and closed (its every occurrence one the closed world lists; a switch on it with proven case values), section "Range tables and switches" | each element stays a proven object; a store, `AddCommand`, `RemoveCommand`, `ResetCommands`, `SetHelpCommand`, `SetArgs`, `GroupID` or `CompletionOptions` write through the variable is one through each element it may run for: every element, narrowed by each enclosing switch on the variable to the elements whose clause (first matching case value, else `default`, then the clauses a `fallthrough` passes to) holds the statement; the write is not in the straight-line part (a loop body), so it makes the attribute unknown or the registration conditional | a form the section refuses: the elements are elements of a composite (ECB-K1 refusal, `cli_name_dynamic`); a method value, an address of a field or an `AddGroup` through the variable: module-wide, as on an unproven target |
 | ECB-R1 | literal fields `Aliases` (a `[]string{...}` of string literals), `Hidden` (`true`/`false`), `Deprecated` (a string literal; deprecated when not empty) | attributes `aliases`, `hidden`, `deprecated` | a non-literal value, or a store to the field (any spelling) on the object or on an unproven target of the module, or a read of `Aliases` or its address there: the attribute's value is not claimed (`aliases_unknown`, `hidden_unknown` or `deprecated_unknown` true; `aliases` empty, `hidden`/`deprecated` false) |
 | ECB-R2 | a root's implicit commands: `help` when the root has subcommands (command.go:1263); `completion` unless `CompletionOptions.DisableDefaultCmd` or a child named or aliased `completion` (completions.go:745): from v1.2.0 when the root has subcommands, from v1.9.0 also without | attribute `default_commands` on the root by the version the build selects (an admitted release; inside an audited line but not read: inferred, EA-2): `help` when the root has an unconditional proven child and no child is named or aliased `help` (cobra's `findNext` returns the first child whose name or alias matches; a user child, added before the implicit `help` is appended in `ExecuteC`, takes every `help`: the implicit `help` is unreachable and not listed, review RG A5; with a matching mode, ECB-U1, a name or alias equal to `help` or `completion` up to case leaves the attribute absent, VF A4), `completion` as above with no literal `DisableDefaultCmd: true` (in the literal, or a store on the root that is unconditional or in its creating function after the creation), and only when every child's name and aliases are proven and no conditional child is named or aliased `completion`; `version_basis: manifest_range` | `SetHelpCommand`, `InitDefaultHelpCmd`, `InitDefaultCompletionCmd`, `RemoveCommand` or `ResetCommands` on the root, a store of the whole `CompletionOptions` on the root, a non-literal, conditional or dead `DisableDefaultCmd`, any of these (or an address of `CompletionOptions`, an `AddCommand`) on an unproven target of the module, only conditional or unproven children, a child whose name or aliases are not proven when `completion` or `help` would be listed, a conditional child named or aliased `help`: attribute absent; a version outside the admitted releases or unknown (in the fact tier also one inside a line but not read): attribute absent, `version_basis: unknown` |
-| ECB-C1 | `parent.AddCommand(a, b, ...)` with the parent and an argument proven objects, not dead | `has_subcommand` from the parent's node to the child's node at each of the parent's paths; child path = parent path + name; a command reached twice at one path is one node per registration (EF-3) | an argument not proven (a spread, a call ECB-K2 does not cover, a range variable): one `cli_child_unproven` diagnostic, no child; `RemoveCommand` or `ResetCommands` on the parent (or on an unproven target of the module, also as a method value or through an interface): none of the parent's children is claimed (`cli_child_unproven`); a dead registration (after an exit or the root's `Execute*`, also through a call, or one no run makes: shared proof rules): no child; a child whose name starts with `-` (cobra's `Find` drops every argument starting with `-` before matching a child, `stripFlags` at v1.0.0 to v1.10.2; no argument vector reaches it or its subtree): no node, `cli_child_unproven`; `AddCommand` on an unproven target: the module's commands have children the rows do not see (ECB-R2, ECB-P1) |
+| ECB-C1 | `parent.AddCommand(a, b, ...)` with the parent and an argument proven objects, not dead | `has_subcommand` from the parent's node to the child's node at each of the parent's paths; child path = parent path + name; a command reached twice at one path is one node per registration (EF-3) | an argument not proven (a spread, a call ECB-K2 does not cover, a range variable other than a command table's, ECB-K4): one `cli_child_unproven` diagnostic, no child; `RemoveCommand` or `ResetCommands` on the parent (or on an unproven target of the module, also as a method value or through an interface): none of the parent's children is claimed (`cli_child_unproven`); a dead registration (after an exit or the root's `Execute*`, also through a call, or one no run makes: shared proof rules): no child; a child whose name starts with `-` (cobra's `Find` drops every argument starting with `-` before matching a child, `stripFlags` at v1.0.0 to v1.10.2; no argument vector reaches it or its subtree): no node, `cli_child_unproven`; `AddCommand` on an unproven target: the module's commands have children the rows do not see (ECB-R2, ECB-P1) |
 | ECB-C2 | an `AddCommand` that is not unconditional (shared proof rules, a build-constrained or cgo file included, the right operand of `&&` or `||` included), or a child below a conditional registration | the child (and its subtree) is `conditional`; inferred tier: `conditional: false` under EA-5 when only calls the pass cannot follow (code outside the repository, function values, interface methods) make it conditional | - |
 | ECB-H1 | `RunE:` (or, without `RunE`, `Run:`) set to a handler (shared proof rules); neither set | inferred under EA-6 (proof rule "The argument vector"; the fact tier: `handler: unproven`, `runnable_unknown`): `handler: function` with an `exposes_cli_command` edge, `runnable: true`; neither: `handler: none`, `runnable: false` | any other value (a call such as `wrap(f)`, a field, an unresolved name): `handler: unproven`, `runnable: true`; a group check not proven to pass (a `GroupID` that is not a literal or not among the literal groups `AddGroup` adds on the parent where it runs on every run, `SetHelpCommandGroupID`, `SetCompletionCommandGroupID`, a `GroupID` store or `AddGroup` on an unproven target): `handler: unproven` for the whole program when the registration may run, conditional or not (inferred tier: the handler under EA-3; a failing check refuses in both tiers, ECB-P2); likewise a startup check of an audited call (section "Startup checks": pflag's flag definitions, cobra's flag groups) the pass does not evaluate, and refused in both tiers when one is proven to fail (a flag name or shorthand defined twice, a shorthand two merged flags use: that command) |
 | ECB-H2 | `RunE:` / `Run:` a function literal | inferred under EA-6 (as ECB-H1): `handler: inline`, `runnable: true`, no edge (Q3) | - |
@@ -419,7 +432,14 @@ names `true`, `false`, `nil` and `iota`, which the grammar spells as node
 kinds of their own, are read as the names they are on the left of `:=`
 and `=`, in a range clause and in a type switch's alias: such a target
 declares or assigns a local of that name (a binding), never a store
-(payload version 23; T104 GF9). Every other non-test Go
+(payload version 23; T104 GF9). The value variable of a range over a
+composite literal keeps its occurrences, the literal's positional
+elements are marked (`Range`), the tag of an expression switch is marked
+(`Tag`, a comparison) and so are the case values of a switch with a tag
+(`Cmp`), and each record lists its expression switches on a name without
+an initializer (`Switches`: the clauses' blocks, case values, `default`
+and whether a `fallthrough` is written in the clause; payload version 27,
+T126, row ECB-K4). Every other non-test Go
 file that declares a function keeps only the callee syntax of its
 functions (`Lite`: the records without occurrences and without
 package-level vars), read to classify the calls of those functions
@@ -1147,3 +1167,41 @@ conservatively (it claims less than the rule allows) says so.
 | Keys of schema literals: a map schema's key is read only when spelled as a string literal; a constant or a concatenation (whose value the compiler folds) is not read as a key, and the schema is not evaluated (EA-3, never a claimed panic; RG2 A3) | Go specification, "Composite literals", "Constant expressions" | `schemaCheck`, `mapSchema` (S1-P) | `rg2-sdkconstkey`, `rg2-sdkconcatkey`, `rg2-sdkaccmap` |
 | Local types and type parameters: a type declared in a function body, or a type parameter of a function or of a method's receiver type, is in scope in the signature and body of that function and of the literals in it, shadowing a package type of the same name | Go specification, "Declarations and scope", "Type parameter declarations" | payload `GoEntryFunc.LocalTypes` (version 21), `localTypes`, `goNamesType`: a handler type naming one is not evaluated (S1-I) | `rg2-sdklocal` |
 | `os.Args` is a variable of type `[]string`: an element store (in any assignment form: a range clause's or a select receive's target included), `copy`, a slice or an alias shares or writes the backing array cobra's `ExecuteC` parses; every package of the build list may write it, and only the repository's code is read | Go specification, "Slice types", "Appending to and copying slices", "Assignment statements", "For statements with range clause", "Select statements"; package `os`; cobra command.go (`ExecuteC`) | `argsShared` (payload `GoEntryUse.Read`, version 21; range and receive targets as stores, version 22), the other modules of the build (`buildModules`); code outside the repository: EA-6 | `rg2-argsidx`, `rg2-argscopy`, `rg2-argsalias`, `rg2-argspass`, `rg2-argsread`, `vf2-argsrangeassign`, `vf2-argsselect`, `gf8-userange`, `gf8-useselect`, `vf2-argsnested`, `vf2-argswork`, `gf8-argsworkwhole`, `gf8-argsnotbuilt`, `vf2-argsext` |
+
+### Range tables and switches
+
+T126 class 3b (ADR 0103 Revision 8): the forms of a range clause and of an
+expression switch the command table row ECB-K4 meets, from the Go
+specification ("For statements with range clause": the range expression
+is evaluated once before the loop and each iteration assigns a copy of
+one element to the iteration variables; "Composite literals"; "Expression
+switches": the tag is evaluated once and compared with `==` to each case
+value from top to bottom and left to right, the first match runs and
+`default` only when none does, wherever it is written; "Fallthrough
+statements"; "Comparison operators": pointers are equal when they point
+to the same variable) at Go 1.27.5. A pointer copied from a table element
+denotes the element's command, so a write through it is a write of that
+command. Each form is read or refused; the code keeps the same list
+(`goRangeSwitchAudit`, `TestGoRangeSwitchAudit`), and `goSwitchRuns` is
+checked against the Go runtime on every switch shape it reads
+(`TestGoSwitchRunsOracle`). Fixtures `ca18` (read) and `ca18n` (refused)
+of `entry-go-closed`, and `ranged` of `entry-go-cobra`.
+
+| form | disposition | where |
+|---|---|---|
+| `for k, v := range []*cobra.Command{a, b}` | read | `rangeTable`; payload `GoEntryUse.Range` (version 27) |
+| `for k, v := range [N]*cobra.Command{..}`, `[...]*cobra.Command{..}` | read | `rangeTable` |
+| `for k := range ..`, `for range ..`, `for _, _ := range ..` | read | no value variable: the elements are only counted |
+| an element with an index key (`[...]T{2: x}`) | refused | a keyed element (`elem` occurrence) |
+| an operand that is no composite literal (a name, a call, `append`, a slice or conversion, `&[N]T{..}`) | refused | the literal's elements are occurrences of another kind |
+| an element type other than `*cobra.Command` (`[]any`, `[]cobra.Command`, a map literal) | refused | `rangeTable` |
+| a string, integer, channel or function operand | refused | no composite of commands |
+| `for k, v = range ..` (outer variables assigned) | refused | binding kind `range_assign` |
+| the value variable bound or assigned again in its function or a function literal | refused | `boundOnce` |
+| an occurrence of the value variable the closed world does not list (an address, a copy, a store into another value) | refused | `rangeElemOcc` through `closed` |
+| `switch v { case a, b: .. }` on the value variable with proven command case values | read | `switchOcc`, `clausesRun`; payload `GoEntrySwitch` (version 27) |
+| `default` clause, written anywhere | read | `goSwitchRuns` |
+| `fallthrough` | read | `goSwitchRuns` (a clause holding one passes to the next in source order) |
+| a switch with an initializer (`switch x := ..; v {}`) | refused | not recorded: `switchOcc` refuses the tag |
+| a case value that is no proven command object | refused | `switchOcc` |
+| a switch without a tag (`switch { case v == a: }`), an `if v == a` | read | a comparison; no clause narrows the elements |

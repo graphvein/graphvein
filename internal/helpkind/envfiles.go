@@ -85,7 +85,11 @@ func ParseEnv(text string) []EnvEntry {
 // suggestions read them).
 var PortKeys = map[string]bool{"PORT": true, "HTTP_PORT": true, "SERVER_PORT": true, "APP_PORT": true, "API_PORT": true}
 
-var envMember = regexp.MustCompile(`(?:process\.env|import\.meta\.env)\.([A-Za-z_][A-Za-z0-9_]*)|process\.env\[["']([A-Za-z_][A-Za-z0-9_]*)["']\]|os\.environ(?:\.get)?[\[(]["']([A-Za-z_][A-Za-z0-9_]*)["']`)
+// envMember matches the environment reads of the base expressions the
+// client and outbound passes store: TypeScript and Python (rows OB-E1,
+// OB-E2, OB-E5), Go `os.Getenv` and `os.LookupEnv` (OB-E3) and Rust
+// `env::var`, `env::var_os` and `env!` (OB-E4).
+var envMember = regexp.MustCompile(`(?:process\.env|import\.meta\.env)\.([A-Za-z_][A-Za-z0-9_]*)|process\.env\[["']([A-Za-z_][A-Za-z0-9_]*)["']\]|os\.environ(?:\.get)?[\[(]["']([A-Za-z_][A-Za-z0-9_]*)["']|os\.(?:Getenv|LookupEnv)\("([A-Za-z_][A-Za-z0-9_]*)"\)|\benv::var(?:_os)?\("([A-Za-z_][A-Za-z0-9_]*)"\)|\benv!\("([A-Za-z_][A-Za-z0-9_]*)"\)`)
 
 // EnvVariables are the environment variable names an expression reads, in
 // order, once each.
@@ -93,7 +97,7 @@ func EnvVariables(expression string) []string {
 	var out []string
 	seen := map[string]bool{}
 	for _, m := range envMember.FindAllStringSubmatch(expression, -1) {
-		name := m[1] + m[2] + m[3]
+		name := m[1] + m[2] + m[3] + m[4] + m[5] + m[6]
 		if !seen[name] {
 			seen[name] = true
 			out = append(out, name)

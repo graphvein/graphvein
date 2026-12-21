@@ -22,6 +22,8 @@ import (
 
 	"echomuxoracle/echoapp"
 	"echomuxoracle/muxapp"
+	"echomuxoracle/muxfields"
+	"echomuxoracle/muxreview"
 )
 
 var param = regexp.MustCompile(`\{([A-Za-z0-9_-]+)(:[^}]*)?\}`)
@@ -141,6 +143,15 @@ func main() {
 	}
 	_ = muxapp.Serve()
 	_ = muxapp.ServeMore()
+	// T126: routers held in struct fields, two owners.
+	muxfields.Dump = muxapp.Dump
+	_ = muxfields.Serve()
+	// T126 review 2: the repros of V1, V2, V4 and V6 (each refused) and
+	// a factory run once per run of its caller (claimed).
+	muxreview.Dump = muxapp.Dump
+	for _, serve := range []func() error{muxreview.ServeFlip, muxreview.ServeTuple, muxreview.ServeAddr, muxreview.ServeShare, muxreview.ServeLate, muxreview.ServeDeferred, muxreview.ServeTwice, muxreview.ServeFactory, muxreview.ServeOnce} {
+		_ = serve()
+	}
 
 	data, err := os.ReadFile(os.Args[1])
 	if err != nil {

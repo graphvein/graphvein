@@ -26,6 +26,11 @@ type Model struct {
 	gateways map[string]*gatewayView
 	// ingresses are the Kubernetes Ingress objects (row SI-G5).
 	ingresses []ingressView
+	// builds are the read image builds of skaffold.yaml artifacts and
+	// build commands (rows KS-19, KS-20), and buildViews their folders as
+	// service folders of the image join.
+	builds     []buildView
+	buildViews map[string]*composeView
 }
 
 // listenerView is one stored service_listener.
@@ -83,9 +88,9 @@ type k8sServiceView struct {
 }
 
 type containerView struct {
-	name, imageName, imageTag string
-	env                       map[string]*envView
-	blocked                   []string
+	name, image, imageName, imageTag string
+	env                              map[string]*envView
+	blocked                          []string
 }
 
 type workloadView struct {
@@ -229,7 +234,7 @@ func NewModel(nodes []contract.Node) *Model {
 			w := &workloadView{kind: attrString(a, "workload_kind"), name: attrString(a, "name"), namespace: attrString(a, "namespace"), file: n.File,
 				labels: stringMapAttr(a, "pod_labels")}
 			for _, c := range attrMaps(a, "containers") {
-				cv := containerView{name: attrString(c, "name"), imageName: attrString(c, "image_name"), imageTag: attrString(c, "image_tag"),
+				cv := containerView{name: attrString(c, "name"), image: attrString(c, "image"), imageName: attrString(c, "image_name"), imageTag: attrString(c, "image_tag"),
 					env: map[string]*envView{}, blocked: attrStrings(c, "blocked_by")}
 				for _, e := range attrMaps(c, "env") {
 					ev := readEnv(e)
@@ -243,12 +248,24 @@ func NewModel(nodes []contract.Node) *Model {
 		case KindListener:
 			m.listeners = append(m.listeners, listenerView{port: attrString(a, "port"), folder: attrString(a, "folder"), source: attrString(a, "source"),
 				file: n.File, detail: attrString(a, "detail"), line: attrInt(a, "line")})
+		case KindImageBuild:
+			if attrString(a, "unread") == "" && attrString(a, "folder") != "" {
+				m.builds = append(m.builds, buildView{repository: attrString(a, "repository"), tag: attrString(a, "tag"), folder: attrString(a, "folder"),
+					source: attrString(a, "source"), file: n.File, line: attrInt(a, "line")})
+			}
 		case KindHelmChart:
 			c := chartView{dir: attrString(a, "chart_dir"), names: map[string]bool{}}
 			for _, n := range attrStrings(a, "env_names") {
 				c.names[n] = true
 			}
 			m.charts = append(m.charts, c)
+		}
+	}
+	m.buildViews = map[string]*composeView{}
+	for _, b := range m.builds {
+		if _, ok := m.buildViews[b.folder]; !ok {
+			// The service folder of an image build as the join returns it.
+			m.buildViews[b.folder] = &composeView{folder: b.folder, folderRule: "context", context: b.folder, group: buildGroup}
 		}
 	}
 	sort.Slice(m.compose, func(i, j int) bool {
@@ -313,6 +330,15 @@ func (m *Model) anyServiceNamed(name string) bool {
 // strictly inside c's folder: their files are not c's routes.
 func (m *Model) excluded(c *composeView) []string {
 	var out []string
+	if c.group == buildGroup {
+		for _, b := range m.builds {
+			if b.folder != c.folder && within(b.folder, c.folder) {
+				out = appendUnique(out, b.folder)
+			}
+		}
+		sort.Strings(out)
+		return out
+	}
 	for _, o := range m.groups[c.group] {
 		if o != c && o.folder != "" && o.folder != c.folder && within(o.folder, c.folder) {
 			out = append(out, o.folder)
@@ -344,37 +370,131 @@ func declaresPort(ports []string, p string) (match, any bool) {
 	return false, any
 }
 
-// imageFolder finds the build folder of an image: the folder of the one
-// Compose service (of any group) whose `image` names it and that builds
-// it (Compose tags the image it builds with that name).
-func (m *Model) imageFolder(name, imageTag string) (*composeView, bool) {
+// imageFolder finds the build folder of a container's image (rows KS-6,
+// KS-19 to KS-21): the folder of the one Compose service (of any group)
+// whose `image` names it and that builds it (Compose tags the image it
+// builds with that name), of a skaffold.yaml artifact of the same
+// repository (skaffold tags the image and rewrites the manifests that name
+// it), or of a build command whose tag is the reference the workload
+// pulls. Every source that builds the image must give the same folder, and
+// a folder another image is also built from is no image's folder. source
+// is SI-V17's <source>: the Compose file that defines the service, or the
+// file and line of the first skaffold artifact or build command.
+func (m *Model) imageFolder(c containerView) (*composeView, string, bool) {
+	name, imageTag := c.imageName, c.imageTag
 	var found *composeView
+	source := ""
 	nameHash, tagHash := digest(name), ""
 	if imageTag != "" {
 		tagHash = digest(imageTag)
 	}
-	for _, c := range m.compose {
-		if c.folder == "" || c.context == "" {
+	ref, normal := NormalizeImage(c.image)
+	for _, cs := range m.compose {
+		if cs.folder == "" || cs.context == "" {
 			continue
 		}
 		switch {
-		case c.imageName != "":
-			if c.imageName != name || (imageTag != "" && c.imageTag != "" && imageTag != c.imageTag) {
+		case cs.imageName != "":
+			if cs.imageName != name || (imageTag != "" && cs.imageTag != "" && imageTag != cs.imageTag) {
 				continue
 			}
-		case c.imageNameHash != "":
-			if c.imageNameHash != nameHash || (tagHash != "" && c.imageTagHash != "" && tagHash != c.imageTagHash) {
+		case cs.imageNameHash != "":
+			if cs.imageNameHash != nameHash || (tagHash != "" && cs.imageTagHash != "" && tagHash != cs.imageTagHash) {
 				continue
 			}
 		default:
 			continue
 		}
-		if found != nil && found.folder != c.folder {
-			return nil, false
+		if found != nil && found.folder != cs.folder {
+			return nil, "", false
 		}
-		found = c
+		found, source = cs, cs.file
 	}
-	return found, found != nil
+	if normal && name != "" {
+		for _, b := range m.builds {
+			if b.repository != ref.Repository || b.tag != "" && b.tag != ref.Tag {
+				continue
+			}
+			if m.sharedBuildFolder(b) {
+				return nil, "", false
+			}
+			if m.holdsOtherServices(b.folder) {
+				tag("KS-22")
+				return nil, "", false
+			}
+			if found != nil && found.folder != b.folder {
+				return nil, "", false
+			}
+			if found == nil {
+				found, source = m.buildViews[b.folder], b.sourceText()
+			}
+		}
+	}
+	if found == nil {
+		return nil, "", false
+	}
+	return found, source, true
 }
+
+// sharedBuildFolder reports a build folder that another image is built
+// from too (another repository of a build, or a Compose service building
+// a differently named image there): the folder holds more than one
+// service's code.
+func (m *Model) sharedBuildFolder(b buildView) bool {
+	for _, o := range m.builds {
+		if o.folder == b.folder && o.repository != b.repository {
+			return true
+		}
+	}
+	for _, cs := range m.compose {
+		if cs.context == "" || cs.folder != b.folder {
+			continue
+		}
+		// A Compose service that builds the folder without naming an
+		// image builds the same code: only a differently named image is
+		// another service's.
+		if cs.imageName == "" && cs.imageNameHash == "" {
+			continue
+		}
+		r, ok := NormalizeImage(cs.imageName)
+		if !ok || r.Repository != b.repository {
+			return true
+		}
+	}
+	return false
+}
+
+// holdsOtherServices reports a build folder of a skaffold artifact or
+// build command that is the repository root, or that holds the folder of
+// another service: a Compose service's folder, a listener's folder or
+// another image build's folder lies below it (row KS-22). Its image's code
+// is not known to be the folder's: the Dockerfile may copy one service's
+// folder only, so the join is refused (service_folder_unknown).
+func (m *Model) holdsOtherServices(folder string) bool {
+	if folder == "." || folder == "" {
+		return true
+	}
+	below := func(f string) bool { return f != "" && f != folder && within(f, folder) }
+	for _, cs := range m.compose {
+		if below(cs.folder) {
+			return true
+		}
+	}
+	for _, l := range m.listeners {
+		if below(l.folder) {
+			return true
+		}
+	}
+	for _, b := range m.builds {
+		if below(b.folder) {
+			return true
+		}
+	}
+	return false
+}
+
+// buildGroup is the group of the service folders of image builds: their
+// nested folders are excluded from each other as a Compose group's.
+const buildGroup = "\x00image builds"
 
 func dirOf(p string) string { return path.Dir(p) }

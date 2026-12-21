@@ -1,0 +1,9 @@
+services:
+  api:
+    build: api
+  shipping:
+    build: shipping
+  ratings:
+    build: ratings
+  docs:
+    build: docs/server

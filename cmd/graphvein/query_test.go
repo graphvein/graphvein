@@ -107,3 +107,54 @@ func TestQueryUsageAndMissingStore(t *testing.T) {
 		t.Fatal("query created directory", err)
 	}
 }
+
+// TestCLIQueryScopeLabels checks the T124 review follow-up: the text
+// output of callers labels a documentation example and a test caller with
+// their scope, and leaves a production caller unlabelled, also one in a
+// documentation folder that Compose builds (row DS-P).
+func TestCLIQueryScopeLabels(t *testing.T) {
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS("../../testdata/fixtures/answer-scope")); err != nil {
+		t.Fatal(err)
+	}
+	test := "const { getFlow } = require('../web/src/flows');\n\ntest('gets a flow', async () => {\n  await fetch('/flows/1');\n});\n"
+	if err := os.MkdirAll(filepath.Join(root, "tests"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "tests", "flows.test.js"), []byte(test), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("GRAPHVEIN_SQLITE_PATH", filepath.Join(root, ".graphvein", "index.db"))
+	t.Setenv("GRAPHVEIN_POSTGRES_URL", "")
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"index", root, "--repository", "fixture"}, &stdout, &stderr); code != 0 {
+		t.Fatal(code, stderr.String())
+	}
+	stdout.Reset()
+	if code := run([]string{"callers", "route:api/server.js#GET%20%2Fflows%2F%3Aid", root, "--repository", "fixture", "--depth", "2"}, &stdout, &stderr); code != 0 {
+		t.Fatal(code, stderr.String())
+	}
+	lines := map[string]string{}
+	for _, line := range strings.Split(stdout.String(), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) >= 2 && (fields[0] == "1" || fields[0] == "2") {
+			lines[fields[1]] = line
+		}
+	}
+	want := map[string]string{"website/docs/get-flow.js": "scope=documentation", "tests/flows.test.js": "scope=test", "web/src/flows.js": "", "docs/server/index.js": ""}
+	for file, label := range want {
+		found := false
+		for id, line := range lines {
+			if !strings.Contains(id, file) {
+				continue
+			}
+			found = true
+			if label == "" && strings.Contains(line, "scope=") || label != "" && !strings.Contains(line, " "+label) {
+				t.Errorf("%s: %q, want label %q", file, line, label)
+			}
+		}
+		if !found {
+			t.Errorf("no caller in %s:\n%s", file, stdout.String())
+		}
+	}
+}

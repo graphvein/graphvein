@@ -1,6 +1,6 @@
 // fetchData forwards its first argument to fetch with a request built from
-// its options: no rule proves it a wrapper, so it is the client-wrapper
-// question of this fixture.
+// its options; the `??=` write is outside rows DO-2 to DO-4, so no rule
+// proves it a wrapper: it is the client-wrapper question of this fixture.
 interface FetchOptions {
   data?: unknown;
   method?: string;
@@ -14,7 +14,7 @@ export async function fetchData(url: string, options?: FetchOptions) {
     requestOptions.body = JSON.stringify(data);
   }
   if (auth) {
-    requestOptions.credentials = 'include';
+    requestOptions.credentials ??= 'include';
   }
   const response = await fetch(url, requestOptions);
   return response.json();

@@ -131,8 +131,13 @@ func TestNotReadContract(t *testing.T) {
 			file, source = "go.mod", "module m\nrequire (\n"+goLines([]string{f.Package})+")\n"
 		case "cargo":
 			file, source = "Cargo.toml", "[package]\nname = \"x\"\n[dependencies]\n"+cargoLines([]string{f.Package})
+		case "maven":
+			group, artifact, _ := strings.Cut(f.Package, ":")
+			file, source = "pom.xml", "<project><dependencies><dependency><groupId>"+group+"</groupId><artifactId>"+artifact+"</artifactId></dependency></dependencies></project>"
+		case "composer":
+			file, source = "composer.json", `{"require":{`+quotedKeys([]string{f.Package})+`}}`
 		}
-		diags, entries := notread.Link(map[string][]byte{file: []byte(source)})
+		diags, entries, _ := notread.Link(map[string][]byte{file: []byte(source)})
 		if len(diags) != 1 || len(entries[file]) != 1 || entries[file][0].Package != f.Package {
 			t.Errorf("row %s: a manifest declaring only %s gives %v", f.ID, f.Package, entries)
 			continue
@@ -154,7 +159,7 @@ func TestNotReadContract(t *testing.T) {
 		case "cargo":
 			sources["Cargo.toml"] = []byte("[package]\nname = \"x\"\n[dependencies]\n" + cargoLines(list))
 		}
-		if diags, _ := notread.Link(sources); len(diags) != 0 {
+		if diags, _, _ := notread.Link(sources); len(diags) != 0 {
 			t.Errorf("%s read list matched: %v", eco, diags)
 		}
 	}
@@ -224,10 +229,13 @@ func TestNotReadForms(t *testing.T) {
 		{"cargo cli and mcp", "Cargo.toml", "[package]\nname='c'\n[dependencies]\nstructopt='0.3'\nclap='4'\nclap-verbosity-flag='3'\nrust-mcp-sdk='0.8'\nrmcp='0.8'\n[dev-dependencies]\nbpaf='0.9'\nm = { package = 'lexopt' }\n[build-dependencies]\npico-args='0.5'\n", []string{"bpaf", "lexopt", "pico-args", "rust-mcp-sdk", "structopt"}},
 		{"other files", "setup.py", "install_requires=['flask']", nil},
 		{"pom", "pom.xml", "<artifactId>spring-boot-starter-web</artifactId>", nil},
+		{"pom profile and property", "pom.xml", "<project><dependencies><dependency><groupId>io.javalin</groupId><artifactId>javalin</artifactId></dependency><dependency><groupId>${g}</groupId><artifactId>x</artifactId></dependency><dependency><artifactId>y</artifactId></dependency></dependencies><profiles><profile><dependencies><dependency><groupId>a</groupId><artifactId>b</artifactId></dependency></dependencies></profile></profiles></project>", []string{"io.javalin:javalin"}},
+		{"composer", "composer.json", `{"require":{"slim/slim":"4"},"require-dev":["x"]}`, []string{"slim/slim"}},
+		{"composer invalid", "composer.json", `{"require":`, nil},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			diags, entries := notread.Link(map[string][]byte{c.file: []byte(c.source)})
+			diags, entries, _ := notread.Link(map[string][]byte{c.file: []byte(c.source)})
 			var got []string
 			for _, e := range entries[c.file] {
 				got = append(got, e.Package)
@@ -235,9 +243,16 @@ func TestNotReadForms(t *testing.T) {
 			if !reflect.DeepEqual(got, c.want) {
 				t.Errorf("packages %v, want %v", got, c.want)
 			}
-			if (len(diags) == 1) != (len(c.want) > 0) || len(diags) > 1 {
+			var found []contract.Diagnostic
+			for _, d := range diags {
+				if d.Code == notread.Code {
+					found = append(found, d)
+				}
+			}
+			if (len(found) == 1) != (len(c.want) > 0) || len(found) > 1 {
 				t.Errorf("diagnostics %v", diags)
 			}
+			diags = found
 			// The message agrees in number: "it is used" for one package,
 			// "they are used" for several.
 			ending := "(this does not say it is used)"
@@ -256,7 +271,7 @@ func TestNotReadForms(t *testing.T) {
 // TestNotReadIsolation checks that an unreadable manifest affects no
 // other manifest.
 func TestNotReadIsolation(t *testing.T) {
-	diags, entries := notread.Link(map[string][]byte{
+	diags, entries, _ := notread.Link(map[string][]byte{
 		"a/package.json": []byte(`{`),
 		"b/package.json": []byte(`{"dependencies":{"fastify":"5"}}`),
 		"c/Cargo.toml":   []byte("[[["),
@@ -281,12 +296,21 @@ type projection struct {
 func project(s store.Snapshot) projection {
 	p := projection{Nodes: []contract.Node{}, Diagnostics: []contract.Diagnostic{}}
 	for _, n := range s.Nodes {
-		if _, ok := n.Attributes[notread.Attribute]; ok && n.Kind == "file" {
-			p.Nodes = append(p.Nodes, contract.Node{Identity: n.Identity, Kind: n.Kind, File: n.File, Attributes: map[string]any{notread.Attribute: n.Attributes[notread.Attribute]}})
+		if n.Kind != "file" {
+			continue
+		}
+		attrs := map[string]any{}
+		for _, k := range []string{notread.Attribute, notread.PartialAttribute} {
+			if v, ok := n.Attributes[k]; ok {
+				attrs[k] = v
+			}
+		}
+		if len(attrs) > 0 {
+			p.Nodes = append(p.Nodes, contract.Node{Identity: n.Identity, Kind: n.Kind, File: n.File, Attributes: attrs})
 		}
 	}
 	for _, d := range s.Diagnostics {
-		if d.Code == notread.Code {
+		if d.Code == notread.Code || d.Code == notread.PartialCode {
 			p.Diagnostics = append(p.Diagnostics, d)
 		}
 	}
@@ -397,7 +421,7 @@ func TestNotReadManifestOracle(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, entries := notread.Link(map[string][]byte{file: source})
+		_, entries, _ := notread.Link(map[string][]byte{file: source})
 		var out []string
 		for _, e := range entries[file] {
 			out = append(out, e.Package)
@@ -455,4 +479,143 @@ func TestNotReadFormsFixture(t *testing.T) {
 		t.Fatal(err)
 	}
 	golden.Check(t, forms+".golden.json", project(snapshot))
+}
+
+// TestGradleLexForms checks the Gradle lexer audit (rows GL-1..GL-11,
+// review finding F5): each lexical form of the Groovy and Kotlin DSL that
+// holds or hides a comment marker gives the dependency lines a compiler
+// would see as code, and only those; every audited form is reached.
+func TestGradleLexForms(t *testing.T) {
+	reached := map[string]bool{}
+	notread.SetClaimTag(func(row string) { reached[row] = true })
+	defer notread.SetClaimTag(nil)
+	const web = "org.springframework.boot:spring-boot-starter-web"
+	const guava = "com.google.guava:guava"
+	cases := []struct {
+		name, file, source string
+		want               []string
+	}{
+		// The review's repro: a block comment opened mid-line.
+		{"F5 block comment mid-line", "build.gradle", "dependencies { /* old setup:\n    implementation 'org.springframework.boot:spring-boot-starter-web'\n*/\n    implementation 'com.google.guava:guava:33.0.0-jre'\n}\n", []string{guava}},
+		{"GL-1 line comment", "build.gradle", "// implementation 'a:b:1' /*\nimplementation '" + web + "'\n", []string{web}},
+		{"GL-2 groovy comment not nested", "build.gradle", "/* a /* b */\nimplementation '" + web + "'\n", []string{web}},
+		{"GL-2 groovydoc", "build.gradle", "/** doc\nimplementation '" + web + "'\n*/\n", nil},
+		{"GL-3 kotlin comment nested", "build.gradle.kts", "/* a /* b */\nimplementation(\"" + web + "\")\n*/\nimplementation(\"" + guava + ":1\")\n", []string{guava}},
+		{"GL-4 shebang", "build.gradle.kts", "#!/usr/bin/env kotlin /*\nimplementation(\"" + web + "\")\n", []string{web}},
+		{"GL-5 string holding comment markers", "build.gradle", "def u = \"http://x/*\"\nimplementation '" + web + "'\n", []string{web}},
+		{"GL-5 template holding a string", "build.gradle", "def u = \"${'/*'}\"\nimplementation '" + web + "'\n", []string{web}},
+		{"GL-5 kotlin template", "build.gradle.kts", "val u = \"${\"/*\"}\"\nimplementation(\"" + web + "\")\n", []string{web}},
+		{"GL-6 single-quoted holding a comment opener", "build.gradle", "def u = 'a/*'\nimplementation '" + web + "'\n", []string{web}},
+		{"GL-7 kotlin char literal", "build.gradle.kts", "val c = '/'\nimplementation(\"" + web + "\")\n", []string{web}},
+		{"GL-8 triple-quoted string", "build.gradle", "def s = \"\"\"\nimplementation '" + web + "'\n\"\"\"\nimplementation '" + guava + ":1'\n", []string{guava}},
+		{"GL-8 kotlin raw string", "build.gradle.kts", "val s = \"\"\"\\\nimplementation(\"" + web + "\")\n\"\"\"\n", nil},
+		{"GL-9 triple single-quoted", "build.gradle", "def s = '''\nimplementation '" + web + "'\n'''\n", nil},
+		{"GL-10 slashy string", "build.gradle", "def r = /a\\/*b/\nimplementation '" + web + "'\n", []string{web}},
+		{"GL-10 division is no slashy", "build.gradle", "def x = 4 / 2 /* c */\nimplementation '" + web + "'\n", []string{web}},
+		{"GL-11 dollar-slashy", "build.gradle", "def r = $/\nimplementation '" + web + "'\n/$\n", nil},
+		{"unclosed string stops reading", "build.gradle", "implementation '" + guava + ":1'\ndef u = \"open\nimplementation '" + web + "'\n", []string{guava}},
+		{"unclosed comment", "build.gradle", "implementation '" + guava + ":1'\n/* open\nimplementation '" + web + "'\n", []string{guava}},
+	}
+	for _, c := range cases {
+		names, _ := notread.GradleNames(c.source, c.file == "build.gradle.kts")
+		if !reflect.DeepEqual(names, c.want) {
+			t.Errorf("%s: names %v, want %v", c.name, names, c.want)
+		}
+	}
+	for _, f := range notread.GradleLexForms {
+		if !reached[f.ID] {
+			t.Errorf("lexical form %s (%s) is not reached", f.ID, f.Form)
+		}
+	}
+}
+
+// TestNotReadPartial checks row FN-P (review finding F6): a build
+// manifest read only in part records the forms it did not read, the
+// declarations counted in them and the reason, and gets the
+// manifest_read_in_part diagnostic, beside whatever it did read; a
+// manifest read in whole records nothing.
+func TestNotReadPartial(t *testing.T) {
+	cases := []struct {
+		name, file, source string
+		forms              []string
+		notRead            any
+	}{
+		{"F6 version catalog", "build.gradle.kts", "dependencies {\n    implementation(libs.spring.boot.starter.web)\n    implementation(libs.guava)\n}\n", []string{"version_catalog"}, 2},
+		{"F6 pom property", "pom.xml", "<project><dependencies><dependency><groupId>${spring.group}</groupId><artifactId>spring-boot-starter-web</artifactId></dependency></dependencies></project>", []string{"property_reference"}, 1},
+		{"F6 malformed pom", "pom.xml", "<project><dependencies>", []string{"malformed"}, nil},
+		{"gradle forms", "build.gradle", "dependencies {\n  implementation platform('a:b:1')\n  implementation \"a:b:$v\"\n  compile group: 'io.javalin', name: 'javalin'\n  implementation files('libs/x.jar')\n  implementation('a:b:1') { exclude group: 'c' }\n  implementation project(':core')\n  implementation 'io.javalin:javalin:6'\n}\nconfigurations {\n  implementation { canBeResolved = true }\n}\n", []string{"platform", "interpolation", "map_notation", "local_files", "other_form"}, 5},
+		{"gradle unclosed", "build.gradle", "implementation 'io.javalin:javalin:6'\ndef x = '\n", []string{"unclosed_literal"}, nil},
+		{"composer section", "composer.json", `{"require":["slim/slim"]}`, []string{"not_an_object"}, nil},
+		{"composer invalid", "composer.json", `{`, []string{"malformed"}, nil},
+		{"pom profile", "pom.xml", "<project><profiles><profile><dependencies><dependency><groupId>a</groupId><artifactId>b</artifactId></dependency></dependencies></profile></profiles></project>", []string{"profile_dependency"}, 1},
+		{"whole gradle", "build.gradle", "implementation 'io.javalin:javalin:6'\n", nil, nil},
+		{"whole pom", "pom.xml", "<project><dependencies><dependency><groupId>io.javalin</groupId><artifactId>javalin</artifactId></dependency></dependencies></project>", nil, nil},
+		{"package.json is not FN-P", "package.json", `{`, nil, nil},
+	}
+	for _, c := range cases {
+		diags, _, partials := notread.Link(map[string][]byte{c.file: []byte(c.source)})
+		p := partials[c.file]
+		var partialDiags int
+		for _, d := range diags {
+			if d.Code == notread.PartialCode {
+				partialDiags++
+				if d.Severity != "info" || d.File != c.file || !strings.Contains(d.Message, "read in part") {
+					t.Errorf("%s: diagnostic %v", c.name, d)
+				}
+			}
+		}
+		if c.forms == nil {
+			if p != nil || partialDiags != 0 {
+				t.Errorf("%s: read in whole, got %+v and %d diagnostics", c.name, p, partialDiags)
+			}
+			continue
+		}
+		if p == nil || partialDiags != 1 {
+			t.Errorf("%s: no read-in-part record (%d diagnostics)", c.name, partialDiags)
+			continue
+		}
+		v := notread.PartialValue(p)
+		var forms []string
+		for _, f := range v["forms"].([]any) {
+			forms = append(forms, f.(string))
+		}
+		if !reflect.DeepEqual(forms, c.forms) || v["declarations_not_read"] != c.notRead || !strings.HasPrefix(v["reason"].(string), "read in part") {
+			t.Errorf("%s: %v, want forms %v not read %v", c.name, v, c.forms, c.notRead)
+		}
+	}
+	// The review's F6 repro still names what it did read beside the
+	// record: a catalog line next to a literal one.
+	_, entries, partials := notread.Link(map[string][]byte{"build.gradle.kts": []byte("dependencies {\n  implementation(libs.x)\n  implementation(\"io.javalin:javalin:6\")\n}\n")})
+	if len(entries["build.gradle.kts"]) != 1 || partials["build.gradle.kts"] == nil {
+		t.Errorf("entries %v partial %v", entries, partials)
+	}
+}
+
+// TestNotReadPartialContract keeps the read-in-part forms (row FN-P) and
+// the Gradle lexer audit (GL rows) 1:1 with their tables.
+func TestNotReadPartialContract(t *testing.T) {
+	var docForms, codeForms []string
+	for _, r := range tableRows(t, "Read in part", "`") {
+		docForms = append(docForms, r[0])
+	}
+	for _, f := range notread.PartialForms {
+		codeForms = append(codeForms, f.Key)
+	}
+	if !reflect.DeepEqual(docForms, codeForms) {
+		t.Errorf("read-in-part forms: table %v, code %v", docForms, codeForms)
+	}
+	if rows := tableRows(t, "Read in part", "FN-P"); len(rows) != 1 {
+		t.Errorf("row FN-P: %v", rows)
+	}
+	var docLex, codeLex [][]string
+	docLex = tableRows(t, "Gradle lexer audit", "GL-")
+	for _, f := range notread.GradleLexForms {
+		codeLex = append(codeLex, []string{f.ID, f.Language, strings.ReplaceAll(f.Form, "`", "")})
+	}
+	for i := range docLex {
+		docLex[i][2] = strings.ReplaceAll(docLex[i][2], "`", "")
+	}
+	if !reflect.DeepEqual(docLex, codeLex) {
+		t.Errorf("Gradle lexer audit: table %v\ncode %v", docLex, codeLex)
+	}
 }

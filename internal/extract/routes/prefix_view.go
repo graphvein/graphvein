@@ -159,8 +159,35 @@ func storedEntries(v any) []map[string]any {
 // diagnostics").
 var PathAssumptionText = map[string]string{
 	"GR-V5": "the path is served through a wrapper not proven to keep it: assumes the wrapper passes the request on unchanged",
+	"GR-V7": "the router is served from http.DefaultServeMux: assumes no package outside the module registers a handler on it at a path of its choosing (the standard library's own patterns, of net/http/pprof, expvar and net/rpc's HandleHTTP, are read)",
+	"GR-V8": "the factory returns its router; on its error path the program does not serve",
+	"GR-V9": "the router is read from a struct field: assumes no code outside the writes Graphvein reads (reflection, unsafe code, a decoder, or a write it cannot see) stores another router in that field",
 	"RO-V1": "a mount at an unknown prefix may answer first: assumes the mount added before the route, whose prefix the code does not read, does not take this path",
 	"RO-V2": "a mounted app's catch-all may answer first: assumes the app or router mounted earlier below this path's prefix passes the request on",
+}
+
+// PathAssumptionPending are the path assumptions without an adjudicated
+// evidence band (task T126; texts approved 2026-12-20 and 2026-12-21): a
+// link through a path entry resting on one is inferred in the "not yet
+// checked on real code" band, confidence PendingPathConfidence, in-repo
+// and project links alike, until an adjudication sets its band (T126
+// review 2, V7: GR-V8 and GR-V9 as GR-V7).
+var PathAssumptionPending = map[string]bool{"GR-V7": true, "GR-V8": true, "GR-V9": true}
+
+// PendingPathConfidence is the confidence of a link resting on a pending
+// path assumption: the fixed confidence of the "not yet checked on real
+// code" evidence band (developer decision 2026-12-08).
+const PendingPathConfidence = 0.3
+
+// CapPendingPathConfidence returns confidence, lowered to
+// PendingPathConfidence when ids name a pending path assumption.
+func CapPendingPathConfidence(confidence float64, ids []string) float64 {
+	for _, id := range ids {
+		if PathAssumptionPending[id] && confidence > PendingPathConfidence {
+			return PendingPathConfidence
+		}
+	}
+	return confidence
 }
 
 // PathAssumption is one full path of a route that rests on assumptions,

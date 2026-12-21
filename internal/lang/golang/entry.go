@@ -523,15 +523,24 @@ func (c *entryCapture) walk(fr *entryFrame, n *parse.Node, block int) {
 			b = fr.block(facts.GoBlockSwitch, block, n)
 		}
 		c.bindings(fr, n, b)
+		sw := c.switchOnName(n, b)
 		for _, ch := range n.Children {
 			switch ch.Kind {
 			case "expression_case", "default_case", "type_case", "communication_case":
-				c.walkChildren(fr, ch, fr.block(facts.GoBlockCase, b, ch))
+				cb := fr.block(facts.GoBlockCase, b, ch)
+				if sw != nil {
+					c.at(fr, b)
+					sw.Clauses = append(sw.Clauses, c.clause(ch, cb))
+				}
+				c.walkChildren(fr, ch, cb)
 			default:
 				if ch != n.Fields["alias"] {
 					c.walk(fr, ch, b)
 				}
 			}
+		}
+		if sw != nil {
+			fr.f.Switches = append(fr.f.Switches, *sw)
 		}
 		return
 	case "go_statement", "defer_statement":
@@ -902,6 +911,58 @@ func (c *entryCapture) clauseStores(fr *entryFrame, n *parse.Node, block int) {
 	}
 }
 
+// switchOnName starts the record of an expression switch whose tag is a
+// name and that has no initializer (GoEntrySwitch, payload version 27);
+// nil for any other switch.
+func (c *entryCapture) switchOnName(n *parse.Node, block int) *facts.GoEntrySwitch {
+	if n.Kind != "expression_switch_statement" || n.Fields["initializer"] != nil {
+		return nil
+	}
+	tag := unparen(n.Fields["value"])
+	if tag == nil || tag.Kind != "identifier" {
+		return nil
+	}
+	return &facts.GoEntrySwitch{Tag: tag.Text, TagSpan: facts.Span(tag), Block: block, Span: facts.Span(n)}
+}
+
+// clause records one clause of a switch on a name: its case values and
+// whether a fallthrough of this switch is written in it (anywhere in it,
+// outside nested switches and function literals: an over-approximation
+// that only lets control pass to more clauses).
+func (c *entryCapture) clause(ch *parse.Node, block int) facts.GoEntryClause {
+	cl := facts.GoEntryClause{Block: block, Default: ch.Kind == "default_case"}
+	if ch.Kind == "expression_case" {
+		for _, v := range valueNodes(ch.Fields["value"]) {
+			cl.Values = append(cl.Values, c.reduce(v))
+		}
+	}
+	var falls func(x *parse.Node) bool
+	falls = func(x *parse.Node) bool {
+		for _, k := range x.Children {
+			switch k.Kind {
+			case "fallthrough_statement":
+				return true
+			case "func_literal", "expression_switch_statement", "type_switch_statement":
+				continue
+			}
+			if falls(k) {
+				return true
+			}
+		}
+		return false
+	}
+	cl.Fallthrough = falls(ch)
+	return cl
+}
+
+// unparen strips parentheses around a single expression.
+func unparen(n *parse.Node) *parse.Node {
+	for n != nil && n.Kind == "parenthesized_expression" && len(kids(n)) == 1 {
+		n = kids(n)[0]
+	}
+	return n
+}
+
 // BuildConditional reports a file that only some build configurations
 // select: one with a build constraint line (Build) or a _GOOS / _GOARCH
 // file name suffix. A registration in such a file is conditional (T104 EGO
@@ -953,6 +1014,13 @@ func (rs *recordScope) candidate(name string) bool {
 					continue
 				}
 				declared = true
+				if b.Kind == facts.GoBindRange && j == 1 && len(b.Values) == 1 && b.Values[0].Kind == facts.GoComposite {
+					// The value variable of a range over a composite
+					// literal (payload version 27): it may hold an element
+					// the rows read (a table of commands).
+					cand = true
+					continue
+				}
 				if b.Kind != facts.GoBindDefine && b.Kind != facts.GoBindVar {
 					continue
 				}
@@ -1035,7 +1103,8 @@ func (c *entryCapture) usesOf(n *parse.Node, scope *recordScope) []facts.GoEntry
 				return
 			}
 		}
-		u := facts.GoEntryUse{Name: name, Path: path, Call: ctx.kind == "callee", Addr: ctx.kind == "addr", Cmp: ctx.kind == "cmp", Read: ctx.kind == "read", Span: facts.Span(n)}
+		u := facts.GoEntryUse{Name: name, Path: path, Call: ctx.kind == "callee", Addr: ctx.kind == "addr", Cmp: ctx.kind == "cmp" || ctx.kind == "tag",
+			Read: ctx.kind == "read", Range: ctx.kind == "range", Tag: ctx.kind == "tag", Span: facts.Span(n)}
 		if ctx.kind == "elem" {
 			u.Key = ctx.key
 			if ctx.typ != nil {
@@ -1169,7 +1238,41 @@ func (c *entryCapture) usesOf(n *parse.Node, scope *recordScope) []facts.GoEntry
 					}
 				}
 			}
+			if r := unparen(n.Fields["right"]); r != nil && r.Kind == "composite_literal" {
+				// The literal's positional elements are copied to the
+				// range variables (payload version 27).
+				c.compositeUsesAs(r, false, useContext{kind: "range"}, walk)
+				return
+			}
 			walk(n.Fields["right"], useContext{kind: "read"})
+			return
+		case "expression_switch_statement":
+			// A switch with a tag compares the tag with each case value
+			// (==): both are comparisons (payload version 27).
+			tag := n.Fields["value"]
+			if tag == nil {
+				break
+			}
+			walk(n.Fields["initializer"], other)
+			walk(tag, useContext{kind: "tag"})
+			for _, ch := range kids(n) {
+				if ch == tag || ch == n.Fields["initializer"] {
+					continue
+				}
+				if ch.Kind != "expression_case" {
+					walk(ch, other)
+					continue
+				}
+				for _, k := range kids(ch) {
+					if k == ch.Fields["value"] {
+						for _, v := range valueNodes(k) {
+							walk(v, useContext{kind: "cmp"})
+						}
+						continue
+					}
+					walk(k, other)
+				}
+			}
 			return
 		case "const_declaration", "type_declaration", "parameter_list", "labeled_statement_label", "label_name",
 			"type_identifier", "field_identifier", "package_identifier", "qualified_type", "pointer_type", "slice_type", "array_type",
@@ -1232,6 +1335,12 @@ func (c *entryCapture) usesOf(n *parse.Node, scope *recordScope) []facts.GoEntry
 // element context (a direct argument of a captured call is form (c) of
 // the occurrence rules), positional elements as any other position.
 func (c *entryCapture) compositeUses(lit *parse.Node, inArg bool, walk func(*parse.Node, useContext)) {
+	c.compositeUsesAs(lit, inArg, useContext{}, walk)
+}
+
+// compositeUsesAs is compositeUses with the context of the literal's own
+// positional elements (a range clause's literal: "range").
+func (c *entryCapture) compositeUsesAs(lit *parse.Node, inArg bool, positional useContext, walk func(*parse.Node, useContext)) {
 	body := lit.Fields["body"]
 	for _, el := range kids(body) {
 		switch el.Kind {
@@ -1266,7 +1375,7 @@ func (c *entryCapture) compositeUses(lit *parse.Node, inArg bool, walk func(*par
 				c.compositeUses(&parse.Node{Fields: map[string]*parse.Node{"body": v}}, false, walk)
 				continue
 			}
-			walk(v, useContext{})
+			walk(v, positional)
 		default:
 			walk(el, useContext{})
 		}

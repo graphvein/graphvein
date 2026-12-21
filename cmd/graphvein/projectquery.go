@@ -49,7 +49,16 @@ func projectQueryCommand(command, term, manifest, repository string, depth int, 
 			return 1
 		}
 	} else {
-		printProjectQuery(stdout, command, out)
+		roots := map[string]string{}
+		for _, m := range project.Members {
+			if m.Checkout {
+				roots[m.Repository] = m.Path
+			}
+		}
+		if err := printProjectQuery(stdout, command, out, newResultScopes(ctx, s, roots)); err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
 	}
 	if out.Error != "" {
 		return 1
@@ -60,7 +69,7 @@ func projectQueryCommand(command, term, manifest, repository string, depth int, 
 // printProjectQuery is the text form: member freshness, the link pass
 // state, then one line per reached node with its repository and path.
 // Project link steps show their assumption and, when stale, why.
-func printProjectQuery(w io.Writer, command string, out query.ProjectResponse) {
+func printProjectQuery(w io.Writer, command string, out query.ProjectResponse, scopes *resultScopes) error {
 	fmt.Fprintf(w, "Project %s: %d members\n", out.Project, len(out.Members))
 	for _, m := range out.Members {
 		switch {
@@ -95,8 +104,15 @@ func printProjectQuery(w io.Writer, command string, out query.ProjectResponse) {
 			link = " " + r.Node.IDE.Link
 		}
 		label := ""
+		if scopes != nil {
+			scope, err := scopes.label(r.Node.Repository, r.Node.Node.Node)
+			if err != nil {
+				return err
+			}
+			label = scope
+		}
 		if r.Provenance == "inferred" {
-			label = " inferred confidence=" + contract.ConfidenceText(*r.Confidence)
+			label += " inferred confidence=" + contract.ConfidenceText(*r.Confidence)
 		}
 		if r.Stale {
 			label += " stale"
@@ -159,6 +175,7 @@ func printProjectQuery(w io.Writer, command string, out query.ProjectResponse) {
 		}
 		fmt.Fprintf(w, "  %s %s may be called by %s %s (%s)\n", pc.Route.Repository, pc.Route.Identity, pc.Source.Repository, pc.Source.Identity, possibleCallerNote(pc.PossibleCaller))
 	}
+	return nil
 }
 
 // possibleCallerNote words why a possible caller is not a link: the

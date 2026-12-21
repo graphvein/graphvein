@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"net/http"
 	"net/url"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/golden"
 	"github.com/graphvein/graphvein/internal/indexrun"
+	"github.com/graphvein/graphvein/internal/portable"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 	"github.com/graphvein/graphvein/internal/storeloc"
@@ -352,6 +354,8 @@ func (f *wsFixture) storeSettings() storeSettingsResponse {
 // TestStoreSettings checks WS-77: Settings' Storage section without any
 // index, and one row per entry with its store and whether it can move.
 func TestStoreSettings(t *testing.T) {
+	prog := t.TempDir()
+	t.Cleanup(portable.SetExecutableForTest(filepath.Join(prog, "graphvein")))
 	f, stores := storeFixture(t, nil)
 	empty := f.storeSettings()
 	platform := filepath.Join(stores.DataDir, "graphvein", "stores")
@@ -388,7 +392,7 @@ func TestStoreSettings(t *testing.T) {
 	if _, err := os.Stat(platform); !errors.Is(err, fs.ErrNotExist) {
 		t.Fatal("the GET created the stores folder")
 	}
-	checkStoreGolden(t, "store-settings", got, map[string]string{stores.DataDir: "<data>", filepath.Dir(f.reg.Path()): "<config>", el.Path: "<legacy>", ef.Path: "<fresh>", eg.Path: "<gone>", storeloc.Key(ef.Path): "<name>-<h8>"})
+	checkStoreGolden(t, "store-settings", got, map[string]string{stores.DataDir: "<data>", filepath.Dir(f.reg.Path()): "<config>", el.Path: "<legacy>", ef.Path: "<fresh>", eg.Path: "<gone>", storeloc.Key(ef.Path): "<name>-<h8>", prog: "<program>"})
 }
 
 // TestStoreMoveCheck checks WS-78: a move is checked for an entry with an
@@ -718,4 +722,108 @@ func TestStoreTeamMode(t *testing.T) {
 	if got := f.checkStore(other, map[string]string{"store_place": "inside"}); got.Outcome != outcomeRefused || got.Refusal.Code != "team_mode" {
 		t.Fatalf("place %+v", got.Refusal)
 	}
+}
+
+// TestStorePortable checks WS-82 to WS-84: Settings names the data folder
+// and whether the copy is portable; a switch is previewed by a check whose
+// confirm value is bound to it, moves the per-user index into
+// graphvein-data beside the program, and the server then uses the
+// registry and stores.yaml there; switching back works the same way, and
+// variables that decide the places refuse the switch.
+func TestStorePortable(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", home)
+	t.Setenv("AppData", home)
+	t.Setenv("HOME", home)
+	prog := filepath.Join(t.TempDir(), "graphvein-0.5.0")
+	if err := os.MkdirAll(prog, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(portable.SetExecutableForTest(filepath.Join(prog, "graphvein")))
+	data := filepath.Join(prog, portable.DirName)
+	f, stores := storeFixture(t, nil)
+	folder := fixtureRoot(t)
+	f.register(workspace.KindRepository, "fixture", folder)
+	loc, err := stores.Resolve(folder, storeloc.Scope{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	indexAt(t, loc, folder, "fixture")
+
+	df := f.storeSettings().DataFolder
+	if df.Portable || *df.Path != filepath.Join(stores.DataDir, "graphvein") || *df.PortablePath != data || !df.Switchable {
+		t.Fatalf("data folder before: %+v", df)
+	}
+	check := func(on bool) storeCheckResponse {
+		t.Helper()
+		var out storeCheckResponse
+		f.json(http.MethodPost, storeCheckPath, fmt.Sprintf(`{"portable":%t}`, on), http.StatusOK, &out)
+		return out
+	}
+	// A variable that decides the places refuses the switch.
+	stores.Getenv = func(k string) string {
+		if k == storeloc.EnvStoreDir {
+			return home
+		}
+		return ""
+	}
+	if got := check(true); got.Outcome != outcomeRefused || got.Refusal.Row != "WS-83" || got.Refusal.Code != "set_by_environment" {
+		t.Fatalf("GRAPHVEIN_STORE_DIR: %+v", got.Refusal)
+	}
+	if df := f.storeSettings().DataFolder; df.Switchable || df.Reason == nil {
+		t.Fatalf("not switchable: %+v", df)
+	}
+	stores.Getenv = func(string) string { return "" }
+	if got := check(false); got.Outcome != outcomeRefused || got.Refusal.Code != "unchanged" {
+		t.Fatalf("off when not portable: %+v", got.Refusal)
+	}
+	got := check(true)
+	if got.Outcome != outcomeReady || got.Portable == nil || !got.Portable.On || got.Portable.To != data || len(got.Portable.Moves) != 1 || got.Portable.Moves[0].From != loc.Path || got.Portable.Entries != 1 || *got.Command != "graphvein store portable on" || got.Confirm == nil {
+		t.Fatalf("ready: %+v %+v", got.Portable, got.Refusal)
+	}
+	// The value is bound to its direction and used once.
+	if rec := f.do(http.MethodPost, storePortablePath, `{"portable":false,"confirm":`+quoteJSON(*got.Confirm)+`}`, nil); rec.Code != 409 || errorCode(t, rec) != "confirm_required" {
+		t.Fatalf("other direction: %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := f.do(http.MethodPost, storePortablePath, `{"portable":true,"confirm":`+quoteJSON(*got.Confirm)+`}`, nil); rec.Code != 409 || errorCode(t, rec) != "confirm_required" {
+		t.Fatalf("used value: %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := f.do(http.MethodPost, storePortablePath, `{"portable":true}`, nil); rec.Code != 400 {
+		t.Fatalf("no confirm: %d", rec.Code)
+	}
+	got = check(true)
+	var res storePortableResponse
+	f.json(http.MethodPost, storePortablePath, `{"portable":true,"confirm":`+quoteJSON(*got.Confirm)+`}`, http.StatusOK, &res)
+	if !res.Portable || res.Moved != 1 || len(res.Remaining) != 0 || !res.DataFolder.Portable || *res.DataFolder.Path != data {
+		t.Fatalf("switched on: %+v", res)
+	}
+	if fileExists(loc.Path) {
+		t.Fatal("the per-user index is still there")
+	}
+	s := f.storeSettings()
+	if *s.Registry.Path != filepath.Join(data, workspace.FileName) || *s.DefaultDir.Path != filepath.Join(data, "stores") || *s.DefaultDir.Source != "portable" || len(s.Entries) != 1 {
+		t.Fatalf("settings after on: %+v %+v", s.Registry, s.DefaultDir)
+	}
+	if got := check(true); got.Outcome != outcomeRefused || got.Refusal.Code != "unchanged" {
+		t.Fatalf("on twice: %+v", got.Refusal)
+	}
+	got = check(false)
+	if got.Outcome != outcomeReady || got.Portable.On || got.Portable.From != data {
+		t.Fatalf("ready off: %+v %+v", got.Portable, got.Refusal)
+	}
+	f.json(http.MethodPost, storePortablePath, `{"portable":false,"confirm":`+quoteJSON(*got.Confirm)+`}`, http.StatusOK, &res)
+	if res.Portable || res.Moved != 1 {
+		t.Fatalf("switched off: %+v", res)
+	}
+	if _, err := os.Stat(data); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("graphvein-data is still there")
+	}
+	if s := f.storeSettings(); s.DataFolder.Portable || *s.DefaultDir.Source != "platform" || len(s.Entries) != 1 {
+		t.Fatalf("settings after off: %+v %+v", s.DataFolder, s.DefaultDir)
+	}
+}
+
+func fileExists(p string) bool {
+	_, err := os.Stat(p)
+	return err == nil
 }

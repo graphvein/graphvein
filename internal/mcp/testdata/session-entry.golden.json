@@ -19,11 +19,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "state": "fresh"
         },
@@ -178,11 +178,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "reused": true,
           "state": "fresh",
@@ -309,11 +309,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "reused": true,
           "state": "fresh",
@@ -332,6 +332,7 @@
         "repository": "entry",
         "request": {
           "cursor": "",
+          "file": "",
           "limit": 50,
           "scope": "production",
           "status": "",
@@ -407,11 +408,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "reused": true,
           "state": "fresh",
@@ -452,6 +453,7 @@
           }
         ],
         "page": {
+          "list": "results[0].callers",
           "more": 0,
           "returned": 0,
           "total": 0
@@ -572,11 +574,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "reused": true,
           "state": "fresh",
@@ -617,6 +619,7 @@
           }
         ],
         "page": {
+          "list": "results[0].callers",
           "more": 0,
           "returned": 0,
           "total": 0
@@ -729,11 +732,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "reused": true,
           "state": "fresh",
@@ -844,7 +847,7 @@
             },
             "kind": "test_scope_unfiltered",
             "row": "MC-31",
-            "text": "production scope leaves out the results and '? not modelled' ends in test code only: the walk itself still follows test code, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+            "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
           }
         ]
       },
@@ -867,11 +870,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "reused": true,
           "state": "fresh",
@@ -1000,11 +1003,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-69",
+            "extractor_current": "extractors-70",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-69"
+            "indexer_version": "extractors-70"
           },
           "reused": true,
           "state": "fresh",
@@ -1261,8 +1264,10 @@
           "databases": [],
           "documents": [],
           "frameworks_not_read": {
+            "complete": true,
             "frameworks": [],
             "known": true,
+            "read_in_part": [],
             "reason": null
           },
           "hidden": {
@@ -1731,7 +1736,7 @@
             "type": "string"
           },
           "scope": {
-            "description": "production (default: results in test code left out and counted) or all",
+            "description": "production (default: results in test code and documentation examples left out and counted), with_documentation (production with them), documentation (only them) or all",
             "type": "string"
           },
           "target": {
@@ -2005,7 +2010,7 @@
             "type": "string"
           },
           "scope": {
-            "description": "production (default), test or all",
+            "description": "production (default; documentation examples left out and counted), with_documentation (production with them), test, documentation (only them) or all",
             "type": "string"
           },
           "target": {
@@ -2074,7 +2079,7 @@
             "type": "string"
           },
           "scope": {
-            "description": "production (default), test or all",
+            "description": "production (default; documentation examples left out and counted), with_documentation (production with them), test, documentation (only them) or all",
             "type": "string"
           },
           "tier": {
@@ -2197,7 +2202,7 @@
             "type": "string"
           },
           "scope": {
-            "description": "production (default: results in test code left out and counted) or all",
+            "description": "production (default: results in test code and documentation examples left out and counted), with_documentation (production with them), documentation (only them) or all",
             "type": "string"
           },
           "target": {
@@ -2574,6 +2579,10 @@
             "description": "next_cursor of a previous page",
             "type": "string"
           },
+          "file": {
+            "description": "keep only the calls in this repository-relative file, and the endpoints without a stored caller declared in it; a folder ending in / keeps everything below it",
+            "type": "string"
+          },
           "limit": {
             "description": "entries per page (default 50, at most 500)",
             "type": "integer"
@@ -2583,7 +2592,7 @@
             "type": "string"
           },
           "scope": {
-            "description": "production (default), test or all",
+            "description": "production (default; documentation examples left out and counted), with_documentation (production with them), test, documentation (only them) or all",
             "type": "string"
           },
           "status": {

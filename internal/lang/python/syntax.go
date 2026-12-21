@@ -275,6 +275,10 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 		b.Count = old.Count + 1
 		b.Guarded = b.Guarded || old.Guarded || !b.Stable
 		b.Stable = b.Stable && b.Count == 1
+		if b.Count == 1 {
+			// Only a rebound name needs its last statement's end.
+			b.End = 0
+		}
 		p.Scopes[scope].Bindings[name] = b
 	}
 	ownerFor := func(n *parse.Node) (string, string) {
@@ -360,7 +364,7 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 				shape.class(n, child)
 				p.Scopes[child].Conditional = conditional
 			}
-			b := facts.PythonBinding{Identity: id, Stable: !conditional, Guarded: guardedAt(n.Start), ClassScope: child, Value: facts.RouteExpr{Kind: n.Kind, Name: q}}
+			b := facts.PythonBinding{Identity: id, Stable: !conditional, Guarded: guardedAt(n.Start), ClassScope: child, Value: facts.RouteExpr{Kind: n.Kind, Name: q}, End: int(n.End)}
 			if bases := n.Fields["superclasses"]; bases != nil {
 				for _, c := range bases.Children {
 					b.Bases = append(b.Bases, expression(c))
@@ -447,7 +451,7 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 				}
 				for local, name := range imp.Bindings {
 					copy := imp
-					bind(scope, local, facts.PythonBinding{Import: &copy, Imported: name, Stable: !conditional, Guarded: guardedAt(n.Start)})
+					bind(scope, local, facts.PythonBinding{Import: &copy, Imported: name, Stable: !conditional, Guarded: guardedAt(n.Start), End: int(n.End)})
 				}
 			}
 			return
@@ -458,7 +462,7 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 				value = dependencyExpr(n.Fields["right"], 0)
 			}
 			for _, name := range bindingNames(n.Fields["left"]) {
-				bind(scope, name, facts.PythonBinding{Value: value, Stable: !conditional, Guarded: guardedAt(n.Start)})
+				bind(scope, name, facts.PythonBinding{Value: value, Stable: !conditional, Guarded: guardedAt(n.Start), End: int(n.End)})
 			}
 			if models != nil {
 				models.assign(n, scope)
@@ -660,7 +664,7 @@ func recordRoute(p *facts.PythonFacts, file string, source []byte, n *parse.Node
 		return
 	}
 	method := facts.Text(callee.Fields["attribute"])
-	if !strings.Contains(" get post put patch delete options head trace api_route add_api_route include_router mount websocket websocket_route ", " "+method+" ") {
+	if !strings.Contains(" get post put patch delete options head trace api_route add_api_route include_router mount websocket websocket_route add_api_websocket_route add_websocket_route ", " "+method+" ") {
 		return
 	}
 	e := expression(n)

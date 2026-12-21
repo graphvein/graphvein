@@ -55,4 +55,7 @@ unchanged. Impact and callers still traverse test calls; diagnostics and CLI
 flags/format are unchanged apart from the attributes. Attribute string values
 are checked for U+0000-U+001F in fixture and corpus verification.
 
+Documentation examples have their own scope (T124):
+[documentation scope](documentation-scope.md).
+
 See [ADR 0021](../adr/0021-test-scope.md).

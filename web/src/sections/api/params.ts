@@ -53,6 +53,9 @@ export interface ApiParams {
   sub: EntrySub;
   /** "Include tests": scope all instead of production. */
   tests: boolean;
+  /** "Include docs examples" (T124): production with the calls in
+   * documentation examples (scope with_documentation); implied by tests. */
+  docs: boolean;
   root: string | null;
   sel: string | null;
   gap: Gap | null;
@@ -90,6 +93,7 @@ export const DEFAULT_PARAMS: ApiParams = {
   transport: "all",
   sub: "facts",
   tests: false,
+  docs: false,
   root: null,
   sel: null,
   gap: null,
@@ -150,6 +154,7 @@ export function parseApiParams(hash: string): ApiParams {
     transport: t !== null && (isTransport(t) || t === "cli" || t === "mcp") ? t : "all",
     sub: q.get("sub") === "inferred" ? "inferred" : "facts",
     tests: q.get("tests") === "1",
+    docs: q.get("docs") === "1",
     root: q.get("root"),
     sel: q.get("sel") || null,
     gap: parseGap(q.get("gap")),
@@ -177,6 +182,7 @@ export function apiHash(p: ApiParams): string {
   if (p.transport !== "all") q.set("transport", p.transport);
   if (p.sub !== "facts" && isEntryFilter(p.transport)) q.set("sub", p.sub);
   if (p.tests) q.set("tests", "1");
+  if (p.docs) q.set("docs", "1");
   if (p.root !== null) q.set("root", p.root);
   if (p.sel !== null) q.set("sel", p.sel);
   if (p.gap !== null) q.set("gap", `${p.gap.transport}:${p.gap.category}`);

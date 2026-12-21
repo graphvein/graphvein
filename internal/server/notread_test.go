@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -123,6 +124,165 @@ func TestNotReadServerItems(t *testing.T) {
 			if strings.Contains(string(raw), `"`+word) {
 				t.Errorf("the answer has a key or value starting with %q", word)
 			}
+		}
+	})
+}
+
+// TestNotReadServerView checks row FN-S6: the frameworks-not-read view
+// answers the architecture's list, in both scopes, without the
+// architecture.
+func TestNotReadServerView(t *testing.T) {
+	backends(t, func(t *testing.T, w, s store.Store) {
+		root := t.TempDir()
+		if err := os.CopyFS(root, os.DirFS("../../testdata/fixtures/frameworks-not-read")); err != nil {
+			t.Fatal(err)
+		}
+		indexRoot(t, root, w)
+		opt := testOptions(root, s)
+		for _, scope := range []string{"production", "all"} {
+			read := func(path string) any {
+				rec := get(t, opt, http.MethodGet, path+"?scope="+scope, nil)
+				if rec.Code != http.StatusOK {
+					t.Fatalf("%s %s: %d %s", path, scope, rec.Code, rec.Body.String())
+				}
+				var body map[string]any
+				if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+					t.Fatal(err)
+				}
+				return body["frameworks_not_read"]
+			}
+			arch, view := read("/api/v0/architecture"), read(frameworksNotReadPath)
+			if !reflect.DeepEqual(arch, view) {
+				t.Errorf("%s: the view answers %v, the architecture %v", scope, view, arch)
+			}
+		}
+		if rec := get(t, opt, http.MethodGet, frameworksNotReadPath+"?scope=test", nil); rec.Code != http.StatusBadRequest {
+			t.Errorf("scope test: %d", rec.Code)
+		}
+	})
+}
+
+// TestNotReadComponentReason checks row FN-S7: a deploy-service component
+// and the unassigned root name the build manifests they hold that the
+// component reader does not read.
+func TestNotReadComponentReason(t *testing.T) {
+	cases := []struct {
+		files []string
+		want  string
+	}{
+		{nil, ""},
+		{[]string{"shipping/pom.xml"}, " (found shipping/pom.xml, not read)"},
+		{[]string{"d/composer.json", "a/build.gradle", "c/build.gradle.kts", "b/pom.xml"}, " (found a/build.gradle, b/pom.xml, c/build.gradle.kts and 1 more, not read)"},
+	}
+	for _, c := range cases {
+		if got := foundNotRead(c.files); got != c.want {
+			t.Errorf("%v: %q, want %q", c.files, got, c.want)
+		}
+	}
+	for _, name := range []string{"pom.xml", "build.gradle", "build.gradle.kts", "composer.json"} {
+		if !unreadManifestNames[name] || manifestBaseNames[name] {
+			t.Errorf("%s: unread %v, read by the component reader %v", name, unreadManifestNames[name], manifestBaseNames[name])
+		}
+	}
+	backends(t, func(t *testing.T, w, s store.Store) {
+		root := t.TempDir()
+		files := map[string]string{
+			"docker-compose.yml":    "services:\n  shipping:\n    build: shipping\n",
+			"shipping/pom.xml":      "<project><dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency></dependencies></project>\n",
+			"shipping/Main.java":    "class Main {}\n",
+			"ratings/composer.json": "{\"require\":{\"symfony/routing\":\"^5.2\"}}\n",
+		}
+		for name, text := range files {
+			if err := os.MkdirAll(filepath.Join(root, filepath.Dir(name)), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(root, name), []byte(text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		indexRoot(t, root, w)
+		rec := get(t, testOptions(root, s), http.MethodGet, "/api/v0/architecture", nil)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%d %s", rec.Code, rec.Body.String())
+		}
+		var body struct {
+			Components []struct {
+				Directory string  `json:"directory"`
+				State     string  `json:"state"`
+				Reason    *string `json:"reason"`
+			} `json:"components"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		want := map[string]string{
+			"shipping": "no package manifest Graphvein reads (found shipping/pom.xml, not read); Compose service shipping (docker-compose.yml) builds from this folder",
+			".":        "files under no package manifest Graphvein reads (found ratings/composer.json, not read)",
+		}
+		for _, c := range body.Components {
+			if w, ok := want[c.Directory]; ok {
+				if c.Reason == nil || *c.Reason != w {
+					t.Errorf("%s (%s): reason %v, want %q", c.Directory, c.State, c.Reason, w)
+				}
+				delete(want, c.Directory)
+			}
+		}
+		if len(want) > 0 {
+			t.Errorf("components not answered: %v (%s)", want, rec.Body.String())
+		}
+	})
+}
+
+// TestNotReadServerReadInPart checks row FN-S8 (review finding F6) on a
+// repository whose only manifests are read in part: a Gradle Kotlin
+// script whose dependencies are version catalog references, a pom.xml
+// whose coordinate is a property reference and a pom.xml that is not
+// well-formed. No framework is named, and the answer says it is not
+// complete and which manifests it did not read, with the reason.
+func TestNotReadServerReadInPart(t *testing.T) {
+	backends(t, func(t *testing.T, w, s store.Store) {
+		root := t.TempDir()
+		files := map[string]string{
+			"kt/build.gradle.kts": "dependencies {\n    implementation(libs.spring.boot.starter.web)\n}\n",
+			"prop/pom.xml":        "<project><dependencies><dependency><groupId>${spring.group}</groupId><artifactId>spring-boot-starter-web</artifactId></dependency></dependencies></project>",
+			"bad/pom.xml":         "<project><dependencies>",
+			"ok/build.gradle":     "dependencies {\n    implementation 'com.google.guava:guava:33.0.0-jre'\n}\n",
+		}
+		for name, src := range files {
+			if err := os.MkdirAll(filepath.Join(root, filepath.Dir(name)), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(root, name), []byte(src), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		indexRoot(t, root, w)
+		rec := get(t, testOptions(root, s), http.MethodGet, frameworksNotReadPath, nil)
+		var body struct {
+			FrameworksNotRead archNotRead `json:"frameworks_not_read"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		got := body.FrameworksNotRead
+		if !got.Known || got.Complete || len(got.Frameworks) != 0 {
+			t.Fatalf("known %v complete %v frameworks %v", got.Known, got.Complete, got.Frameworks)
+		}
+		var manifests []string
+		for _, p := range got.ReadInPart {
+			manifests = append(manifests, p.Manifest)
+			if !strings.HasPrefix(p.Reason, "read in part") || len(p.Forms) != 1 {
+				t.Errorf("%s: %+v", p.Manifest, p)
+			}
+		}
+		if !reflect.DeepEqual(manifests, []string{"bad/pom.xml", "kt/build.gradle.kts", "prop/pom.xml"}) {
+			t.Errorf("read in part: %v", manifests)
+		}
+		if p := got.ReadInPart[0]; p.DeclarationsNotRead != nil || p.Forms[0] != "malformed" {
+			t.Errorf("malformed pom: %+v", p)
+		}
+		if p := got.ReadInPart[1]; p.DeclarationsNotRead == nil || *p.DeclarationsNotRead != 1 || p.Forms[0] != "version_catalog" {
+			t.Errorf("catalog: %+v", p)
 		}
 	})
 }

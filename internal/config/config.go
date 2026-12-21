@@ -19,7 +19,12 @@ type Config struct {
 	OpenAPIBasePaths map[string]string
 	OpenAPI          testscope.Rules
 	Tests            testscope.Rules
-	IDE              IDE
+	// Docs holds the documentation scope rules (docs.include and
+	// docs.exclude, T124, ADR 0109); DocsInclude and DocsExclude keep the
+	// patterns as written for the index inputs.
+	Docs                     testscope.Rules
+	DocsInclude, DocsExclude []string
+	IDE                      IDE
 	// IDEGiven is true when graphvein.yaml has a nonempty ide setting (an
 	// editor name or a mapping with at least one key). IDE is DefaultIDE()
 	// either way, so only this flag tells the team's choice from
@@ -126,6 +131,12 @@ func decode(path string, f io.Reader) (Config, error) {
 		case "tests":
 			var err error
 			c.Tests, err = decodeTests(value)
+			if err != nil {
+				return fail(value.Line, err.Error())
+			}
+		case "docs":
+			var err error
+			c.Docs, c.DocsInclude, c.DocsExclude, err = decodeDocs(value)
 			if err != nil {
 				return fail(value.Line, err.Error())
 			}

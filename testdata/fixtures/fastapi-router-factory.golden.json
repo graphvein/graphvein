@@ -18,7 +18,10 @@
     "crash_local_del.py info route_unmounted: router at 10:5-10:21",
     "crash_not_router.py info route_mount_unresolved: app_factory() at 12:0-12:50",
     "crash_positional.py info route_mount_unresolved: positional() at 17:0-17:49",
+    "crash_positional.py info route_registration_unread: @router.get(\"/x\") (receiver router is not a read FastAPI app or router) at 10:5-10:21",
+    "crash_positional_app.py info route_registration_unread: @crash_positional_app_app.get(\"/positional-app\") (receiver crash_positional_app_app is not a read FastAPI app or router) at 8:1-8:48",
     "crash_positional_module.py info route_mount_unresolved: router at 15:0-15:50",
+    "crash_positional_module.py info route_registration_unread: @router.get(\"/x\") (receiver router is not a read FastAPI app or router) at 10:1-10:17",
     "crash_prefix.py info route_mount_unresolved: make_items(prefix=\"items\") at 8:0-8:59",
     "crash_raise.py info route_mount_unresolved: raises_when_off(enabled=False) at 19:0-19:62",
     "crash_raise.py info route_unmounted: router at 12:5-12:21",
@@ -28,6 +31,7 @@
     "factories.py info route_prefix_unresolved: prefix on router factories.py:1095",
     "factories.py info route_prefix_unresolved: prefix on router factories.py:192",
     "factories.py info route_prefix_unresolved: prefix on router factories.py:672",
+    "factories.py info route_registration_unread: @router.get(\"/status\") (receiver router is a parameter of the enclosing function; 2 calls bind it: one route per call is not modelled) at 29:5-29:26",
     "factories.py info route_unmounted: router at 61:9-61:31",
     "factories.py info route_unmounted: router at 79:9-79:33",
     "factories.py info route_unmounted: router at 91:9-91:30",
@@ -48,6 +52,12 @@
     "local_prefix.py info route_unmounted: router at 64:5-64:21",
     "local_prefix.py info route_unmounted: router at 82:5-82:21",
     "local_prefix.py info route_unmounted: router at 95:5-95:21",
+    "rebound_receivers.py info route_mount_unresolved: fx_cond at 83:0-83:49",
+    "rebound_receivers.py info route_registration_unread: @fx_alias.get(\"/z\") (receiver fx_alias is not a read FastAPI app or router) at 91:1-91:19",
+    "rebound_receivers.py info route_registration_unread: @fx_api.get(\"/fx-inner\") (receiver fx_api is not a read FastAPI app or router) at 63:5-63:28",
+    "rebound_receivers.py info route_registration_unread: @fx_cond.get(\"/c\") (receiver fx_cond is not a read FastAPI app or router) at 76:1-76:18",
+    "rebound_receivers.py info route_registration_unread: @fx_router.get(\"/a\") (receiver fx_router is not a read FastAPI app or router) at 15:1-15:20",
+    "rebound_receivers.py info route_registration_unread: @router.get(\"/early\") (receiver router is a parameter of the enclosing function; no call binds it to a read app or router) at 46:5-46:25",
     "refused.py info route_mount_unresolved: bound at 9:0-9:33",
     "refused.py info route_mount_unresolved: create_workflow_router(Host()) at 24:0-24:82",
     "refused.py info route_mount_unresolved: duplicate() at 131:0-131:39",
@@ -91,6 +101,10 @@
     "review.py info route_prefix_unresolved: prefix on router review.py:271",
     "review.py info route_prefix_unresolved: prefix on router review.py:5220",
     "review.py info route_prefix_unresolved: prefix on router review.py:534",
+    "review.py info route_registration_unread: @router.get(\"/x\") (receiver router is not a read FastAPI app or router) at 145:5-145:21",
+    "review.py info route_registration_unread: @router.get(\"/x\") (receiver router is not a read FastAPI app or router) at 163:5-163:21",
+    "review.py info route_registration_unread: @router.get(\"/y\") (receiver router is not a read FastAPI app or router) at 132:5-132:21",
+    "review.py info route_registration_unread: @router.put(\"/called\") (receiver router is not a read FastAPI app or router) at 92:5-92:26",
     "review.py info route_unmounted: router at 108:5-108:21",
     "review.py info route_unmounted: router at 122:5-122:21",
     "review.py info route_unmounted: router at 264:13-264:29",
@@ -1180,6 +1194,45 @@
         }
       ],
       "Pattern": "/try",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:rebound_receivers.py#GET%20%2Fb",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/fx-router/v2/b"
+        }
+      ],
+      "Pattern": "/b",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:rebound_receivers.py#GET%20%2Ffx-after",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/fx-after"
+        }
+      ],
+      "Pattern": "/fx-after",
+      "Unknowns": null
+    },
+    {
+      "Identity": "route:rebound_receivers.py#GET%20%2Fx",
+      "Mounts": null,
+      "Paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/fx-second/x"
+        }
+      ],
+      "Pattern": "/x",
       "Unknowns": null
     },
     {

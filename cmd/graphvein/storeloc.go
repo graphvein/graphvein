@@ -230,6 +230,8 @@ func indexLine(loc storeloc.Location, kind, name string) string {
 			notes = append(notes, "folder from "+storeloc.EnvStoreDir)
 		case storeloc.DirStoresFile:
 			notes = append(notes, "folder from "+storeloc.StoresFileName)
+		case storeloc.DirPortable:
+			notes = append(notes, "portable data folder beside the program")
 		}
 	}
 	if loc.Origin == storeloc.OriginMapped {

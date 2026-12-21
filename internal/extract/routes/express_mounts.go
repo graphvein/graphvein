@@ -143,7 +143,7 @@ func expressHopsAbove(unknown []expressUnknownMount, relative []map[string][]pat
 // the registration's pattern after every path below each hop that reaches
 // its router, with the known prefix above the hop (above) when it has
 // one.
-func expressMountEntries(unknown []expressUnknownMount, relative []map[string][]pathEntry, above map[*mountHop][]pathEntry, object string, read pathReading, registrationScope testscope.Scope) []mountEntry {
+func expressMountEntries(unknown []expressUnknownMount, relative []map[string][]pathEntry, above map[*mountHop][]pathEntry, object string, read pathReading, registrationScope testscope.Scope, conditional bool) []mountEntry {
 	byKey := map[string]int{}
 	var out []mountEntry
 	for i, u := range unknown {
@@ -166,7 +166,7 @@ func expressMountEntries(unknown []expressUnknownMount, relative []map[string][]
 		for _, top := range tops {
 			for _, p := range bases {
 				for _, alternative := range read.alternatives {
-					entry := pathEntry{Template: slashes(p.Template + "/" + alternative), Conditional: p.Conditional || top.Conditional, Resolution: weaker(p.Resolution, top.Resolution), Optional: p.Optional || top.Optional || read.optional, Scope: chainScope(chainScope(p.Scope, top.Scope), registrationScope), Above: top.Template}
+					entry := pathEntry{Template: slashes(p.Template + "/" + alternative), Conditional: p.Conditional || top.Conditional || conditional, Resolution: weaker(p.Resolution, top.Resolution), Optional: p.Optional || top.Optional || read.optional, Scope: chainScope(chainScope(p.Scope, top.Scope), registrationScope), Above: top.Template}
 					k := entry.Above + "\x00" + entry.Template
 					if at, found := unique[k]; found {
 						entries[at].Conditional = entries[at].Conditional && entry.Conditional

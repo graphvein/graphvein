@@ -69,11 +69,13 @@ const (
 	codeRecordDropped   = "extract_invalid_record"
 	codeGoRoutesFailed  = "go_routes_failed"
 	codeMountUnresolved = "route_mount_unresolved"
-	codeTSStructure     = "ts_structure_unread"
-	statusDynamicCall   = "dynamic"
-	statusWrapperCall   = "wrapper"
-	fileAttrExternal    = "unresolved_calls_external"
-	fileAttrUnknown     = "unresolved_calls_unknown"
+	// Row CR-46 (T127).
+	codeRegistrationUnread = "route_registration_unread"
+	codeTSStructure        = "ts_structure_unread"
+	statusDynamicCall      = "dynamic"
+	statusWrapperCall      = "wrapper"
+	fileAttrExternal       = "unresolved_calls_external"
+	fileAttrUnknown        = "unresolved_calls_unknown"
 )
 
 // unreadRow is one row of the claim contract; unreadRows and the document
@@ -132,6 +134,7 @@ var unreadRows = []unreadRow{
 	{"CR-43", "structure not read", "TestUnreadGapDiagnostics"},
 	{"CR-44", "route paths withheld", "TestUnreadGapDiagnostics"},
 	{"CR-45", "calls with a path sent as written", "TestUnreadPathAsSent"},
+	{"CR-46", "registrations not read", "TestUnreadGapDiagnostics"},
 	{"D", "default", "TestUnreadSynthetic"},
 }
 
@@ -302,6 +305,10 @@ type unreadRoutePaths struct {
 	// route registrations (row CR-44): the route is found, but its path is
 	// withheld because another pattern or route may answer it.
 	RoutesWithheld unreadList[dynamicPattern] `json:"routes_withheld"`
+	// RegistrationsNotStored is the stored route_registration_unread
+	// diagnostics (row CR-46): a registration found whose route is not
+	// stored (a websocket route, a receiver no row reads), with the reason.
+	RegistrationsNotStored unreadList[dynamicPattern] `json:"registrations_not_stored"`
 	// Forms is the number of forms over the router form files whose file
 	// node holds the structured counts (row CR-38); FormFilesNotCounted is
 	// the number of files without them. Both null when not indexed.
@@ -546,7 +553,7 @@ func emptyUnread(repository string, req unreadRequest, reason string) unreadResp
 		Counts: map[string]*int{},
 		RoutePaths: unreadRoutePaths{Document: missingPart(reason), Unplaced: listOf[unplacedRoute](nil, req.limit), Mounts: listOf[unreadMount](nil, req.limit),
 			Dynamic: listOf[dynamicPattern](nil, req.limit), RouterForms: listOf[routerFormsFile](nil, req.limit),
-			Failed: listOf[dynamicPattern](nil, req.limit), MountsUnresolved: listOf[dynamicPattern](nil, req.limit), RoutesWithheld: listOf[dynamicPattern](nil, req.limit)},
+			Failed: listOf[dynamicPattern](nil, req.limit), MountsUnresolved: listOf[dynamicPattern](nil, req.limit), RoutesWithheld: listOf[dynamicPattern](nil, req.limit), RegistrationsNotStored: listOf[dynamicPattern](nil, req.limit)},
 		ClientCalls: unreadClientCalls{Dynamic: listOf[unreadCall](nil, req.limit), Wrapper: listOf[unreadCall](nil, req.limit), PathAsSent: listOf[unreadPathCall](nil, req.limit)},
 		Shapes: unreadShapes{WithoutShape: listOf[unreadRoute](nil, req.limit), ShapeInvalid: listOf[unreadRoute](nil, req.limit),
 			Sections: map[string]int{}, SectionsNotRead: listOf[unreadRoute](nil, req.limit)},
@@ -618,7 +625,7 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 			return true
 		}
 		switch req.scope {
-		case scopeProduction:
+		case scopeProduction, scopeDocumentation, scopeWithDocumentation:
 			return !*t
 		case scopeTest:
 			return *t
@@ -673,13 +680,13 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 		}
 		out.RoutePaths.Mounts = listOf(mounts, req.limit)
 	}
-	routeDiagnostics, err := rd.s.DiagnosticsWithCodes(rd.ctx, rd.repo, []string{codeDynamicMethods, codeDynamicPattern, codeGoRoutesUnread, codeGoRoutesFailed, codeMountUnresolved}, nil)
+	routeDiagnostics, err := rd.s.DiagnosticsWithCodes(rd.ctx, rd.repo, []string{codeDynamicMethods, codeDynamicPattern, codeGoRoutesUnread, codeGoRoutesFailed, codeMountUnresolved, codeRegistrationUnread}, nil)
 	if err != nil {
 		return out, fmt.Errorf("reading route diagnostics: %w", err)
 	}
 	// The sites of the CR-44 registrations, for the route labels below.
 	withheldSites := routepaths.WithheldSites(routeDiagnostics)
-	var dynamic, failed, unresolvedMounts, withheld []dynamicPattern
+	var dynamic, failed, unresolvedMounts, withheld, registrations []dynamicPattern
 	var forms []routerFormsFile
 	for _, d := range routeDiagnostics {
 		if d.Code == codeGoRoutesUnread {
@@ -712,15 +719,20 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 			}
 			continue
 		}
+		if d.Code == codeRegistrationUnread {
+			registrations = append(registrations, item)
+			continue
+		}
 		dynamic = append(dynamic, item)
 	}
-	for _, list := range [][]dynamicPattern{dynamic, failed, unresolvedMounts, withheld} {
+	for _, list := range [][]dynamicPattern{dynamic, failed, unresolvedMounts, withheld, registrations} {
 		sort.SliceStable(list, func(i, j int) bool {
 			return lessFileLine(list[i].File, list[i].Line, list[j].File, list[j].Line)
 		})
 	}
 	out.RoutePaths.Failed, out.RoutePaths.MountsUnresolved = listOf(failed, req.limit), listOf(unresolvedMounts, req.limit)
 	out.RoutePaths.RoutesWithheld = listOf(withheld, req.limit)
+	out.RoutePaths.RegistrationsNotStored = listOf(registrations, req.limit)
 	sort.SliceStable(forms, func(i, j int) bool { return forms[i].File < forms[j].File })
 	// Row CR-38: the structured counts of the files' nodes, never the
 	// message.
@@ -1130,32 +1142,33 @@ func lessFileLine(fa string, la *int, fb string, lb *int) bool {
 
 // Count names of the page (rows CR-29, CR-31): each counts one unit.
 const (
-	countUnplacedRoutes     = "unplaced_routes"
-	countMounts             = "mounts"
-	countDynamicPatterns    = "dynamic_patterns"
-	countRouterFormFiles    = "router_form_files"
-	countRouterForms        = "router_forms"
-	countFormFilesNotCount  = "router_form_files_not_counted"
-	countDynamicCalls       = "dynamic_calls"
-	countWrapperCalls       = "wrapper_calls"
-	countPathAsSent         = "calls_path_as_sent"
-	countRoutesWithoutShape = "routes_without_shape"
-	countShapeInvalid       = "routes_shape_invalid"
-	countSectionsNotRead    = "routes_with_sections_not_read"
-	countDepthCaps          = "routes_depth_cap"
-	countFilesNotRead       = "files_not_read"
-	countSyntaxErrors       = "files_syntax_errors"
-	countScannerGaps        = "scanner_gaps"
-	countWithoutFacts       = "files_without_facts"
-	countExternalCalls      = "unresolved_calls_external"
-	countUnknownCalls       = "unresolved_calls_unknown"
-	countFilesCounted       = "files_counted"
-	countFilesNotCounted    = "files_not_counted"
-	countRouteFailures      = "route_failures"
-	countMountsUnresolved   = "mounts_unresolved"
-	countRoutesWithheld     = "routes_withheld"
-	countRecordsDropped     = "files_records_dropped"
-	countStructureOutside   = "files_structure_outside_contract"
+	countUnplacedRoutes         = "unplaced_routes"
+	countMounts                 = "mounts"
+	countDynamicPatterns        = "dynamic_patterns"
+	countRouterFormFiles        = "router_form_files"
+	countRouterForms            = "router_forms"
+	countFormFilesNotCount      = "router_form_files_not_counted"
+	countDynamicCalls           = "dynamic_calls"
+	countWrapperCalls           = "wrapper_calls"
+	countPathAsSent             = "calls_path_as_sent"
+	countRoutesWithoutShape     = "routes_without_shape"
+	countShapeInvalid           = "routes_shape_invalid"
+	countSectionsNotRead        = "routes_with_sections_not_read"
+	countDepthCaps              = "routes_depth_cap"
+	countFilesNotRead           = "files_not_read"
+	countSyntaxErrors           = "files_syntax_errors"
+	countScannerGaps            = "scanner_gaps"
+	countWithoutFacts           = "files_without_facts"
+	countExternalCalls          = "unresolved_calls_external"
+	countUnknownCalls           = "unresolved_calls_unknown"
+	countFilesCounted           = "files_counted"
+	countFilesNotCounted        = "files_not_counted"
+	countRouteFailures          = "route_failures"
+	countMountsUnresolved       = "mounts_unresolved"
+	countRoutesWithheld         = "routes_withheld"
+	countRegistrationsNotStored = "registrations_not_stored"
+	countRecordsDropped         = "files_records_dropped"
+	countStructureOutside       = "files_structure_outside_contract"
 )
 
 // countsOf names every count of a page; null where the part is not
@@ -1185,6 +1198,7 @@ func countsOf(r unreadResponse) map[string]*int {
 	set(countRouteFailures, indexed, r.RoutePaths.Failed.Total)
 	set(countMountsUnresolved, indexed, r.RoutePaths.MountsUnresolved.Total)
 	set(countRoutesWithheld, indexed, r.RoutePaths.RoutesWithheld.Total)
+	set(countRegistrationsNotStored, indexed, r.RoutePaths.RegistrationsNotStored.Total)
 	set(countRouterForms, indexed && r.RoutePaths.Forms != nil, deref(r.RoutePaths.Forms))
 	set(countFormFilesNotCount, indexed && r.RoutePaths.FormFilesNotCounted != nil, deref(r.RoutePaths.FormFilesNotCounted))
 	set(countDynamicCalls, indexed, r.ClientCalls.Dynamic.Total)

@@ -3,8 +3,10 @@ package mcp
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/url"
+	"path"
 	"sort"
 	"strconv"
 	"strings"
@@ -76,7 +78,7 @@ type endpointsArgs struct {
 	Tier       string `json:"tier,omitempty" jsonschema:"cli and mcp only: fact (default: records that hold by the audited forms alone), inferred (records that hold only under the named assumptions, each with its assumption texts) or all (both, each row marked)"`
 	Method     string `json:"method,omitempty" jsonschema:"HTTP method filter, for example GET"`
 	PathPrefix string `json:"path_prefix,omitempty" jsonschema:"keep rows whose path (or pattern) starts with this"`
-	Scope      string `json:"scope,omitempty" jsonschema:"production (default), test or all"`
+	Scope      string `json:"scope,omitempty" jsonschema:"production (default; documentation examples left out and counted), with_documentation (production with them), test, documentation (only them) or all"`
 	Detail     string `json:"detail,omitempty" jsonschema:"compact (default: no per-route shape summary) or full"`
 	Repository string `json:"repository,omitempty" jsonschema:"project mode: the member (required when the project has several)"`
 	Limit      int    `json:"limit,omitempty" jsonschema:"rows per page (default 50, at most 500)"`
@@ -85,7 +87,7 @@ type endpointsArgs struct {
 
 type endpointArgs struct {
 	Target     string `json:"target" jsonschema:"endpoint identity, 'METHOD /path' as the endpoints tool lists it, or a stored name"`
-	Scope      string `json:"scope,omitempty" jsonschema:"production (default), test or all"`
+	Scope      string `json:"scope,omitempty" jsonschema:"production (default; documentation examples left out and counted), with_documentation (production with them), test, documentation (only them) or all"`
 	Detail     string `json:"detail,omitempty" jsonschema:"compact (default: shape states and field names and types) or full (every shape item with its provenance, OpenAPI operation attributes)"`
 	Depth      int    `json:"depth,omitempty" jsonschema:"chain depth of shares_code, the other entry points whose handlers reach the same functions (1 to 10; default the repository's ui.chain_depth, else 6)"`
 	Repository string `json:"repository,omitempty" jsonschema:"project mode: the member (required when the project has several)"`
@@ -102,7 +104,7 @@ type sourceArgs struct {
 type walkArgs struct {
 	Target     string `json:"target" jsonschema:"node identity, 'METHOD /path' as served (the route), a name or a qualified-name suffix at a name boundary"`
 	Depth      int    `json:"depth,omitempty" jsonschema:"steps to walk (callers default 1, a route 2; impact default 3; at most 10)"`
-	Scope      string `json:"scope,omitempty" jsonschema:"production (default: results in test code left out and counted) or all"`
+	Scope      string `json:"scope,omitempty" jsonschema:"production (default: results in test code and documentation examples left out and counted), with_documentation (production with them), documentation (only them) or all"`
 	Repository string `json:"repository,omitempty" jsonschema:"project mode: the member whose nodes the target is looked up in"`
 	Limit      int    `json:"limit,omitempty" jsonschema:"results per page (default 50, at most 500)"`
 	Cursor     string `json:"cursor,omitempty" jsonschema:"next_cursor of a previous page"`
@@ -276,6 +278,17 @@ func findTool(ctx context.Context, s *Server, in findArgs, e *Envelope) error {
 	if len(nodes) == 0 {
 		e.unknown("MC-10", "no_match", "no stored node matches; this is not proof it does not exist (ignored files, files with gaps and languages not read have no nodes)", nil)
 	}
+	if in.File != "" {
+		// MC-48 (T124): a search in a file says which declared frameworks
+		// of its folder are not read.
+		q := url.Values{}
+		if s.opt.Project != nil {
+			q.Set("repository", repo)
+		}
+		if err := s.notReadNote(ctx, e, q, "production", path.Dir(in.File), nil, "their routes, procedures, tables, commands and tools"); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -386,6 +399,11 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 			e.unknown(entryRow(transport), "not_extracted", str(val), nil)
 		case "languages_not_read", "languages_read":
 			summary[k] = val
+		case "documentation_left_out":
+			// Row DS-M2 (MC-46): documentation examples are their own
+			// scope; production counts leave them out and say so.
+			summary[k] = val
+			documentationLeftOut(e, val)
 		case "partial":
 			// API row EF-36: the repository also holds code in languages
 			// no merged family reads, so the list covers only the read
@@ -486,6 +504,13 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 	e.Results = page(e, kept, offset, n)
 	if len(kept) == 0 && (in.Method != "" || in.PathPrefix != "") {
 		e.unknown("MC-11", "no_row_matches_filter", "no endpoint row of this transport and scope matches the filter (every served path compared): not proof that no such endpoint exists", nil)
+	}
+	// MC-48 (T124): the declared frameworks this transport's list does
+	// not cover.
+	if areas := notReadAreas(transport); areas != nil {
+		if err := s.notReadNote(ctx, e, q, scope, "", areas, "their endpoints"); err != nil {
+			return err
+		}
 	}
 	if tier == "fact" && (transport == "cli" || transport == "mcp") && in.Method == "" && in.PathPrefix == "" {
 		return omitInferred(ctx, s, e, q)
@@ -700,6 +725,15 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 	}
 	r, err := s.resolve(ctx, e, repo, in.Target, targetLookup{what: "endpoint", routes: true, endpoints: true, scope: scope})
 	if err != nil {
+		var te *toolError
+		if errors.As(err, &te) && te.code == "not_found" {
+			// MC-48 (T124): an endpoint of a framework Graphvein does
+			// not read is never found; the refusal says which are
+			// declared.
+			if nerr := s.notReadNote(ctx, e, q, scope, "", []string{"http_routes", "rpc", "cli", "mcp"}, "their endpoints"); nerr != nil {
+				return nerr
+			}
+		}
 		return err
 	}
 	id := r.id
@@ -853,6 +887,14 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 			for _, c := range listOf(val) {
 				nearMisses = append(nearMisses, callEntry(e, c, "", ""))
 			}
+		case "documentation_callers":
+			// Row DS-M2 (MC-46): the callers in documentation examples
+			// production scope left out, said with how to see them.
+			out[k] = val
+			if m, ok := val.(map[string]any); ok {
+				tagRow("MC-46")
+				e.unknown("MC-46", "documentation_scope_hidden", fmt.Sprintf("%v callers in documentation examples not shown (production scope): call again with scope with_documentation to include them", m["count"]), map[string]any{"callers": m["count"], "how": "scope: with_documentation"})
+			}
 		default:
 			e.notModelled("endpoint."+k, val)
 		}
@@ -866,6 +908,8 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 	// The callers list is the paged list; near misses are capped upstream
 	// (candidate_count_exact says when a count is a lower bound).
 	out["callers"] = page(e, callers, offset, n)
+	// MC-4: the page counts the callers of the one result.
+	e.Page.List = "results[0].callers"
 	out["near_misses"] = nearMisses
 	for _, nm := range nearMisses {
 		m, _ := nm.(map[string]any)
@@ -1127,6 +1171,11 @@ func walkTool(ctx context.Context, s *Server, command string, in walkArgs, e *En
 	states.add(e, targetNode, r.repo)
 	e.Request["resolved"] = targetNode["id"]
 	specOperationNote(e, str(targetNode["kind"]))
+	// MC-48 (T124): a target in the folder of a framework Graphvein does
+	// not read.
+	if err := s.notReadAt(ctx, e, r.repo, str(targetNode["file"])); err != nil {
+		return err
+	}
 	if command == "callers" && str(targetNode["kind"]) == "route" && depth < 2 {
 		// A route's callers are the client calls and their owners.
 		e.Request["depth"] = 2
@@ -1152,7 +1201,7 @@ func walkTool(ctx context.Context, s *Server, command string, in walkArgs, e *En
 		}
 	}
 	ws := newWalkScope(s, scope)
-	if err := ws.classify(listOf(v["results"])); err != nil {
+	if err := ws.classify(ctx, listOf(v["results"])); err != nil {
 		return err
 	}
 	targetKey := nodeKey(str(target["repository"]), str(target["identity"]))
@@ -1171,12 +1220,13 @@ func walkTool(ctx context.Context, s *Server, command string, in walkArgs, e *En
 			for _, res := range listOf(val) {
 				rm, _ := res.(map[string]any)
 				node, _ := rm["node"].(map[string]any)
-				if ws.hidden(str(node["repository"]), str(node["identity"])) {
+				if ws.hidden(str(node["repository"]), str(node["identity"]), 0) {
 					hiddenResults++
 					continue
 				}
 				wr := walkResult(e, command, res, nodeAttrs)
 				markTest(wr, ws.isTest(str(node["repository"]), str(node["identity"])))
+				markDocs(wr, ws.isDocs(str(node["repository"]), str(node["identity"])))
 				if ws.viaTest(rm, targetKey, nodeKey(str(node["repository"]), str(node["identity"]))) {
 					wr["via_test_code"] = true
 				}
@@ -1197,7 +1247,7 @@ func walkTool(ctx context.Context, s *Server, command string, in walkArgs, e *En
 		case k == "ends":
 			for _, end := range listOf(val) {
 				em, _ := end.(map[string]any)
-				if nodeKey(str(em["repository"]), str(em["node"])) != targetKey && ws.hidden(str(em["repository"]), str(em["node"])) {
+				if nodeKey(str(em["repository"]), str(em["node"])) != targetKey && ws.hidden(str(em["repository"]), str(em["node"]), 1) {
 					hiddenEnds++
 					continue
 				}
@@ -1858,4 +1908,17 @@ func specOperationNote(e *Envelope, kind string) {
 	if kind == "api_operation" {
 		e.unknown("MC-7", "target_is_spec_operation", "the target is an OpenAPI operation (the spec's description of a route), not the route: the answer is for the operation node; the endpoint tool lists the route it documents", nil)
 	}
+}
+
+// documentationLeftOut states what production scope left out of a
+// transport's counts because it is in documentation examples (row DS-M2,
+// MC-46).
+func documentationLeftOut(e *Envelope, val any) {
+	m, ok := val.(map[string]any)
+	if !ok {
+		return
+	}
+	tagRow("MC-46")
+	text := fmt.Sprintf("%v calls in documentation examples not counted (production scope); %v endpoints whose only stored callers are such examples count as without a stored caller: call again with scope with_documentation to include them", m["calls"], m["called_only_by_documentation"])
+	e.unknown("MC-46", "documentation_scope_hidden", text, map[string]any{"calls": m["calls"], "called_only_by_documentation": m["called_only_by_documentation"], "how": "scope: with_documentation"})
 }

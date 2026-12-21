@@ -190,6 +190,14 @@ func goMuxOracle(g goRouteGraph) goOracleResult {
 		m.Handle(pattern, h)
 		res.registered++
 	}
+	// T126: a DefaultServeMux holds the audited library patterns.
+	for _, o := range g.Objects {
+		for _, p := range o.Library {
+			for _, m := range base(o.ID, map[string]bool{}) {
+				handle(muxes[m], p, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.Header().Set("X-Graphvein-Route", goOracleLibrary) }), "library "+p)
+			}
+		}
+	}
 	done := map[string]bool{}
 	for _, r := range g.Registrations {
 		if r.Framework != goNetHTTP {
@@ -244,7 +252,7 @@ func goMuxOracle(g goRouteGraph) goOracleResult {
 	// here; the chi harness rebuilds the chi tree behind it.
 	hops := map[string]bool{}
 	for _, e := range g.Edges {
-		if e.Kind != "muxchi" || e.Blocked != "" {
+		if e.Kind != "muxchi" && e.Kind != "muxgin" || e.Blocked != "" {
 			continue
 		}
 		shadows := map[string]bool{}
@@ -266,7 +274,7 @@ func goMuxOracle(g goRouteGraph) goOracleResult {
 		}
 	}
 	for _, r := range g.Registrations {
-		if r.Framework != goChi {
+		if r.Framework != goChi && r.Framework != goGin {
 			continue
 		}
 		for _, c := range r.Chains {
@@ -284,7 +292,7 @@ func goMuxOracle(g goRouteGraph) goOracleResult {
 			if c.Strip != "" {
 				h = http.StripPrefix(c.Strip, root)
 			}
-			sample, err := goOracleSample(goChi, c.Raw)
+			sample, err := goOracleSample(r.Framework, c.Raw)
 			if err != nil {
 				res.disagreements = append(res.disagreements, what+": "+err.Error())
 				continue
@@ -370,8 +378,10 @@ func goMuxOracle(g goRouteGraph) goOracleResult {
 // The tags the GR-C7 stub answers: the chi router behind the hop, or a
 // shadow case the forwarding closure answers itself.
 const (
-	goOracleChi    = "gv-chi-hop"
-	goOracleShadow = "gv-closure-case"
+	goOracleChi = "gv-chi-hop"
+	// goOracleLibrary answers a DefaultServeMux's library pattern.
+	goOracleLibrary = "gv-library"
+	goOracleShadow  = "gv-closure-case"
 )
 
 // goOracleDispatch serves one request and returns the registration that

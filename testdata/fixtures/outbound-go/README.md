@@ -22,6 +22,7 @@ clients (OB-GO)"). The golden is `../outbound-go.golden.json`
 | OB-A4, OB-GO1, branch rule | `Mirror`: a URL local stored in both arms of an `if`/`else`: two alternatives, the literal one an external system under SI-V19 (inferred), the environment one unplaced |
 | OB-GO2, branch rule | `Region`: a request built in each arm of a `switch` over literal cases and sent after it: one conditional call per arm |
 | OB-GO2, SI-6 | `Handoff`: a request passed to the package function `send` (`request_passed_to_helper`, `helper: send`); `Client.ThroughDoer`: sent through an interface (`client_not_read`, `client_expression: c.doer`) |
+| OB-GO5, OB-A7, SI-6 | `sdk.Client`: the wrappers `do` (method parameter, a URL local whose query is stored) and `stream` (`c.base.JoinPath(path).String()` in place) and `generate` (forwards its path to `stream`); `List`, `Delete` (a `fmt.Sprintf` path), `Pull` and `Chat` are one call each at the invocation, unplaced on the base `c.base`; `Climb` (`../admin`) is dynamic; `rewrite` writes its path parameter, so it is no wrapper and `Version` gives no call; `Upload` builds its body with a package function's call (the request keeps its local) |
 | OB-GO6 | `proxy.Routes`: a single-host reverse proxy under `http.StripPrefix`; a second proxy whose `Director` is replaced (OB-U) |
 
 Planted values (`hunter2-planted`, `s3cr3t-planted`, `pa55-planted`, the

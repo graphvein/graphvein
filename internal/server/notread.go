@@ -1,12 +1,16 @@
 package server
 
 import (
+	"context"
+	"encoding/json"
 	"fmt"
+	"net/url"
 	"sort"
 	"strconv"
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/notread"
+	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/testscope"
 )
 
@@ -31,6 +35,9 @@ var notReadRows = []notReadRow{
 	{"FN-S3", "TestNotReadServerItems"},
 	{"FN-S4", "TestNotReadServerItems"},
 	{"FN-S5", "TestNotReadServerItems"},
+	{"FN-S6", "TestNotReadServerView"},
+	{"FN-S7", "TestNotReadComponentReason"},
+	{"FN-S8", "TestNotReadServerReadInPart"},
 	{"FN-SD", "TestNotReadServerItems"},
 }
 
@@ -48,11 +55,27 @@ const (
 )
 
 // archNotRead is frameworks_not_read. Frameworks is empty when Known is
-// false; that never means "none declared".
+// false; that never means "none declared". ReadInPart lists the build
+// manifests read only in part (row FN-S8, review finding F6): Complete is
+// true only when the list is known and no manifest was read in part, so
+// an empty Frameworks list is never presented as complete while a
+// manifest's declarations went unread.
 type archNotRead struct {
 	Known      bool                   `json:"known"`
 	Reason     *string                `json:"reason"`
 	Frameworks []archNotReadFramework `json:"frameworks"`
+	Complete   bool                   `json:"complete"`
+	ReadInPart []archReadInPart       `json:"read_in_part"`
+}
+
+// archReadInPart is one manifest read only in part (row FN-P): the forms
+// it did not read, the declarations counted in them (null when a whole
+// file, section or rest of a script was not read) and the reason.
+type archReadInPart struct {
+	Manifest            string   `json:"manifest"`
+	Forms               []string `json:"forms"`
+	DeclarationsNotRead *int     `json:"declarations_not_read"`
+	Reason              string   `json:"reason"`
 }
 
 // archNotReadFramework is one framework and area (row FN-S4): the
@@ -91,14 +114,14 @@ func notReadKnown(last *lastRun) (bool, string) {
 // the manifests' file node attributes (rows FN-S2..FN-S4). rules are the
 // test rules applied under scope production (row FN-S3).
 func readNotRead(rd *reader, last *lastRun, rules testscope.Rules, scope string) (archNotRead, error) {
-	out := archNotRead{Frameworks: []archNotReadFramework{}}
+	out := archNotRead{Frameworks: []archNotReadFramework{}, ReadInPart: []archReadInPart{}}
 	known, reason := notReadKnown(last)
 	if !known {
 		out.Reason = &reason
 		return out, nil
 	}
 	out.Known = true
-	diags, err := rd.s.DiagnosticsWithCodes(rd.ctx, rd.repo, []string{notread.Code}, nil)
+	diags, err := rd.s.DiagnosticsWithCodes(rd.ctx, rd.repo, []string{notread.Code, notread.PartialCode}, nil)
 	if err != nil {
 		return out, fmt.Errorf("reading framework_not_read diagnostics: %w", err)
 	}
@@ -144,6 +167,15 @@ func readNotRead(rd *reader, last *lastRun, rules testscope.Rules, scope string)
 			g.Manifests = appendDistinct(g.Manifests, file)
 		}
 	}
+	for file, id := range files {
+		if n, ok := nodes[id]; ok {
+			if p, ok := readInPart(file, n.Attributes[notread.PartialAttribute]); ok {
+				out.ReadInPart = append(out.ReadInPart, p)
+			}
+		}
+	}
+	sort.Slice(out.ReadInPart, func(i, j int) bool { return out.ReadInPart[i].Manifest < out.ReadInPart[j].Manifest })
+	out.Complete = len(out.ReadInPart) == 0
 	for _, g := range groups {
 		sort.Strings(g.Packages)
 		sort.Strings(g.Manifests)
@@ -158,6 +190,36 @@ func readNotRead(rd *reader, last *lastRun, rules testscope.Rules, scope string)
 		return a.Framework < b.Framework
 	})
 	return out, nil
+}
+
+// readInPart reads a stored manifest_read_in_part attribute (row FN-S8);
+// a value without a reason is not shown.
+func readInPart(file string, v any) (archReadInPart, bool) {
+	m, _ := v.(map[string]any)
+	reason, _ := m["reason"].(string)
+	if reason == "" {
+		return archReadInPart{}, false
+	}
+	out := archReadInPart{Manifest: file, Reason: reason, Forms: []string{}}
+	list, _ := m["forms"].([]any)
+	for _, f := range list {
+		if s, ok := f.(string); ok {
+			out.Forms = append(out.Forms, s)
+		}
+	}
+	switch n := m["declarations_not_read"].(type) {
+	case float64:
+		k := int(n)
+		out.DeclarationsNotRead = &k
+	case int:
+		out.DeclarationsNotRead = &n
+	case json.Number:
+		if k, err := n.Int64(); err == nil {
+			i := int(k)
+			out.DeclarationsNotRead = &i
+		}
+	}
+	return out, true
 }
 
 // notReadEntries are the well-formed entries of a stored attribute value
@@ -189,4 +251,37 @@ func appendDistinct(list []string, s string) []string {
 		}
 	}
 	return append(list, s)
+}
+
+// frameworksNotReadPath answers the frameworks found, not read, on their
+// own (T124 row FN-S6): the architecture answer's list without the
+// architecture, so an answer about routes, calls or a folder can say which
+// declared frameworks it does not cover.
+const frameworksNotReadPath = "/api/v0/frameworks-not-read"
+
+// frameworksNotReadResponse is the answer of frameworksNotReadPath.
+type frameworksNotReadResponse struct {
+	APIVersion        int         `json:"api_version"`
+	Repository        string      `json:"repository"`
+	Index             *lastRun    `json:"index"`
+	Scope             string      `json:"scope"`
+	FrameworksNotRead archNotRead `json:"frameworks_not_read"`
+}
+
+func computeFrameworksNotRead(h *apiHandler, q url.Values) (readFunc, error) {
+	scope, err := archScopeParam(q)
+	if err != nil {
+		return nil, err
+	}
+	return func(ctx context.Context, rd *reader, runs []store.Run) (any, error) {
+		cfg, err := h.opt.loadConfig()
+		if err != nil {
+			return nil, badRequest("reading graphvein.yaml: %v", err)
+		}
+		out := frameworksNotReadResponse{Repository: h.opt.Repository, Index: indexOf(runs), Scope: scope}
+		if out.FrameworksNotRead, err = readNotRead(rd, out.Index, cfg.Tests, scope); err != nil {
+			return nil, err
+		}
+		return out, nil
+	}, nil
 }

@@ -2,7 +2,7 @@
 // follow docs/cli/serve.md ("GET /api/v0/workspace", "POST .../check") and
 // go through the same parsers as the server's answers.
 
-import { parseMoveResult, parseStoreCheck, parseStoreSettings, type MoveResult, type StoreCheck, type StoreClient, type StoreSettings } from "@/api/store";
+import { parseMoveResult, parsePortableResult, parseStoreCheck, parseStoreSettings, type MoveResult, type PortableResult, type StoreCheck, type StoreClient, type StoreSettings } from "@/api/store";
 import { parseAdd, parseCheck, parseEntry, parseWorkspace, type AddResult, type CheckResult, type PlaceChoice, type Workspace, type WorkspaceClient, type WorkspaceEntry } from "@/api/workspace";
 
 type Raw = Record<string, unknown>;
@@ -151,6 +151,7 @@ export function rawStoreEntry(patch: Raw = {}): Raw {
 export function storeSettings(patch: Raw = {}): StoreSettings {
   return parseStoreSettings({
     api_version: 0,
+    data_folder: { path: "/home/dev/.local/share/graphvein", portable: false, portable_path: "/opt/graphvein-0.5.0/graphvein-data", volume: null, switchable: true, reason: null, error: null },
     team_mode: { env: "GRAPHVEIN_POSTGRES_URL", set: false },
     sqlite_path: { env: "GRAPHVEIN_SQLITE_PATH", set: false, entry: null },
     default_dir: { path: STORES, source: "platform", env: "GRAPHVEIN_STORE_DIR", editable: true, reason: null, error: null },
@@ -175,6 +176,35 @@ export function readyMove(to = "/data/graphvein/miniflux-3f9a1c27/index.db"): St
   });
 }
 
+/** readyPortable is a ready store/check answer for a portable switch:
+ * one index moves, one in a chosen folder stays. */
+export function readyPortable(on = true): StoreCheck {
+  const data = "/opt/graphvein-0.5.0/graphvein-data";
+  const user = "/home/dev/.local/share/graphvein";
+  return parseStoreCheck({
+    api_version: 0,
+    outcome: "ready",
+    refusal: null,
+    move: null,
+    default_dir: null,
+    portable: {
+      on,
+      from: on ? user : data,
+      to: on ? data : user,
+      entries: 4,
+      moves: [{ folder: "/src/miniflux", from: `${on ? user : data}/stores/miniflux-3f9a1c27/index.db`, to: `${on ? data : user}/stores/miniflux-5b1e0c44/index.db`, size: 50544640 }],
+      stays: [{ folder: "/src/big-repo", path: "/mnt/indexes/big-repo-1a2b3c4d/index.db", size: 2048 }],
+      relative: on ? 2 : 0,
+      volume: null,
+      bytes: 50544640,
+      free: 19541180416,
+    },
+    confirm: "PORT",
+    confirm_expires_at: "2026-11-24T10:10:00Z",
+    command: on ? "graphvein store portable on" : "graphvein store portable off",
+  });
+}
+
 /** refusedStore is a refused store/check answer. */
 export function refusedStore(code: string, message: string): StoreCheck {
   return parseStoreCheck({ api_version: 0, outcome: "refused", refusal: { row: "WS-75", code, message, entry: null }, move: null, default_dir: null, confirm: null, confirm_expires_at: null, command: null });
@@ -183,7 +213,13 @@ export function refusedStore(code: string, message: string): StoreCheck {
 /** fakeStoreClient answers from the given functions and records calls. */
 export function fakeStoreClient(
   settings: StoreSettings,
-  opts: { checkMove?: (id: string, dir: string) => Promise<StoreCheck>; checkDefault?: (dir: string) => Promise<StoreCheck>; move?: () => Promise<MoveResult> } = {},
+  opts: {
+    checkMove?: (id: string, dir: string) => Promise<StoreCheck>;
+    checkDefault?: (dir: string) => Promise<StoreCheck>;
+    move?: () => Promise<MoveResult>;
+    checkPortable?: (on: boolean) => Promise<StoreCheck>;
+    switchPortable?: (on: boolean) => Promise<PortableResult>;
+  } = {},
 ): StoreClient & { calls: string[] } {
   const client = {
     calls: [] as string[],
@@ -210,6 +246,16 @@ export function fakeStoreClient(
     setDefault: (dir: string, confirm: string, token: string) => {
       client.calls.push(`setDefault ${dir} ${confirm} ${token}`);
       return Promise.resolve(settings.default_dir);
+    },
+    checkPortable: (on: boolean, token: string) => {
+      client.calls.push(`checkPortable ${String(on)} ${token}`);
+      return opts.checkPortable ? opts.checkPortable(on) : Promise.resolve(readyPortable(on));
+    },
+    switchPortable: (on: boolean, confirm: string, token: string) => {
+      client.calls.push(`switchPortable ${String(on)} ${confirm} ${token}`);
+      return opts.switchPortable
+        ? opts.switchPortable(on)
+        : Promise.resolve(parsePortableResult({ api_version: 0, portable: on, data_folder: null, moved: 1, remaining: [], warning: null }));
     },
   };
   return client;

@@ -29,7 +29,7 @@ func helperCallExpression(n *parse.Node) facts.RouteExpr {
 
 func helperSignature(n *parse.Node, identity string) *facts.PythonHelper {
 	h, relevant := signature(n, identity)
-	if !relevant {
+	if h == nil || !relevant && !h.RegistrationsOnly {
 		return nil
 	}
 	return h
@@ -89,6 +89,9 @@ func signature(n *parse.Node, identity string) (*facts.PythonHelper, bool) {
 		parameter[p.Name] = i
 	}
 	relevant := false
+	// registers reports a route registration on a parameter receiver
+	// (row FP-1, T127).
+	registers := false
 	var walk func(*parse.Node)
 	walk = func(node *parse.Node) {
 		if node == nil {
@@ -121,6 +124,13 @@ func signature(n *parse.Node, identity string) (*facts.PythonHelper, bool) {
 		}
 		if node.Kind == "call" {
 			f := node.Fields["function"]
+			if f != nil && f.Kind == "attribute" && registrationMethods[facts.Text(f.Fields["attribute"])] {
+				if o := f.Fields["object"]; o != nil && o.Kind == "identifier" {
+					if _, ok := parameter[o.Text]; ok {
+						registers = true
+					}
+				}
+			}
 			if f != nil && f.Kind == "attribute" && (facts.Text(f.Fields["attribute"]) == "include_router" || facts.Text(f.Fields["attribute"]) == "mount") {
 				e := expression(node)
 				if o := f.Fields["object"]; o != nil && o.Kind == "identifier" {
@@ -167,7 +177,15 @@ func signature(n *parse.Node, identity string) (*facts.PythonHelper, bool) {
 		}
 	}
 	walk(n.Fields["body"])
+	h.RegistrationsOnly = registers && !relevant
 	return h, relevant
+}
+
+// registrationMethods are the FastAPI and Starlette registration methods
+// and decorators row FP-1 reads on a parameter receiver.
+var registrationMethods = map[string]bool{
+	"get": true, "post": true, "put": true, "patch": true, "delete": true, "options": true, "head": true, "trace": true,
+	"api_route": true, "add_api_route": true, "websocket": true, "websocket_route": true, "add_api_websocket_route": true, "add_websocket_route": true,
 }
 
 func helperTargetNames(n *parse.Node) []string {

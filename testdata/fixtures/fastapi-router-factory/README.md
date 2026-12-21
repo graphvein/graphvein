@@ -168,6 +168,18 @@ Star-imported factories (T096, row FR-2; `star_plain.py`, `star_listed.py`,
 - R33 (FR-2) (T108 B9) the star-imported module rebinds its own factory through `vars()` after the `def` (`star_namespace.py`, `star/namespace.py`).
 - R34 (FR-2) (T108 B9) `globals` through an alias (`namespace = globals`) in the calling module (`star_alias.py`).
 
+Rebound receivers (T125 FXD, `rebound_receivers.py`; docs/extract/routes.md
+"FastAPI (ADR 0015)", rebound receivers): a registration binds the object
+its receiver names when it runs.
+
+- B1 a router rebound after its first registration (`/a` is on a router nothing includes): no route for `/a`; `/fx-router/v2/b` read.
+- B2 an app rebound between two includes: the first include (FastAPI serves `/fx-first/x` on the first app) is not read; `/fx-second/x` read.
+- B3 a helper registers on its parameter and then rebinds it (FastAPI serves `/fx-helper/early`): not read.
+- B4 a nested function registers on a module name rebound after it ran (FastAPI serves `/fx-inner` on the first app; the mounted app is the second): not read.
+- B5 a conditional rebinding after the registration (FastAPI serves `/fx-cond/c` while the variable is unset): not read.
+- B6 an alias taken before the rebinding names the first router, which nothing includes: no route.
+- P1 a registration after the last, unconditional binding: `/fx-after` read.
+
 Raising modules (each `crash_*.py`; importing it raises, so FastAPI serves
 nothing there and Graphvein claims no path):
 

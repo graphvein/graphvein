@@ -93,7 +93,10 @@ func (c *routeCapture) escapes(fr *frame, m *maybeRouter, kept []bool) []pending
 				s.declared[name] = true
 			}
 		}
-		if kept[i] {
+		if kept[i] && b.target == nil {
+			// A kept field write (row RL-field) still records the escape
+			// of its value: the link pass decides whether a field rule
+			// reads the store.
 			for _, v := range b.values {
 				s.keptValues[v] = true
 			}
@@ -635,6 +638,12 @@ func nameUses(root *parse.Node, imports []facts.Import) map[string]facts.GoNameU
 		}
 	}
 	walk(root)
+	for k, n := range fieldStores(root, nil) {
+		u := out[k]
+		u.Stores += n
+		out[k] = u
+		tagRoute("RN-stores", facts.GoNameUse{Stores: n})
+	}
 	tagRoute("RN-names", struct{ Names bool }{len(out) > 0})
 	if len(out) == 0 {
 		return nil
@@ -815,8 +824,64 @@ func resultUses(g *facts.GoFacts, root *parse.Node, imports []facts.Import) {
 		nu.Results = append(nu.Results, u)
 		g.Names[k] = nu
 	}
+	// Row RN-callers (T126 review 2, V6): the enclosing named function
+	// of a module call and whether it may run repeatedly there (in a loop,
+	// a go or defer statement or a function literal), at most two per
+	// name and file.
+	caller := func(n *parse.Node, k string) {
+		c := facts.GoCaller{Line: int(n.Row) + 1}
+		for p := parent[n]; p != nil; p = parent[p] {
+			switch p.Kind {
+			case "for_statement", "go_statement", "defer_statement", "func_literal":
+				c.Repeat = true
+			case "function_declaration", "method_declaration":
+				c.Func = funcKey(p)
+			}
+			if c.Func != "" {
+				break
+			}
+		}
+		nu := g.Names[k]
+		if len(nu.Callers) < 2 {
+			tagRoute("RN-callers", c)
+			nu.Callers = append(nu.Callers, c)
+			g.Names[k] = nu
+		}
+	}
 	var walk func(n *parse.Node)
 	walk = func(n *parse.Node) {
+		if n.Kind == "call_expression" {
+			if f := n.Fields["function"]; f != nil {
+				if k, module := key(f); k != "" && module {
+					caller(n, k)
+				}
+			}
+			// Row RN-unchecked (T126): a binding of a module
+			// call's results whose error the next statement does not
+			// check, captured or not.
+			if f := n.Fields["function"]; f != nil {
+				if k, module := key(f); k != "" && module {
+					p := parent[n]
+					if p != nil && p.Kind == "expression_list" && len(kids(p)) == 1 {
+						switch stmt := parent[p]; {
+						case stmt == nil:
+						case (stmt.Kind == "short_var_declaration" || stmt.Kind == "assignment_statement") && stmt.Fields["left"] != p:
+							if targets := kids(stmt.Fields["left"]); len(targets) >= 2 && !errChecked(stmt, enclosing(n), parent, paths) {
+								record(k, facts.GoResultUse{Use: facts.GoResultUnchecked, Result: len(targets) - 1, Line: int(n.Row) + 1})
+							}
+						case stmt.Kind == "var_spec" && len(identifiers(stmt)) >= 2:
+							record(k, facts.GoResultUse{Use: facts.GoResultUnchecked, Result: len(identifiers(stmt)) - 1, Line: int(n.Row) + 1})
+						case stmt.Kind == "return_statement":
+							// return f() from a function with two or more
+							// results passes the error on unchecked.
+							if fn := enclosing(n); fn != nil && resultCount(fn) >= 2 {
+								record(k, facts.GoResultUse{Use: facts.GoResultUnchecked, Result: -1, Line: int(n.Row) + 1})
+							}
+						}
+					}
+				}
+			}
+		}
 		if n.Kind == "call_expression" && !inCaptured(n) {
 			if f := n.Fields["function"]; f != nil {
 				if k, module := key(f); k != "" && module {
@@ -843,6 +908,12 @@ func resultUses(g *facts.GoFacts, root *parse.Node, imports []facts.Import) {
 	}
 	walk(root)
 	for k, nu := range g.Names {
+		for _, u := range nu.Results {
+			if u.Use == facts.GoResultUnchecked {
+				tagRoute("RN-unchecked", u)
+				break
+			}
+		}
 		if len(nu.Results) > 0 {
 			tagRoute("RN-results", struct{ Results bool }{true})
 			g.Names[k] = nu

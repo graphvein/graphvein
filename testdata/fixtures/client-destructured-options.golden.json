@@ -1,0 +1,4586 @@
+{
+  "diagnostics": [
+    {
+      "code": "unresolved_calls",
+      "file": "api.ts",
+      "message": "6 calls could not be resolved without a type checker (external=3, unknown=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "refused.ts",
+      "message": "11 calls could not be resolved without a type checker (external=11, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    }
+  ],
+  "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "api.ts",
+          "span": {
+            "end_column": 29,
+            "end_line": 39,
+            "start_column": 9,
+            "start_line": 39
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:api.ts#getUnauthedData",
+      "target": "function:api.ts#fetchData",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 64,
+            "end_line": 19,
+            "start_column": 40,
+            "start_line": 19
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callers.ts#constOptions",
+      "target": "function:api.ts#fetchData",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 98,
+            "end_line": 7,
+            "start_column": 34,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callers.ts#create",
+      "target": "function:api.ts#fetchData",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 75,
+            "end_line": 16,
+            "start_column": 39,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callers.ts#getWithBody",
+      "target": "function:api.ts#fetchData",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 48,
+            "end_line": 6,
+            "start_column": 32,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callers.ts#list",
+      "target": "function:api.ts#fetchData",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 71,
+            "end_line": 10,
+            "start_column": 33,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callers.ts#lower",
+      "target": "function:api.ts#fetchData",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 79,
+            "end_line": 17,
+            "start_column": 38,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callers.ts#nullMethod",
+      "target": "function:api.ts#sendPlain",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 49,
+            "end_line": 14,
+            "start_column": 33,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callers.ts#plain",
+      "target": "function:api.ts#sendPlain",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 75,
+            "end_line": 15,
+            "start_column": 38,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callers.ts#plainPatch",
+      "target": "function:api.ts#sendPlain",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 90,
+            "end_line": 9,
+            "start_column": 34,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callers.ts#remove",
+      "target": "function:api.ts#fetchData",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 58,
+            "end_line": 12,
+            "start_column": 36,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callers.ts#unauthed",
+      "target": "function:api.ts#getUnauthedData",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 98,
+            "end_line": 13,
+            "start_column": 40,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callers.ts#unauthedPost",
+      "target": "function:api.ts#getUnauthedData",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 72,
+            "end_line": 11,
+            "start_column": 33,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callers.ts#undef",
+      "target": "function:api.ts#fetchData",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 67,
+            "end_line": 18,
+            "start_column": 48,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callers.ts#unknownOptions",
+      "target": "function:api.ts#fetchData",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 98,
+            "end_line": 8,
+            "start_column": 57,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callers.ts#update",
+      "target": "function:api.ts#fetchData",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 9,
+            "end_line": 50,
+            "start_column": 2,
+            "start_line": 50
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:refused.ts#closureWrite",
+      "target": "function:refused.ts#closureWrite.later",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 11,
+            "end_line": 43,
+            "start_column": 2,
+            "start_line": 43
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:refused.ts#escaped",
+      "target": "function:refused.ts#log",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 66,
+            "end_line": 78,
+            "start_column": 35,
+            "start_line": 78
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaBare",
+      "target": "function:refused.ts#bare",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 83,
+            "end_line": 84,
+            "start_column": 43,
+            "start_line": 84
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaClosureWrite",
+      "target": "function:refused.ts#closureWrite",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 85,
+            "end_line": 81,
+            "start_column": 40,
+            "start_line": 81
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaElseWrite",
+      "target": "function:refused.ts#elseWrite",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 71,
+            "end_line": 83,
+            "start_column": 38,
+            "start_line": 83
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaEscaped",
+      "target": "function:refused.ts#escaped",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 77,
+            "end_line": 85,
+            "start_column": 40,
+            "start_line": 85
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaLateWrite",
+      "target": "function:refused.ts#lateWrite",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 75,
+            "end_line": 82,
+            "start_column": 40,
+            "start_line": 82
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaLoopWrite",
+      "target": "function:refused.ts#loopWrite",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 60,
+            "end_line": 80,
+            "start_column": 42,
+            "start_line": 80
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaMethodWrite",
+      "target": "function:refused.ts#methodWrite",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 72,
+            "end_line": 79,
+            "start_column": 38,
+            "start_line": 79
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaRenamed",
+      "target": "function:refused.ts#renamed",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 80,
+            "end_line": 87,
+            "start_column": 41,
+            "start_line": 87
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaTwoHolders",
+      "target": "function:refused.ts#twoHolders",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 102,
+            "end_line": 86,
+            "start_column": 63,
+            "start_line": 86
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaUnknownKey",
+      "target": "function:refused.ts#unknownKey",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 98,
+            "end_line": 7,
+            "start_column": 34,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:callers.ts#create.POST%20ITEMS",
+      "target": "route:backend.ts#POST%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 48,
+            "end_line": 6,
+            "start_column": 32,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:callers.ts#list.GET%20ITEMS",
+      "target": "route:backend.ts#GET%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 71,
+            "end_line": 10,
+            "start_column": 33,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:callers.ts#lower.DELETE%20ITEMS",
+      "target": "route:backend.ts#DELETE%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 49,
+            "end_line": 14,
+            "start_column": 33,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:callers.ts#plain.GET%20ITEMS",
+      "target": "route:backend.ts#GET%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 75,
+            "end_line": 15,
+            "start_column": 38,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:callers.ts#plainPatch.PATCH%20ITEMS",
+      "target": "route:backend.ts#PATCH%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 90,
+            "end_line": 9,
+            "start_column": 34,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:callers.ts#remove.DELETE%20%60%24%7BITEMS%7D%60",
+      "target": "route:backend.ts#DELETE%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 72,
+            "end_line": 11,
+            "start_column": 33,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:callers.ts#undef.GET%20ITEMS",
+      "target": "route:backend.ts#GET%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 98,
+            "end_line": 8,
+            "start_column": 57,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:callers.ts#update.PUT%20ITEMS",
+      "target": "route:backend.ts#PUT%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "api.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 31,
+            "start_column": 0,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:api.ts#api.ts",
+      "target": "function:api.ts#fetchData",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "api.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 40,
+            "start_column": 0,
+            "start_line": 33
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:api.ts#api.ts",
+      "target": "function:api.ts#getUnauthedData",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "api.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 47,
+            "start_column": 0,
+            "start_line": 43
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:api.ts#api.ts",
+      "target": "function:api.ts#sendPlain",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "api.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:api.ts#api.ts",
+      "target": "interface:api.ts#FetchOptions",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "api.ts",
+          "span": {
+            "end_column": 40,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:api.ts#api.ts",
+      "target": "variable:api.ts#CSRF_HEADER",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 28,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "function:backend.ts#handler",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 37,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "route:backend.ts#DELETE%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 34,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "route:backend.ts#GET%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 36,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "route:backend.ts#PATCH%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 35,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "route:backend.ts#POST%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 34,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "route:backend.ts#PUT%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 67,
+            "end_line": 19,
+            "start_column": 0,
+            "start_line": 19
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callers.ts#callers.ts",
+      "target": "function:callers.ts#constOptions",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 101,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callers.ts#callers.ts",
+      "target": "function:callers.ts#create",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 78,
+            "end_line": 16,
+            "start_column": 0,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callers.ts#callers.ts",
+      "target": "function:callers.ts#getWithBody",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 51,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callers.ts#callers.ts",
+      "target": "function:callers.ts#list",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 74,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callers.ts#callers.ts",
+      "target": "function:callers.ts#lower",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 82,
+            "end_line": 17,
+            "start_column": 0,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callers.ts#callers.ts",
+      "target": "function:callers.ts#nullMethod",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 52,
+            "end_line": 14,
+            "start_column": 0,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callers.ts#callers.ts",
+      "target": "function:callers.ts#plain",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 78,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callers.ts#callers.ts",
+      "target": "function:callers.ts#plainPatch",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 93,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callers.ts#callers.ts",
+      "target": "function:callers.ts#remove",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 61,
+            "end_line": 12,
+            "start_column": 0,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callers.ts#callers.ts",
+      "target": "function:callers.ts#unauthed",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 101,
+            "end_line": 13,
+            "start_column": 0,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callers.ts#callers.ts",
+      "target": "function:callers.ts#unauthedPost",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 75,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callers.ts#callers.ts",
+      "target": "function:callers.ts#undef",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 70,
+            "end_line": 18,
+            "start_column": 0,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callers.ts#callers.ts",
+      "target": "function:callers.ts#unknownOptions",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 101,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callers.ts#callers.ts",
+      "target": "function:callers.ts#update",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#bare",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 52,
+            "start_column": 0,
+            "start_line": 46
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#closureWrite",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 31,
+            "start_column": 0,
+            "start_line": 22
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#elseWrite",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 45,
+            "start_column": 0,
+            "start_line": 40
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#escaped",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 59,
+            "start_column": 0,
+            "start_line": 53
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#lateWrite",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 38,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#log",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 39,
+            "start_column": 0,
+            "start_line": 32
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#loopWrite",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 21,
+            "start_column": 0,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#methodWrite",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#renamed",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 76,
+            "start_column": 0,
+            "start_line": 68
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#twoHolders",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 67,
+            "start_column": 0,
+            "start_line": 60
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#unknownKey",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 69,
+            "end_line": 78,
+            "start_column": 0,
+            "start_line": 78
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#viaBare",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 86,
+            "end_line": 84,
+            "start_column": 0,
+            "start_line": 84
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#viaClosureWrite",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 88,
+            "end_line": 81,
+            "start_column": 0,
+            "start_line": 81
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#viaElseWrite",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 74,
+            "end_line": 83,
+            "start_column": 0,
+            "start_line": 83
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#viaEscaped",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 80,
+            "end_line": 85,
+            "start_column": 0,
+            "start_line": 85
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#viaLateWrite",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 78,
+            "end_line": 82,
+            "start_column": 0,
+            "start_line": 82
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#viaLoopWrite",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 63,
+            "end_line": 80,
+            "start_column": 0,
+            "start_line": 80
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#viaMethodWrite",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 75,
+            "end_line": 79,
+            "start_column": 0,
+            "start_line": 79
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#viaRenamed",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 83,
+            "end_line": 87,
+            "start_column": 0,
+            "start_line": 87
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#viaTwoHolders",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 105,
+            "end_line": 86,
+            "start_column": 0,
+            "start_line": 86
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused.ts#refused.ts",
+      "target": "function:refused.ts#viaUnknownKey",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "api.ts",
+          "span": {
+            "end_column": 51,
+            "end_line": 29,
+            "start_column": 25,
+            "start_line": 29
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:api.ts#fetchData",
+      "target": "client_call:api.ts#fetchData.DYNAMIC%20url",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "api.ts",
+          "span": {
+            "end_column": 29,
+            "end_line": 39,
+            "start_column": 9,
+            "start_line": 39
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:api.ts#getUnauthedData",
+      "target": "client_call:api.ts#getUnauthedData.DYNAMIC%20url",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "api.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 46,
+            "start_column": 9,
+            "start_line": 46
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:api.ts#sendPlain",
+      "target": "client_call:api.ts#sendPlain.DYNAMIC%20url",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 64,
+            "end_line": 19,
+            "start_column": 40,
+            "start_line": 19
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:callers.ts#constOptions",
+      "target": "client_call:callers.ts#constOptions.DYNAMIC%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 98,
+            "end_line": 7,
+            "start_column": 34,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:callers.ts#create",
+      "target": "client_call:callers.ts#create.POST%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 75,
+            "end_line": 16,
+            "start_column": 39,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:callers.ts#getWithBody",
+      "target": "client_call:callers.ts#getWithBody.DYNAMIC%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 48,
+            "end_line": 6,
+            "start_column": 32,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:callers.ts#list",
+      "target": "client_call:callers.ts#list.GET%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 71,
+            "end_line": 10,
+            "start_column": 33,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:callers.ts#lower",
+      "target": "client_call:callers.ts#lower.DELETE%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 79,
+            "end_line": 17,
+            "start_column": 38,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:callers.ts#nullMethod",
+      "target": "client_call:callers.ts#nullMethod.null%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 49,
+            "end_line": 14,
+            "start_column": 33,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:callers.ts#plain",
+      "target": "client_call:callers.ts#plain.GET%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 75,
+            "end_line": 15,
+            "start_column": 38,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:callers.ts#plainPatch",
+      "target": "client_call:callers.ts#plainPatch.PATCH%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 90,
+            "end_line": 9,
+            "start_column": 34,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:callers.ts#remove",
+      "target": "client_call:callers.ts#remove.DELETE%20%60%24%7BITEMS%7D%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 72,
+            "end_line": 11,
+            "start_column": 33,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:callers.ts#undef",
+      "target": "client_call:callers.ts#undef.GET%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 67,
+            "end_line": 18,
+            "start_column": 48,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:callers.ts#unknownOptions",
+      "target": "client_call:callers.ts#unknownOptions.DYNAMIC%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 98,
+            "end_line": 8,
+            "start_column": 57,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:callers.ts#update",
+      "target": "client_call:callers.ts#update.PUT%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 9,
+            "start_column": 9,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#bare",
+      "target": "client_call:refused.ts#bare.DYNAMIC%20url",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 51,
+            "start_column": 9,
+            "start_line": 51
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#closureWrite",
+      "target": "client_call:refused.ts#closureWrite.DYNAMIC%20url",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 45,
+            "end_line": 49,
+            "start_column": 8,
+            "start_line": 49
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#closureWrite",
+      "target": "function:refused.ts#closureWrite.later",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 30,
+            "start_column": 9,
+            "start_line": 30
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#elseWrite",
+      "target": "client_call:refused.ts#elseWrite.DYNAMIC%20url",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 44,
+            "start_column": 9,
+            "start_line": 44
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#escaped",
+      "target": "client_call:refused.ts#escaped.DYNAMIC%20url",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 35,
+            "end_line": 56,
+            "start_column": 19,
+            "start_line": 56
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#lateWrite",
+      "target": "client_call:refused.ts#lateWrite.DYNAMIC%20url",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 38,
+            "start_column": 9,
+            "start_line": 38
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#loopWrite",
+      "target": "client_call:refused.ts#loopWrite.DYNAMIC%20url",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 20,
+            "start_column": 9,
+            "start_line": 20
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#methodWrite",
+      "target": "client_call:refused.ts#methodWrite.DYNAMIC%20url",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 14,
+            "start_column": 9,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#renamed",
+      "target": "client_call:refused.ts#renamed.DYNAMIC%20url",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 75,
+            "start_column": 9,
+            "start_line": 75
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#twoHolders",
+      "target": "client_call:refused.ts#twoHolders.DYNAMIC%20url",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 66,
+            "start_column": 9,
+            "start_line": 66
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#unknownKey",
+      "target": "client_call:refused.ts#unknownKey.DYNAMIC%20url",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 80,
+            "end_line": 87,
+            "start_column": 41,
+            "start_line": 87
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaTwoHolders",
+      "target": "client_call:refused.ts#viaTwoHolders.DYNAMIC%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 37,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "exposes_route",
+      "provenance": "fact",
+      "source": "function:backend.ts#handler",
+      "target": "route:backend.ts#DELETE%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 34,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "exposes_route",
+      "provenance": "fact",
+      "source": "function:backend.ts#handler",
+      "target": "route:backend.ts#GET%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 36,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "exposes_route",
+      "provenance": "fact",
+      "source": "function:backend.ts#handler",
+      "target": "route:backend.ts#PATCH%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 35,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "exposes_route",
+      "provenance": "fact",
+      "source": "function:backend.ts#handler",
+      "target": "route:backend.ts#POST%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 34,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "exposes_route",
+      "provenance": "fact",
+      "source": "function:backend.ts#handler",
+      "target": "route:backend.ts#PUT%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 30,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "external:.#npm%3Aexpress",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 62,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:callers.ts#callers.ts",
+      "target": "file:api.ts#api.ts",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 33,
+            "end_line": 4,
+            "start_column": 26,
+            "start_line": 4
+          }
+        },
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 34,
+            "end_line": 5,
+            "start_column": 27,
+            "start_line": 5
+          }
+        },
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 33,
+            "end_line": 6,
+            "start_column": 26,
+            "start_line": 6
+          }
+        },
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 35,
+            "end_line": 7,
+            "start_column": 28,
+            "start_line": 7
+          }
+        },
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 36,
+            "end_line": 8,
+            "start_column": 29,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "passes_function",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "function:backend.ts#handler",
+      "type": "edge"
+    }
+  ],
+  "files": null,
+  "nodes": [
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "requestOptions",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "wrapper",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "content_hash": "sha256:6dbe1b526b1b12c8cd2d0519ac6c846111ac4a9515df22b17f4cc8909305a173",
+      "file": "api.ts",
+      "identity": "client_call:api.ts#fetchData.DYNAMIC%20url",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC url",
+      "qualified_name": "fetchData.DYNAMIC url",
+      "span": {
+        "end_column": 51,
+        "end_line": 29,
+        "start_column": 25,
+        "start_line": 29
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "method",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "url",
+        "wrapper": "function:api.ts#fetchData"
+      },
+      "content_hash": "sha256:f83bdaad2ee708d9fcc8855ddda152977fa69d8c3799f9a36893d4ab89ed74eb",
+      "file": "api.ts",
+      "identity": "client_call:api.ts#getUnauthedData.DYNAMIC%20url",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC url",
+      "qualified_name": "getUnauthedData.DYNAMIC url",
+      "span": {
+        "end_column": 29,
+        "end_line": 39,
+        "start_column": 9,
+        "start_line": 39
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "init",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "wrapper",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "content_hash": "sha256:3d398cf0137dc9966a33a7c8e45fea7024af697617c8b2aa1806d1fff4b438e4",
+      "file": "api.ts",
+      "identity": "client_call:api.ts#sendPlain.DYNAMIC%20url",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC url",
+      "qualified_name": "sendPlain.DYNAMIC url",
+      "span": {
+        "end_column": 25,
+        "end_line": 46,
+        "start_column": 9,
+        "start_line": 46
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "method",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "constant",
+            "status": "dynamic",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "ITEMS",
+        "wrapper": "function:api.ts#fetchData"
+      },
+      "content_hash": "sha256:086dd1ec93f5ea38c2981b56149b63fd340f88fc5ca8ee33fc4d39d6c5fdbdea",
+      "file": "callers.ts",
+      "identity": "client_call:callers.ts#constOptions.DYNAMIC%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC ITEMS",
+      "qualified_name": "constOptions.DYNAMIC ITEMS",
+      "span": {
+        "end_column": 64,
+        "end_line": 19,
+        "start_column": 40,
+        "start_line": 19
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#POST%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:api.ts#fetchData"
+      },
+      "content_hash": "sha256:382e377519e0732e67a87e1bcc73755da9216a65b3a4c3131ed23c1490cc7a13",
+      "file": "callers.ts",
+      "identity": "client_call:callers.ts#create.POST%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST ITEMS",
+      "qualified_name": "create.POST ITEMS",
+      "span": {
+        "end_column": 98,
+        "end_line": 7,
+        "start_column": 34,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "method",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "constant",
+            "status": "dynamic",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "ITEMS",
+        "wrapper": "function:api.ts#fetchData"
+      },
+      "content_hash": "sha256:26f853e6b812de81e9e39cec0fb54cbe889ddf602d4821780af21c9ffa5a6d36",
+      "file": "callers.ts",
+      "identity": "client_call:callers.ts#getWithBody.DYNAMIC%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC ITEMS",
+      "qualified_name": "getWithBody.DYNAMIC ITEMS",
+      "span": {
+        "end_column": 75,
+        "end_line": 16,
+        "start_column": 39,
+        "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:api.ts#fetchData"
+      },
+      "content_hash": "sha256:948cdde1cb38f36726679dd7d4f7b48456647d658d9cb6e53b3da44d00969008",
+      "file": "callers.ts",
+      "identity": "client_call:callers.ts#list.GET%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET ITEMS",
+      "qualified_name": "list.GET ITEMS",
+      "span": {
+        "end_column": 48,
+        "end_line": 6,
+        "start_column": 32,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "DELETE",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#DELETE%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:api.ts#fetchData"
+      },
+      "content_hash": "sha256:21e4358992a4cd3c9c754eb34d16c808721c6623459a79edeca36ab0e5c4bc11",
+      "file": "callers.ts",
+      "identity": "client_call:callers.ts#lower.DELETE%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DELETE ITEMS",
+      "qualified_name": "lower.DELETE ITEMS",
+      "span": {
+        "end_column": 71,
+        "end_line": 10,
+        "start_column": 33,
+        "start_line": 10
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "null",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "constant",
+            "status": "unmatched",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "unmatched",
+        "url_expression": "ITEMS",
+        "wrapper": "function:api.ts#sendPlain"
+      },
+      "content_hash": "sha256:576ae5222853bec8a4b01bcb8b1bb323bed9105152793cacf206c6e68113071e",
+      "file": "callers.ts",
+      "identity": "client_call:callers.ts#nullMethod.null%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "null ITEMS",
+      "qualified_name": "nullMethod.null ITEMS",
+      "span": {
+        "end_column": 79,
+        "end_line": 17,
+        "start_column": 38,
+        "start_line": 17
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:api.ts#sendPlain"
+      },
+      "content_hash": "sha256:913120b8309c10cdfbde4024fac17f7b9c9cd413c4063d868009b55d894034ec",
+      "file": "callers.ts",
+      "identity": "client_call:callers.ts#plain.GET%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET ITEMS",
+      "qualified_name": "plain.GET ITEMS",
+      "span": {
+        "end_column": 49,
+        "end_line": 14,
+        "start_column": 33,
+        "start_line": 14
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "PATCH",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#PATCH%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:api.ts#sendPlain"
+      },
+      "content_hash": "sha256:3fa0499d2ec993288b4ba639ab371745e1b141ad448c17876f7d1d31fd4a23e6",
+      "file": "callers.ts",
+      "identity": "client_call:callers.ts#plainPatch.PATCH%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "PATCH ITEMS",
+      "qualified_name": "plainPatch.PATCH ITEMS",
+      "span": {
+        "end_column": 75,
+        "end_line": 15,
+        "start_column": 38,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "DELETE",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#DELETE%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`${ITEMS}`",
+        "wrapper": "function:api.ts#fetchData"
+      },
+      "content_hash": "sha256:10c7c4fa5e8ac19031c2bb93e51ff0dad7f088c9fcb410e3d0f04f470872b001",
+      "file": "callers.ts",
+      "identity": "client_call:callers.ts#remove.DELETE%20%60%24%7BITEMS%7D%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DELETE `${ITEMS}`",
+      "qualified_name": "remove.DELETE `${ITEMS}`",
+      "span": {
+        "end_column": 90,
+        "end_line": 9,
+        "start_column": 34,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:api.ts#fetchData"
+      },
+      "content_hash": "sha256:3f05690f21dce51c01e093ac104fa0fcf9c664407f69f81d8a9433cb0bff6bd5",
+      "file": "callers.ts",
+      "identity": "client_call:callers.ts#undef.GET%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET ITEMS",
+      "qualified_name": "undef.GET ITEMS",
+      "span": {
+        "end_column": 72,
+        "end_line": 11,
+        "start_column": 33,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "method",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "constant",
+            "status": "dynamic",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "ITEMS",
+        "wrapper": "function:api.ts#fetchData"
+      },
+      "content_hash": "sha256:a310b9c3a22fa3a290b72f18cb76a733037ac641be7cd42c44ed3b1268016483",
+      "file": "callers.ts",
+      "identity": "client_call:callers.ts#unknownOptions.DYNAMIC%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC ITEMS",
+      "qualified_name": "unknownOptions.DYNAMIC ITEMS",
+      "span": {
+        "end_column": 67,
+        "end_line": 18,
+        "start_column": 48,
+        "start_line": 18
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "PUT",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#PUT%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:api.ts#fetchData"
+      },
+      "content_hash": "sha256:a9bcc842496597eba1cb2aafb443b55716da584f2cf45dde3560b407be5ef0b0",
+      "file": "callers.ts",
+      "identity": "client_call:callers.ts#update.PUT%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "PUT ITEMS",
+      "qualified_name": "update.PUT ITEMS",
+      "span": {
+        "end_column": 98,
+        "end_line": 8,
+        "start_column": 57,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "init",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "content_hash": "sha256:3d398cf0137dc9966a33a7c8e45fea7024af697617c8b2aa1806d1fff4b438e4",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#bare.DYNAMIC%20url",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC url",
+      "qualified_name": "bare.DYNAMIC url",
+      "span": {
+        "end_column": 25,
+        "end_line": 9,
+        "start_column": 9,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "init",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "content_hash": "sha256:3d398cf0137dc9966a33a7c8e45fea7024af697617c8b2aa1806d1fff4b438e4",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#closureWrite.DYNAMIC%20url",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC url",
+      "qualified_name": "closureWrite.DYNAMIC url",
+      "span": {
+        "end_column": 25,
+        "end_line": 51,
+        "start_column": 9,
+        "start_line": 51
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "init",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "content_hash": "sha256:3d398cf0137dc9966a33a7c8e45fea7024af697617c8b2aa1806d1fff4b438e4",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#elseWrite.DYNAMIC%20url",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC url",
+      "qualified_name": "elseWrite.DYNAMIC url",
+      "span": {
+        "end_column": 25,
+        "end_line": 30,
+        "start_column": 9,
+        "start_line": 30
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "init",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "content_hash": "sha256:3d398cf0137dc9966a33a7c8e45fea7024af697617c8b2aa1806d1fff4b438e4",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#escaped.DYNAMIC%20url",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC url",
+      "qualified_name": "escaped.DYNAMIC url",
+      "span": {
+        "end_column": 25,
+        "end_line": 44,
+        "start_column": 9,
+        "start_line": 44
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "init",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "content_hash": "sha256:3d398cf0137dc9966a33a7c8e45fea7024af697617c8b2aa1806d1fff4b438e4",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#lateWrite.DYNAMIC%20url",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC url",
+      "qualified_name": "lateWrite.DYNAMIC url",
+      "span": {
+        "end_column": 35,
+        "end_line": 56,
+        "start_column": 19,
+        "start_line": 56
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "init",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "content_hash": "sha256:3d398cf0137dc9966a33a7c8e45fea7024af697617c8b2aa1806d1fff4b438e4",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#loopWrite.DYNAMIC%20url",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC url",
+      "qualified_name": "loopWrite.DYNAMIC url",
+      "span": {
+        "end_column": 25,
+        "end_line": 38,
+        "start_column": 9,
+        "start_line": 38
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "init",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "content_hash": "sha256:3d398cf0137dc9966a33a7c8e45fea7024af697617c8b2aa1806d1fff4b438e4",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#methodWrite.DYNAMIC%20url",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC url",
+      "qualified_name": "methodWrite.DYNAMIC url",
+      "span": {
+        "end_column": 25,
+        "end_line": 20,
+        "start_column": 9,
+        "start_line": 20
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "init",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "content_hash": "sha256:3d398cf0137dc9966a33a7c8e45fea7024af697617c8b2aa1806d1fff4b438e4",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#renamed.DYNAMIC%20url",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC url",
+      "qualified_name": "renamed.DYNAMIC url",
+      "span": {
+        "end_column": 25,
+        "end_line": 14,
+        "start_column": 9,
+        "start_line": 14
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "init",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "wrapper",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "content_hash": "sha256:3d398cf0137dc9966a33a7c8e45fea7024af697617c8b2aa1806d1fff4b438e4",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#twoHolders.DYNAMIC%20url",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC url",
+      "qualified_name": "twoHolders.DYNAMIC url",
+      "span": {
+        "end_column": 25,
+        "end_line": 75,
+        "start_column": 9,
+        "start_line": 75
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "init",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "url",
+        "wrapper": null
+      },
+      "content_hash": "sha256:3d398cf0137dc9966a33a7c8e45fea7024af697617c8b2aa1806d1fff4b438e4",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#unknownKey.DYNAMIC%20url",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC url",
+      "qualified_name": "unknownKey.DYNAMIC url",
+      "span": {
+        "end_column": 25,
+        "end_line": 66,
+        "start_column": 9,
+        "start_line": 66
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "method",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "constant",
+            "status": "dynamic",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "ITEMS",
+        "wrapper": "function:refused.ts#twoHolders"
+      },
+      "content_hash": "sha256:56eead5ace9242443bad7366ab5d343135a9df5b56b903c21898bcc3cac14c48",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#viaTwoHolders.DYNAMIC%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC ITEMS",
+      "qualified_name": "viaTwoHolders.DYNAMIC ITEMS",
+      "span": {
+        "end_column": 80,
+        "end_line": 87,
+        "start_column": 41,
+        "start_line": 87
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "ecosystem": "npm",
+        "name": "express"
+      },
+      "content_hash": "sha256:299aaf2025e1758e1e299eb3a57540c904426ae0b557ed39870875227a95dbcd",
+      "file": ".",
+      "identity": "external:.#npm%3Aexpress",
+      "kind": "external",
+      "level": 1,
+      "name": "express",
+      "qualified_name": "npm:express",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:e947a90a91c7a796350cb8ab3df5fa0f47641c3cfd9d19f321c98b3e00a50f87",
+      "file": "README.md",
+      "identity": "file:README.md#README.md",
+      "kind": "file",
+      "level": 3,
+      "name": "README.md",
+      "qualified_name": "README.md",
+      "span": {
+        "end_column": 0,
+        "end_line": 29,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 3,
+        "unresolved_calls_unknown": 3,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:api.ts#fetchData",
+            "name": "includes",
+            "span": {
+              "end_column": 64,
+              "end_line": 17,
+              "start_column": 7,
+              "start_line": 17
+            }
+          },
+          {
+            "caller": "function:api.ts#fetchData",
+            "name": "toUpperCase",
+            "span": {
+              "end_column": 63,
+              "end_line": 17,
+              "start_column": 43,
+              "start_line": 17
+            }
+          },
+          {
+            "caller": "function:api.ts#fetchData",
+            "name": "text",
+            "span": {
+              "end_column": 24,
+              "end_line": 30,
+              "start_column": 9,
+              "start_line": 30
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:3609486088061c58def31a2caf7ececa79ad4719ea6026d10b39a2b317eea691",
+      "file": "api.ts",
+      "identity": "file:api.ts#api.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "api.ts",
+      "qualified_name": "api.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 48,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:1593e6458eaca847d598f2aa47744e0cfc68d3b9927faea5fe6b8d8082da943b",
+      "file": "backend.ts",
+      "identity": "file:backend.ts#backend.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "backend.ts",
+      "qualified_name": "backend.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 9,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:4db35521fac8d8df6ce16197dd8489288d9603e30644f7a820d61ecd380984bf",
+      "file": "callers.ts",
+      "identity": "file:callers.ts#callers.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "callers.ts",
+      "qualified_name": "callers.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 20,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:3effa424d0e2aa89b4f2457ce69c39e60ed85535cafe5a75b7f2aebf86321ab4",
+      "file": "package.json",
+      "identity": "file:package.json#package.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 11,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:449a6273a6eb639196fea16a8cedacae53f5e527fb167f238db8c12daef39308",
+      "file": "refused.ts",
+      "identity": "file:refused.ts#refused.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "refused.ts",
+      "qualified_name": "refused.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 88,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:0d8fda63ce26b174f656c2523a9404dea88af7684cde41b071b959c3744de2f6",
+      "file": "api.ts",
+      "identity": "function:api.ts#fetchData",
+      "kind": "function",
+      "level": 4,
+      "name": "fetchData",
+      "qualified_name": "fetchData",
+      "span": {
+        "end_column": 1,
+        "end_line": 31,
+        "start_column": 0,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:2daf83626a675726b45bad6df9e486405b2adda2b2133bb0cdbae3625c3cdbc6",
+      "file": "api.ts",
+      "identity": "function:api.ts#getUnauthedData",
+      "kind": "function",
+      "level": 4,
+      "name": "getUnauthedData",
+      "qualified_name": "getUnauthedData",
+      "span": {
+        "end_column": 1,
+        "end_line": 40,
+        "start_column": 0,
+        "start_line": 33
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:a21791f9852ba45810d18c8c48f611bfebbd9edb70f470ce6bc35ef1736a666c",
+      "file": "api.ts",
+      "identity": "function:api.ts#sendPlain",
+      "kind": "function",
+      "level": 4,
+      "name": "sendPlain",
+      "qualified_name": "sendPlain",
+      "span": {
+        "end_column": 1,
+        "end_line": 47,
+        "start_column": 0,
+        "start_line": 43
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:8ea128a4e5ec3377957ad6c92b2dacc12ea81aaae30748e7afe4528d4bc25797",
+      "file": "backend.ts",
+      "identity": "function:backend.ts#handler",
+      "kind": "function",
+      "level": 4,
+      "name": "handler",
+      "qualified_name": "handler",
+      "span": {
+        "end_column": 28,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:8a89e00f32c72ac0f646c76483337bd850ab0117545386322dec24dbd55b97ba",
+      "file": "callers.ts",
+      "identity": "function:callers.ts#constOptions",
+      "kind": "function",
+      "level": 4,
+      "name": "constOptions",
+      "qualified_name": "constOptions",
+      "span": {
+        "end_column": 67,
+        "end_line": 19,
+        "start_column": 0,
+        "start_line": 19
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:925ce4cc8db173b978a8a566f8380639f9f72c0c58f710ac9d292ed1f4271597",
+      "file": "callers.ts",
+      "identity": "function:callers.ts#create",
+      "kind": "function",
+      "level": 4,
+      "name": "create",
+      "qualified_name": "create",
+      "span": {
+        "end_column": 101,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:30f5ed69ef080aecbd321039d398f6586e1d39c35b6e07753bb3f229dab463a0",
+      "file": "callers.ts",
+      "identity": "function:callers.ts#getWithBody",
+      "kind": "function",
+      "level": 4,
+      "name": "getWithBody",
+      "qualified_name": "getWithBody",
+      "span": {
+        "end_column": 78,
+        "end_line": 16,
+        "start_column": 0,
+        "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:749122eac9f86392220208bb2d7e0d20d5c77e24892bd967a8d002146fb3ae2a",
+      "file": "callers.ts",
+      "identity": "function:callers.ts#list",
+      "kind": "function",
+      "level": 4,
+      "name": "list",
+      "qualified_name": "list",
+      "span": {
+        "end_column": 51,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:ec43038206e5198f933f1aa20647618ec2c154cebe1b773db3193c9545d90bf4",
+      "file": "callers.ts",
+      "identity": "function:callers.ts#lower",
+      "kind": "function",
+      "level": 4,
+      "name": "lower",
+      "qualified_name": "lower",
+      "span": {
+        "end_column": 74,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 10
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:c2c3058fff76b980516ddc35d175948b99aa07643e6ff1b57602a382d003ac7e",
+      "file": "callers.ts",
+      "identity": "function:callers.ts#nullMethod",
+      "kind": "function",
+      "level": 4,
+      "name": "nullMethod",
+      "qualified_name": "nullMethod",
+      "span": {
+        "end_column": 82,
+        "end_line": 17,
+        "start_column": 0,
+        "start_line": 17
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:f13ad1221bdefbb3ccb858b2e9ce8f0e5f6561a268e4bcd64ba1878f3f7922cb",
+      "file": "callers.ts",
+      "identity": "function:callers.ts#plain",
+      "kind": "function",
+      "level": 4,
+      "name": "plain",
+      "qualified_name": "plain",
+      "span": {
+        "end_column": 52,
+        "end_line": 14,
+        "start_column": 0,
+        "start_line": 14
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:71089aeab5abb61fc639b70e767998964c96da05d509cb2ed56b66bd1ab6df92",
+      "file": "callers.ts",
+      "identity": "function:callers.ts#plainPatch",
+      "kind": "function",
+      "level": 4,
+      "name": "plainPatch",
+      "qualified_name": "plainPatch",
+      "span": {
+        "end_column": 78,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:1c5344f23f22140b1956e700a3d005bb80e9c576f4d2485c38c33ecbee48477e",
+      "file": "callers.ts",
+      "identity": "function:callers.ts#remove",
+      "kind": "function",
+      "level": 4,
+      "name": "remove",
+      "qualified_name": "remove",
+      "span": {
+        "end_column": 93,
+        "end_line": 9,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:ccf3175311990cf63dba0bdb1532b3995bb36c77bbbdf137fd5f9b0889f76cf8",
+      "file": "callers.ts",
+      "identity": "function:callers.ts#unauthed",
+      "kind": "function",
+      "level": 4,
+      "name": "unauthed",
+      "qualified_name": "unauthed",
+      "span": {
+        "end_column": 61,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:895145d622eb95b19210773ba202ae10736c9c4f1c5ae1f4a177ce4d5c260773",
+      "file": "callers.ts",
+      "identity": "function:callers.ts#unauthedPost",
+      "kind": "function",
+      "level": 4,
+      "name": "unauthedPost",
+      "qualified_name": "unauthedPost",
+      "span": {
+        "end_column": 101,
+        "end_line": 13,
+        "start_column": 0,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:3c9f58bd8a22efd2054b0ccd57e506782b3c7c0ad409608495ec737d793f8012",
+      "file": "callers.ts",
+      "identity": "function:callers.ts#undef",
+      "kind": "function",
+      "level": 4,
+      "name": "undef",
+      "qualified_name": "undef",
+      "span": {
+        "end_column": 75,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:80dcd6422410b156b8d1a19dbbbd8f9b690afb75712d7f52240d22dd7b58a322",
+      "file": "callers.ts",
+      "identity": "function:callers.ts#unknownOptions",
+      "kind": "function",
+      "level": 4,
+      "name": "unknownOptions",
+      "qualified_name": "unknownOptions",
+      "span": {
+        "end_column": 70,
+        "end_line": 18,
+        "start_column": 0,
+        "start_line": 18
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:4cd3eb8aba034a0af6fb14cd1be948f82902b688922f54dfc4d5141535d94c90",
+      "file": "callers.ts",
+      "identity": "function:callers.ts#update",
+      "kind": "function",
+      "level": 4,
+      "name": "update",
+      "qualified_name": "update",
+      "span": {
+        "end_column": 101,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:26321bb91dd68bf22df194dd0dc0ee31f19f0fca78037280fcab993ca2bd5f93",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#bare",
+      "kind": "function",
+      "level": 4,
+      "name": "bare",
+      "qualified_name": "bare",
+      "span": {
+        "end_column": 1,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:9152f1bf25ffc39e34d6ce99d48dbc36be74893f35bbc7acd81d5c5bd3fcae4a",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#closureWrite",
+      "kind": "function",
+      "level": 4,
+      "name": "closureWrite",
+      "qualified_name": "closureWrite",
+      "span": {
+        "end_column": 1,
+        "end_line": 52,
+        "start_column": 0,
+        "start_line": 46
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:42ae7aec7e8b42207bfffe09810313d6f7e873e7a15b6529d865a6645c00d617",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#closureWrite.later",
+      "kind": "function",
+      "level": 4,
+      "name": "later",
+      "qualified_name": "closureWrite.later",
+      "span": {
+        "end_column": 45,
+        "end_line": 49,
+        "start_column": 8,
+        "start_line": 49
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:685542d6c49676e6714dbc3096a58094e0326fd31bd372d47642c3441f7c7011",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#elseWrite",
+      "kind": "function",
+      "level": 4,
+      "name": "elseWrite",
+      "qualified_name": "elseWrite",
+      "span": {
+        "end_column": 1,
+        "end_line": 31,
+        "start_column": 0,
+        "start_line": 22
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:234305b01996274f6ac47149cb99e987ad9d58c9e1e952c8f3b035ed5fbe4c3e",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#escaped",
+      "kind": "function",
+      "level": 4,
+      "name": "escaped",
+      "qualified_name": "escaped",
+      "span": {
+        "end_column": 1,
+        "end_line": 45,
+        "start_column": 0,
+        "start_line": 40
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:238a415525528d294fdd574f8b3240f845748c40f97dd172364edcf9da6efe9b",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#lateWrite",
+      "kind": "function",
+      "level": 4,
+      "name": "lateWrite",
+      "qualified_name": "lateWrite",
+      "span": {
+        "end_column": 1,
+        "end_line": 59,
+        "start_column": 0,
+        "start_line": 53
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:aae551f6975fbc4fb174544cb42bf891147cb8f8102407dec8bf5f869dc23a08",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#log",
+      "kind": "function",
+      "level": 4,
+      "name": "log",
+      "qualified_name": "log",
+      "span": {
+        "end_column": 38,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:0a1028bb0c4fc52c44e8efc95d2371ce6878e3c2ea9099f205c8be1096aebb0f",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#loopWrite",
+      "kind": "function",
+      "level": 4,
+      "name": "loopWrite",
+      "qualified_name": "loopWrite",
+      "span": {
+        "end_column": 1,
+        "end_line": 39,
+        "start_column": 0,
+        "start_line": 32
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:7170677fd8362396844149d36808f308a1062947a8b674f30bd1787f51eac7cf",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#methodWrite",
+      "kind": "function",
+      "level": 4,
+      "name": "methodWrite",
+      "qualified_name": "methodWrite",
+      "span": {
+        "end_column": 1,
+        "end_line": 21,
+        "start_column": 0,
+        "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:78d9c1ba356ec0ccd9cb399b31ebaa420b1cd6754386eedb8ebe33d49725ec17",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#renamed",
+      "kind": "function",
+      "level": 4,
+      "name": "renamed",
+      "qualified_name": "renamed",
+      "span": {
+        "end_column": 1,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:12c9718a7ce736f683ce71bcf3107b2b09a98cde48d3b8bbb3eac1f7cd009b0b",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#twoHolders",
+      "kind": "function",
+      "level": 4,
+      "name": "twoHolders",
+      "qualified_name": "twoHolders",
+      "span": {
+        "end_column": 1,
+        "end_line": 76,
+        "start_column": 0,
+        "start_line": 68
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:6ae79d5a10530c5ce4398efd1ee9192540188408f122d8d9e0bec95037a51da9",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#unknownKey",
+      "kind": "function",
+      "level": 4,
+      "name": "unknownKey",
+      "qualified_name": "unknownKey",
+      "span": {
+        "end_column": 1,
+        "end_line": 67,
+        "start_column": 0,
+        "start_line": 60
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:5d7408d1e0000617e338a60d128e7247ce4725e484ba2197c7a2f79b737f52b3",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#viaBare",
+      "kind": "function",
+      "level": 4,
+      "name": "viaBare",
+      "qualified_name": "viaBare",
+      "span": {
+        "end_column": 69,
+        "end_line": 78,
+        "start_column": 0,
+        "start_line": 78
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:771994d8a7168c1b530296e72c21e9ad1932d023b41dcd26346ee877cbf79e3a",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#viaClosureWrite",
+      "kind": "function",
+      "level": 4,
+      "name": "viaClosureWrite",
+      "qualified_name": "viaClosureWrite",
+      "span": {
+        "end_column": 86,
+        "end_line": 84,
+        "start_column": 0,
+        "start_line": 84
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:1ad5da32d4c15cf1d39bee5504e57142584d47cf2676fb71f6b62c976d399694",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#viaElseWrite",
+      "kind": "function",
+      "level": 4,
+      "name": "viaElseWrite",
+      "qualified_name": "viaElseWrite",
+      "span": {
+        "end_column": 88,
+        "end_line": 81,
+        "start_column": 0,
+        "start_line": 81
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:1ddea1168f6ca3022d9be207e7f95b3d4666ec6c00825f47a32f8c2ddc295549",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#viaEscaped",
+      "kind": "function",
+      "level": 4,
+      "name": "viaEscaped",
+      "qualified_name": "viaEscaped",
+      "span": {
+        "end_column": 74,
+        "end_line": 83,
+        "start_column": 0,
+        "start_line": 83
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:74c62e7072cd670c6b91654e0aab3103fdfc5b1913850c9ee36b519520c37be8",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#viaLateWrite",
+      "kind": "function",
+      "level": 4,
+      "name": "viaLateWrite",
+      "qualified_name": "viaLateWrite",
+      "span": {
+        "end_column": 80,
+        "end_line": 85,
+        "start_column": 0,
+        "start_line": 85
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:c03e1677dc3cf43d34708bb5db5461bfe20dd6bdfd727fef11dade1bfb945139",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#viaLoopWrite",
+      "kind": "function",
+      "level": 4,
+      "name": "viaLoopWrite",
+      "qualified_name": "viaLoopWrite",
+      "span": {
+        "end_column": 78,
+        "end_line": 82,
+        "start_column": 0,
+        "start_line": 82
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:e3e76c919caf5be732dcd8d8b8a49728f3de72bbbcad59d4d240abc25592cde0",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#viaMethodWrite",
+      "kind": "function",
+      "level": 4,
+      "name": "viaMethodWrite",
+      "qualified_name": "viaMethodWrite",
+      "span": {
+        "end_column": 63,
+        "end_line": 80,
+        "start_column": 0,
+        "start_line": 80
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:6acbf7a2fe7518a1a0aafad9178f650fd8281d5ed9f226b3f5317c700edd2425",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#viaRenamed",
+      "kind": "function",
+      "level": 4,
+      "name": "viaRenamed",
+      "qualified_name": "viaRenamed",
+      "span": {
+        "end_column": 75,
+        "end_line": 79,
+        "start_column": 0,
+        "start_line": 79
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:c3b695b0a6ae10db4cc02db0755ac1c2c46e5e92fa831871a20f290c1aecd69d",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#viaTwoHolders",
+      "kind": "function",
+      "level": 4,
+      "name": "viaTwoHolders",
+      "qualified_name": "viaTwoHolders",
+      "span": {
+        "end_column": 83,
+        "end_line": 87,
+        "start_column": 0,
+        "start_line": 87
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:9fdfdf14a650755ef09c7c309be210330c28c016e11a48d61351453146639f7d",
+      "file": "refused.ts",
+      "identity": "function:refused.ts#viaUnknownKey",
+      "kind": "function",
+      "level": 4,
+      "name": "viaUnknownKey",
+      "qualified_name": "viaUnknownKey",
+      "span": {
+        "end_column": 105,
+        "end_line": 86,
+        "start_column": 0,
+        "start_line": 86
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:6664e7a91b3340bc278f45fa76a8ea79dd0f19b16f402efec0ae3a8d77e2271d",
+      "file": "api.ts",
+      "identity": "interface:api.ts#FetchOptions",
+      "kind": "interface",
+      "level": 4,
+      "name": "FetchOptions",
+      "qualified_name": "FetchOptions",
+      "span": {
+        "end_column": 1,
+        "end_line": 9,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "framework": "express",
+        "handler": "function:backend.ts#handler",
+        "handler_inline": false,
+        "method": "DELETE",
+        "middleware": [],
+        "paths": [
+          {
+            "conditional": false,
+            "resolution": "literal",
+            "template": "/t125-do-items"
+          }
+        ],
+        "pattern": "/t125-do-items",
+        "shape": {
+          "body": {
+            "items": [],
+            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+            "state": "not_read"
+          },
+          "cookie": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "follow": {
+            "chains": [],
+            "depth_limit": 6
+          },
+          "header": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "models": [],
+          "path": {
+            "evidence": {
+              "chain": [],
+              "confidence": 1,
+              "file": "backend.ts",
+              "kind": "fact",
+              "line": 8,
+              "rule": "SH-E2"
+            },
+            "items": [],
+            "state": "provably_none"
+          },
+          "query": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "responses": {
+            "items": [],
+            "reason": "the handler does not use a response parameter in a read form",
+            "state": "not_read"
+          },
+          "security": {
+            "items": [],
+            "state": "not_read"
+          },
+          "security_schemes": [],
+          "version": 1
+        }
+      },
+      "content_hash": "sha256:d247f9ef4089375531630788038c95abd99ee2f89bef393a35e4977daf2384a2",
+      "file": "backend.ts",
+      "identity": "route:backend.ts#DELETE%20%2Ft125-do-items",
+      "kind": "route",
+      "level": 4,
+      "name": "DELETE /t125-do-items",
+      "qualified_name": "DELETE /t125-do-items",
+      "span": {
+        "end_column": 37,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "framework": "express",
+        "handler": "function:backend.ts#handler",
+        "handler_inline": false,
+        "method": "GET",
+        "middleware": [],
+        "paths": [
+          {
+            "conditional": false,
+            "resolution": "literal",
+            "template": "/t125-do-items"
+          }
+        ],
+        "pattern": "/t125-do-items",
+        "shape": {
+          "body": {
+            "items": [],
+            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+            "state": "not_read"
+          },
+          "cookie": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "follow": {
+            "chains": [],
+            "depth_limit": 6
+          },
+          "header": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "models": [],
+          "path": {
+            "evidence": {
+              "chain": [],
+              "confidence": 1,
+              "file": "backend.ts",
+              "kind": "fact",
+              "line": 4,
+              "rule": "SH-E2"
+            },
+            "items": [],
+            "state": "provably_none"
+          },
+          "query": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "responses": {
+            "items": [],
+            "reason": "the handler does not use a response parameter in a read form",
+            "state": "not_read"
+          },
+          "security": {
+            "items": [],
+            "state": "not_read"
+          },
+          "security_schemes": [],
+          "version": 1
+        }
+      },
+      "content_hash": "sha256:33421e0a93d361d1d84031153e8f1923b2e108e4d339bc46884ee7a1c4c61e41",
+      "file": "backend.ts",
+      "identity": "route:backend.ts#GET%20%2Ft125-do-items",
+      "kind": "route",
+      "level": 4,
+      "name": "GET /t125-do-items",
+      "qualified_name": "GET /t125-do-items",
+      "span": {
+        "end_column": 34,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "framework": "express",
+        "handler": "function:backend.ts#handler",
+        "handler_inline": false,
+        "method": "PATCH",
+        "middleware": [],
+        "paths": [
+          {
+            "conditional": false,
+            "resolution": "literal",
+            "template": "/t125-do-items"
+          }
+        ],
+        "pattern": "/t125-do-items",
+        "shape": {
+          "body": {
+            "items": [],
+            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+            "state": "not_read"
+          },
+          "cookie": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "follow": {
+            "chains": [],
+            "depth_limit": 6
+          },
+          "header": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "models": [],
+          "path": {
+            "evidence": {
+              "chain": [],
+              "confidence": 1,
+              "file": "backend.ts",
+              "kind": "fact",
+              "line": 7,
+              "rule": "SH-E2"
+            },
+            "items": [],
+            "state": "provably_none"
+          },
+          "query": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "responses": {
+            "items": [],
+            "reason": "the handler does not use a response parameter in a read form",
+            "state": "not_read"
+          },
+          "security": {
+            "items": [],
+            "state": "not_read"
+          },
+          "security_schemes": [],
+          "version": 1
+        }
+      },
+      "content_hash": "sha256:45faad6d366ef038f483eb4e700726b0c8aa672b78697d40c71c339f94752f90",
+      "file": "backend.ts",
+      "identity": "route:backend.ts#PATCH%20%2Ft125-do-items",
+      "kind": "route",
+      "level": 4,
+      "name": "PATCH /t125-do-items",
+      "qualified_name": "PATCH /t125-do-items",
+      "span": {
+        "end_column": 36,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "framework": "express",
+        "handler": "function:backend.ts#handler",
+        "handler_inline": false,
+        "method": "POST",
+        "middleware": [],
+        "paths": [
+          {
+            "conditional": false,
+            "resolution": "literal",
+            "template": "/t125-do-items"
+          }
+        ],
+        "pattern": "/t125-do-items",
+        "shape": {
+          "body": {
+            "items": [],
+            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+            "state": "not_read"
+          },
+          "cookie": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "follow": {
+            "chains": [],
+            "depth_limit": 6
+          },
+          "header": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "models": [],
+          "path": {
+            "evidence": {
+              "chain": [],
+              "confidence": 1,
+              "file": "backend.ts",
+              "kind": "fact",
+              "line": 5,
+              "rule": "SH-E2"
+            },
+            "items": [],
+            "state": "provably_none"
+          },
+          "query": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "responses": {
+            "items": [],
+            "reason": "the handler does not use a response parameter in a read form",
+            "state": "not_read"
+          },
+          "security": {
+            "items": [],
+            "state": "not_read"
+          },
+          "security_schemes": [],
+          "version": 1
+        }
+      },
+      "content_hash": "sha256:76aba10a84486dd81aa1ff78f582307cbb27804403146fc11f4a89ad4d5c9517",
+      "file": "backend.ts",
+      "identity": "route:backend.ts#POST%20%2Ft125-do-items",
+      "kind": "route",
+      "level": 4,
+      "name": "POST /t125-do-items",
+      "qualified_name": "POST /t125-do-items",
+      "span": {
+        "end_column": 35,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "framework": "express",
+        "handler": "function:backend.ts#handler",
+        "handler_inline": false,
+        "method": "PUT",
+        "middleware": [],
+        "paths": [
+          {
+            "conditional": false,
+            "resolution": "literal",
+            "template": "/t125-do-items"
+          }
+        ],
+        "pattern": "/t125-do-items",
+        "shape": {
+          "body": {
+            "items": [],
+            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+            "state": "not_read"
+          },
+          "cookie": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "follow": {
+            "chains": [],
+            "depth_limit": 6
+          },
+          "header": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "models": [],
+          "path": {
+            "evidence": {
+              "chain": [],
+              "confidence": 1,
+              "file": "backend.ts",
+              "kind": "fact",
+              "line": 6,
+              "rule": "SH-E2"
+            },
+            "items": [],
+            "state": "provably_none"
+          },
+          "query": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "responses": {
+            "items": [],
+            "reason": "the handler does not use a response parameter in a read form",
+            "state": "not_read"
+          },
+          "security": {
+            "items": [],
+            "state": "not_read"
+          },
+          "security_schemes": [],
+          "version": 1
+        }
+      },
+      "content_hash": "sha256:474b3f3a63af4cac39ef8c8990ca2885913246ec96136e8b65a7db12e0f11688",
+      "file": "backend.ts",
+      "identity": "route:backend.ts#PUT%20%2Ft125-do-items",
+      "kind": "route",
+      "level": 4,
+      "name": "PUT /t125-do-items",
+      "qualified_name": "PUT /t125-do-items",
+      "span": {
+        "end_column": 34,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:1540ed8200be794b3aaa8a7aa3220702a857559b507609e69237d8f272931ca0",
+      "file": "api.ts",
+      "identity": "variable:api.ts#CSRF_HEADER",
+      "kind": "variable",
+      "level": 4,
+      "name": "CSRF_HEADER",
+      "qualified_name": "CSRF_HEADER",
+      "span": {
+        "end_column": 40,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    }
+  ]
+}

@@ -59,6 +59,9 @@ func (r *Resolver) List(folders ...string) ([]Store, error) {
 	if f.DefaultDir != "" {
 		dirs = append(dirs, f.DefaultDir)
 	}
+	if r.Portable != "" {
+		dirs = append(dirs, filepath.Join(r.Portable, StoresDirName))
+	}
 	if r.DataDir != "" {
 		dirs = append(dirs, filepath.Join(r.DataDir, "graphvein", "stores"))
 	}

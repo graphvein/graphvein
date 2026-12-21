@@ -9,6 +9,107 @@ Unreleased.
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-22
+
+### Added
+
+- Documentation examples as their own scope: client calls in a root
+  `docs/` or `doc/`, Docusaurus `versioned_docs/version-*` or a root
+  `website/docs/` are labelled documentation examples (ADR 0109). The API
+  view and the MCP answers count production code and say how many
+  documentation callers they leave out; "Include docs examples" (`docs=1`)
+  and the MCP scope `with_documentation` add them back; a documentation
+  caller in the full list carries a `docs` badge. New `graphvein.yaml`
+  keys `docs.include` and `docs.exclude`. Matching is unchanged. langflow:
+  898 of 1,167 client calls are documentation examples; production 269
+  calls, 170 linked.
+- SQLAlchemy models (ADR 0110): declarative classes, Flask-SQLAlchemy 3.1
+  `db.Model`, mixins, inheritance, Core tables, `__table_args__`,
+  `functools.partial` column aliases and the audited
+  `flask_login.UserMixin` and `generic_repr`, at SQLAlchemy 2.0 and 2.1,
+  with per-dialect types, server defaults and nullability (an optional
+  primary key is nullable on SQLite, not null on Postgres; the schema grid
+  shows both). Code-to-table links for SQLAlchemy classes, with eager
+  loading listed as candidates. Compared with SQLAlchemy's own catalogue
+  at 2.0.59 and 2.1.10 on the test models, no disagreement. polar
+  `server/`: 124 tables, 1,530 columns, 261 foreign keys.
+- Next.js `NEXT_PUBLIC_*` path values from the app's committed env files,
+  in the files `next build` compiles, refused where a build place sets
+  the variable (rows NE-1 to NE-3, ADR 0112); checked against `next
+  build` 16.2.10 and 15.5.29. Links under NE-V1 carry the checked band
+  (0.9), a value from a local file 0.3.
+- Fetch wrappers whose init object comes from `const { method, ... } =
+  options` (rows DO-1 to DO-4). owncast: client calls 213 to 274, linked
+  production calls 25 to 68; the 43 new links judged correct by an
+  outside reviewer.
+- Go: a gin engine on the `DefaultServeMux`, whose other registrations
+  are the module's and the audited standard library patterns (GR-C7,
+  assumption GR-V7); `(router, error)` factories whose callers check the
+  error (GR-V8); routers in struct fields, per owner (GR-F1 to GR-F3,
+  GR-V9); cobra command tables read element by element (ECB-K4) and
+  command names no longer refused by unrelated stores; Go client wrappers
+  over a `*url.URL` field (OB-GO5), their base unplaced. ollama: 122 of
+  159 routes with a full path (82 of 160 before), 19 CLI commands (0
+  before), 74 Go client calls (49 before).
+- Express router factories, awaited or async (rows EF-1 to EF-5), and
+  FastAPI registrations on a helper's parameter (FP-1); every other
+  FastAPI registration Graphvein cannot read, and every websocket route,
+  is listed on "What Graphvein couldn't read" (`registrations_not_stored`).
+- Frameworks found, not read, from `pom.xml`, `build.gradle(.kts)` and
+  `composer.json` (Spring, Hibernate, Jersey, Micronaut, Quarkus, Symfony,
+  Laravel, Doctrine and others); a manifest with declarations Graphvein
+  does not read is "read in part".
+- Outgoing calls: a declared `clients.env_bases` value with an http(s)
+  host places a server-side call by host and port (row SI-D4);
+  `skaffold.yaml` artifacts and `docker build` lines of committed scripts
+  and Makefiles join an image to its folder (KS-19 to KS-21). 9 links of
+  this kind on a public demo judged correct: limited band, 0.6.
+- MCP: `unresolved` takes a file filter; `index` names the run's commit;
+  paged answers name the list they page; answers name the frameworks
+  found, not read, that they do not cover.
+- Portable copy: a `graphvein-data` folder beside the program holds the
+  settings and new indexes, with same-drive paths stored relative;
+  `graphvein store portable on|off` and Settings, Storage move the
+  indexes after a preview (ADR 0093 Revision 1).
+
+### Changed
+
+- "Help Graphvein read more": server-side calls already placed by
+  deployment files are not asked about (langflow 26 questions to 23);
+  only answers that place a call are offered, with their gain; a
+  declaration that places nothing says why; previews use the index's own
+  rules; Go and Rust environment reads name their variables.
+- A generic editor icon for editors without a logo; a timed-out status
+  request says Graphvein is still working.
+- The extractor version is `extractors-70`: the first index after
+  upgrading parses every file again and rebuilds the caches.
+- SQLAlchemy moved from "found, not read" to read; Alembic stays found,
+  not read.
+
+### Fixed
+
+- Express: an async router factory used without `await`, and a
+  generator, gave paths Express never serves (it throws at `use`); a
+  registration added outside a factory's body to one call's router was
+  stored on every call's router.
+- FastAPI: a registration, include or mount through a name rebound later
+  in its scope used the name's last object.
+- Go: a `ServeMux` path is refused when a sibling may match it with a
+  trailing slash added (the mux redirects).
+- SQLModel: an index or unique constraint with a dialect predicate
+  (`postgresql_where=`) was claimed as a plain index.
+
+### Known limits
+
+- Alembic migrations are found, not read.
+- Routes in documentation folders are not labelled, and the architecture
+  view counts documentation calls.
+- Paths and links resting on GR-V7, GR-V8 or GR-V9 are not yet checked on
+  real code; mattermost's main API tree stays unmounted.
+- LibreChat's wrapper calls and `~` alias are not read.
+- Memory against v0.4.1, one pair per repository: within -1% and +5% on
+  first indexes, polar's re-index +8% memory and +12% time.
+
 ## [0.4.1] - 2026-12-15
 
 ### Added
@@ -780,7 +881,9 @@ Unreleased.
   by platform, so they are compared exactly only on the platform they were
   generated on, and as inclusions elsewhere. Indexing is unchanged.
 
-[Unreleased]: https://github.com/graphvein/graphvein/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/graphvein/graphvein/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/graphvein/graphvein/releases/tag/v0.4.2
+[0.4.1]: https://github.com/graphvein/graphvein/releases/tag/v0.4.1
 [0.4.0]: https://github.com/graphvein/graphvein/releases/tag/v0.4.0
 [0.3.1]: https://github.com/graphvein/graphvein/releases/tag/v0.3.1
 [0.3.0]: https://github.com/graphvein/graphvein/releases/tag/v0.3.0

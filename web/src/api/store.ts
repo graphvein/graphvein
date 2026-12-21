@@ -12,6 +12,45 @@ export const STORE_PATH = "/api/v0/store";
 export const STORE_CHECK_PATH = "/api/v0/store/check";
 export const STORE_MOVE_PATH = "/api/v0/store/move";
 export const STORE_DEFAULT_PATH = "/api/v0/store/default";
+export const STORE_PORTABLE_PATH = "/api/v0/store/portable";
+
+/** DataFolder is "Graphvein's data folder" (WS-82): the folder in use,
+ * whether this copy is portable (a graphvein-data folder beside the
+ * program), that folder's place either way, the drive whose paths are
+ * stored relative to it, and whether the switch can be checked here. */
+export interface DataFolder {
+  path: string | null;
+  portable: boolean;
+  portable_path: string | null;
+  volume: string | null;
+  switchable: boolean;
+  reason: string | null;
+  error: string | null;
+}
+
+/** PortablePlan is a ready portable switch (WS-83). */
+export interface PortablePlan {
+  on: boolean;
+  from: string;
+  to: string;
+  entries: number;
+  moves: { folder: string; from: string; to: string; size: number }[];
+  stays: { folder: string; path: string; size: number }[];
+  relative: number;
+  volume: string | null;
+  bytes: number;
+  /** free is the space left where the indexes go; null when unknown. */
+  free: number | null;
+}
+
+/** PortableResult is the answer of POST /api/v0/store/portable. */
+export interface PortableResult {
+  portable: boolean;
+  data_folder: DataFolder | null;
+  moved: number;
+  remaining: string[];
+  warning: string | null;
+}
 
 /** StoreDoc says where one folder's index is or will be kept (WS-73,
  * WS-77): the SQLite file, or Postgres named by its variable, never the
@@ -57,6 +96,9 @@ export interface StoreEntry {
 
 /** StoreSettings is GET /api/v0/store. */
 export interface StoreSettings {
+  /** data_folder is null in an answer of a server without portable
+   * mode. */
+  data_folder: DataFolder | null;
   team_mode: { env: string; set: boolean };
   sqlite_path: { env: string; set: boolean; entry: string | null };
   default_dir: {
@@ -99,6 +141,7 @@ export interface StoreCheck {
     to: string;
     to_platform: boolean;
   } | null;
+  portable: PortablePlan | null;
   confirm: string | null;
   command: string | null;
 }
@@ -240,6 +283,74 @@ function refusal(v: unknown): StoreRefusal | null {
   };
 }
 
+/** parseDataFolder checks data_folder; null when absent. */
+export function parseDataFolder(v: unknown): DataFolder | null {
+  if (v === null || v === undefined) return null;
+  const o = object(v, "data_folder");
+  return {
+    path: strOrNull(o, "path", "data_folder"),
+    portable: bool(o, "portable", "data_folder"),
+    portable_path: strOrNull(o, "portable_path", "data_folder"),
+    volume: strOrNull(o, "volume", "data_folder"),
+    switchable: bool(o, "switchable", "data_folder"),
+    reason: strOrNull(o, "reason", "data_folder"),
+    error: strOrNull(o, "error", "data_folder"),
+  };
+}
+
+function parsePortablePlan(v: unknown): PortablePlan | null {
+  if (v === null || v === undefined) return null;
+  const p = "portable";
+  const o = object(v, p);
+  const list = (key: string): Obj[] => {
+    const l = o[key];
+    if (!Array.isArray(l))
+      throw new StoreFormatError(`${p}.${key} is not a list`);
+    return l.map((x, i) => object(x, `${p}.${key}[${String(i)}]`));
+  };
+  const free = o.free;
+  if (
+    free !== null &&
+    free !== undefined &&
+    (typeof free !== "number" || free < 0)
+  )
+    throw new StoreFormatError(`${p}.free is not a size`);
+  return {
+    on: bool(o, "on", p),
+    from: str(o, "from", p),
+    to: str(o, "to", p),
+    entries: count(o, "entries", p),
+    moves: list("moves").map((m) => ({
+      folder: str(m, "folder", p),
+      from: str(m, "from", p),
+      to: str(m, "to", p),
+      size: count(m, "size", p),
+    })),
+    stays: list("stays").map((m) => ({
+      folder: str(m, "folder", p),
+      path: str(m, "path", p),
+      size: count(m, "size", p),
+    })),
+    relative: count(o, "relative", p),
+    volume: strOrNull(o, "volume", p),
+    bytes: count(o, "bytes", p),
+    free: typeof free === "number" ? free : null,
+  };
+}
+
+/** parsePortableResult checks a decoded store/portable answer. */
+export function parsePortableResult(v: unknown): PortableResult {
+  const o = object(v, "portable");
+  version(o);
+  return {
+    portable: bool(o, "portable", "portable"),
+    data_folder: parseDataFolder(o.data_folder),
+    moved: count(o, "moved", "portable"),
+    remaining: strings(o, "remaining", "portable"),
+    warning: strOrNull(o, "warning", "portable"),
+  };
+}
+
 /** parseStoreSettings checks a decoded GET /api/v0/store body. */
 export function parseStoreSettings(v: unknown): StoreSettings {
   const o = object(v, "store");
@@ -250,6 +361,7 @@ export function parseStoreSettings(v: unknown): StoreSettings {
   if (!Array.isArray(o.entries))
     throw new StoreFormatError("entries is not a list");
   return {
+    data_folder: parseDataFolder(o.data_folder),
     team_mode: {
       env: str(team, "env", "team_mode"),
       set: bool(team, "set", "team_mode"),
@@ -319,6 +431,7 @@ export function parseStoreCheck(v: unknown): StoreCheck {
     refusal: refusal(o.refusal),
     move,
     default_dir: dd,
+    portable: parsePortablePlan(o.portable),
     confirm: strOrNull(o, "confirm", "check"),
     command: strOrNull(o, "command", "check"),
   };
@@ -388,6 +501,12 @@ export interface StoreClient {
     confirm: string,
     token: string,
   ) => Promise<StoreSettings["default_dir"]>;
+  checkPortable: (on: boolean, token: string) => Promise<StoreCheck>;
+  switchPortable: (
+    on: boolean,
+    confirm: string,
+    token: string,
+  ) => Promise<PortableResult>;
 }
 
 const TOKEN_HEADER = "X-Graphvein-Token";
@@ -437,6 +556,25 @@ export const httpStoreClient: StoreClient = {
         headers: { [TOKEN_HEADER]: token },
       }),
     ),
+  checkPortable: async (on, token) =>
+    typed(
+      parseStoreCheck,
+      await fetchJSON(STORE_CHECK_PATH, {
+        method: "POST",
+        body: { portable: on },
+        headers: { [TOKEN_HEADER]: token },
+      }),
+    ),
+  switchPortable: async (on, confirm, token) =>
+    typed(
+      parsePortableResult,
+      await fetchJSON(STORE_PORTABLE_PATH, {
+        method: "POST",
+        body: { portable: on, confirm },
+        headers: { [TOKEN_HEADER]: token },
+        timeoutMs: 1_800_000,
+      }),
+    ),
 };
 
 /** storePlaceWords words a store's place as the chip shows it: where it
@@ -469,6 +607,7 @@ export function formatBytes(n: number): string {
 /** dirSourceWords is the chip of the folder new indexes go to. */
 export function dirSourceWords(source: string | null): string {
   if (source === "platform") return "Built-in default";
+  if (source === "portable") return "default · portable";
   if (source === "env") return "environment";
   if (source === "stores_file") return "stores.yaml";
   return source ?? "not known";

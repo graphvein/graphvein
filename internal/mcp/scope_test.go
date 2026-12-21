@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -37,12 +38,12 @@ func TestWalkScope(t *testing.T) {
 
 	s := &Server{opt: Options{Root: root, Repository: "r"}}
 	w := &walkScope{s: s, scope: "production", rules: map[string]testscope.Rules{}, test: map[string]bool{}}
-	if err := w.classify([]any{helper, call, prod, plain}); err != nil {
+	if err := w.classify(context.Background(), []any{helper, call, prod, plain}); err != nil {
 		t.Fatal(err)
 	}
 	target := nodeKey("", "function:src/a.ts#target")
 	for id, want := range map[string]bool{"function:e2e/helper.ts#helper": true, "client_call:src/b.ts#c": true, "function:src/main.ts#main": false, "function:src/c.ts#plain": false} {
-		if got := w.hidden("", id); got != want {
+		if got := w.hidden("", id, 0); got != want {
 			t.Errorf("hidden(%s) = %v, want %v", id, got, want)
 		}
 	}
@@ -53,7 +54,7 @@ func TestWalkScope(t *testing.T) {
 		t.Error("via_test_code must not count the result itself or the target")
 	}
 	all := &walkScope{s: s, scope: "all", test: w.test}
-	if all.hidden("", "function:e2e/helper.ts#helper") {
+	if all.hidden("", "function:e2e/helper.ts#helper", 0) {
 		t.Error("scope all hides nothing")
 	}
 	e := newEnvelope("callers")
@@ -79,10 +80,10 @@ func TestWalkScope(t *testing.T) {
 	pw := &walkScope{s: &Server{opt: Options{Project: project}}, scope: "production", rules: map[string]testscope.Rules{}, test: map[string]bool{}}
 	member := node("function:e2e/helper.ts#helper", "e2e/helper.ts", nil)
 	member["node"].(map[string]any)["repository"] = "m"
-	if err := pw.classify([]any{member}); err != nil {
+	if err := pw.classify(context.Background(), []any{member}); err != nil {
 		t.Fatal(err)
 	}
-	if pw.hidden("m", "function:e2e/helper.ts#helper") {
+	if pw.hidden("m", "function:e2e/helper.ts#helper", 0) {
 		t.Error("a member without a checkout has no graphvein.yaml rules: e2e/ is not test code by the built-in names")
 	}
 	if _, err := walkScopeParam("test"); err == nil {

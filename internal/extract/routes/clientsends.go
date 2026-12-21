@@ -22,7 +22,7 @@ import (
 // client_call nodes whose sent keys are proven. A call that is not read
 // is left unchanged; a value the attribute check refuses is not stored.
 func LinkClientSends(nodes []contract.Node, files map[string]facts.Facts, modules *typescript.ModuleResolver) []contract.Diagnostic {
-	r := &resolver{files: files, objects: map[string]string{}, objectFiles: map[string]string{}, modules: modules}
+	r := &resolver{files: files, objects: map[string]string{}, objectFiles: map[string]string{}, objectScopes: map[string]int{}, modules: modules}
 	sr := &schemaReader{r: r, models: newModelSet()}
 	sites := map[string]facts.ClientCall{}
 	for file, f := range files {

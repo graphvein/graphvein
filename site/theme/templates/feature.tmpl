@@ -24,7 +24,7 @@
       <ul>{{range .Points}}<li>{{.}}</li>{{end}}</ul>
       {{- end}}
       {{- range .Shots}}
-      {{nocheck}}<figure class="shot">{{template "zoom" .}}<figcaption>{{.Caption}}</figcaption></figure>{{endcheck}}
+      {{nocheck}}<figure class="shot">{{template "zoom" .}}<figcaption>{{.Caption}}{{with .Note}}<span class="shot-note">{{.}}</span>{{end}}</figcaption></figure>{{endcheck}}
       {{- end}}
       {{- with .Transcript}}
       {{template "term" .}}

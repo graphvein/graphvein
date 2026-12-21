@@ -350,7 +350,7 @@
         ],
         "assumption_texts": [
           "the environment variable `STOCK_URL` names Kubernetes Service `stock` as `k8s/app.yaml` configures it, served by the Deployment built from `inventory`",
-          "the image `shop/inventory:1.0` that Kubernetes workload `Deployment/inventory` runs is the one Compose builds from `inventory`",
+          "the image `shop/inventory:1.0` that Kubernetes workload `Deployment/inventory` runs is the one `compose.yml` builds from `inventory`",
           "the caller runs in the namespace of Kubernetes Service `stock` (`shop`), so its bare name resolves to it"
         ],
         "endpoint": "inventory",
@@ -397,7 +397,7 @@
           "SI-V17"
         ],
         "assumption_texts": [
-          "the image `shop/inventory:1.0` that Kubernetes workload `Deployment/inventory` runs is the one Compose builds from `inventory`"
+          "the image `shop/inventory:1.0` that Kubernetes workload `Deployment/inventory` runs is the one `compose.yml` builds from `inventory`"
         ],
         "endpoint": "inventory",
         "identity": "kubernetes_host",

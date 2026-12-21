@@ -57,6 +57,9 @@ type object struct {
 	Kind      string  `json:"kind"`
 	Root      bool    `json:"root"`
 	Served    []serve `json:"served"`
+	// Library are a DefaultServeMux's audited standard library
+	// patterns (T126).
+	Library []string `json:"library"`
 }
 
 type serve struct {
@@ -486,6 +489,32 @@ func chiOracle(g graph) result {
 // router's listing is compared with the chains claimed from the mux root,
 // and the chains are dispatched through the mux (checkDispatch).
 func chiHops(res *result, g graph, t *tree, roots map[string]http.Handler, alias map[string]string) {
+	muxHops(res, g, "muxchi", func(id string) (http.Handler, map[[2]string]string, error) {
+		subs := t.reals(id)
+		if len(subs) != 1 {
+			return nil, nil, fmt.Errorf("%d routers", len(subs))
+		}
+		router := subs[0].(*chi.Mux)
+		listed := map[[2]string]string{}
+		err := chi.Walk(router, func(method, route string, h http.Handler, _ ...func(http.Handler) http.Handler) error {
+			listWalk(listed, [2]string{method, route}, answer(h))
+			return nil
+		})
+		return router, listed, err
+	}, "chi", roots, alias)
+}
+
+// muxHops rebuilds the ServeMux -> router hops of one kind (row GR-C7:
+// muxchi, and since T126 muxgin): each net/http root mux whose "/"
+// pattern holds such a router, directly or through a forwarding closure,
+// is a real ServeMux with its other registrations (tag handlers), its
+// compositions (a stub answering "gv-mux-child"), a DefaultServeMux's
+// library patterns ("gv-library", T126) and at "/" a closure answering
+// its shadow cases itself ("gv-closure-case") and serving the real router
+// otherwise. The router's listing is compared with the chains claimed
+// from the mux root, and the chains are dispatched through the mux
+// (checkDispatch).
+func muxHops(res *result, g graph, kind string, real func(id string) (http.Handler, map[[2]string]string, error), framework string, roots map[string]http.Handler, alias map[string]string) {
 	objects := map[string]object{}
 	for _, o := range g.Objects {
 		objects[o.ID] = o
@@ -519,7 +548,7 @@ func chiHops(res *result, g graph, t *tree, roots map[string]http.Handler, alias
 	}
 	var hops []edge
 	for _, e := range g.Edges {
-		if e.Kind == "muxchi" && e.Blocked == "" {
+		if e.Kind == kind && e.Blocked == "" {
 			hops = append(hops, e)
 		}
 	}
@@ -556,13 +585,21 @@ func chiHops(res *result, g graph, t *tree, roots map[string]http.Handler, alias
 			}
 		}
 	}
-	for _, e := range hops {
-		subs := t.reals(e.Child)
-		if len(subs) != 1 {
-			res.fail("chi hop %s -> %s: %d routers", e.Parent, e.Child, len(subs))
+	for _, o := range g.Objects {
+		if len(o.Library) == 0 || !hopRoots[o.ID] {
 			continue
 		}
-		router := subs[0].(*chi.Mux)
+		m := mux(o.ID)
+		for _, p := range o.Library {
+			protect(res, "library "+p, func() { m.Handle(p, tagHandler("gv-library")) })
+		}
+	}
+	for _, e := range hops {
+		router, listed, err := real(e.Child)
+		if err != nil {
+			res.fail("%s hop %s -> %s: %v", framework, e.Parent, e.Child, err)
+			continue
+		}
 		shadows := map[string]bool{}
 		for _, sh := range e.Shadows {
 			shadows[sh] = true
@@ -576,17 +613,10 @@ func chiHops(res *result, g graph, t *tree, roots map[string]http.Handler, alias
 		})
 		for _, root := range up(e.Parent, map[string]bool{}) {
 			m := mux(root)
-			protect(res, "chi hop "+e.Outer, func() { m.Handle(e.Outer, closure) })
+			protect(res, framework+" hop "+e.Outer, func() { m.Handle(e.Outer, closure) })
 			roots[root] = m
 			res.roots++
-			listed := map[[2]string]string{}
-			if err := chi.Walk(router, func(method, route string, h http.Handler, _ ...func(http.Handler) http.Handler) error {
-				listWalk(listed, [2]string{method, route}, answer(h))
-				return nil
-			}); err != nil {
-				res.fail("hop root %s: chi.Walk: %v", root, err)
-			}
-			listingCheck(res, root, g, "chi", listed, alias)
+			listingCheck(res, root, g, framework, listed, alias)
 		}
 	}
 }
@@ -694,12 +724,42 @@ func ginOracle(g graph) result {
 		}
 		listingCheck(&res, o.ID, g, "gin", listed, alias)
 	}
+	muxHops(&res, g, "muxgin", func(id string) (http.Handler, map[[2]string]string, error) {
+		t.reals(id)
+		e := engines[id]
+		if e == nil {
+			return nil, nil, fmt.Errorf("engine %s was not rebuilt", id)
+		}
+		return e, ginListing(e, id, staticAt), nil
+	}, "gin", roots, alias)
 	for _, r := range g.Registrations {
 		if r.Framework == "gin" {
 			checkDispatch(&res, "gin", r, roots, alias)
 		}
 	}
 	return res
+}
+
+// ginListing lists a gin engine's routes with the tag each answers (the
+// static registration of a path whose handler answers none).
+func ginListing(e *gin.Engine, id string, staticAt map[[3]string]string) map[[2]string]string {
+	listed := map[[2]string]string{}
+	for _, ri := range e.Routes() {
+		w := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(w)
+		c.Request = httptest.NewRequest(http.MethodGet, "http://example.org/", nil)
+		tag := ""
+		func() {
+			defer func() { _ = recover() }()
+			ri.HandlerFunc(c)
+			tag = w.Header().Get(routeHeader)
+		}()
+		if tag == "" {
+			tag = staticAt[[3]string{id, ri.Method, ri.Path}]
+		}
+		listed[[2]string{ri.Method, ri.Path}] = tag
+	}
+	return listed
 }
 
 // duplicates maps each registration that repeats an earlier one of the

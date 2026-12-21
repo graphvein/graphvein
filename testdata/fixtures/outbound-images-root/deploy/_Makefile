@@ -1,0 +1,5 @@
+.ONESHELL:
+.PHONY: images
+images:
+	cd ../search
+	docker build -t shopco/search:latest .

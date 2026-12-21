@@ -100,7 +100,7 @@ const EXPLANATION: Record<Gap["category"], string> = {
 
 /** In production scope test calls are not callers (docs/cli/serve.md). */
 const NEVER_PRODUCTION =
-  "No production client call is linked to these (test calls are excluded; turn on Include tests to see them). Unresolved calls may still reach them; they may also be used by clients that are not indexed, or be dead code.";
+  "No production client call is linked to these (test calls and documentation examples are excluded; turn on Include tests or Include docs examples to see them). Unresolved calls may still reach them; they may also be used by clients that are not indexed, or be dead code.";
 
 /** NEVER_PROJECT explains the never-called list under serve --project. */
 const NEVER_PROJECT =

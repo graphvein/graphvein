@@ -1,0 +1,4878 @@
+{
+  "diagnostics": [
+    {
+      "code": "unresolved_calls",
+      "file": "app/pages/index.jsx",
+      "message": "12 calls could not be resolved without a type checker (external=12, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "app/utils/unbuilt.js",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "nextjs_config_unread",
+      "file": "cfgfunc/next.config.js",
+      "message": "not a literal value: basePath, trailingSlash, pageExtensions",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "nextjs_rewrites_unread",
+      "file": "cfgfunc/next.config.js",
+      "message": "rewrites are not a literal list of source and destination strings; they are not applied (assumption NX-V1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "cfgfunc/next.config.js",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "cfgfunc/pages/index.jsx",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "nextjs_config_unread",
+      "file": "cfgphase/next.config.js",
+      "message": "not a literal value: basePath, trailingSlash, pageExtensions",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "nextjs_rewrites_unread",
+      "file": "cfgphase/next.config.js",
+      "message": "rewrites are not a literal list of source and destination strings; they are not applied (assumption NX-V1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "ts_structure_unread",
+      "file": "cfgphase/next.config.js",
+      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "cfgphase/pages/index.jsx",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "nextjs_config_unread",
+      "file": "cfgrequire/next.config.js",
+      "message": "not a literal value: basePath, trailingSlash, pageExtensions",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "nextjs_rewrites_unread",
+      "file": "cfgrequire/next.config.js",
+      "message": "rewrites are not a literal list of source and destination strings; they are not applied (assumption NX-V1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "ts_structure_unread",
+      "file": "cfgrequire/next.config.js",
+      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "cfgrequire/pages/index.jsx",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "nextjs_config_unread",
+      "file": "cfgspread/next.config.mjs",
+      "message": "not a literal value: basePath, trailingSlash, pageExtensions",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "nextjs_rewrites_unread",
+      "file": "cfgspread/next.config.mjs",
+      "message": "rewrites are not a literal list of source and destination strings; they are not applied (assumption NX-V1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "cfgspread/pages/index.jsx",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "symlink",
+      "file": "envlink/.env.production",
+      "message": "symlink is not followed",
+      "severity": "warning",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "envlink/pages/index.jsx",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "envuncommitted/pages/index.jsx",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "refused/pages/index.jsx",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    }
+  ],
+  "edges": [
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 14,
+            "end_line": 6,
+            "start_column": 2,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:app/pages/index.jsx#load.GET%20ITEMS",
+      "target": "route:backend.ts#GET%20%2Fapi%2Fitems",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 20,
+            "end_line": 7,
+            "start_column": 2,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:app/pages/index.jsx#load.GET%20LOCAL_ITEMS",
+      "target": "route:backend.ts#GET%20%2Flocal%2Fitems",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 15,
+            "end_line": 4,
+            "start_column": 2,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:app/pages/index.jsx#load.GET%20STATUS",
+      "target": "route:backend.ts#GET%20%2Fapi%2Fadmin%2Fstatus",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 35,
+            "end_line": 5,
+            "start_column": 2,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:app/pages/index.jsx#load.POST%20CONFIG",
+      "target": "route:backend.ts#POST%20%2Fapi%2Fadmin%2Fconfig",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "cfgphase/pages/index.jsx",
+          "span": {
+            "end_column": 55,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:cfgphase/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "target": "route:backend.ts#GET%20%2Fapi%2Fitems",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "envuncommitted/pages/index.jsx",
+          "span": {
+            "end_column": 55,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:envuncommitted/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "target": "route:backend.ts#GET%20%2Fother%2Fitems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 27,
+            "start_column": 0,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/pages/index.jsx#app%2Fpages%2Findex.jsx",
+      "target": "function:app/pages/index.jsx#Page",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 22,
+            "start_column": 0,
+            "start_line": 20
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/pages/index.jsx#app%2Fpages%2Findex.jsx",
+      "target": "function:app/pages/index.jsx#getServerSideProps",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 16,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/pages/index.jsx#app%2Fpages%2Findex.jsx",
+      "target": "function:app/pages/index.jsx#load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/utils/apis.js",
+          "span": {
+            "end_column": 63,
+            "end_line": 12,
+            "start_column": 0,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/utils/apis.js#app%2Futils%2Fapis.js",
+      "target": "variable:app/utils/apis.js#ARG",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/utils/apis.js",
+          "span": {
+            "end_column": 45,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/utils/apis.js#app%2Futils%2Fapis.js",
+      "target": "variable:app/utils/apis.js#CONFIG",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/utils/apis.js",
+          "span": {
+            "end_column": 1,
+            "end_line": 25,
+            "start_column": 0,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/utils/apis.js#app%2Futils%2Fapis.js",
+      "target": "variable:app/utils/apis.js#INLINED",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/utils/apis.js",
+          "span": {
+            "end_column": 60,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/utils/apis.js#app%2Futils%2Fapis.js",
+      "target": "variable:app/utils/apis.js#ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/utils/apis.js",
+          "span": {
+            "end_column": 67,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/utils/apis.js#app%2Futils%2Fapis.js",
+      "target": "variable:app/utils/apis.js#LOCAL_ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/utils/apis.js",
+          "span": {
+            "end_column": 75,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/utils/apis.js#app%2Futils%2Fapis.js",
+      "target": "variable:app/utils/apis.js#MISSING",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/utils/apis.js",
+          "span": {
+            "end_column": 68,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/utils/apis.js#app%2Futils%2Fapis.js",
+      "target": "variable:app/utils/apis.js#NEXT_PUBLIC_API_HOST",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/utils/apis.js",
+          "span": {
+            "end_column": 78,
+            "end_line": 14,
+            "start_column": 0,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/utils/apis.js#app%2Futils%2Fapis.js",
+      "target": "variable:app/utils/apis.js#OPTIONAL",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/utils/apis.js",
+          "span": {
+            "end_column": 72,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/utils/apis.js#app%2Futils%2Fapis.js",
+      "target": "variable:app/utils/apis.js#ORIGIN_ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/utils/apis.js",
+          "span": {
+            "end_column": 66,
+            "end_line": 13,
+            "start_column": 0,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/utils/apis.js#app%2Futils%2Fapis.js",
+      "target": "variable:app/utils/apis.js#RELATIVE",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/utils/apis.js",
+          "span": {
+            "end_column": 68,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/utils/apis.js#app%2Futils%2Fapis.js",
+      "target": "variable:app/utils/apis.js#SECRET",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/utils/apis.js",
+          "span": {
+            "end_column": 62,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/utils/apis.js#app%2Futils%2Fapis.js",
+      "target": "variable:app/utils/apis.js#SPACED",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/utils/apis.js",
+          "span": {
+            "end_column": 45,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/utils/apis.js#app%2Futils%2Fapis.js",
+      "target": "variable:app/utils/apis.js#STATUS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/utils/apis.js",
+          "span": {
+            "end_column": 61,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/utils/apis.js#app%2Futils%2Fapis.js",
+      "target": "variable:app/utils/apis.js#TWICE",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/utils/unbuilt.js",
+          "span": {
+            "end_column": 1,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/utils/unbuilt.js#app%2Futils%2Funbuilt.js",
+      "target": "function:app/utils/unbuilt.js#unbuilt",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 28,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "function:backend.ts#handler",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 37,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "route:backend.ts#GET%20%2Fapi%2Fadmin%2Fstatus",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 30,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "route:backend.ts#GET%20%2Fapi%2Fitems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 26,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "route:backend.ts#GET%20%2Fitems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 32,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "route:backend.ts#GET%20%2Flocal%2Fitems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 32,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "route:backend.ts#GET%20%2Fother%2Fitems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 38,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "route:backend.ts#POST%20%2Fapi%2Fadmin%2Fconfig",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgfunc/next.config.js",
+          "span": {
+            "end_column": 1,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:cfgfunc/next.config.js#cfgfunc%2Fnext.config.js",
+      "target": "function:cfgfunc/next.config.js#base",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgfunc/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:cfgfunc/pages/index.jsx#cfgfunc%2Fpages%2Findex.jsx",
+      "target": "function:cfgfunc/pages/index.jsx#Page",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgfunc/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:cfgfunc/pages/index.jsx#cfgfunc%2Fpages%2Findex.jsx",
+      "target": "function:cfgfunc/pages/index.jsx#getServerSideProps",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgfunc/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:cfgfunc/pages/index.jsx#cfgfunc%2Fpages%2Findex.jsx",
+      "target": "function:cfgfunc/pages/index.jsx#load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgphase/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:cfgphase/pages/index.jsx#cfgphase%2Fpages%2Findex.jsx",
+      "target": "function:cfgphase/pages/index.jsx#Page",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgphase/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:cfgphase/pages/index.jsx#cfgphase%2Fpages%2Findex.jsx",
+      "target": "function:cfgphase/pages/index.jsx#getServerSideProps",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgphase/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:cfgphase/pages/index.jsx#cfgphase%2Fpages%2Findex.jsx",
+      "target": "function:cfgphase/pages/index.jsx#load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgrequire/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:cfgrequire/pages/index.jsx#cfgrequire%2Fpages%2Findex.jsx",
+      "target": "function:cfgrequire/pages/index.jsx#Page",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgrequire/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:cfgrequire/pages/index.jsx#cfgrequire%2Fpages%2Findex.jsx",
+      "target": "function:cfgrequire/pages/index.jsx#getServerSideProps",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgrequire/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:cfgrequire/pages/index.jsx#cfgrequire%2Fpages%2Findex.jsx",
+      "target": "function:cfgrequire/pages/index.jsx#load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgspread/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:cfgspread/pages/index.jsx#cfgspread%2Fpages%2Findex.jsx",
+      "target": "function:cfgspread/pages/index.jsx#Page",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgspread/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:cfgspread/pages/index.jsx#cfgspread%2Fpages%2Findex.jsx",
+      "target": "function:cfgspread/pages/index.jsx#getServerSideProps",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgspread/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:cfgspread/pages/index.jsx#cfgspread%2Fpages%2Findex.jsx",
+      "target": "function:cfgspread/pages/index.jsx#load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "envlink/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:envlink/pages/index.jsx#envlink%2Fpages%2Findex.jsx",
+      "target": "function:envlink/pages/index.jsx#Page",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "envlink/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:envlink/pages/index.jsx#envlink%2Fpages%2Findex.jsx",
+      "target": "function:envlink/pages/index.jsx#getServerSideProps",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "envlink/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:envlink/pages/index.jsx#envlink%2Fpages%2Findex.jsx",
+      "target": "function:envlink/pages/index.jsx#load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "envuncommitted/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:envuncommitted/pages/index.jsx#envuncommitted%2Fpages%2Findex.jsx",
+      "target": "function:envuncommitted/pages/index.jsx#Page",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "envuncommitted/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:envuncommitted/pages/index.jsx#envuncommitted%2Fpages%2Findex.jsx",
+      "target": "function:envuncommitted/pages/index.jsx#getServerSideProps",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "envuncommitted/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:envuncommitted/pages/index.jsx#envuncommitted%2Fpages%2Findex.jsx",
+      "target": "function:envuncommitted/pages/index.jsx#load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused/pages/index.jsx",
+          "span": {
+            "end_column": 47,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused/pages/index.jsx#refused%2Fpages%2Findex.jsx",
+      "target": "function:refused/pages/index.jsx#Page",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused/pages/index.jsx",
+          "span": {
+            "end_column": 1,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:refused/pages/index.jsx#refused%2Fpages%2Findex.jsx",
+      "target": "function:refused/pages/index.jsx#load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 12,
+            "end_line": 12,
+            "start_column": 2,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:app/pages/index.jsx#load",
+      "target": "client_call:app/pages/index.jsx#load.GET%20ARG",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 14,
+            "end_line": 6,
+            "start_column": 2,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:app/pages/index.jsx#load",
+      "target": "client_call:app/pages/index.jsx#load.GET%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 20,
+            "end_line": 7,
+            "start_column": 2,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:app/pages/index.jsx#load",
+      "target": "client_call:app/pages/index.jsx#load.GET%20LOCAL_ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 16,
+            "end_line": 15,
+            "start_column": 2,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:app/pages/index.jsx#load",
+      "target": "client_call:app/pages/index.jsx#load.GET%20MISSING",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 17,
+            "end_line": 14,
+            "start_column": 2,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:app/pages/index.jsx#load",
+      "target": "client_call:app/pages/index.jsx#load.GET%20OPTIONAL",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 21,
+            "end_line": 8,
+            "start_column": 2,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:app/pages/index.jsx#load",
+      "target": "client_call:app/pages/index.jsx#load.GET%20ORIGIN_ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 17,
+            "end_line": 13,
+            "start_column": 2,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:app/pages/index.jsx#load",
+      "target": "client_call:app/pages/index.jsx#load.GET%20RELATIVE",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 15,
+            "end_line": 10,
+            "start_column": 2,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:app/pages/index.jsx#load",
+      "target": "client_call:app/pages/index.jsx#load.GET%20SECRET",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 15,
+            "end_line": 9,
+            "start_column": 2,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:app/pages/index.jsx#load",
+      "target": "client_call:app/pages/index.jsx#load.GET%20SPACED",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 15,
+            "end_line": 4,
+            "start_column": 2,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:app/pages/index.jsx#load",
+      "target": "client_call:app/pages/index.jsx#load.GET%20STATUS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 14,
+            "end_line": 11,
+            "start_column": 2,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:app/pages/index.jsx#load",
+      "target": "client_call:app/pages/index.jsx#load.GET%20TWICE",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 35,
+            "end_line": 5,
+            "start_column": 2,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:app/pages/index.jsx#load",
+      "target": "client_call:app/pages/index.jsx#load.POST%20CONFIG",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/utils/unbuilt.js",
+          "span": {
+            "end_column": 69,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:app/utils/unbuilt.js#unbuilt",
+      "target": "client_call:app/utils/unbuilt.js#unbuilt.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_API_HOST%7Dapi%2Fadmin%2Fstatus%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgfunc/pages/index.jsx",
+          "span": {
+            "end_column": 55,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:cfgfunc/pages/index.jsx#load",
+      "target": "client_call:cfgfunc/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgphase/pages/index.jsx",
+          "span": {
+            "end_column": 55,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:cfgphase/pages/index.jsx#load",
+      "target": "client_call:cfgphase/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgrequire/pages/index.jsx",
+          "span": {
+            "end_column": 55,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:cfgrequire/pages/index.jsx#load",
+      "target": "client_call:cfgrequire/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgspread/pages/index.jsx",
+          "span": {
+            "end_column": 55,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:cfgspread/pages/index.jsx#load",
+      "target": "client_call:cfgspread/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "envlink/pages/index.jsx",
+          "span": {
+            "end_column": 55,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:envlink/pages/index.jsx#load",
+      "target": "client_call:envlink/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "envuncommitted/pages/index.jsx",
+          "span": {
+            "end_column": 55,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:envuncommitted/pages/index.jsx#load",
+      "target": "client_call:envuncommitted/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused/pages/index.jsx",
+          "span": {
+            "end_column": 69,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused/pages/index.jsx#load",
+      "target": "client_call:refused/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_API_HOST%7Dapi%2Fadmin%2Fstatus%60",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 37,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "exposes_route",
+      "provenance": "fact",
+      "source": "function:backend.ts#handler",
+      "target": "route:backend.ts#GET%20%2Fapi%2Fadmin%2Fstatus",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 30,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "exposes_route",
+      "provenance": "fact",
+      "source": "function:backend.ts#handler",
+      "target": "route:backend.ts#GET%20%2Fapi%2Fitems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 26,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "exposes_route",
+      "provenance": "fact",
+      "source": "function:backend.ts#handler",
+      "target": "route:backend.ts#GET%20%2Fitems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 32,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "exposes_route",
+      "provenance": "fact",
+      "source": "function:backend.ts#handler",
+      "target": "route:backend.ts#GET%20%2Flocal%2Fitems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 32,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "exposes_route",
+      "provenance": "fact",
+      "source": "function:backend.ts#handler",
+      "target": "route:backend.ts#GET%20%2Fother%2Fitems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 38,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "exposes_route",
+      "provenance": "fact",
+      "source": "function:backend.ts#handler",
+      "target": "route:backend.ts#POST%20%2Fapi%2Fadmin%2Fconfig",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/pages/index.jsx",
+          "span": {
+            "end_column": 147,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/pages/index.jsx#app%2Fpages%2Findex.jsx",
+      "target": "file:app/utils/apis.js#app%2Futils%2Fapis.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 30,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "external:.#npm%3Aexpress",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgspread/next.config.mjs",
+          "span": {
+            "end_column": 34,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:cfgspread/next.config.mjs#cfgspread%2Fnext.config.mjs",
+      "target": "file:cfgspread/shared.mjs#cfgspread%2Fshared.mjs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 36,
+            "end_line": 4,
+            "start_column": 29,
+            "start_line": 4
+          }
+        },
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 37,
+            "end_line": 5,
+            "start_column": 30,
+            "start_line": 5
+          }
+        },
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 29,
+            "end_line": 6,
+            "start_column": 22,
+            "start_line": 6
+          }
+        },
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 31,
+            "end_line": 7,
+            "start_column": 24,
+            "start_line": 7
+          }
+        },
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 8,
+            "start_column": 18,
+            "start_line": 8
+          }
+        },
+        {
+          "file": "backend.ts",
+          "span": {
+            "end_column": 31,
+            "end_line": 9,
+            "start_column": 24,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "passes_function",
+      "provenance": "fact",
+      "source": "file:backend.ts#backend.ts",
+      "target": "function:backend.ts#handler",
+      "type": "edge"
+    }
+  ],
+  "files": null,
+  "nodes": [
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 4,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Fitems",
+              "route:backend.ts#GET%20%2Fitems",
+              "route:backend.ts#GET%20%2Flocal%2Fitems",
+              "route:backend.ts#GET%20%2Fother%2Fitems"
+            ],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "ambiguous",
+            "template": "/items"
+          }
+        ],
+        "status": "ambiguous",
+        "url_expression": "ARG",
+        "wrapper": null
+      },
+      "content_hash": "sha256:c8fd532174c0a6596a086f165b65d71605682598568596f09f86c2fb4838cd2f",
+      "file": "app/pages/index.jsx",
+      "identity": "client_call:app/pages/index.jsx#load.GET%20ARG",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET ARG",
+      "qualified_name": "load.GET ARG",
+      "span": {
+        "end_column": 12,
+        "end_line": 12,
+        "start_column": 2,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "NE-V1"
+        ],
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "next_public_env": [
+          {
+            "file": "app/.env",
+            "key": "NEXT_PUBLIC_BASE",
+            "line": 1,
+            "tier": "build",
+            "value": "/api"
+          }
+        ],
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "linked",
+            "template": "/api/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": null
+      },
+      "content_hash": "sha256:c8b9da2f6bd08a53ba68df949472a67edb41a7286acc9fcbb40a519eecedc842",
+      "file": "app/pages/index.jsx",
+      "identity": "client_call:app/pages/index.jsx#load.GET%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET ITEMS",
+      "qualified_name": "load.GET ITEMS",
+      "span": {
+        "end_column": 14,
+        "end_line": 6,
+        "start_column": 2,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "NE-V2"
+        ],
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "next_public_env": [
+          {
+            "file": "app/.env.local",
+            "key": "NEXT_PUBLIC_LOCAL",
+            "line": 1,
+            "tier": "local",
+            "value": "/local"
+          }
+        ],
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Flocal%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "linked",
+            "template": "/local/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "LOCAL_ITEMS",
+        "wrapper": null
+      },
+      "content_hash": "sha256:11726055040ed57d0741b898681bd0d783e18054a467b8aadafc2fb20adebc21",
+      "file": "app/pages/index.jsx",
+      "identity": "client_call:app/pages/index.jsx#load.GET%20LOCAL_ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET LOCAL_ITEMS",
+      "qualified_name": "load.GET LOCAL_ITEMS",
+      "span": {
+        "end_column": 20,
+        "end_line": 7,
+        "start_column": 2,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "MISSING",
+        "wrapper": null
+      },
+      "content_hash": "sha256:c03ae1df84d2194fdaf5b97a2081e2541fc0762d92a4470ce48e9e7460b17765",
+      "file": "app/pages/index.jsx",
+      "identity": "client_call:app/pages/index.jsx#load.GET%20MISSING",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET MISSING",
+      "qualified_name": "load.GET MISSING",
+      "span": {
+        "end_column": 16,
+        "end_line": 15,
+        "start_column": 2,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "OPTIONAL",
+        "wrapper": null
+      },
+      "content_hash": "sha256:3c10e1addfb92654802d225370d2657abbc80dc798a6ddee59afc26607fe110e",
+      "file": "app/pages/index.jsx",
+      "identity": "client_call:app/pages/index.jsx#load.GET%20OPTIONAL",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET OPTIONAL",
+      "qualified_name": "load.GET OPTIONAL",
+      "span": {
+        "end_column": 17,
+        "end_line": 14,
+        "start_column": 2,
+        "start_line": 14
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "ORIGIN_ITEMS",
+        "wrapper": null
+      },
+      "content_hash": "sha256:0a4e1f40e90a5f1a2ebcd8eba92aaff3079897d9e30bef9f582e9cb18bf7e763",
+      "file": "app/pages/index.jsx",
+      "identity": "client_call:app/pages/index.jsx#load.GET%20ORIGIN_ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET ORIGIN_ITEMS",
+      "qualified_name": "load.GET ORIGIN_ITEMS",
+      "span": {
+        "end_column": 21,
+        "end_line": 8,
+        "start_column": 2,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "RELATIVE",
+        "wrapper": null
+      },
+      "content_hash": "sha256:9116abe82bd5a2ee4accad969b6c422948a79dbc60e45dd35d7d6de130029006",
+      "file": "app/pages/index.jsx",
+      "identity": "client_call:app/pages/index.jsx#load.GET%20RELATIVE",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET RELATIVE",
+      "qualified_name": "load.GET RELATIVE",
+      "span": {
+        "end_column": 17,
+        "end_line": 13,
+        "start_column": 2,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "SECRET",
+        "wrapper": null
+      },
+      "content_hash": "sha256:d47344dc158e8fe27bfcbcc4eabe8fb91b9afe0e8c2ccdf0418edc20370e8b11",
+      "file": "app/pages/index.jsx",
+      "identity": "client_call:app/pages/index.jsx#load.GET%20SECRET",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET SECRET",
+      "qualified_name": "load.GET SECRET",
+      "span": {
+        "end_column": 15,
+        "end_line": 10,
+        "start_column": 2,
+        "start_line": 10
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "SPACED",
+        "wrapper": null
+      },
+      "content_hash": "sha256:a69e9d54ad8b59edc7da071637e697619874669ea4c1892e591d77d63bee2412",
+      "file": "app/pages/index.jsx",
+      "identity": "client_call:app/pages/index.jsx#load.GET%20SPACED",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET SPACED",
+      "qualified_name": "load.GET SPACED",
+      "span": {
+        "end_column": 15,
+        "end_line": 9,
+        "start_column": 2,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "NE-V1"
+        ],
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "next_public_env": [
+          {
+            "file": "app/.env.production",
+            "key": "NEXT_PUBLIC_API_HOST",
+            "line": 1,
+            "tier": "build",
+            "value": "/"
+          }
+        ],
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Fadmin%2Fstatus"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "linked",
+            "template": "/api/admin/status"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "STATUS",
+        "wrapper": null
+      },
+      "content_hash": "sha256:815ac0221b99f35b415b5f7fb636bf0bed05798a8e73fa43c07aa57367f2d676",
+      "file": "app/pages/index.jsx",
+      "identity": "client_call:app/pages/index.jsx#load.GET%20STATUS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET STATUS",
+      "qualified_name": "load.GET STATUS",
+      "span": {
+        "end_column": 15,
+        "end_line": 4,
+        "start_column": 2,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 4,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Fitems",
+              "route:backend.ts#GET%20%2Fitems",
+              "route:backend.ts#GET%20%2Flocal%2Fitems",
+              "route:backend.ts#GET%20%2Fother%2Fitems"
+            ],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "ambiguous",
+            "template": "/items"
+          }
+        ],
+        "status": "ambiguous",
+        "url_expression": "TWICE",
+        "wrapper": null
+      },
+      "content_hash": "sha256:38805d71f91ae26ad455b68b4b4ce9564d093e476d6a19a87b141d6b5cea4b17",
+      "file": "app/pages/index.jsx",
+      "identity": "client_call:app/pages/index.jsx#load.GET%20TWICE",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET TWICE",
+      "qualified_name": "load.GET TWICE",
+      "span": {
+        "end_column": 14,
+        "end_line": 11,
+        "start_column": 2,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "NE-V1"
+        ],
+        "base": "none",
+        "library": "fetch",
+        "method": "POST",
+        "next_public_env": [
+          {
+            "file": "app/.env.production",
+            "key": "NEXT_PUBLIC_API_HOST",
+            "line": 1,
+            "tier": "build",
+            "value": "/"
+          }
+        ],
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#POST%20%2Fapi%2Fadmin%2Fconfig"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "linked",
+            "template": "/api/admin/config"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "CONFIG",
+        "wrapper": null
+      },
+      "content_hash": "sha256:cd9cebeddd6f04fed862d288cbc0a7b20bacbb3a6920a3550ed022c3d06b83cf",
+      "file": "app/pages/index.jsx",
+      "identity": "client_call:app/pages/index.jsx#load.POST%20CONFIG",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST CONFIG",
+      "qualified_name": "load.POST CONFIG",
+      "span": {
+        "end_column": 35,
+        "end_line": 5,
+        "start_column": 2,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${process.env.NEXT_PUBLIC_API_HOST}api/admin/status`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:b5467a3551fde35ad4d55acad01ac24c41fb9dbfae3b5d5258cdc5b7daf2d11b",
+      "file": "app/utils/unbuilt.js",
+      "identity": "client_call:app/utils/unbuilt.js#unbuilt.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_API_HOST%7Dapi%2Fadmin%2Fstatus%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.NEXT_PUBLIC_API_HOST}api/admin/status`",
+      "qualified_name": "unbuilt.GET `${process.env.NEXT_PUBLIC_API_HOST}api/admin/status`",
+      "span": {
+        "end_column": 69,
+        "end_line": 3,
+        "start_column": 9,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "process.env.NEXT_PUBLIC_BASE",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 4,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Fitems",
+              "route:backend.ts#GET%20%2Fitems",
+              "route:backend.ts#GET%20%2Flocal%2Fitems",
+              "route:backend.ts#GET%20%2Fother%2Fitems"
+            ],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "ambiguous",
+            "template": "/items"
+          }
+        ],
+        "status": "ambiguous",
+        "url_expression": "`${process.env.NEXT_PUBLIC_BASE}/items`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:51278a7d09b719189813836ee290c6dd3a2dfab2571873ee5e0a41609716ba64",
+      "file": "cfgfunc/pages/index.jsx",
+      "identity": "client_call:cfgfunc/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.NEXT_PUBLIC_BASE}/items`",
+      "qualified_name": "load.GET `${process.env.NEXT_PUBLIC_BASE}/items`",
+      "span": {
+        "end_column": 55,
+        "end_line": 3,
+        "start_column": 9,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "NE-V1"
+        ],
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "next_public_env": [
+          {
+            "file": "cfgphase/.env.production",
+            "key": "NEXT_PUBLIC_BASE",
+            "line": 1,
+            "tier": "build",
+            "value": "/api"
+          }
+        ],
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "linked",
+            "template": "/api/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`${process.env.NEXT_PUBLIC_BASE}/items`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:51278a7d09b719189813836ee290c6dd3a2dfab2571873ee5e0a41609716ba64",
+      "file": "cfgphase/pages/index.jsx",
+      "identity": "client_call:cfgphase/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.NEXT_PUBLIC_BASE}/items`",
+      "qualified_name": "load.GET `${process.env.NEXT_PUBLIC_BASE}/items`",
+      "span": {
+        "end_column": 55,
+        "end_line": 3,
+        "start_column": 9,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "process.env.NEXT_PUBLIC_BASE",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 4,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Fitems",
+              "route:backend.ts#GET%20%2Fitems",
+              "route:backend.ts#GET%20%2Flocal%2Fitems",
+              "route:backend.ts#GET%20%2Fother%2Fitems"
+            ],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "ambiguous",
+            "template": "/items"
+          }
+        ],
+        "status": "ambiguous",
+        "url_expression": "`${process.env.NEXT_PUBLIC_BASE}/items`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:51278a7d09b719189813836ee290c6dd3a2dfab2571873ee5e0a41609716ba64",
+      "file": "cfgrequire/pages/index.jsx",
+      "identity": "client_call:cfgrequire/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.NEXT_PUBLIC_BASE}/items`",
+      "qualified_name": "load.GET `${process.env.NEXT_PUBLIC_BASE}/items`",
+      "span": {
+        "end_column": 55,
+        "end_line": 3,
+        "start_column": 9,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "process.env.NEXT_PUBLIC_BASE",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 4,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Fitems",
+              "route:backend.ts#GET%20%2Fitems",
+              "route:backend.ts#GET%20%2Flocal%2Fitems",
+              "route:backend.ts#GET%20%2Fother%2Fitems"
+            ],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "ambiguous",
+            "template": "/items"
+          }
+        ],
+        "status": "ambiguous",
+        "url_expression": "`${process.env.NEXT_PUBLIC_BASE}/items`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:51278a7d09b719189813836ee290c6dd3a2dfab2571873ee5e0a41609716ba64",
+      "file": "cfgspread/pages/index.jsx",
+      "identity": "client_call:cfgspread/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.NEXT_PUBLIC_BASE}/items`",
+      "qualified_name": "load.GET `${process.env.NEXT_PUBLIC_BASE}/items`",
+      "span": {
+        "end_column": 55,
+        "end_line": 3,
+        "start_column": 9,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "process.env.NEXT_PUBLIC_BASE",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 4,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Fitems",
+              "route:backend.ts#GET%20%2Fitems",
+              "route:backend.ts#GET%20%2Flocal%2Fitems",
+              "route:backend.ts#GET%20%2Fother%2Fitems"
+            ],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "ambiguous",
+            "template": "/items"
+          }
+        ],
+        "status": "ambiguous",
+        "url_expression": "`${process.env.NEXT_PUBLIC_BASE}/items`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:51278a7d09b719189813836ee290c6dd3a2dfab2571873ee5e0a41609716ba64",
+      "file": "envlink/pages/index.jsx",
+      "identity": "client_call:envlink/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.NEXT_PUBLIC_BASE}/items`",
+      "qualified_name": "load.GET `${process.env.NEXT_PUBLIC_BASE}/items`",
+      "span": {
+        "end_column": 55,
+        "end_line": 3,
+        "start_column": 9,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "NE-V2"
+        ],
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "next_public_env": [
+          {
+            "file": "envuncommitted/.env.production",
+            "key": "NEXT_PUBLIC_BASE",
+            "line": 1,
+            "tier": "local",
+            "value": "/other"
+          }
+        ],
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fother%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "linked",
+            "template": "/other/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`${process.env.NEXT_PUBLIC_BASE}/items`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:51278a7d09b719189813836ee290c6dd3a2dfab2571873ee5e0a41609716ba64",
+      "file": "envuncommitted/pages/index.jsx",
+      "identity": "client_call:envuncommitted/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.NEXT_PUBLIC_BASE}/items`",
+      "qualified_name": "load.GET `${process.env.NEXT_PUBLIC_BASE}/items`",
+      "span": {
+        "end_column": 55,
+        "end_line": 3,
+        "start_column": 9,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "`${process.env.NEXT_PUBLIC_API_HOST}api/admin/status`",
+        "wrapper": null
+      },
+      "content_hash": "sha256:b5467a3551fde35ad4d55acad01ac24c41fb9dbfae3b5d5258cdc5b7daf2d11b",
+      "file": "refused/pages/index.jsx",
+      "identity": "client_call:refused/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_API_HOST%7Dapi%2Fadmin%2Fstatus%60",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET `${process.env.NEXT_PUBLIC_API_HOST}api/admin/status`",
+      "qualified_name": "load.GET `${process.env.NEXT_PUBLIC_API_HOST}api/admin/status`",
+      "span": {
+        "end_column": 69,
+        "end_line": 3,
+        "start_column": 9,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "stages": [
+          {
+            "alias": null,
+            "expose": [],
+            "from_stage": null,
+            "image": "node:24",
+            "image_digest": null,
+            "image_name": "node",
+            "image_tag": "24",
+            "index": 0,
+            "interpolated": [],
+            "line": 1,
+            "platform": null
+          }
+        ]
+      },
+      "content_hash": "sha256:5877fe36f613013350e0ce3707a5e14314c8090d936f23825c226a2f11faf975",
+      "file": "app/Dockerfile",
+      "identity": "dockerfile:app/Dockerfile#Dockerfile",
+      "kind": "dockerfile",
+      "level": 3,
+      "name": "app/Dockerfile",
+      "qualified_name": "Dockerfile",
+      "span": {
+        "end_column": 0,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "ecosystem": "npm",
+        "name": "express"
+      },
+      "content_hash": "sha256:299aaf2025e1758e1e299eb3a57540c904426ae0b557ed39870875227a95dbcd",
+      "file": ".",
+      "identity": "external:.#npm%3Aexpress",
+      "kind": "external",
+      "level": 1,
+      "name": "express",
+      "qualified_name": "npm:express",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:d4563115b66301e022240c7bf7d6d5650c36baf08d5b883449864bb9b164e8b6",
+      "file": "README.md",
+      "identity": "file:README.md#README.md",
+      "kind": "file",
+      "level": 3,
+      "name": "README.md",
+      "qualified_name": "README.md",
+      "span": {
+        "end_column": 0,
+        "end_line": 40,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:a4440c6f4b74c004fc29dd6556b1d258d0bbe50dab3d78719c86c093a062e72e",
+      "file": "app/.env",
+      "identity": "file:app/.env#app%2F.env",
+      "kind": "file",
+      "level": 3,
+      "name": ".env",
+      "qualified_name": "app/.env",
+      "span": {
+        "end_column": 0,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:f1970fef2a5d0e724325a63edf55c74168038b383bb1f107181c458e65f7c3c9",
+      "file": "app/.env.production",
+      "identity": "file:app/.env.production#app%2F.env.production",
+      "kind": "file",
+      "level": 3,
+      "name": ".env.production",
+      "qualified_name": "app/.env.production",
+      "span": {
+        "end_column": 0,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:1bf1972cea5d7e02bd6fc6976cb2e5acc297e6d273a5f03adbdce10ceeeac2db",
+      "file": "app/.gitignore",
+      "identity": "file:app/.gitignore#app%2F.gitignore",
+      "kind": "file",
+      "level": 3,
+      "name": ".gitignore",
+      "qualified_name": "app/.gitignore",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:5877fe36f613013350e0ce3707a5e14314c8090d936f23825c226a2f11faf975",
+      "file": "app/Dockerfile",
+      "identity": "file:app/Dockerfile#app%2FDockerfile",
+      "kind": "file",
+      "level": 3,
+      "name": "Dockerfile",
+      "qualified_name": "app/Dockerfile",
+      "span": {
+        "end_column": 0,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:5e1e70c5d6b8165314c924c2d2029b1d8885fb79e7274381a41de2f85f43b515",
+      "file": "app/package.json",
+      "identity": "file:app/package.json#app%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "app/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 12,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:4efe2d3fa7bdfe0badb0adb872245640fbfb30d972bcc3aba4ded472cdc39a8e",
+      "file": "app/pages/index.jsx",
+      "identity": "file:app/pages/index.jsx#app%2Fpages%2Findex.jsx",
+      "kind": "file",
+      "level": 3,
+      "name": "index.jsx",
+      "qualified_name": "app/pages/index.jsx",
+      "span": {
+        "end_column": 0,
+        "end_line": 28,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:d2e1dd0244c23271eb3178bcc77ff4cad362ee40be09608c0c00df1d793b3c21",
+      "file": "app/scripts/dev.sh",
+      "identity": "file:app/scripts/dev.sh#app%2Fscripts%2Fdev.sh",
+      "kind": "file",
+      "level": 3,
+      "name": "dev.sh",
+      "qualified_name": "app/scripts/dev.sh",
+      "span": {
+        "end_column": 0,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:b82ab60375e6a29c0dca207683adece45b84b7f750c1465ed19189a25b64f27b",
+      "file": "app/scripts/release.sh",
+      "identity": "file:app/scripts/release.sh#app%2Fscripts%2Frelease.sh",
+      "kind": "file",
+      "level": 3,
+      "name": "release.sh",
+      "qualified_name": "app/scripts/release.sh",
+      "span": {
+        "end_column": 0,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:b60a5ce7f1d558280c9f72e0db08d3781beedd9093f4c8026564e00072fbbbad",
+      "file": "app/utils/apis.js",
+      "identity": "file:app/utils/apis.js#app%2Futils%2Fapis.js",
+      "kind": "file",
+      "level": 3,
+      "name": "apis.js",
+      "qualified_name": "app/utils/apis.js",
+      "span": {
+        "end_column": 0,
+        "end_line": 26,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:3aa1a3a9a97089b8182faacd62b2858f653b0a9dd1ec710e562a7c00642f89ca",
+      "file": "app/utils/unbuilt.js",
+      "identity": "file:app/utils/unbuilt.js#app%2Futils%2Funbuilt.js",
+      "kind": "file",
+      "level": 3,
+      "name": "unbuilt.js",
+      "qualified_name": "app/utils/unbuilt.js",
+      "span": {
+        "end_column": 0,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:d1f7f1735df605e47247dbf96e035eeb6351423a1f9f454d4be2ac00f81e08f1",
+      "file": "backend.ts",
+      "identity": "file:backend.ts#backend.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "backend.ts",
+      "qualified_name": "backend.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:74e11012bb505accd25f10de2ea789762ff83edf1ba16ba5bf4802986e896f62",
+      "file": "cfgfunc/.env.production",
+      "identity": "file:cfgfunc/.env.production#cfgfunc%2F.env.production",
+      "kind": "file",
+      "level": 3,
+      "name": ".env.production",
+      "qualified_name": "cfgfunc/.env.production",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:cfgfunc/next.config.js#base",
+            "name": "join",
+            "span": {
+              "end_column": 50,
+              "end_line": 3,
+              "start_column": 14,
+              "start_line": 3
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:1fdff54f7276cebefe223a4eb72689259fe6613e73a7bdcdf4a12341ef435b48",
+      "file": "cfgfunc/next.config.js",
+      "identity": "file:cfgfunc/next.config.js#cfgfunc%2Fnext.config.js",
+      "kind": "file",
+      "level": 3,
+      "name": "next.config.js",
+      "qualified_name": "cfgfunc/next.config.js",
+      "span": {
+        "end_column": 0,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:c68087daf20f72a2e04ebb63bf3902b6fee46fb7ddac05b021186a36a82f11d7",
+      "file": "cfgfunc/package.json",
+      "identity": "file:cfgfunc/package.json#cfgfunc%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "cfgfunc/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:017e871a3979310a584acdc40b144bc82f1132e05a9899c0000060bef4a62c64",
+      "file": "cfgfunc/pages/index.jsx",
+      "identity": "file:cfgfunc/pages/index.jsx#cfgfunc%2Fpages%2Findex.jsx",
+      "kind": "file",
+      "level": 3,
+      "name": "index.jsx",
+      "qualified_name": "cfgfunc/pages/index.jsx",
+      "span": {
+        "end_column": 0,
+        "end_line": 16,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:74e11012bb505accd25f10de2ea789762ff83edf1ba16ba5bf4802986e896f62",
+      "file": "cfgphase/.env.production",
+      "identity": "file:cfgphase/.env.production#cfgphase%2F.env.production",
+      "kind": "file",
+      "level": 3,
+      "name": ".env.production",
+      "qualified_name": "cfgphase/.env.production",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:550cd5b1db705e8805dc73bc014f88f2c110af7ada2ca25371f12dee45800704",
+      "file": "cfgphase/next.config.js",
+      "identity": "file:cfgphase/next.config.js#cfgphase%2Fnext.config.js",
+      "kind": "file",
+      "level": 3,
+      "name": "next.config.js",
+      "qualified_name": "cfgphase/next.config.js",
+      "span": {
+        "end_column": 0,
+        "end_line": 19,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:c68087daf20f72a2e04ebb63bf3902b6fee46fb7ddac05b021186a36a82f11d7",
+      "file": "cfgphase/package.json",
+      "identity": "file:cfgphase/package.json#cfgphase%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "cfgphase/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:776cea8a7567c7b2f56113dc696f01aa8f6f707024481343409236e4e73c27cc",
+      "file": "cfgphase/pages/index.jsx",
+      "identity": "file:cfgphase/pages/index.jsx#cfgphase%2Fpages%2Findex.jsx",
+      "kind": "file",
+      "level": 3,
+      "name": "index.jsx",
+      "qualified_name": "cfgphase/pages/index.jsx",
+      "span": {
+        "end_column": 0,
+        "end_line": 16,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:74e11012bb505accd25f10de2ea789762ff83edf1ba16ba5bf4802986e896f62",
+      "file": "cfgrequire/.env.production",
+      "identity": "file:cfgrequire/.env.production#cfgrequire%2F.env.production",
+      "kind": "file",
+      "level": 3,
+      "name": ".env.production",
+      "qualified_name": "cfgrequire/.env.production",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:7948913111db92cfe71e1407bf4b6e8c62494dbb0e3919ec660c53785edfed64",
+      "file": "cfgrequire/next.config.js",
+      "identity": "file:cfgrequire/next.config.js#cfgrequire%2Fnext.config.js",
+      "kind": "file",
+      "level": 3,
+      "name": "next.config.js",
+      "qualified_name": "cfgrequire/next.config.js",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:607da60301b640d4dfcd515e9888b349d91b30edaf200c78de98e64f5e97d7a7",
+      "file": "cfgrequire/next.shared.js",
+      "identity": "file:cfgrequire/next.shared.js#cfgrequire%2Fnext.shared.js",
+      "kind": "file",
+      "level": 3,
+      "name": "next.shared.js",
+      "qualified_name": "cfgrequire/next.shared.js",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:c68087daf20f72a2e04ebb63bf3902b6fee46fb7ddac05b021186a36a82f11d7",
+      "file": "cfgrequire/package.json",
+      "identity": "file:cfgrequire/package.json#cfgrequire%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "cfgrequire/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:d26d3c7b549a58521768b88b9cff309afa3d02515040cb9580edbf56bc24a183",
+      "file": "cfgrequire/pages/index.jsx",
+      "identity": "file:cfgrequire/pages/index.jsx#cfgrequire%2Fpages%2Findex.jsx",
+      "kind": "file",
+      "level": 3,
+      "name": "index.jsx",
+      "qualified_name": "cfgrequire/pages/index.jsx",
+      "span": {
+        "end_column": 0,
+        "end_line": 16,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:74e11012bb505accd25f10de2ea789762ff83edf1ba16ba5bf4802986e896f62",
+      "file": "cfgspread/.env.production",
+      "identity": "file:cfgspread/.env.production#cfgspread%2F.env.production",
+      "kind": "file",
+      "level": 3,
+      "name": ".env.production",
+      "qualified_name": "cfgspread/.env.production",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:d8921720227188c284da000918b598c0a4650be077d0458d3a063d97940cc157",
+      "file": "cfgspread/next.config.mjs",
+      "identity": "file:cfgspread/next.config.mjs#cfgspread%2Fnext.config.mjs",
+      "kind": "file",
+      "level": 3,
+      "name": "next.config.mjs",
+      "qualified_name": "cfgspread/next.config.mjs",
+      "span": {
+        "end_column": 0,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:c68087daf20f72a2e04ebb63bf3902b6fee46fb7ddac05b021186a36a82f11d7",
+      "file": "cfgspread/package.json",
+      "identity": "file:cfgspread/package.json#cfgspread%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "cfgspread/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:c52d72431131caef696928e9a81f942b6fedda548dabbccc7e3b12a758227c3d",
+      "file": "cfgspread/pages/index.jsx",
+      "identity": "file:cfgspread/pages/index.jsx#cfgspread%2Fpages%2Findex.jsx",
+      "kind": "file",
+      "level": 3,
+      "name": "index.jsx",
+      "qualified_name": "cfgspread/pages/index.jsx",
+      "span": {
+        "end_column": 0,
+        "end_line": 16,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:c869a368778d97ff1ef024384f95f4fd018eb5ba00bbddf3d699ce8850a1739d",
+      "file": "cfgspread/shared.mjs",
+      "identity": "file:cfgspread/shared.mjs#cfgspread%2Fshared.mjs",
+      "kind": "file",
+      "level": 3,
+      "name": "shared.mjs",
+      "qualified_name": "cfgspread/shared.mjs",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:74e11012bb505accd25f10de2ea789762ff83edf1ba16ba5bf4802986e896f62",
+      "file": "envlink/.env",
+      "identity": "file:envlink/.env#envlink%2F.env",
+      "kind": "file",
+      "level": 3,
+      "name": ".env",
+      "qualified_name": "envlink/.env",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:d47e4406d6708ce84301b36f71955c32465363c1194e47ea4f6bf87cc61072ec",
+      "file": "envlink/linked.env",
+      "identity": "file:envlink/linked.env#envlink%2Flinked.env",
+      "kind": "file",
+      "level": 3,
+      "name": "linked.env",
+      "qualified_name": "envlink/linked.env",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:c68087daf20f72a2e04ebb63bf3902b6fee46fb7ddac05b021186a36a82f11d7",
+      "file": "envlink/package.json",
+      "identity": "file:envlink/package.json#envlink%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "envlink/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:09e3e91421a346feb5ac69c76272a9b69c9c1e1e2453edc1c38f2a1ab020654a",
+      "file": "envlink/pages/index.jsx",
+      "identity": "file:envlink/pages/index.jsx#envlink%2Fpages%2Findex.jsx",
+      "kind": "file",
+      "level": 3,
+      "name": "index.jsx",
+      "qualified_name": "envlink/pages/index.jsx",
+      "span": {
+        "end_column": 0,
+        "end_line": 16,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:74e11012bb505accd25f10de2ea789762ff83edf1ba16ba5bf4802986e896f62",
+      "file": "envuncommitted/.env",
+      "identity": "file:envuncommitted/.env#envuncommitted%2F.env",
+      "kind": "file",
+      "level": 3,
+      "name": ".env",
+      "qualified_name": "envuncommitted/.env",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:c28c558dcc64348ce895a5d9688273757b2b937cd35c181628a7d20db77aa15f",
+      "file": "envuncommitted/.gitignore",
+      "identity": "file:envuncommitted/.gitignore#envuncommitted%2F.gitignore",
+      "kind": "file",
+      "level": 3,
+      "name": ".gitignore",
+      "qualified_name": "envuncommitted/.gitignore",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:c68087daf20f72a2e04ebb63bf3902b6fee46fb7ddac05b021186a36a82f11d7",
+      "file": "envuncommitted/package.json",
+      "identity": "file:envuncommitted/package.json#envuncommitted%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "envuncommitted/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:8673be414c198972c5d4b1bec89411992a5ba1914416fd3e4442c587abfaacce",
+      "file": "envuncommitted/pages/index.jsx",
+      "identity": "file:envuncommitted/pages/index.jsx#envuncommitted%2Fpages%2Findex.jsx",
+      "kind": "file",
+      "level": 3,
+      "name": "index.jsx",
+      "qualified_name": "envuncommitted/pages/index.jsx",
+      "span": {
+        "end_column": 0,
+        "end_line": 16,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:3effa424d0e2aa89b4f2457ce69c39e60ed85535cafe5a75b7f2aebf86321ab4",
+      "file": "package.json",
+      "identity": "file:package.json#package.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:585dc0ef8f5aaf4dba4bba4002394d9ddec76e7396cc0c0462a074e5c3e428f7",
+      "file": "refused/.env.production",
+      "identity": "file:refused/.env.production#refused%2F.env.production",
+      "kind": "file",
+      "level": 3,
+      "name": ".env.production",
+      "qualified_name": "refused/.env.production",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:52281e9e29b26281dfdba8717b0ff41bb910669bd379c123eebc3c1e9664a4ba",
+      "file": "refused/next.config.js",
+      "identity": "file:refused/next.config.js#refused%2Fnext.config.js",
+      "kind": "file",
+      "level": 3,
+      "name": "next.config.js",
+      "qualified_name": "refused/next.config.js",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:3c35b960dd53c441d98156ea43106ddbdc191e9c8d39698613ff40789758592e",
+      "file": "refused/package.json",
+      "identity": "file:refused/package.json#refused%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "refused/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:472718f02bdde4aca712851ee2b9c712bcdac172b503333d55ea8493017af5c9",
+      "file": "refused/pages/index.jsx",
+      "identity": "file:refused/pages/index.jsx#refused%2Fpages%2Findex.jsx",
+      "kind": "file",
+      "level": 3,
+      "name": "index.jsx",
+      "qualified_name": "refused/pages/index.jsx",
+      "span": {
+        "end_column": 0,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "default_export": true,
+        "exported": true
+      },
+      "content_hash": "sha256:d092a7d392e9d567c83d4930f1edb112e27ba30f7fda2a7ce97de142513cbf02",
+      "file": "app/pages/index.jsx",
+      "identity": "function:app/pages/index.jsx#Page",
+      "kind": "function",
+      "level": 4,
+      "name": "Page",
+      "qualified_name": "Page",
+      "span": {
+        "end_column": 1,
+        "end_line": 27,
+        "start_column": 0,
+        "start_line": 24
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:f6ccd9cd4a7094833d3ed4e046d38baa51a8af892896c5997569af49620ff956",
+      "file": "app/pages/index.jsx",
+      "identity": "function:app/pages/index.jsx#getServerSideProps",
+      "kind": "function",
+      "level": 4,
+      "name": "getServerSideProps",
+      "qualified_name": "getServerSideProps",
+      "span": {
+        "end_column": 1,
+        "end_line": 22,
+        "start_column": 0,
+        "start_line": 20
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:40e0b47ed72192fc9f57b3e04cc80e1a746162917f04bcf7fe291bcfecb897ca",
+      "file": "app/pages/index.jsx",
+      "identity": "function:app/pages/index.jsx#load",
+      "kind": "function",
+      "level": 4,
+      "name": "load",
+      "qualified_name": "load",
+      "span": {
+        "end_column": 1,
+        "end_line": 16,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:c2b7388dd61e90d1d3141df55a6d4535b5605ba92599a20d220b606aa9808fe4",
+      "file": "app/utils/unbuilt.js",
+      "identity": "function:app/utils/unbuilt.js#unbuilt",
+      "kind": "function",
+      "level": 4,
+      "name": "unbuilt",
+      "qualified_name": "unbuilt",
+      "span": {
+        "end_column": 1,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:8ea128a4e5ec3377957ad6c92b2dacc12ea81aaae30748e7afe4528d4bc25797",
+      "file": "backend.ts",
+      "identity": "function:backend.ts#handler",
+      "kind": "function",
+      "level": 4,
+      "name": "handler",
+      "qualified_name": "handler",
+      "span": {
+        "end_column": 28,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:22819e74a5c3d6e1fa1e781d9e28732934772d57e5ae8fa3eca855caf86f3cbd",
+      "file": "cfgfunc/next.config.js",
+      "identity": "function:cfgfunc/next.config.js#base",
+      "kind": "function",
+      "level": 4,
+      "name": "base",
+      "qualified_name": "base",
+      "span": {
+        "end_column": 1,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "default_export": true,
+        "exported": true
+      },
+      "content_hash": "sha256:651c7bdcbb4249edfde08f04172f19f31d28b7bcbbcdc4402a3e81dfa85f5059",
+      "file": "cfgfunc/pages/index.jsx",
+      "identity": "function:cfgfunc/pages/index.jsx#Page",
+      "kind": "function",
+      "level": 4,
+      "name": "Page",
+      "qualified_name": "Page",
+      "span": {
+        "end_column": 1,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:f6ccd9cd4a7094833d3ed4e046d38baa51a8af892896c5997569af49620ff956",
+      "file": "cfgfunc/pages/index.jsx",
+      "identity": "function:cfgfunc/pages/index.jsx#getServerSideProps",
+      "kind": "function",
+      "level": 4,
+      "name": "getServerSideProps",
+      "qualified_name": "getServerSideProps",
+      "span": {
+        "end_column": 1,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:8c84c260d3a41bc6e1d93a3cfe8a25f3154dda21b4d0da988714f7e0d35e9d16",
+      "file": "cfgfunc/pages/index.jsx",
+      "identity": "function:cfgfunc/pages/index.jsx#load",
+      "kind": "function",
+      "level": 4,
+      "name": "load",
+      "qualified_name": "load",
+      "span": {
+        "end_column": 1,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "default_export": true,
+        "exported": true
+      },
+      "content_hash": "sha256:651c7bdcbb4249edfde08f04172f19f31d28b7bcbbcdc4402a3e81dfa85f5059",
+      "file": "cfgphase/pages/index.jsx",
+      "identity": "function:cfgphase/pages/index.jsx#Page",
+      "kind": "function",
+      "level": 4,
+      "name": "Page",
+      "qualified_name": "Page",
+      "span": {
+        "end_column": 1,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:f6ccd9cd4a7094833d3ed4e046d38baa51a8af892896c5997569af49620ff956",
+      "file": "cfgphase/pages/index.jsx",
+      "identity": "function:cfgphase/pages/index.jsx#getServerSideProps",
+      "kind": "function",
+      "level": 4,
+      "name": "getServerSideProps",
+      "qualified_name": "getServerSideProps",
+      "span": {
+        "end_column": 1,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:8c84c260d3a41bc6e1d93a3cfe8a25f3154dda21b4d0da988714f7e0d35e9d16",
+      "file": "cfgphase/pages/index.jsx",
+      "identity": "function:cfgphase/pages/index.jsx#load",
+      "kind": "function",
+      "level": 4,
+      "name": "load",
+      "qualified_name": "load",
+      "span": {
+        "end_column": 1,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "default_export": true,
+        "exported": true
+      },
+      "content_hash": "sha256:651c7bdcbb4249edfde08f04172f19f31d28b7bcbbcdc4402a3e81dfa85f5059",
+      "file": "cfgrequire/pages/index.jsx",
+      "identity": "function:cfgrequire/pages/index.jsx#Page",
+      "kind": "function",
+      "level": 4,
+      "name": "Page",
+      "qualified_name": "Page",
+      "span": {
+        "end_column": 1,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:f6ccd9cd4a7094833d3ed4e046d38baa51a8af892896c5997569af49620ff956",
+      "file": "cfgrequire/pages/index.jsx",
+      "identity": "function:cfgrequire/pages/index.jsx#getServerSideProps",
+      "kind": "function",
+      "level": 4,
+      "name": "getServerSideProps",
+      "qualified_name": "getServerSideProps",
+      "span": {
+        "end_column": 1,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:8c84c260d3a41bc6e1d93a3cfe8a25f3154dda21b4d0da988714f7e0d35e9d16",
+      "file": "cfgrequire/pages/index.jsx",
+      "identity": "function:cfgrequire/pages/index.jsx#load",
+      "kind": "function",
+      "level": 4,
+      "name": "load",
+      "qualified_name": "load",
+      "span": {
+        "end_column": 1,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "default_export": true,
+        "exported": true
+      },
+      "content_hash": "sha256:651c7bdcbb4249edfde08f04172f19f31d28b7bcbbcdc4402a3e81dfa85f5059",
+      "file": "cfgspread/pages/index.jsx",
+      "identity": "function:cfgspread/pages/index.jsx#Page",
+      "kind": "function",
+      "level": 4,
+      "name": "Page",
+      "qualified_name": "Page",
+      "span": {
+        "end_column": 1,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:f6ccd9cd4a7094833d3ed4e046d38baa51a8af892896c5997569af49620ff956",
+      "file": "cfgspread/pages/index.jsx",
+      "identity": "function:cfgspread/pages/index.jsx#getServerSideProps",
+      "kind": "function",
+      "level": 4,
+      "name": "getServerSideProps",
+      "qualified_name": "getServerSideProps",
+      "span": {
+        "end_column": 1,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:8c84c260d3a41bc6e1d93a3cfe8a25f3154dda21b4d0da988714f7e0d35e9d16",
+      "file": "cfgspread/pages/index.jsx",
+      "identity": "function:cfgspread/pages/index.jsx#load",
+      "kind": "function",
+      "level": 4,
+      "name": "load",
+      "qualified_name": "load",
+      "span": {
+        "end_column": 1,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "default_export": true,
+        "exported": true
+      },
+      "content_hash": "sha256:651c7bdcbb4249edfde08f04172f19f31d28b7bcbbcdc4402a3e81dfa85f5059",
+      "file": "envlink/pages/index.jsx",
+      "identity": "function:envlink/pages/index.jsx#Page",
+      "kind": "function",
+      "level": 4,
+      "name": "Page",
+      "qualified_name": "Page",
+      "span": {
+        "end_column": 1,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:f6ccd9cd4a7094833d3ed4e046d38baa51a8af892896c5997569af49620ff956",
+      "file": "envlink/pages/index.jsx",
+      "identity": "function:envlink/pages/index.jsx#getServerSideProps",
+      "kind": "function",
+      "level": 4,
+      "name": "getServerSideProps",
+      "qualified_name": "getServerSideProps",
+      "span": {
+        "end_column": 1,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:8c84c260d3a41bc6e1d93a3cfe8a25f3154dda21b4d0da988714f7e0d35e9d16",
+      "file": "envlink/pages/index.jsx",
+      "identity": "function:envlink/pages/index.jsx#load",
+      "kind": "function",
+      "level": 4,
+      "name": "load",
+      "qualified_name": "load",
+      "span": {
+        "end_column": 1,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "default_export": true,
+        "exported": true
+      },
+      "content_hash": "sha256:651c7bdcbb4249edfde08f04172f19f31d28b7bcbbcdc4402a3e81dfa85f5059",
+      "file": "envuncommitted/pages/index.jsx",
+      "identity": "function:envuncommitted/pages/index.jsx#Page",
+      "kind": "function",
+      "level": 4,
+      "name": "Page",
+      "qualified_name": "Page",
+      "span": {
+        "end_column": 1,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:f6ccd9cd4a7094833d3ed4e046d38baa51a8af892896c5997569af49620ff956",
+      "file": "envuncommitted/pages/index.jsx",
+      "identity": "function:envuncommitted/pages/index.jsx#getServerSideProps",
+      "kind": "function",
+      "level": 4,
+      "name": "getServerSideProps",
+      "qualified_name": "getServerSideProps",
+      "span": {
+        "end_column": 1,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:8c84c260d3a41bc6e1d93a3cfe8a25f3154dda21b4d0da988714f7e0d35e9d16",
+      "file": "envuncommitted/pages/index.jsx",
+      "identity": "function:envuncommitted/pages/index.jsx#load",
+      "kind": "function",
+      "level": 4,
+      "name": "load",
+      "qualified_name": "load",
+      "span": {
+        "end_column": 1,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "default_export": true,
+        "exported": true
+      },
+      "content_hash": "sha256:50188fd41b2d6a90005f84bd0b549a2e32510d1f6304f6fa8249df308fa16986",
+      "file": "refused/pages/index.jsx",
+      "identity": "function:refused/pages/index.jsx#Page",
+      "kind": "function",
+      "level": 4,
+      "name": "Page",
+      "qualified_name": "Page",
+      "span": {
+        "end_column": 47,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:28563a8cd4768c1ae8b2188b2345ab1120690a01e96359b9a43a7e6855f1111c",
+      "file": "refused/pages/index.jsx",
+      "identity": "function:refused/pages/index.jsx#load",
+      "kind": "function",
+      "level": 4,
+      "name": "load",
+      "qualified_name": "load",
+      "span": {
+        "end_column": 1,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "framework": "express",
+        "handler": "function:backend.ts#handler",
+        "handler_inline": false,
+        "method": "GET",
+        "middleware": [],
+        "paths": [
+          {
+            "conditional": false,
+            "resolution": "literal",
+            "template": "/api/admin/status"
+          }
+        ],
+        "pattern": "/api/admin/status",
+        "shape": {
+          "body": {
+            "items": [],
+            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+            "state": "not_read"
+          },
+          "cookie": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "follow": {
+            "chains": [],
+            "depth_limit": 6
+          },
+          "header": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "models": [],
+          "path": {
+            "evidence": {
+              "chain": [],
+              "confidence": 1,
+              "file": "backend.ts",
+              "kind": "fact",
+              "line": 4,
+              "rule": "SH-E2"
+            },
+            "items": [],
+            "state": "provably_none"
+          },
+          "query": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "responses": {
+            "items": [],
+            "reason": "the handler does not use a response parameter in a read form",
+            "state": "not_read"
+          },
+          "security": {
+            "items": [],
+            "state": "not_read"
+          },
+          "security_schemes": [],
+          "version": 1
+        }
+      },
+      "content_hash": "sha256:3cbc41a9a1a3540c64360d9baaf20f0fff8dd96d6c12c41f0c27b4fd2cc40457",
+      "file": "backend.ts",
+      "identity": "route:backend.ts#GET%20%2Fapi%2Fadmin%2Fstatus",
+      "kind": "route",
+      "level": 4,
+      "name": "GET /api/admin/status",
+      "qualified_name": "GET /api/admin/status",
+      "span": {
+        "end_column": 37,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "framework": "express",
+        "handler": "function:backend.ts#handler",
+        "handler_inline": false,
+        "method": "GET",
+        "middleware": [],
+        "paths": [
+          {
+            "conditional": false,
+            "resolution": "literal",
+            "template": "/api/items"
+          }
+        ],
+        "pattern": "/api/items",
+        "shape": {
+          "body": {
+            "items": [],
+            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+            "state": "not_read"
+          },
+          "cookie": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "follow": {
+            "chains": [],
+            "depth_limit": 6
+          },
+          "header": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "models": [],
+          "path": {
+            "evidence": {
+              "chain": [],
+              "confidence": 1,
+              "file": "backend.ts",
+              "kind": "fact",
+              "line": 6,
+              "rule": "SH-E2"
+            },
+            "items": [],
+            "state": "provably_none"
+          },
+          "query": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "responses": {
+            "items": [],
+            "reason": "the handler does not use a response parameter in a read form",
+            "state": "not_read"
+          },
+          "security": {
+            "items": [],
+            "state": "not_read"
+          },
+          "security_schemes": [],
+          "version": 1
+        }
+      },
+      "content_hash": "sha256:3544d264ffb379af85f0a4ac0cde45b86ab0494efb6a55c2d0f7593178f20ec2",
+      "file": "backend.ts",
+      "identity": "route:backend.ts#GET%20%2Fapi%2Fitems",
+      "kind": "route",
+      "level": 4,
+      "name": "GET /api/items",
+      "qualified_name": "GET /api/items",
+      "span": {
+        "end_column": 30,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "framework": "express",
+        "handler": "function:backend.ts#handler",
+        "handler_inline": false,
+        "method": "GET",
+        "middleware": [],
+        "paths": [
+          {
+            "conditional": false,
+            "resolution": "literal",
+            "template": "/items"
+          }
+        ],
+        "pattern": "/items",
+        "shape": {
+          "body": {
+            "items": [],
+            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+            "state": "not_read"
+          },
+          "cookie": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "follow": {
+            "chains": [],
+            "depth_limit": 6
+          },
+          "header": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "models": [],
+          "path": {
+            "evidence": {
+              "chain": [],
+              "confidence": 1,
+              "file": "backend.ts",
+              "kind": "fact",
+              "line": 8,
+              "rule": "SH-E2"
+            },
+            "items": [],
+            "state": "provably_none"
+          },
+          "query": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "responses": {
+            "items": [],
+            "reason": "the handler does not use a response parameter in a read form",
+            "state": "not_read"
+          },
+          "security": {
+            "items": [],
+            "state": "not_read"
+          },
+          "security_schemes": [],
+          "version": 1
+        }
+      },
+      "content_hash": "sha256:24da588cdaf3c8776d6d85d6d6ce6aa94c83580fd3886e035cbd76ab6e0fba77",
+      "file": "backend.ts",
+      "identity": "route:backend.ts#GET%20%2Fitems",
+      "kind": "route",
+      "level": 4,
+      "name": "GET /items",
+      "qualified_name": "GET /items",
+      "span": {
+        "end_column": 26,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "framework": "express",
+        "handler": "function:backend.ts#handler",
+        "handler_inline": false,
+        "method": "GET",
+        "middleware": [],
+        "paths": [
+          {
+            "conditional": false,
+            "resolution": "literal",
+            "template": "/local/items"
+          }
+        ],
+        "pattern": "/local/items",
+        "shape": {
+          "body": {
+            "items": [],
+            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+            "state": "not_read"
+          },
+          "cookie": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "follow": {
+            "chains": [],
+            "depth_limit": 6
+          },
+          "header": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "models": [],
+          "path": {
+            "evidence": {
+              "chain": [],
+              "confidence": 1,
+              "file": "backend.ts",
+              "kind": "fact",
+              "line": 7,
+              "rule": "SH-E2"
+            },
+            "items": [],
+            "state": "provably_none"
+          },
+          "query": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "responses": {
+            "items": [],
+            "reason": "the handler does not use a response parameter in a read form",
+            "state": "not_read"
+          },
+          "security": {
+            "items": [],
+            "state": "not_read"
+          },
+          "security_schemes": [],
+          "version": 1
+        }
+      },
+      "content_hash": "sha256:00af270dd6efbbf908ed006e7300b78dd1fcd7172ce8ce3513bac851e30e1003",
+      "file": "backend.ts",
+      "identity": "route:backend.ts#GET%20%2Flocal%2Fitems",
+      "kind": "route",
+      "level": 4,
+      "name": "GET /local/items",
+      "qualified_name": "GET /local/items",
+      "span": {
+        "end_column": 32,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "framework": "express",
+        "handler": "function:backend.ts#handler",
+        "handler_inline": false,
+        "method": "GET",
+        "middleware": [],
+        "paths": [
+          {
+            "conditional": false,
+            "resolution": "literal",
+            "template": "/other/items"
+          }
+        ],
+        "pattern": "/other/items",
+        "shape": {
+          "body": {
+            "items": [],
+            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+            "state": "not_read"
+          },
+          "cookie": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "follow": {
+            "chains": [],
+            "depth_limit": 6
+          },
+          "header": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "models": [],
+          "path": {
+            "evidence": {
+              "chain": [],
+              "confidence": 1,
+              "file": "backend.ts",
+              "kind": "fact",
+              "line": 9,
+              "rule": "SH-E2"
+            },
+            "items": [],
+            "state": "provably_none"
+          },
+          "query": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "responses": {
+            "items": [],
+            "reason": "the handler does not use a response parameter in a read form",
+            "state": "not_read"
+          },
+          "security": {
+            "items": [],
+            "state": "not_read"
+          },
+          "security_schemes": [],
+          "version": 1
+        }
+      },
+      "content_hash": "sha256:71dd50f931be3a4fe159a94893547c47c4f522e247d312899e11e87ea7db50eb",
+      "file": "backend.ts",
+      "identity": "route:backend.ts#GET%20%2Fother%2Fitems",
+      "kind": "route",
+      "level": 4,
+      "name": "GET /other/items",
+      "qualified_name": "GET /other/items",
+      "span": {
+        "end_column": 32,
+        "end_line": 9,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "framework": "express",
+        "handler": "function:backend.ts#handler",
+        "handler_inline": false,
+        "method": "POST",
+        "middleware": [],
+        "paths": [
+          {
+            "conditional": false,
+            "resolution": "literal",
+            "template": "/api/admin/config"
+          }
+        ],
+        "pattern": "/api/admin/config",
+        "shape": {
+          "body": {
+            "items": [],
+            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+            "state": "not_read"
+          },
+          "cookie": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "follow": {
+            "chains": [],
+            "depth_limit": 6
+          },
+          "header": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "models": [],
+          "path": {
+            "evidence": {
+              "chain": [],
+              "confidence": 1,
+              "file": "backend.ts",
+              "kind": "fact",
+              "line": 5,
+              "rule": "SH-E2"
+            },
+            "items": [],
+            "state": "provably_none"
+          },
+          "query": {
+            "items": [],
+            "reason": "the handler reads no request property",
+            "state": "not_read"
+          },
+          "responses": {
+            "items": [],
+            "reason": "the handler does not use a response parameter in a read form",
+            "state": "not_read"
+          },
+          "security": {
+            "items": [],
+            "state": "not_read"
+          },
+          "security_schemes": [],
+          "version": 1
+        }
+      },
+      "content_hash": "sha256:15206ae7b27c451c1e47e7bc8286f671f3acf018768bd44ec35f25dc36b2269b",
+      "file": "backend.ts",
+      "identity": "route:backend.ts#POST%20%2Fapi%2Fadmin%2Fconfig",
+      "kind": "route",
+      "level": 4,
+      "name": "POST /api/admin/config",
+      "qualified_name": "POST /api/admin/config",
+      "span": {
+        "end_column": 38,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "detail": "next in package.json script build",
+        "folder": "app",
+        "line": 1,
+        "port": "3000",
+        "source": "command"
+      },
+      "content_hash": "sha256:8a766c9b09946d30673068eb408dd01da2dff2e89ae087cf7df7aa472dff86b7",
+      "file": "app/package.json",
+      "identity": "service_listener:app/package.json#listen%203000%20command%3A1",
+      "kind": "service_listener",
+      "level": 3,
+      "name": "listen 3000",
+      "qualified_name": "listen 3000 command:1",
+      "span": {
+        "end_column": 0,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:18a6af9407088e79efe734f9590bb8e45bfb7900d24a8ed24e878284d94896b6",
+      "file": "app/utils/apis.js",
+      "identity": "variable:app/utils/apis.js#ARG",
+      "kind": "variable",
+      "level": 4,
+      "name": "ARG",
+      "qualified_name": "ARG",
+      "span": {
+        "end_column": 63,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:3465c34369275976eda44f9bfb00e48fee2309aca1e8bee51e9424b2fdf15559",
+      "file": "app/utils/apis.js",
+      "identity": "variable:app/utils/apis.js#CONFIG",
+      "kind": "variable",
+      "level": 4,
+      "name": "CONFIG",
+      "qualified_name": "CONFIG",
+      "span": {
+        "end_column": 45,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:ae867c47408cbd4e09fda492e75aa70a280f7bec2926a5b4d436c8840c6e33b2",
+      "file": "app/utils/apis.js",
+      "identity": "variable:app/utils/apis.js#INLINED",
+      "kind": "variable",
+      "level": 4,
+      "name": "INLINED",
+      "qualified_name": "INLINED",
+      "span": {
+        "end_column": 1,
+        "end_line": 25,
+        "start_column": 0,
+        "start_line": 17
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:f69791541535884fb02677749d1b03f229be6284794dbcbab8a80d78919a70e8",
+      "file": "app/utils/apis.js",
+      "identity": "variable:app/utils/apis.js#ITEMS",
+      "kind": "variable",
+      "level": 4,
+      "name": "ITEMS",
+      "qualified_name": "ITEMS",
+      "span": {
+        "end_column": 60,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:b13a198ac30e139bc40ff2e56f315e6e0ac4dfc4eda2d8c4634ce1da87ccbd1b",
+      "file": "app/utils/apis.js",
+      "identity": "variable:app/utils/apis.js#LOCAL_ITEMS",
+      "kind": "variable",
+      "level": 4,
+      "name": "LOCAL_ITEMS",
+      "qualified_name": "LOCAL_ITEMS",
+      "span": {
+        "end_column": 67,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:1b6755698810980a667c1ee21478209420508270a40f583a3d70a1a35944aee7",
+      "file": "app/utils/apis.js",
+      "identity": "variable:app/utils/apis.js#MISSING",
+      "kind": "variable",
+      "level": 4,
+      "name": "MISSING",
+      "qualified_name": "MISSING",
+      "span": {
+        "end_column": 75,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:7dce4d8598e5004c50c15d1f0d37aec4acacfa2797592b52c7137095e5fc9078",
+      "file": "app/utils/apis.js",
+      "identity": "variable:app/utils/apis.js#NEXT_PUBLIC_API_HOST",
+      "kind": "variable",
+      "level": 4,
+      "name": "NEXT_PUBLIC_API_HOST",
+      "qualified_name": "NEXT_PUBLIC_API_HOST",
+      "span": {
+        "end_column": 68,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:424c164f1a9f4f7a9812b3dbe66510d92ff187b0fc1e62332862cd9fed22b322",
+      "file": "app/utils/apis.js",
+      "identity": "variable:app/utils/apis.js#OPTIONAL",
+      "kind": "variable",
+      "level": 4,
+      "name": "OPTIONAL",
+      "qualified_name": "OPTIONAL",
+      "span": {
+        "end_column": 78,
+        "end_line": 14,
+        "start_column": 0,
+        "start_line": 14
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:c04db656e93cc2817d0c9ca2179ca90102f0124b5f4b500dece7cd661ec743e5",
+      "file": "app/utils/apis.js",
+      "identity": "variable:app/utils/apis.js#ORIGIN_ITEMS",
+      "kind": "variable",
+      "level": 4,
+      "name": "ORIGIN_ITEMS",
+      "qualified_name": "ORIGIN_ITEMS",
+      "span": {
+        "end_column": 72,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:d4745c62dd5e02c81c5d1b39f1e66e81c26f4a68f73278d1ce0def0ce50c17e4",
+      "file": "app/utils/apis.js",
+      "identity": "variable:app/utils/apis.js#RELATIVE",
+      "kind": "variable",
+      "level": 4,
+      "name": "RELATIVE",
+      "qualified_name": "RELATIVE",
+      "span": {
+        "end_column": 66,
+        "end_line": 13,
+        "start_column": 0,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:ea9881e94f67596ec9220892583fa62c5bc457518457483c08d290dd3decf947",
+      "file": "app/utils/apis.js",
+      "identity": "variable:app/utils/apis.js#SECRET",
+      "kind": "variable",
+      "level": 4,
+      "name": "SECRET",
+      "qualified_name": "SECRET",
+      "span": {
+        "end_column": 68,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 10
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:e3d72acf9847648d3f94d77a634ee6a51855cc1d04fc10c6d4c5755638577709",
+      "file": "app/utils/apis.js",
+      "identity": "variable:app/utils/apis.js#SPACED",
+      "kind": "variable",
+      "level": 4,
+      "name": "SPACED",
+      "qualified_name": "SPACED",
+      "span": {
+        "end_column": 62,
+        "end_line": 9,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:2bfda3b6ac0847a0a7cd9e815f3e75eaf039e16e4ac7867884e2f58499c10cc0",
+      "file": "app/utils/apis.js",
+      "identity": "variable:app/utils/apis.js#STATUS",
+      "kind": "variable",
+      "level": 4,
+      "name": "STATUS",
+      "qualified_name": "STATUS",
+      "span": {
+        "end_column": 45,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:5a52e1503d410713a4e43503baa9d78dc74ac45e45a9097252f45e9f093ac96a",
+      "file": "app/utils/apis.js",
+      "identity": "variable:app/utils/apis.js#TWICE",
+      "kind": "variable",
+      "level": 4,
+      "name": "TWICE",
+      "qualified_name": "TWICE",
+      "span": {
+        "end_column": 61,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 11
+      },
+      "type": "node"
+    }
+  ]
+}

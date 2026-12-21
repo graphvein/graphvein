@@ -10,7 +10,11 @@
     "app/main.py: route_prefix_unresolved: **include_options at 83:0-83:51",
     "app/main.py: route_prefix_unresolved: **router_options on router app/main.py:1769",
     "app/main.py: route_prefix_unresolved: f\"/{dynamic}\" at 16:0-16:54",
-    "app/main.py: route_prefix_unresolved: overridden.API at 17:0-17:55"
+    "app/main.py: route_prefix_unresolved: overridden.API at 17:0-17:55",
+    "app/main.py: route_registration_unread: @app.websocket(\"/socket\") (a websocket route: routes are HTTP routes in contract v1) at 55:1-55:25",
+    "app/main.py: route_registration_unread: @app.websocket_route(\"/socket2\") (a websocket route: routes are HTTP routes in contract v1) at 56:1-56:32",
+    "app/main.py: route_registration_unread: @fake.get(\"/fake\") (receiver fake is not a read FastAPI app or router) at 77:1-77:18",
+    "app/main.py: route_registration_unread: @local.get(\"/outside-owner\") (receiver local is not a read FastAPI app or router) at 67:9-67:36"
   ],
   "exposes_route": [
     "function:app/api/routes/items.py#default -\u003e route:app/api/routes/items.py#GET%20%2Fdefault",

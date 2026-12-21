@@ -26,6 +26,7 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/models/gorm"
 	"github.com/graphvein/graphvein/internal/extract/models/prisma"
 	"github.com/graphvein/graphvein/internal/extract/models/sequelize"
+	"github.com/graphvein/graphvein/internal/extract/models/sqlalchemy"
 	"github.com/graphvein/graphvein/internal/extract/models/sqlmodel"
 	"github.com/graphvein/graphvein/internal/extract/models/supabasetypes"
 	"github.com/graphvein/graphvein/internal/extract/models/typeorm"
@@ -56,10 +57,11 @@ import (
 	"github.com/graphvein/graphvein/internal/precision"
 	"github.com/graphvein/graphvein/internal/scan"
 	"github.com/graphvein/graphvein/internal/store"
+	"github.com/graphvein/graphvein/internal/testscope"
 )
 
 // Version invalidates cached facts when any language or asset semantics change.
-const Version = "extractors-69"
+const Version = "extractors-70"
 
 func supported(language string) bool {
 	return language == "typescript" || language == "tsx" || language == "javascript" || language == "go" || language == "python" || language == "rust" || language == "html" || bestEffort(language)
@@ -758,7 +760,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		linkedDiagnostics = append(linkedDiagnostics, packageDiagnostics...)
 		// Frameworks a manifest declares and no reader reads (T084, ADR
 		// 0095): counts only, stored on the manifest's file node below.
-		notReadDiagnostics, notReadEntries := notread.Link(sources)
+		notReadDiagnostics, notReadEntries, notReadPartials := notread.Link(sources)
 		linkedDiagnostics = append(linkedDiagnostics, notReadDiagnostics...)
 		// Deploy configuration (T026, ADR 0079) is read per file
 		// from the retained sources; like package nodes, its nodes join the
@@ -863,8 +865,17 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		external = append(external, schemaNodes...)
 		edges = append(edges, schemaEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, schemaDiagnostics...)
+		// SQLAlchemy declarative and Core tables (ADR 0110) read the same
+		// cached Python model payloads; the SQLModel front end leaves the
+		// classes and Table calls they read out of its "found, not read"
+		// markers.
+		saResult := sqlalchemy.Link(sqlalchemy.Input{Python: pyFiles, Resolver: pythonResolver, Sources: sources, Tests: cfg.Tests, Migrations: schemaNodes, Edges: schemaEdges})
+		external = append(external, saResult.Nodes...)
+		edges = append(edges, saResult.Edges...)
+		linkedDiagnostics = append(linkedDiagnostics, saResult.Diagnostics...)
 		// Model tables (ADR 0054) compare with, never merge into, migration sets.
-		modelNodes, modelEdges, modelDiagnostics := sqlmodel.Link(sqlmodel.Input{Python: pyFiles, Resolver: pythonResolver, Sources: sources, Tests: cfg.Tests, Migrations: schemaNodes, Edges: schemaEdges})
+		modelNodes, modelEdges, modelDiagnostics := sqlmodel.Link(sqlmodel.Input{Python: pyFiles, Resolver: pythonResolver, Sources: sources, Tests: cfg.Tests, Migrations: schemaNodes, Edges: schemaEdges,
+			ReadElsewhere: func(file string, line int) bool { return saResult.Read[sqlalchemy.ReadKey(file, line)] }})
 		external = append(external, modelNodes...)
 		edges = append(edges, modelEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, modelDiagnostics...)
@@ -924,7 +935,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// payloads and the schema records. Edges are plain v1 edges; the
 		// per-edge data and the unknown sites are owner-node attributes.
 		withheld := typescript.RejectedOwners(tsFiles)
-		tableAccess := safeTableAccess(tableaccess.Input{Owners: withheld, Rust: rsFiles, Python: pyFiles, Resolver: pythonResolver, Sources: sources, Schema: schemaNodes, SchemaEdges: schemaEdges, Models: modelNodes, TypeScript: tsFiles, Prisma: prismaNodes, Drizzle: drizzleNodes, DrizzleModels: modelPayloads, Modules: moduleResolver, SupabaseTypes: typesNodes})
+		tableAccess := safeTableAccess(tableaccess.Input{Owners: withheld, Rust: rsFiles, Python: pyFiles, Resolver: pythonResolver, Sources: sources, Schema: schemaNodes, SchemaEdges: schemaEdges, Models: append(append([]contract.Node(nil), saResult.Nodes...), modelNodes...), TypeScript: tsFiles, Prisma: prismaNodes, Drizzle: drizzleNodes, DrizzleModels: modelPayloads, Modules: moduleResolver, SupabaseTypes: typesNodes})
 		edges = append(edges, tableAccess.Edges...)
 		tableAccessAttributes = tableAccess.Attributes
 		linkedDiagnostics = append(linkedDiagnostics, tableAccess.Diagnostics...)
@@ -963,6 +974,11 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// One external_system record per host, whichever language passes
 		// name it (ADR 0107, row CE9 of the architecture graph).
 		external = dedupeExternalSystems(external)
+		// Documentation examples (T124, ADR 0109, row DS-L1): calls in a
+		// documentation file get the scope "documentation" after every
+		// linker matched them as production calls, so links stay as they
+		// are and production answers can leave them out.
+		labelDocumentationCalls(external, cfg.Docs, cfg.Tests)
 		sort.Slice(external, func(i, j int) bool { return external[i].Identity < external[j].Identity })
 		edges = append(append(edges, goEdges...), pyEdges...)
 		edges = append(edges, rsEdges...)
@@ -1022,6 +1038,11 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 			// structured form of its framework_not_read diagnostic (T084).
 			if entries := notReadEntries[f.Record.Path]; len(entries) > 0 {
 				fileNode.Attributes[notread.Attribute] = notread.Value(entries)
+			}
+			// A build manifest read only in part (row FN-P): what it did
+			// not read, so no answer presents its list as complete.
+			if partial := notReadPartials[f.Record.Path]; partial != nil {
+				fileNode.Attributes[notread.PartialAttribute] = notread.PartialValue(partial)
 			}
 			fileNodes[f.Record.Path] = fileNode
 			identities[fileNode.Identity] = true
@@ -1572,4 +1593,23 @@ func labelUnrooted(files []scan.File, rsFiles map[string]typescript.Facts, r *ru
 		out = append(out, contract.Diagnostic{Type: "diagnostic", File: f.Record.Path, Severity: "info", Code: "structure_unrooted", Message: "no crate root of a read Cargo.toml reaches this file: its declarations are read, its imports are not resolved as a crate member, and its file label is best_effort (precision row PL-L4)"})
 	}
 	return out
+}
+
+// labelDocumentationCalls applies row DS-L1 to the linker-created call
+// nodes: a client or IPC call in a documentation file that test scope did
+// not label is labelled scope "documentation", unless the index holds
+// production evidence for it (row DS-P). Nothing else changes.
+func labelDocumentationCalls(nodes []contract.Node, rules, tests testscope.Rules) {
+	evidence := testscope.DocEvidenceOf(nodes, tests)
+	for i := range nodes {
+		switch nodes[i].Kind {
+		case "client_call", "ipc_call":
+		default:
+			continue
+		}
+		if nodes[i].Attributes == nil {
+			nodes[i].Attributes = map[string]any{}
+		}
+		testscope.LabelDocs(nodes[i].Attributes, nodes[i].File, rules, evidence)
+	}
 }

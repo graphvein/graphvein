@@ -10,9 +10,7 @@
     "internal/cli/root.go warning cli_command_duplicate: cobra command \"ls\" shares a name or alias with another child of \"tool config\"; which one runs is not fixed",
     "internal/cli/root.go info cli_name_dynamic: the name of the cobra command at line 122 is not a literal or may be changed",
     "internal/pruned/pruned.go info cli_child_unproven: the children of cobra command \"pruned\" are not claimed: RemoveCommand or ResetCommands may change them",
-    "internal/ungated/main.go info cli_child_unproven: the children of cobra command \"ungated\" are not claimed: RemoveCommand or ResetCommands may change them",
-    "ranged/ranged.go info cli_name_dynamic: the cobra command at line 11 is used where the rows cannot follow it (a copy, an address, a call the audit does not list); it is not claimed",
-    "ranged/ranged.go info cli_name_dynamic: the cobra command at line 12 is used where the rows cannot follow it (a copy, an address, a call the audit does not list); it is not claimed"
+    "internal/ungated/main.go info cli_child_unproven: the children of cobra command \"ungated\" are not claimed: RemoveCommand or ResetCommands may change them"
   ],
   "edges": [
     "contains file:internal/admin/admin.go#internal%2Fadmin%2Fadmin.go -\u003e cli_command:internal/admin/admin.go#CLI @13",
@@ -63,6 +61,8 @@
     "contains function:prefixed/main.go#Root -\u003e cli_command:prefixed/main.go#Root.CLI @9",
     "contains function:prefixed/main.go#Root -\u003e cli_command:prefixed/main.go#Root.CLI%20status @10",
     "contains function:ranged/ranged.go#Root -\u003e cli_command:ranged/ranged.go#Root.CLI @10",
+    "contains function:ranged/ranged.go#Root -\u003e cli_command:ranged/ranged.go#Root.CLI%20x @11",
+    "contains function:ranged/ranged.go#Root -\u003e cli_command:ranged/ranged.go#Root.CLI%20y @12",
     "has_subcommand cli_command:comphelper/comphelper.go#Root.CLI -\u003e cli_command:comphelper/comphelper.go#Root.CLI%20a @11",
     "has_subcommand cli_command:internal/admin/admin.go#CLI -\u003e cli_command:internal/admin/admin.go#CLI%20audit @30",
     "has_subcommand cli_command:internal/admin/admin.go#CLI -\u003e cli_command:internal/admin/admin.go#CLI%20late @34",
@@ -95,7 +95,9 @@
     "has_subcommand cli_command:internal/plat/plat.go#CLI -\u003e cli_command:internal/plat/plat.go#init.CLI%20always @10",
     "has_subcommand cli_command:internal/plat/plat.go#CLI -\u003e cli_command:internal/plat/tagged.go#init.CLI%20tagged @8",
     "has_subcommand cli_command:internal/selfcond/selfcond.go#Root.CLI -\u003e cli_command:internal/selfcond/selfcond.go#Root.CLI%20a @14",
-    "has_subcommand cli_command:prefixed/main.go#Root.CLI -\u003e cli_command:prefixed/main.go#Root.CLI%20status @10"
+    "has_subcommand cli_command:prefixed/main.go#Root.CLI -\u003e cli_command:prefixed/main.go#Root.CLI%20status @10",
+    "has_subcommand cli_command:ranged/ranged.go#Root.CLI -\u003e cli_command:ranged/ranged.go#Root.CLI%20x @17",
+    "has_subcommand cli_command:ranged/ranged.go#Root.CLI -\u003e cli_command:ranged/ranged.go#Root.CLI%20y @17"
   ],
   "nodes": [
     "cli_command:comphelper/comphelper.go#Root.CLI 10:10 {\"aliases\":[],\"conditional\":false,\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":null,\"path\":[],\"program\":\"comphelper\",\"runnable_unknown\":true,\"transport\":\"cli\"}",
@@ -145,6 +147,8 @@
     "cli_command:internal/ungated/main.go#CLI 8:8 {\"aliases\":[],\"conditional\":false,\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":null,\"path\":[],\"program\":\"ungated\",\"runnable_unknown\":true,\"transport\":\"cli\"}",
     "cli_command:prefixed/main.go#Root.CLI 9:9 {\"aliases\":[],\"conditional\":false,\"default_commands\":[\"help\",\"completion\"],\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"matching_unread\":true,\"name\":null,\"path\":[],\"program\":\"pfx\",\"runnable_unknown\":true,\"transport\":\"cli\",\"version_basis\":\"manifest_range\"}",
     "cli_command:prefixed/main.go#Root.CLI%20status 10:10 {\"aliases\":[],\"conditional\":false,\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":\"status\",\"path\":[\"status\"],\"program\":\"pfx\",\"runnable_unknown\":true,\"transport\":\"cli\"}",
-    "cli_command:ranged/ranged.go#Root.CLI 10:10 {\"aliases\":[],\"conditional\":false,\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden_unknown\":true,\"name\":null,\"path\":[],\"program\":\"ranged\",\"runnable_unknown\":true,\"transport\":\"cli\"}"
+    "cli_command:ranged/ranged.go#Root.CLI 10:10 {\"aliases\":[],\"conditional\":false,\"default_commands\":[\"help\",\"completion\"],\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden\":false,\"name\":null,\"path\":[],\"program\":\"ranged\",\"runnable_unknown\":true,\"transport\":\"cli\",\"version_basis\":\"manifest_range\"}",
+    "cli_command:ranged/ranged.go#Root.CLI%20x 11:11 {\"aliases\":[],\"conditional\":false,\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden_unknown\":true,\"name\":\"x\",\"path\":[\"x\"],\"program\":\"ranged\",\"runnable_unknown\":true,\"transport\":\"cli\"}",
+    "cli_command:ranged/ranged.go#Root.CLI%20y 12:12 {\"aliases\":[],\"conditional\":false,\"deprecated\":false,\"framework\":\"cobra\",\"handler\":\"unproven\",\"handler_identity\":null,\"hidden_unknown\":true,\"name\":\"y\",\"path\":[\"y\"],\"program\":\"ranged\",\"runnable_unknown\":true,\"transport\":\"cli\"}"
   ]
 }

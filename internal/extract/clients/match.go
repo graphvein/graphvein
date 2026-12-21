@@ -596,6 +596,9 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 	if tier == "suffix" {
 		confidence = 0.6
 	}
+	// A path entry resting on a draft path assumption (GR-V7): the "not
+	// yet checked on real code" band until the developer approves it.
+	confidence = routes.CapPendingPathConfidence(confidence, pathAssumes)
 	return []contract.Edge{{Type: "edge", Kind: "calls_route", Source: identity, Target: ids[0], Provenance: "inferred", Confidence: confidence, Evidence: []contract.Evidence{{File: file, Span: span}}}}
 }
 

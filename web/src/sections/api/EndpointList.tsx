@@ -70,7 +70,9 @@ export function rowAriaLabel(row: EndpointRow, scope: string): string {
         ? "1 caller"
         : `${String(n)} callers`;
   const project = p > 0 ? `, ${String(p)} from other repositories` : "";
-  return `${TRANSPORT_LABEL[row.transport]} ${endpointLabel(row)}, ${callers}${project}`;
+  const d = row.documentation_caller_count ?? 0;
+  const docs = n === 0 && d > 0 ? `, only called from documentation examples (${String(d)})` : "";
+  return `${TRANSPORT_LABEL[row.transport]} ${endpointLabel(row)}, ${callers}${project}${docs}`;
 }
 
 /** MAY_BE_CALLED labels a server action without a linked use that an
@@ -127,6 +129,12 @@ export function routeHits(row: EndpointRow): MarkerHit[] {
     if (row.flags.includes(m.flag) && !out.some((h) => h.kind === m.kind)) out.push({ kind: m.kind, text: m.text });
   }
   if (row.scope === "test" && !out.some((h) => h.kind === "test_scope")) out.push({ kind: "test_scope", text: "Test scope" });
+  const docs = row.documentation_caller_count ?? 0;
+  if (row.caller_count === 0 && docs > 0) {
+    // T124 (PREB wording): only documentation examples call it. The
+    // marker carries the count; the row gets no extra text.
+    out.push({ kind: "docs_only", text: `Only called from documentation examples: ${docs === 1 ? "1 caller is a code example" : `${String(docs)} callers are code examples`} in the documentation, not production code` });
+  }
   return out;
 }
 

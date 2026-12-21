@@ -41,6 +41,7 @@
               "template": "/api/search"
             }
           ],
+          "scope": "documentation",
           "status": "linked",
           "url_expression": "`${process.env.NEXT_PUBLIC_BASE_PATH}/api/search`",
           "wrapper": null
@@ -322,7 +323,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-69"
+      "version": "extractors-70"
     }
   },
   "model_tables": [],

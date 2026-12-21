@@ -34,6 +34,11 @@ type Input struct {
 	Tests      testscope.Rules
 	Migrations []contract.Node
 	Edges      []contract.Edge
+	// ReadElsewhere reports a class or Core table call (by file and line)
+	// that another front end reads (the SQLAlchemy front end, ADR 0110):
+	// rows U1 and U3 leave its "found, not read" marker out. Nil reads
+	// nothing elsewhere.
+	ReadElsewhere func(file string, line int) bool
 }
 
 // Pins are the library versions the contract describes (V1); every model
@@ -63,6 +68,9 @@ type linker struct {
 	tables  []*table
 	steps   *models.Steps
 	unread  map[string]int
+	// namesUnknown is set when a naming convention may be applied to
+	// SQLModel.metadata at run time (naming.go): written names are unknown.
+	namesUnknown bool
 }
 
 type classRec struct {
@@ -89,6 +97,8 @@ func Link(in Input) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 			l.classes[classKey{f, c.Scope, c.Name}] = &classRec{file: f, rec: c}
 		}
 	}
+	l.namesUnknown = true
+	l.guard("", "naming conventions", "naming_convention writes", func() { l.namesUnknown = l.conventionWritten() })
 	for _, f := range files {
 		p := in.Python[f].Python
 		if p == nil || p.Models == nil || !p.ModelsValid() {
@@ -98,7 +108,13 @@ func Link(in Input) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 			c := &p.Models.Classes[i]
 			l.guard(f, "class", fmt.Sprintf("%s:%d: model class %s", f, c.Line, c.Name), func() { l.class(f, c) })
 		}
-		if n := len(p.Models.CoreTables); n > 0 {
+		n := 0
+		for _, line := range p.Models.CoreTables {
+			if !l.readElsewhere(f, line) {
+				n++
+			}
+		}
+		if n > 0 {
 			tag("U3")
 			tag("U4")
 			tag("L6")
@@ -127,6 +143,10 @@ func Link(in Input) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 	}
 	nodes, edges := models.Link(records, models.LinkInput{Group: Group(), Rows: rows, Tag: claimTag, Steps: l.steps, Sources: in.Sources, Migrations: in.Migrations, Edges: in.Edges})
 	return nodes, edges, l.steps.Diagnostics
+}
+
+func (l *linker) readElsewhere(file string, line int) bool {
+	return l.in.ReadElsewhere != nil && l.in.ReadElsewhere(file, line)
 }
 
 func (l *linker) diag(file, severity, code, message string) {
@@ -194,6 +214,9 @@ func (l *linker) class(file string, c *facts.PythonModelClass) {
 	if !hasTable {
 		if l.declarative(file, c) {
 			tag("U1")
+			if l.readElsewhere(file, c.Line) {
+				return
+			}
 			l.unread[file]++
 			l.diag(file, "info", "schema_model_not_claimed", fmt.Sprintf("%s:%d: SQLAlchemy declarative class %s present, not read (U1)", file, c.Line, c.Name))
 		}

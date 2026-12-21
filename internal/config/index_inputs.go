@@ -101,6 +101,12 @@ func IndexInputsOf(data []byte) (IndexInputs, error) {
 		if services := canonicalServiceBases(c.Clients.ServiceBases); len(services) > 0 {
 			in.values[ServiceBasesInputKey] = services
 		}
+		if include := canonicalList(c.DocsInclude); len(include) > 0 {
+			in.values[DocsIncludeInputKey] = include
+		}
+		if exclude := canonicalList(c.DocsExclude); len(exclude) > 0 {
+			in.values[DocsExcludeInputKey] = exclude
+		}
 	}
 	return in, nil
 }

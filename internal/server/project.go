@@ -501,6 +501,9 @@ func (h projectHandler) member(ctx context.Context, m config.Member) (projectMem
 		return doc, nil, fmt.Errorf("reading runs of %s: %w", m.Repository, err)
 	}
 	doc.Index = latestRun(runs)
+	if err := withGitCommit(ctx, ps.opt.Store, m.Repository, runs, doc.Index); err != nil {
+		return doc, nil, err
+	}
 	doc.Extractor = extractorFor(index.Version, doc.Index)
 	if doc.Index != nil {
 		if doc.ParseFailed, err = parseFailedFiles(ctx, ps.opt.Store, m.Repository); err != nil {

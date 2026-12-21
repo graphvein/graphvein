@@ -338,9 +338,19 @@ func (p *goPass) cobraOcc(o goOcc) bool {
 		return false
 	case "use":
 		u := o.use
+		if u.Tag && len(o.path) == 0 {
+			// switch x { case a, b: }: compared with each case value; read
+			// when every case value is a proven command (T126).
+			return p.switchOcc(o)
+		}
 		if u.Cmp && len(o.path) == 0 {
 			// x == y, x != nil: no field is read or written.
 			return true
+		}
+		if u.Range && len(o.path) == 0 {
+			// An element of a range table: copied to the value variable,
+			// whose occurrences must be closed (T126).
+			return p.rangeElemOcc(o)
 		}
 		if u.Addr || len(o.path) == 0 {
 			return false

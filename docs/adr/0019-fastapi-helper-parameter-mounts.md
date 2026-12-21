@@ -109,3 +109,47 @@ parameter prefixes, default expressions or enclosing-helper parameters are
 followed") is otherwise unchanged; no object is proven through a parameter
 by ADR 0096, and an include inside a helper context composes no factory
 instance.
+
+## Revision 2 (T127, 2026-12-20)
+
+**Status:** Proposed
+
+The Known gaps left "registrations on parameter receivers" open, and a
+registration whose receiver no row reads was dropped without a trace
+(langflow: `setup_static_files(app, ...)`, `_register_job_routes(router,
+...)`), as were websocket routes. Rows FP-1 to FP-3 of
+`docs/extract/routes.md` ("Registrations inside functions and websocket
+routes (T127)"):
+
+- FP-1: a registration on a parameter of a module-level helper is read
+  when the helper has exactly one bound call (ADR 0019's binding rules),
+  unconditional, in a start position (module level or a started
+  function's own body, T092), binding the parameter to a read app or
+  router that no router factory copies. Such a function is a helper for
+  its registrations only (`RegistrationsOnly`, cached syntax,
+  extractors-70): for every other statement of its body it stays a plain
+  function body, so T092's conditionality there is unchanged.
+- FP-2: every other FastAPI or Starlette registration whose receiver is
+  not read, in a file that imports `fastapi` or `starlette`, is stored as
+  an info diagnostic `route_registration_unread` naming the registration
+  and the reason; the Couldn't read page lists them (row CR-46 of the
+  Couldn't read contract).
+- FP-3: websocket registrations (`websocket`, `websocket_route`,
+  `add_api_websocket_route`, `add_websocket_route`) on a read object are
+  listed the same way: contract v1 stores HTTP routes only. Storing them as
+  routes (a method value such as `WEBSOCKET`) is a contract change left to
+  the developer.
+
+## Note (T125, 2026-12-20)
+
+**Status:** Proposed
+
+A helper that registers on its parameter and then rebinds it, and a
+module that rebinds a receiver name after registering on it, kept the
+registrations on the name's last object (a router nothing includes was
+composed through the later router's include and prefix). The rule above
+already excludes rebound parameters from binding; receivers now resolve
+by position as well (docs/extract/routes.md, "Rebound receivers"): a name
+bound more than once in its scope names an object only after its last,
+unconditional binding in that scope, otherwise none. Precision-safe: the
+earlier object's routes get no path rather than the later object's.

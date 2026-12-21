@@ -13,6 +13,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/identity"
 	"github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/helpkind"
 	"github.com/graphvein/graphvein/internal/store"
@@ -849,7 +850,8 @@ func TestQuestionsUnplacedServices(t *testing.T) {
 		{value: "compose:users", label: "Our service users (Compose service, built from users/)", folder: "users", evidence: helpkind.Evidence{File: "compose.yml", Text: "service users"}},
 		{value: "member:billing", label: "Project member billing", evidence: helpkind.Evidence{File: config.ProjectFile, Text: "member billing"}},
 	}
-	list, groups := unplacedQuestionsChoices(calls, routes, config.Config{}, nil, services)
+	model := composeModel("users")
+	list, groups := unplacedQuestionsChoices(calls, routes, config.Config{}, nil, services, model)
 	if len(list) != 1 {
 		t.Fatalf("%+v", list)
 	}
@@ -873,7 +875,7 @@ func TestQuestionsUnplacedServices(t *testing.T) {
 	if err != nil || len(cfg.Clients.ServiceBases) != 1 || cfg.Clients.ServiceBases[0].Base != "settings.USERS" {
 		t.Fatalf("written declaration %+v %v", cfg.Clients, err)
 	}
-	answered, _ := unplacedQuestionsChoices(calls, routes, cfg, nil, services)
+	answered, _ := unplacedQuestionsChoices(calls, routes, cfg, nil, services, model)
 	if len(answered) != 1 || answered[0].Declared == nil || answered[0].Declared.Value != "compose:users" {
 		t.Fatalf("answered %+v", answered)
 	}
@@ -897,8 +899,9 @@ func TestQuestionsOneBaseOneQuestion(t *testing.T) {
 		Attributes: map[string]any{"method": "GET", "paths": []any{map[string]any{"template": "/users", "full": true}}}}}
 	d := &helpData{cfgText: []byte("version: 1\n"), calls: []contract.Node{call}, routes: routes,
 		envFiles: map[string][]helpkind.EnvEntry{".env.example": helpkind.ParseEnv("API_URL=http://localhost:7860\n")},
-		services: []serviceChoice{{value: "compose:api", label: "Our service api (Compose service, built from api/)", folder: "api", evidence: helpkind.Evidence{File: "compose.yml", Text: "service api"}}}}
-	unplaced, groups := unplacedQuestionsChoices(d.calls, d.routes, d.cfg, nil, d.services)
+		services: []serviceChoice{{value: "compose:api", label: "Our service api (Compose service, built from api/)", folder: "api", evidence: helpkind.Evidence{File: "compose.yml", Text: "service api"}}},
+		identity: composeModel("api")}
+	unplaced, groups := unplacedQuestionsChoices(d.calls, d.routes, d.cfg, nil, d.services, d.identity)
 	d.unplaced = groups
 	list := d.mergeBaseQuestions(d.envBaseQuestions(), unplaced)
 	if len(list) != 1 {
@@ -920,4 +923,15 @@ func TestQuestionsOneBaseOneQuestion(t *testing.T) {
 	if err := d.previewUnplaced(&out, &u); err != nil || out.Text == nil || !strings.Contains(*out.Text, "service_bases:") {
 		t.Errorf("service preset preview %+v %v", out, err)
 	}
+}
+
+// composeModel is the identity facts of one Compose project whose
+// services each build from the folder of their name.
+func composeModel(services ...string) *identity.Model {
+	var nodes []contract.Node
+	for _, s := range services {
+		nodes = append(nodes, contract.Node{Kind: identity.KindCompose, File: "compose.yml", Attributes: map[string]any{
+			"service": s, "folder": s, "folder_rule": "context", "build_context": s, "files": []any{"compose.yml"}}})
+	}
+	return identity.NewModel(nodes)
 }

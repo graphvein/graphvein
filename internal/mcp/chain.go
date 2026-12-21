@@ -70,8 +70,15 @@ func chainTool(ctx context.Context, s *Server, in chainArgs, e *Envelope) error 
 		return err
 	}
 	q.Set("id", r.id)
-	if kind, _, _, err := contract.ParseIdentity(r.id); err == nil {
+	if kind, file, _, err := contract.ParseIdentity(r.id); err == nil {
 		specOperationNote(e, kind)
+		// MC-48 (T124): a start in the folder of a framework Graphvein
+		// does not read.
+		if kind != "component" {
+			if err := s.notReadAt(ctx, e, r.repo, file); err != nil {
+				return err
+			}
+		}
 	}
 	raw, err := s.reader.Read(ctx, "/api/v0/architecture/chain", q)
 	if err != nil {

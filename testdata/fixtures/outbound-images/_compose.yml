@@ -1,0 +1,27 @@
+services:
+  orders:
+    image: shopco/orders
+    ports:
+      - "4100:3000"
+    environment:
+      HUB_URL: "http://hub:3000"
+  reviews:
+    image: shopco/reviews
+    ports:
+      - "4101:3000"
+    environment:
+      HUB_URL: "http://hub:3000"
+  search:
+    image: shopco/search
+    ports:
+      - "4102:3000"
+    environment:
+      HUB_URL: "http://hub:3000"
+  hub:
+    image: shopco/hub
+    ports:
+      - "4105:3000"
+    environment:
+      ORDERS_URL: "http://orders:3000"
+      REVIEWS_URL: "http://reviews:3000"
+      SEARCH_URL: "http://search:3000"

@@ -547,16 +547,16 @@
       "type": "diagnostic"
     },
     {
-      "code": "schema_model_core_tables",
+      "code": "schema_model_name_unknown",
       "file": "u2_mapped.py",
-      "message": "u2_mapped.py: 1 calls named Table or map_imperatively (Core tables or imperative mapping candidates), not read",
+      "message": "u2_mapped.py:10: model class Hybrid: table name unknown (N3); no table node",
       "severity": "info",
       "type": "diagnostic"
     },
     {
-      "code": "schema_model_name_unknown",
+      "code": "schema_model_not_claimed",
       "file": "u2_mapped.py",
-      "message": "u2_mapped.py:10: model class Hybrid: table name unknown (N3); no table node",
+      "message": "u2_mapped.py:19: Core table __table__: no table claimed (SC-1: metadata SQLModel.metadata is not read) [SQLAlchemy front end]",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -575,30 +575,9 @@
       "type": "diagnostic"
     },
     {
-      "code": "schema_model_core_tables",
-      "file": "u_unsupported.py",
-      "message": "u_unsupported.py: 2 calls named Table or map_imperatively (Core tables or imperative mapping candidates), not read",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
       "code": "schema_model_not_claimed",
       "file": "u_unsupported.py",
-      "message": "u_unsupported.py:11: SQLAlchemy declarative class Base present, not read (U1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "schema_model_not_claimed",
-      "file": "u_unsupported.py",
-      "message": "u_unsupported.py:15: SQLAlchemy declarative class Declared present, not read (U1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "schema_model_unread",
-      "file": "u_unsupported.py",
-      "message": "u_unsupported.py: 2 model classes present, not read (see the per-class diagnostics)",
+      "message": "u_unsupported.py:25: imperative mapping: tables defined at run time, not read (SA-U1) [SQLAlchemy front end]",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -1623,6 +1602,25 @@
       "provenance": "fact",
       "source": "class:u2_mapped.py#Hybrid",
       "target": "method:u2_mapped.py#Hybrid.__tablename__",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "u_unsupported.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 17,
+            "start_column": 0,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "class:u_unsupported.py#Declared",
+      "target": "table:u_unsupported.py#Declared",
       "type": "edge"
     },
     {
@@ -6886,6 +6884,44 @@
       "provenance": "fact",
       "source": "table:ta_table_args.py#OptionsDict",
       "target": "column:ta_table_args.py#OptionsDict.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "u_unsupported.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 17,
+            "start_column": 0,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:u_unsupported.py#Declared",
+      "target": "column:u_unsupported.py#Declared.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "u_unsupported.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:u_unsupported.py#events",
+      "target": "column:u_unsupported.py#events.id",
       "type": "edge"
     },
     {
@@ -35932,6 +35968,281 @@
     },
     {
       "attributes": {
+        "attribute": "id",
+        "by_dialect": {
+          "postgresql": {
+            "server_default": null,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          },
+          "sqlite": {
+            "server_default": false,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          }
+        },
+        "claims": [
+          {
+            "fact": "name",
+            "file": "u_unsupported.py",
+            "row": "SA-M1",
+            "span": {
+              "end_column": 0,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 17
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "type",
+            "file": "u_unsupported.py",
+            "row": "SA-C1",
+            "span": {
+              "end_column": 0,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 17
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "type",
+            "file": "u_unsupported.py",
+            "row": "SA-C1",
+            "span": {
+              "end_column": 0,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 17
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "u_unsupported.py",
+            "row": "SA-C3",
+            "span": {
+              "end_column": 0,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 17
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "u_unsupported.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 17
+            },
+            "verification": "mapped"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "server_default",
+            "file": "u_unsupported.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 17
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "absent",
+        "defined_in": {
+          "file": "u_unsupported.py",
+          "line": 17
+        },
+        "foreign_keys": null,
+        "index": null,
+        "length": null,
+        "name": "id",
+        "nullable": false,
+        "precision": null,
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "primary_key",
+            "file": "u_unsupported.py",
+            "line": 17,
+            "reason": "the table's primary key is not known",
+            "row": "SA-X1"
+          }
+        ],
+        "scale": null,
+        "server_default": null,
+        "server_default_text": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "type_family": null,
+        "unique": null
+      },
+      "content_hash": "sha256:1ff6ff519956797e9b34b6d1d1479aa88594d68071eb34dda662930a7f5ea954",
+      "file": "u_unsupported.py",
+      "identity": "column:u_unsupported.py#Declared.id",
+      "kind": "column",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "Declared.id",
+      "span": {
+        "end_column": 0,
+        "end_line": 17,
+        "start_column": 0,
+        "start_line": 17
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "id",
+        "by_dialect": {
+          "postgresql": {
+            "server_default": null,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          },
+          "sqlite": {
+            "server_default": false,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          }
+        },
+        "claims": [
+          {
+            "fact": "name",
+            "file": "u_unsupported.py",
+            "row": "SC-1",
+            "span": {
+              "end_column": 0,
+              "end_line": 8,
+              "start_column": 0,
+              "start_line": 8
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "type",
+            "file": "u_unsupported.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 8,
+              "start_column": 0,
+              "start_line": 8
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "type",
+            "file": "u_unsupported.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 8,
+              "start_column": 0,
+              "start_line": 8
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "u_unsupported.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 8,
+              "start_column": 0,
+              "start_line": 8
+            },
+            "verification": "mapped"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "server_default",
+            "file": "u_unsupported.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 8,
+              "start_column": 0,
+              "start_line": 8
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "absent",
+        "defined_in": {
+          "file": "u_unsupported.py",
+          "line": 8
+        },
+        "foreign_keys": null,
+        "index": null,
+        "length": null,
+        "name": "id",
+        "nullable": null,
+        "precision": null,
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "primary_key",
+            "file": "u_unsupported.py",
+            "line": 8,
+            "reason": "the table's primary key is not known",
+            "row": "SA-X1"
+          },
+          {
+            "fact": "nullable",
+            "file": "u_unsupported.py",
+            "line": 8,
+            "reason": "primary_key is not known",
+            "row": "SA-C3"
+          }
+        ],
+        "scale": null,
+        "server_default": null,
+        "server_default_text": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "type_family": null,
+        "unique": null
+      },
+      "content_hash": "sha256:734e1336401a2a9d8d874105ab70066300845a17ccc00b5162b6e7701665dde9",
+      "file": "u_unsupported.py",
+      "identity": "column:u_unsupported.py#events.id",
+      "kind": "column",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "events.id",
+      "span": {
+        "end_column": 0,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
         "annotation": "int",
         "attribute": "amount",
         "claims": [],
@@ -40139,15 +40450,7 @@
         "column_set": "complete",
         "constraint_set": "partial",
         "ddl_hooks": false,
-        "indexes": [
-          {
-            "columns": [
-              "a"
-            ],
-            "name": "ix_args_a",
-            "unique": true
-          }
-        ],
+        "indexes": [],
         "name": "args",
         "pins": {
           "pydantic": "2.13.4",
@@ -40158,6 +40461,13 @@
           "id"
         ],
         "reasons": [
+          {
+            "fact": "constraint_set",
+            "file": "ta_table_args.py",
+            "line": 13,
+            "reason": "Index keyword postgresql_where (a partial index) is not claimed",
+            "row": "TA-D"
+          },
           {
             "fact": "constraint_set",
             "file": "ta_table_args.py",
@@ -40319,6 +40629,169 @@
         "end_line": 27,
         "start_column": 0,
         "start_line": 25
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "check_constraints": [],
+        "class": "class:u_unsupported.py#Declared",
+        "column_set": "partial",
+        "constraint_set": "partial",
+        "ddl_hooks": true,
+        "dialects": [
+          "postgresql",
+          "sqlite"
+        ],
+        "form": "declarative",
+        "indexes": [],
+        "name": "declared",
+        "pins": null,
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "constraint_set",
+            "file": "x_sites.py",
+            "line": 20,
+            "reason": "append_constraint at x_sites.py:20",
+            "row": "SA-X2"
+          },
+          {
+            "fact": "column_set",
+            "file": "x_sites.py",
+            "line": 21,
+            "reason": "append_column at x_sites.py:21",
+            "row": "SA-X2"
+          },
+          {
+            "fact": "constraint_set",
+            "file": "x_sites.py",
+            "line": 22,
+            "reason": "append_foreign_key at x_sites.py:22",
+            "row": "SA-X2"
+          },
+          {
+            "fact": "constraint_set",
+            "file": "x_sites.py",
+            "line": 23,
+            "reason": "set_add at x_sites.py:23",
+            "row": "SA-X2"
+          }
+        ],
+        "schema": null,
+        "schema_known": true,
+        "set": "models/sqlalchemy/u_unsupported.py#Base",
+        "source": "model",
+        "state": "partial",
+        "tool": "sqlalchemy",
+        "unique_constraints": [],
+        "verification": "oracle",
+        "verification_counts": {
+          "mapped": 1,
+          "oracle": 5
+        }
+      },
+      "content_hash": "sha256:4f59fe55eb4658038210da46e73f2da3dff3bb1116b3b827f4aeb88e851c62fe",
+      "file": "u_unsupported.py",
+      "identity": "table:u_unsupported.py#Declared",
+      "kind": "table",
+      "level": 4,
+      "name": "declared",
+      "qualified_name": "Declared",
+      "span": {
+        "end_column": 0,
+        "end_line": 17,
+        "start_column": 0,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "check_constraints": [],
+        "column_set": "partial",
+        "constraint_set": "partial",
+        "ddl_hooks": true,
+        "dialects": [
+          "postgresql",
+          "sqlite"
+        ],
+        "form": "core",
+        "indexes": [],
+        "name": "events",
+        "pins": null,
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "constraint_set",
+            "file": "x_sites.py",
+            "line": 20,
+            "reason": "append_constraint at x_sites.py:20",
+            "row": "SA-X2"
+          },
+          {
+            "fact": "column_set",
+            "file": "x_sites.py",
+            "line": 21,
+            "reason": "append_column at x_sites.py:21",
+            "row": "SA-X2"
+          },
+          {
+            "fact": "constraint_set",
+            "file": "x_sites.py",
+            "line": 22,
+            "reason": "append_foreign_key at x_sites.py:22",
+            "row": "SA-X2"
+          },
+          {
+            "fact": "constraint_set",
+            "file": "x_sites.py",
+            "line": 23,
+            "reason": "set_add at x_sites.py:23",
+            "row": "SA-X2"
+          }
+        ],
+        "schema": null,
+        "schema_known": true,
+        "set": "models/sqlalchemy/u_unsupported.py#metadata",
+        "source": "model",
+        "state": "partial",
+        "tool": "sqlalchemy",
+        "unique_constraints": [],
+        "verification": "oracle",
+        "verification_counts": {
+          "mapped": 1,
+          "oracle": 4
+        }
+      },
+      "content_hash": "sha256:734e1336401a2a9d8d874105ab70066300845a17ccc00b5162b6e7701665dde9",
+      "file": "u_unsupported.py",
+      "identity": "table:u_unsupported.py#events",
+      "kind": "table",
+      "level": 4,
+      "name": "events",
+      "qualified_name": "events",
+      "span": {
+        "end_column": 0,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 8
       },
       "type": "node"
     },

@@ -40,7 +40,7 @@ status=0
 for pair in a b; do
 	app=$out/app-$pair
 	rm -rf "$app"
-	mkdir -p "$app/echoapp" "$app/muxapp"
+	mkdir -p "$app/echoapp" "$app/muxapp" "$app/muxfields" "$app/muxreview"
 	mod=go.mod
 	sum=go.sum
 	if [ "$pair" = b ]; then
@@ -61,6 +61,22 @@ func Serve() error {|' "$fixture/muxapp/main.go" > "$app/muxapp/main.go"
 	# T108: the more.go roots, serving through the same hooks.
 	sed -e 's|_ = e.Start(":8080")|Dump(e)|' "$fixture/echoapp/more.go" > "$app/echoapp/more.go"
 	sed -e 's|return http.ListenAndServe(":8080", r)|return Dump(r)|' "$fixture/muxapp/more.go" > "$app/muxapp/more.go"
+	# T126: muxfields serves its two root routers through Dump.
+	for f in server.go api.go users.go; do
+		sed -e 's|http.ListenAndServe(":8080", |Dump(|' \
+			-e 's|^func NewServer() \*Server {|var Dump func(*mux.Router) error\
+\
+func NewServer() *Server {|' "$fixture/muxfields/$f" > "$app/muxfields/$f"
+	done
+	printf '\nvar _ http.Handler\n' >> "$app/muxfields/server.go"
+	# T126 review 2: the muxreview repros serve through the same hook.
+	mkdir -p "$app/muxreview"
+	for f in fields.go flip.go order.go runs.go; do
+		sed -e 's|http.ListenAndServe(":8080", |Dump(|' "$fixture/muxreview/$f" > "$app/muxreview/$f"
+	done
+	printf '\nvar Dump func(*mux.Router) error\n\nvar _ http.Handler\n' >> "$app/muxreview/runs.go"
+	grep -q 'Dump(b.TwiceR)' "$app/muxreview/runs.go" || die "muxreview: serving call not found"
+	grep -q 'Dump(s.RootRouter)' "$app/muxfields/server.go" || die "muxfields: serving call not found"
 	grep -q 'Dump(e)' "$app/echoapp/main.go" || die "echoapp: serving call not found"
 	grep -q 'Dump(r)' "$app/muxapp/main.go" || die "muxapp: serving call not found"
 	printf 'pair %s (%s)\n' "$pair" "$mod"

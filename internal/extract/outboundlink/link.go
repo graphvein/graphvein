@@ -343,7 +343,7 @@ func IdentityAttribute(id outbound.Identity) map[string]any {
 func External(call, file string, span contract.Span, id outbound.Identity, confidence float64, conditional bool) (contract.Node, contract.Edge) {
 	node := outbound.ExternalSystemNode(id.ExternalHost)
 	edge := facts.Edge(outbound.EdgeCallsExternal, call, node.Identity, file, span)
-	if id.Row == outbound.RowExternalResolved || conditional {
+	if id.Row == outbound.RowExternalResolved || id.Row == outbound.RowDeclaredValue || conditional {
 		edge.Provenance, edge.Confidence = "inferred", confidence
 	}
 	return node, edge
@@ -425,4 +425,24 @@ func DeclaredService(r outbound.Resolver, d outbound.Declarations, key string) (
 		return outbound.Identity{}, "", false
 	}
 	return sr.DeclaredService(key, value), value, true
+}
+
+// DeclaredValue answers row SI-D4 for an alternative no SI row places
+// whose base expression a clients.env_bases declaration names: the
+// identity the declared origin's host and port give (placed, external, or
+// unplaced with its reason), and the declaration. declared is false when
+// no declaration names the expression; applies is false when one does
+// but its value has no host (a path value never places a server-side
+// call), or r cannot place declarations.
+func DeclaredValue(r outbound.Resolver, d outbound.Declarations, file, expression, path string) (id outbound.Identity, v outbound.DeclaredValue, declared, applies bool) {
+	v, declared = d.Value(expression)
+	if !declared {
+		return outbound.Identity{}, v, false, false
+	}
+	vr, ok := r.(outbound.ValueResolver)
+	if !ok {
+		return outbound.Identity{}, v, true, false
+	}
+	id = vr.DeclaredValue(file, v, path)
+	return id, v, true, id.Row != ""
 }

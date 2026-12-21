@@ -36,7 +36,7 @@ added class rules (below).
   sorted by (kind, target): `{kind, target, tool, rows, operations,
   assumes, role, verification}`. Consumers join an edge with its owner's
   entry by (kind, target).
-  - `tool`: `sqlx`, `sqlmodel`, `prisma`, `drizzle`, or `sql` for SQL text
+  - `tool`: `sqlx`, `sqlmodel`, `sqlalchemy`, `prisma`, `drizzle`, or `sql` for SQL text
     in a non-sqlx carrier; tools of several sites sharing an edge are
     sorted and joined with `,`.
   - `rows`: sorted distinct contract rows of its sites (a sqlx site whose
@@ -99,7 +99,7 @@ cascades also touch tables, and no row claims them.
 | CT-P2 | `insert(M)`, `update(M)`, `delete(M)` resolved to `sqlmodel`/`sqlalchemy` (also `sqlalchemy.dialects.postgresql.insert`, `...sqlite.insert`), any chain (`.where`, `.values`, `.on_conflict_do_update`, `.returning`) | `writes_table` to `M` (`insert`/`update`/`delete`; `on_conflict_do_update`: `upsert`); `fact` | target not a resolved model (a Core `Table`, `sa.table("n", ...)`): unknown; `insert(M).from_select(cols, select(...))`: the inner select is its own CT-P1 site | TA-V2 |
 | CT-P3 | `<r>.get(M, ...)`, `<r>.get_one(M, ...)` with `M` a resolved model class | `reads_table` to `M` (`get`); `fact` when `<r>` is a parameter annotated with a name resolving to `sqlmodel.Session`, `sqlalchemy.orm.Session`, `sqlalchemy.ext.asyncio.AsyncSession` or `sqlmodel.ext.asyncio.session.AsyncSession`, else `inferred` (`assumes: TA-V3c`) | first argument not a resolved model: no site (not recognised; `dict.get` and the like) | TA-V2, TA-V3c |
 | CT-P4 | `<r>.add(o)`, `<r>.delete(o)`, `<r>.merge(o)`, `<r>.refresh(o)`, `<r>.add_all([o, ...])` (list literal), with the class of each `o` proven: an inline `M(...)`, `M.model_validate(...)`, `M.from_orm(...)` (deprecated alias), a local name with one unconditional assignment from one of those in the same function, or a parameter annotated `M`, `M \| None` or `Optional[M]` | `writes_table` to `M` (`add`, `delete`, `merge`), `reads_table` (`refresh`); fact/inferred as CT-P3 | the class of `o` not proven (a loop variable, a query result, another call, an outer variable, an unannotated parameter), `add_all` of anything but a list literal of proven objects: unknown (`object_class_unproven`) | TA-V2, TA-V3c |
-| CT-P5 | `text("<literal>")` resolved to `sqlalchemy.text`/`sqlmodel.text`, the literal a plain string (concatenation of literals allowed) | the SQL subset reader (CT-Q1, CT-Q2) over the literal, against the SQLModel group's tables (`__tablename__`, else the class name lower-cased, as T018c2 names them); every edge `inferred` (`assumes: TA-V1`), `tool: "sql"` | an f-string, `%`/`.format` or a non-literal argument: unknown (`sql_not_literal`); the reader's refusals | TA-V1, TA-V4 |
+| CT-P5 | `text("<literal>")` resolved to `sqlalchemy.text`/`sqlmodel.text`, the literal a plain string (concatenation of literals allowed) | the SQL subset reader (CT-Q1, CT-Q2) over the literal, against the SQLModel group's tables (`__tablename__`, else the class name lower-cased, as T018c2 names them) and each SQLAlchemy group's tables (T101: one source per metadata, named as that front end claims them; a name two groups hold is `ambiguous_group`); every edge `inferred` (`assumes: TA-V1`), `tool: "sql"` | an f-string, `%`/`.format` or a non-literal argument: unknown (`sql_not_literal`); the reader's refusals | TA-V1, TA-V4 |
 | CT-R1 | `<r>.<delegate>.<op>(args)` in a package with exactly one Prisma group whose models include `Delegate` (delegate = model name with its first letter lower-cased); `op` read: `findUnique`, `findUniqueOrThrow`, `findFirst`, `findFirstOrThrow`, `findMany`, `count`, `aggregate`, `groupBy`; write: `create`, `createMany`, `createManyAndReturn`, `update`, `updateMany`, `updateManyAndReturn`, `upsert`, `delete`, `deleteMany` | `reads_table` or `writes_table` to the model table (`find`, `count`, `aggregate`, `insert`, `update`, `upsert`, `delete`); always `inferred` (`assumes: TA-V3a`; receivers are `this.prisma`, an imported module object, `tx`) | `<r>[expr].<op>` (dynamic delegate): unknown with the group's tables as `candidates`; an `op` outside the lists (`$extends` model methods): no site; a delegate that is not a model: no site | TA-V2, TA-V3a |
 | CT-R2 | in a CT-R1 site's argument object: relation fields of the model (from the Prisma group) under `include`, `select` or a relation filter (`some`, `every`, `none`, `is`, `isNot`) in `where`, nested at any depth; under `data`, a relation field with `create`, `createMany`, `connectOrCreate`, `upsert`, `update`, `updateMany`, `delete`, `deleteMany` | `reads_table` to each related model read; `writes_table` to each related model nested-written; same provenance as its CT-R1 site | an object with a spread (`Spread`, payload 1): `partial` unknown; `connect`, `disconnect`, `set` (the table holding the key depends on the relation side; implicit many-to-many writes the join table): unknown for that relation (`relation_write_side`); a key that is not a relation field: nothing | TA-V2, TA-V3a |
 | CT-R3 | `<r>.$queryRaw`...``, `<r>.$executeRaw`...`` (tagged; substitutions are bound parameters by Prisma's semantics), `<r>.$queryRawUnsafe("<literal>", ...)`, `<r>.$executeRawUnsafe("<literal>", ...)` | the SQL subset reader over the text (a substitution read as a parameter `$n`), against the package's Prisma group tables (`@@map` name, else the model name; `@@schema`, else `public`); `inferred` (`assumes: TA-V1, TA-V3a`), `tool: "sql"` | a non-literal argument, `Prisma.sql`/`Prisma.raw`/`Prisma.join` fragments (hoppscotch binds them to locals): unknown (`sql_not_literal`); the reader's refusals | TA-V1, TA-V3a, TA-V4 |
@@ -136,8 +136,39 @@ every claim row and D has a branch).
 Sites are the payload's `Queries` (`docs/lang/python-models.md`, "Query
 sites"); names resolve through the shared Python resolver; a model is a
 class binding (one stable `class` statement) whose class node is the
-`class` of a SQLModel group table (T018c2). The group is the repository
-(W7).
+`class` of a SQLModel group table (T018c2) or of a table the SQLAlchemy
+front end claims (T101, [schema-sqlalchemy.md](schema-sqlalchemy.md):
+declarative and Flask-SQLAlchemy classes with a table of their own). The
+group is the repository (W7).
+
+- **SQLAlchemy tables (T101).** A site that claims tables of SQLAlchemy
+  groups has `tool: "sqlalchemy"` (a site claiming tables of both front
+  ends lists both). A single-table-inheritance subclass has no table of
+  its own: it is no model here (`entity_unresolved`). A joined-inheritance
+  class (its table record's `inherits` names its parent's table) claims its
+  own table, and the site records `site_partial` (`partial: true`) with the
+  ancestor tables as `candidates` (`null` when an ancestor's table is not
+  known): the ORM statement or flush also reads or writes the parent's
+  rows, a form the rows do not claim. Core `Table` objects stay row D.
+- **Eager loading (T101 review fixes).** A SQLAlchemy class table whose
+  record states `eager_loads` (the tables the ORM also reads when it loads
+  the class as an entity: relationships with `lazy="joined"`,
+  `"selectin"`, `"subquery"`, `"immediate"`, `lazy=False` or a
+  non-literal `lazy`, eager `backref(...)`s, `secondary=` tables and
+  mapped subclasses with `polymorphic_load`, followed transitively; null
+  when one is not known; schema-sqlalchemy.md, ADR 0110 Revision 3) makes
+  a site that loads the class as an entity partial: a CT-P1 select of the
+  class or `aliased(M)` as an entity (not `M.c`, not a join target), a
+  CT-P3 `get` and a CT-P4 `refresh` record `site_partial` with the listed
+  tables the site does not claim as `candidates` (`null` when not known).
+  A statement's own loader options (`noload(...)`) are not read: the site
+  stays partial.
+- **Tool of a site without a claimed table (T101 review fixes).** A CT-P1..
+  CT-P4 site that claims no model table, and row D's Python execution
+  record, carry the model front ends whose groups the repository has (the
+  one the file imports, when it imports only one of `sqlmodel` and
+  `sqlalchemy`/`flask_sqlalchemy`); without a model group, those the file
+  imports; `sqlmodel` when nothing tells.
 
 - **Statements.** A chain's first link whose callee resolves to a listed
   statement function (`sqlmodel.select`, `sqlalchemy.select`,
@@ -634,13 +665,28 @@ and CT-P2 site of `testdata/fixtures/table-access-sqlmodel/`: the statement's
 source text is evaluated in its module with the pinned SQLModel 0.0.39 /
 SQLAlchemy 2.0.51, compiled with the Postgres dialect, and its tables read
 (a Select: every table under its final FROM list, joins and aliases
-unwrapped; an Insert, Update or Delete: its target). The claimed (reads,
-writes) must equal them; a site with a partial unknown must claim a subset.
+unwrapped, and every table the compiled statement names after `FROM` or
+`JOIN`, which shows the joins an ORM select adds for joined eager loads
+and `polymorphic_load="inline"` subclasses; an Insert, Update or Delete:
+its target). The claimed (reads, writes) must equal them; a site with a
+partial unknown must claim a subset, and when its partial records name
+candidates, the statement's other tables must be among them. Tables a
+second statement reads (selectin loads) are not seen by compiling.
 The script also writes `SQLModel.metadata`'s DDL, which `sql_tables.sh
 --model-ddl` applies as the schema of the CT-P5 sites (`:name` binds are
 numbered `$n` for `PREPARE`). CT-P1 and CT-P2 are `oracle` because the
 fixture reaches each of their forms (`TestTableAccessClaims`); CT-P3 and
-CT-P4 stay `mapped`.
+CT-P4 stay `mapped`. T101 runs the same script on
+`testdata/fixtures/table-access-sqlalchemy/` (declarative, joined- and
+single-table-inheritance and Flask-SQLAlchemy classes) under SQLAlchemy
+2.0.59 and 2.1.10: 8 claimed sites each, zero disagreements (the joined
+class's sites are partial: `select(Manager)` reads `employee` and
+`manager`, its claim `manager` a subset). With the review fixes (eager
+loading, `app/eager.py`, `app/crud_eager.py`): 15 claimed sites each, zero
+disagreements; with the eager sites' partial records removed, the oracle
+reports two disagreements (`select(Author)` reads `author`, `book`,
+`shelf`; `select(Vehicle)` reads `vehicle`, `truck`). The SQLModel fixture:
+25 sites, zero disagreements.
 
 For a Prisma group with a claimed CT-R3 site, `sql_tables.sh` builds the
 schema from the group's schema with the pinned Prisma CLI (the group's

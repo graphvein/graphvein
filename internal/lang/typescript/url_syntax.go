@@ -60,6 +60,11 @@ func (m *exprMemo) buildURL(n *parse.Node) facts.RouteExpr {
 	case "member_expression", "call_expression", "subscript_expression", "new_expression":
 		if n.Kind == "member_expression" {
 			e.Name = text(n.Fields["property"])
+			if modelOptional(n) {
+				// Row NE-R3: an optional member is no static member read
+				// (Next.js inlines only `process.env.KEY`).
+				e.SetOperator("?.")
+			}
 		}
 		field := "object"
 		if n.Kind == "call_expression" {

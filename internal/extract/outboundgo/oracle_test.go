@@ -225,7 +225,7 @@ func TestGoTypesOracle(t *testing.T) {
 		checked[p] = pkg
 		return pkg, nil
 	}
-	for _, p := range []string{"example.com/outbound", "example.com/outbound/services", "example.com/outbound/proxy"} {
+	for _, p := range []string{"example.com/outbound", "example.com/outbound/services", "example.com/outbound/proxy", "example.com/outbound/sdk"} {
 		if _, err := imp(p); err != nil {
 			t.Fatal(err)
 		}
@@ -248,6 +248,10 @@ func TestGoTypesOracle(t *testing.T) {
 				if ptr, ok := s.Recv().(*types.Pointer); ok {
 					if named, ok := ptr.Elem().(*types.Named); ok && named.Obj().Pkg() != nil && named.Obj().Pkg().Path() == "net/http" && named.Obj().Name() == "Client" {
 						oracle[key] = "Client." + sel.Sel.Name
+					} else if ok && named.Obj().Pkg() != nil && strings.HasPrefix(named.Obj().Pkg().Path(), "example.com/outbound") {
+						// A method of a fixture type: a wrapper's
+						// invocation (row OB-GO5).
+						oracle[key] = "wrapper:" + named.Obj().Name() + "." + s.Obj().Name()
 					}
 				}
 				return true
@@ -266,7 +270,15 @@ func TestGoTypesOracle(t *testing.T) {
 		key := fmt.Sprintf("%s:%d:%d", n.File, n.Span.StartLine, n.Span.StartColumn)
 		emitted[key] = oracle[key]
 		if oracle[key] == "" {
-			t.Errorf("%s (%s): go/types names no net/http request at the site", n.Identity, key)
+			t.Errorf("%s (%s): go/types names no request at the site", n.Identity, key)
+		}
+		if w, ok := n.Attributes["wrapper"].(string); ok && w != "" {
+			// An invocation of a wrapper: go/types names the wrapper's
+			// method at the site.
+			if want := "wrapper:" + w[strings.LastIndex(w, "#")+1:]; oracle[key] != want {
+				t.Errorf("%s: go/types %q, want %q", n.Identity, oracle[key], want)
+			}
+			continue
 		}
 		switch n.Attributes["library"] {
 		case "net/http/httputil":
@@ -295,7 +307,13 @@ func TestGoTypesOracle(t *testing.T) {
 		missed = append(missed, key+" "+callee)
 	}
 	sort.Strings(missed)
-	want := []string{"proxy/proxy.go:24:11 httputil.NewSingleHostReverseProxy", "services/calls.go:127:8 http.NewRequest"}
+	// sdk: generate forwards its path to stream (generate is a wrapper
+	// itself; its invocation is the call), and rewrite writes its path
+	// parameter (no wrapper: its own request is a dynamic call); replaced
+	// and pointed write their URL local through a pointer (T126 review 2,
+	// V5: no wrapper either).
+	want := []string{"proxy/proxy.go:24:11 httputil.NewSingleHostReverseProxy", "sdk/sdk.go:108:8 wrapper:Client.rewrite", "sdk/sdk.go:146:58 wrapper:Client.replaced", "sdk/sdk.go:165:61 wrapper:Client.pointed", "sdk/sdk.go:62:8 wrapper:Client.stream",
+		"services/calls.go:127:8 http.NewRequest"}
 	if strings.Join(missed, "\n") != strings.Join(want, "\n") {
 		t.Errorf("sites go/types finds and the pass does not read:\n%s\nwant:\n%s", strings.Join(missed, "\n"), strings.Join(want, "\n"))
 	}
@@ -304,3 +322,54 @@ func TestGoTypesOracle(t *testing.T) {
 type importerFunc func(string) (*types.Package, error)
 
 func (f importerFunc) Import(p string) (*types.Package, error) { return f(p) }
+
+// TestURLJoinPathMethodOracle checks the wrapper join of row OB-GO5
+// ((*url.URL).JoinPath with one element, below a base the pass does not
+// read) against net/url itself on synthetic bases (paths, trailing
+// slashes, escaped paths, hosts with ports) and elements: wherever the
+// pass reads a path, the path net/url sends (EscapedPath) is the base's
+// own path followed by the pass's suffix; an element the pass refuses is
+// one whose sent path the suffix would not spell.
+func TestURLJoinPathMethodOracle(t *testing.T) {
+	bases := []string{"http://h", "http://h/", "http://h:11434", "http://127.0.0.1:11434/", "https://h/api", "https://h/api/", "http://h/a%2Fb", "http://h/a/b/", "http://[::1]:8080/x"}
+	elems := []string{"/api/tags", "api/tags", "/api/tags/", "/", "", "/api//tags", "/v1/x y", "/api/tags?x=1", "/a#b", "/a%2Fb", "/a%41", "/./x", "/../x", "/a/..", "/blobs/gvholeqq"}
+	l := &linker{}
+	for _, el := range elems {
+		ev := l.newEvaluator()
+		segs, ok := ev.join([]segment{{Kind: SegOther, Text: "c.base"}}, [][]segment{{{Kind: SegLiteral, Text: el}}})
+		suffix := ""
+		if ok {
+			if len(segs) == 0 || segs[0].Kind != SegOther {
+				t.Fatalf("%q: %+v", el, segs)
+			}
+			for _, s := range segs[1:] {
+				suffix += s.Text
+			}
+		}
+		for _, b := range bases {
+			u, err := url.Parse(b)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// The wrapper sends u.String(), which the request parses
+			// again: the path sent is that URL's escaped path.
+			sentURL, err := url.Parse(u.JoinPath(el).String())
+			if err != nil {
+				t.Fatal(err)
+			}
+			ownURL, err := url.Parse(u.JoinPath().String())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !ok || suffix == "" {
+				// Refused, or no path beyond the base's own: no template
+				// is claimed.
+				continue
+			}
+			sent, want := sentURL.EscapedPath(), strings.TrimSuffix(ownURL.EscapedPath(), "/")+suffix
+			if sent != want {
+				t.Errorf("base %q element %q: net/url sends %q, the pass reads %q", b, el, sent, want)
+			}
+		}
+	}
+}

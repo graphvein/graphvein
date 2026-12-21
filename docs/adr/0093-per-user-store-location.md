@@ -178,3 +178,86 @@ folder; `List(registered...)` lists stores.
   mounted folder and is not detected.
 - `graphvein index` in a subfolder still makes a second, separate store
   (not decided here); the `Index:` line makes it visible.
+
+## Revision 1: portable mode
+
+**Status:** Proposed
+
+The developer chose a portable copy beside the per-user folders (variant
+A of the T129 task record (internal), 2026-12-20): a copy on a USB drive,
+or a second release side by side, keeps its own settings and indexes.
+
+Options considered: a `graphvein-data` folder beside the program
+(chosen; the VS Code convention, no flag to remember, visible in a file
+manager); a marker file plus a configurable data folder (one more file
+to explain); a command-line flag or variable (every shortcut and script
+must carry it).
+
+### Decision
+
+- **Detection** (`internal/portable`): the executable's folder, its
+  symbolic links resolved, plus `graphvein-data`. Portable mode is on
+  exactly when that folder exists. A `graphvein-data` that exists but
+  cannot be written, or a file of that name, is refused by every command
+  with the reason; there is no silent fallback to the per-user folders.
+- **Precedence.** The lookup order of a folder's index is unchanged (steps
+  1-5 above). Portable mode only replaces the built-in defaults below the
+  variables: the registry is `GRAPHVEIN_WORKSPACE_FILE`, then
+  `graphvein-data/workspace.yaml`, then the per-user configuration folder
+  (`stores.yaml` stays beside the registry); `<stores>` is
+  `GRAPHVEIN_STORE_DIR`, then `default_dir`, then
+  `graphvein-data/stores`, then the per-user data folder (`DirSource`
+  `portable`).
+- **Relative paths.** In a file inside a `graphvein-data` folder
+  (`workspace.yaml`, `stores.yaml`, a store's `folder.txt`), a path on
+  the same drive or volume as that folder is written relative to it and
+  read back joined to it; other paths stay absolute. Same volume: on
+  Windows the same drive letter (any case) or UNC share, compared without
+  regard to case (`\\?\` paths are not rewritten); elsewhere the same
+  device as the nearest existing parent. Store folders in
+  `graphvein-data/stores` hash the relative path (`portable:` plus the
+  path with forward slashes) instead of the absolute one, so a changed
+  drive letter finds the same store. The files' formats are otherwise
+  unchanged; relative paths are accepted only in a `graphvein-data`
+  folder.
+- **Switch.** `graphvein store portable [on|off] [--yes]`,
+  `POST /api/v0/store/check` with `portable` and
+  `POST /api/v0/store/portable` (claim rows WS-82..WS-84, behind the ADR
+  0052 and ADR 0041 guards with a one-time confirm value bound to the
+  plan). Under the registry's, `stores.yaml`'s and every moved index's
+  lock: copy each index in the current stores folder with `VACUUM INTO`,
+  check it (same run ids and row counts), write the registry and
+  `stores.yaml` for the new place, switch, then delete the old copies.
+  On builds `graphvein-data.partial` and renames it into place; off
+  writes the per-user files, renames `graphvein-data` away (that removal
+  turns portable mode off) and deletes it last. A failure before the
+  switch removes only what it wrote. Indexes in folders the user chose
+  stay where they are. Refused: team mode, `GRAPHVEIN_WORKSPACE_FILE` or
+  `GRAPHVEIN_STORE_DIR` set (they would keep deciding), a server started
+  on a folder it cannot close, switching off while a per-user
+  `workspace.yaml` or `stores.yaml` exists (lists are never merged), a
+  destination store folder that exists, too little free space, and a
+  program folder on a network share or not writable.
+- **UI** (ADR 0088 revision 1 surfaces): the welcome card's store line
+  for a portable copy, and Settings, Storage, "Graphvein's data folder"
+  with the preview dialog.
+
+### Consequences
+
+- A portable copy can be carried between machines and drive letters; its
+  indexes and lists travel with it.
+- Workspace entry ids are still made from the absolute folder path: after
+  a drive letter changes, the entries keep working but links copied
+  before (`ws=`) name ids the server no longer has (WS-47 says so).
+- The registry and `stores.yaml` of a portable copy are no longer read by
+  a per-user copy on the same machine, and the other way round.
+
+### Known gaps
+
+- Other running Graphvein processes are not detected; the preview asks
+  for them to be closed first, and their index locks make the switch
+  wait or refuse.
+- Free space is read on Linux, macOS, FreeBSD and Windows only.
+- On Unix systems a folder on the same device but reached through another
+  mount is stored relative; a copy moved to another machine resolves it
+  against the new place.

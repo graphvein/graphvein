@@ -69,12 +69,19 @@ function, an `*http.Client` method, `NewSingleHostReverseProxy` or
 `Handle`, its locals with their declared types and stored values (block
 scoped, so that a local shadowing an import is read as the local), the
 package-level var specs and the names the file stores to; syntax only,
-read by `internal/extract/outboundgo`), and version 25 marks the values
+read by `internal/extract/outboundgo`), version 25 marks the values
 and sites stored by an assignment written directly in one arm of an
 exhaustive `if`/`else` chain or `switch` over literal cases (`GoOutArm`:
 the statement's lines, the arm and the arm count; the branch rule of the
 outbound contract) and records the helpers a local is passed to as a whole
-argument (`PassedTo`). The version is the cache key of the whole payload: a
+argument (`PassedTo`), version 26 (T126) keeps the fields of an
+anonymous struct type (row E-struct), and version 28 (T126 review 2)
+counts the store-position uses of field names and the callers of module
+names in every Go file and the guarded returns of router functions
+(docs/lang/go-routes.md, rows RN-stores, RN-callers, RR-guarded) and
+marks an outbound local whose pointee another expression may change
+(`Alias`: `*v = e`, `&v.F`, the whole value copied, returned, sent or put
+in a literal; row OB-GO5). The version is the cache key of the whole payload: a
 change to the entry syntax invalidates the GORM fields too. Every Go
 file carries it (a `_test.go` file only its version among the GORM
 fields); other languages do not. Lines are 1-based.
@@ -224,7 +231,7 @@ the snippets together emit exactly the rows of the table.
 | E-chan | a channel type | Kind |
 | E-func | a function type | Kind |
 | E-interface | an interface type | Kind |
-| E-struct | an anonymous struct type | Kind |
+| E-struct | an anonymous struct type | Kind; since payload version 26 (T126) Elements: one per field name (Key the name, Value the type), an embedded field with Value only |
 | E-paren | a parenthesized expression or type: the wrapped expression's fields | Kind, Name |
 | E-unknown | every other expression (function literals, type assertions, slice expressions, rune literals, undecodable strings) and any node at depth 48 | Kind |
 

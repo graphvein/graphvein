@@ -5,8 +5,8 @@ revision for typed folder paths). Rows `WS-1`..`WS-40` and the default
 row `WS-D` are what `graphvein serve` states about the workspace: the
 registry, the list of indexes, dispatch by entry, warm indexes and their
 answer cache, the background freshness checks, the typed-path flow
-that adds a folder and, in rows `WS-70`..`WS-81` (ADR 0093 with ADR 0087
-revision 5 and ADR 0041 revision 2), where each index is stored. They are implemented by `internal/workspace` and
+that adds a folder and, in rows `WS-70`..`WS-84` (ADR 0093 and its revision 1 with ADR 0087
+revision 5 and ADR 0041 revision 2), where each index is stored and portable mode. They are implemented by `internal/workspace` and
 `internal/server/workspace*.go`; `TestWorkspaceContractTable` keeps this
 table 1:1 with the code's row list (`workspaceRows`), checks that every row
 names an existing test, and that every row a refusal carries is in the
@@ -15,7 +15,8 @@ The T038 review (ADR 0087 revision 2) took `WS-53` and `WS-54` from that
 range for two server rows of the typed-path flow and `WS-55` and `WS-56`
 for two web UI rows; revision 3 took `WS-57` (server) and `WS-58` (web UI)
 for names shared in one store. The store-location build (T068 part 2)
-added the server rows `WS-70`..`WS-81` ("Storage" below); the web UI's
+added the server rows `WS-70`..`WS-81` ("Storage" below), and portable mode
+(T129) the rows `WS-82`..`WS-84` and the web UI rows `WS-59` and `WS-60`; the web UI's
 rows stay `WS-41`..`WS-69`.
 
 Endpoints and payloads are documented in
@@ -86,14 +87,16 @@ Endpoints and payloads are documented in
 | WS-40 | index run shape under --project | `GET /api/v0/index/run` always carries `repository` (the empty string in project mode, beside `project`) | - |
 | WS-D | any other path error | - | an error reading the path that no row covers (for example an invalid name): refused `path_unreadable` with the system's message; a registry that cannot be read during a check: refused `registry_error` |
 
-## Storage (WS-70..WS-81)
+## Storage (WS-70..WS-84)
 
 Where each index is stored, through the one store resolver of ADR 0093
 (`internal/storeloc`): `GRAPHVEIN_POSTGRES_URL`, then
 `GRAPHVEIN_SQLITE_PATH` for the command-line folder only, then
 `<folder>/.graphvein/index.db`, then a `stores.yaml` entry, then
-`<stores>/<name>-<h8>/index.db`. Implemented by
-`internal/server/workspace_store.go` and `cmd/graphvein/serve.go`.
+`<stores>/<name>-<h8>/index.db`, where `<stores>` is `GRAPHVEIN_STORE_DIR`, then
+`stores.yaml`'s `default_dir`, then in a portable copy `graphvein-data/stores`
+beside the program, then the per-user data folder. Implemented by
+`internal/server/workspace_store.go`, `internal/server/workspace_portable.go` and `cmd/graphvein/serve.go`.
 
 | Row | Topic | Rule | Refusal or unknown |
 |---|---|---|---|
@@ -109,6 +112,9 @@ Where each index is stored, through the one store resolver of ADR 0093
 | WS-79 | move | `POST /api/v0/store/move` with `id`, `dest_dir` and the confirm value re-plans the move; stops serving the entry (requests answer 409 `store_moving`, background checks skip it), waits for requests in flight (at most 30 s) and closes its index (the command-line index through its owner's close), then moves as `graphvein store move` does (index lock, `VACUUM INTO`, same run ids and row counts, record, delete the old files) and answers the result; the next request opens the index at its new place | a used, expired or another move's confirm value: 409 `confirm_required`; the plan changed: 409 `path_changed`; a re-index or ref job of this server running: 409 `index_running`; requests still reading after 30 s: 409 `index_busy`; another process holding the index lock: 409 `index_locked`; the copy or its check failed: 500 `move_failed`, the original kept; the original's files not all deleted: 200 with `remaining` and `warning` (both stores are then refused, WS-71, until they are deleted) |
 | WS-80 | folder for new indexes | `POST /api/v0/store/check` with `default_dir` (`""` for the platform's folder) answers `ready` with the change and a confirm value; `POST /api/v0/store/default` with the same `default_dir` and the value sets `stores.yaml`'s `default_dir`; indexes that exist stay where they are (one in the old folder gets a `stores.yaml` entry) | team mode: refused `team_mode`; `GRAPHVEIN_STORE_DIR` set: refused `set_by_environment`; the same folder: refused `unchanged`; no per-user data folder for `""`: refused `no_platform_folder`; WS-75's codes; the value of another check or folder: 409 `confirm_required`; changed since: 409 `path_changed` |
 | WS-81 | runs after a move | an entry's re-index (and a project's member runs and link pass) checks the store's place before and after taking the index lock; a run that waited for the lock while a move finished stops instead of creating a store at the old place | 409 `store_moved` naming both places |
+| WS-82 | data folder | `GET /api/v0/store` carries `data_folder`: `path` (the `graphvein-data` folder beside the program when it exists, else `graphvein` in the per-user data folder), `portable` (true exactly when that `graphvein-data` folder exists, the program's links resolved), `portable_path` (that folder, whether or not it exists), `volume` (the Windows drive whose paths are stored relative to it, else null) and `switchable` with a `reason`; in a file inside a `graphvein-data` folder (`workspace.yaml`, `stores.yaml`, a store's `folder.txt`) a path on that folder's drive or volume is written relative to it and every other path absolute, and store folders in its `stores` folder are keyed by the relative path | a `graphvein-data` that exists but cannot be written, or a file of that name: `error` with the reason, not switchable, and every command refuses it (never a fallback to the per-user folders); `GRAPHVEIN_POSTGRES_URL`, `GRAPHVEIN_WORKSPACE_FILE` or `GRAPHVEIN_STORE_DIR` set, or a command-line index the server cannot close: not switchable, with the reason |
+| WS-83 | portable check | `POST /api/v0/store/check` with `portable` (`true` to make this copy portable, `false` to go back) answers `ready` with `portable` (`on`, `from` and `to` data folders, `entries` of the workspace list, `moves` (folder, `from`, `to`, `size`) of the indexes in the current stores folder, `stays` (folder, `path`, `size`) of indexes in folders the user chose, `relative` (workspace folders stored relative), `volume`, `bytes`, `free` or null), a one-time confirm value bound to the plan (10 minutes) and the equivalent `command` | refused `team_mode`, `set_by_environment`, `entry_in_use`, `portable_unusable`, `unchanged` (already in that mode), `no_platform_folder`, `per_user_exists` (switching back while a per-user `workspace.yaml` or `stores.yaml` exists: lists are never merged), `index_exists`, `no_space`, `network_path`, `not_writable`, `store_error` |
+| WS-84 | portable switch | `POST /api/v0/store/portable` with `portable` and the confirm value re-checks the plan, stops serving every entry (requests answer 409 `store_moving`) and closes their indexes, then under the registry's, `stores.yaml`'s and every moved index's lock copies each index with `VACUUM INTO`, checks it (same run ids and row counts), writes the registry and `stores.yaml` at the new place, switches (on: `graphvein-data.partial` renamed to `graphvein-data`; off: `graphvein-data` renamed away, which turns portable off, and deleted last) and only then deletes the old copies; the server then reads the registry and `stores.yaml` at the new place | a used, expired or other direction's confirm value: 409 `confirm_required`; the plan changed: 409 `path_changed`; a running re-index or ref job: 409 `index_running`; another process holding an index lock: 409 `index_locked`; any failure before the switch: 500 `switch_failed`, nothing removed and the mode unchanged; old files not deleted after the switch: 200 with `remaining` and `warning` |
 
 ## Web UI (WS-41..WS-69)
 
@@ -117,7 +123,7 @@ reads only `GET /api/v0/workspace`, the typed-path POSTs and the per-index
 endpoints with `ws=`. `web/src/shell/workspace/rows.ts` is kept 1:1 with
 this section by `rows.test.ts`, which also checks that every row names an
 existing web test. Rows `WS-53`, `WS-54` and `WS-57` are server rows
-(above); `WS-59`..`WS-68` stay free.
+(above); `WS-61`..`WS-68` stay free.
 
 | Row | Topic | Rule | Refusal or unknown |
 |---|---|---|---|
@@ -136,4 +142,6 @@ existing web test. Rows `WS-53`, `WS-54` and `WS-57` are server rows
 | WS-55 | index an entry without a store | an entry whose freshness is `not_indexed` says "not indexed yet · Index it" on one line under its row that never wraps at sidebar width (the row keeps the name, truncated when long, and a hollow dot); "Index it" starts its run (`POST /api/v0/index/run?ws=`) and shows the run's progress on the row; the add dialog's "Already in the workspace" offers the same for a registered folder | the run refused: the refusal's code and message on the row |
 | WS-56 | added but not indexed | an add answered with `run_error` says the folder was added to the workspace and indexing did not start, with the reason and a retry; never that the folder was not added | - |
 | WS-58 | names shared in one store | an entry with a `conflict` (WS-57) has a hollow dot and, on its row, "name shared with <other entry>" with the server's message (which says how to rename one in `graphvein.yaml`) as its tooltip and screen-reader text; no freshness and no "Index it" are shown for it | - |
+| WS-59 | data folder on the welcome card | in a portable copy (`data_folder.portable` and new indexes in its `graphvein-data/stores`) the first-run store line reads "Portable copy: settings and indexes are kept beside the program, in <data folder>. Change in Settings"; otherwise unchanged; while `GET /api/v0/store` has not answered, the line's height is kept so the card does not move | no answer: no line |
+| WS-60 | portable switch in Settings | Storage's first row "Graphvein's data folder" shows the folder, `portable` or `per-user`, on a portable copy the drive whose paths are stored relative, and Make portable… or Stop using portable mode… (disabled with the server's reason when not switchable) and Copy path; the switch opens a preview from `POST /api/v0/store/check` (from, to, what moves and stays, relative paths, free space, the copy-check-remove order, that other Graphvein windows and commands must be closed and that settings kept by the browser (Appearance) do not move) whose button is enabled only for a ready answer and sends its confirm value | a refusal shows the server's message; a failed switch says nothing was changed |
 | WS-69 | any other workspace state | - | an entry `state`, `kind` or job state the UI does not know is shown with the server's word and never mapped onto a known one |

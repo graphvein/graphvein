@@ -4,12 +4,12 @@ import { describe, expect, it } from "vitest";
 import cursorDark from "@/assets/editor-logos/cursor-cube-2d-dark.svg";
 import cursorLight from "@/assets/editor-logos/cursor-cube-2d-light.svg";
 import vscodiumLogo from "@/assets/editor-logos/vscodium.svg";
-import { CLEAR_SPACE, CURSOR_ASPECT, EditorMark, type MarkBadge, type SourceMarker } from "@/components/EditorMark";
+import { CLEAR_SPACE, CURSOR_ASPECT, EditorMark, type MarkBadge, type MarkKind, type SourceMarker } from "@/components/EditorMark";
 import { writeTheme } from "@/lib/themeChoice";
 
 // The DOM structure behind the brand terms (A1): on an official logo the
 // marker and badge sit in the side column, never inside the tile; on a
-// monogram they keep the corner overlay. Playwright measures the geometry.
+// generic tile they keep the corner overlay. Playwright measures the geometry.
 describe("EditorMark", () => {
   const markers: SourceMarker[] = ["yours", "repo", null];
   const badges: MarkBadge[] = ["warn", "bad", "info", null];
@@ -39,8 +39,8 @@ describe("EditorMark", () => {
     expect(screen.getByTestId("editor-tile").className).not.toContain("border-border");
   });
 
-  it("keeps the corner overlay on monograms and the small IntelliJ monogram", () => {
-    for (const mark of [{ kind: "preset", editor: "vscode-insiders" }, { kind: "custom", letters: "Su" }, { kind: "off" }] as const) {
+  it("keeps the corner overlay on generic tiles and the small IntelliJ IDEA tile", () => {
+    for (const mark of [{ kind: "preset", editor: "vscode-insiders" }, { kind: "custom" }, { kind: "custom", letters: "…" }, { kind: "off" }] as const) {
       const { unmount } = render(<EditorMark mark={mark} marker="yours" badge="warn" />);
       const tile = screen.getByTestId("editor-tile");
       expect(tile.querySelector('[data-testid="editor-marker"]')).not.toBeNull();
@@ -51,6 +51,25 @@ describe("EditorMark", () => {
     render(<EditorMark mark={{ kind: "preset", editor: "jetbrains" }} size="sm" />);
     expect(screen.getByTestId("editor-mark").getAttribute("data-logo")).toBeNull();
     expect(screen.queryByTestId("editor-logo")).toBeNull();
+  });
+
+  // Editors without an approved logo share one generic editor icon, never
+  // two-letter monograms; VS Code Insiders keeps no brand icon.
+  it.each(["xs", "sm", "md"] as const)("draws the generic editor icon for editors without a logo at size %s", (size) => {
+    const marks: MarkKind[] = [{ kind: "preset", editor: "vscode-insiders" }, { kind: "preset", editor: "some-new-editor" }, { kind: "custom" }];
+    if (size !== "md") marks.push({ kind: "preset", editor: "jetbrains" });
+    for (const mark of marks) {
+      const { unmount } = render(<EditorMark mark={mark} size={size} />);
+      const tile = screen.getByTestId("editor-tile");
+      expect(tile.querySelector('[data-testid="editor-generic"]')).not.toBeNull();
+      expect(screen.queryByTestId("editor-logo")).toBeNull();
+      expect(tile.textContent).toBe("");
+      unmount();
+    }
+    // A state keeps its symbol, not the editor icon.
+    render(<EditorMark mark={{ kind: "off" }} size={size} />);
+    expect(screen.queryByTestId("editor-generic")).toBeNull();
+    expect(screen.getByTestId("editor-tile").textContent).toBe("–");
   });
 
   // VSCodium's icon is drawn at VS Code's size at every size, so it keeps
