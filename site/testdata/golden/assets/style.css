@@ -103,6 +103,9 @@ pre { overflow-x: auto; max-width: 100%; }
 .hero-clip video { position: absolute; left: 0; top: 28px; display: block; width: 100%; height: auto; }
 .hero-clip video[hidden] { display: none; }
 .shot.framed figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; padding: 0; }
+.shot-note { display: block; font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+.hero-media { min-width: 0; }
+.hero-note { color: var(--hero-muted); margin: 10px 2px 0; }
 
 /* Measured numbers */
 section { padding: 72px 0 0; }

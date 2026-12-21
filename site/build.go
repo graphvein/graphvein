@@ -24,9 +24,10 @@ type options struct {
 	// empty (the -site-url flag).
 	SiteURL string
 	// AllowStaleMedia reports screenshots taken with an older extractor
-	// version as notes instead of failures. Only the tests of the real
-	// tree set it: a version bump must not fail every unrelated change,
-	// while the deploy build still refuses stale screenshots.
+	// version that content/stale-media.json does not list as notes
+	// instead of failures. Only the tests of the real tree set it: a
+	// version bump must not fail every unrelated change, while the deploy
+	// build still refuses every unlisted stale screenshot.
 	AllowStaleMedia bool
 }
 

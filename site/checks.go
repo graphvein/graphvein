@@ -143,6 +143,7 @@ func visibleText(page string) string {
 // version of the code, and an image derived from a screenshot carries the
 // current lead.
 func (s *site) checkMedia() {
+	s.checkStaleList()
 	entries := map[string]mediaFile{}
 	for _, f := range s.c.Media.Files {
 		if _, dup := entries[f.File]; dup {
@@ -155,11 +156,13 @@ func (s *site) checkMedia() {
 			s.fail("media.json %s: unknown kind %q", f.File, f.Kind)
 		}
 		if f.ExtractorVersion != s.version {
-			msg := fmt.Sprintf("media.json %s: taken with %s, but the code is %s: retake it", f.File, f.ExtractorVersion, s.version)
-			if s.opt.AllowStaleMedia {
-				s.notes = append(s.notes, msg)
-			} else {
-				s.fail("%s", msg)
+			if _, listed := s.staleEntry(f.File); !listed {
+				msg := fmt.Sprintf("media.json %s: taken with %s, but the code is %s: retake it, or list it in stale-media.json once its texts are checked", f.File, f.ExtractorVersion, s.version)
+				if s.opt.AllowStaleMedia {
+					s.notes = append(s.notes, msg)
+				} else {
+					s.fail("%s", msg)
+				}
 			}
 		}
 		if f.MainCommit == "" {
@@ -509,5 +512,58 @@ func (s *site) checkReadme() {
 	}
 	if got, want := normalize(blocks["lead"]), normalize(lead+" "+sub); got != want {
 		s.fail("README.md lead block differs from site/content/home.json:\n  README: %s\n  site:   %s", got, want)
+	}
+}
+
+// staleEntry returns the stale-media.json entry of a media file.
+func (s *site) staleEntry(file string) (staleEntry, bool) {
+	for _, e := range s.c.Stale.Files {
+		if e.File == file {
+			return e, true
+		}
+	}
+	return staleEntry{}, false
+}
+
+// checkStaleList enforces stale-media.json: every entry names a media
+// file that is still stale, with the version the manifest records and the
+// check its texts passed; a note goes on the screenshot a page shows, not
+// on its dark twin, and expands from the number registry.
+func (s *site) checkStaleList() {
+	files := map[string]mediaFile{}
+	twins := map[string]bool{}
+	for _, f := range s.c.Media.Files {
+		files[f.File] = f
+		if f.Dark != "" {
+			twins[f.Dark] = true
+		}
+	}
+	seen := map[string]bool{}
+	for _, e := range s.c.Stale.Files {
+		if seen[e.File] {
+			s.fail("stale-media.json: duplicate entry %s", e.File)
+		}
+		seen[e.File] = true
+		f, ok := files[e.File]
+		switch {
+		case !ok:
+			s.fail("stale-media.json %s: no such entry in media.json", e.File)
+			continue
+		case f.ExtractorVersion == s.version:
+			s.fail("stale-media.json %s: taken with %s, the code's version, so it is no longer stale: remove it from the list", e.File, s.version)
+		case e.TakenWith != f.ExtractorVersion:
+			s.fail("stale-media.json %s: taken_with %q, but media.json records %s", e.File, e.TakenWith, f.ExtractorVersion)
+		}
+		if strings.TrimSpace(e.Checked) == "" {
+			s.fail("stale-media.json %s: say what its caption and alt text were checked against", e.File)
+		}
+		if e.Note != "" {
+			if twins[e.File] {
+				s.fail("stale-media.json %s: a dark twin shows no note; put it on the light screenshot", e.File)
+			}
+			if _, err := s.c.expand(e.Note); err != nil {
+				s.fail("stale-media.json %s: %v", e.File, err)
+			}
+		}
 	}
 }

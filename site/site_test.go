@@ -550,3 +550,109 @@ func pngDigest(t *testing.T, data []byte) string {
 	draw.Draw(rgba, rgba.Bounds(), img, b.Min, draw.Src)
 	return fmt.Sprintf("%dx%d pixels:%x", b.Dx(), b.Dy(), sha256.Sum256(rgba.Pix))
 }
+
+// staleList writes content/stale-media.json with the given entries.
+func staleList(t *testing.T, siteDir string, entries ...staleEntry) {
+	t.Helper()
+	data, err := json.MarshalIndent(staleMedia{Files: entries}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, filepath.Join(siteDir, "content/stale-media.json"), string(data))
+}
+
+// bumpVersion makes every fixture medium stale (taken with extractors-7,
+// the code at extractors-8).
+func bumpVersion(t *testing.T, repo string) {
+	replaceIn(t, filepath.Join(repo, "internal/index/index.go"), "extractors-7", "extractors-8")
+}
+
+func fixtureStale(note string) []staleEntry {
+	var out []staleEntry
+	for _, f := range []string{"hero.png", "hero-dark.png", "term.txt", "social.png"} {
+		e := staleEntry{File: f, TakenWith: "extractors-7", Checked: "Caption and alt text checked against v0.1."}
+		if f == "hero.png" || f == "term.txt" {
+			e.Note = note
+		}
+		out = append(out, e)
+	}
+	return out
+}
+
+// TestStaleMediaList checks the per-file allowance of stale media: the
+// deploy build accepts a stale medium only when stale-media.json lists it,
+// shows a listed note under the picture or transcript, and refuses a
+// listed medium that is no longer stale.
+func TestStaleMediaList(t *testing.T) {
+	t.Run("listed passes and shows its note", func(t *testing.T) {
+		s := mustBuild(t, fixture(t, func(repo, site string) {
+			bumpVersion(t, repo)
+			staleList(t, site, fixtureStale("Screenshot from v0.1. In v0.2 it links {links} calls.")...)
+		}))
+		if len(s.problems) > 0 {
+			t.Fatalf("listed stale media failed the build:\n%s", strings.Join(s.problems, "\n"))
+		}
+		home := string(s.out["index.html"])
+		want := "Screenshot from v0.1. In v0.2 it links 9 of 9 calls."
+		if strings.Count(home, `class="shot-note hero-note">`+want) != 1 || !strings.Contains(home, `<span class="shot-note">`+want) {
+			t.Errorf("home page does not show the note %q under the hero and the transcript", want)
+		}
+	})
+	t.Run("no note, no markup", func(t *testing.T) {
+		s := mustBuild(t, fixture(t, func(repo, site string) {
+			bumpVersion(t, repo)
+			staleList(t, site, fixtureStale("")...)
+		}))
+		if len(s.problems) > 0 {
+			t.Fatalf("problems:\n%s", strings.Join(s.problems, "\n"))
+		}
+		if home := string(s.out["index.html"]); strings.Contains(home, "shot-note") || strings.Contains(home, "hero-media") {
+			t.Error("a note is rendered without a note in the list")
+		}
+	})
+	cases := []struct {
+		name, want string
+		edit       func(repo, siteDir string)
+	}{
+		{"unlisted stale medium", "media.json term.txt: taken with extractors-7, but the code is extractors-8", func(repo, site string) {
+			bumpVersion(t, repo)
+			staleList(t, site, fixtureStale("")[:2]...)
+		}},
+		{"listed medium no longer stale", "stale-media.json hero.png: taken with extractors-7, the code's version, so it is no longer stale", func(_, site string) {
+			staleList(t, site, fixtureStale("")[0])
+		}},
+		{"listed with another version", `stale-media.json hero.png: taken_with "extractors-6", but media.json records extractors-7`, func(repo, site string) {
+			bumpVersion(t, repo)
+			e := fixtureStale("")
+			e[0].TakenWith = "extractors-6"
+			staleList(t, site, e...)
+		}},
+		{"listed file not in the manifest", "stale-media.json gone.png: no such entry in media.json", func(repo, site string) {
+			bumpVersion(t, repo)
+			staleList(t, site, append(fixtureStale(""), staleEntry{File: "gone.png", TakenWith: "extractors-7", Checked: "x"})...)
+		}},
+		{"listed without its check", "stale-media.json hero.png: say what its caption and alt text were checked against", func(repo, site string) {
+			bumpVersion(t, repo)
+			e := fixtureStale("")
+			e[0].Checked = ""
+			staleList(t, site, e...)
+		}},
+		{"note on a dark twin", "stale-media.json hero-dark.png: a dark twin shows no note", func(repo, site string) {
+			bumpVersion(t, repo)
+			e := fixtureStale("")
+			e[1].Note = "In v0.2 it differs."
+			staleList(t, site, e...)
+		}},
+		{"note with an unknown number", "no-such-number", func(repo, site string) {
+			bumpVersion(t, repo)
+			staleList(t, site, fixtureStale("In v0.2 {no-such-number} calls.")...)
+		}},
+		{"duplicate entry", "stale-media.json: duplicate entry hero.png", func(repo, site string) {
+			bumpVersion(t, repo)
+			staleList(t, site, append(fixtureStale(""), fixtureStale("")[0])...)
+		}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) { expectProblem(t, c.want, c.edit) })
+	}
+}

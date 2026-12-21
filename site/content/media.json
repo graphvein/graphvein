@@ -916,7 +916,7 @@
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
       "shown": "What the change reaches: route (fact 1.0) -> client call -> SDK method -> AddItem -> Items (inferred 0.9), unknowns and caps.",
       "command": "graphvein changes impact 'function:backend/app/api/routes/items.py#create_item' --depth 5",
-      "caption": "Real output of the current build on the full-stack FastAPI template, after a demo one-line edit to the create_item handler: what the change reaches."
+      "caption": "Real output of v0.4.1 on the full-stack FastAPI template, after a demo one-line edit to the create_item handler: what the change reaches."
     },
     {
       "file": "social.png",
@@ -1549,7 +1549,7 @@
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
       "command": "graphvein mcp",
       "shown": "One MCP session over stdio (graphvein mcp --structured-only): the tools/call endpoint with target GET /api/v1/items/, its one-line text summary and the structuredContent with the fields tool, freshness.state, request (match, resolved), results[0] (method, served_paths, framework, handler, callers, callers_precision.label), unknowns and assumptions; other fields left out.",
-      "caption": "Real answer of graphvein mcp on the full-stack FastAPI template, abridged to the fields shown (values unchanged)."
+      "caption": "Real answer of graphvein mcp (v0.4.1) on the full-stack FastAPI template, abridged to the fields shown (values unchanged)."
     },
     {
       "file": "mcp-impact-fastapi.txt",
@@ -1561,7 +1561,7 @@
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
       "command": "graphvein mcp",
       "shown": "The same session: tools/call impact with target create_item (refused as ambiguous, with both candidates), then with the identity function:backend/app/api/routes/items.py#create_item: the text summary and structuredContent fields bounds[0].text, results (claim, qualified_name, kind, file, line, provenance, confidence) and the first two unknowns (kind, text); other fields left out.",
-      "caption": "Real answers of graphvein mcp on the full-stack FastAPI template, abridged to the fields shown (values unchanged)."
+      "caption": "Real answers of graphvein mcp (v0.4.1) on the full-stack FastAPI template, abridged to the fields shown (values unchanged)."
     },
     {
       "file": "schema-axum-assumptions-light.png",

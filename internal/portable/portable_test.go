@@ -85,7 +85,12 @@ func TestBase(t *testing.T) {
 }
 
 func TestDetect(t *testing.T) {
-	dir := t.TempDir()
+	// Resolve the temporary folder as Detect does (macOS /var is a link to
+	// /private/var; Windows may give an 8.3 short name).
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	exe := filepath.Join(dir, "graphvein")
 	if err := os.WriteFile(exe, nil, 0o700); err != nil {
 		t.Fatal(err)

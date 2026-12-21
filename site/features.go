@@ -238,7 +238,7 @@ func (s *site) transcript(name string) (*terminalView, error) {
 	if f.Command == "" {
 		s.fail("media.json: the transcript %s has no command", name)
 	}
-	return &terminalView{Command: f.Command, Output: strings.TrimRight(string(data), "\n"), Caption: f.Caption}, nil
+	return &terminalView{Command: f.Command, Output: strings.TrimRight(string(data), "\n"), Caption: f.Caption, Note: s.staleNote(f.File)}, nil
 }
 
 // featureStrings lists every sentence of features.json, for the check

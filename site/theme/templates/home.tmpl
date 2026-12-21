@@ -8,7 +8,7 @@
       <p class="sub">{{.Sublead}}</p>
       <p class="cta-row"><a class="btn btn-primary" id="cta-primary" href="/download/">{{if $.Public}}Download{{else}}Build from source{{end}}</a><a class="btn btn-ghost" href="/docs/">Read the docs</a></p>
     </div>
-    {{nocheck}}<figure class="shot framed{{if .HeroVideo}} hero-clip{{end}}">
+    {{nocheck}}{{if .Hero.Note}}<div class="hero-media">{{end}}<figure class="shot framed{{if .HeroVideo}} hero-clip{{end}}">
       {{- /* The hero loads at once (no lazy loading) with high priority; the
              variant of the other theme is hidden by the style sheet. A hero
              clip shows its poster, and site.js adds the video's sources
@@ -24,7 +24,8 @@
       <picture>{{if .Hero.SrcSet}}<source type="image/webp" srcset="{{.Hero.SrcSet}}" sizes="(min-width: 1240px) 690px, (min-width: 1100px) 56vw, 100vw">{{end}}<img src="{{.Hero.Src}}" width="{{.Hero.Width}}" height="{{.Hero.Height}}" alt="{{.Hero.Alt}}" fetchpriority="high"></picture>
       {{- end}}
       <figcaption>{{.Hero.Caption}}</figcaption>
-    </figure>{{endcheck}}
+    </figure>{{with .Hero.Note}}
+    <p class="shot-note hero-note">{{.}}</p></div>{{end}}{{endcheck}}
   </div>
 </section>
 
@@ -115,7 +116,7 @@
   <h2 id="h-gal">{{.GalleryTitle}}</h2>
   {{nocheck}}<div class="gallery">
   {{- range .Gallery}}
-    <figure class="shot">{{template "zoom" .}}<figcaption>{{.Caption}}</figcaption></figure>
+    <figure class="shot">{{template "zoom" .}}<figcaption>{{.Caption}}{{with .Note}}<span class="shot-note">{{.}}</span>{{end}}</figcaption></figure>
   {{- end}}
   </div>{{endcheck}}
 </section>
@@ -147,7 +148,7 @@
 
 {{define "term"}}{{nocheck}}<pre class="term" aria-label="Terminal output of {{.Command}}"><code><span class="p">$</span> {{.Command}}
 {{.Output}}</code></pre>
-    <p class="term-note">{{.Caption}}</p>{{endcheck}}{{end}}
+    <p class="term-note">{{.Caption}}{{with .Note}}<span class="shot-note">{{.}}</span>{{end}}</p>{{endcheck}}{{end}}
 
 {{/* icon draws a feature card's line icon (24 x 24, currentColor). */}}
 {{define "icon"}}<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
