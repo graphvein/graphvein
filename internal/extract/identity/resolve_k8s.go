@@ -12,6 +12,8 @@ type k8sCaller struct {
 	w      *workloadView
 	c      containerView
 	folder *composeView
+	// source is the join's source (SI-V17's <source>).
+	source string
 }
 
 // kubernetesCallers finds the workloads whose container image is built
@@ -26,12 +28,12 @@ func (m *Model) kubernetesCallers(file string) (callers []k8sCaller, ambiguous b
 			if c.imageName == "" {
 				continue
 			}
-			cs, ok := m.imageFolder(c.imageName, c.imageTag)
+			cs, source, ok := m.imageFolder(c)
 			if !ok || !within(file, cs.folder) {
 				continue
 			}
 			tag("KS-6")
-			callers = append(callers, k8sCaller{w: w, c: c, folder: cs})
+			callers = append(callers, k8sCaller{w: w, c: c, folder: cs, source: source})
 			distinct[w.kind+"/"+w.namespace+"/"+w.name+"/"+c.name] = true
 		}
 	}
@@ -258,16 +260,16 @@ func (m *Model) kubernetesTarget(ns, host, port, scheme, x string, e *envView, c
 		w = v
 	}
 	var folder *composeView
-	image := ""
+	image, source := "", ""
 	for _, c := range w.containers {
-		cs, ok := m.imageFolder(c.imageName, c.imageTag)
+		cs, from, ok := m.imageFolder(c)
 		if !ok {
 			continue
 		}
 		if folder != nil && folder.folder != cs.folder {
 			return notPlaced(outbound.ReasonIdentityAmbiguous), true
 		}
-		folder = cs
+		folder, source = cs, from
 		image = c.imageName
 		if c.imageTag != "" {
 			image += ":" + c.imageTag
@@ -284,7 +286,7 @@ func (m *Model) kubernetesTarget(ns, host, port, scheme, x string, e *envView, c
 		out.Source = &Source{File: e.file, Line: e.line}
 	}
 	// SI-V17: the image join of row KS-6 (developer decision 2026-12-13).
-	sets := map[string]map[string]string{"SI-V17": {"image": image, "w": w.kind + "/" + w.name, "folder": folder.folder}}
+	sets := map[string]map[string]string{"SI-V17": {"image": image, "w": w.kind + "/" + w.name, "folder": folder.folder, "source": source}}
 	if literal {
 		// A literal host naming the Service (row SI-16).
 		out.Row = outbound.RowKubernetesHost

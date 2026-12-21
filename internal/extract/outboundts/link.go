@@ -30,6 +30,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/clients"
 	"github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/identity"
 	"github.com/graphvein/graphvein/internal/extract/outbound"
@@ -111,6 +112,8 @@ func Link(in Input) Output {
 		}
 	}
 	l.graph = newServerGraph(in.TypeScript, in.Modules, l.routeFiles, in.Sources)
+	in.Calls = l.unapply(in.Calls)
+	l.in = in
 	var server []int
 	for i, n := range in.Calls {
 		if side := l.side(n); side != "" {
@@ -137,6 +140,70 @@ func Link(in Input) Output {
 		}
 	}
 	return l.apply(server, c)
+}
+
+// unapply restores the server-side calls a declared environment base
+// rewrote (the client pass keeps them as read in the transient attribute
+// clients.EnvBaseUnapplied): a server-side call is placed by the declared
+// origin's host and port (row SI-D4), never by the path the client pass
+// gave it. Every other call loses the transient attribute and keeps the
+// client pass's result (browser code: rows HR-22, HR-23).
+func (l *linker) unapply(calls []contract.Node) []contract.Node {
+	var out []contract.Node
+	for i, n := range calls {
+		before, ok := n.Attributes[clients.EnvBaseUnapplied].(map[string]any)
+		if !ok {
+			continue
+		}
+		if out == nil {
+			out = append([]contract.Node(nil), calls...)
+		}
+		attrs := make(map[string]any, len(n.Attributes))
+		for k, v := range n.Attributes {
+			if k != clients.EnvBaseUnapplied {
+				attrs[k] = v
+			}
+		}
+		stripped := n
+		stripped.Attributes = attrs
+		restored := n
+		restored.Attributes = make(map[string]any, len(attrs))
+		for k, v := range attrs {
+			if k == "declared_env_base" {
+				continue
+			}
+			restored.Attributes[k] = v
+		}
+		for _, k := range []string{"base", "base_expression", "paths"} {
+			if v, has := before[k]; has && v != nil {
+				restored.Attributes[k] = v
+			} else {
+				delete(restored.Attributes, k)
+			}
+		}
+		if list, ok := restored.Attributes["assumes"].([]string); ok {
+			var kept []string
+			for _, a := range list {
+				if a != clients.AssumeUserDeclaredEnvBase {
+					kept = append(kept, a)
+				}
+			}
+			if kept == nil {
+				delete(restored.Attributes, "assumes")
+			} else {
+				restored.Attributes["assumes"] = kept
+			}
+		}
+		if l.side(restored) != "" {
+			out[i] = restored
+		} else {
+			out[i] = stripped
+		}
+	}
+	if out == nil {
+		return calls
+	}
+	return out
 }
 
 // cached is the pass's own output: the decided calls (in the order of
@@ -450,7 +517,7 @@ func (l *linker) call(n contract.Node) contract.Node {
 	copy(paths, entries)
 	attrs["paths"] = paths
 	if len(entries) == 1 {
-		for _, k := range []string{"service_identity", "unplaced_reason", "external_host", "suggested_target", "base_env", "base_env_default", "declared_base", "declared_service"} {
+		for _, k := range []string{"service_identity", "unplaced_reason", "external_host", "suggested_target", "base_env", "base_env_default", "declared_base", "declared_service", "declared_env_base"} {
 			if v, ok := entries[0][k]; ok {
 				attrs[k] = v
 				if k == "base_env" || k == "base_env_default" {
@@ -617,11 +684,52 @@ func (l *linker) settle(n contract.Node, attrs, e map[string]any, method, templa
 		e["unplaced_reason"] = did.Reason
 		e["service_identity"] = outboundlink.IdentityAttribute(did)
 	default:
+		if l.declaredValue(n, attrs, e, method, template, join, scope) {
+			return
+		}
 		if sid.Reason == "" {
 			sid.Reason = outbound.ReasonBaseNotRead
 		}
 		l.unplacedIdentity(e, method, template, sid, scope)
 	}
+}
+
+// declaredValue applies row SI-D4: a clients.env_bases declaration of
+// the alternative's whole base expression whose value has a host places
+// the call by that host and port. It reports whether the row decided the
+// alternative; a declaration that does not apply (a path value) is still
+// named on the call (declared_env_base) for the Help panel.
+func (l *linker) declaredValue(n contract.Node, attrs, e map[string]any, method, template, join, scope string) bool {
+	if e["form"] != outbound.URLTemplateEnvBase && e["form"] != outbound.URLTemplateOtherBase {
+		return false
+	}
+	expression, _ := e["base_expression"].(string)
+	if expression == "" {
+		expression, _ = attrs["base_expression"].(string)
+	}
+	did, v, declared, applies := outboundlink.DeclaredValue(l.in.Resolver, l.in.Declared, n.File, expression, template)
+	if !declared {
+		return false
+	}
+	e["declared_env_base"] = v.Attribute()
+	if !applies {
+		return false
+	}
+	switch {
+	case did.Placed:
+		l.placed(n, e, did, method, template, join, scope)
+	case did.ExternalHost != "":
+		tag(outbound.RowDeclaredValue)
+		e["status"] = outbound.CallStatusExternal
+		e["external_host"] = strings.ToLower(did.ExternalHost)
+		e["service_identity"] = outboundlink.IdentityAttribute(did)
+		node, edge := outboundlink.External(n.Identity, n.File, *n.Span, did, did.Confidence, false)
+		l.external[node.Identity] = node
+		l.edges = append(l.edges, edge)
+	default:
+		l.unplacedIdentity(e, method, template, did, scope)
+	}
+	return true
 }
 
 func formRow(template string) string {

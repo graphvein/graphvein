@@ -144,6 +144,9 @@ export interface UnreadPage {
     /** Route registrations whose path is withheld: the route is found,
      * no path claimed (row CR-44). */
     routes_withheld: UnreadList<DynamicPattern>;
+    /** Route registrations found whose route is not stored (a websocket
+     * route, a receiver no row reads), with the reason (row CR-46). */
+    registrations_not_stored: UnreadList<DynamicPattern>;
     forms: number | null;
     form_files_not_counted: number | null;
   };
@@ -337,6 +340,7 @@ export function parsePage(value: unknown, p = "unread"): UnreadPage {
       failed: list(rp.failed, `${p}.route_paths.failed`, diagnosticItem),
       mounts_unresolved: list(rp.mounts_unresolved, `${p}.route_paths.mounts_unresolved`, diagnosticItem),
       routes_withheld: list(rp.routes_withheld, `${p}.route_paths.routes_withheld`, diagnosticItem),
+      registrations_not_stored: list(rp.registrations_not_stored, `${p}.route_paths.registrations_not_stored`, diagnosticItem),
       router_forms: list(rp.router_forms, `${p}.route_paths.router_forms`, (o, q) => ({ ...located(o, q), message: str(o, "message", q), forms: optInt(o, "forms", q), by_form: byForm(o.by_form, `${q}.by_form`) })),
       forms: optInt(rp, "forms", `${p}.route_paths`),
       form_files_not_counted: optInt(rp, "form_files_not_counted", `${p}.route_paths`),

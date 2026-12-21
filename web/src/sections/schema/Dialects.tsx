@@ -10,7 +10,7 @@
 import { Check } from "lucide-react";
 
 import type { Claim } from "@/api/schema";
-import { autoCell, byDialect, dialectDefaultCell, dialectFacts, dialectLines, modelTypeCell, type Cell, type DialectLine, type RuleId } from "@/sections/schema/cells";
+import { autoCell, byDialect, dialectDefaultCell, dialectFacts, dialectLines, modelTypeCell, nullCell, type Cell, type DialectLine, type RuleId } from "@/sections/schema/cells";
 import { CellText, KeyChipView } from "@/sections/schema/parts";
 import { mappedLine, ORACLE, MAPPED, UNRECORDED } from "@/sections/schema/Verification";
 import { WhyButton, type Why } from "@/sections/schema/WhyPopover";
@@ -56,6 +56,16 @@ export function dialectDefault(attrs: Record<string, unknown>, defaultState: str
   if (defaultState !== "unknown" || dialects.length === 0 || !dialectFacts(attrs).has("server_default")) return null;
   const { rule, lines } = dialectLines(dialects, (d) => [dialectDefaultCell(byDialect(attrs, d), attrs, completeness)]);
   return { rule, lines, facts: ["server_default"] };
+}
+
+/** dialectNullable is the Null cell of a column whose nullability is
+ * stated per dialect (ADR 0110 Revision 2: SQLAlchemy creates an Optional
+ * primary key nullable on sqlite and not null on postgresql); its flat
+ * nullable is null. null when the column states it once. */
+export function dialectNullable(attrs: Record<string, unknown>, dialects: readonly string[]): DialectValue | null {
+  if (dialects.length === 0 || !dialectFacts(attrs).has("nullable")) return null;
+  const { rule, lines } = dialectLines(dialects, (d) => [nullCell(byDialect(attrs, d))]);
+  return { rule, lines, facts: ["nullable"] };
 }
 
 /** LineVerification is what a line's claims say: verified (every known
@@ -119,11 +129,11 @@ export function unclaimedFacts(claims: readonly Claim[] | null, attrs: Record<st
   return out;
 }
 
-/** columnUnclaimed is unclaimedFacts for a model column's Type and
- * Default cells, read as the grid reads them. */
+/** columnUnclaimed is unclaimedFacts for a model column's Type, Null
+ * and Default cells, read as the grid reads them. */
 export function columnUnclaimed(attrs: Record<string, unknown>, defaultState: string, claims: readonly Claim[] | null, tableDialects: readonly string[] | null, completeness: string): { fact: string; dialect: string }[] {
   const ds = columnDialects(attrs, tableDialects);
-  return unclaimedFacts(claims, attrs, [dialectType(attrs, ds, completeness), dialectDefault(attrs, defaultState, ds, completeness)]);
+  return unclaimedFacts(claims, attrs, [dialectType(attrs, ds, completeness), dialectNullable(attrs, ds), dialectDefault(attrs, defaultState, ds, completeness)]);
 }
 
 /** VerificationMark is a line's verification: a dashed "unverified" tag

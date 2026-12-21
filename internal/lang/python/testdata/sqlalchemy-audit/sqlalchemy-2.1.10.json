@@ -1,0 +1,1455 @@
+{
+ "camel_to_snake_case": {
+  "ABC": "abc",
+  "APIKey": "api_key",
+  "Ab": "ab",
+  "AlertSubscription": "alert_subscription",
+  "DataSourceGroup": "data_source_group",
+  "HTTPRequestLog": "http_request_log",
+  "IPv6Address": "i_pv6_address",
+  "Mixed_Case": "mixed__case",
+  "NotificationDestination": "notification_destination",
+  "OAuth2Token": "o_auth2_token",
+  "Post2": "post2",
+  "Q": "q",
+  "Query": "query",
+  "QueryResult": "query_result",
+  "SimpleTEST": "simple_test",
+  "User": "user",
+  "UserProfile": "user_profile",
+  "Version2Data": "version2_data",
+  "XMLHttpRequest": "xml_http_request",
+  "_Private": "private",
+  "aB": "a_b",
+  "lower": "lower"
+ },
+ "constructors": {
+  "CheckConstraint": [
+   {
+    "kind": "positional_or_keyword",
+    "name": "sqltext"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "name"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "deferrable"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "initially"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "table"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "info"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "_create_rule"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "_autoattach"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "_type_bound"
+   },
+   {
+    "kind": "var_keyword",
+    "name": "dialect_kw"
+   }
+  ],
+  "Column": [
+   {
+    "kind": "positional",
+    "name": "_Column__name_pos"
+   },
+   {
+    "kind": "positional",
+    "name": "_Column__type_pos"
+   },
+   {
+    "kind": "var_positional",
+    "name": "args"
+   },
+   {
+    "kind": "keyword",
+    "name": "name"
+   },
+   {
+    "kind": "keyword",
+    "name": "type_"
+   },
+   {
+    "kind": "keyword",
+    "name": "autoincrement"
+   },
+   {
+    "kind": "keyword",
+    "name": "default"
+   },
+   {
+    "kind": "keyword",
+    "name": "insert_default"
+   },
+   {
+    "kind": "keyword",
+    "name": "doc"
+   },
+   {
+    "kind": "keyword",
+    "name": "key"
+   },
+   {
+    "kind": "keyword",
+    "name": "index"
+   },
+   {
+    "kind": "keyword",
+    "name": "unique"
+   },
+   {
+    "kind": "keyword",
+    "name": "info"
+   },
+   {
+    "kind": "keyword",
+    "name": "nullable"
+   },
+   {
+    "kind": "keyword",
+    "name": "onupdate"
+   },
+   {
+    "kind": "keyword",
+    "name": "primary_key"
+   },
+   {
+    "kind": "keyword",
+    "name": "server_default"
+   },
+   {
+    "kind": "keyword",
+    "name": "server_onupdate"
+   },
+   {
+    "kind": "keyword",
+    "name": "quote"
+   },
+   {
+    "kind": "keyword",
+    "name": "system"
+   },
+   {
+    "kind": "keyword",
+    "name": "comment"
+   },
+   {
+    "kind": "keyword",
+    "name": "insert_sentinel"
+   },
+   {
+    "kind": "keyword",
+    "name": "_omit_from_statements"
+   },
+   {
+    "kind": "keyword",
+    "name": "_proxies"
+   },
+   {
+    "kind": "var_keyword",
+    "name": "dialect_kwargs"
+   }
+  ],
+  "DateTime": [
+   {
+    "kind": "positional_or_keyword",
+    "name": "timezone"
+   }
+  ],
+  "Enum": [
+   {
+    "kind": "var_positional",
+    "name": "enums"
+   },
+   {
+    "kind": "var_keyword",
+    "name": "kw"
+   },
+   {
+    "kind": "keyword",
+    "name": "create_constraint"
+   },
+   {
+    "kind": "keyword",
+    "name": "create_type"
+   },
+   {
+    "kind": "keyword",
+    "name": "inherit_schema"
+   },
+   {
+    "kind": "keyword",
+    "name": "length"
+   },
+   {
+    "kind": "keyword",
+    "name": "metadata"
+   },
+   {
+    "kind": "keyword",
+    "name": "name"
+   },
+   {
+    "kind": "keyword",
+    "name": "native_enum"
+   },
+   {
+    "kind": "keyword",
+    "name": "omit_aliases"
+   },
+   {
+    "kind": "keyword",
+    "name": "quote"
+   },
+   {
+    "kind": "keyword",
+    "name": "schema"
+   },
+   {
+    "kind": "keyword",
+    "name": "sort_key_function"
+   },
+   {
+    "kind": "keyword",
+    "name": "validate_strings"
+   },
+   {
+    "kind": "keyword",
+    "name": "values_callable"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "name"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "schema"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "metadata"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "inherit_schema"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "quote"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "create_type"
+   }
+  ],
+  "ForeignKey": [
+   {
+    "kind": "positional_or_keyword",
+    "name": "column"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "_constraint"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "use_alter"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "name"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "onupdate"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "ondelete"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "deferrable"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "initially"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "link_to_name"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "match"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "info"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "comment"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "_unresolvable"
+   },
+   {
+    "kind": "var_keyword",
+    "name": "dialect_kw"
+   }
+  ],
+  "ForeignKeyConstraint": [
+   {
+    "kind": "positional_or_keyword",
+    "name": "columns"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "refcolumns"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "name"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "onupdate"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "ondelete"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "deferrable"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "initially"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "use_alter"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "link_to_name"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "match"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "table"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "info"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "comment"
+   },
+   {
+    "kind": "var_keyword",
+    "name": "dialect_kw"
+   }
+  ],
+  "Index": [
+   {
+    "kind": "positional_or_keyword",
+    "name": "name"
+   },
+   {
+    "kind": "var_positional",
+    "name": "expressions"
+   },
+   {
+    "kind": "keyword",
+    "name": "unique"
+   },
+   {
+    "kind": "keyword",
+    "name": "quote"
+   },
+   {
+    "kind": "keyword",
+    "name": "info"
+   },
+   {
+    "kind": "keyword",
+    "name": "_table"
+   },
+   {
+    "kind": "keyword",
+    "name": "_column_flag"
+   },
+   {
+    "kind": "var_keyword",
+    "name": "dialect_kw"
+   }
+  ],
+  "MetaData": [
+   {
+    "kind": "positional_or_keyword",
+    "name": "schema"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "quote_schema"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "naming_convention"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "info"
+   }
+  ],
+  "Numeric": [
+   {
+    "kind": "positional_or_keyword",
+    "name": "precision"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "scale"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "decimal_return_scale"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "asdecimal"
+   }
+  ],
+  "PrimaryKeyConstraint": [
+   {
+    "kind": "var_positional",
+    "name": "columns"
+   },
+   {
+    "kind": "keyword",
+    "name": "name"
+   },
+   {
+    "kind": "keyword",
+    "name": "deferrable"
+   },
+   {
+    "kind": "keyword",
+    "name": "initially"
+   },
+   {
+    "kind": "keyword",
+    "name": "info"
+   },
+   {
+    "kind": "keyword",
+    "name": "_implicit_generated"
+   },
+   {
+    "kind": "var_keyword",
+    "name": "dialect_kw"
+   }
+  ],
+  "String": [
+   {
+    "kind": "positional_or_keyword",
+    "name": "length"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "collation"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "collation_schema"
+   }
+  ],
+  "Table": [
+   {
+    "kind": "positional",
+    "name": "name"
+   },
+   {
+    "kind": "positional",
+    "name": "metadata"
+   },
+   {
+    "kind": "var_positional",
+    "name": "args"
+   },
+   {
+    "kind": "keyword",
+    "name": "schema"
+   },
+   {
+    "kind": "keyword",
+    "name": "quote"
+   },
+   {
+    "kind": "keyword",
+    "name": "quote_schema"
+   },
+   {
+    "kind": "keyword",
+    "name": "autoload_with"
+   },
+   {
+    "kind": "keyword",
+    "name": "autoload_replace"
+   },
+   {
+    "kind": "keyword",
+    "name": "keep_existing"
+   },
+   {
+    "kind": "keyword",
+    "name": "extend_existing"
+   },
+   {
+    "kind": "keyword",
+    "name": "resolve_fks"
+   },
+   {
+    "kind": "keyword",
+    "name": "include_columns"
+   },
+   {
+    "kind": "keyword",
+    "name": "implicit_returning"
+   },
+   {
+    "kind": "keyword",
+    "name": "comment"
+   },
+   {
+    "kind": "keyword",
+    "name": "info"
+   },
+   {
+    "kind": "keyword",
+    "name": "listeners"
+   },
+   {
+    "kind": "keyword",
+    "name": "prefixes"
+   },
+   {
+    "kind": "keyword",
+    "name": "_creator_ddl"
+   },
+   {
+    "kind": "keyword",
+    "name": "_dropper_ddl"
+   },
+   {
+    "kind": "keyword",
+    "name": "_extend_on"
+   },
+   {
+    "kind": "keyword",
+    "name": "_no_init"
+   },
+   {
+    "kind": "var_keyword",
+    "name": "kw"
+   }
+  ],
+  "UniqueConstraint": [
+   {
+    "kind": "var_positional",
+    "name": "columns"
+   },
+   {
+    "kind": "keyword",
+    "name": "name"
+   },
+   {
+    "kind": "keyword",
+    "name": "deferrable"
+   },
+   {
+    "kind": "keyword",
+    "name": "initially"
+   },
+   {
+    "kind": "keyword",
+    "name": "info"
+   },
+   {
+    "kind": "keyword",
+    "name": "_autoattach"
+   },
+   {
+    "kind": "keyword",
+    "name": "_column_flag"
+   },
+   {
+    "kind": "keyword",
+    "name": "_gather_expressions"
+   },
+   {
+    "kind": "var_keyword",
+    "name": "dialect_kw"
+   }
+  ],
+  "mapped_column": [
+   {
+    "kind": "positional",
+    "name": "__name_pos"
+   },
+   {
+    "kind": "positional",
+    "name": "__type_pos"
+   },
+   {
+    "kind": "var_positional",
+    "name": "args"
+   },
+   {
+    "kind": "keyword",
+    "name": "init"
+   },
+   {
+    "kind": "keyword",
+    "name": "repr"
+   },
+   {
+    "kind": "keyword",
+    "name": "default"
+   },
+   {
+    "kind": "keyword",
+    "name": "default_factory"
+   },
+   {
+    "kind": "keyword",
+    "name": "compare"
+   },
+   {
+    "kind": "keyword",
+    "name": "kw_only"
+   },
+   {
+    "kind": "keyword",
+    "name": "hash"
+   },
+   {
+    "kind": "keyword",
+    "name": "nullable"
+   },
+   {
+    "kind": "keyword",
+    "name": "primary_key"
+   },
+   {
+    "kind": "keyword",
+    "name": "deferred"
+   },
+   {
+    "kind": "keyword",
+    "name": "deferred_group"
+   },
+   {
+    "kind": "keyword",
+    "name": "deferred_raiseload"
+   },
+   {
+    "kind": "keyword",
+    "name": "use_existing_column"
+   },
+   {
+    "kind": "keyword",
+    "name": "name"
+   },
+   {
+    "kind": "keyword",
+    "name": "type_"
+   },
+   {
+    "kind": "keyword",
+    "name": "autoincrement"
+   },
+   {
+    "kind": "keyword",
+    "name": "doc"
+   },
+   {
+    "kind": "keyword",
+    "name": "key"
+   },
+   {
+    "kind": "keyword",
+    "name": "index"
+   },
+   {
+    "kind": "keyword",
+    "name": "unique"
+   },
+   {
+    "kind": "keyword",
+    "name": "info"
+   },
+   {
+    "kind": "keyword",
+    "name": "onupdate"
+   },
+   {
+    "kind": "keyword",
+    "name": "insert_default"
+   },
+   {
+    "kind": "keyword",
+    "name": "server_default"
+   },
+   {
+    "kind": "keyword",
+    "name": "server_onupdate"
+   },
+   {
+    "kind": "keyword",
+    "name": "active_history"
+   },
+   {
+    "kind": "keyword",
+    "name": "quote"
+   },
+   {
+    "kind": "keyword",
+    "name": "system"
+   },
+   {
+    "kind": "keyword",
+    "name": "comment"
+   },
+   {
+    "kind": "keyword",
+    "name": "sort_order"
+   },
+   {
+    "kind": "keyword",
+    "name": "dataclass_metadata"
+   },
+   {
+    "kind": "var_keyword",
+    "name": "kw"
+   }
+  ],
+  "relationship": [
+   {
+    "kind": "positional_or_keyword",
+    "name": "argument"
+   },
+   {
+    "kind": "positional_or_keyword",
+    "name": "secondary"
+   },
+   {
+    "kind": "keyword",
+    "name": "uselist"
+   },
+   {
+    "kind": "keyword",
+    "name": "collection_class"
+   },
+   {
+    "kind": "keyword",
+    "name": "primaryjoin"
+   },
+   {
+    "kind": "keyword",
+    "name": "secondaryjoin"
+   },
+   {
+    "kind": "keyword",
+    "name": "back_populates"
+   },
+   {
+    "kind": "keyword",
+    "name": "order_by"
+   },
+   {
+    "kind": "keyword",
+    "name": "backref"
+   },
+   {
+    "kind": "keyword",
+    "name": "overlaps"
+   },
+   {
+    "kind": "keyword",
+    "name": "post_update"
+   },
+   {
+    "kind": "keyword",
+    "name": "cascade"
+   },
+   {
+    "kind": "keyword",
+    "name": "viewonly"
+   },
+   {
+    "kind": "keyword",
+    "name": "init"
+   },
+   {
+    "kind": "keyword",
+    "name": "repr"
+   },
+   {
+    "kind": "keyword",
+    "name": "default"
+   },
+   {
+    "kind": "keyword",
+    "name": "default_factory"
+   },
+   {
+    "kind": "keyword",
+    "name": "compare"
+   },
+   {
+    "kind": "keyword",
+    "name": "kw_only"
+   },
+   {
+    "kind": "keyword",
+    "name": "hash"
+   },
+   {
+    "kind": "keyword",
+    "name": "lazy"
+   },
+   {
+    "kind": "keyword",
+    "name": "passive_deletes"
+   },
+   {
+    "kind": "keyword",
+    "name": "passive_updates"
+   },
+   {
+    "kind": "keyword",
+    "name": "active_history"
+   },
+   {
+    "kind": "keyword",
+    "name": "enable_typechecks"
+   },
+   {
+    "kind": "keyword",
+    "name": "foreign_keys"
+   },
+   {
+    "kind": "keyword",
+    "name": "remote_side"
+   },
+   {
+    "kind": "keyword",
+    "name": "join_depth"
+   },
+   {
+    "kind": "keyword",
+    "name": "comparator_factory"
+   },
+   {
+    "kind": "keyword",
+    "name": "single_parent"
+   },
+   {
+    "kind": "keyword",
+    "name": "innerjoin"
+   },
+   {
+    "kind": "keyword",
+    "name": "distinct_target_key"
+   },
+   {
+    "kind": "keyword",
+    "name": "load_on_pending"
+   },
+   {
+    "kind": "keyword",
+    "name": "query_class"
+   },
+   {
+    "kind": "keyword",
+    "name": "info"
+   },
+   {
+    "kind": "keyword",
+    "name": "omit_join"
+   },
+   {
+    "kind": "keyword",
+    "name": "sync_backref"
+   },
+   {
+    "kind": "keyword",
+    "name": "dataclass_metadata"
+   },
+   {
+    "kind": "var_keyword",
+    "name": "kw"
+   }
+  ]
+ },
+ "db_names": {
+  "ARRAY": "sqlalchemy",
+  "AdaptedConnection": "sqlalchemy",
+  "AggregateOrderBy": "sqlalchemy",
+  "Alias": "sqlalchemy",
+  "AliasOption": "sqlalchemy.orm",
+  "AliasedReturnsRows": "sqlalchemy",
+  "Any": "sqlalchemy",
+  "AppenderQuery": "sqlalchemy.orm",
+  "AssertionPool": "sqlalchemy",
+  "AsyncAdaptedQueuePool": "sqlalchemy",
+  "AttributeEventToken": "sqlalchemy.orm",
+  "AttributeEvents": "sqlalchemy.orm",
+  "AttributeState": "sqlalchemy.orm",
+  "BIGINT": "sqlalchemy",
+  "BINARY": "sqlalchemy",
+  "BLANK_SCHEMA": "sqlalchemy",
+  "BLOB": "sqlalchemy",
+  "BOOLEAN": "sqlalchemy",
+  "BaseDDLElement": "sqlalchemy",
+  "BaseRow": "sqlalchemy",
+  "BigInteger": "sqlalchemy",
+  "BinaryExpression": "sqlalchemy",
+  "BindParameter": "sqlalchemy",
+  "BindTyping": "sqlalchemy",
+  "Boolean": "sqlalchemy",
+  "BooleanClauseList": "sqlalchemy",
+  "Bundle": "sqlalchemy.orm",
+  "CHAR": "sqlalchemy",
+  "CLOB": "sqlalchemy",
+  "CTE": "sqlalchemy",
+  "CacheKey": "sqlalchemy",
+  "CascadeOptions": "sqlalchemy.orm",
+  "Case": "sqlalchemy",
+  "Cast": "sqlalchemy",
+  "CheckConstraint": "sqlalchemy",
+  "CheckFirst": "sqlalchemy",
+  "ChunkedIteratorResult": "sqlalchemy",
+  "ClassManager": "sqlalchemy.orm",
+  "ClauseElement": "sqlalchemy",
+  "ClauseList": "sqlalchemy",
+  "CollectionAggregate": "sqlalchemy",
+  "Column": "sqlalchemy",
+  "ColumnClause": "sqlalchemy",
+  "ColumnCollection": "sqlalchemy",
+  "ColumnDefault": "sqlalchemy",
+  "ColumnElement": "sqlalchemy",
+  "ColumnExpressionArgument": "sqlalchemy",
+  "ColumnOperators": "sqlalchemy",
+  "ColumnProperty": "sqlalchemy.orm",
+  "Compiled": "sqlalchemy",
+  "Composite": "sqlalchemy.orm",
+  "CompositeProperty": "sqlalchemy.orm",
+  "CompoundSelect": "sqlalchemy",
+  "Computed": "sqlalchemy",
+  "Connection": "sqlalchemy",
+  "Constraint": "sqlalchemy",
+  "CreateEnginePlugin": "sqlalchemy",
+  "CreateTable": "sqlalchemy",
+  "CreateTableAs": "sqlalchemy",
+  "CreateView": "sqlalchemy",
+  "CursorResult": "sqlalchemy",
+  "DATE": "sqlalchemy",
+  "DATETIME": "sqlalchemy",
+  "DDL": "sqlalchemy",
+  "DDLElement": "sqlalchemy",
+  "DECIMAL": "sqlalchemy",
+  "DOUBLE": "sqlalchemy",
+  "DOUBLE_PRECISION": "sqlalchemy",
+  "Date": "sqlalchemy",
+  "DateTime": "sqlalchemy",
+  "DeclarativeBase": "sqlalchemy.orm",
+  "DeclarativeBaseNoMeta": "sqlalchemy.orm",
+  "DeclarativeMeta": "sqlalchemy.orm",
+  "DefaultClause": "sqlalchemy",
+  "Delete": "sqlalchemy",
+  "Dialect": "sqlalchemy",
+  "DictBundle": "sqlalchemy.orm",
+  "Double": "sqlalchemy",
+  "DropTable": "sqlalchemy",
+  "DropView": "sqlalchemy",
+  "DynamicMapped": "sqlalchemy.orm",
+  "EXT_CONTINUE": "sqlalchemy.orm",
+  "EXT_SKIP": "sqlalchemy.orm",
+  "EXT_STOP": "sqlalchemy.orm",
+  "Engine": "sqlalchemy",
+  "Enum": "sqlalchemy",
+  "ExceptionContext": "sqlalchemy",
+  "Executable": "sqlalchemy",
+  "ExecutableDDLElement": "sqlalchemy",
+  "ExecutionContext": "sqlalchemy",
+  "Exists": "sqlalchemy",
+  "Extract": "sqlalchemy",
+  "FLOAT": "sqlalchemy",
+  "False_": "sqlalchemy",
+  "FetchedValue": "sqlalchemy",
+  "Float": "sqlalchemy",
+  "ForeignKey": "sqlalchemy",
+  "ForeignKeyConstraint": "sqlalchemy",
+  "ForeignKeyTarget": "sqlalchemy",
+  "FrameClause": "sqlalchemy",
+  "FrameClauseType": "sqlalchemy",
+  "FromClause": "sqlalchemy",
+  "FromGrouping": "sqlalchemy",
+  "FromStatement": "sqlalchemy.orm",
+  "FrozenResult": "sqlalchemy",
+  "Function": "sqlalchemy",
+  "FunctionElement": "sqlalchemy",
+  "FunctionFilter": "sqlalchemy",
+  "GenerativeSelect": "sqlalchemy",
+  "Grouping": "sqlalchemy",
+  "HasCTE": "sqlalchemy",
+  "HasPrefixes": "sqlalchemy",
+  "HasSuffixes": "sqlalchemy",
+  "INT": "sqlalchemy",
+  "INTEGER": "sqlalchemy",
+  "Identity": "sqlalchemy",
+  "IdentityMap": "sqlalchemy.orm",
+  "Index": "sqlalchemy",
+  "Insert": "sqlalchemy",
+  "InspectionAttr": "sqlalchemy.orm",
+  "InspectionAttrExtensionType": "sqlalchemy.orm",
+  "InspectionAttrInfo": "sqlalchemy.orm",
+  "Inspector": "sqlalchemy",
+  "InstanceEvents": "sqlalchemy.orm",
+  "InstanceState": "sqlalchemy.orm",
+  "InstrumentationEvents": "sqlalchemy.orm",
+  "InstrumentedAttribute": "sqlalchemy.orm",
+  "Integer": "sqlalchemy",
+  "Interval": "sqlalchemy",
+  "IteratorResult": "sqlalchemy",
+  "JSON": "sqlalchemy",
+  "Join": "sqlalchemy",
+  "KeyFuncDict": "sqlalchemy.orm",
+  "LABEL_STYLE_DEFAULT": "sqlalchemy",
+  "LABEL_STYLE_DISAMBIGUATE_ONLY": "sqlalchemy",
+  "LABEL_STYLE_NONE": "sqlalchemy",
+  "LABEL_STYLE_TABLENAME_PLUS_COL": "sqlalchemy",
+  "Label": "sqlalchemy",
+  "LambdaElement": "sqlalchemy",
+  "LargeBinary": "sqlalchemy",
+  "Lateral": "sqlalchemy",
+  "Load": "sqlalchemy.orm",
+  "LoaderCallableStatus": "sqlalchemy.orm",
+  "LoaderCriteriaOption": "sqlalchemy.orm",
+  "MANYTOMANY": "sqlalchemy.orm",
+  "MANYTOONE": "sqlalchemy.orm",
+  "Mapped": "sqlalchemy.orm",
+  "MappedAsDataclass": "sqlalchemy.orm",
+  "MappedClassProtocol": "sqlalchemy.orm",
+  "MappedCollection": "sqlalchemy.orm",
+  "MappedColumn": "sqlalchemy.orm",
+  "MappedSQLExpression": "sqlalchemy.orm",
+  "Mapper": "sqlalchemy.orm",
+  "MapperEvents": "sqlalchemy.orm",
+  "MapperProperty": "sqlalchemy.orm",
+  "MappingResult": "sqlalchemy",
+  "MergedResult": "sqlalchemy",
+  "MetaData": "sqlalchemy",
+  "NCHAR": "sqlalchemy",
+  "NO_KEY": "sqlalchemy.orm",
+  "NO_VALUE": "sqlalchemy.orm",
+  "NUMERIC": "sqlalchemy",
+  "NVARCHAR": "sqlalchemy",
+  "Named": "sqlalchemy",
+  "NestedTransaction": "sqlalchemy",
+  "NotExtension": "sqlalchemy.orm",
+  "NotNullable": "sqlalchemy",
+  "Null": "sqlalchemy",
+  "NullPool": "sqlalchemy",
+  "Nullable": "sqlalchemy",
+  "Numeric": "sqlalchemy",
+  "NumericCommon": "sqlalchemy",
+  "ONETOMANY": "sqlalchemy.orm",
+  "ORMDescriptor": "sqlalchemy.orm",
+  "ORMExecuteState": "sqlalchemy.orm",
+  "Operators": "sqlalchemy",
+  "OrderByList": "sqlalchemy",
+  "Over": "sqlalchemy",
+  "PassiveFlag": "sqlalchemy.orm",
+  "PickleType": "sqlalchemy",
+  "Pool": "sqlalchemy",
+  "PoolProxiedConnection": "sqlalchemy",
+  "PoolResetState": "sqlalchemy",
+  "PrimaryKeyConstraint": "sqlalchemy",
+  "PropComparator": "sqlalchemy.orm",
+  "Query": "sqlalchemy.orm",
+  "QueryContext": "sqlalchemy.orm",
+  "QueryEvents": "sqlalchemy.orm",
+  "QueryPropertyDescriptor": "sqlalchemy.orm",
+  "QueryableAttribute": "sqlalchemy.orm",
+  "QueuePool": "sqlalchemy",
+  "REAL": "sqlalchemy",
+  "RegistryEvents": "sqlalchemy.orm",
+  "Relationship": "sqlalchemy.orm",
+  "RelationshipDirection": "sqlalchemy.orm",
+  "RelationshipProperty": "sqlalchemy.orm",
+  "ReleaseSavepointClause": "sqlalchemy",
+  "Result": "sqlalchemy",
+  "ResultProxy": "sqlalchemy",
+  "ReturnsRows": "sqlalchemy",
+  "RollbackToSavepointClause": "sqlalchemy",
+  "RootTransaction": "sqlalchemy",
+  "Row": "sqlalchemy",
+  "RowMapping": "sqlalchemy",
+  "SMALLINT": "sqlalchemy",
+  "SQLColumnExpression": "sqlalchemy",
+  "SQLORMExpression": "sqlalchemy.orm",
+  "SavepointClause": "sqlalchemy",
+  "ScalarResult": "sqlalchemy",
+  "ScalarSelect": "sqlalchemy",
+  "Select": "sqlalchemy",
+  "SelectBase": "sqlalchemy",
+  "SelectLabelStyle": "sqlalchemy",
+  "Selectable": "sqlalchemy",
+  "Sequence": "sqlalchemy",
+  "Session": "sqlalchemy.orm",
+  "SessionEvents": "sqlalchemy.orm",
+  "SessionTransaction": "sqlalchemy.orm",
+  "SessionTransactionOrigin": "sqlalchemy.orm",
+  "SingletonThreadPool": "sqlalchemy",
+  "SmallInteger": "sqlalchemy",
+  "StatementLambdaElement": "sqlalchemy",
+  "StaticPool": "sqlalchemy",
+  "String": "sqlalchemy",
+  "Subquery": "sqlalchemy",
+  "Synonym": "sqlalchemy.orm",
+  "SynonymProperty": "sqlalchemy.orm",
+  "TEXT": "sqlalchemy",
+  "TIME": "sqlalchemy",
+  "TIMESTAMP": "sqlalchemy",
+  "TString": "sqlalchemy",
+  "Table": "sqlalchemy",
+  "TableClause": "sqlalchemy",
+  "TableSample": "sqlalchemy",
+  "TableValuedAlias": "sqlalchemy",
+  "TableValuedColumn": "sqlalchemy",
+  "Text": "sqlalchemy",
+  "TextAsFrom": "sqlalchemy",
+  "TextClause": "sqlalchemy",
+  "TextualSelect": "sqlalchemy",
+  "Time": "sqlalchemy",
+  "Transaction": "sqlalchemy",
+  "True_": "sqlalchemy",
+  "TryCast": "sqlalchemy",
+  "Tuple": "sqlalchemy",
+  "TupleType": "sqlalchemy",
+  "TwoPhaseTransaction": "sqlalchemy",
+  "TypeClause": "sqlalchemy",
+  "TypeCoerce": "sqlalchemy",
+  "TypeCompiler": "sqlalchemy",
+  "TypeDecorator": "sqlalchemy",
+  "TypeResolve": "sqlalchemy.orm",
+  "TypedColumns": "sqlalchemy",
+  "UOWTransaction": "sqlalchemy.orm",
+  "URL": "sqlalchemy",
+  "UUID": "sqlalchemy",
+  "UnaryExpression": "sqlalchemy",
+  "Unicode": "sqlalchemy",
+  "UnicodeText": "sqlalchemy",
+  "UniqueConstraint": "sqlalchemy",
+  "Unmapped": "sqlalchemy.orm",
+  "Update": "sqlalchemy",
+  "UpdateBase": "sqlalchemy",
+  "UserDefinedOption": "sqlalchemy.orm",
+  "Uuid": "sqlalchemy",
+  "VARBINARY": "sqlalchemy",
+  "VARCHAR": "sqlalchemy",
+  "Values": "sqlalchemy",
+  "ValuesBase": "sqlalchemy",
+  "Visitable": "sqlalchemy",
+  "WithinGroup": "sqlalchemy",
+  "WriteOnlyCollection": "sqlalchemy.orm",
+  "WriteOnlyMapped": "sqlalchemy.orm",
+  "add_mapped_attribute": "sqlalchemy.orm",
+  "aggregate_order_by": "sqlalchemy",
+  "alias": "sqlalchemy",
+  "aliased": "sqlalchemy.orm",
+  "all_": "sqlalchemy",
+  "and_": "sqlalchemy",
+  "annotations": "sqlalchemy",
+  "any_": "sqlalchemy",
+  "as_declarative": "sqlalchemy.orm",
+  "as_typed_table": "sqlalchemy.orm",
+  "asc": "sqlalchemy",
+  "attribute_keyed_dict": "sqlalchemy.orm",
+  "attribute_mapped_collection": "sqlalchemy.orm",
+  "attributes": "sqlalchemy.orm",
+  "backref": "sqlalchemy.orm",
+  "base": "sqlalchemy.orm",
+  "between": "sqlalchemy",
+  "bindparam": "sqlalchemy",
+  "bitwise_not": "sqlalchemy",
+  "bulk_persistence": "sqlalchemy.orm",
+  "case": "sqlalchemy",
+  "cast": "sqlalchemy",
+  "class_mapper": "sqlalchemy.orm",
+  "clear_mappers": "sqlalchemy.orm",
+  "close_all_sessions": "sqlalchemy.orm",
+  "clsregistry": "sqlalchemy.orm",
+  "collate": "sqlalchemy",
+  "collections": "sqlalchemy.orm",
+  "column": "sqlalchemy",
+  "column_keyed_dict": "sqlalchemy.orm",
+  "column_mapped_collection": "sqlalchemy.orm",
+  "column_property": "sqlalchemy.orm",
+  "composite": "sqlalchemy.orm",
+  "configure_mappers": "sqlalchemy.orm",
+  "contains_alias": "sqlalchemy.orm",
+  "contains_eager": "sqlalchemy.orm",
+  "context": "sqlalchemy.orm",
+  "create_engine": "sqlalchemy",
+  "create_mock_engine": "sqlalchemy",
+  "create_pool_from_url": "sqlalchemy",
+  "create_session": "sqlalchemy.orm",
+  "cte": "sqlalchemy",
+  "custom_op": "sqlalchemy",
+  "decl_api": "sqlalchemy.orm",
+  "decl_base": "sqlalchemy.orm",
+  "declarative_base": "sqlalchemy.orm",
+  "declarative_mixin": "sqlalchemy.orm",
+  "declared_attr": "sqlalchemy.orm",
+  "defaultload": "sqlalchemy.orm",
+  "defer": "sqlalchemy.orm",
+  "deferred": "sqlalchemy.orm",
+  "delete": "sqlalchemy",
+  "dependency": "sqlalchemy.orm",
+  "desc": "sqlalchemy",
+  "descriptor_props": "sqlalchemy.orm",
+  "dialects": "sqlalchemy",
+  "distinct": "sqlalchemy",
+  "dynamic": "sqlalchemy.orm",
+  "dynamic_loader": "sqlalchemy.orm",
+  "engine": "sqlalchemy",
+  "engine_from_config": "sqlalchemy",
+  "evaluator": "sqlalchemy.orm",
+  "event": "sqlalchemy.event",
+  "events": "sqlalchemy.orm",
+  "exc": "sqlalchemy",
+  "except_": "sqlalchemy",
+  "except_all": "sqlalchemy",
+  "exists": "sqlalchemy",
+  "extract": "sqlalchemy",
+  "false": "sqlalchemy",
+  "foreign": "sqlalchemy.orm",
+  "from_dml_column": "sqlalchemy",
+  "func": "sqlalchemy",
+  "funcfilter": "sqlalchemy",
+  "future": "sqlalchemy",
+  "has_inherited_table": "sqlalchemy.orm",
+  "identity": "sqlalchemy.orm",
+  "immediateload": "sqlalchemy.orm",
+  "insert": "sqlalchemy",
+  "insert_sentinel": "sqlalchemy",
+  "inspect": "sqlalchemy",
+  "inspection": "sqlalchemy",
+  "instrumentation": "sqlalchemy.orm",
+  "interfaces": "sqlalchemy.orm",
+  "intersect": "sqlalchemy",
+  "intersect_all": "sqlalchemy",
+  "join": "sqlalchemy",
+  "joinedload": "sqlalchemy.orm",
+  "keyfunc_mapping": "sqlalchemy.orm",
+  "label": "sqlalchemy",
+  "lambda_stmt": "sqlalchemy",
+  "lateral": "sqlalchemy",
+  "lazyload": "sqlalchemy.orm",
+  "literal": "sqlalchemy",
+  "literal_column": "sqlalchemy",
+  "load_only": "sqlalchemy.orm",
+  "loading": "sqlalchemy.orm",
+  "log": "sqlalchemy",
+  "make_transient": "sqlalchemy.orm",
+  "make_transient_to_detached": "sqlalchemy.orm",
+  "make_url": "sqlalchemy",
+  "mapped_as_dataclass": "sqlalchemy.orm",
+  "mapped_collection": "sqlalchemy.orm",
+  "mapped_column": "sqlalchemy.orm",
+  "mapper": "sqlalchemy.orm",
+  "mapperlib": "sqlalchemy.orm",
+  "merge_frozen_result": "sqlalchemy.orm",
+  "merge_result": "sqlalchemy.orm",
+  "modifier": "sqlalchemy",
+  "noload": "sqlalchemy.orm",
+  "not_": "sqlalchemy",
+  "null": "sqlalchemy",
+  "nulls_first": "sqlalchemy",
+  "nulls_last": "sqlalchemy",
+  "nullsfirst": "sqlalchemy",
+  "nullslast": "sqlalchemy",
+  "object_mapper": "sqlalchemy.orm",
+  "object_session": "sqlalchemy.orm",
+  "or_": "sqlalchemy",
+  "orm": "sqlalchemy",
+  "orm_insert_sentinel": "sqlalchemy.orm",
+  "outerjoin": "sqlalchemy",
+  "outparam": "sqlalchemy",
+  "over": "sqlalchemy",
+  "path_registry": "sqlalchemy.orm",
+  "persistence": "sqlalchemy.orm",
+  "polymorphic_union": "sqlalchemy.orm",
+  "pool": "sqlalchemy",
+  "properties": "sqlalchemy.orm",
+  "query": "sqlalchemy.orm",
+  "query_expression": "sqlalchemy.orm",
+  "quoted_name": "sqlalchemy",
+  "raiseload": "sqlalchemy.orm",
+  "reconstructor": "sqlalchemy.orm",
+  "registry": "sqlalchemy.orm",
+  "relation": "flask_sqlalchemy:relationship",
+  "relationship": "sqlalchemy.orm",
+  "relationships": "sqlalchemy.orm",
+  "remote": "sqlalchemy.orm",
+  "result_tuple": "sqlalchemy",
+  "schema": "sqlalchemy",
+  "scoped_session": "sqlalchemy.orm",
+  "scoping": "sqlalchemy.orm",
+  "select": "sqlalchemy",
+  "selectin_polymorphic": "sqlalchemy.orm",
+  "selectinload": "sqlalchemy.orm",
+  "session": "sqlalchemy.orm",
+  "sessionmaker": "sqlalchemy.orm",
+  "sql": "sqlalchemy",
+  "state": "sqlalchemy.orm",
+  "state_changes": "sqlalchemy.orm",
+  "strategies": "sqlalchemy.orm",
+  "strategy_options": "sqlalchemy.orm",
+  "subqueryload": "sqlalchemy.orm",
+  "sync": "sqlalchemy.orm",
+  "synonym": "sqlalchemy.orm",
+  "synonym_for": "sqlalchemy.orm",
+  "table": "sqlalchemy",
+  "tablesample": "sqlalchemy",
+  "text": "sqlalchemy",
+  "true": "sqlalchemy",
+  "try_cast": "sqlalchemy",
+  "tstring": "sqlalchemy",
+  "tuple_": "sqlalchemy",
+  "type_coerce": "sqlalchemy",
+  "types": "sqlalchemy",
+  "undefer": "sqlalchemy.orm",
+  "undefer_group": "sqlalchemy.orm",
+  "union": "sqlalchemy",
+  "union_all": "sqlalchemy",
+  "unitofwork": "sqlalchemy.orm",
+  "unmapped_column": "sqlalchemy.orm",
+  "unmapped_dataclass": "sqlalchemy.orm",
+  "update": "sqlalchemy",
+  "util": "sqlalchemy",
+  "validates": "sqlalchemy.orm",
+  "values": "sqlalchemy",
+  "was_deleted": "sqlalchemy.orm",
+  "with_expression": "sqlalchemy.orm",
+  "with_loader_criteria": "sqlalchemy.orm",
+  "with_parent": "sqlalchemy.orm",
+  "with_polymorphic": "sqlalchemy.orm",
+  "within_group": "sqlalchemy",
+  "writeonly": "sqlalchemy.orm"
+ },
+ "flask_sqlalchemy": "3.1.1",
+ "generic_types": [
+  "ARRAY",
+  "BIGINT",
+  "BINARY",
+  "BLOB",
+  "BOOLEAN",
+  "BigInteger",
+  "Boolean",
+  "CHAR",
+  "CLOB",
+  "DATE",
+  "DATETIME",
+  "DECIMAL",
+  "DOUBLE",
+  "DOUBLE_PRECISION",
+  "Date",
+  "DateTime",
+  "Double",
+  "Enum",
+  "FLOAT",
+  "Float",
+  "INT",
+  "INTEGER",
+  "Integer",
+  "Interval",
+  "JSON",
+  "LargeBinary",
+  "MatchType",
+  "NCHAR",
+  "NUMERIC",
+  "NVARCHAR",
+  "NullType",
+  "Numeric",
+  "PickleType",
+  "REAL",
+  "SMALLINT",
+  "SmallInteger",
+  "String",
+  "TEXT",
+  "TIME",
+  "TIMESTAMP",
+  "Text",
+  "Time",
+  "TupleType",
+  "TypeDecorator",
+  "TypeEngine",
+  "UUID",
+  "Unicode",
+  "UnicodeText",
+  "UserDefinedType",
+  "Uuid",
+  "VARBINARY",
+  "VARCHAR",
+  "Variant"
+ ],
+ "python": "3.13.18",
+ "sqlalchemy": "2.1.10",
+ "type_map": {
+  "builtins.NoneType": "NullType",
+  "builtins.bool": "Boolean",
+  "builtins.bytes": "LargeBinary",
+  "builtins.float": "Double",
+  "builtins.int": "Integer",
+  "builtins.str": "String",
+  "datetime.date": "Date",
+  "datetime.datetime": "DateTime",
+  "datetime.time": "Time",
+  "datetime.timedelta": "Interval",
+  "decimal.Decimal": "Numeric",
+  "enum.Enum": "Enum",
+  "typing.Literal": "Enum",
+  "uuid.UUID": "Uuid"
+ }
+}

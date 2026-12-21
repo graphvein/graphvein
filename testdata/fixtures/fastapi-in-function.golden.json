@@ -1,0 +1,21 @@
+{
+  "diagnostics": [
+    "app/main.py: info: route_registration_unread: @other.get(\"/other\") (receiver other is not a read FastAPI app or router) at 50:5-50:24",
+    "app/main.py: info: route_registration_unread: @router.websocket(\"/ws\") (a websocket route: routes are HTTP routes in contract v1) at 15:1-15:24",
+    "app/main.py: info: route_registration_unread: @target.get(\"/never\") (receiver target is a parameter of the enclosing function; no call binds it to a read app or router) at 41:5-41:25",
+    "app/main.py: info: route_registration_unread: @target.get(\"/twice\") (receiver target is a parameter of the enclosing function; 2 calls bind it: one route per call is not modelled) at 34:5-34:25",
+    "app/main.py: info: route_registration_unread: app.add_api_websocket_route(\"/ws2\") (a websocket route: routes are HTTP routes in contract v1) at 73:0-73:39"
+  ],
+  "exposes_route": [
+    "function:app/extra.py#add_extra.extra -\u003e route:app/extra.py#POST /extra",
+    "function:app/main.py#plain -\u003e route:app/main.py#GET /plain",
+    "function:app/main.py#setup.debug -\u003e route:app/main.py#GET /debug",
+    "function:app/main.py#setup.helper -\u003e route:app/main.py#GET /helper"
+  ],
+  "routes": [
+    "route:app/extra.py#POST /extra | 5:5 | function:app/extra.py#add_extra | framework=\"fastapi\" handler=\"function:app/extra.py#add_extra.extra\" handler_inline=false method=\"POST\" middleware=[] paths=[{\"conditional\":false,\"resolution\":\"literal\",\"template\":\"/extra\"}] pattern=\"/extra\"",
+    "route:app/main.py#GET /debug | 27:9 | function:app/main.py#setup | framework=\"fastapi\" handler=\"function:app/main.py#setup.debug\" handler_inline=false method=\"GET\" middleware=[] paths=[{\"conditional\":true,\"resolution\":\"literal\",\"template\":\"/debug\"}] pattern=\"/debug\"",
+    "route:app/main.py#GET /helper | 22:5 | function:app/main.py#setup | framework=\"fastapi\" handler=\"function:app/main.py#setup.helper\" handler_inline=false method=\"GET\" middleware=[] paths=[{\"conditional\":false,\"resolution\":\"literal\",\"template\":\"/helper\"}] pattern=\"/helper\"",
+    "route:app/main.py#GET /plain | 9:1 | file:app/main.py#app/main.py | framework=\"fastapi\" handler=\"function:app/main.py#plain\" handler_inline=false method=\"GET\" middleware=[] paths=[{\"conditional\":false,\"resolution\":\"literal\",\"template\":\"/r/plain\"}] pattern=\"/plain\""
+  ]
+}

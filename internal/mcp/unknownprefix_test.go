@@ -52,8 +52,12 @@ func TestUnknownPrefixSessions(t *testing.T) {
 			{"endpoints", args("path_prefix", "/sh/")},
 		})
 		next := session("../../testdata/fixtures/nextjs-routes", "next", []toolCall{
+			// T124: the caller is in the docs/ application (row DS-1),
+			// a documentation caller production scope leaves out and
+			// counts; scope all shows its link and assumptions.
 			{"endpoint", args("target", "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch")},
-			{"callers", args("target", "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch")},
+			{"endpoint", args("target", "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch", "scope", "all")},
+			{"callers", args("target", "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch", "scope", "all")},
 		})
 		golden.Check(t, filepath.Join("testdata", "session-unknown-prefix.golden.json"), map[string]any{"up": up.Calls, "next": next.Calls, "order": order.Calls, "shadow": shadow.Calls})
 	})

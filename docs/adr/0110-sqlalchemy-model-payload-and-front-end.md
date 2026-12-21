@@ -1,0 +1,326 @@
+# ADR 0110 - SQLAlchemy declarative and Core models: payload version 3 and front end
+
+**Status:** Proposed
+
+## Context
+
+Graphvein reads SQLModel classes (ADR 0053, ADR 0054) but labels the two
+other Python model sources "found, not read": SQLAlchemy 2.x declarative
+classes (`DeclarativeBase`, `Mapped[...]`, `mapped_column(...)`, legacy
+`Column(...)` attributes, Flask-SQLAlchemy `db.Model`) and Core
+`Table("name", metadata, ...)` calls (rows U1 and U3 of
+[python-models.md](../lang/python-models.md)). The T101 census (internal
+task record) found them in three of five Python corpora: 149 named tables (4 of them
+Core tables) and 1,259 column members, against none in the two corpora
+already read.
+
+The cached Python model payload version 2 cannot carry them. Gate G3
+captures class members only for SQLModel-shaped classes, so a declarative
+class has a header record and nothing else; a plain mixin without bases
+(`class Timestamps: created: Mapped[datetime]`) has no record at all; gate
+G1 skips a file that imports only `flask_sqlalchemy`; and gate G4 keeps
+the line of a `Table(...)` call, not its arguments. A front end on the
+model kit (ADR 0058) needs all of them, and two forms the census found in
+large numbers (`declared_attr` methods returning a relationship,
+`if TYPE_CHECKING:` blocks in class bodies) need the returned expression
+and the condition to be decided at link time.
+
+## Options considered
+
+**Payload.**
+
+1. Capture members of every class with a base in a G1 file. Complete
+   without cross-file proof, but it captures Pydantic schemas, exceptions
+   and services in every file that imports SQLAlchemy, and it changes what
+   the SQLModel linker sees for every non-model base.
+2. Widen G3 by spelling to the classes a declarative mapping can involve
+   (chosen): a base whose last segment is `DeclarativeBase`,
+   `DeclarativeBaseNoMeta` or `MappedAsDataclass` or a dotted base ending
+   in `.Model`; a declarative decorator; a body with a declarative member
+   (`Mapped[...]` annotation, a `Column`/`mapped_column`/`relationship`
+   value, `__tablename__`, `__abstract__`, `__table_args__`,
+   `__mapper_args__`, `__table__`, a `declared_attr` method); a class with
+   a base and an empty body (a possible single-table subclass); plus the
+   existing same-file fixpoints. G2 records a base-less class with a
+   declarative body (a plain mixin). Spelling only, as G1-G5 are: the
+   front end decides through the resolver.
+3. A separate payload for SQLAlchemy. Duplicates the class, member and
+   expression reduction the SQLModel payload already has.
+
+**Core tables.** Keep only the lines (U3 stays a marker) or keep the
+reduced call with its scope, the name a plain assignment binds it to and
+whether it is conditional (chosen; the SC-1 row needs the name, the
+metadata argument and the `Column(...)` items).
+
+**Supported releases.** SQLAlchemy 2.0.x only, or 2.0.x and 2.1.x with
+per-major cells (chosen: the audited `_type_map` differs only in
+`Mapped[float]`, `Float` against `Double`). Flask-SQLAlchemy 3.x only
+(2.x's naming rule differs and no corpus pins it).
+
+## Decision
+
+- **Payload version 3** (`facts.PythonModelsVersion = 3`, extractors-70):
+  G1 also admits `flask_sqlalchemy` imports; G2 and G3 widen as option 2;
+  `Tables` keeps every `Table(...)` call reduced (line, scope, binding,
+  conditional, call); a `declared_attr` method with a single `return`
+  keeps the returned expression; an `if` member without `elif`/`else`
+  whose condition is a name keeps the condition; `Column(...)` keeps the
+  values of `type_` and `insert_default` too, and a `mapped_column`'s type
+  position keeps its text. Version 2 entries are a cache miss once.
+- **Front end** `internal/extract/models/sqlalchemy` on the model kit:
+  `source: "model"`, `tool: "sqlalchemy"`, one group per metadata
+  (`models/sqlalchemy/<file of the declarative base or SQLAlchemy()
+  instance>`), claims only under the contract of
+  [schema-sqlalchemy.md](../extract/schema-sqlalchemy.md) (rows SA-K, N,
+  M, C, X, SC-1, T1, U1, P1, D), with the assumptions SA-V1..SA-V6 shown on
+  every claim. Facts that differ by dialect are claimed per dialect
+  (`sqlite`, `postgresql`) only where the fixture oracle compares them.
+- **Oracle.** The fixture package `testdata/fixtures/sqlalchemy-models`
+  is applied with `metadata.create_all()` on SQLite and Postgres 17 under
+  SQLAlchemy 2.0.59 and 2.1.10 (`scripts/oracle/sqlalchemy_catalog.sh`);
+  any difference between a predicted or claimed fact and the catalog is a
+  precision stop. Corpus code is never executed.
+- **Audits.** The constructor keyword lists, the annotation type map, the
+  `db.<Name>` resolution of Flask-SQLAlchemy and its `camel_to_snake_case`
+  are read from the installed packages (`scripts/oracle/sqlalchemy_audit.py`)
+  and checked by tests against the code's classification.
+
+## Consequences
+
+- The first index after the upgrade re-extracts every Python file that
+  had a model payload (the version change), like any extractor bump.
+- More classes carry member records in files that import SQLAlchemy;
+  the SQLModel linker sees more captured bases and may prove more SQLModel
+  classes complete (its rules are unchanged). Existing schema facts on the
+  SQLModel corpora are compared before and after.
+- Until the front end lands, the forms stay "found, not read"; the payload
+  is ready for it without another cache change.
+
+## Known gaps
+
+- A class that maps through a base in another file and whose body has
+  only methods (no declarative member, not empty) has no member record:
+  its column set is partial (D), never guessed.
+- `declared_attr` bodies other than a single `return`, `__table__`
+  assignments, `map_imperatively`, `automap_base()` and
+  `DeferredReflection` stay unread (SA-M4, SA-U1).
+- Uppercase SQL types and Postgres dialect types outside row T1b (T1b
+  reads `INTEGER`, `BIGINT`, `BOOLEAN`, `TEXT`, `VARCHAR`, `CHAR`,
+  `TIMESTAMP`, `JSONB`, `TSVECTOR` and `ARRAY(Integer|String)`, oracle
+  checked) and `TypeDecorator` subclasses give an unknown type.
+- Naming conventions are never applied: generated index and constraint
+  names stay unknown, and so do written ones when a convention is set at
+  construction or later (Revision 3).
+- Annotations are not checked for names used before they are bound
+  (Revision 3): whether Python evaluates a class body's annotations when
+  it runs depends on the Python version and on `from __future__ import
+  annotations`.
+- Alembic revisions (T101's second half) are a separate unit.
+
+## Revision 1 (T101): the front end
+
+**Status:** Proposed (the ADR as a whole stays Proposed).
+
+Building the front end showed three gaps in payload version 3 and settled
+the front end's open choices.
+
+**Payload version 3, amended** (still version 3: the format is
+unreleased, so no new version or extractors bump):
+
+- An unannotated class-body assignment keeps its reduced value (any
+  kind, not only a literal): legacy `name = Column(...)` and
+  `name = db.Column(...)` (SA-M2) were otherwise unreadable. A private
+  member (`_name`) keeps its line, annotation and value: SQLAlchemy maps
+  `_fee: Mapped[int] = mapped_column("fee")` like any other attribute.
+  The SQLModel rows read neither (M7, M12 as before).
+- `ForeignKeyConstraint`, `PrimaryKeyConstraint` and options dicts in
+  `__table_args__` keep their reduced arguments (SA-X1); SQLModel still
+  reads them as TA-D.
+- A base-less class that a captured class of the same file names as a
+  base is recorded and captured, so a same-file mixin with only methods
+  is proven to add no column. A mixin in another file whose body has no
+  declarative spelling is still not captured (a known gap: partial).
+
+**Front end decisions.**
+
+- Discovery resolves bases through the module resolver and computes the
+  C3 method resolution order over repository classes, with external
+  classes as leaves; SQLAlchemy's attribute rules (`__tablename__`,
+  `__table_args__`, `__mapper_args__` read by lookup only when a class
+  that is not mapped defines them; mixin columns copied unless a nearer
+  class defines the name) are applied to that order.
+- Every group states the run-time dialects `postgresql` and `sqlite`
+  (ADR 0065), with types, their modifiers and server-default presence per
+  dialect. Nullability is not a per-dialect fact in the kit: where the
+  dialects differ (an optional primary key) it is unknown. Proposed kit
+  change for the developer: add `nullable` to the per-dialect facts.
+- Verification is `oracle` for every claim except Python-side defaults
+  and tables listing CHECK constraints (`mapped`): `TestSQLAlchemyOracle`
+  compares the claims with the committed catalogs of both majors.
+- The decisions on the census proposals: SA-M6 and SA-M4a
+  accepted; SA-M4b (`polymorphic_load`) accepted on its oracle case; SA-X1b
+  narrowed to `postgresql_with`, accepted by 2.1 only (2.0 rejects it at
+  class creation, an import failure); T1b limited to the types an oracle
+  case compares (`INTEGER`, `BIGINT`, `BOOLEAN`, `TEXT`, `VARCHAR`,
+  `CHAR(n)`, `TIMESTAMP`, and on postgresql `JSONB`, `TSVECTOR`,
+  `ARRAY(Integer)`, `ARRAY(String)`).
+- A class decorator does not refuse the table (it runs after the table is
+  made): the table is claimed with its column and constraint sets partial
+  and its primary key open.
+- The SQLModel front end leaves the classes and Core table calls the
+  SQLAlchemy front end decides out of its U1 and U3 markers; the index runs
+  the SQLAlchemy front end first.
+- `ColumnReader` exposes the `Column(...)` and type reader for the Alembic
+  front end (AL-O1/AL-O3), so both read a column the same way.
+
+**Consequences.** The SQLModel link fixture's declarative classes and the
+schema assumptions catalogue change; fastapi and langflow, which have no
+SQLAlchemy declarative classes, keep their facts (the T101 task record
+(internal) has the store comparison).
+
+
+## Revision 2 (T101): coverage classes, per-dialect nullability, code-to-table linking
+
+**Status:** Proposed (the ADR as a whole stays Proposed).
+
+**Context.** The front end left redash's tables without columns
+(`Column = functools.partial(db.Column, nullable=False)` in every model),
+microblog's `User` without a table (an external base,
+`flask_login.UserMixin`), redash's tables partial (class decorator
+`sqlalchemy_utils.generic_repr`), and an optional primary key's
+nullability unknown (the kit stated nullability once). Code-to-table
+linking read only SQLModel tables.
+
+**Decision.**
+
+- **Row SA-M7.** A module-level `<Name> = functools.partial(<Column or
+  mapped_column>, <literal keywords>)` is read as the wrapped constructor
+  with the keywords merged under `functools.partial`'s semantics (a
+  keyword of the call overrides the alias's). Positional arguments besides
+  the constructor, non-literal keyword values (a name would resolve in the
+  alias's module, not the call's) and `*`/`**` unpacking: the column is D.
+  Any other alias form (a function returning a column, such as redash's
+  `primary_key(name)`, which reads its type from a settings dictionary)
+  stays SA-M3's refusal: a one-level helper returning a literal `Column`
+  call (the ADR 0019 precedent) was not implemented, since no corpus has
+  one.
+- **Row SA-K4.** An allowlist audited from the packages' source at the
+  versions the corpora lock (`scripts/oracle/sqlalchemy_extras_audit.py`):
+  the external mixin `flask_login.UserMixin` (Flask-Login 0.6.3) adds no
+  column and its names shadow a later class's column; the class decorator
+  `generic_repr` (SQLAlchemy-Utils 0.42.1) sets only `__repr__`. Each entry
+  holds only when the package is pinned to an audited version. The audit
+  found that SQLAlchemy-Utils 0.42.1 does not import under SQLAlchemy
+  2.1: a class it decorates under a 2.1 pin is SA-P1.
+- **Kit: optional per-dialect nullability.** `nullable` joins the
+  per-dialect facts as an optional one (`models.OptionalDialectFacts`): a
+  front end states it once as before, or per dialect where the ORM's
+  metadata differs; stated per dialect, the flat value is null. Existing
+  front ends and records are unchanged. SA-C3 claims a primary key that is
+  nullable in the metadata (an `Optional` or `nullable=True` primary key,
+  a `nullable=True` column of a `PrimaryKeyConstraint`, a Core primary key
+  column with `nullable=True`) per dialect: nullable on sqlite, not null on
+  postgresql (oracle cases `f1_optional_pk`, `sa_c3_dialect_nullable`).
+  The schema grid shows such a Null cell per dialect.
+- **Default row D.** The front end's default row is named `D`, as every
+  other front end's is (it was `SA-D`), so the precision views treat it as
+  the default branch.
+- **Diagnostics.** Every diagnostic of the front end ends with
+  `[SQLAlchemy front end]`; the schema views no longer count them in the
+  SQLModel group, which takes every other Python file's `schema_model_`
+  diagnostics.
+- **Code-to-table linking (ADR 0060).** Rows CT-P1..CT-P5 read the
+  SQLAlchemy front end's class tables like SQLModel's (`tool:
+  "sqlalchemy"`); a joined-inheritance class's table record states
+  `inherits` (its parent's table), and its sites are partial with the
+  ancestor tables as candidates; each SQLAlchemy metadata is a CT-P5
+  source of its own. The SQLAlchemy statement oracle compares the claimed
+  sites of a new fixture under 2.0.59 and 2.1.10.
+
+**Consequences.** redash's and microblog's model tables gain read columns
+and tables; the SQLModel corpora (fastapi, langflow) keep their facts and
+links. The SQLModel link fixture's one SQLAlchemy diagnostic and the
+schema views' SQLModel set counts change; the assumptions catalogue gains
+rows SA-K4 and SA-M7 and renames SA-D.
+
+## Revision 3 (T101): review fixes
+
+**Status:** Proposed (the ADR as a whole stays Proposed).
+
+**Context.** An independent review of the front end (the T101 task record (internal),
+findings F9-F11, F15, F17-F19) confirmed, with SQLAlchemy 2.0.59 and
+2.1.10 on SQLite and Postgres 17, claimed tables that SQLAlchemy never
+creates and constraint names it rewrites: a `__table_args__` constraint
+naming an attribute instead of a column, a Core constraint naming a
+column by its `key=`, a class that uses a name bound later in its module,
+and a naming convention assigned to the metadata after `MetaData()`.
+Code-to-table linking claimed a select of a class complete although the
+ORM also loads the tables of eager relationships and `polymorphic_load`
+subclasses, and labelled sites without a claimed table `tool: "sqlmodel"`
+in SQLAlchemy-only code. The area failed the review with class A, so only
+closed, oracle-checked forms are claimed and everything else refuses.
+
+**Decision.**
+
+- **Constraint columns by key (SA-X1, SC-1).** A string column of a
+  `UniqueConstraint`, `Index`, `PrimaryKeyConstraint` or the local list of
+  a `ForeignKeyConstraint` (in `__table_args__` or a Core `Table`) is
+  resolved as SQLAlchemy resolves it, by key in `table.c` (the column
+  name unless `key=` is given), and claimed over the column's name. A
+  string that names no key of a complete column set is SA-P1
+  (`ConstraintColumnNotFoundError`); with an unread column or a
+  non-literal `key=`, the constraint is not claimed (partial). Foreign
+  key strings (`"<table>.<key>"`) and `<table>.c.<key>` targets resolve
+  by key the same way. The payload keeps `Column(key=...)`'s value
+  (payload content, not shape: the shared extractors-70 bump).
+- **`__table_args__` shape (SA-X1, SA-P1).** Only a trailing dict is the
+  options dict: a dict or a non-None literal elsewhere in the tuple is
+  SA-P1 (`ArgumentError`). An options key that is neither a `Table()`
+  keyword nor `<dialect>_<argument>` is SA-P1 (`TypeError`); a dialect
+  argument other than the audited `postgresql_with` leaves the table
+  unclaimed (whether the dialect accepts it is not audited).
+- **Source order (SA-P1).** A class statement's decorators, bases,
+  keywords and class-body values (assignments, method decorators), and
+  a module-level `Table(...)` call, may only use names bound before them:
+  a name whose one module-level binding comes later (a class is bound at
+  the end of its statement) raises `NameError`, unless a class-body
+  binding, a star import or a builtin of that name exists. This covers
+  `ForeignKey(K.id)`, SA-M7 aliases, bases and `type_annotation_map`
+  keys. Annotations are not checked (known gaps).
+- **A failing module (SA-P1).** A class or table the source proves cannot
+  be created raises when its module is imported, so every other table of
+  that module is withdrawn too (`schema_model_not_claimed`, row SA-P1).
+- **Naming conventions set later (SA-K1, TA1-TA3 of the SQLModel
+  contract).** A statement that sets or changes `<metadata>.
+  naming_convention` after `MetaData()` (assignment, subscript, method
+  call, `setattr`) in any production Python file of the repository, an
+  Alembic `env.py` included, makes the written constraint and index names
+  of the metadata it reaches unknown, as `MetaData(naming_convention=...)`
+  does; a receiver that does not resolve to one metadata reaches every
+  group. The SQLModel front end applies the same rule to
+  `SQLModel.metadata` (names written with `conv(...)` stay claimed).
+- **Eager loading in code-to-table linking (CT-P1, CT-P3, CT-P4).** A
+  claimed class table states `eager_loads`: the tables the ORM also reads
+  when it loads the class as an entity, through relationships of its
+  method resolution order with `lazy="joined"`, `"selectin"`,
+  `"subquery"`, `"immediate"`, `lazy=False` or a non-literal `lazy`
+  (an eager `backref(...)` gives the target the reverse relationship),
+  through mapped subclasses with `polymorphic_load` (any value) and
+  `secondary=` tables, followed transitively (null when a target is not
+  known). A select of the class as an entity, `Session.get` and `refresh`
+  of it are partial (`site_partial`) with those tables as candidates. The
+  SQLAlchemy statement oracle now compiles each ORM statement and checks a
+  partial site's other tables against its candidates.
+- **Tool label (F15).** A Python site that claims no model table is
+  labelled with the front ends whose groups the repository has (the one
+  the file imports, when it imports only one), else with those the file
+  imports.
+
+**Consequences.** Fixture modules for each form (`sa_x1_keyed_columns`,
+`sc1_keyed`, `sa_k1_naming_assigned` and nine `sa_p1_*` modules) are
+oracle-checked on both majors and dialects; the oracle test now also
+requires SA-P1 exactly where the import fails. polar's selects of classes
+with eager relationships become partial; langflow's SQLModel constraint
+and index names written without `conv(...)` become unknown (its Alembic
+`env.py` assigns the naming convention). Annotation forward references and
+the dialect keywords of `Index(...)` remain known gaps.

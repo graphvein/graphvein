@@ -170,6 +170,8 @@ func (r *resolver) pathAttributesEnv(file string, scope, urlScope int, q request
 		}
 		attrs["helpers"] = helpers
 	}
+	// Rows NE-1 to NE-3: the inlined Next.js public values the path holds.
+	nextEnvAttributes(attrs, nextEnvUses(values))
 	return attrs, ev
 }
 

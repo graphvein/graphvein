@@ -113,6 +113,11 @@ type PythonHelper struct {
 	Identity   string
 	Async      bool
 	Parameters []PythonParameter
+	// RegistrationsOnly marks a function whose only ADR 0019 relevance is a
+	// route registration on a parameter (row FP-1 of docs/extract/routes.md,
+	// T127): its calls bind that parameter for the registration alone; it
+	// is no include or mount helper.
+	RegistrationsOnly bool `json:",omitempty"`
 }
 
 // PythonParameter distinguishes Python's binding modes and unsafe rebinding.
@@ -235,6 +240,11 @@ type PythonBinding struct {
 	// inside a try body (where an earlier failure skips it), so a
 	// from-import of the name is undecided for the structural import rows.
 	Guarded bool `json:",omitempty"`
+	// End is the end byte offset of the statement of the name's last
+	// binding, kept only for a name its scope binds more than once (zero
+	// otherwise, and for a parameter or loop target): a FastAPI receiver
+	// read before it names an earlier object (T125 FXD).
+	End int `json:",omitempty"`
 }
 
 // PythonRoute keeps decorator handlers separate from their enclosing owners.
@@ -255,8 +265,11 @@ type PythonRoute struct {
 // other version as a cache miss, so a shape change never reuses stale syntax.
 //
 // Version 2 (ADR 0060) adds Queries and Annotations and widens the gate to
-// G1 ∪ GQ; version 1 entries miss once.
-const PythonModelsVersion = 2
+// G1 ∪ GQ; version 1 entries miss once. Version 3 (ADR 0110) widens gate G3
+// to SQLAlchemy declarative classes, adds Tables (gate G4's reduced Core
+// Table calls), keeps the returned expression of a declared_attr method and
+// the condition of an if block in a class body; version 2 entries miss once.
+const PythonModelsVersion = 3
 
 // PythonModels is the model syntax that model linking (T018c2) and
 // code-to-table linking (T018h) read, captured only in files that import
@@ -275,6 +288,10 @@ type PythonModels struct {
 	// is Table or map_imperatively (gate G4), so a view can say "tables
 	// defined in code, not read" instead of "no tables".
 	CoreTables []int `json:",omitempty"`
+	// Tables holds the Core Table(...) calls of CoreTables with their
+	// reduced arguments (gate G4, version 3), in source order, for the
+	// SQLAlchemy front end (ADR 0110).
+	Tables []PythonModelTable `json:",omitempty"`
 	// Sites holds post-definition mutation sites and DDL event hooks (gate
 	// G5): they take completeness away from a model table, never add a fact.
 	Sites []PythonModelSite `json:",omitempty"`
@@ -284,6 +301,24 @@ type PythonModels struct {
 	// Annotations holds, per function scope, the annotations of the
 	// parameters a query chain names, sorted by scope index.
 	Annotations []PythonModelAnnotations `json:",omitempty"`
+}
+
+// PythonModelTable is one call whose callee's last segment is Table (gate
+// G4): syntax only; whether the callee is sqlalchemy.Table and the second
+// argument a MetaData is decided at link time through the resolver.
+type PythonModelTable struct {
+	Line int
+	// Scope is the PythonFacts.Scopes index of the enclosing scope.
+	Scope int `json:",omitempty"`
+	// Binding is the name a plain assignment binds the call to
+	// (followers = Table(...)), else empty.
+	Binding string `json:",omitempty"`
+	// Conditional marks a call inside if/try/for/while/with/match or a
+	// function: such a table may not exist, so it is never claimed.
+	Conditional bool `json:",omitempty"`
+	// Call is the reduced call: callee, positional arguments (Column calls
+	// reduced as in class bodies) and keywords.
+	Call PythonModelExpr
 }
 
 // PythonModelQuery is the outermost call of one call chain with a link in
@@ -362,7 +397,10 @@ type PythonModelMember struct {
 	Line int    `json:",omitempty"`
 	// Annotation is set for annotated members only.
 	Annotation *PythonModelExpr `json:",omitempty"`
-	// Value is the assigned value of annotated (optional) and assign members.
+	// Value is the assigned value of annotated (optional) and assign members;
+	// (version 3) the returned expression of a declared_attr method whose
+	// body is a single return statement, and the condition of an if member
+	// without elif/else when it is a name or dotted name.
 	Value *PythonModelExpr `json:",omitempty"`
 	// Decorators is set for methods only.
 	Decorators []PythonModelExpr `json:",omitempty"`
@@ -433,6 +471,11 @@ func (m *PythonModels) Valid() bool {
 			return false
 		}
 	}
+	for _, t := range m.Tables {
+		if t.Line <= 0 || t.Scope < 0 || t.Call.Kind != "call" || !t.Call.valid() {
+			return false
+		}
+	}
 	for _, s := range m.Sites {
 		if !pythonModelSiteKinds[s.Kind] || s.Line <= 0 || s.Scope < 0 || !s.Receiver.valid() || !validModelExprs(s.Args) || !validModelKeywords(s.Keywords) {
 			return false
@@ -475,6 +518,11 @@ func (p *PythonFacts) ModelsValid() bool {
 			return false
 		}
 	}
+	for _, t := range p.Models.Tables {
+		if t.Scope >= len(p.Scopes) {
+			return false
+		}
+	}
 	for _, q := range p.Models.Queries {
 		if q.Scope >= len(p.Scopes) {
 			return false
@@ -496,7 +544,9 @@ func validModelMembers(members []PythonModelMember) bool {
 		if m.Annotation != nil && (m.Kind != "annotated" || !m.Annotation.valid()) {
 			return false
 		}
-		if m.Value != nil && (m.Kind != "annotated" && m.Kind != "assign" || !m.Value.valid()) {
+		// Version 3: a method's Value is a declared_attr return, an other
+		// member's Value an if condition.
+		if m.Value != nil && !m.Value.valid() {
 			return false
 		}
 		if len(m.Decorators) > 0 && m.Kind != "method" || !validModelExprs(m.Decorators) || !validModelMembers(m.Members) {

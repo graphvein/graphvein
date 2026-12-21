@@ -3,7 +3,9 @@
 T084, ADR 0095, widened by T096 and by T104 (areas `cli` and `mcp`,
 extractors-66; ADR 0103 Revisions 1 and 3; the Go family read since
 extractors-68, ADR 0103 Revision 4, and the Python family since
-extractors-69, ADR 0103 Revision 5); extractors-65; contract v1 unchanged (a new info
+extractors-69, ADR 0103 Revision 5), and by T124 (Maven, Gradle and
+Composer manifests, Java and PHP frameworks, extractors-70; ADR 0095
+Revision 2); extractors-65; contract v1 unchanged (a new info
 diagnostic code and an open `file` node attribute, both additive). The code
 tables are `Forms`, `Frameworks` and `Read` in `internal/extract/notread`
 (`TestNotReadContract` keeps them equal to the tables below, and checks
@@ -44,7 +46,10 @@ component pass already reports an unreadable `package.json`, `Cargo.toml`,
 | FN-M3 | a file named `requirements*.txt` | the PEP 508 name at the start of each logical line (T096: physical lines ending in `\` joined as pip's `join_lines` does), after removing a comment as pip's `ignore_comments` does (a `#` at the start or after whitespace); a `name @ url` line (T096) by its name; lines starting with `-` (options, `-r` and `-c` includes, which are not followed), and other lines naming a URL or a path (containing `://`, or starting with `.` or `/`) are skipped |
 | FN-M4 | `go.mod` | the module path of each `require` directive (single-line or block) without an `// indirect` comment |
 | FN-M5 | `Cargo.toml` | the names of every dependency table (top level and `[target.*]`, `dependencies`, `dev-dependencies`, `build-dependencies`), a renamed entry by its `package`; T096: the aliases `dev_dependencies` and `build_dependencies` at the same levels, only in a manifest with a `[package]` table whose `edition` is absent or the string `2015`, `2018` or `2021` (edition 2024 refuses them), and only where the hyphenated table of the same level is absent (Cargo then ignores the alias) |
-| FN-U | (unknown, default) | every other form claims nothing: invalid JSON or TOML, a non-object `dependencies`, `peerDependencies` and `optionalDependencies` (declared by libraries for their users), `setup.py` and `setup.cfg` (`install_requires` is code or configuration the pass does not read), `Pipfile`, `environment.yml`, Maven `pom.xml` and Gradle builds (no reader reads them), workspace catalogs, and anything else |
+| FN-M6 | `pom.xml` | (T124) XML whose root element is `project`, in any namespace: `groupId:artifactId` of each `dependency` directly under the project's `dependencies`; the POM is never built: a coordinate with a property reference (`${...}`) is not read (FN-U, counted by FN-P), and `dependencyManagement`, `profiles` (their dependencies counted by FN-P), `parent`, plugins and inherited dependencies are not read |
+| FN-M7 | `build.gradle`, `build.gradle.kts` | (T124) per line, a configuration of the closed list `implementation`, `api`, `compile`, `compileOnly`, `runtimeOnly`, `runtime`, `testImplementation`, `testCompile`, `testRuntimeOnly`, `developmentOnly`, followed by one string literal `group:name[:version][@ext]` (Groovy `'...'` or `"..."`, or a Kotlin call `("...")`), optionally followed by a comment: `group:name`. The build script is text, never evaluated; it is lexed by the rows of the Gradle lexer audit below, so a line is read only where a compiler sees code (never inside a block comment, wherever it opens, or inside a multi-line or slashy string). Map notation (`group: ..., name: ...`), version catalogs (`libs.x`), `platform(...)`, interpolated strings (`$`) and every other form of a closed-list configuration are not read (counted by FN-P); `classpath` and other configurations are not read and not counted |
+| FN-M8 | `composer.json` | (T124) a JSON object: the keys of the `require` and `require-dev` objects; a file that is not a JSON object, or a section that is not one, is counted by FN-P |
+| FN-U | (unknown, default) | every other form claims nothing: invalid JSON, TOML or XML, a non-object `dependencies`, `peerDependencies` and `optionalDependencies` (declared by libraries for their users), `setup.py` and `setup.cfg` (`install_requires` is code or configuration the pass does not read), `Pipfile`, `environment.yml`, Composer `suggest`, workspace catalogs, and anything else |
 
 Readings (T096), checked against pip 26.1.2 (`pip/_internal/req/req_file.py`
 `preprocess`: `join_lines`, then `ignore_comments`) and Cargo 1.97.0
@@ -68,12 +73,65 @@ Readings (T096), checked against pip 26.1.2 (`pip/_internal/req/req_file.py`
   workspace-inherited `edition.workspace = true`) leaves the aliases
   unread.
 
-Name matching: npm and Cargo names exactly as written; Python names after
+Name matching: npm and Cargo names, and Maven coordinates (`group:artifact`), exactly as written; Composer names case-insensitively (Composer lower-cases them); Python names after
 PEP 503 normalisation (lower case, runs of `-`, `_` and `.` as one `-`);
 a Go module path when it equals the table's path or the path followed by a
 major-version suffix `/vN` (N an integer of at least 2). A declared path
 that is itself on the read list is never matched (T108: `github.com/labstack/echo/v4`
 is read, so FN-F28 matches only the other echo module paths).
+
+## Read in part
+
+Review finding F6 (T124): a build manifest of rows FN-M6..FN-M8 that
+holds declarations the pass does not read is recorded as read in part,
+so its folder's answers never present an empty or short framework list as
+complete. The record is the `file` node attribute `manifest_read_in_part`
+(`{reason, forms, declarations_not_read}`; `declarations_not_read` is
+null when a whole file, section or rest of a script was not read) and the
+info diagnostic `manifest_read_in_part`, beside whatever the manifest did
+declare. Rows FN-M1..FN-M5 are not recorded this way.
+
+| Row | Rule |
+|---|---|
+| FN-P | a `pom.xml`, `build.gradle`, `build.gradle.kts` or `composer.json` with at least one form of the table below: the forms in table order, the declarations counted in them, and the reason "read in part: N declarations not read (...); frameworks they declare are not listed" |
+
+| Form | Manifest | Not read |
+|---|---|---|
+| `malformed` | `pom.xml`, `composer.json` | not well-formed XML with a `project` root, or not a JSON object: nothing in the file |
+| `not_an_object` | `composer.json` | a `require` or `require-dev` section that is not a JSON object |
+| `property_reference` | `pom.xml` | a direct dependency whose `groupId` or `artifactId` holds `${` |
+| `incomplete_coordinate` | `pom.xml` | a direct dependency without a `groupId` or an `artifactId` |
+| `profile_dependency` | `pom.xml` | each dependency of a `profiles/profile/dependencies` |
+| `version_catalog` | Gradle | a closed-list configuration line naming `libs.` |
+| `platform` | Gradle | a closed-list configuration line with `platform(` (also `enforcedPlatform(`) |
+| `interpolation` | Gradle | a closed-list configuration line with `$` |
+| `map_notation` | Gradle | a closed-list configuration whose argument starts with a `group` key |
+| `local_files` | Gradle | a closed-list configuration line with `files(` or `fileTree(` |
+| `other_form` | Gradle | any other line of a closed-list configuration followed by an argument (a parenthesis, a quote, `$` or a name), but not `project(...)` (a project of the same build) |
+| `unclosed_literal` | Gradle | a string or comment that does not close: the rest of the script from the line where it opens |
+
+## Gradle lexer audit
+
+Review finding F5 (T124). The lexical forms the Groovy DSL (Groovy 4
+language specification, "Syntax") and the Kotlin DSL (Kotlin 2 grammar)
+give comments and strings: `notread.GradleLexForms` is this list, one
+lexer branch per row, and `TestGradleLexForms` reaches every row. A
+comment is blanked; a multi-line or slashy string is masked; a
+single-line string or character literal is kept (a coordinate is one).
+
+| Row | DSL | Form |
+|---|---|---|
+| GL-1 | both | line comment `//` to the end of the line |
+| GL-2 | groovy | block comment `/* ... */` (also `/** ... */`), not nested: it ends at the first `*/` |
+| GL-3 | kotlin | block comment `/* ... */`, nested: each `/*` inside needs its own `*/` |
+| GL-4 | both | shebang line `#!` at the start of the file |
+| GL-5 | both | single-line string `"..."` with backslash escapes and `${...}` templates (a GString in Groovy), ending on its line |
+| GL-6 | groovy | single-quoted string `'...'` with backslash escapes, ending on its line |
+| GL-7 | kotlin | character literal `'x'` with backslash escapes, ending on its line |
+| GL-8 | both | triple-quoted string `"""..."""`, may span lines (Groovy: escapes and templates; Kotlin: raw, templates) |
+| GL-9 | groovy | triple single-quoted string `'''...'''`, may span lines, backslash escapes |
+| GL-10 | groovy | slashy string `/.../` where an operand may start (after `(`, `,`, `=`, `[`, `{`, `:`, `;`, an operator, or at a line start), backslash-escaped `/`, may span lines |
+| GL-11 | groovy | dollar-slashy string `$/.../$`, escapes `$$` and `$/`, may span lines |
 
 ## Framework table
 
@@ -171,6 +229,34 @@ its packages to the read list.
 | FN-F67 | go | `github.com/metoro-io/mcp-golang` | mcp-golang | mcp |
 | FN-F68 | go | `github.com/ThinkInAIXYZ/go-mcp` | go-mcp | mcp |
 | FN-F69 | cargo | `rust-mcp-sdk` | rust-mcp-sdk | mcp |
+| FN-F89 | maven | `org.springframework.boot:spring-boot-starter-web` | Spring Web MVC | http_routes |
+| FN-F90 | maven | `org.springframework.boot:spring-boot-starter-webflux` | Spring WebFlux | http_routes |
+| FN-F91 | maven | `org.springframework:spring-webmvc` | Spring Web MVC | http_routes |
+| FN-F92 | maven | `org.springframework:spring-webflux` | Spring WebFlux | http_routes |
+| FN-F93 | maven | `org.glassfish.jersey.core:jersey-server` | Jersey | http_routes |
+| FN-F94 | maven | `org.jboss.resteasy:resteasy-core` | RESTEasy | http_routes |
+| FN-F95 | maven | `io.micronaut:micronaut-http-server-netty` | Micronaut | http_routes |
+| FN-F96 | maven | `io.quarkus:quarkus-rest` | Quarkus REST | http_routes |
+| FN-F97 | maven | `io.javalin:javalin` | Javalin | http_routes |
+| FN-F98 | maven | `com.sparkjava:spark-core` | Spark Java | http_routes |
+| FN-F99 | maven | `io.grpc:grpc-stub` | gRPC | rpc |
+| FN-F100 | maven | `org.springframework.boot:spring-boot-starter-data-jpa` | Spring Data JPA | orm |
+| FN-F101 | maven | `org.hibernate.orm:hibernate-core` | Hibernate | orm |
+| FN-F102 | maven | `org.hibernate:hibernate-core` | Hibernate | orm |
+| FN-F103 | maven | `org.mybatis:mybatis` | MyBatis | orm |
+| FN-F104 | composer | `symfony/framework-bundle` | Symfony | http_routes |
+| FN-F105 | composer | `symfony/http-kernel` | Symfony | http_routes |
+| FN-F106 | composer | `symfony/routing` | Symfony | http_routes |
+| FN-F107 | composer | `laravel/framework` | Laravel | http_routes |
+| FN-F108 | composer | `slim/slim` | Slim | http_routes |
+| FN-F109 | composer | `laminas/laminas-mvc` | Laminas MVC | http_routes |
+| FN-F110 | composer | `doctrine/orm` | Doctrine ORM | orm |
+| FN-F111 | composer | `illuminate/database` | Eloquent | orm |
+
+Rows FN-F89..FN-F111 (T124) are the Java (`maven`: Maven coordinates
+from `pom.xml` and Gradle builds) and PHP (`composer`) frameworks; no
+Graphvein reader reads a Java or PHP framework, so the read list has no
+entry for either ecosystem.
 
 One package is one row. Two packages may share a framework label (gRPC in
 three ecosystems); the server groups them by label and area.
@@ -239,6 +325,9 @@ answers `frameworks_not_read`:
 | FN-S3 | Under `scope=production` (the default) a manifest the test rules of `graphvein.yaml` classify as test is left out; `scope=all` keeps it. |
 | FN-S4 | One item per framework and area: `framework`, `area`, `packages` (sorted, distinct), `manifests` (sorted paths) and `manifest_count` (their number). Items are ordered by area (`http_routes`, `rpc`, `orm`, `cli`, `mcp`), then framework. |
 | FN-S5 | No item counts source files or imports, and no item says the framework is used. |
+| FN-S6 | (T124) `GET /api/v0/frameworks-not-read` (`scope` `production`, the default, or `all`) answers the same `frameworks_not_read` as the architecture answer, without the architecture, so an answer about routes, calls or a folder can name the declared frameworks it does not cover. The MCP `endpoints`, `endpoint` (a target not found), `find` (with a file filter), `unresolved`, and `callers`, `impact` and `chain` of a target in a manifest's folder read it (MCP row MC-48). |
+| FN-S7 | (T124) An architecture component in state `deploy_service` (row CM-S1) or the unassigned root (row CM-R1) whose files include a build manifest the component reader does not read (`pom.xml`, `build.gradle`, `build.gradle.kts`, `composer.json`) names them in its reason: "no package manifest Graphvein reads (found shipping/pom.xml, not read); ...", at most three by path, then "and N more". |
+| FN-S8 | (T124 review fixes) `read_in_part` lists the manifests whose `file` node holds `manifest_read_in_part` (row FN-P) and that the scope keeps (FN-S3), by path: `manifest`, `forms`, `declarations_not_read` (null when not known) and `reason`. `complete` is true only when `known` is true and `read_in_part` is empty: a list with a manifest read in part is never complete, whether or not it names frameworks. |
 | FN-SD | Every other stored form is not shown and claims nothing. |
 
 ## Where it renders

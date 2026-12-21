@@ -1,6 +1,7 @@
 package tableaccess
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -10,31 +11,89 @@ import (
 
 // This file holds rows CT-P1..CT-P5 (SQLModel / SQLAlchemy) over the cached
 // Python query payload (docs/lang/python-models.md, "Query sites") and the
-// SQLModel group's table records (T018c2, ADR 0054).
+// model tables of the SQLModel group (T018c2, ADR 0054) and of the
+// SQLAlchemy front end's groups (T101, ADR 0110).
 
-// modelTable is one SQLModel group table: its node identity and the name
-// and schema T018c2 gives it.
+// modelTable is one model table of a Python model group: its node
+// identity, the name and schema its group gives it, the tool and group
+// (set) that claimed it, and for a SQLAlchemy joined-inheritance class the
+// tables of its mapped ancestors (inherits), whose rows the ORM reads and
+// writes with the class's own.
 type modelTable struct {
 	identity, name, schema string
 	schemaKnown            bool
+	tool, set              string
+	inherits               []string
+	// inheritsOpen is set when an ancestor's table is not known.
+	inheritsOpen bool
+	// eager lists the other tables the ORM reads when it loads the class
+	// as an entity (a SQLAlchemy table's "eager_loads": eager
+	// relationships, polymorphic_load subclasses); eagerOpen is set when
+	// they are not known (null). Neither is set for a class that loads no
+	// other table.
+	eager     []string
+	eagerOpen bool
 }
 
-// sqlmodelTables reads the SQLModel group's tables from the model records,
-// keyed by the class identity they carry.
-func sqlmodelTables(nodes []contract.Node) map[string]modelTable {
+// pythonModelTools are the model front ends whose tables the Python rows
+// read.
+var pythonModelTools = map[string]bool{"sqlmodel": true, "sqlalchemy": true}
+
+// modelTables reads the Python model groups' tables from the model
+// records, keyed by the class identity they carry. A SQLAlchemy table's
+// "inherits" (joined inheritance) is followed to every ancestor table.
+func modelTables(nodes []contract.Node) map[string]modelTable {
 	out := map[string]modelTable{}
+	parent := map[string]any{}
+	joined := map[string]bool{}
 	for _, n := range nodes {
-		if n.Kind != "table" || n.Attributes["tool"] != "sqlmodel" {
+		tool, _ := n.Attributes["tool"].(string)
+		if n.Kind != "table" || !pythonModelTools[tool] {
 			continue
 		}
 		class, _ := n.Attributes["class"].(string)
 		if class == "" {
 			continue
 		}
-		t := modelTable{identity: n.Identity}
+		t := modelTable{identity: n.Identity, tool: tool}
 		t.name, _ = n.Attributes["name"].(string)
 		t.schema, _ = n.Attributes["schema"].(string)
 		t.schemaKnown, _ = n.Attributes["schema_known"].(bool)
+		t.set, _ = n.Attributes["set"].(string)
+		if v, ok := n.Attributes["eager_loads"]; ok {
+			switch list := v.(type) {
+			case []string:
+				t.eager = append([]string(nil), list...)
+			case []any:
+				for _, x := range list {
+					if id, ok := x.(string); ok {
+						t.eager = append(t.eager, id)
+					}
+				}
+			default:
+				t.eagerOpen = true
+			}
+		}
+		if v, ok := n.Attributes["inherits"]; ok {
+			joined[n.Identity] = true
+			parent[n.Identity] = v
+		}
+		out[class] = t
+	}
+	for class, t := range out {
+		if !joined[t.identity] {
+			continue
+		}
+		id := t.identity
+		for i := 0; joined[id] && i < 64; i++ {
+			p, _ := parent[id].(string)
+			if p == "" {
+				t.inheritsOpen = true
+				break
+			}
+			t.inherits = append(t.inherits, p)
+			id = p
+		}
 		out[class] = t
 	}
 	return out
@@ -84,7 +143,7 @@ type pythonFile struct {
 	file   string
 	facts  facts.Facts
 	models map[string]modelTable
-	group  *migrationSet
+	groups []*migrationSet
 	// executedLocal maps a query span to the execution calls that run it
 	// through a local (R5-A1: statement = select(M); session.exec(statement)).
 	executedLocal map[contract.Span][]contract.Span
@@ -93,8 +152,8 @@ type pythonFile struct {
 // linkPythonFile reads a file's query sites and returns the spans of the
 // recognised statement sites and of the executions that run one through a
 // local (for the execution rule).
-func linkPythonFile(in Input, file string, f facts.Facts, models map[string]modelTable, group *migrationSet, a *analysis) []contract.Span {
-	l := pythonFile{in: in, file: file, facts: f, models: models, group: group}
+func linkPythonFile(in Input, file string, f facts.Facts, models map[string]modelTable, groups []*migrationSet, a *analysis) []contract.Span {
+	l := pythonFile{in: in, file: file, facts: f, models: models, groups: groups}
 	l.executedLocal = l.localExecutions()
 	var spans []contract.Span
 	for _, q := range f.Python.Models.Queries {
@@ -102,6 +161,13 @@ func linkPythonFile(in Input, file string, f facts.Facts, models map[string]mode
 		if !ok {
 			continue
 		}
+		if s.tool == "sqlmodel" {
+			s.tool = unresolvedTool(f, models)
+			if s.unknown != nil {
+				s.unknown.Tool = s.tool
+			}
+		}
+		finishModelSite(&s, models)
 		if statement {
 			spans = append(spans, q.Span)
 			spans = append(spans, l.executedLocal[q.Span]...)
@@ -205,7 +271,7 @@ func (l pythonFile) canonical(scope int, dotted string) string {
 	return b.File + "." + b.Name
 }
 
-// modelOf resolves a dotted name to the SQLModel group table of the model
+// modelOf resolves a dotted name to the Python model group table of the model
 // class it names (one stable class binding whose class node is a table of
 // the group), ok false otherwise.
 func (l pythonFile) modelOf(scope int, dotted string) (modelTable, bool) {
@@ -482,6 +548,9 @@ func (l pythonFile) claimPythonSelect(q facts.PythonModelQuery, links []facts.Py
 		}
 		l.in.tag("CT-P1/" + form)
 		addOp(s.reads, t.identity, "select")
+		if entity && (form == "model class" || form == "aliased(M)") {
+			s.loaded = append(s.loaded, t.identity)
+		}
 	}
 	for _, arg := range links[0].Args {
 		try(arg, true)
@@ -660,6 +729,7 @@ func (l pythonFile) claimPythonGet(q facts.PythonModelQuery, call facts.PythonMo
 	s := l.newSite(q, "CT-P3", "sqlmodel")
 	s.receiverProof(fact)
 	addOp(s.reads, t.identity, "get")
+	s.loaded = append(s.loaded, t.identity)
 	return s, true
 }
 
@@ -692,6 +762,7 @@ func (l pythonFile) claimPythonObject(q facts.PythonModelQuery, call facts.Pytho
 			addOp(s.writes, t.identity, op)
 		} else {
 			addOp(s.reads, t.identity, op)
+			s.loaded = append(s.loaded, t.identity)
 		}
 	}
 	return s
@@ -824,12 +895,12 @@ func (l pythonFile) claimPythonText(q facts.PythonModelQuery, call facts.PythonM
 		s.refuse(ReasonNoSchemaSource+": an Alembic revision module runs against the schema at its revision", false, nil)
 		return s
 	}
-	if l.group == nil || len(l.group.tables) == 0 {
-		s.refuse(ReasonNoSchemaSource+": no SQLModel table in the repository", false, nil)
+	if len(l.groups) == 0 {
+		s.refuse(ReasonNoSchemaSource+": no SQLModel or SQLAlchemy table in the repository", false, nil)
 		return s
 	}
 	s.sql = call.Args[0].Literal
-	s.sets = []*migrationSet{l.group}
+	s.sets = l.groups
 	readSQLSite(l.in, &s, s.sql, s.sets)
 	return s
 }
@@ -849,23 +920,153 @@ func (l pythonFile) alembicRevision() bool {
 // sqlmodelGroupName names the SQLModel group as a schema source.
 const sqlmodelGroupName = "models/sqlmodel/."
 
-// sqlmodelGroup is the SQLModel group as a schema source for CT-Q2: its
-// tables by name and schema; a table whose schema T018c2 could not prove
-// is unresolved, as an O3.P13 migration table is.
-func sqlmodelGroup(models map[string]modelTable) *migrationSet {
-	g := &migrationSet{name: sqlmodelGroupName, dialect: "postgres"}
+// modelGroups are the Python model groups as schema sources for CT-Q2, one
+// per group (the SQLModel group, each SQLAlchemy metadata), sorted by
+// name: their tables by name and schema; a table whose schema its front
+// end could not prove is unresolved, as an O3.P13 migration table is. A
+// name two groups hold is ambiguous (CT-Q2).
+func modelGroups(models map[string]modelTable) []*migrationSet {
+	byName := map[string]*migrationSet{}
 	for _, t := range models {
+		name := t.set
+		if t.tool == "sqlmodel" || name == "" {
+			name = sqlmodelGroupName
+			if t.tool != "sqlmodel" {
+				name = "models/" + t.tool + "/?"
+			}
+		}
+		g := byName[name]
+		if g == nil {
+			g = &migrationSet{name: name, dialect: "postgres"}
+			byName[name] = g
+		}
 		g.tables = append(g.tables, table{identity: t.identity, schema: t.schema, name: t.name, pathUnproven: !t.schemaKnown && t.schema == ""})
 	}
-	sort.Slice(g.tables, func(i, j int) bool { return g.tables[i].identity < g.tables[j].identity })
-	return g
+	var out []*migrationSet
+	for _, g := range byName {
+		sort.Slice(g.tables, func(i, j int) bool { return g.tables[i].identity < g.tables[j].identity })
+		out = append(out, g)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].name < out[j].name })
+	return out
+}
+
+// finishModelSite completes a CT-P1..CT-P4 site: its tool is that of the
+// model groups it claims tables of (sqlmodel when it claims none), and a
+// claimed SQLAlchemy joined-inheritance table makes the site partial with
+// the ancestor tables as candidates (T101: the ORM statement or flush
+// also reads or writes the parent's table, a form the rows do not claim).
+func finishModelSite(s *site, models map[string]modelTable) {
+	if s.row == "CT-P5" {
+		return
+	}
+	byID := map[string]modelTable{}
+	for _, t := range models {
+		byID[t.identity] = t
+	}
+	tools := map[string]bool{}
+	var parents []string
+	open := false
+	for _, m := range []map[string]map[string]bool{s.reads, s.writes} {
+		for id := range m {
+			t := byID[id]
+			if t.tool != "" {
+				tools[t.tool] = true
+			}
+			for _, p := range t.inherits {
+				if m[p] == nil {
+					parents = append(parents, p)
+				}
+			}
+			open = open || t.inheritsOpen
+		}
+	}
+	if len(tools) > 0 {
+		var list []string
+		for t := range tools {
+			list = append(list, t)
+		}
+		sort.Strings(list)
+		s.tool = strings.Join(list, ",")
+		if s.unknown != nil {
+			s.unknown.Tool = s.tool
+		}
+	}
+	if len(parents) > 0 || open {
+		sort.Strings(parents)
+		parents = slices.Compact(parents)
+		if open {
+			parents = nil
+		}
+		s.extra = append(s.extra, Unknown{Row: s.row, Line: s.span.StartLine, Span: s.span, Tool: s.tool, Reason: ReasonSitePartial + ": a joined-inheritance class: the ORM also reads or writes its parent's table", Partial: true, Candidates: parents})
+	}
+	// An entity whose class loads other tables with it (eager
+	// relationships, polymorphic_load subclasses; T101 review F11).
+	var loads []string
+	eagerOpen := false
+	for _, id := range s.loaded {
+		t := byID[id]
+		eagerOpen = eagerOpen || t.eagerOpen
+		for _, x := range t.eager {
+			if s.reads[x] == nil {
+				loads = append(loads, x)
+			}
+		}
+	}
+	if len(loads) == 0 && !eagerOpen {
+		return
+	}
+	sort.Strings(loads)
+	loads = slices.Compact(loads)
+	if eagerOpen {
+		loads = nil
+	}
+	s.extra = append(s.extra, Unknown{Row: s.row, Line: s.span.StartLine, Span: s.span, Tool: s.tool, Reason: ReasonSitePartial + ": the ORM also loads the tables of eagerly loaded relationships or polymorphic_load subclasses", Partial: true, Candidates: loads})
+}
+
+// unresolvedTool labels a Python site that claims no model table (T101
+// review F15): the model front ends whose groups the repository has, or
+// of those the one the file imports when it imports only one; without a
+// model group, the front ends the file imports; sqlmodel when nothing
+// tells. finishModelSite replaces it with the claimed tables' tools.
+func unresolvedTool(f facts.Facts, models map[string]modelTable) string {
+	repo := map[string]bool{}
+	for _, t := range models {
+		if t.tool != "" {
+			repo[t.tool] = true
+		}
+	}
+	file := map[string]bool{}
+	for _, imp := range f.Imports {
+		m := imp.Module
+		switch {
+		case m == "sqlmodel" || strings.HasPrefix(m, "sqlmodel."):
+			file["sqlmodel"] = true
+		case m == "sqlalchemy" || strings.HasPrefix(m, "sqlalchemy.") || m == "flask_sqlalchemy" || strings.HasPrefix(m, "flask_sqlalchemy."):
+			file["sqlalchemy"] = true
+		}
+	}
+	pick := repo
+	if len(repo) == 0 {
+		pick = file
+	} else if len(file) == 1 {
+		for t := range file {
+			if repo[t] {
+				pick = file
+			}
+		}
+	}
+	if len(pick) == 0 {
+		return "sqlmodel"
+	}
+	return strings.Join(sortedSet(pick), ",")
 }
 
 // unknownPythonExecution is row D's branch for Python executions: in a
 // captured file, an exec/execute/scalar(s)/stream call whose span holds no
 // recognised statement site runs a statement whose table is not traced
 // here.
-func unknownPythonExecution(in Input, f facts.Facts, sites []contract.Span, a *analysis) {
+func unknownPythonExecution(in Input, f facts.Facts, models map[string]modelTable, sites []contract.Span, a *analysis) {
 	for _, c := range f.Calls {
 		if !pythonExecutions[c.StaticName] || c.Source == "" {
 			continue
@@ -878,6 +1079,6 @@ func unknownPythonExecution(in Input, f facts.Facts, sites []contract.Span, a *a
 			continue
 		}
 		in.tag("D")
-		a.unknowns[c.Source] = append(a.unknowns[c.Source], Unknown{Row: "D", Line: c.Span.StartLine, Span: c.Span, Tool: "sqlmodel", Reason: ReasonStatementNotTraced})
+		a.unknowns[c.Source] = append(a.unknowns[c.Source], Unknown{Row: "D", Line: c.Span.StartLine, Span: c.Span, Tool: unresolvedTool(f, models), Reason: ReasonStatementNotTraced})
 	}
 }

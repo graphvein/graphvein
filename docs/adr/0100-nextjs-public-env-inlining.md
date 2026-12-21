@@ -1,6 +1,6 @@
 # ADR 0100 - Next.js `NEXT_PUBLIC_*` values from committed env files
 
-**Status:** Proposed
+**Status:** Superseded by ADR 0112 (developer, 2026-12-20)
 **Date:** 2026-11-29
 
 ## Context

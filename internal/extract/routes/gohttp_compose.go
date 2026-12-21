@@ -162,6 +162,9 @@ type goChain struct {
 	// chain was mounted from.
 	owner  string
 	mounts []goMountLevel
+	// infer are the path assumptions of the objects the chain passed
+	// (goObject.assume: GR-V8).
+	infer []string
 	// bare reports that the chain's last chi Route or Mount prefix has no
 	// trailing slash: chi's Mount then also registers the bare prefix, so
 	// a "/" route of the mounted tree answers prefix as well as prefix/
@@ -178,7 +181,7 @@ func (c goChain) key() string {
 	if c.gate != nil {
 		fmt.Fprintf(&b, "|gate %q", c.gate.id)
 	}
-	fmt.Fprintf(&b, "|%q|%d|%v", c.methods, len(c.mounts), c.bare)
+	fmt.Fprintf(&b, "|%q|%d|%v|%q", c.methods, len(c.mounts), c.bare, c.infer)
 	for _, m := range c.mounts {
 		fmt.Fprintf(&b, "|%s %q", m.tree, m.base)
 	}
@@ -622,7 +625,7 @@ func (l *goLinker) graphEdges() []goEdge {
 		if l.refused[i] {
 			e.blocked = goInvalidPattern
 		}
-		if c.kind == "mux" || c.kind == "muxchi" {
+		if goMuxComposition(c.kind) {
 			e.kind = c.kind
 			e.shadows = c.shadows
 			outer, literal, ok := l.constant(c.at, c.outer)
@@ -824,7 +827,7 @@ func (l *goLinker) safeRoot(g *goGraph, root string) {
 	if goTestFail != nil {
 		goTestFail("root", o.file)
 	}
-	start := goChain{resolution: "literal", scope: l.scope(o.file), root: root, owner: root}
+	start := goChain{resolution: "literal", scope: l.scope(o.file), root: root, owner: root, infer: o.assume}
 	if o.framework == goGin {
 		// gin's engine group has base path "/" (PS-GR-1).
 		start.raw = "/"
@@ -888,7 +891,10 @@ func (l *goLinker) walkChains(g *goGraph, chains map[string][]goChain, root stri
 // step composes chain c through the resolved edge e (GR-C1, GR-C2, GR-C3,
 // GR-C7); false when the edge composes no path from c.
 func (l *goLinker) step(g *goGraph, c goChain, e goEdge) (goChain, bool) {
-	next := goChain{raw: c.raw, hops: c.hops, conditional: c.conditional || e.conditional, resolution: weaker(c.resolution, e.resolution), scope: chainScope(c.scope, l.scope(e.file)), strip: c.strip, assume: c.assume, root: c.root, gate: c.gate, methods: goUnion(c.methods, e.methods), owner: c.owner, mounts: c.mounts, bare: c.bare}
+	next := goChain{raw: c.raw, hops: c.hops, conditional: c.conditional || e.conditional, resolution: weaker(c.resolution, e.resolution), scope: chainScope(c.scope, l.scope(e.file)), strip: c.strip, assume: c.assume, root: c.root, gate: c.gate, methods: goUnion(c.methods, e.methods), owner: c.owner, mounts: c.mounts, bare: c.bare, infer: c.infer}
+	if o := l.objects[e.child]; o != nil && len(o.assume) > 0 {
+		next.infer = goUnion(c.infer, o.assume)
+	}
 	switch e.kind {
 	case "chi":
 		next.raw = c.raw + strings.TrimSuffix(e.prefix, "/")
@@ -914,9 +920,9 @@ func (l *goLinker) step(g *goGraph, c goChain, e goEdge) (goChain, bool) {
 		next.hops = append(append([]goHop(nil), c.hops...), goHop{outer: e.outer, prefix: e.prefix, gate: l.gate(g, c.owner), at: e.at})
 		next.owner = e.child
 		next.bare = false
-	case "muxchi":
+	case "muxchi", "muxgin":
 		// GR-C7: only from a root ServeMux (no net/http hop
-		// before), and only "/": the chi paths are unchanged.
+		// before), and only "/": the chi or gin paths are unchanged.
 		if len(c.hops) > 0 || c.gate != nil || e.outer != "/" {
 			return goChain{}, false
 		}
@@ -1038,6 +1044,18 @@ func (l *goLinker) paths(g *goGraph, reg goRegistration) []goPathEntry {
 					p.Assumptions = []string{"GR-V5"}
 					p.ServedThrough = append([]string(nil), c.assume...)
 				}
+				if len(reg.assume) > 0 {
+					p.Assumptions = goUnion(p.Assumptions, reg.assume)
+				}
+				if len(c.infer) > 0 {
+					// GR-V8 (T126): a factory's router beside
+					// its error returns.
+					p.Assumptions = goUnion(p.Assumptions, c.infer)
+				}
+				if c.gate != nil && c.gate.gate.assume != "" {
+					// GR-V7 (T126): through the DefaultServeMux.
+					p.Assumptions = goUnion(p.Assumptions, []string{c.gate.gate.assume})
+				}
 				key := fastapiPathKey{p.Template, p.TrailingSlash}
 				if i, found := unique[key]; found {
 					old := &entries[i]
@@ -1147,7 +1165,17 @@ func (l *goLinker) innerPath(reg goRegistration, c goChain, bare bool) (string, 
 			// gin's Static and StaticFS register p/*filepath (PS-GR-2).
 			p = path.Join(p, "/*filepath")
 		}
-		return goJoinPaths(c.raw, p), true
+		p = goJoinPaths(c.raw, p)
+		if c.gate != nil {
+			// GR-C7 (T126): a gin engine at a ServeMux's "/".
+			if !c.gate.allowsGin(reg.method, p) {
+				l.gateRefused[reg.identity] = true
+				return "", false
+			}
+			l.tag("GR-C7")
+			l.gatePassed[reg.identity] = true
+		}
+		return p, true
 	case goEcho:
 		return c.raw + reg.pattern, true
 	case goGorilla:
@@ -1226,6 +1254,9 @@ type goGraphObject struct {
 	// prefix and the wrappers of each; none for a root served at its own
 	// paths.
 	Served []goGraphServe `json:"served,omitempty"`
+	// Library are a DefaultServeMux's audited standard library patterns
+	// (GR-C7, T126), registered by the oracles beside its siblings.
+	Library []string `json:"library,omitempty"`
 }
 
 // goGraphServe is one serving position of a root.
@@ -1304,6 +1335,9 @@ func (l *goLinker) routeGraph() goRouteGraph {
 	for _, id := range ids {
 		o := l.objects[id]
 		obj := goGraphObject{ID: id, Framework: o.framework, Kind: o.kind, File: o.file, Root: roots[id]}
+		if o.kind == "default" {
+			obj.Library, _ = l.defaultMuxLibrary(o.file)
+		}
 		for _, s := range g.starts[id] {
 			obj.Served = append(obj.Served, goGraphServe{Strip: s.strip, Wrappers: s.wrappers})
 		}

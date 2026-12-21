@@ -106,6 +106,8 @@ func tableTool(ctx context.Context, s *Server, in tableArgs, e *Envelope) error 
 		return err
 	}
 	out["users"] = page(e, users, offset, n)
+	// MC-4: the page counts the table's users.
+	e.Page.List = "results[0].users"
 	e.Results = []any{out}
 	return nil
 }

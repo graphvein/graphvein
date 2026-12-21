@@ -260,6 +260,17 @@ func (r *ModuleResolver) imported(file string, imp facts.Import, name string, se
 }
 
 func (r *ModuleResolver) lookup(file string, scope int, name string, seen map[string]bool) Binding {
+	return r.lookupAt(file, scope, name, -1, seen)
+}
+
+// lookupAt is lookup for a name read at byte offset at of file (at < 0:
+// no position, the name's last binding). With a position, a name its
+// scope binds more than once resolves only where the read follows the
+// statement of the last binding, in that same scope, and no binding of
+// it is conditional or inside a try body; any other read (before the
+// rebinding, from a nested function, after a conditional binding) names
+// an object the bindings do not fix, the zero Binding (T125 FXD).
+func (r *ModuleResolver) lookupAt(file string, scope int, name string, at int, seen map[string]bool) Binding {
 	p := r.files[file].Python
 	if p == nil {
 		return Binding{}
@@ -273,6 +284,9 @@ func (r *ModuleResolver) lookup(file string, scope int, name string, seen map[st
 			continue
 		}
 		if b, ok := p.Scopes[scope].Bindings[name]; ok {
+			if at >= 0 && b.Count > 1 && (scope != initial || b.Guarded || b.End == 0 || at < b.End) {
+				return Binding{}
+			}
 			key := file + ":" + p.Scopes[scope].Name + ":" + name
 			if seen[key] {
 				return Binding{}
@@ -283,7 +297,7 @@ func (r *ModuleResolver) lookup(file string, scope int, name string, seen map[st
 				return r.imported(file, *b.Import, b.Imported, seen)
 			}
 			if b.Value.Kind == "identifier" || b.Value.Kind == "attribute" {
-				v := r.expr(file, scope, b.Value, seen)
+				v := r.exprAt(file, scope, b.Value, at >= 0, seen)
 				v.ViaAssignment = true
 				return v
 			}
@@ -295,14 +309,24 @@ func (r *ModuleResolver) lookup(file string, scope int, name string, seen map[st
 }
 
 func (r *ModuleResolver) expr(file string, scope int, e facts.RouteExpr, seen map[string]bool) Binding {
+	return r.exprAt(file, scope, e, false, seen)
+}
+
+// exprAt is expr; positioned reads every name of the file at the offset
+// of its expression (lookupAt).
+func (r *ModuleResolver) exprAt(file string, scope int, e facts.RouteExpr, positioned bool, seen map[string]bool) Binding {
 	switch e.Kind {
 	case "identifier":
-		return r.lookup(file, scope, e.Name, seen)
+		at := -1
+		if positioned {
+			at = e.Offset
+		}
+		return r.lookupAt(file, scope, e.Name, at, seen)
 	case "attribute":
 		if e.Object == nil {
 			return Binding{}
 		}
-		b := r.expr(file, scope, *e.Object, seen)
+		b := r.exprAt(file, scope, *e.Object, positioned, seen)
 		if b.External {
 			if b.Name == "" {
 				b.Name = e.Name
@@ -331,6 +355,15 @@ func (r *ModuleResolver) expr(file string, scope int, e facts.RouteExpr, seen ma
 // Expression follows lexical bindings and per-name re-exports with cycle guards.
 func (r *ModuleResolver) Expression(file string, scope int, e facts.RouteExpr) Binding {
 	return r.expr(file, scope, e, map[string]bool{})
+}
+
+// ExpressionAt is Expression for an object read where e is written: a
+// name its scope binds more than once resolves only after the statement
+// of its last, unconditional binding in that scope (lookupAt), so a
+// FastAPI registration before a rebinding never lands on the later
+// object (T125 FXD).
+func (r *ModuleResolver) ExpressionAt(file string, scope int, e facts.RouteExpr) Binding {
+	return r.exprAt(file, scope, e, true, map[string]bool{})
 }
 
 // ImportBinding follows from-import attributes before trying package submodules.

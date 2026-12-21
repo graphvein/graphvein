@@ -76,13 +76,12 @@ func (r *Resolver) PlanMove(folder, destDir string, registered []string) (MovePl
 		return MovePlan{}, refuse("no_index", "%s has no index yet (it would be created at %s); run graphvein index first", from.Folder, from.Path)
 	}
 	plan := MovePlan{From: from}
-	key := Key(from.Folder)
 	if destDir == "" {
 		if from.StoresDir == "" {
 			_, _, err := r.StoresDir()
 			return MovePlan{}, err
 		}
-		plan.To, plan.ToDefault = filepath.Join(from.StoresDir, key, StoreFile), true
+		plan.To, plan.ToDefault = filepath.Join(from.StoresDir, KeyIn(from.StoresDir, from.Folder), StoreFile), true
 	} else {
 		dest, err := ResolveDest(destDir)
 		if err != nil {
@@ -91,8 +90,8 @@ func (r *Resolver) PlanMove(folder, destDir string, registered []string) (MovePl
 		if err := CheckDestination(from.Folder, dest, registered); err != nil {
 			return MovePlan{}, err
 		}
-		plan.To = filepath.Join(dest, key, StoreFile)
-		plan.ToDefault = from.StoresDir != "" && SamePath(filepath.Dir(plan.To), filepath.Join(from.StoresDir, key))
+		plan.To = filepath.Join(dest, KeyIn(dest, from.Folder), StoreFile)
+		plan.ToDefault = from.StoresDir != "" && SamePath(filepath.Dir(plan.To), filepath.Join(from.StoresDir, KeyIn(from.StoresDir, from.Folder)))
 	}
 	if SamePath(plan.To, from.Path) {
 		return MovePlan{}, refuse("same_place", "the index of %s is already at %s", from.Folder, from.Path)

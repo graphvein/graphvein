@@ -1,5 +1,5 @@
 // The web UI's rows of the workspace claim contract (rows WS-41..WS-52,
-// WS-55, WS-56, WS-58 and the default WS-69 of docs/contract/claims/workspace.md, "Web UI"),
+// WS-55, WS-56, WS-58, WS-59, WS-60 and the default WS-69 of docs/contract/claims/workspace.md, "Web UI"),
 // kept 1:1 with the table by rows.test.ts: every row the table lists is
 // here, every entry here is a row of the table, and each names the test
 // file and test that check it.
@@ -27,5 +27,7 @@ export const WORKSPACE_UI_ROWS: readonly WorkspaceRow[] = [
   { row: "WS-55", file: "workspace.test.tsx", test: "offers Index it on an entry whose check found no index, and shows a refused run on its row" },
   { row: "WS-56", file: "workspace.test.tsx", test: "says the folder was added and not indexed when the run did not start, with the reason and a retry" },
   { row: "WS-58", file: "workspace.test.tsx", test: "says which entry holds a name shared in one store and where to rename one, with no freshness or Index it (WS-58)" },
+  { row: "WS-59", file: "portable.test.tsx", test: "words the store line for a portable copy and keeps its height while the server answers" },
+  { row: "WS-60", file: "portable.test.tsx", test: "shows the per-user folder and previews making the copy portable, then sends the check's confirm value" },
   { row: "WS-69", file: "workspace.test.tsx", test: "keeps a state the UI does not know as the server's word" },
 ];

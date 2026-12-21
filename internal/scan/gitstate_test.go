@@ -62,6 +62,10 @@ func TestReadGitState(t *testing.T) {
 	}
 	// Tracked files the scanner skips (vendor/, binary) do not make it dirty.
 	check("clean", false)
+	// T124: a detached checkout records HEAD's commit as well.
+	gitIn(t, root, "checkout", "-q", "--detach")
+	check("detached", false)
+	gitIn(t, root, "checkout", "-q", "-")
 	write(t, root, "a.go", "package a // changed\n")
 	check("modified", true)
 	gitIn(t, root, "checkout", "-q", "--", "a.go")

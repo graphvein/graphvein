@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"fmt"
 	"net/url"
 	"path"
 	"sort"
@@ -170,6 +171,9 @@ type archComponent struct {
 	// services are the Compose services (name and file) that build from
 	// a CM-S1 component's folder.
 	services []archService
+	// unreadManifests are the build manifests among the component's files
+	// that the component reader does not read (row FN-S7).
+	unreadManifests []string
 }
 
 // archService is one Compose service a CM-S1 component is made of.
@@ -363,6 +367,11 @@ func buildComponents(rd *reader, cfg config.Config) (*archModel, error) {
 		}
 		m.fileOf[p] = dir
 		c := m.components[dir]
+		if unreadManifestNames[path.Base(p)] {
+			// Row FN-S7 (T124): a manifest the component reader does not
+			// read, named in the component's reason.
+			c.unreadManifests = append(c.unreadManifests, p)
+		}
 		c.Counts.Files++
 		if m.testFile[p] {
 			c.Counts.TestFiles++
@@ -394,11 +403,11 @@ func buildComponents(rd *reader, cfg config.Config) (*archModel, error) {
 			c.Reason = &reason
 		}
 		if c.State == componentUnassigned {
-			reason := "files under no package manifest Graphvein reads"
+			reason := "files under no package manifest Graphvein reads" + foundNotRead(c.unreadManifests)
 			c.Reason = &reason
 		}
 		if c.State == componentService {
-			reason := "no package manifest Graphvein reads; " + serviceWords(c.services) + " builds from this folder"
+			reason := "no package manifest Graphvein reads" + foundNotRead(c.unreadManifests) + "; " + serviceWords(c.services) + " builds from this folder"
 			c.Reason = &reason
 		}
 		sort.Strings(c.Rows)
@@ -406,6 +415,32 @@ func buildComponents(rd *reader, cfg config.Config) (*archModel, error) {
 	m.unmappedServices()
 	m.ingress()
 	return m, nil
+}
+
+// unreadManifestNames are the build manifests the component reader does
+// not read (rows CM-M1..CM-M5 read none of them) and the frameworks
+// not-read pass reads as text (rows FN-M6..FN-M8, T124): a component whose
+// reason says "no package manifest Graphvein reads" names them (row
+// FN-S7).
+var unreadManifestNames = map[string]bool{"pom.xml": true, "build.gradle": true, "build.gradle.kts": true, "composer.json": true}
+
+// foundNotRead is the reason's part naming the unread manifests found in a
+// component's files (row FN-S7): " (found shipping/pom.xml, not read)",
+// at most three named; "" when there is none.
+func foundNotRead(files []string) string {
+	if len(files) == 0 {
+		return ""
+	}
+	sort.Strings(files)
+	shown := files
+	if len(shown) > 3 {
+		shown = shown[:3]
+	}
+	more := ""
+	if n := len(files) - len(shown); n > 0 {
+		more = fmt.Sprintf(" and %d more", n)
+	}
+	return " (found " + strings.Join(shown, ", ") + more + ", not read)"
 }
 
 // serviceComponents applies row CM-S1: the folder of a Compose service

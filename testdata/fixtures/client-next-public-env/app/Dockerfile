@@ -1,0 +1,3 @@
+FROM node:24
+ARG NEXT_PUBLIC_BUILT_ARG
+RUN npm run build

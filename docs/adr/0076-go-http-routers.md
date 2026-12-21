@@ -331,3 +331,184 @@ claimed is one the real router dispatches (oracle).
 - Assumptions: GR-V1 verified router versions; GR-V2 Go 1.22+ mux semantics (a run-time GODEBUG is not visible); GR-V3 chi callbacks run once; GR-V4 code as written; GR-V5 unproven wrappers at serving positions keep the path (shown).
 - Known gaps: configured base prefixes (dozzle; the launch-1 unknown-prefix task, GO3); wrappers that answer literal paths are refused rather than shadow-modelled; routers held in struct fields escape; other router libraries and oapi-codegen versions are not read; owncast's minified `_next` chunks can hit the parse deadline under load (pre-existing).
 - After v1: shadow modelling for path-answering wrappers; a field-held router rule; Precise labels for Express, FastAPI and Axum routes.
+
+## Revision 2 (T126, held-out recall classes)
+
+**Status:** Proposed
+
+The 2026-12-14 held-out sweep found a gin engine served from the
+DefaultServeMux's `/` pattern (a factory method returning
+`(http.Handler, error)`, `http.Handle("/", h)`, an `http.Server` without
+a `Handler`): GR-C7 composed the hop for chi only and refused every
+DefaultServeMux gate as opaque.
+
+- **gin hop.** Row GR-C7 reads a gin engine at a root ServeMux's `/`
+  like a chi router: gin routes on `r.URL.Path` (or `RawPath` with
+  `UseRawPath`), which `ServeMux.ServeHTTP` passes on unchanged. The
+  sibling, redirect and clean-path checks read the gin path as a ServeMux
+  pattern (`:name` a wildcard, a final `*name` `{x...}`); a parameter
+  inside a segment gets no path through the hop. Checked by the source
+  oracle (case H15: the real gin engine behind a real ServeMux with a
+  subtree, an exact, a method and a redirecting sibling).
+- **DefaultServeMux gate.** The gate is no longer opaque by itself. Its
+  siblings are the module's own registrations on it plus the init-time
+  patterns of the standard library packages any Go file of the module
+  imports, from an audit of Go 1.27.5's `src/` (every registration on the
+  DefaultServeMux outside `cmd/`, test files, testdata and ignored files;
+  `TestGoDefaultMuxAudit` repeats it against the local toolchain):
+  `net/http/pprof` (five `GET /debug/pprof/...` patterns) and `expvar`
+  (`GET /debug/vars`). `net/rpc` registers at paths its caller chooses
+  (`HandleHTTP`): a module that imports it keeps the gate opaque. A
+  module's set of imports is a superset of what one program links, so
+  the siblings are too (more refusals, never fewer). A package outside
+  the standard library and the module may register in its `init`; that
+  is the named assumption **GR-V7**, stated on every path entry reached
+  only through a DefaultServeMux hop. Draft text, for the developer:
+  "the router is served from http.DefaultServeMux: assumes no package
+  outside the module and the standard library registers a handler on it
+  (the patterns of net/http/pprof and expvar are read)". Until the
+  developer approves the text and the evidence band, GR-V7 paths are
+  inferred with the shared "not yet checked on real code" band. The
+  developer approved the text as written on 2026-12-20 (Revision 3); the
+  band stays "not yet checked on real code" until the paths are
+  adjudicated. The review fixes below revise the text again.
+
+### Revision 2 review fixes (T126 review)
+
+**Status:** Proposed
+
+An independent review of Revision 2 found three wrong paths and one
+wrong confidence; each is fixed as a class, with a fixture case
+(`testdata/fixtures/go-routes-gate`) and an oracle case that builds the
+case with the real net/http (Go 1.27.5) and gin v1.12.0 or chi v5.5.0.
+
+- **Trailing-slash redirect.** Go 1.27.5's `ServeMux.matchOrRedirect`
+  redirects a request for `/x` that no pattern matches exactly to `/x/`
+  when the pattern matching `/x/` matches it exactly (`exactMatch`): a
+  pattern ending in `/` with as many segments, `/x/{$}` or
+  `/x/{rest...}`. Revision 2 read only the subtree form. The ServeMux ->
+  router hop (GR-C7, chi and gin alike, any mux; the gap predates T126
+  for chi) now refuses a path when a sibling may match the path plus `/`
+  exactly, and the ServeMux -> ServeMux hop (GR-C3) when a sibling
+  matches it for every request of the composed pattern. The audit of the
+  mux's other redirects: path cleaning (`.`, `..`, repeated slashes) is
+  already refused (a path ServeMux cleans gets no path through the hop),
+  CONNECT requests are not cleaned but still get the trailing-slash
+  redirect, and the host is only stripped of its port (no redirect).
+- **Standard library patterns always siblings.** A dependency of the
+  program, or another main package of the repository, may link
+  `net/http/pprof` or `expvar` or call `rpc.HandleHTTP`, whatever the
+  module imports. Their patterns are fixed (audited:
+  `net/http/pprof`'s five `GET /debug/pprof/...`, `expvar`'s
+  `GET /debug/vars`, `net/rpc`'s `DefaultRPCPath` `/_goRPC_` and
+  `DefaultDebugPath` `/debug/rpc`), so every DefaultServeMux gate holds
+  them as siblings. A module that imports `net/rpc` itself keeps the gate
+  opaque: `(*Server).HandleHTTP` takes the two paths from its caller.
+- **DefaultServeMux values.** The gate is opaque when the module stores
+  `http.DefaultServeMux` in a package-level var or a local binding, or
+  uses `http.Handle`, `http.HandleFunc` (or the DefaultServeMux's
+  `Handle` and `HandleFunc`) as a value rather than calling it: the
+  registrations made through them are not followed. Direct calls, a
+  serving position, `StripPrefix` and an argument bound to a router
+  parameter (GR-O4) are read as before; any other position of the mux
+  escapes (GR-C4).
+- **GR-V7 band and text.** Links through a GR-V7 path entry are
+  inferred at 0.3 ("not yet checked on real code") until the developer
+  approves the text and an adjudication sets a band; the in-repository
+  matcher, the unknown-prefix tier and the project links all cap them.
+  Revised draft text, pending developer: "the router is served from
+  http.DefaultServeMux: assumes no package outside the module registers
+  a handler on it at a path of its choosing (the standard library's own
+  patterns, of net/http/pprof, expvar and net/rpc's HandleHTTP, are
+  read)".
+
+Known gaps: a non-standard-library package that registers fixed paths
+in its `init` (for example `golang.org/x/net/trace`'s `/debug/requests`
+and `/debug/events`) stays under GR-V7.
+
+## Revision 3 (T126, factories with error returns)
+
+**Status:** Proposed
+
+GR-O5 read a factory only when every `return` returned a proven router,
+so a `(router, error)` factory with an early `return nil, err` (ollama's
+`GenerateRoutes`, after its proxy setup) left its router
+`escaped_router`. The review probe R6 (T023 A1: a constructor whose
+caller discards the error) must stay refused.
+
+- **Error path (row GR-O5, developer decision 2026-12-20).** A function
+  whose last declared result is `error` may give `nil` at the router's
+  result beside an error that is not the literal `nil`; those returns
+  give no router. Its other returns must prove the router as before. The
+  router's paths are inferred under the new path assumption **GR-V8**,
+  approved text: "the factory returns its router; on its error path the
+  program does not serve". The band is the shared "not yet checked on
+  real code" until adjudicated.
+- **Every call checks the error.** The rule applies only when every call
+  of the function in the module checks the error and leaves before using
+  the router: the binding `h, err := f()` (or `=`) is followed directly
+  by `if err != nil { ... }` (no initializer, no else) whose block does
+  not mention the other results and ends in a `return`, a `panic`,
+  `os.Exit`, a `log.Fatal`/`log.Panic` form, or a `Fatal`, `FailNow` or
+  `Skip` form on a `testing` parameter. The payload records every other
+  binding of a module call's results (row RN-unchecked, Go payload
+  version 27), and also `return f()` from a function with two or more
+  results and `var h, err = f()`; calls are matched by name, so a
+  same-named function of another type refuses too (never a claim). A
+  call whose whole result list is an argument refuses as well. R6
+  (`api, _ := newAPI()`) stays refused; the source fixture adds `EP1`
+  (checked, claimed with GR-V8) and `R6U` (checked after use, refused).
+- **Considered:** reading `nil` returns as "no router" without the
+  caller check (the cobra rule ECB-K2 does so for commands): rejected
+  for routes, since a caller that serves the handler whatever the error
+  says would serve `nil` (the DefaultServeMux for `http.Serve`), a path
+  set Graphvein does not claim.
+- **Known gaps:** an error check through a helper (`require.NoError`,
+  `must(h, err)`) is not read: such callers refuse.
+
+
+## Revision 4 (T126 review 2: error values, one router per run, x/net/trace)
+
+**Status:** Proposed
+
+The second T126 review found two classes in rows GR-O5 and GR-C7.
+
+- **Error path, non-nil errors (finding V3).** Revision 3 accepted any
+  error value other than the literal `nil` beside a `nil` router; an
+  error that is nil at run time (`err := check(); return nil, err`) lets
+  the caller serve a nil router without an error (a real gin engine then
+  panics on the first request). An error return now needs an error
+  proven non-nil: a call of `errors.New` or `fmt.Errorf`, a composite
+  literal or its address, or a name `x` returned directly in the body of
+  `if x != nil` with no statement before the return naming `x` (payload
+  row RR-guarded, Go payload version 28). Any other value makes the
+  return no error return (the router then escapes as before).
+- **One router per run (finding V6; the GR-O5 form predates T126).** A
+  creation site is not one router: a factory called twice makes two. A
+  router made in a function that may run more than once and that leaves
+  that run (returned by a GR-O5 factory, or read through a GR-F1 field)
+  is read only while every registration on it, every child made from it
+  and every parameter bound to it lies in that function, or in a
+  function that runs only inside one run of the function chain that made
+  it (each link a name called exactly once, outside loops, `go` and
+  `defer` statements and function literals; payload row RN-callers).
+  Otherwise it escapes (`escaped_router`, "router used outside the
+  function that makes it"). Considered: one object per call site (each
+  call's own router, with the factory's own registrations copied to
+  every instance); rejected for now as a larger change to the object
+  model. Consequence: calls that can be told apart are refused too (the
+  chiapp fixture's `newFactory().Router()` called at two sites loses its
+  two paths).
+- **golang.org/x/net/trace (developer decision 2026-12-21).** Its init
+  registers `/debug/requests` and `/debug/events` on the DefaultServeMux
+  (x/net v0.62.0, trace.go:91-92, 130-131, the only registration of the
+  module outside `//go:build ignore` programs): both are siblings of
+  every DefaultServeMux gate, like the standard library's patterns.
+- **Texts (developer decision 2026-12-21).** GR-V7's revised text ("the
+  router is served from http.DefaultServeMux: assumes no package outside
+  the module registers a handler on it at a path of its choosing (the
+  standard library's own patterns, of net/http/pprof, expvar and
+  net/rpc's HandleHTTP, are read)") and GR-V9's text are approved. Links
+  through path entries carrying GR-V7, GR-V8 or GR-V9 take the "not yet
+  checked on real code" band (0.3) until each is adjudicated (finding V7:
+  GR-V8 and GR-V9 links were left at 0.9).

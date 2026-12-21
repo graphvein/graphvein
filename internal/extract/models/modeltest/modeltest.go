@@ -253,9 +253,13 @@ var DialectFacts = []string{
 	"autoincrement", "server_default", "server_default_text",
 }
 
+// OptionalDialectFacts mirrors models.OptionalDialectFacts: facts stated
+// once or per dialect.
+var OptionalDialectFacts = []string{"nullable"}
+
 var dialectFacts = func() map[string]bool {
 	out := map[string]bool{}
-	for _, f := range DialectFacts {
+	for _, f := range append(append([]string(nil), DialectFacts...), OptionalDialectFacts...) {
 		out[f] = true
 	}
 	return out

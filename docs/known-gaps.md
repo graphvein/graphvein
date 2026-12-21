@@ -110,11 +110,17 @@ Each item links to the decision record (ADR) that describes it in full.
 - **Other frameworks are found, not read.** fiber, httprouter, Hono, Fastify, NestJS, Koa, tRPC, gRPC, Flask, Django and the
   other frameworks of a closed table give no route, procedure or table.
   When a manifest (`package.json`, `pyproject.toml`, `requirements*.txt`,
-  `go.mod`, `Cargo.toml`) declares one, the Overview names it with a
-  count, "Hono found in 2 manifests, not read"; this says only that it is
-  declared, never that it is used. A framework outside the table, or one
-  declared only elsewhere (peer dependencies, `setup.py`, Maven, Gradle),
-  still shows nothing; Spring is not detected
+  `go.mod`, `Cargo.toml`, `pom.xml`, `build.gradle(.kts)`,
+  `composer.json`) declares one, the Overview names it with a count,
+  "Hono found in 2 manifests, not read", and the MCP answers about
+  endpoints and calls name it; this says only that it is declared, never
+  that it is used. A framework outside the table, or one declared only
+  elsewhere (peer dependencies, `setup.py`, a Maven parent POM or BOM, a
+  Gradle version catalog), still shows nothing; a `pom.xml`, Gradle build
+  or `composer.json` holding declarations the pass does not read (a
+  catalog reference, a `${...}` coordinate, a file that is not
+  well-formed) is named as read in part, with what it did not read, so
+  the answers covering it do not read as complete
   ([ADR 0095](adr/0095-frameworks-found-not-read.md)).
 - **CLI commands and MCP tools are read in Go, TypeScript and
   JavaScript, Python and Rust only.** Go: Cobra commands and the tools of
@@ -165,13 +171,36 @@ Each item links to the decision record (ADR) that describes it in full.
   `functools.partial` factory) keeps
   its path, marked conditional
   ([ADR 0096](adr/0096-fastapi-router-factories.md)).
-- **Go routers held in struct fields have no root.** A router stored in
-  a struct field or a package variable is not followed to where it is
-  served, so its routes keep no full path, even where the field is
-  written once from a proven router. A chi router mounted below
-  net/http's `DefaultServeMux` gives no path through that mount, because
-  other packages (such as `net/http/pprof`) register on it in their
-  `init` functions ([ADR 0076](adr/0076-go-http-routers.md)).
+- **Go routers in struct fields and below the `DefaultServeMux` are read
+  in part.** A router written to a struct field is followed to where it
+  is served only when every write of that field in the module is one
+  Graphvein reads, each on a known owner; a field whose name another
+  struct also writes, a router stored in a package variable, and a root
+  router used outside the forms read keep their routes without a full
+  path. Such paths rest on assumption GR-V9 (no reflection, unsafe code
+  or unseen write stores another router there). A chi router or gin
+  engine below net/http's `DefaultServeMux` is read when the module's
+  own registrations and the audited standard library patterns
+  (`net/http/pprof`, `expvar`, `golang.org/x/net/trace`) are all that can
+  register on it (assumption GR-V7); a module importing `net/rpc`,
+  storing the default mux or passing `http.Handle` as a value keeps it
+  opaque. A factory returning `(router, error)` is read only when every
+  caller checks the error before using the router (GR-V8). Links resting
+  on GR-V7, GR-V8 or GR-V9 are not yet checked on real code
+  ([ADR 0076](adr/0076-go-http-routers.md),
+  [ADR 0101](adr/0101-go-echo-and-gorilla-mux.md)).
+- **Documentation examples are a path rule.** A client call in a root
+  `docs/` or `doc/` folder, a Docusaurus `versioned_docs/version-*` folder
+  or a root `website/docs/` folder is a documentation example and is left
+  out of the default answers (`docs.include` and `docs.exclude` in
+  `graphvein.yaml` change which files count). Only calls are labelled:
+  routes in such a folder stay production. The architecture view, the
+  Help questions and search still count documentation calls, and in a
+  project the callers of other members are not split by scope
+  ([documentation scope](extract/documentation-scope.md)).
+- **Java and PHP routes and HTTP clients are not read.** Spring,
+  Symfony and the other frameworks a `pom.xml`, Gradle build or
+  `composer.json` declares are named as found, not read.
 - **Route order is not modelled.** When two routes can answer the same
   request, both are shown as candidates; which one the framework picks
   first is not decided ([ADR 0081](adr/0081-openapi-explorer-try-it.md),
@@ -181,12 +210,17 @@ Each item links to the decision record (ADR) that describes it in full.
   through local variables are not evaluated. Such calls are marked dynamic and do
   not link ([ADR 0018](adr/0018-client-calls-and-cross-boundary-linking.md),
   [ADR 0020](adr/0020-bounded-client-url-evaluation.md)).
-- **A `NEXT_PUBLIC_*` base stays unknown.** Graphvein does not read the
-  variable's value from `.env` files when it evaluates a URL. A base
-  followed by a slash is an unresolved base and is matched on the path
-  after it; a base joined without a slash, as in
-  `${NEXT_PUBLIC_API_HOST}api/...`, makes the call dynamic, so it does not
-  link ([client calls](extract/clients.md)).
+- **A `NEXT_PUBLIC_*` value is read only as an absolute path from the
+  app's env files.** In the files `next build` compiles, Graphvein reads
+  the value an app's env files give the variable when it is an absolute
+  path (`/`, `/api/`); a build place that sets the variable (a
+  Dockerfile, CI, a hosting configuration, `next.config`) refuses it. An
+  origin (`https://...`) or relative value is not inlined: a base
+  followed by a slash is then an unresolved base matched on the path
+  after it, and a base joined without a slash makes the call dynamic.
+  Such links assume the deployed build ran without the variable set
+  otherwise; a value from a local, uncommitted file is not yet checked on
+  real code ([client calls](extract/clients.md)).
 - **A URL piece from a function parameter is still matched as one path
   segment in some forms.** In a function such as
   `` fetch(`/files/${path}`) ``, a call is no longer linked to the
@@ -231,12 +265,14 @@ Each item links to the decision record (ADR) that describes it in full.
   component) keeps the browser client rules
   ([ADR 0107](adr/0107-outbound-http-calls-and-service-identity.md),
   [outbound HTTP](contract/claims/outbound-http.md)).
-- **Links between services are inferred and not yet checked on real
-  code.** A server-side call links to another service's route only when
+- **Links between services are inferred, and most are not yet checked
+  on real code.** A server-side call links to another service's route only when
   Compose, environment files, Dockerfile `ENV` lines or plain Kubernetes
   manifests prove which service its base names, or when you declare it;
   the link names the assumption it rests on and carries the band "not
-  yet checked on real code" (confidence 0.3). A base that nothing places
+  yet checked on real code" (confidence 0.3); a link placed through an
+  image that skaffold or a build script builds has "limited evidence"
+  (0.6, 9 links checked). A base that nothing places
   leaves the call `unplaced`, never linked by its path alone. Calls to
   the repository's own server outside documentation folders (health
   checks, an SDK built with its server) are not linked yet. Indexing
@@ -300,11 +336,19 @@ Each item links to the decision record (ADR) that describes it in full.
 - **Statements Graphvein cannot read** make the rest of the migration set
   partial. Tables made with `LIKE`, `INHERITS`, `PARTITION OF` or `OF`
   have no columns ([ADR 0047](adr/0047-sql-migration-schema.md)).
-- **Some tools are found, not read.** Alembic and Diesel migrations, and
-  SQLAlchemy declarative, `Mapped` and Core tables, are listed as "not
-  read" ([ADR 0053](adr/0053-python-model-syntax-payload.md),
+- **Some tools are found, not read.** Alembic and Diesel migrations are
+  listed as "not read"; a repository's Alembic migrations give no schema
+  ([ADR 0053](adr/0053-python-model-syntax-payload.md),
   [ADR 0055](adr/0055-schema-assumptions-and-model-tables-in-the-api.md),
   [ADR 0062](adr/0062-diesel-models.md)).
+- **SQLAlchemy models are read in the forms audited.** Repository helpers
+  that return columns, mixins from other files with methods only,
+  external mixins and class decorators outside the audited list leave a
+  column set partial; a constraint over a column not read, an index with
+  a dialect predicate and the tables of a module that fails to import are
+  not claimed; enum labels are never claimed
+  ([SQLAlchemy](extract/schema-sqlalchemy.md#known-gaps),
+  [ADR 0110](adr/0110-sqlalchemy-model-payload-and-front-end.md)).
 - **ORM versions are assumed.** Model facts follow the pinned versions of
   each tool; the assumption is shown on every table. Column order and
   generated constraint names are never claimed

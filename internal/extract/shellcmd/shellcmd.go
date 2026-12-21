@@ -33,36 +33,183 @@ type Command struct {
 	Position bool
 	// Nested counts the `sh -c` levels read.
 	Nested int
+	// Line is the 1-based line of the text where the command's first word
+	// starts (for a Makefile recipe, the line of the file).
+	Line int
 }
 
-// MakefileCommands reads each recipe line outside make conditionals; a
-// `$` makes the line no command position.
+// MakefileCommands reads the recipes of a Makefile; a command inside a
+// make conditional, or on a line holding a `$`, is in no command
+// position. Without `.ONESHELL` each recipe line runs in its own shell,
+// so a `cd` moves only the later commands of its line. With `.ONESHELL`
+// (GNU make: anywhere in the makefile) the lines of one recipe run in one
+// shell: the recipe is read as one shell text, so a `cd` moves the later
+// lines of the recipe too. When it is not known which reading make uses
+// (the makefile includes another, which may set `.ONESHELL`, or is a
+// `.mk` file another includes; a conditional inside a one-shell recipe), the two readings are compared
+// and every command they place differently is Lost.
 func MakefileCommands(file string, bases []string, text string) []Command {
-	lines := strings.Split(text, "\n")
+	mode := makefileMode(text)
+	if mode == oneShellOff && strings.HasSuffix(file, ".mk") {
+		// A `.mk` file is made to be included: the makefile that includes
+		// it may set `.ONESHELL`.
+		mode = oneShellUnknown
+	}
 	var out []Command
+	for _, r := range makefileRecipes(text) {
+		perLine := r.perLine(file, bases)
+		if mode == oneShellOff {
+			out = append(out, perLine...)
+			continue
+		}
+		joined := r.oneShell(file, bases)
+		if mode == oneShellOn && !r.conditional {
+			out = append(out, joined...)
+			continue
+		}
+		// Not known which lines share a shell (an include, a shell
+		// setting, or a conditional inside a one-shell recipe): keep the
+		// commands both readings place alike, Lost elsewhere; with a
+		// conditional (lines make may leave out) any difference makes
+		// the whole recipe Lost.
+		differ := len(joined) != len(perLine)
+		for i := range perLine {
+			if !differ && (joined[i].Line != perLine[i].Line || joined[i].Cwd != perLine[i].Cwd || joined[i].Lost != perLine[i].Lost) {
+				perLine[i].Lost = true
+				differ = differ || r.conditional
+			}
+		}
+		if differ {
+			for i := range perLine {
+				perLine[i].Lost = true
+			}
+		}
+		out = append(out, perLine...)
+	}
+	return out
+}
+
+// Makefile shell modes.
+const (
+	oneShellOff = iota
+	oneShellOn
+	oneShellUnknown
+)
+
+// makefileMode reads whether the makefile's recipes run one shell per
+// line (off), one shell per recipe (`.ONESHELL`), or either (an include:
+// the included file may set `.ONESHELL`).
+func makefileMode(text string) int {
+	mode := oneShellOff
+	for _, line := range strings.Split(text, "\n") {
+		if strings.HasPrefix(line, "\t") {
+			continue
+		}
+		t := strings.TrimSpace(line)
+		fields := strings.Fields(t + " x")
+		switch {
+		case strings.HasPrefix(t, ".ONESHELL") && strings.HasPrefix(strings.TrimSpace(strings.TrimPrefix(t, ".ONESHELL")), ":"):
+			return oneShellOn
+		case fields[0] == "include" || fields[0] == "-include" || fields[0] == "sinclude":
+			mode = oneShellUnknown
+		}
+	}
+	return mode
+}
+
+// makeRecipe is one rule's recipe: its tab-indented lines with their
+// line numbers in the file and whether each is inside a make conditional.
+type makeRecipe struct {
+	lines   []string
+	at      []int
+	guarded []bool
+	// conditional reports a conditional line between the recipe's lines.
+	conditional bool
+}
+
+// makefileRecipes splits a makefile into recipes: runs of tab-indented
+// lines (continuations included) between other lines. Blank lines and
+// comment lines do not end a recipe; a conditional line inside one marks
+// it; any other line ends it (a continued line with its continuations).
+func makefileRecipes(text string) []makeRecipe {
+	lines := strings.Split(text, "\n")
+	var out []makeRecipe
+	var cur *makeRecipe
 	depth := 0
+	flush := func() {
+		if cur != nil {
+			out = append(out, *cur)
+			cur = nil
+		}
+	}
 	for i := 0; i < len(lines); i++ {
 		line := lines[i]
-		logical := line
-		for strings.HasSuffix(lines[i], "\\") && i+1 < len(lines) {
-			i++
-			logical += "\n" + lines[i]
-		}
-		if !strings.HasPrefix(line, "\t") {
-			switch strings.Fields(line + " x")[0] {
-			case "ifdef", "ifndef", "ifeq", "ifneq":
-				depth++
-			case "endif":
-				if depth > 0 {
-					depth--
+		if strings.HasPrefix(line, "\t") {
+			if cur == nil {
+				cur = &makeRecipe{}
+			}
+			for {
+				cur.lines = append(cur.lines, lines[i])
+				cur.at = append(cur.at, i+1)
+				cur.guarded = append(cur.guarded, depth > 0)
+				if !strings.HasSuffix(lines[i], "\\") || i+1 >= len(lines) {
+					break
 				}
+				i++
 			}
 			continue
 		}
-		recipe := strings.TrimLeft(strings.TrimPrefix(logical, "\t"), "@-+ \t")
+		for strings.HasSuffix(lines[i], "\\") && i+1 < len(lines) {
+			i++
+		}
+		t := strings.TrimSpace(line)
+		switch word := strings.Fields(line + " x")[0]; word {
+		case "ifdef", "ifndef", "ifeq", "ifneq", "else", "endif":
+			switch {
+			case word == "endif" && depth > 0:
+				depth--
+			case word != "endif" && word != "else":
+				depth++
+			}
+			if cur != nil {
+				cur.conditional = true
+			}
+			continue
+		}
+		if t == "" || strings.HasPrefix(t, "#") {
+			continue
+		}
+		flush()
+	}
+	flush()
+	return out
+}
+
+// recipeText is a recipe line as make gives it to the shell: the leading
+// tab and the prefix characters `@`, `-`, `+` removed (GNU make removes
+// them from every line of a `.ONESHELL` recipe when the shell is a POSIX
+// shell).
+func recipeText(line string) string {
+	return strings.TrimLeft(strings.TrimPrefix(line, "\t"), "@-+ \t")
+}
+
+// perLine reads each logical line of the recipe as its own shell.
+func (r makeRecipe) perLine(file string, bases []string) []Command {
+	var out []Command
+	for i := 0; i < len(r.lines); i++ {
+		start := i
+		logical := r.lines[i]
+		for strings.HasSuffix(r.lines[i], "\\") && i+1 < len(r.lines) {
+			i++
+			logical += "\n" + r.lines[i]
+		}
+		recipe := recipeText(logical)
 		cmds := Commands(file, bases, recipe)
 		for j := range cmds {
-			if depth > 0 || strings.Contains(recipe, "$") {
+			if cmds[j].Line > 0 {
+				cmds[j].Line += r.at[start] - 1
+			}
+			if r.guarded[start] || strings.Contains(recipe, "$") {
 				cmds[j].Position = false
 			}
 		}
@@ -71,10 +218,37 @@ func MakefileCommands(file string, bases []string, text string) []Command {
 	return out
 }
 
-// shellToken is a word or an operator of shell text.
+// oneShell reads the whole recipe as one shell text (`.ONESHELL`).
+func (r makeRecipe) oneShell(file string, bases []string) []Command {
+	parts := make([]string, len(r.lines))
+	for i, l := range r.lines {
+		if i > 0 && strings.HasSuffix(r.lines[i-1], "\\") {
+			// A continuation line keeps its text (make removes only a
+			// leading recipe tab).
+			parts[i] = strings.TrimPrefix(l, "\t")
+			continue
+		}
+		parts[i] = recipeText(l)
+	}
+	cmds := Commands(file, bases, strings.Join(parts, "\n"))
+	for j := range cmds {
+		if cmds[j].Line > 0 && cmds[j].Line <= len(r.at) {
+			idx := cmds[j].Line - 1
+			cmds[j].Line = r.at[idx]
+			if r.guarded[idx] || strings.Contains(parts[idx], "$") {
+				cmds[j].Position = false
+			}
+		}
+	}
+	return cmds
+}
+
+// shellToken is a word or an operator of shell text, with the byte
+// offset where a word starts.
 type shellToken struct {
-	word Word
-	op   string
+	word  Word
+	op    string
+	start int
 }
 
 // shellTokens reads shell text into words and operators (`;`, `&`, `&&`,
@@ -85,15 +259,20 @@ func shellTokens(s string, shell bool) ([]shellToken, bool) {
 	var out []shellToken
 	var cur strings.Builder
 	in, expands := false, false
+	start := -1
 	flush := func() {
 		if in {
-			out = append(out, shellToken{word: Word{Text: cur.String(), Expands: expands}})
+			out = append(out, shellToken{word: Word{Text: cur.String(), Expands: expands}, start: start})
 		}
 		cur.Reset()
 		in, expands = false, false
+		start = -1
 	}
 	for i := 0; i < len(s); i++ {
 		c := s[i]
+		if start < 0 && c != ' ' && c != '\t' && !(shell && strings.IndexByte(";&|()<>\n#", c) >= 0) && !(c == '\n' && !shell) {
+			start = i
+		}
 		switch {
 		case c == '\'':
 			j := strings.IndexByte(s[i+1:], '\'')
@@ -226,6 +405,14 @@ func Commands(file string, bases []string, text string) []Command {
 		return nil
 	}
 	var out []Command
+	// lineAt is the 1-based line of a byte offset of text.
+	lineAt := func(offset int) int {
+		if offset < 0 {
+			return 0
+		}
+		return 1 + strings.Count(text[:offset], "\n")
+	}
+	firstAt := -1
 	// scopes holds the open subshells ("(", with the state they restore)
 	// and compound commands (their opening keyword).
 	type scope struct {
@@ -245,7 +432,7 @@ func Commands(file string, bases []string, text string) []Command {
 		return scopes[len(scopes)-1].kind
 	}
 	emit := func(after string) {
-		defer func() { words, redirect = nil, false }()
+		defer func() { words, redirect, firstAt = nil, false, -1 }()
 		if len(words) == 0 {
 			return
 		}
@@ -282,11 +469,14 @@ func Commands(file string, bases []string, text string) []Command {
 			cwd = path.Join(cwd, words[1].Text)
 			return
 		}
-		out = append(out, Command{File: file, Bases: bases, Cwd: cwd, Lost: lost, Words: words, Position: position})
+		out = append(out, Command{File: file, Bases: bases, Cwd: cwd, Lost: lost, Words: words, Position: position, Line: lineAt(firstAt)})
 	}
 	for _, t := range tokens {
 		switch t.op {
 		case "":
+			if len(words) == 0 {
+				firstAt = t.start
+			}
 			words = append(words, t.word)
 		case "<", ">", "<<", ">>":
 			redirect = true

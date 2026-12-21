@@ -47,6 +47,7 @@ because every YAML file is read for manifests):
 | `k8s/overlays/prod/_kustomization.yaml_` | `k8s/overlays/prod/kustomization.yaml` | KS-17 (not rendered) |
 | `orders/_Procfile`, `orders/_env` | `orders/Procfile`, `orders/.env` | LP-2 (a uvicorn command), LP-5 (`PORT`) |
 | `user/_package.json` | `user/package.json` | LP-2 (`http-server -p`), LP-U (a port from `$PORT`) |
+| `_skaffold.yaml_`, `_build-images.sh`, `k8s/_images.yaml_` | `skaffold.yaml`, `build-images.sh`, `k8s/images.yaml` | KS-19 to KS-22: skaffold artifacts and build commands that build the images Kubernetes workloads run; `shopco/toolbox` is built from the repository root (KS-22: joins no folder) |
 | `chart/_Chart.yaml`, `chart/templates/_deployment.yaml_` | `chart/Chart.yaml`, `chart/templates/deployment.yaml` | SI-11, KS-16 (`helm_not_evaluable`) |
 
 The case of SI-D (a declared external base), SI-4 (declarations) and SI-7

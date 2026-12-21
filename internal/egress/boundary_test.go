@@ -33,6 +33,9 @@ var syscallFiles = map[string]string{
 	"internal/workspace/lock_unix.go":     "flock(2) on the workspace registry's lock file (ADR 0087), no network",
 	"internal/workspace/lock_windows.go":  "LockFileEx on the workspace registry's lock file (ADR 0087), no network",
 	"internal/storeloc/drive_windows.go":  "GetDriveType on a drive letter to refuse network drives for SQLite stores (ADR 0093), no network",
+	"internal/storeloc/free_unix.go":      "statfs(2) for the free space a portable switch needs (ADR 0093 revision 1), no network",
+	"internal/storeloc/free_windows.go":   "GetDiskFreeSpaceEx for the free space a portable switch needs (ADR 0093 revision 1), no network",
+	"internal/portable/device_unix.go":    "stat(2) device ids to tell whether two paths share a volume (ADR 0093 revision 1), no network",
 	"internal/memlimit/system_darwin.go":  "sysctl hw.memsize for the default soft memory limit (ADR 0094), no network",
 	"internal/memlimit/system_windows.go": "GlobalMemoryStatusEx for the default soft memory limit (ADR 0094), no network",
 }

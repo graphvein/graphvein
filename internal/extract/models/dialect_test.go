@@ -160,6 +160,9 @@ func TestDialectFactsListMirrored(t *testing.T) {
 	if !reflect.DeepEqual(modeltest.DialectFacts, DialectFacts) {
 		t.Errorf("modeltest.DialectFacts %v, models.DialectFacts %v", modeltest.DialectFacts, DialectFacts)
 	}
+	if !reflect.DeepEqual(modeltest.OptionalDialectFacts, OptionalDialectFacts) {
+		t.Errorf("modeltest.OptionalDialectFacts %v, models.OptionalDialectFacts %v", modeltest.OptionalDialectFacts, OptionalDialectFacts)
+	}
 }
 
 // singleDialect makes a group state one dialect (no run-time dialects),
@@ -301,7 +304,7 @@ func TestDialectFactsRefused(t *testing.T) {
 			}
 		}},
 		{"not a per-dialect fact", nil, func(c *Column) {
-			c.SetDialectFact("mysql", "nullable", false, ClaimSource{Row: "FK-T1"})
+			c.SetDialectFact("mysql", "primary_key", false, ClaimSource{Row: "FK-T1"})
 		}, func(t *testing.T, _, col map[string]any, _ []string) {
 			if _, has := col["by_dialect"]; has || col["nullable"] != true {
 				t.Errorf("by_dialect %v nullable %v", col["by_dialect"], col["nullable"])
@@ -453,4 +456,47 @@ func nodesOf(by map[string]contract.Node) []contract.Node {
 		out = append(out, n)
 	}
 	return out
+}
+
+// TestDialectNullable checks the optional per-dialect fact nullable (ADR
+// 0110 Revision 2): stated per dialect it is written in by_dialect with
+// its flat value null and one claim per dialect, in the claim order's
+// place of nullable; stated once in a group with run-time dialects it
+// stays a single value without a diagnostic.
+func TestDialectNullable(t *testing.T) {
+	oracle := ClaimSource{Row: "SA-C3", Verification: VerificationOracle}
+	id := &Column{Name: "id", Attribute: "id", File: dialectFile, Line: 2,
+		Attributes: map[string]any{"primary_key": true},
+		Claims:     map[string]ClaimSource{"name": {Row: "FK-B1"}, "primary_key": {Row: "FK-B1"}, "foreign_keys": {Row: "FK-B1"}}}
+	for _, d := range []string{"mysql", "postgres", "sqlite"} {
+		id.SetDialectFact(d, "type", "integer", oracle)
+		id.SetDialectFact(d, "nullable", d == "sqlite", oracle)
+	}
+	note := &Column{Name: "note", Attribute: "note", File: dialectFile, Line: 5,
+		Attributes: map[string]any{"nullable": true},
+		Claims:     map[string]ClaimSource{"name": {Row: "FK-B1"}, "nullable": {Row: "FK-B1"}, "foreign_keys": {Row: "FK-B1"}}}
+	tables := []*Table{{Identity: "table:" + dialectFile + "#Order", File: dialectFile, Name: "orders", Model: "Order", ModelLine: 1,
+		Span: contract.Span{StartLine: 1, EndLine: 6}, SchemaKnown: true, ColumnsComplete: true, ConstraintsComplete: true,
+		Columns: []*Column{id, note}}}
+	by, steps := linkDialects(t, dialectGroup(), tables)
+	if len(steps.Diagnostics) != 0 {
+		t.Fatalf("diagnostics %v", steps.Diagnostics)
+	}
+	modeltest.CheckClaims(t, nodesOf(by), ClaimFacts)
+	modeltest.CheckDialectFacts(t, nodesOf(by))
+	got := by["column:"+dialectFile+"#Order.id"]
+	if v, has := got.Attributes["nullable"]; !has || v != nil {
+		t.Errorf("id flat nullable %v (present %t), want null", v, has)
+	}
+	data, _ := json.Marshal(got.Attributes["by_dialect"])
+	if want := `{"mysql":{"nullable":false,"type":"integer","type_family":null},"postgres":{"nullable":false,"type":"integer","type_family":null},"sqlite":{"nullable":true,"type":"integer","type_family":null}}`; string(data) != want {
+		t.Errorf("id by_dialect\n got %s\nwant %s", data, want)
+	}
+	if got := strings.Join(claimKeys(got), ","); got != "name=mapped,type@mysql=oracle,type@postgres=oracle,type@sqlite=oracle,nullable@mysql=oracle,nullable@postgres=oracle,nullable@sqlite=oracle,primary_key=mapped,foreign_keys=mapped" {
+		t.Errorf("id claims %s", got)
+	}
+	n := by["column:"+dialectFile+"#Order.note"]
+	if n.Attributes["nullable"] != true || n.Attributes["by_dialect"] != nil {
+		t.Errorf("note nullable %v, by_dialect %v", n.Attributes["nullable"], n.Attributes["by_dialect"])
+	}
 }

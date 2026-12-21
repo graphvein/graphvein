@@ -89,6 +89,10 @@ type linker struct {
 	// rows counts the contract rows each emitted call reached (tests keep
 	// the code and the claim tables 1:1 with it).
 	rows map[string]int
+	// wrappers are the wrapper methods found (row OB-GO5), by
+	// wrapperKey; order lists the files read.
+	wrappers map[string]*goWrapper
+	order    []string
 }
 
 type binding struct {
@@ -108,7 +112,8 @@ func Link(in Input) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 // run runs the pass and keeps its state (the rows it reached) for tests.
 func run(in Input) *linker {
 	l := &linker{rows: map[string]int{}, files: in.Files, modules: in.Modules, packages: map[string]*pkgInfo{}, bindings: map[string]map[string]binding{},
-		resolver: in.Resolver, routes: map[string][]contract.Node{}, endpoints: outboundlink.New(in.AllRoutes), rules: in.Tests, externals: map[string]bool{}, unread: map[string]map[string]int{}, declared: in.Declared}
+		resolver: in.Resolver, routes: map[string][]contract.Node{}, endpoints: outboundlink.New(in.AllRoutes), rules: in.Tests, externals: map[string]bool{}, unread: map[string]map[string]int{}, declared: in.Declared,
+		wrappers: map[string]*goWrapper{}}
 	if l.resolver == nil {
 		l.resolver = noResolver{}
 	}
@@ -122,8 +127,11 @@ func run(in Input) *linker {
 		if f.Go == nil || f.Go.Outbound == nil || f.Go.Rejected || f.Go.LoneCR {
 			continue
 		}
+		l.order = append(l.order, file)
 		l.file(file)
 	}
+	// The invocations of the wrappers found (row OB-GO5).
+	l.invocations()
 	for _, file := range sortedKeys(l.unread) {
 		forms := l.unread[file]
 		var parts []string
@@ -308,7 +316,8 @@ func (l *linker) file(file string) {
 func (l *linker) site(s scope, i int) {
 	site := s.fn.Sites[i]
 	callee := site.Callee
-	if callee.Kind != facts.GoOutSelect || callee.X == nil {
+	if site.Invoke || callee.Kind != facts.GoOutSelect || callee.X == nil {
+		// An invocation is read once the wrappers are known (row OB-GO5).
 		return
 	}
 	std, name := l.selectedStd(s.file, callee)
@@ -430,6 +439,20 @@ func (l *linker) newRequest(s scope, i, methodArg, urlArg int) {
 			l.count(s.file, "request_not_sent")
 		}
 		return
+	}
+	if b == nil {
+		if w := l.sendingWrapper(s, site, methodArg, urlArg); w != nil {
+			// Row OB-GO5: the request of a wrapper; its invocations are
+			// the calls.
+			w.identity = facts.ID(s.fn.Kind, s.file, s.fn.Name)
+			key := wrapperKey(s.file, w.recvType, w.name)
+			if l.wrappers[key] == nil {
+				l.wrappers[key] = w
+				l.emit(s, site, emitted{library: outbound.LibraryNetHTTP, row: "OB-GO2", method: method, url: urlInfo{Form: outbound.URLNotResolved, Base: "unresolved"},
+					urlText: outbound.MaskURLText(site.Texts[urlArg]), resolution: "evaluated", ownWrapper: true})
+				return
+			}
+		}
 	}
 	l.requestBranch(s, site, "OB-GO2", method, urlArg, methodArg, b, "")
 }
@@ -592,6 +615,11 @@ type emitted struct {
 	unread       string
 	unreadKey    string
 	unreadDetail string
+	// wrapper is the identity of the wrapper an invocation calls (row
+	// OB-GO5); ownWrapper marks the wrapper's own request (status
+	// wrapper: its invocations are the calls).
+	wrapper    string
+	ownWrapper bool
 }
 
 func (l *linker) emit(s scope, site facts.GoOutSite, e emitted) {
@@ -660,8 +688,15 @@ func (l *linker) emit(s scope, site facts.GoOutSite, e emitted) {
 	if e.gateway != nil {
 		attrs["gateway_route"] = e.gateway
 	}
+	if e.wrapper != "" {
+		attrs["wrapper"] = e.wrapper
+	}
 	test := testscope.Classify(file, l.rules) == testscope.Test
 	switch {
+	case e.ownWrapper:
+		// Row OB-GO5: a wrapper's own request; each invocation is a call.
+		attrs["status"] = "wrapper"
+		attrs["paths"] = []map[string]any{{"template": nil, "origin": nil, "conditional": false, "resolution": e.resolution, "status": "wrapper", "match": nil, "candidates": []string{}, "candidate_count": 0}}
 	case e.unread == outbound.ReasonClientNotRead && u.Template != nil && !u.Withheld && l.declared.Declared(goBaseKey(u)) == outbound.IdentityDeclaredExternal:
 		// Row SI-D: a request sent by a client no row reads, whose base
 		// the user declared an external service.
@@ -813,11 +848,53 @@ func (l *linker) alternative(call, file string, site facts.GoOutSite, s scope, u
 				id = outbound.Identity{Row: outbound.RowNotPlaced, Reason: outbound.ReasonBaseNotRead}
 			}
 		}
+		// Row SI-D4: a declared value of the whole base expression,
+		// tried after the rows above and the declarations SI-D to SI-D3.
+		var dv outbound.Identity
+		dvApplies := false
+		if !external && !id.Placed && e.gateway == nil && l.declared.Declared(goBaseKey(u)) == "" && u.Base == "unresolved" &&
+			(u.Form == outbound.URLTemplateEnvBase || u.Form == outbound.URLTemplateOtherBase) {
+			did, v, declared, applies := outboundlink.DeclaredValue(l.resolver, l.declared, file, u.Expression, *u.Template)
+			if declared {
+				setAttr("declared_env_base", v.Attribute())
+				dv, dvApplies = did, applies
+			}
+		}
 		switch {
 		case external:
 			status = outbound.CallStatusExternal
 			setAttr("external_host", id.ExternalHost)
 			l.external(call, file, site.Span, id, confidence, b != nil)
+		case dvApplies:
+			l.rows[outbound.RowDeclaredValue]++
+			id = dv
+			switch {
+			case id.Placed:
+				link, full := l.linkPlaced(id, e.method, *u.Template, u.Trailing, test)
+				status = link.Status
+				entry["candidates"], entry["candidate_count"] = link.Candidates, link.Count
+				if link.Reason != "" {
+					setAttr("unplaced_reason", link.Reason)
+				}
+				if link.Status == "linked" {
+					entry["match"] = link.Match
+					entry["assumes"] = link.Assumes
+					l.edges = append(l.edges, outboundlink.Edge(call, link.Candidates[0], file, site.Span, link.Confidence))
+				}
+				if full != *u.Template {
+					entry["endpoint_path"] = full
+				}
+			case id.ExternalHost != "":
+				status = outbound.CallStatusExternal
+				setAttr("external_host", id.ExternalHost)
+				l.external(call, file, site.Span, id, id.Confidence, false)
+			default:
+				status = outbound.CallStatusUnplaced
+				setAttr("unplaced_reason", id.Reason)
+				if target, ok := l.endpoints.Suggested(e.method, *u.Template, u.Trailing, test); ok {
+					setAttr("suggested_target", target)
+				}
+			}
 		case id.Placed && e.gateway == nil:
 			link, full := l.linkPlaced(id, e.method, *u.Template, u.Trailing, test)
 			status = link.Status

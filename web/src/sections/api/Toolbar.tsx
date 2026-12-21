@@ -49,6 +49,10 @@ export interface ToolbarProps {
   onTransport: (t: TransportFilter) => void;
   tests: boolean;
   onTests: (on: boolean) => void;
+  /** "Include docs examples" (T124): calls in documentation examples,
+   * which production scope leaves out; Include tests implies it. */
+  docs?: boolean;
+  onDocs?: (on: boolean) => void;
   root: string | null;
   onRoot: (root: string | null) => void;
   /** Roots of the transports shown (all transports when "All"). */
@@ -164,6 +168,23 @@ export function Toolbar(props: ToolbarProps) {
         />
         Include tests
       </label>
+      {props.onDocs !== undefined && (
+        <label
+          className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border border-input px-2.5 text-[13px] font-medium select-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:disabled]:cursor-default has-[:disabled]:opacity-60"
+          title={props.tests ? "Include tests shows every call, documentation examples too" : "Show the calls in documentation examples (docs folders), which production scope leaves out"}
+        >
+          <input
+            type="checkbox"
+            className="size-3.5 accent-brand"
+            checked={props.tests || (props.docs ?? false)}
+            disabled={props.tests}
+            onChange={(e) => {
+              props.onDocs?.(e.target.checked);
+            }}
+          />
+          Include docs examples
+        </label>
+      )}
       <label className="inline-flex h-8 items-center text-[13px] text-muted-foreground">
         <span className="sr-only">Source root</span>
         <select

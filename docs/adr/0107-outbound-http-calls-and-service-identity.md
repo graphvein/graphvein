@@ -226,3 +226,126 @@ separately.
   client call rows.
 - A client passed as a parameter, a rebound session and configuration
   objects give no placed base.
+
+## Revision 1 (T123): declared values place by host and port; image builds
+
+**Status:** Proposed
+
+Context. An answer to the environment base question of "Help Graphvein
+read more" (ADR 0108) that is a server address (`http://localhost:4005`)
+was applied by the client call pass as the path it implies (`/`) before
+the TypeScript server-side pass ran; that pass then skipped the calls as
+configured, and the client pass's path-only match stood: a server-side
+call linked by its path alone, against the decision "never by path
+alone". The Go, Python and Rust passes did not read the declaration at
+all. Separately, the image join of row KS-6 knew only Compose, so in a
+repository whose Kubernetes workloads run images that a `skaffold.yaml`
+or a build script builds (and whose Compose file only runs images), no
+Kubernetes row placed anything.
+
+Decision.
+
+- Row SI-D4: a `clients.env_bases` value with an http(s) host places a
+  server-side call whose whole base expression it names, in every
+  outbound pass, as a literal origin of that host and port is placed
+  (`identity.Model.DeclaredValue`): Compose and Kubernetes names, a
+  gateway hop, SI-14 and SI-15 for local hosts (the developer's loopback
+  decision), an external host. It applies only where no SI row and no
+  declaration of SI-D to SI-D3 places the call; every record names
+  `user_declared_env_base` first, at most 0.9. A value without a host
+  places no server-side call. The client pass keeps the call as read in a
+  transient attribute; the TypeScript server-side pass restores a
+  server-side call from it and removes it from every call, so browser
+  calls keep the released rule (HR-22, HR-23).
+- Rows KS-19 to KS-21 of the service identity page: `skaffold.yaml`
+  artifacts (the audited apiVersions, the docker builder only, profiles
+  that change the build refused) and `docker build` commands of committed
+  scripts and Makefile recipes (the audited options of docker/cli and
+  docker/buildx, one literal context folder from the command's working
+  folder) join an image to a folder; references are compared as the image
+  reference grammar normalises them. New node kind `image_build` (level
+  3). SI-V17 names the join's source, as the developer widened it on
+  2026-12-15. A folder another image is also built from is no image's
+  folder.
+- Review fixes (row KS-22, KS-19 and KS-20 tightened): a build folder
+  that is the repository root, or that holds the folder of a Compose
+  service, a listener or another image build, joins no image (which of
+  its folders the image's code comes from needs the Dockerfile's COPY
+  sources, which no row reads); a `-f`/`--file` Dockerfile (relative to
+  the working folder, as docker/cli resolves it) or a skaffold
+  `docker.dockerfile` (relative to the context) that is not in the
+  context's top folder refuses the build. Makefile recipes are read as
+  make runs them: one shell per line, or one shell per recipe with
+  `.ONESHELL`, so a `cd` moves the later lines; where the reading is not
+  known (an include, a `.mk` file, a conditional inside a `.ONESHELL`
+  recipe) a command the two readings place differently is Lost.
+
+Consequences. The shared unreleased extractors-70 (new stored records).
+The Help panel's previews of service and value answers run the same
+identity and endpoint code as the passes (ADR 0108 Revision 1).
+
+Known gaps. Compose services that only run an image a skaffold.yaml or
+build script builds get no folder (a Compose-side join needs its own
+assumption text). Python listen calls (row LP-1) are read by the Python
+pass, after the TypeScript pass, so a TypeScript or Go call to a local
+port only a Python listen call names is not placed by SI-15.
+
+## Revision 2 (2026-12-20): Go client wrappers (T126)
+
+**Status:** Proposed
+
+The held-out sweep of 2026-12-14 found ollama's API client sending every
+request through two methods, `do` and `stream`, that join the receiver's
+`base *url.URL` field with a path parameter (`requestURL :=
+c.base.JoinPath(path)`); the paths are literals at the callers. Row
+OB-GO5 was `later`, so each method's own request was one dynamic call and
+the paths were lost.
+
+Decision (row OB-GO5 is now `v1`; `docs/contract/claims/outbound-http.md`):
+
+- A method of a module struct whose one OB-GO2 request is sent in the
+  method to `c.F.JoinPath(p).String()` (in place, or through a local
+  stored once whose only stored fields are the query and fragment), with
+  `c` the receiver, `F` a field declared `*url.URL` and `p` a parameter
+  the method never writes or addresses, is a wrapper; so is a method that
+  forwards its own unwritten parameter as the path to a wrapper on its
+  receiver (three levels at most, as OB-PY7). The request method is one
+  the rows read or a forwarded parameter.
+- The wrapper's own request gets status `wrapper`. Each invocation on the
+  receiver of a method of the same type, in the same file, is one
+  `client_call` at the invocation (attribute `wrapper`): the path argument
+  read by the OB-A rows and joined below the base as net/url joins it.
+  The join is checked against net/url on synthetic bases (paths, trailing
+  slashes, escaped paths, ports): a path holding a dot segment, or one
+  net/url escapes or unescapes before sending (a space, `?`, `#`, `%`),
+  is not joined (OB-A6). The same check now applies to `url.JoinPath` on
+  an unread base (OB-GO4), which read such elements before.
+- The base is the receiver's field: row OB-A7 (`base: unresolved`,
+  `base_expression`). Decision (1) of 2026-12-13 stands: such a call is
+  never linked by its path alone; it is placed only as the identity layer
+  places a base.
+
+Not decided here (proposed for the developer): reading a base field whose
+every write in its package (an unexported field is written only there)
+is an environment read, so that its calls carry `base_env` and are placed
+by host and port (SI-V18 for local hosts) or asked about with the
+"environment base" Help question. It needs the outbound payload to keep
+composite literal elements; ollama's field is also written from a
+`NewClient` parameter (remote URLs in its server), so its calls would stay
+unplaced either way. `ResolveReference`, string concatenation and
+`fmt.Sprintf` with the field, wrappers whose invocations are in another
+file, and invocations on a value other than the receiver are not read.
+
+## Revision 3 (T126 review 2: the wrapper local)
+
+**Status:** Proposed
+
+Finding V5: a wrapper local `u := c.base.JoinPath(path)` replaced whole
+(`*u = url.URL{...}`) or written through a field's address
+(`p := &u.Path; *p = "/ptr"`) was still read as a wrapper; net/url
+(Go 1.27.5) then sends `/star` and `/ptr`, not the stated path below the
+base. The outbound payload (Go payload version 28) marks a local whose
+pointee another expression may change (`Alias`: a store through it, a
+field's address, or a read of the whole value as an assignment's value,
+a returned or sent value or a literal element); such a local is no
+wrapper local (row OB-GO5).

@@ -246,7 +246,7 @@
         "Name": "Annotations"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "c3_table_base.py": {
     "Classes": [
@@ -349,7 +349,7 @@
         "Name": "Child"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "c4_registry.py": {
     "Classes": [
@@ -423,7 +423,7 @@
         "Name": "Registered"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "c_headers.py": {
     "Classes": [
@@ -671,6 +671,13 @@
         ],
         "MembersCaptured": true,
         "Name": "Flagged"
+      },
+      {
+        "EndLine": 36,
+        "Identity": "class:c_headers.py#Mixin",
+        "Line": 35,
+        "MembersCaptured": true,
+        "Name": "Mixin"
       },
       {
         "Bases": [
@@ -953,7 +960,7 @@
         "Name": "Decorated"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "cases.py": {
     "Classes": [
@@ -1111,7 +1118,7 @@
         "Name": "Cases"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "f_field.py": {
     "Classes": [
@@ -1906,7 +1913,7 @@
         "Name": "Fields"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "fail_a5_later.py": {
     "Classes": [
@@ -1990,7 +1997,7 @@
         "Name": "Early"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "fail_c5_config.py": {
     "Classes": [
@@ -2090,7 +2097,7 @@
         "Name": "Strict"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "fail_f4_set_null.py": {
     "Classes": [
@@ -2253,7 +2260,7 @@
         "Name": "Pointer"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "fail_f5_list.py": {
     "Classes": [
@@ -2350,7 +2357,7 @@
         "Name": "Listed"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "fail_f7r.py": {
     "Classes": [
@@ -2442,7 +2449,7 @@
         "Name": "Clash"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "fail_f9_signature.py": {
     "Classes": [
@@ -2532,7 +2539,7 @@
         "Name": "Patterned"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "fail_m12_plain.py": {
     "Classes": [
@@ -2610,7 +2617,7 @@
         "Name": "Loose"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "k_column.py": {
     "Classes": [
@@ -3449,7 +3456,9 @@
                       {
                         "Name": "key",
                         "Value": {
-                          "Kind": "other"
+                          "Kind": "literal",
+                          "LitKind": "str",
+                          "Literal": "keyed_attr"
                         }
                       },
                       {
@@ -3559,7 +3568,7 @@
         }
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "m_members.py": {
     "Classes": [
@@ -3753,8 +3762,25 @@
             "Name": "registry_name"
           },
           {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "dict"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Optional",
+              "Text": "Optional[dict]"
+            },
             "Kind": "annotated",
-            "Name": "_cache"
+            "Line": 25,
+            "Name": "_cache",
+            "Value": {
+              "Kind": "literal",
+              "LitKind": "none",
+              "Literal": "None"
+            }
           },
           {
             "Kind": "assign",
@@ -3956,7 +3982,7 @@
         "Name": "Member"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "n_names.py": {
     "Classes": [
@@ -4329,7 +4355,7 @@
         "Name": "Größe"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c1.py": {
     "Classes": [
@@ -4441,7 +4467,7 @@
         "Name": "AnnotatedPk"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c2_decimal_ann.py": {
     "Classes": [
@@ -4519,7 +4545,7 @@
         "Name": "Priced"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c2_dup_name.py": {
     "Classes": [
@@ -4670,7 +4696,7 @@
         "Name": "Second"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c2_fk_schema.py": {
     "Classes": [
@@ -4712,6 +4738,20 @@
             "Value": {
               "Args": [
                 {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "auth"
+                    }
+                  ],
+                  "Keys": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "schema"
+                    }
+                  ],
                   "Kind": "dict"
                 }
               ],
@@ -4862,10 +4902,17 @@
         "Name": "Token"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c2_multi_base_table.py": {
     "Classes": [
+      {
+        "EndLine": 9,
+        "Identity": "class:rv_c2_multi_base_table.py#Mix",
+        "Line": 8,
+        "MembersCaptured": true,
+        "Name": "Mix"
+      },
       {
         "Bases": [
           {
@@ -4980,7 +5027,7 @@
         "Name": "Leaf"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c2_no_pk.py": {
     "Classes": [
@@ -5020,7 +5067,7 @@
         "Name": "NoKey"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c2_override.py": {
     "Classes": [
@@ -5153,7 +5200,7 @@
         "Name": "Coded"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c2_pk_nullable.py": {
     "Classes": [
@@ -5259,7 +5306,7 @@
         "Name": "OptionalKey"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c2_satype_union.py": {
     "Classes": [
@@ -5373,7 +5420,7 @@
         "Name": "Unioned"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c2_shared_sa_column.py": {
     "Classes": [
@@ -5570,7 +5617,7 @@
         "Name": "SecondShared"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c2_shared_table_args.py": {
     "Classes": [
@@ -5752,7 +5799,7 @@
         "Name": "SecondArgs"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c3_colname.py": {
     "Classes": [
@@ -5876,7 +5923,7 @@
         "Name": "Renamed"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c3_int_none.py": {
     "Classes": [
@@ -5960,7 +6007,7 @@
         "Name": "Counted"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c3_list.py": {
     "Classes": [
@@ -6044,7 +6091,7 @@
         "Name": "Listing"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c3_literal.py": {
     "Classes": [
@@ -6134,7 +6181,7 @@
         "Name": "Chosen"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c3_maxlen0.py": {
     "Classes": [
@@ -6226,7 +6273,7 @@
         "Name": "Unbounded"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c3_rel_override.py": {
     "Classes": [
@@ -6440,7 +6487,7 @@
         "Name": "Pet"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c3_tablename_chain_annotated.py": {
     "Classes": [
@@ -6538,7 +6585,7 @@
         "Name": "NamedChild"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c3_union.py": {
     "Classes": [
@@ -6625,7 +6672,7 @@
         "Name": "Either"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_c4.py": {
     "Classes": [
@@ -6680,7 +6727,7 @@
         "Name": "Aliased"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_x_alias.py": {
     "Classes": [
@@ -6793,7 +6840,7 @@
         "Name": "Validated"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_x_int_none.py": {
     "Classes": [
@@ -6922,7 +6969,7 @@
         "Name": "IntNone"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_x_shared_uq.py": {
     "Classes": [
@@ -7099,10 +7146,17 @@
         "Name": "SecondUnique"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "rv_x_single_inherit.py": {
     "Classes": [
+      {
+        "EndLine": 11,
+        "Identity": "class:rv_x_single_inherit.py#Stamp",
+        "Line": 10,
+        "MembersCaptured": true,
+        "Name": "Stamp"
+      },
       {
         "Bases": [
           {
@@ -7273,7 +7327,7 @@
         "Name": "Single"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "t_types.py": {
     "Classes": [
@@ -8454,7 +8508,7 @@
         "Name": "MappedTypes"
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "ta_table_args.py": {
     "Classes": [
@@ -8790,10 +8844,36 @@
             "Value": {
               "Args": [
                 {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "left"
+                    },
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "right"
+                    }
+                  ],
                   "Kind": "call",
                   "Name": "PrimaryKeyConstraint"
                 },
                 {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "trailing options"
+                    }
+                  ],
+                  "Keys": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "comment"
+                    }
+                  ],
                   "Kind": "dict"
                 }
               ],
@@ -8876,7 +8956,7 @@
         }
       }
     ],
-    "Version": 2
+    "Version": 3
   },
   "u2_mapped.py": {
     "Classes": [
@@ -8948,7 +9028,12 @@
             ],
             "Kind": "method",
             "Line": 14,
-            "Name": "__tablename__"
+            "Name": "__tablename__",
+            "Value": {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "hybrid"
+            }
           }
         ],
         "MembersCaptured": true,
@@ -8978,7 +9063,55 @@
     "CoreTables": [
       19
     ],
-    "Version": 2
+    "Tables": [
+      {
+        "Binding": "__table__",
+        "Call": {
+          "Args": [
+            {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "explicit"
+            },
+            {
+              "Kind": "name",
+              "Name": "SQLModel.metadata"
+            },
+            {
+              "Args": [
+                {
+                  "Kind": "literal",
+                  "LitKind": "str",
+                  "Literal": "id"
+                },
+                {
+                  "Kind": "name",
+                  "Name": "Integer",
+                  "Text": "Integer"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "primary_key",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "Column"
+            }
+          ],
+          "Kind": "call",
+          "Name": "Table"
+        },
+        "Line": 19,
+        "Scope": 3
+      }
+    ],
+    "Version": 3
   },
   "u_unsupported.py": {
     "Classes": [
@@ -8992,7 +9125,7 @@
         "EndLine": 12,
         "Identity": "class:u_unsupported.py#Base",
         "Line": 11,
-        "MembersCaptured": false,
+        "MembersCaptured": true,
         "Name": "Base"
       },
       {
@@ -9005,7 +9138,49 @@
         "EndLine": 17,
         "Identity": "class:u_unsupported.py#Declared",
         "Line": 15,
-        "MembersCaptured": false,
+        "Members": [
+          {
+            "Kind": "assign",
+            "Line": 16,
+            "Name": "__tablename__",
+            "Value": {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "declared"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "int"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[int]"
+            },
+            "Kind": "annotated",
+            "Line": 17,
+            "Name": "id",
+            "Value": {
+              "Keywords": [
+                {
+                  "Name": "primary_key",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          }
+        ],
+        "MembersCaptured": true,
         "Name": "Declared"
       }
     ],
@@ -9013,7 +9188,54 @@
       8,
       25
     ],
-    "Version": 2
+    "Tables": [
+      {
+        "Binding": "events",
+        "Call": {
+          "Args": [
+            {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "events"
+            },
+            {
+              "Kind": "name",
+              "Name": "metadata"
+            },
+            {
+              "Args": [
+                {
+                  "Kind": "literal",
+                  "LitKind": "str",
+                  "Literal": "id"
+                },
+                {
+                  "Kind": "name",
+                  "Name": "Integer",
+                  "Text": "Integer"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "primary_key",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "Column"
+            }
+          ],
+          "Kind": "call",
+          "Name": "Table"
+        },
+        "Line": 8
+      }
+    ],
+    "Version": 3
   },
   "x_sites.py": {
     "Classes": [
@@ -9355,6 +9577,6 @@
         }
       }
     ],
-    "Version": 2
+    "Version": 3
   }
 }

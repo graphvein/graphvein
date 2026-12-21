@@ -208,14 +208,15 @@ var Formats = []string{FormatSprintf, FormatRustFormat, FormatRustConcat}
 // OB-RS3).
 var Types = []string{TypeHTTPClient, TypeReqwestClient, TypeReqwestBlocking, TypeUreqAgent}
 
-// GoRows is the OB-GO table: Go net/http and the single-host reverse
-// proxy of net/http/httputil. OB-GO5 (the SDK self rule) is later.
+// GoRows is the OB-GO table: Go net/http, the wrapper methods of a
+// module client (OB-GO5, T126) and the single-host reverse proxy of
+// net/http/httputil.
 var GoRows = []Row{
 	{"OB-GO1", VersionFirst, []string{"library:" + LibraryNetHTTP, "call:" + CallHTTPVerb}},
 	{"OB-GO2", VersionFirst, []string{"call:" + CallHTTPNewRequest, "call:" + CallHTTPNewRequestCtx, "call:" + CallClientDo}},
 	{"OB-GO3", VersionFirst, []string{"call:" + CallClientVerb, "type:" + TypeHTTPClient}},
 	{"OB-GO4", VersionFirst, []string{"format:" + FormatSprintf, "join:" + JoinNetURL}},
-	{"OB-GO5", VersionLater, []string{"call:" + CallGoWrapper}},
+	{"OB-GO5", VersionFirst, []string{"call:" + CallGoWrapper}},
 	{"OB-GO6", VersionFirst, []string{"library:" + LibraryHTTPUtil, "call:" + CallSingleHostProxy, "join:" + JoinHTTPUtil}},
 }
 
@@ -374,7 +375,11 @@ const (
 	// IdentityDeclaredService is the answer of clients.service_bases (row
 	// SI-D3): the base is one of the project's own services because the
 	// user said so.
-	IdentityDeclaredService  = "declared_service"
+	IdentityDeclaredService = "declared_service"
+	// IdentityDeclaredValue is the answer of a clients.env_bases value
+	// with a host (row SI-D4): the base holds that origin because the user
+	// said so, and the origin's host and port are placed as a literal one.
+	IdentityDeclaredValue    = "declared_value"
 	IdentityDocumentation    = "documentation"
 	IdentityLocalSelf        = "local_self"
 	IdentityLocalListener    = "local_listener"
@@ -383,7 +388,7 @@ const (
 )
 
 // Identities lists every identity outcome, in row order.
-var Identities = []string{IdentityDeclaredExternal, IdentityDeclaredExample, IdentityDeclaredService, IdentityComposeHost, IdentityComposeEnvironment, IdentityComposeDotenv, IdentityEnvFile, IdentityEnvLocal, IdentityDockerfileEnv, IdentityEnvExample, IdentityEnvDefault, IdentityKubernetes, IdentityKubernetesHost, IdentityHelm, IdentityDeclared, IdentityDocumentation, IdentityLocalSelf, IdentityLocalListener, IdentityExternalLiteral, IdentityExternalResolved}
+var Identities = []string{IdentityDeclaredExternal, IdentityDeclaredExample, IdentityDeclaredService, IdentityDeclaredValue, IdentityComposeHost, IdentityComposeEnvironment, IdentityComposeDotenv, IdentityEnvFile, IdentityEnvLocal, IdentityDockerfileEnv, IdentityEnvExample, IdentityEnvDefault, IdentityKubernetes, IdentityKubernetesHost, IdentityHelm, IdentityDeclared, IdentityDocumentation, IdentityLocalSelf, IdentityLocalListener, IdentityExternalLiteral, IdentityExternalResolved}
 
 // Gateways whose routing an audited row reads (rows SI-G1..SI-G3).
 const (
@@ -450,6 +455,7 @@ const (
 	RowDeclaredExternal = "SI-D"
 	RowDeclaredExample  = "SI-D2"
 	RowDeclaredService  = "SI-D3"
+	RowDeclaredValue    = "SI-D4"
 	RowGatewayNginx     = "SI-G1"
 	RowGatewayTraefik   = "SI-G2"
 	RowGatewayEnvoy     = "SI-G3"
@@ -484,6 +490,7 @@ var IdentityRows = []IdentityRow{
 	{Row: Row{RowDeclaredExternal, VersionFirst, []string{"identity:" + IdentityDeclaredExternal}}},
 	{Row: Row{RowDeclaredExample, VersionFirst, []string{"identity:" + IdentityDeclaredExample}}},
 	{Row: Row{RowDeclaredService, VersionFirst, []string{"identity:" + IdentityDeclaredService, "reason:" + ReasonDeclaredMember}}},
+	{Row: Row{RowDeclaredValue, VersionFirst, []string{"identity:" + IdentityDeclaredValue}}},
 	{Row: Row{RowGatewayNginx, VersionFirst, []string{"gateway:" + GatewayNginx}}, Assumes: []string{"SI-V9"}, Conditional: []string{"SI-V20", "SI-V19"}},
 	{Row: Row{RowGatewayTraefik, VersionFirst, []string{"gateway:" + GatewayTraefik}}, Assumes: []string{"SI-V9"}, Conditional: []string{"SI-V20", "SI-V19"}},
 	{Row: Row{RowGatewayEnvoy, VersionFirst, []string{"gateway:" + GatewayEnvoy}}, Assumes: []string{"SI-V9"}, Conditional: []string{"SI-V20", "SI-V19"}},
@@ -533,14 +540,27 @@ type Evidence struct {
 	Wrong       int
 }
 
-// Inferred is the inferred tier table of the identity rows. Nothing is
-// adjudicated yet, so every set starts unchecked; the counts change only
-// with an adjudication of real links.
+// Inferred is the inferred tier table of the identity rows. A set starts
+// unchecked; the counts change only with an adjudication of real links
+// (Adjudications).
 var Inferred = inferredTable()
 
+// Adjudications are the outside adjudications of real links, by row and
+// set: T123 batch SI5-1 (codesandtags/poc-blog at bbb8f83a), 9 SI-5 links
+// each naming SI-V5, SI-V15 and SI-V17, all 9 right.
+var Adjudications = []Evidence{
+	{Row: "SI-5", Set: "SI-V5", Adjudicated: 9},
+	{Row: "SI-5", Set: "SI-V15", Adjudicated: 9},
+	{Row: "SI-5", Set: "SI-V17", Adjudicated: 9},
+}
+
 // inferredTable lists one entry per inferred row and set, in row order,
-// every count zero.
+// with the counts of Adjudications (zero for a set none names).
 func inferredTable() []Evidence {
+	counts := map[[2]string]Evidence{}
+	for _, a := range Adjudications {
+		counts[[2]string{a.Row, a.Set}] = a
+	}
 	var out []Evidence
 	for _, r := range IdentityRows {
 		sets := append(append([]string{}, r.Assumes...), r.Conditional...)
@@ -550,7 +570,8 @@ func inferredTable() []Evidence {
 			sets = r.Conditional
 		}
 		for _, set := range sets {
-			out = append(out, Evidence{Row: r.ID, Set: set})
+			a := counts[[2]string{r.ID, set}]
+			out = append(out, Evidence{Row: r.ID, Set: set, Adjudicated: a.Adjudicated, Wrong: a.Wrong})
 		}
 	}
 	return append(out, Evidence{Row: RowBranches, Set: AssumeBranch})
@@ -620,7 +641,7 @@ var ProjectRows = []ProjectRow{
 
 // Attributes are the client_call attributes this contract adds (additive
 // under contract v1; open attribute maps).
-var Attributes = []string{"language", "base_env", "base_env_default", "authority", "authority_host", "authority_host_env", "authority_port", "service_identity", "unplaced_reason", "external_host", "suggested_target", "branch", "helper", "client_expression", "gateway_route", "declared_base", "declared_service", "declared_request_helper", "server_side", "base_join"}
+var Attributes = []string{"language", "base_env", "base_env_default", "authority", "authority_host", "authority_host_env", "authority_port", "service_identity", "unplaced_reason", "external_host", "suggested_target", "branch", "helper", "client_expression", "gateway_route", "declared_base", "declared_env_base", "declared_service", "declared_request_helper", "server_side", "base_join"}
 
 // Authority values of the attribute authority (rows OB-A1, OB-A3, OB-A5).
 const (

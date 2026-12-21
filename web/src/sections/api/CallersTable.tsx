@@ -30,6 +30,7 @@ import {
   callerName,
   conditionalText,
   EdgeConfidence,
+  isDocumentationScope,
   isTestScope,
   statusOf,
   viaWrapper,
@@ -149,6 +150,11 @@ function CallerCell({ node, owner, reasons, peeking }: { node: PresentedNode; ow
           </span>
         )}
         {isTestScope(node) && <span className={cn(BADGE, TONE_CLASS.other, "font-medium")}>test</span>}
+        {isDocumentationScope(node) && (
+          <span className={cn(BADGE, TONE_CLASS.other, "font-medium")} title="A documentation example: not a production caller">
+            docs
+          </span>
+        )}
         <FileStateChip state={node.file_state} />
       </div>
       <div className="mt-0.5 text-foreground/82">

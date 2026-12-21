@@ -165,6 +165,9 @@ func TestFastAPIRouterFactoryFixture(t *testing.T) {
 		// star-imported factories; the refused cases claim no path.
 		"GET /t096/local/x": false, "GET /t096/annotated/x": false,
 		"GET /t096/star/x": false, "GET /t096/listed/x": false, "GET /t096/listed-private/x": false,
+		// T125 FXD (rebound_receivers.py): only registrations after the
+		// last, unconditional binding of their receiver are read.
+		"GET /fx-router/v2/b": false, "GET /fx-second/x": false, "GET /fx-after": false,
 	}
 	for key, conditional := range want {
 		p, ok := got[key]

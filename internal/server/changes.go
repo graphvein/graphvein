@@ -51,7 +51,7 @@ var postPaths = map[string]bool{
 	explorerValuesPath: true, configPath: true,
 	questionsPreviewPath: true, ignorePath: true,
 	workspaceCheckPath: true, workspaceAddPath: true, workspaceRemovePath: true,
-	storeCheckPath: true, storeMovePath: true, storeDefaultPath: true,
+	storeCheckPath: true, storeMovePath: true, storeDefaultPath: true, storePortablePath: true,
 }
 
 // getAlso are POST paths that answer GET and HEAD too.

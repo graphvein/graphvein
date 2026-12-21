@@ -24,3 +24,6 @@ grammars/artifacts/
 # The website generator binary built by "go build" in site/ (never commit it).
 /site/site
 /site/site.exe
+# Python bytecode caches written when tests run the task tooling scripts
+__pycache__/
+*.py[cod]

@@ -1,0 +1,577 @@
+{
+  "calls": [
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "EVENTS_API",
+        "base_expression": "std::env::var(\"EVENTS_API\")",
+        "declared_env_base": {
+          "environment": "development",
+          "expression": "std::env::var(\"EVENTS_API\")",
+          "value": "http://localhost:4005"
+        },
+        "language": "rust",
+        "library": "reqwest",
+        "method": "POST",
+        "paths": [
+          {
+            "assumes": [
+              "user_declared_env_base",
+              "SI-V18"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:eventbus/main.py#POST%20%2Fevents"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/events"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "user_declared_env_base",
+            "SI-V18"
+          ],
+          "assumption_texts": [
+            "declared by you in graphvein.yaml (clients.env_bases): std::env::var(\"EVENTS_API\") holds http://localhost:4005 in development, the environment links use; the source does not prove this value",
+            "port `4005` on `localhost` is served by service `eventbus`, which listens on it per `Procfile`, and no other program on that machine uses it"
+          ],
+          "endpoint": "eventbus",
+          "identity": "declared_value",
+          "row": "SI-D4"
+        },
+        "status": "linked",
+        "url_expression": "format!(\"{}/events\", std::env::var(\"EVENTS_API\").unwrap())",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:eventbus/main.py#POST%20%2Fevents"
+        }
+      ],
+      "identity": "client_call:audit/src/main.rs#main.POST%20format%21%28%22%7B%7D%2Fevents%22%2C%20std%3A%3Aenv%3A%3Avar%28%22EVENTS_API%22%29.unwrap%28%29%29",
+      "line": 4
+    },
+    {
+      "attributes": {
+        "assumes": [
+          "user_declared_env_base"
+        ],
+        "base": "configured",
+        "declared_env_base": {
+          "environment": "development",
+          "expression": "process.env.REACT_APP_API",
+          "value": "http://localhost:4000"
+        },
+        "library": "axios",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:posts/index.js#GET%20%2Fposts"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/posts"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "`${process.env.REACT_APP_API}/posts`",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:posts/index.js#GET%20%2Fposts"
+        }
+      ],
+      "identity": "client_call:client/src/App.js#fetchPosts.GET%20%60%24%7Bprocess.env.REACT_APP_API%7D%2Fposts%60",
+      "line": 4
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "AUDIT_API",
+        "base_expression": "process.env.AUDIT_API",
+        "declared_env_base": {
+          "environment": "development",
+          "expression": "process.env.AUDIT_API",
+          "value": "http://localhost:4999"
+        },
+        "language": "javascript",
+        "library": "axios",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "declared_env_base": {
+              "environment": "development",
+              "expression": "process.env.AUDIT_API",
+              "value": "http://localhost:4999"
+            },
+            "form": "template_env_base",
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "candidates": [
+                "eventbus"
+              ],
+              "reason": "local_port_not_unique",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "template": "/events",
+            "unplaced_reason": "local_port_not_unique"
+          }
+        ],
+        "server_side": "route_file",
+        "service_identity": {
+          "candidates": [
+            "eventbus"
+          ],
+          "reason": "local_port_not_unique",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "local_port_not_unique",
+        "url_expression": "`${process.env.AUDIT_API}/events`",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:moderation/index.js#POST%20%60%24%7Bprocess.env.AUDIT_API%7D%2Fevents%60",
+      "line": 9
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "EVENTS_API",
+        "base_expression": "process.env.EVENTS_API",
+        "declared_env_base": {
+          "environment": "development",
+          "expression": "process.env.EVENTS_API",
+          "value": "http://localhost:4005"
+        },
+        "language": "javascript",
+        "library": "axios",
+        "method": "POST",
+        "paths": [
+          {
+            "assumes": [
+              "user_declared_env_base",
+              "SI-V18"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:eventbus/main.py#POST%20%2Fevents"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "declared_env_base": {
+              "environment": "development",
+              "expression": "process.env.EVENTS_API",
+              "value": "http://localhost:4005"
+            },
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "user_declared_env_base",
+                "SI-V18"
+              ],
+              "assumption_texts": [
+                "declared by you in graphvein.yaml (clients.env_bases): process.env.EVENTS_API holds http://localhost:4005 in development, the environment links use; the source does not prove this value",
+                "port `4005` on `localhost` is served by service `eventbus`, which listens on it per `Procfile`, and no other program on that machine uses it"
+              ],
+              "endpoint": "eventbus",
+              "identity": "declared_value",
+              "row": "SI-D4"
+            },
+            "status": "linked",
+            "template": "/events"
+          }
+        ],
+        "server_side": "route_file",
+        "service_identity": {
+          "assumes": [
+            "user_declared_env_base",
+            "SI-V18"
+          ],
+          "assumption_texts": [
+            "declared by you in graphvein.yaml (clients.env_bases): process.env.EVENTS_API holds http://localhost:4005 in development, the environment links use; the source does not prove this value",
+            "port `4005` on `localhost` is served by service `eventbus`, which listens on it per `Procfile`, and no other program on that machine uses it"
+          ],
+          "endpoint": "eventbus",
+          "identity": "declared_value",
+          "row": "SI-D4"
+        },
+        "status": "linked",
+        "url_expression": "`${process.env.EVENTS_API}/events`",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:eventbus/main.py#POST%20%2Fevents"
+        }
+      ],
+      "identity": "client_call:moderation/index.js#POST%20%60%24%7Bprocess.env.EVENTS_API%7D%2Fevents%60",
+      "line": 8
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "PAY_API",
+        "base_expression": "process.env.PAY_API",
+        "declared_env_base": {
+          "environment": "production",
+          "expression": "process.env.PAY_API",
+          "value": "https://api.paysvc.net"
+        },
+        "external_host": "api.paysvc.net",
+        "language": "javascript",
+        "library": "axios",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "declared_env_base": {
+              "environment": "production",
+              "expression": "process.env.PAY_API",
+              "value": "https://api.paysvc.net"
+            },
+            "external_host": "api.paysvc.net",
+            "form": "template_env_base",
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "user_declared_env_base"
+              ],
+              "assumption_texts": [
+                "declared by you in graphvein.yaml (clients.env_bases): process.env.PAY_API holds https://api.paysvc.net in production, the environment links use; the source does not prove this value"
+              ],
+              "identity": "declared_value",
+              "row": "SI-D4"
+            },
+            "status": "external",
+            "template": "/v1/charges"
+          }
+        ],
+        "server_side": "route_file",
+        "service_identity": {
+          "assumes": [
+            "user_declared_env_base"
+          ],
+          "assumption_texts": [
+            "declared by you in graphvein.yaml (clients.env_bases): process.env.PAY_API holds https://api.paysvc.net in production, the environment links use; the source does not prove this value"
+          ],
+          "identity": "declared_value",
+          "row": "SI-D4"
+        },
+        "status": "external",
+        "url_expression": "`${process.env.PAY_API}/v1/charges`",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "kind": "calls_external",
+          "provenance": "inferred",
+          "target": "external_system:.#api.paysvc.net"
+        }
+      ],
+      "identity": "client_call:moderation/index.js#POST%20%60%24%7Bprocess.env.PAY_API%7D%2Fv1%2Fcharges%60",
+      "line": 10
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "EVENTS_API",
+        "base_expression": "os.Getenv(\"EVENTS_API\")",
+        "declared_env_base": {
+          "environment": "development",
+          "expression": "os.Getenv(\"EVENTS_API\")",
+          "value": "http://localhost:4005/"
+        },
+        "language": "go",
+        "library": "net/http",
+        "method": "POST",
+        "paths": [
+          {
+            "assumes": [
+              "user_declared_env_base",
+              "SI-V18"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:eventbus/main.py#POST%20%2Fevents"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/events"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "user_declared_env_base",
+            "SI-V18"
+          ],
+          "assumption_texts": [
+            "declared by you in graphvein.yaml (clients.env_bases): os.Getenv(\"EVENTS_API\") holds http://localhost:4005/ in development, the environment links use; the source does not prove this value",
+            "port `4005` on `localhost` is served by service `eventbus`, which listens on it per `Procfile`, and no other program on that machine uses it"
+          ],
+          "endpoint": "eventbus",
+          "identity": "declared_value",
+          "row": "SI-D4"
+        },
+        "status": "linked",
+        "url_expression": "os.Getenv(\"EVENTS_API\")+\"/events\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:eventbus/main.py#POST%20%2Fevents"
+        }
+      ],
+      "identity": "client_call:notify/main.go#publish.POST%20os.Getenv%28%22EVENTS_API%22%29%2B%22%2Fevents%22",
+      "line": 10
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "EVENTS_API",
+        "base_expression": "process.env.EVENTS_API",
+        "declared_env_base": {
+          "environment": "development",
+          "expression": "process.env.EVENTS_API",
+          "value": "http://localhost:4005"
+        },
+        "language": "javascript",
+        "library": "axios",
+        "method": "POST",
+        "paths": [
+          {
+            "assumes": [
+              "user_declared_env_base",
+              "SI-V18"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:eventbus/main.py#POST%20%2Fevents"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "declared_env_base": {
+              "environment": "development",
+              "expression": "process.env.EVENTS_API",
+              "value": "http://localhost:4005"
+            },
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "assumes": [
+                "user_declared_env_base",
+                "SI-V18"
+              ],
+              "assumption_texts": [
+                "declared by you in graphvein.yaml (clients.env_bases): process.env.EVENTS_API holds http://localhost:4005 in development, the environment links use; the source does not prove this value",
+                "port `4005` on `localhost` is served by service `eventbus`, which listens on it per `Procfile`, and no other program on that machine uses it"
+              ],
+              "endpoint": "eventbus",
+              "identity": "declared_value",
+              "row": "SI-D4"
+            },
+            "status": "linked",
+            "template": "/events"
+          }
+        ],
+        "server_side": "route_file",
+        "service_identity": {
+          "assumes": [
+            "user_declared_env_base",
+            "SI-V18"
+          ],
+          "assumption_texts": [
+            "declared by you in graphvein.yaml (clients.env_bases): process.env.EVENTS_API holds http://localhost:4005 in development, the environment links use; the source does not prove this value",
+            "port `4005` on `localhost` is served by service `eventbus`, which listens on it per `Procfile`, and no other program on that machine uses it"
+          ],
+          "endpoint": "eventbus",
+          "identity": "declared_value",
+          "row": "SI-D4"
+        },
+        "status": "linked",
+        "url_expression": "`${process.env.EVENTS_API}/events`",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:eventbus/main.py#POST%20%2Fevents"
+        }
+      ],
+      "identity": "client_call:posts/index.js#POST%20%60%24%7Bprocess.env.EVENTS_API%7D%2Fevents%60",
+      "line": 10
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "QUERY_URL",
+        "base_expression": "process.env.QUERY_URL",
+        "declared_env_base": {
+          "environment": "development",
+          "expression": "process.env.QUERY_URL",
+          "value": "/api"
+        },
+        "language": "javascript",
+        "library": "axios",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "declared_env_base": {
+              "environment": "development",
+              "expression": "process.env.QUERY_URL",
+              "value": "/api"
+            },
+            "form": "template_env_base",
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "service_identity": {
+              "reason": "env_value_not_found",
+              "row": "SI-6"
+            },
+            "status": "unplaced",
+            "template": "/events",
+            "unplaced_reason": "env_value_not_found"
+          }
+        ],
+        "server_side": "route_file",
+        "service_identity": {
+          "reason": "env_value_not_found",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "env_value_not_found",
+        "url_expression": "`${process.env.QUERY_URL}/events`",
+        "wrapper": null
+      },
+      "edges": null,
+      "identity": "client_call:posts/index.js#POST%20%60%24%7Bprocess.env.QUERY_URL%7D%2Fevents%60",
+      "line": 11
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "EVENTS_API",
+        "base_expression": "os.environ[\"EVENTS_API\"]",
+        "declared_env_base": {
+          "environment": "development",
+          "expression": "os.environ[\"EVENTS_API\"]",
+          "value": "http://127.0.0.1:4005"
+        },
+        "language": "python",
+        "library": "requests",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "user_declared_env_base",
+              "SI-V18"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:eventbus/main.py#GET%20%2Fevents"
+            ],
+            "conditional": false,
+            "confidence": 0.3,
+            "form": "template_env_base",
+            "match": "exact",
+            "origin": null,
+            "resolution": "evaluated",
+            "service_identity": {
+              "assumes": [
+                "user_declared_env_base",
+                "SI-V18"
+              ],
+              "assumption_texts": [
+                "declared by you in graphvein.yaml (clients.env_bases): os.environ[\"EVENTS_API\"] holds http://127.0.0.1:4005 in development, the environment links use; the source does not prove this value",
+                "port `4005` on `127.0.0.1` is served by service `eventbus`, which listens on it per `Procfile`, and no other program on that machine uses it"
+              ],
+              "endpoint": "eventbus",
+              "identity": "declared_value",
+              "row": "SI-D4"
+            },
+            "status": "linked",
+            "template": "/events"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "user_declared_env_base",
+            "SI-V18"
+          ],
+          "assumption_texts": [
+            "declared by you in graphvein.yaml (clients.env_bases): os.environ[\"EVENTS_API\"] holds http://127.0.0.1:4005 in development, the environment links use; the source does not prove this value",
+            "port `4005` on `127.0.0.1` is served by service `eventbus`, which listens on it per `Procfile`, and no other program on that machine uses it"
+          ],
+          "endpoint": "eventbus",
+          "identity": "declared_value",
+          "row": "SI-D4"
+        },
+        "status": "linked",
+        "url_expression": "os.environ[\"EVENTS_API\"] + \"/events\"",
+        "wrapper": null
+      },
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "target": "route:eventbus/main.py#GET%20%2Fevents"
+        }
+      ],
+      "identity": "client_call:query/main.py#sync.GET%20os.environ%5B%22EVENTS_API%22%5D%20%2B%20%22%2Fevents%22",
+      "line": 16
+    }
+  ],
+  "external_systems": [
+    "external_system:.#api.paysvc.net"
+  ]
+}

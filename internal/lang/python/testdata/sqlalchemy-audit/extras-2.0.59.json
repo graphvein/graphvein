@@ -1,0 +1,62 @@
+{
+ "decorators": {
+  "sqlalchemy_utils.generic_repr": {
+   "applied": {
+    "bare": {
+     "changed": [
+      "__repr__"
+     ],
+     "returns_class": true
+    },
+    "fields": {
+     "changed": [
+      "__repr__"
+     ],
+     "returns_class": true
+    }
+   },
+   "package": "sqlalchemy-utils",
+   "version": "0.42.1"
+  },
+  "sqlalchemy_utils.models.generic_repr": {
+   "applied": {
+    "bare": {
+     "changed": [
+      "__repr__"
+     ],
+     "returns_class": true
+    },
+    "fields": {
+     "changed": [
+      "__repr__"
+     ],
+     "returns_class": true
+    }
+   },
+   "package": "sqlalchemy-utils",
+   "version": "0.42.1"
+  }
+ },
+ "mixins": {
+  "flask_login.UserMixin": {
+   "bases": [
+    "builtins.object"
+   ],
+   "mapping_dunders": [],
+   "metaclass": "builtins.type",
+   "names": [
+    "__eq__",
+    "__hash__",
+    "__ne__",
+    "get_id",
+    "is_active",
+    "is_anonymous",
+    "is_authenticated"
+   ],
+   "package": "flask-login",
+   "sqlalchemy_members": [],
+   "version": "0.6.3"
+  }
+ },
+ "sqlalchemy": "2.0.59"
+}

@@ -203,7 +203,11 @@ claimed only where the class and its proven chain show the setting absent.
   dialect listed, null where unknown; the flat fact null; such a group
   states every one of these facts per dialect, and a flat value is
   written unknown with `schema_model_internal_error`), each with one
-  claim per dialect whose value is known, carrying `dialect`;
+  claim per dialect whose value is known, carrying `dialect`; `nullable`
+  (ADR 0110 Revision 2, `models.OptionalDialectFacts`) may be stated
+  either once or per dialect, the latter when the ORM's metadata gives
+  different values (SQLAlchemy's optional primary key: nullable on
+  sqlite, not null on postgresql), with the flat value then null;
   `type_family: {name, unknown}` (unknown modifiers among `length`,
   `precision`, `scale`, or the generic `modifiers` alone; `type` and
   those modifiers null) claims a type whose modifiers the source loses.

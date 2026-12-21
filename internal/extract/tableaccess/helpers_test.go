@@ -12,6 +12,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/extract/models/drizzle"
 	"github.com/graphvein/graphvein/internal/extract/models/prisma"
+	"github.com/graphvein/graphvein/internal/extract/models/sqlalchemy"
 	"github.com/graphvein/graphvein/internal/extract/models/sqlmodel"
 	"github.com/graphvein/graphvein/internal/extract/models/supabasetypes"
 	"github.com/graphvein/graphvein/internal/extract/schema"
@@ -108,7 +109,10 @@ func loadRoot(t testing.TB, root string) Input {
 		in.Python[f] = python.Extract(f, sources[f], pyResults[i].Root)
 	}
 	in.Resolver = python.NewModuleResolver(in.Python, sources)
-	in.Models, _, _ = sqlmodel.Link(sqlmodel.Input{Python: in.Python, Resolver: in.Resolver, Sources: sources, Migrations: in.Schema})
+	sa := sqlalchemy.Link(sqlalchemy.Input{Python: in.Python, Resolver: in.Resolver, Sources: sources, Migrations: in.Schema})
+	in.Models, _, _ = sqlmodel.Link(sqlmodel.Input{Python: in.Python, Resolver: in.Resolver, Sources: sources, Migrations: in.Schema,
+		ReadElsewhere: func(file string, line int) bool { return sa.Read[sqlalchemy.ReadKey(file, line)] }})
+	in.Models = append(sa.Nodes, in.Models...)
 	sort.Strings(tsFiles)
 	tsJobs := make([]parse.Job, len(tsFiles))
 	for i, f := range tsFiles {
@@ -173,6 +177,8 @@ func tsLanguage(file string) string {
 }
 
 const sqlmodelFixtureRoot = "../../../testdata/fixtures/table-access-sqlmodel"
+
+const sqlalchemyFixtureRoot = "../../../testdata/fixtures/table-access-sqlalchemy"
 
 const prismaFixtureRoot = "../../../testdata/fixtures/table-access-prisma"
 

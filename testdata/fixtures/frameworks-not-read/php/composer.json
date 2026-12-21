@@ -1,0 +1,14 @@
+{
+    "require": {
+        "php": "^7.4",
+        "symfony/http-kernel": "^5.2",
+        "symfony/routing": "^5.2",
+        "Doctrine/ORM": "^2.0"
+    },
+    "require-dev": {
+        "slim/slim": "^4.0"
+    },
+    "suggest": {
+        "laravel/framework": "*"
+    }
+}

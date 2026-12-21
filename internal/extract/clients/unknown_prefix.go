@@ -141,7 +141,9 @@ func (m matcher) linkUnknownPrefix(identity, file string, span contract.Span, at
 	// Step UP-G: the path assumptions of the entries the
 	// link rests on follow the tier's own.
 	attrs["assumes"] = append(attrs["assumes"].([]string), found.assumes...)
-	return []contract.Edge{{Type: "edge", Kind: "calls_route", Source: identity, Target: ids[0], Provenance: "inferred", Confidence: 0.6, Evidence: []contract.Evidence{{File: file, Span: span}}}}
+	// A draft path assumption (GR-V7): "not yet checked on real code".
+	confidence := CapPendingPathConfidence(0.6, found.assumes)
+	return []contract.Edge{{Type: "edge", Kind: "calls_route", Source: identity, Target: ids[0], Provenance: "inferred", Confidence: confidence, Evidence: []contract.Evidence{{File: file, Span: span}}}}
 }
 
 // catchAllRival is row UP-22: an alternative whose

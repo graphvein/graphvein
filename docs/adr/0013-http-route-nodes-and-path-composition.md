@@ -227,3 +227,58 @@ and a `require` in a TypeScript file or of a directory's package.json
 `main` is not read.
 
 Revision 1 review notes (2026-11-24): confirmed pre-existing wrong facts (mounted Express and FastAPI sub-apps stored at their own root; the real frameworks answer 404 there) fixed with oracles on Express 4.21.1/5.1.0 and FastAPI 0.121.1/0.136.3/0.137.0/0.165.0; one independent review and a confirmation pass (no open finding); gate run 45311511149 green on Linux, Postgres and Windows; no corpus route changed except conditional marks with shown assumptions (RealWorld 21, seerr 1, gladys 1). Known gaps: an app served through forms outside the closed list (Lambda wrappers, a string passed to `uvicorn.run`, a Dockerfile command) keeps only its mounted paths.
+
+## Revision 2 (T127: Express router factories)
+
+**Status:** Proposed
+
+### Context
+
+The Decision reads "one level of same/relative-imported factory return":
+a call of a function whose body returns an Express app or router is that
+object. The rule did not look at how the function is called. An awaited
+call (`app.use("/api/files", await routes.files.initialize())`, LibreChat's
+files router built in an async arrow function) gave no value, so every
+route below it had no path; an async function called without `await` (a
+promise) and a generator (a generator object) did give the object, though
+Express 4.21.1 and 5.1.0 throw at `use` for both; and a registration made
+on one call's object outside the body (`const r = make(); r.get("/x")`)
+reached every call's object, though each call builds its own router.
+
+### Options considered
+
+1. One object per call (an instance per call site, as FastAPI router
+   factories do, ADR 0096): exact, but every Express pass (composition,
+   middleware, auth chains, equivalence) keys on the object, and each
+   would need the instance copies.
+2. One object for all calls, with the forms that make the calls differ
+   refused or made conditional (chosen): the body's registrations run on
+   every call; one that may not run is conditional; one made on a single
+   call's object outside the body is kept off every path.
+
+### Decision
+
+The claim table `express-router-factories` (rows EF-1 to EF-5 of
+`docs/extract/routes.md`, "Router factories (T127)"): EF-1 the factory (the
+rule in force, written down); EF-2 a direct call of a factory that is
+neither async nor a generator; EF-3 an awaited call of a factory that is
+not a generator; EF-4 a registration of the body under a branch, loop,
+`try` or short-circuit operator, in a nested function or after an exit of
+the body has conditional paths; EF-5 a registration or mount outside the
+body on an object a call returned has no path while other calls of the factory are read (`route_unmounted` says
+why). Parameters are not followed. The function binding carries a
+`Generator` flag (cached syntax, extractors-70).
+
+### Consequences
+
+LibreChat's files router (`/api/files/...`) and the speech router below it
+compose. Fixture `testdata/fixtures/express-factories`; Express 4.21.1 and
+5.1.0 serve every stored path with its own handler (the T127 task record
+(internal) has the oracle).
+
+### Known gaps
+
+A body whose return depends on a condition (no final `return`, or two
+objects) gives no value, though Express serves the branch taken; `.then`
+callbacks, factories returning another factory's call and parameter folds
+are not read.

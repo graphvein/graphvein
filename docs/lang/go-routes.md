@@ -168,6 +168,29 @@ methods (`Start*`, `Pre`, `Shutdown`, `Walk`, `Get`, ...) keep the router
 where it is (rule 6 and the escape records): those selectors are common
 in other files, which therefore keep exactly their earlier payload.
 
+**Routers held in struct fields (T126, Go payload version
+27; review 2, version 28).** A file passing no gate above that imports `net/http` passes when
+it holds a router call chain whose innermost call is `Handle`,
+`HandleFunc`, `Path`, `PathPrefix` or `NewRoute` on a field chain `x.f`
+rooted at a name that is no import (row RG-field: mattermost's api4
+files, which register on `api.BaseRoutes.Users` and import no router
+package); its gorilla/mux route chains are router calls as in a mux
+file. In every gated file such a chain is never excluded (row RC-field),
+a field write `x.f = v` whose value the router filter keeps, is a field
+chain or calls through one is kept with its target (row RL-field), the
+method calls `x.M(...)` on a kept write's root are kept (row RC-owner),
+and the field uses outside the kept syntax are counted (row RN-unkept).
+Every Go file counts the store-position uses of each field name (row
+RN-stores: a target of any assignment, increment, range clause or
+receive, `&x.f`, a keyed element `f:`, `FieldByName("f")`); a gated file
+counts those its kept writes do not hold under `=.f` of Unkept. Every Go
+file records the first two calls of each module name with their
+enclosing function (row RN-callers), and a gated file marks the returns
+of a name its enclosing `if x != nil` tests (row RR-guarded).
+The gate stays per file: a package-level gate would make a file's cached
+payload depend on its siblings; the link pass decides which fields hold
+routers (contract rows GR-F1-GR-F3).
+
 Signatures (rows RS-*) and `//go:debug` lines (row RD-debug) are not
 gated: a handler's receiver type may come from a constructor in any file
 (GR-H2), and the `httpmuxgo121` setting of a `main` package may sit in
@@ -376,7 +399,14 @@ of `httptest.NewServer`, `NewTLSServer` and `NewUnstartedServer` named
 directly is served; every other argument escapes. An escaping value's objects (directly, or inside the calls and
 closures its bindings hold) are `escaped_router`, named in
 `route_mount_unresolved`; a parameter's escape is that of every object
-bound to it. A `ServeMux` that escapes makes a GR-C7 gate opaque.
+bound to it. A `ServeMux` that escapes makes a GR-C7 gate opaque. The
+DefaultServeMux gate is also opaque when a kept package-level var value
+mentions `http.DefaultServeMux`, `http.Handle` or `http.HandleFunc`, when
+a kept local binding stores `http.DefaultServeMux` (or its address), or
+when a kept binding, call, return or escape value uses `http.Handle` or
+`http.HandleFunc` (or the DefaultServeMux's `Handle` and `HandleFunc`)
+other than as the function of a call (T126 review fixes): their later
+uses are not followed to a registration.
 
 ## Generated servers
 
@@ -513,6 +543,7 @@ and that the snippets together emit exactly the rows of the table.
 | RG-mux | a file importing `github.com/gorilla/mux` (and no chi path; T098) | routes: Routes |
 | RG-http | a file importing `net/http` (and neither chi nor gin) that mentions `ServeMux`, `NewServeMux`, `DefaultServeMux`, `Handle` or `HandleFunc` as a selector or qualified type of its `net/http` name | routes: Routes |
 | RG-generated | a file passing none of the gates above that calls a generated server's entry function (`Handler`, `HandlerFromMux`, `HandlerFromMuxWithBaseURL`, `HandlerWithOptions`, `RegisterHandlers` or `RegisterHandlersWithOptions`) with at least one argument, as `F(...)` or `pkg.F(...)` with `pkg` an import that is neither a standard-library nor a router package (contract row GR-G1) | routes: Routes |
+| RG-field | a file passing none of the gates above that imports `net/http` and holds a router call chain whose innermost call is `Handle`, `HandleFunc`, `Path`, `PathPrefix` or `NewRoute` on a field chain `x.f` or `x.f.g...` rooted at a name that is no import (T126, payload version 27: a router held in a struct field declared in another file); its gorilla/mux route chains are router calls as in a file importing mux | routes: Routes |
 | RG-D | every other file | nothing |
 | RF-decl | a function or method declaration with a body in a gated file that is a router function (see Gate and filters, 2) | func: Name, Receiver, Params, Results, Span, Blocks, Bindings, Calls, Returns |
 | RF-literal | a function literal that is a router function, inside a captured record or a kept package var | func: Parent, Block, Params, Results, Span, Blocks, Bindings, Calls, Returns |
@@ -535,12 +566,15 @@ and that the snippets together emit exactly the rows of the table.
 | RL-range_assign | a `for k, v = range e` clause, kept | binding: Kind, Names, Values, Block, Span |
 | RL-typeswitch | a type switch guard `switch x := e.(type)`, kept | binding: Kind, Names, Values, Block, Span |
 | RL-handler | an `=` assignment `x.Handler = v` with one target, `x` an identifier, and one value (step GR5: a serving position when `x` is an `http.Server`, row GR-C6); kept always, with the bindings of the names it uses; Names holds `x` (no name is declared or assigned) | binding: Kind, Names, Values, Block, Span |
+| RL-field | an `=` assignment with one target, a field chain `x.f...` rooted at an identifier, and one value that the router filter keeps, that is a field chain rooted at a name that is no import, or that is a call chain whose receiver chain reaches one (`x.f = y.g.PathPrefix(p).Subrouter()`); kept always, with the bindings of the names it uses; Names holds `""` (T126; contract row GR-F1) | binding: Target |
 | RL-D | a binding no kept syntax uses; compound assignments (`+=`), increments, assignments without an identifier target (other than RL-handler) | nothing |
 | RC-router | a router call (see Gate and filters, 3) | call: Kind, Call, Block, Span, Hash, Context |
 | RC-call | a plain call that may pass a router on (see Gate and filters, 5) | call: Kind, Call, Block, Span, Context |
 | RC-serve | a serving call (see Gate and filters, 5): a standard-library call outside a binding's value and a return that is a `net/http` serving function or holds a `net/http` `StripPrefix` or serving call | call: Kind, Call, Block, Span, Context |
 | RC-generated | a call of a generated server's entry function as in RG-generated, outside a captured call's arguments, a serving call, a binding's value and a return (those keep it in their tree), kept whatever its arguments are | call: Kind, Call, Block, Span, Context |
 | RC-excluded | a router-named call on a receiver no rule proves a router (see Gate and filters, 4) | nothing |
+| RC-field | a router call chain whose innermost call is `Handle`, `HandleFunc`, `Path`, `PathPrefix` or `NewRoute` on a field chain rooted at a name that is no import: never excluded, whatever the root's type (T126; contract rows GR-F1-GR-F3 read the field) | nothing |
+| RC-owner | a method call `x.M(...)` on a name that is no import, outside a kept call, when a kept field write (row RL-field) of the same record starts at `x` (T126: the calls through which an owner object's fields reach its methods, contract row GR-F2) | owner call: Call |
 | RC-D | every other call (kept only inside a captured tree) | nothing |
 | RR-return | a `return` statement of a captured record (outside nested literals) | return: Values, Block, Span |
 | RJ-jump | a `goto` statement, or a `break` or `continue` naming a label, in a captured record's body (outside nested literals); a plain `break` or `continue` is not one | jump: Jumps |
@@ -562,6 +596,11 @@ and that the snippets together emit exactly the rows of the table.
 | RO-D | a file with an oapi-codegen header of another version, other imports or declarations that differ from the templates | nothing |
 | RN-names | every Go file: per name a call may target (an identifier `F`, a selector `.M` of a value, `imp:<path>.F` of an import), the count of its calls and of its other uses (not declaration names, assignment or definition targets, keyed-element keys, labels or type names) | names: Names |
 | RN-results | every Go file: for each call of a module function or method outside the captured router syntax, each use of its result (directly, or through the names a binding gives it in the enclosing body) that no row reads by construction: an argument of a module call (`argument`: Callee, Arg), a return (`return`: Callee the enclosing function), anything else (`other`); a discarded call, a serving call's handler (`net/http`, `httptest`), an `http.Server`'s `Handler`, a router's own method or `ServeHTTP` record nothing | names: Results |
+| RN-unchecked | every Go file (T126, payload version 27): a `return f()` of a module function or method's call from a function declaring two or more results (Result -1), a `var a, err = f()` declaration (Result the last name's index), and a binding `a, err := f()` or `a, err = f()` of one such call (captured syntax included) with two or more targets, unless the last target is an identifier that the next statement of the same list checks as `if err != nil { ... }` (or `nil != err`; no initializer, no else) whose block does not mention the other targets and ends in a `return`, `panic(...)`, `os.Exit`, `log.Fatal*`/`log.Panic*`, or a `Fatal`, `Fatalf`, `FailNow`, `Skip`, `Skipf` or `SkipNow` call on a parameter declared `*testing.T`, `*testing.B`, `*testing.F` or `testing.TB` | unchecked use: Use, Result, Line |
+| RN-stores | every Go file (T126 review 2, payload version 28): per `.f`, the uses of the field name in a store position: a selector target of an assignment (`=` or an operator assignment, one or several targets), an increment or decrement, a range clause or a receive; the operand of `&` (`&x.f`); the key `f` of a keyed element; `X.FieldByName("f")` with a string literal. In a gated file those of a kept one-to-one write `x.f = v` (row RL-field) and of a kept keyed element are not counted there; the rest are added to Unkept under `=.f` (contract rows GR-F1, GR-F2 read a field only when the module has none) | names: Stores |
+| RN-callers | every Go file (T126 review 2, payload version 28): for each call of a module function or method (as RN-results keys it), the first two per name and file: the enclosing named function (`F` or `.M`, empty outside one), whether a `for`, `go` or `defer` statement or a function literal lies between them, and the line (contract row GR-O5's one router per run) | caller: Func, Repeat, Line |
+| RR-guarded | a `return` statement of a captured record whose last value is a name `x` and that stands directly in the body of `if x != nil` (or `nil != x`) with no statement before it in that body naming `x` (T126 review 2, payload version 28: GR-O5's error path reads `x` as non-nil) | return: Values, Block, Span, Guarded |
+| RN-unkept | a gated file: per `.f`, the selector uses counted as RN-names counts their Values (selector operands included, callees and import members excluded) whose node no kept syntax of the file holds (T126: contract row GR-F3 reads a field only when every use of its name in the module is kept) | unkept: Unkept |
 | RD-debug | a header line `//go:debug ...` that mentions `httpmuxgo121` | debug: Debug |
 | RW-wrapper | a function or method declaration of a file importing `net/http` with exactly one `http.Handler` parameter and one `http.Handler` result whose syntax passes the wrapper proof (see Wrappers and request helpers) | wrapper: Name, Receiver, Param, Context, Passes, Methods, Guards, Line |
 | RW-D | a declaration with that signature whose syntax fails the proof | nothing |
@@ -630,4 +669,9 @@ import neither framework, so their counts and routes must not change.
   receiver comes from a constructor in a test file has no GR-H2 type.
 - A router stored into a struct field, map, slice or channel is visible
   only as syntax of the kept bindings and calls that mention it; whether
-  that blocks a path is the link pass's decision (contract row GR-C4).
+  that blocks a path is the link pass's decision (contract rows GR-C4,
+  GR-F1-GR-F3). Field registrations whose chain starts with another
+  router method (chi's `Get`, gin's `GET`) are captured only in files
+  another gate passes; field writes through an index, a dereference or
+  several targets are not kept (the field is then read only where
+  another rule proves it).

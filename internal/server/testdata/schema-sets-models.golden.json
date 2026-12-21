@@ -6,7 +6,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-69"
+      "version": "extractors-70"
     }
   },
   "model_list_reasons": [],
@@ -343,19 +343,13 @@
         "schema_model_import_failure": 4,
         "schema_model_migration_overlap": 1,
         "schema_model_name_unknown": 1,
-        "schema_model_not_claimed": 4,
+        "schema_model_not_claimed": 2,
         "schema_model_not_proven": 1,
-        "schema_model_unread": 4,
+        "schema_model_unread": 3,
         "schema_unresolved_reference": 1
       },
       "dialect": null,
       "files": [
-        {
-          "core_tables": 0,
-          "file": "app/declarative.py",
-          "tables": 0,
-          "unread": 2
-        },
         {
           "core_tables": 0,
           "file": "app/decorators.py",

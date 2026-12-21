@@ -41,7 +41,7 @@ function isEntryTransport(value: string): value is EntryTransport {
 
 /** The scopes the server accepts. The UI offers production (default) and
  * all ("Include tests"); test exists for completeness. */
-export type Scope = "production" | "test" | "all";
+export type Scope = "production" | "test" | "all" | "with_documentation";
 
 /** ApiFormatError reports a response that does not have the documented
  * shape. fetch functions turn it into an ApiError of kind "format". */
@@ -170,6 +170,10 @@ interface EndpointRowBase {
    * candidates: "possibly called", never callers; null on a
    * single-repository server. */
   project_possible_caller_count: number | null;
+  /** T124 (row DS-A1): in production scope, the callers in documentation
+   * examples the caller count leaves out; null when the server sends none
+   * (another scope, or an older server). */
+  documentation_caller_count: number | null;
   flags: string[];
 }
 
@@ -577,6 +581,9 @@ export interface EndpointDetail {
   callers: Caller[];
   near_misses: NearMiss[];
   near_misses_incomplete: number;
+  /** Production scope only: the callers in documentation examples the
+   * list leaves out, and how to see them; null when there is none. */
+  documentation_callers: { count: number; how: string } | null;
   /** T020: the endpoint family's and its calls' labels; null when the
    * server sends none. */
   precision: ScopeLabel | null;
@@ -869,6 +876,8 @@ function parseRow(value: unknown, t: Transport, path: string): EndpointRow {
     project_caller_count: obj.project_caller_count === undefined || obj.project_caller_count === null ? null : count(obj, "project_caller_count", path),
     project_possible_caller_count:
       obj.project_possible_caller_count === undefined || obj.project_possible_caller_count === null ? null : count(obj, "project_possible_caller_count", path),
+    documentation_caller_count:
+      obj.documentation_caller_count === undefined || obj.documentation_caller_count === null ? null : count(obj, "documentation_caller_count", path),
     flags: strings(obj.flags, `${path}.flags`),
   };
   if (t === "http") {
@@ -1254,6 +1263,7 @@ export function parseEndpointDetail(value: unknown): EndpointDetail {
       };
     }),
     near_misses_incomplete: count(obj, "near_misses_incomplete", p),
+    documentation_callers: parseDocumentationCallers(obj.documentation_callers, `${p}.documentation_callers`),
     precision: parseScopeLabel(obj.precision, `${p}.precision`),
     callers_precision: parseScopeLabel(obj.callers_precision, `${p}.callers_precision`),
     project: parseProjectEndpoint(obj.project, `${p}.project`),
@@ -1417,3 +1427,11 @@ export const httpClient: ApiClient = {
   // A status callsPath refuses becomes a rejected promise, not a throw.
   calls: (p, o) => Promise.resolve().then(() => getJSON(callsPath(p), parseCalls, o)),
 };
+
+/** parseDocumentationCallers reads an endpoint's documentation_callers
+ * (absent: none left out). */
+function parseDocumentationCallers(v: unknown, p: string): { count: number; how: string } | null {
+  if (v === undefined || v === null) return null;
+  const o = object(v, p);
+  return { count: count(o, "count", p), how: str(o, "how", p) };
+}

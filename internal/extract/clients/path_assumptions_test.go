@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/routes"
 )
 
 // TestLinkedPathAssumptions checks how a link carries the path
@@ -47,6 +48,42 @@ func TestLinkedPathAssumptions(t *testing.T) {
 		}
 		if !reflect.DeepEqual(got.Assumes, c.assumes) {
 			t.Errorf("%s (%s): assumes %v, want %v", c.template, c.scope, got.Assumes, c.assumes)
+		}
+	}
+}
+
+// TestPendingPathAssumptionBand checks that a link through a path entry
+// resting on a path assumption without an adjudicated band (GR-V7, T126
+// review rcg-B1; GR-V8 and GR-V9, T126 review 2, V7) takes the "not yet
+// checked on real code" band, 0.3, and that the others keep the tier's
+// confidence.
+func TestPendingPathAssumptionBand(t *testing.T) {
+	route := func(identity, template string, assumptions ...string) contract.Node {
+		return contract.Node{Kind: "route", Identity: identity, Attributes: map[string]any{"method": "GET", "framework": "gin", "paths": []map[string]any{{"template": template, "assumptions": assumptions}}}}
+	}
+	m := NewStoredRouteMatcher([]contract.Node{
+		route("route:default", "/x", "GR-V7"),
+		route("route:wrapped", "/y", "GR-V5"),
+		route("route:factory", "/f", "GR-V8"),
+		route("route:field", "/g", "GR-V9"),
+	})
+	for _, c := range []struct {
+		template   string
+		confidence float64
+	}{
+		{"/x", 0.3},
+		{"/y", 0.9},
+		{"/f", 0.3},
+		{"/g", 0.3},
+	} {
+		got := m.Call(CallRequest{Method: "GET", Template: c.template, Scope: "production", Base: "none"})
+		if got.Status != "linked" || got.Confidence != c.confidence {
+			t.Errorf("%s: %+v, want a link at %v", c.template, got, c.confidence)
+		}
+	}
+	for id := range routes.PathAssumptionPending {
+		if routes.PathAssumptionText[id] == "" {
+			t.Errorf("pending path assumption %s has no text", id)
 		}
 	}
 }

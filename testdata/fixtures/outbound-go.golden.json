@@ -476,6 +476,215 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "sdk/sdk.go",
+          "span": {
+            "end_column": 36,
+            "end_line": 82,
+            "start_column": 8,
+            "start_line": 82
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "method:sdk/sdk.go#Client.Chat",
+      "target": "client_call:sdk/sdk.go#Client.Chat.POST%20c.base.JoinPath%28%22%2Fapi%2Fchat%22%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "sdk/sdk.go",
+          "span": {
+            "end_column": 50,
+            "end_line": 88,
+            "start_column": 8,
+            "start_line": 88
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "method:sdk/sdk.go#Client.Climb",
+      "target": "client_call:sdk/sdk.go#Client.Climb.GET%20c.base.JoinPath%28%22..%2Fadmin%22%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "sdk/sdk.go",
+          "span": {
+            "end_column": 79,
+            "end_line": 72,
+            "start_column": 8,
+            "start_line": 72
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "method:sdk/sdk.go#Client.Delete",
+      "target": "client_call:sdk/sdk.go#Client.Delete.DELETE%20c.base.JoinPath%28fmt.Sprintf%28%22%2Fapi%2Fblobs%2F%25s%22%2Cdigest%29%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "sdk/sdk.go",
+          "span": {
+            "end_column": 51,
+            "end_line": 67,
+            "start_column": 8,
+            "start_line": 67
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "method:sdk/sdk.go#Client.List",
+      "target": "client_call:sdk/sdk.go#Client.List.GET%20c.base.JoinPath%28%22%2Fapi%2Ftags%22%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "sdk/sdk.go",
+          "span": {
+            "end_column": 34,
+            "end_line": 77,
+            "start_column": 8,
+            "start_line": 77
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "method:sdk/sdk.go#Client.Pull",
+      "target": "client_call:sdk/sdk.go#Client.Pull.POST%20c.base.JoinPath%28%22%2Fapi%2Fpull%22%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "sdk/sdk.go",
+          "span": {
+            "end_column": 136,
+            "end_line": 117,
+            "start_column": 17,
+            "start_line": 117
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "method:sdk/sdk.go#Client.Upload",
+      "target": "client_call:sdk/sdk.go#Client.Upload.PUT%20%22https%3A%2F%2Fuploads.internal.test%2Fv1%2Fblob%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "sdk/sdk.go",
+          "span": {
+            "end_column": 83,
+            "end_line": 38,
+            "start_column": 17,
+            "start_line": 38
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "method:sdk/sdk.go#Client.do",
+      "target": "client_call:sdk/sdk.go#Client.do.DYNAMIC%20requestURL.String%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "sdk/sdk.go",
+          "span": {
+            "end_column": 81,
+            "end_line": 153,
+            "start_column": 17,
+            "start_line": 153
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "method:sdk/sdk.go#Client.pointed",
+      "target": "client_call:sdk/sdk.go#Client.pointed.GET%20u.String%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "sdk/sdk.go",
+          "span": {
+            "end_column": 81,
+            "end_line": 134,
+            "start_column": 17,
+            "start_line": 134
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "method:sdk/sdk.go#Client.replaced",
+      "target": "client_call:sdk/sdk.go#Client.replaced.GET%20u.String%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "sdk/sdk.go",
+          "span": {
+            "end_column": 101,
+            "end_line": 94,
+            "start_column": 17,
+            "start_line": 94
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "method:sdk/sdk.go#Client.rewrite",
+      "target": "client_call:sdk/sdk.go#Client.rewrite.GET%20c.base.JoinPath%28path%29.String%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "sdk/sdk.go",
+          "span": {
+            "end_column": 102,
+            "end_line": 50,
+            "start_column": 17,
+            "start_line": 50
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "method:sdk/sdk.go#Client.stream",
+      "target": "client_call:sdk/sdk.go#Client.stream.POST%20c.base.JoinPath%28path%29.String%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "services/calls.go",
           "span": {
             "end_column": 76,
@@ -579,6 +788,447 @@
         "end_line": 17,
         "start_column": 8,
         "start_line": 17
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "c.base",
+        "language": "go",
+        "library": "net/http",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "unplaced",
+            "template": "/api/chat"
+          }
+        ],
+        "service_identity": {
+          "reason": "base_not_read",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "suggested_target": "route:proxy/proxy.go#ANY%20%2Fapi%2F",
+        "unplaced_reason": "base_not_read",
+        "url_expression": "c.base.JoinPath(\"/api/chat\")",
+        "wrapper": "method:sdk/sdk.go#Client.generate"
+      },
+      "content_hash": "sha256:c2f1085874f657df9c28a746d952c581cbef36c8087527b35a2e80e5e8107b5b",
+      "file": "sdk/sdk.go",
+      "identity": "client_call:sdk/sdk.go#Client.Chat.POST%20c.base.JoinPath%28%22%2Fapi%2Fchat%22%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST c.base.JoinPath(\"/api/chat\")",
+      "qualified_name": "Client.Chat.POST c.base.JoinPath(\"/api/chat\")",
+      "span": {
+        "end_column": 36,
+        "end_line": 82,
+        "start_column": 8,
+        "start_line": 82
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "c.base.JoinPath(\"../admin\")",
+        "wrapper": "method:sdk/sdk.go#Client.do"
+      },
+      "content_hash": "sha256:a43e8d56559a2b0aa193857403c44b573ca2413d463aff6f9a3d8aae29198dca",
+      "file": "sdk/sdk.go",
+      "identity": "client_call:sdk/sdk.go#Client.Climb.GET%20c.base.JoinPath%28%22..%2Fadmin%22%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET c.base.JoinPath(\"../admin\")",
+      "qualified_name": "Client.Climb.GET c.base.JoinPath(\"../admin\")",
+      "span": {
+        "end_column": 50,
+        "end_line": 88,
+        "start_column": 8,
+        "start_line": 88
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "c.base",
+        "language": "go",
+        "library": "net/http",
+        "method": "DELETE",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "unplaced",
+            "template": "/api/blobs/{}"
+          }
+        ],
+        "service_identity": {
+          "reason": "base_not_read",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "suggested_target": "route:proxy/proxy.go#ANY%20%2Fapi%2F",
+        "unplaced_reason": "base_not_read",
+        "url_expression": "c.base.JoinPath(fmt.Sprintf(\"/api/blobs/%s\",digest))",
+        "wrapper": "method:sdk/sdk.go#Client.do"
+      },
+      "content_hash": "sha256:beff26ea71dfc40326d90df1271d37ece4060094c796495ea59045043402e042",
+      "file": "sdk/sdk.go",
+      "identity": "client_call:sdk/sdk.go#Client.Delete.DELETE%20c.base.JoinPath%28fmt.Sprintf%28%22%2Fapi%2Fblobs%2F%25s%22%2Cdigest%29%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DELETE c.base.JoinPath(fmt.Sprintf(\"/api/blobs/%s\",digest))",
+      "qualified_name": "Client.Delete.DELETE c.base.JoinPath(fmt.Sprintf(\"/api/blobs/%s\",digest))",
+      "span": {
+        "end_column": 79,
+        "end_line": 72,
+        "start_column": 8,
+        "start_line": 72
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "c.base",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "unplaced",
+            "template": "/api/tags"
+          }
+        ],
+        "service_identity": {
+          "reason": "base_not_read",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "suggested_target": "route:proxy/proxy.go#ANY%20%2Fapi%2F",
+        "unplaced_reason": "base_not_read",
+        "url_expression": "c.base.JoinPath(\"/api/tags\")",
+        "wrapper": "method:sdk/sdk.go#Client.do"
+      },
+      "content_hash": "sha256:7a13015ef0df29b21845d4aabc644dbaca058c45cc4f5708283465c92c9e136a",
+      "file": "sdk/sdk.go",
+      "identity": "client_call:sdk/sdk.go#Client.List.GET%20c.base.JoinPath%28%22%2Fapi%2Ftags%22%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET c.base.JoinPath(\"/api/tags\")",
+      "qualified_name": "Client.List.GET c.base.JoinPath(\"/api/tags\")",
+      "span": {
+        "end_column": 51,
+        "end_line": 67,
+        "start_column": 8,
+        "start_line": 67
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_expression": "c.base",
+        "language": "go",
+        "library": "net/http",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "unplaced",
+            "template": "/api/pull"
+          }
+        ],
+        "service_identity": {
+          "reason": "base_not_read",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "suggested_target": "route:proxy/proxy.go#ANY%20%2Fapi%2F",
+        "unplaced_reason": "base_not_read",
+        "url_expression": "c.base.JoinPath(\"/api/pull\")",
+        "wrapper": "method:sdk/sdk.go#Client.stream"
+      },
+      "content_hash": "sha256:643a5fc72e5c679e845e1308345d3eae10384c9f474be3acaf62ba575f3918c3",
+      "file": "sdk/sdk.go",
+      "identity": "client_call:sdk/sdk.go#Client.Pull.POST%20c.base.JoinPath%28%22%2Fapi%2Fpull%22%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST c.base.JoinPath(\"/api/pull\")",
+      "qualified_name": "Client.Pull.POST c.base.JoinPath(\"/api/pull\")",
+      "span": {
+        "end_column": 34,
+        "end_line": 77,
+        "start_column": 8,
+        "start_line": 77
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "go",
+        "library": "net/http",
+        "method": "PUT",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "https://uploads.internal.test",
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/v1/blob"
+          }
+        ],
+        "service_identity": {
+          "reason": "placeholder_host",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "placeholder_host",
+        "url_expression": "\"https://uploads.internal.test/v1/blob\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:04bb923b1c6052e7558769b5128c1855f30444b40322413cb7e0decded3fd02e",
+      "file": "sdk/sdk.go",
+      "identity": "client_call:sdk/sdk.go#Client.Upload.PUT%20%22https%3A%2F%2Fuploads.internal.test%2Fv1%2Fblob%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "PUT \"https://uploads.internal.test/v1/blob\"",
+      "qualified_name": "Client.Upload.PUT \"https://uploads.internal.test/v1/blob\"",
+      "span": {
+        "end_column": 136,
+        "end_line": 117,
+        "start_column": 17,
+        "start_line": 117
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": null,
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "wrapper",
+            "template": null
+          }
+        ],
+        "status": "wrapper",
+        "url_expression": "requestURL.String()",
+        "wrapper": null
+      },
+      "content_hash": "sha256:d4d2a7f730a8968ba9ee661c07c1b81b80c0b3a3df9a05c3b700c4833a95822b",
+      "file": "sdk/sdk.go",
+      "identity": "client_call:sdk/sdk.go#Client.do.DYNAMIC%20requestURL.String%28%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC requestURL.String()",
+      "qualified_name": "Client.do.DYNAMIC requestURL.String()",
+      "span": {
+        "end_column": 83,
+        "end_line": 38,
+        "start_column": 17,
+        "start_line": 38
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "u.String()",
+        "wrapper": null
+      },
+      "content_hash": "sha256:7dcf306d65a0524da62f439f4808ee81daebdfdab3e9a654b7a8ab9cb06c1211",
+      "file": "sdk/sdk.go",
+      "identity": "client_call:sdk/sdk.go#Client.pointed.GET%20u.String%28%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET u.String()",
+      "qualified_name": "Client.pointed.GET u.String()",
+      "span": {
+        "end_column": 81,
+        "end_line": 153,
+        "start_column": 17,
+        "start_line": 153
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "u.String()",
+        "wrapper": null
+      },
+      "content_hash": "sha256:7dcf306d65a0524da62f439f4808ee81daebdfdab3e9a654b7a8ab9cb06c1211",
+      "file": "sdk/sdk.go",
+      "identity": "client_call:sdk/sdk.go#Client.replaced.GET%20u.String%28%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET u.String()",
+      "qualified_name": "Client.replaced.GET u.String()",
+      "span": {
+        "end_column": 81,
+        "end_line": 134,
+        "start_column": 17,
+        "start_line": 134
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "c.base.JoinPath(path).String()",
+        "wrapper": null
+      },
+      "content_hash": "sha256:0b52e38cde0c9d580c2b075233eda45ac3bacc1af98c87375049a549fd790c19",
+      "file": "sdk/sdk.go",
+      "identity": "client_call:sdk/sdk.go#Client.rewrite.GET%20c.base.JoinPath%28path%29.String%28%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET c.base.JoinPath(path).String()",
+      "qualified_name": "Client.rewrite.GET c.base.JoinPath(path).String()",
+      "span": {
+        "end_column": 101,
+        "end_line": 94,
+        "start_column": 17,
+        "start_line": 94
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "wrapper",
+            "template": null
+          }
+        ],
+        "status": "wrapper",
+        "url_expression": "c.base.JoinPath(path).String()",
+        "wrapper": null
+      },
+      "content_hash": "sha256:d11814d23a708b05fd809691cca4bd2ee8f62015191168b770378cc70fed7a47",
+      "file": "sdk/sdk.go",
+      "identity": "client_call:sdk/sdk.go#Client.stream.POST%20c.base.JoinPath%28path%29.String%28%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST c.base.JoinPath(path).String()",
+      "qualified_name": "Client.stream.POST c.base.JoinPath(path).String()",
+      "span": {
+        "end_column": 102,
+        "end_line": 50,
+        "start_column": 17,
+        "start_line": 50
       },
       "type": "node"
     },

@@ -1,0 +1,4420 @@
+[
+  {
+    "call": {
+      "arguments": {},
+      "name": "endpoints"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "state": "fresh"
+      },
+      "labels": {
+        "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+      },
+      "omitted": [
+        {
+          "field": "rows.documented (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.flags (when empty)",
+          "how": "no flag is set; endpoints with detail full shows the empty list"
+        },
+        {
+          "field": "rows.name (when it equals method and path)",
+          "how": "it is method and path; endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.path_count (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.pattern (when it equals path)",
+          "how": "it is the path; endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.scope (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.shape",
+          "how": "per-route request and response section states: call endpoint with the route, or endpoints with detail full"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 6,
+        "total": 6
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "detail": "compact",
+        "limit": 50,
+        "method": "",
+        "path_prefix": "",
+        "scope": "production",
+        "transport": "http"
+      },
+      "results": [
+        {
+          "caller_count": 0,
+          "file": "docs/server/index.js",
+          "framework": "express",
+          "id": "route:docs/server/index.js#GET%20%2Fdocuments%2F%3Aid",
+          "line": 12,
+          "method": "GET",
+          "name": "GET /documents/:id",
+          "path": "/documents/{id}",
+          "pattern": "/documents/:id"
+        },
+        {
+          "caller_count": 0,
+          "documentation_caller_count": 1,
+          "file": "api/server.js",
+          "framework": "express",
+          "id": "route:api/server.js#GET%20%2Fexport",
+          "line": 20,
+          "method": "GET",
+          "path": "/export"
+        },
+        {
+          "caller_count": 3,
+          "documentation_caller_count": 1,
+          "file": "api/server.js",
+          "framework": "express",
+          "id": "route:api/server.js#GET%20%2Fflows%2F%3Aid",
+          "line": 17,
+          "method": "GET",
+          "name": "GET /flows/:id",
+          "path": "/flows/{id}",
+          "pattern": "/flows/:id"
+        },
+        {
+          "caller_count": 1,
+          "documentation_caller_count": 2,
+          "file": "api/server.js",
+          "framework": "express",
+          "id": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+          "line": 18,
+          "method": "DELETE",
+          "name": "DELETE /flows/:id",
+          "path": "/flows/{id}",
+          "pattern": "/flows/:id"
+        },
+        {
+          "caller_count": 0,
+          "documentation_caller_count": 1,
+          "file": "api/server.js",
+          "framework": "express",
+          "id": "route:api/server.js#GET%20%2Fhealth",
+          "line": 19,
+          "method": "GET",
+          "path": "/health"
+        },
+        {
+          "caller_count": 0,
+          "file": "doc/tools/preview.js",
+          "framework": "express",
+          "id": "route:doc/tools/preview.js#GET%20%2Fpreview",
+          "line": 12,
+          "method": "GET",
+          "path": "/preview"
+        }
+      ],
+      "summary": {
+        "callers_precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "calls": {
+          "by_status": {
+            "linked": 4,
+            "unplaced": 1
+          },
+          "edges_from_unlinked": 0,
+          "linked_without_edge": 0,
+          "total": 5,
+          "unknown_scope": 0
+        },
+        "documentation_left_out": {
+          "called_only_by_documentation": 2,
+          "calls": 6,
+          "how": "scope=with_documentation"
+        },
+        "endpoint_count": 6,
+        "frameworks": [
+          "express"
+        ],
+        "never_called": 4,
+        "openapi": {
+          "documented_endpoints": 0,
+          "specs": 0
+        },
+        "precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "roots": [
+          {
+            "by_status": {
+              "unplaced": 1
+            },
+            "manifest": "doc/tools/package.json",
+            "root": "doc/tools",
+            "total": 1
+          },
+          {
+            "by_status": {
+              "linked": 1
+            },
+            "manifest": "docs/package.json",
+            "root": "docs",
+            "total": 1
+          },
+          {
+            "by_status": {
+              "linked": 1
+            },
+            "manifest": "docs/server/package.json",
+            "root": "docs/server",
+            "total": 1
+          },
+          {
+            "by_status": {
+              "linked": 2
+            },
+            "manifest": "web/package.json",
+            "root": "web",
+            "total": 2
+          }
+        ],
+        "transport": "http"
+      },
+      "tool": "endpoints",
+      "unknowns": [
+        {
+          "data": {
+            "called_only_by_documentation": 2,
+            "calls": 6,
+            "how": "scope: with_documentation"
+          },
+          "kind": "documentation_scope_hidden",
+          "row": "MC-46",
+          "text": "6 calls in documentation examples not counted (production scope); 2 endpoints whose only stored callers are such examples count as without a stored caller: call again with scope with_documentation to include them"
+        },
+        {
+          "data": [
+            {
+              "area": "http_routes",
+              "framework": "Javalin",
+              "manifests": [
+                "kt/build.gradle.kts"
+              ],
+              "packages": [
+                "io.javalin:javalin"
+              ]
+            },
+            {
+              "area": "http_routes",
+              "framework": "Spring Web MVC",
+              "manifests": [
+                "shipping/pom.xml"
+              ],
+              "packages": [
+                "org.springframework.boot:spring-boot-starter-web"
+              ]
+            },
+            {
+              "area": "http_routes",
+              "framework": "Symfony",
+              "manifests": [
+                "ratings/composer.json"
+              ],
+              "packages": [
+                "symfony/http-kernel",
+                "symfony/routing"
+              ]
+            }
+          ],
+          "kind": "frameworks_not_read",
+          "row": "MC-48",
+          "text": "declared and not read: Javalin (kt/build.gradle.kts); Spring Web MVC (shipping/pom.xml); Symfony (ratings/composer.json); their endpoints are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
+        },
+        {
+          "data": [
+            {
+              "declarations_not_read": 1,
+              "forms": [
+                "version_catalog"
+              ],
+              "manifest": "kt/build.gradle.kts",
+              "reason": "read in part: 1 declaration not read (version catalog reference libs.x: 1); frameworks they declare are not listed"
+            }
+          ],
+          "kind": "manifest_read_in_part",
+          "row": "MC-48",
+          "text": "manifests read in part: kt/build.gradle.kts (read in part: 1 declaration not read (version catalog reference libs.x: 1); frameworks they declare are not listed); the frameworks their unread declarations name are not known, so this answer is not complete for their endpoints"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "scope": "documentation"
+      },
+      "name": "endpoints"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+      },
+      "omitted": [
+        {
+          "field": "rows.documented (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.flags (when empty)",
+          "how": "no flag is set; endpoints with detail full shows the empty list"
+        },
+        {
+          "field": "rows.name (when it equals method and path)",
+          "how": "it is method and path; endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.path_count (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.pattern (when it equals path)",
+          "how": "it is the path; endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.scope (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.shape",
+          "how": "per-route request and response section states: call endpoint with the route, or endpoints with detail full"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 4,
+        "total": 4
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "detail": "compact",
+        "limit": 50,
+        "method": "",
+        "path_prefix": "",
+        "scope": "documentation",
+        "transport": "http"
+      },
+      "results": [
+        {
+          "caller_count": 1,
+          "file": "api/server.js",
+          "framework": "express",
+          "id": "route:api/server.js#GET%20%2Fexport",
+          "line": 20,
+          "method": "GET",
+          "path": "/export"
+        },
+        {
+          "caller_count": 1,
+          "file": "api/server.js",
+          "framework": "express",
+          "id": "route:api/server.js#GET%20%2Fflows%2F%3Aid",
+          "line": 17,
+          "method": "GET",
+          "name": "GET /flows/:id",
+          "path": "/flows/{id}",
+          "pattern": "/flows/:id"
+        },
+        {
+          "caller_count": 2,
+          "file": "api/server.js",
+          "framework": "express",
+          "id": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+          "line": 18,
+          "method": "DELETE",
+          "name": "DELETE /flows/:id",
+          "path": "/flows/{id}",
+          "pattern": "/flows/:id"
+        },
+        {
+          "caller_count": 1,
+          "file": "api/server.js",
+          "framework": "express",
+          "id": "route:api/server.js#GET%20%2Fhealth",
+          "line": 19,
+          "method": "GET",
+          "path": "/health"
+        }
+      ],
+      "summary": {
+        "callers_precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "calls": {
+          "by_status": {
+            "linked": 5,
+            "unmatched": 1
+          },
+          "edges_from_unlinked": 0,
+          "linked_without_edge": 0,
+          "total": 6,
+          "unknown_scope": 0
+        },
+        "endpoint_count": 4,
+        "frameworks": [
+          "express"
+        ],
+        "never_called": 0,
+        "openapi": {
+          "documented_endpoints": 0,
+          "specs": 0
+        },
+        "precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "roots": [
+          {
+            "by_status": {
+              "linked": 3,
+              "unmatched": 1
+            },
+            "manifest": "docs/package.json",
+            "root": "docs",
+            "total": 4
+          },
+          {
+            "by_status": {
+              "linked": 1
+            },
+            "manifest": null,
+            "root": "site",
+            "total": 1
+          },
+          {
+            "by_status": {
+              "linked": 1
+            },
+            "manifest": null,
+            "root": "website",
+            "total": 1
+          }
+        ],
+        "transport": "http"
+      },
+      "tool": "endpoints",
+      "unknowns": [
+        {
+          "data": [
+            {
+              "area": "http_routes",
+              "framework": "Javalin",
+              "manifests": [
+                "kt/build.gradle.kts"
+              ],
+              "packages": [
+                "io.javalin:javalin"
+              ]
+            },
+            {
+              "area": "http_routes",
+              "framework": "Spring Web MVC",
+              "manifests": [
+                "shipping/pom.xml"
+              ],
+              "packages": [
+                "org.springframework.boot:spring-boot-starter-web"
+              ]
+            },
+            {
+              "area": "http_routes",
+              "framework": "Symfony",
+              "manifests": [
+                "ratings/composer.json"
+              ],
+              "packages": [
+                "symfony/http-kernel",
+                "symfony/routing"
+              ]
+            }
+          ],
+          "kind": "frameworks_not_read",
+          "row": "MC-48",
+          "text": "declared and not read: Javalin (kt/build.gradle.kts); Spring Web MVC (shipping/pom.xml); Symfony (ratings/composer.json); their endpoints are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
+        },
+        {
+          "data": [
+            {
+              "declarations_not_read": 1,
+              "forms": [
+                "version_catalog"
+              ],
+              "manifest": "kt/build.gradle.kts",
+              "reason": "read in part: 1 declaration not read (version catalog reference libs.x: 1); frameworks they declare are not listed"
+            }
+          ],
+          "kind": "manifest_read_in_part",
+          "row": "MC-48",
+          "text": "manifests read in part: kt/build.gradle.kts (read in part: 1 declaration not read (version catalog reference libs.x: 1); frameworks they declare are not listed); the frameworks their unread declarations name are not known, so this answer is not complete for their endpoints"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+      },
+      "name": "endpoint"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "claim:calls this route": "a stored calls_route edge links this call to the route",
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "handler:resolved": "the route's handler is a stored function",
+        "item_kind:fact": "a typed declaration the framework enforces at run time",
+        "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+        "match:exact": "the call's composed URL path equals the route path",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "provenance:fact": "a stored fact: every edge of the path was read from the code",
+        "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
+        "shape:complete": "every item is known (declared by the framework or a committed spec)",
+        "shape:not_read": "this part of the request or response was not read: no claim either way",
+        "shape:partial": "the items listed are facts; others may exist"
+      },
+      "omitted": [
+        {
+          "field": "ide",
+          "how": "editor links: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        },
+        {
+          "field": "shape items' provenance (rule, file, line, call chain)",
+          "how": "call endpoint with detail full"
+        },
+        {
+          "field": "shape.*.evidence",
+          "how": "the declaration that proves provably_none or complete: call endpoint with detail full"
+        },
+        {
+          "field": "shape.follow.chains",
+          "how": "each followed chain with its steps and stop site: call endpoint with detail full"
+        },
+        {
+          "field": "shape_links",
+          "how": "editor links of shape items: the source tool shows the lines"
+        }
+      ],
+      "page": {
+        "list": "results[0].callers",
+        "more": 0,
+        "returned": 1,
+        "total": 1
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "depth": 6,
+        "detail": "compact",
+        "limit": 50,
+        "match": "identity",
+        "resolved": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+        "scope": "production",
+        "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+      },
+      "results": [
+        {
+          "callers": [
+            {
+              "claim": "calls this route",
+              "edges": [
+                {
+                  "confidence": 0.9,
+                  "kind": "calls_route",
+                  "match": "exact",
+                  "provenance": "inferred"
+                }
+              ],
+              "end_line": 6,
+              "file": "web/src/flows.js",
+              "file_state": "unchanged",
+              "id": "client_call:web/src/flows.js#removeFlow.DELETE%20%27%2Fflows%2F7%27",
+              "kind": "client_call",
+              "line": 6,
+              "name": "DELETE '/flows/7'",
+              "owner": {
+                "id": "function:web/src/flows.js#removeFlow",
+                "kind": "function",
+                "qualified_name": "removeFlow"
+              },
+              "qualified_name": "removeFlow.DELETE '/flows/7'",
+              "reasons": [],
+              "source_root": "web"
+            }
+          ],
+          "callers_precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "documentation_callers": {
+            "count": 2,
+            "how": "scope=with_documentation"
+          },
+          "end_line": 18,
+          "file": "api/server.js",
+          "file_state": "unchanged",
+          "framework": "express",
+          "handler": {
+            "edge": {
+              "confidence": 1,
+              "kind": "exposes_route",
+              "provenance": "fact"
+            },
+            "expression": null,
+            "node": {
+              "end_line": 11,
+              "file": "api/server.js",
+              "file_state": "unchanged",
+              "id": "function:api/server.js#deleteFlow",
+              "kind": "function",
+              "line": 9,
+              "name": "deleteFlow",
+              "qualified_name": "deleteFlow"
+            },
+            "state": "resolved"
+          },
+          "id": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+          "kind": "route",
+          "line": 18,
+          "method": "DELETE",
+          "model_tables": [],
+          "name": "DELETE /flows/:id",
+          "near_misses": [],
+          "near_misses_incomplete": 0,
+          "openapi": {
+            "operations": [],
+            "specs": 0
+          },
+          "pattern": "/flows/:id",
+          "precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "qualified_name": "DELETE /flows/:id",
+          "served_paths": [
+            {
+              "path": "/flows/{id}",
+              "scope": "production"
+            }
+          ],
+          "shape": {
+            "body": {
+              "items": [],
+              "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+              "state": "not_read"
+            },
+            "cookie": {
+              "items": [],
+              "reason": "nothing read in the handler or the functions it passes the value to",
+              "state": "not_read"
+            },
+            "follow": {
+              "chains": 5,
+              "depth_limit": 6,
+              "stops": {
+                "ended": 5
+              }
+            },
+            "header": {
+              "items": [],
+              "reason": "nothing read in the handler or the functions it passes the value to",
+              "state": "not_read"
+            },
+            "models": [],
+            "path": {
+              "items": [
+                {
+                  "access": "declared",
+                  "kind": "fact",
+                  "name": "id",
+                  "presence": "required",
+                  "type": "string"
+                }
+              ],
+              "state": "complete"
+            },
+            "query": {
+              "items": [],
+              "reason": "nothing read in the handler or the functions it passes the value to",
+              "state": "not_read"
+            },
+            "responses": {
+              "items": [
+                {
+                  "content_type": null,
+                  "kind": "read_in_handler",
+                  "status": "204",
+                  "type": "null"
+                }
+              ],
+              "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
+              "state": "partial"
+            },
+            "security": {
+              "items": [],
+              "state": "not_read"
+            },
+            "security_schemes": []
+          },
+          "shares_code": {
+            "capped": false,
+            "depth": 6,
+            "entries": [],
+            "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+          },
+          "transport": "http"
+        }
+      ],
+      "summary": null,
+      "tool": "endpoint",
+      "unknowns": [
+        {
+          "data": {
+            "callers": 2,
+            "how": "scope: with_documentation"
+          },
+          "kind": "documentation_scope_hidden",
+          "row": "MC-46",
+          "text": "2 callers in documentation examples not shown (production scope): call again with scope with_documentation to include them"
+        },
+        {
+          "kind": "shape_partial",
+          "row": "MC-12",
+          "text": "responses: statuses read from code; errors thrown by called functions, error middleware and unread calls may add others"
+        },
+        {
+          "kind": "shares_code_lower_bound",
+          "row": "MC-40",
+          "text": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "scope": "documentation",
+        "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+      },
+      "name": "endpoint"
+    },
+    "envelope": {
+      "assumptions": [
+        {
+          "id": "versioned_docs",
+          "row": "MC-12",
+          "text": "this call is in the documentation copy site/versioned_docs/version-1.0 for version 1.0 (Docusaurus versioned docs): it is matched against today's routes, which that version's server may not have had"
+        }
+      ],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "claim:calls this route": "a stored calls_route edge links this call to the route",
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "handler:resolved": "the route's handler is a stored function",
+        "item_kind:fact": "a typed declaration the framework enforces at run time",
+        "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+        "match:exact": "the call's composed URL path equals the route path",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "provenance:fact": "a stored fact: every edge of the path was read from the code",
+        "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
+        "shape:complete": "every item is known (declared by the framework or a committed spec)",
+        "shape:not_read": "this part of the request or response was not read: no claim either way",
+        "shape:partial": "the items listed are facts; others may exist"
+      },
+      "omitted": [
+        {
+          "field": "ide",
+          "how": "editor links: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        },
+        {
+          "field": "shape items' provenance (rule, file, line, call chain)",
+          "how": "call endpoint with detail full"
+        },
+        {
+          "field": "shape.*.evidence",
+          "how": "the declaration that proves provably_none or complete: call endpoint with detail full"
+        },
+        {
+          "field": "shape.follow.chains",
+          "how": "each followed chain with its steps and stop site: call endpoint with detail full"
+        },
+        {
+          "field": "shape_links",
+          "how": "editor links of shape items: the source tool shows the lines"
+        }
+      ],
+      "page": {
+        "list": "results[0].callers",
+        "more": 0,
+        "returned": 2,
+        "total": 2
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "depth": 6,
+        "detail": "compact",
+        "limit": 50,
+        "match": "identity",
+        "resolved": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+        "scope": "documentation",
+        "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+      },
+      "results": [
+        {
+          "callers": [
+            {
+              "claim": "calls this route",
+              "edges": [
+                {
+                  "confidence": 0.9,
+                  "kind": "calls_route",
+                  "match": "exact",
+                  "provenance": "inferred"
+                }
+              ],
+              "end_line": 3,
+              "file": "docs/docs/api/delete-flow.js",
+              "file_state": "unchanged",
+              "id": "client_call:docs/docs/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+              "kind": "client_call",
+              "line": 3,
+              "name": "DELETE '/flows/42'",
+              "owner": {
+                "id": "function:docs/docs/api/delete-flow.js#deleteFlow",
+                "kind": "function",
+                "qualified_name": "deleteFlow"
+              },
+              "qualified_name": "deleteFlow.DELETE '/flows/42'",
+              "reasons": [],
+              "source_root": "docs"
+            },
+            {
+              "claim": "calls this route",
+              "edges": [
+                {
+                  "confidence": 0.9,
+                  "kind": "calls_route",
+                  "match": "exact",
+                  "provenance": "inferred"
+                }
+              ],
+              "end_line": 3,
+              "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+              "file_state": "unchanged",
+              "id": "client_call:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+              "kind": "client_call",
+              "line": 3,
+              "name": "DELETE '/flows/42'",
+              "owner": {
+                "id": "function:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow",
+                "kind": "function",
+                "qualified_name": "deleteFlow"
+              },
+              "qualified_name": "deleteFlow.DELETE '/flows/42'",
+              "reasons": [
+                {
+                  "code": "versioned_docs_assumed",
+                  "detail": "versioned_docs",
+                  "text": "Assumption: this call is in the documentation copy site/versioned_docs/version-1.0 for version 1.0 (Docusaurus versioned docs): it is matched against today's routes, which that version's server may not have had"
+                }
+              ],
+              "source_root": "site",
+              "versioned_docs_assumptions": [
+                "versioned_docs"
+              ]
+            }
+          ],
+          "callers_precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "end_line": 18,
+          "file": "api/server.js",
+          "file_state": "unchanged",
+          "framework": "express",
+          "handler": {
+            "edge": {
+              "confidence": 1,
+              "kind": "exposes_route",
+              "provenance": "fact"
+            },
+            "expression": null,
+            "node": {
+              "end_line": 11,
+              "file": "api/server.js",
+              "file_state": "unchanged",
+              "id": "function:api/server.js#deleteFlow",
+              "kind": "function",
+              "line": 9,
+              "name": "deleteFlow",
+              "qualified_name": "deleteFlow"
+            },
+            "state": "resolved"
+          },
+          "id": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+          "kind": "route",
+          "line": 18,
+          "method": "DELETE",
+          "model_tables": [],
+          "name": "DELETE /flows/:id",
+          "near_misses": [],
+          "near_misses_incomplete": 0,
+          "openapi": {
+            "operations": [],
+            "specs": 0
+          },
+          "pattern": "/flows/:id",
+          "precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "qualified_name": "DELETE /flows/:id",
+          "served_paths": [
+            {
+              "path": "/flows/{id}",
+              "scope": "production"
+            }
+          ],
+          "shape": {
+            "body": {
+              "items": [],
+              "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+              "state": "not_read"
+            },
+            "cookie": {
+              "items": [],
+              "reason": "nothing read in the handler or the functions it passes the value to",
+              "state": "not_read"
+            },
+            "follow": {
+              "chains": 5,
+              "depth_limit": 6,
+              "stops": {
+                "ended": 5
+              }
+            },
+            "header": {
+              "items": [],
+              "reason": "nothing read in the handler or the functions it passes the value to",
+              "state": "not_read"
+            },
+            "models": [],
+            "path": {
+              "items": [
+                {
+                  "access": "declared",
+                  "kind": "fact",
+                  "name": "id",
+                  "presence": "required",
+                  "type": "string"
+                }
+              ],
+              "state": "complete"
+            },
+            "query": {
+              "items": [],
+              "reason": "nothing read in the handler or the functions it passes the value to",
+              "state": "not_read"
+            },
+            "responses": {
+              "items": [
+                {
+                  "content_type": null,
+                  "kind": "read_in_handler",
+                  "status": "204",
+                  "type": "null"
+                }
+              ],
+              "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
+              "state": "partial"
+            },
+            "security": {
+              "items": [],
+              "state": "not_read"
+            },
+            "security_schemes": []
+          },
+          "shares_code": {
+            "capped": false,
+            "depth": 6,
+            "entries": [],
+            "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+          },
+          "transport": "http"
+        }
+      ],
+      "summary": null,
+      "tool": "endpoint",
+      "unknowns": [
+        {
+          "kind": "shape_partial",
+          "row": "MC-12",
+          "text": "responses: statuses read from code; errors thrown by called functions, error middleware and unread calls may add others"
+        },
+        {
+          "kind": "shares_code_lower_bound",
+          "row": "MC-40",
+          "text": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "target": "GET /calc/{id}"
+      },
+      "name": "endpoint"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "error": {
+        "code": "not_found",
+        "message": "no endpoint matches \"GET /calc/{id}\" (an identity, a name or a qualified-name suffix at a name boundary, or 'METHOD /path' as served (any served path, scope production))"
+      },
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+      },
+      "omitted": [],
+      "page": null,
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "detail": "compact",
+        "limit": 50,
+        "scope": "production",
+        "target": "GET /calc/{id}"
+      },
+      "results": [],
+      "summary": null,
+      "tool": "endpoint",
+      "unknowns": [
+        {
+          "data": [
+            {
+              "area": "http_routes",
+              "framework": "Javalin",
+              "manifests": [
+                "kt/build.gradle.kts"
+              ],
+              "packages": [
+                "io.javalin:javalin"
+              ]
+            },
+            {
+              "area": "http_routes",
+              "framework": "Spring Web MVC",
+              "manifests": [
+                "shipping/pom.xml"
+              ],
+              "packages": [
+                "org.springframework.boot:spring-boot-starter-web"
+              ]
+            },
+            {
+              "area": "http_routes",
+              "framework": "Symfony",
+              "manifests": [
+                "ratings/composer.json"
+              ],
+              "packages": [
+                "symfony/http-kernel",
+                "symfony/routing"
+              ]
+            }
+          ],
+          "kind": "frameworks_not_read",
+          "row": "MC-48",
+          "text": "declared and not read: Javalin (kt/build.gradle.kts); Spring Web MVC (shipping/pom.xml); Symfony (ratings/composer.json); their endpoints are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
+        },
+        {
+          "data": [
+            {
+              "declarations_not_read": 1,
+              "forms": [
+                "version_catalog"
+              ],
+              "manifest": "kt/build.gradle.kts",
+              "reason": "read in part: 1 declaration not read (version catalog reference libs.x: 1); frameworks they declare are not listed"
+            }
+          ],
+          "kind": "manifest_read_in_part",
+          "row": "MC-48",
+          "text": "manifests read in part: kt/build.gradle.kts (read in part: 1 declaration not read (version catalog reference libs.x: 1); frameworks they declare are not listed); the frameworks their unread declarations name are not known, so this answer is not complete for their endpoints"
+        }
+      ]
+    },
+    "is_error": true
+  },
+  {
+    "call": {
+      "arguments": {
+        "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+      },
+      "name": "callers"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "claim:called by": "a stored call path leads from this node to the target",
+        "confidence:weakest_edge": "confidence = the lowest stored edge confidence on the shortest path; a fact path has none",
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path"
+      },
+      "omitted": [
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        },
+        {
+          "field": "via.evidence",
+          "how": "evidence spans past the first location: the source tool shows the lines"
+        },
+        {
+          "field": "via.type",
+          "how": "the record type (always edge)"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 2,
+        "total": 2
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "depth": 2,
+        "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+        "limit": 50,
+        "match": "identity",
+        "resolved": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+        "scope": "production",
+        "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+        "unknowns_cursor": "",
+        "unknowns_limit": 20
+      },
+      "results": [
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 1,
+          "end_line": 6,
+          "file": "web/src/flows.js",
+          "file_state": "unchanged",
+          "id": "client_call:web/src/flows.js#removeFlow.DELETE%20%27%2Fflows%2F7%27",
+          "kind": "client_call",
+          "line": 6,
+          "name": "DELETE '/flows/7'",
+          "provenance": "inferred",
+          "qualified_name": "removeFlow.DELETE '/flows/7'",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "web/src/flows.js",
+              "line": 6,
+              "provenance": "inferred",
+              "source": "client_call:web/src/flows.js#removeFlow.DELETE%20%27%2Fflows%2F7%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 2,
+          "end_line": 7,
+          "file": "web/src/flows.js",
+          "file_state": "unchanged",
+          "id": "function:web/src/flows.js#removeFlow",
+          "kind": "function",
+          "line": 5,
+          "name": "removeFlow",
+          "provenance": "inferred",
+          "qualified_name": "removeFlow",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "web/src/flows.js",
+              "line": 6,
+              "provenance": "inferred",
+              "source": "client_call:web/src/flows.js#removeFlow.DELETE%20%27%2Fflows%2F7%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+            },
+            {
+              "confidence": 1,
+              "edge": "contains",
+              "file": "web/src/flows.js",
+              "line": 6,
+              "provenance": "fact",
+              "source": "function:web/src/flows.js#removeFlow",
+              "target": "client_call:web/src/flows.js#removeFlow.DELETE%20%27%2Fflows%2F7%27"
+            }
+          ]
+        }
+      ],
+      "summary": null,
+      "tool": "callers",
+      "unknowns": [
+        {
+          "data": {
+            "nodes": [
+              "function:web/src/flows.js#removeFlow"
+            ],
+            "total": 1
+          },
+          "kind": "not_modelled_end",
+          "row": "MC-17",
+          "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+        },
+        {
+          "data": {
+            "ends": 2,
+            "how": "scope: with_documentation",
+            "results": 4
+          },
+          "kind": "documentation_scope_hidden",
+          "row": "MC-46",
+          "text": "4 results and 2 '? not modelled' ends in documentation examples not shown (production scope; the documentation scope rule): call again with scope with_documentation to include them, or documentation for them alone"
+        },
+        {
+          "data": {
+            "unfiltered": [
+              "bounds",
+              "possibly_missing_callers",
+              "near_miss",
+              "possible_caller"
+            ]
+          },
+          "kind": "test_scope_unfiltered",
+          "row": "MC-31",
+          "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "scope": "documentation",
+        "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+      },
+      "name": "callers"
+    },
+    "envelope": {
+      "assumptions": [
+        {
+          "id": "versioned_docs",
+          "row": "MC-14",
+          "text": "this call is in the documentation copy site/versioned_docs/version-1.0 for version 1.0 (Docusaurus versioned docs): it is matched against today's routes, which that version's server may not have had"
+        }
+      ],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "claim:called by": "a stored call path leads from this node to the target",
+        "confidence:weakest_edge": "confidence = the lowest stored edge confidence on the shortest path; a fact path has none",
+        "documentation_scope:documentation": "the item is a documentation example (row DS-M1): a call labelled documentation, or code in a file the documentation rule classifies; it shows how the API is used, it is not a production caller",
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path"
+      },
+      "omitted": [
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        },
+        {
+          "field": "via.evidence",
+          "how": "evidence spans past the first location: the source tool shows the lines"
+        },
+        {
+          "field": "via.type",
+          "how": "the record type (always edge)"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 4,
+        "total": 4
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "depth": 2,
+        "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+        "limit": 50,
+        "match": "identity",
+        "resolved": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+        "scope": "documentation",
+        "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+        "unknowns_cursor": "",
+        "unknowns_limit": 20
+      },
+      "results": [
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 1,
+          "documentation": true,
+          "end_line": 3,
+          "file": "docs/docs/api/delete-flow.js",
+          "file_state": "unchanged",
+          "id": "client_call:docs/docs/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+          "kind": "client_call",
+          "line": 3,
+          "name": "DELETE '/flows/42'",
+          "provenance": "inferred",
+          "qualified_name": "deleteFlow.DELETE '/flows/42'",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "docs/docs/api/delete-flow.js",
+              "line": 3,
+              "provenance": "inferred",
+              "source": "client_call:docs/docs/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 1,
+          "documentation": true,
+          "end_line": 3,
+          "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+          "file_state": "unchanged",
+          "id": "client_call:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+          "kind": "client_call",
+          "line": 3,
+          "name": "DELETE '/flows/42'",
+          "provenance": "inferred",
+          "qualified_name": "deleteFlow.DELETE '/flows/42'",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+              "line": 3,
+              "provenance": "inferred",
+              "source": "client_call:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+              "versioned_docs_assumptions": [
+                "versioned_docs"
+              ]
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 2,
+          "documentation": true,
+          "end_line": 4,
+          "file": "docs/docs/api/delete-flow.js",
+          "file_state": "unchanged",
+          "id": "function:docs/docs/api/delete-flow.js#deleteFlow",
+          "kind": "function",
+          "line": 2,
+          "name": "deleteFlow",
+          "provenance": "inferred",
+          "qualified_name": "deleteFlow",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "docs/docs/api/delete-flow.js",
+              "line": 3,
+              "provenance": "inferred",
+              "source": "client_call:docs/docs/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+            },
+            {
+              "confidence": 1,
+              "edge": "contains",
+              "file": "docs/docs/api/delete-flow.js",
+              "line": 3,
+              "provenance": "fact",
+              "source": "function:docs/docs/api/delete-flow.js#deleteFlow",
+              "target": "client_call:docs/docs/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 2,
+          "documentation": true,
+          "end_line": 4,
+          "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+          "file_state": "unchanged",
+          "id": "function:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow",
+          "kind": "function",
+          "line": 2,
+          "name": "deleteFlow",
+          "provenance": "inferred",
+          "qualified_name": "deleteFlow",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+              "line": 3,
+              "provenance": "inferred",
+              "source": "client_call:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+              "versioned_docs_assumptions": [
+                "versioned_docs"
+              ]
+            },
+            {
+              "confidence": 1,
+              "edge": "contains",
+              "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+              "line": 3,
+              "provenance": "fact",
+              "source": "function:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow",
+              "target": "client_call:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27"
+            }
+          ]
+        }
+      ],
+      "summary": null,
+      "tool": "callers",
+      "unknowns": [
+        {
+          "data": {
+            "nodes": [
+              "function:docs/docs/api/delete-flow.js#deleteFlow",
+              "function:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow"
+            ],
+            "total": 2
+          },
+          "kind": "not_modelled_end",
+          "row": "MC-17",
+          "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+        },
+        {
+          "kind": "documentation_scope",
+          "row": "MC-46",
+          "text": "documentation scope lists only the results in documentation examples (a call labelled documentation, or code in a file the documentation rule classifies: docs/, doc/, versioned_docs/version-*, website/docs/ and docs.include): they are examples of using the API, not production callers"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "scope": "all",
+        "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+      },
+      "name": "callers"
+    },
+    "envelope": {
+      "assumptions": [
+        {
+          "id": "versioned_docs",
+          "row": "MC-14",
+          "text": "this call is in the documentation copy site/versioned_docs/version-1.0 for version 1.0 (Docusaurus versioned docs): it is matched against today's routes, which that version's server may not have had"
+        }
+      ],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "claim:called by": "a stored call path leads from this node to the target",
+        "confidence:weakest_edge": "confidence = the lowest stored edge confidence on the shortest path; a fact path has none",
+        "documentation_scope:documentation": "the item is a documentation example (row DS-M1): a call labelled documentation, or code in a file the documentation rule classifies; it shows how the API is used, it is not a production caller",
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path"
+      },
+      "omitted": [
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        },
+        {
+          "field": "via.evidence",
+          "how": "evidence spans past the first location: the source tool shows the lines"
+        },
+        {
+          "field": "via.type",
+          "how": "the record type (always edge)"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 6,
+        "total": 6
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "depth": 2,
+        "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+        "limit": 50,
+        "match": "identity",
+        "resolved": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+        "scope": "all",
+        "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+        "unknowns_cursor": "",
+        "unknowns_limit": 20
+      },
+      "results": [
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 1,
+          "documentation": true,
+          "end_line": 3,
+          "file": "docs/docs/api/delete-flow.js",
+          "file_state": "unchanged",
+          "id": "client_call:docs/docs/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+          "kind": "client_call",
+          "line": 3,
+          "name": "DELETE '/flows/42'",
+          "provenance": "inferred",
+          "qualified_name": "deleteFlow.DELETE '/flows/42'",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "docs/docs/api/delete-flow.js",
+              "line": 3,
+              "provenance": "inferred",
+              "source": "client_call:docs/docs/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 1,
+          "documentation": true,
+          "end_line": 3,
+          "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+          "file_state": "unchanged",
+          "id": "client_call:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+          "kind": "client_call",
+          "line": 3,
+          "name": "DELETE '/flows/42'",
+          "provenance": "inferred",
+          "qualified_name": "deleteFlow.DELETE '/flows/42'",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+              "line": 3,
+              "provenance": "inferred",
+              "source": "client_call:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+              "versioned_docs_assumptions": [
+                "versioned_docs"
+              ]
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 1,
+          "end_line": 6,
+          "file": "web/src/flows.js",
+          "file_state": "unchanged",
+          "id": "client_call:web/src/flows.js#removeFlow.DELETE%20%27%2Fflows%2F7%27",
+          "kind": "client_call",
+          "line": 6,
+          "name": "DELETE '/flows/7'",
+          "provenance": "inferred",
+          "qualified_name": "removeFlow.DELETE '/flows/7'",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "web/src/flows.js",
+              "line": 6,
+              "provenance": "inferred",
+              "source": "client_call:web/src/flows.js#removeFlow.DELETE%20%27%2Fflows%2F7%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 2,
+          "documentation": true,
+          "end_line": 4,
+          "file": "docs/docs/api/delete-flow.js",
+          "file_state": "unchanged",
+          "id": "function:docs/docs/api/delete-flow.js#deleteFlow",
+          "kind": "function",
+          "line": 2,
+          "name": "deleteFlow",
+          "provenance": "inferred",
+          "qualified_name": "deleteFlow",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "docs/docs/api/delete-flow.js",
+              "line": 3,
+              "provenance": "inferred",
+              "source": "client_call:docs/docs/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+            },
+            {
+              "confidence": 1,
+              "edge": "contains",
+              "file": "docs/docs/api/delete-flow.js",
+              "line": 3,
+              "provenance": "fact",
+              "source": "function:docs/docs/api/delete-flow.js#deleteFlow",
+              "target": "client_call:docs/docs/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 2,
+          "documentation": true,
+          "end_line": 4,
+          "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+          "file_state": "unchanged",
+          "id": "function:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow",
+          "kind": "function",
+          "line": 2,
+          "name": "deleteFlow",
+          "provenance": "inferred",
+          "qualified_name": "deleteFlow",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+              "line": 3,
+              "provenance": "inferred",
+              "source": "client_call:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+              "versioned_docs_assumptions": [
+                "versioned_docs"
+              ]
+            },
+            {
+              "confidence": 1,
+              "edge": "contains",
+              "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+              "line": 3,
+              "provenance": "fact",
+              "source": "function:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow",
+              "target": "client_call:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 2,
+          "end_line": 7,
+          "file": "web/src/flows.js",
+          "file_state": "unchanged",
+          "id": "function:web/src/flows.js#removeFlow",
+          "kind": "function",
+          "line": 5,
+          "name": "removeFlow",
+          "provenance": "inferred",
+          "qualified_name": "removeFlow",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "web/src/flows.js",
+              "line": 6,
+              "provenance": "inferred",
+              "source": "client_call:web/src/flows.js#removeFlow.DELETE%20%27%2Fflows%2F7%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+            },
+            {
+              "confidence": 1,
+              "edge": "contains",
+              "file": "web/src/flows.js",
+              "line": 6,
+              "provenance": "fact",
+              "source": "function:web/src/flows.js#removeFlow",
+              "target": "client_call:web/src/flows.js#removeFlow.DELETE%20%27%2Fflows%2F7%27"
+            }
+          ]
+        }
+      ],
+      "summary": null,
+      "tool": "callers",
+      "unknowns": [
+        {
+          "data": {
+            "nodes": [
+              "function:docs/docs/api/delete-flow.js#deleteFlow",
+              "function:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow",
+              "function:web/src/flows.js#removeFlow"
+            ],
+            "total": 3
+          },
+          "kind": "not_modelled_end",
+          "row": "MC-17",
+          "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "scope": "with_documentation",
+        "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+      },
+      "name": "callers"
+    },
+    "envelope": {
+      "assumptions": [
+        {
+          "id": "versioned_docs",
+          "row": "MC-14",
+          "text": "this call is in the documentation copy site/versioned_docs/version-1.0 for version 1.0 (Docusaurus versioned docs): it is matched against today's routes, which that version's server may not have had"
+        }
+      ],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "claim:called by": "a stored call path leads from this node to the target",
+        "confidence:weakest_edge": "confidence = the lowest stored edge confidence on the shortest path; a fact path has none",
+        "documentation_scope:documentation": "the item is a documentation example (row DS-M1): a call labelled documentation, or code in a file the documentation rule classifies; it shows how the API is used, it is not a production caller",
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path"
+      },
+      "omitted": [
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        },
+        {
+          "field": "via.evidence",
+          "how": "evidence spans past the first location: the source tool shows the lines"
+        },
+        {
+          "field": "via.type",
+          "how": "the record type (always edge)"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 6,
+        "total": 6
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "depth": 2,
+        "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+        "limit": 50,
+        "match": "identity",
+        "resolved": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+        "scope": "with_documentation",
+        "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+        "unknowns_cursor": "",
+        "unknowns_limit": 20
+      },
+      "results": [
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 1,
+          "documentation": true,
+          "end_line": 3,
+          "file": "docs/docs/api/delete-flow.js",
+          "file_state": "unchanged",
+          "id": "client_call:docs/docs/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+          "kind": "client_call",
+          "line": 3,
+          "name": "DELETE '/flows/42'",
+          "provenance": "inferred",
+          "qualified_name": "deleteFlow.DELETE '/flows/42'",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "docs/docs/api/delete-flow.js",
+              "line": 3,
+              "provenance": "inferred",
+              "source": "client_call:docs/docs/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 1,
+          "documentation": true,
+          "end_line": 3,
+          "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+          "file_state": "unchanged",
+          "id": "client_call:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+          "kind": "client_call",
+          "line": 3,
+          "name": "DELETE '/flows/42'",
+          "provenance": "inferred",
+          "qualified_name": "deleteFlow.DELETE '/flows/42'",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+              "line": 3,
+              "provenance": "inferred",
+              "source": "client_call:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+              "versioned_docs_assumptions": [
+                "versioned_docs"
+              ]
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 1,
+          "end_line": 6,
+          "file": "web/src/flows.js",
+          "file_state": "unchanged",
+          "id": "client_call:web/src/flows.js#removeFlow.DELETE%20%27%2Fflows%2F7%27",
+          "kind": "client_call",
+          "line": 6,
+          "name": "DELETE '/flows/7'",
+          "provenance": "inferred",
+          "qualified_name": "removeFlow.DELETE '/flows/7'",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "web/src/flows.js",
+              "line": 6,
+              "provenance": "inferred",
+              "source": "client_call:web/src/flows.js#removeFlow.DELETE%20%27%2Fflows%2F7%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 2,
+          "documentation": true,
+          "end_line": 4,
+          "file": "docs/docs/api/delete-flow.js",
+          "file_state": "unchanged",
+          "id": "function:docs/docs/api/delete-flow.js#deleteFlow",
+          "kind": "function",
+          "line": 2,
+          "name": "deleteFlow",
+          "provenance": "inferred",
+          "qualified_name": "deleteFlow",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "docs/docs/api/delete-flow.js",
+              "line": 3,
+              "provenance": "inferred",
+              "source": "client_call:docs/docs/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+            },
+            {
+              "confidence": 1,
+              "edge": "contains",
+              "file": "docs/docs/api/delete-flow.js",
+              "line": 3,
+              "provenance": "fact",
+              "source": "function:docs/docs/api/delete-flow.js#deleteFlow",
+              "target": "client_call:docs/docs/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 2,
+          "documentation": true,
+          "end_line": 4,
+          "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+          "file_state": "unchanged",
+          "id": "function:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow",
+          "kind": "function",
+          "line": 2,
+          "name": "deleteFlow",
+          "provenance": "inferred",
+          "qualified_name": "deleteFlow",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+              "line": 3,
+              "provenance": "inferred",
+              "source": "client_call:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+              "versioned_docs_assumptions": [
+                "versioned_docs"
+              ]
+            },
+            {
+              "confidence": 1,
+              "edge": "contains",
+              "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+              "line": 3,
+              "provenance": "fact",
+              "source": "function:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow",
+              "target": "client_call:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 2,
+          "end_line": 7,
+          "file": "web/src/flows.js",
+          "file_state": "unchanged",
+          "id": "function:web/src/flows.js#removeFlow",
+          "kind": "function",
+          "line": 5,
+          "name": "removeFlow",
+          "provenance": "inferred",
+          "qualified_name": "removeFlow",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "web/src/flows.js",
+              "line": 6,
+              "provenance": "inferred",
+              "source": "client_call:web/src/flows.js#removeFlow.DELETE%20%27%2Fflows%2F7%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+            },
+            {
+              "confidence": 1,
+              "edge": "contains",
+              "file": "web/src/flows.js",
+              "line": 6,
+              "provenance": "fact",
+              "source": "function:web/src/flows.js#removeFlow",
+              "target": "client_call:web/src/flows.js#removeFlow.DELETE%20%27%2Fflows%2F7%27"
+            }
+          ]
+        }
+      ],
+      "summary": null,
+      "tool": "callers",
+      "unknowns": [
+        {
+          "data": {
+            "nodes": [
+              "function:docs/docs/api/delete-flow.js#deleteFlow",
+              "function:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow",
+              "function:web/src/flows.js#removeFlow"
+            ],
+            "total": 3
+          },
+          "kind": "not_modelled_end",
+          "row": "MC-17",
+          "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+        },
+        {
+          "data": {
+            "unfiltered": [
+              "bounds",
+              "possibly_missing_callers",
+              "near_miss",
+              "possible_caller"
+            ]
+          },
+          "kind": "test_scope_unfiltered",
+          "row": "MC-31",
+          "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "scope": "with_documentation",
+        "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+      },
+      "name": "endpoint"
+    },
+    "envelope": {
+      "assumptions": [
+        {
+          "id": "versioned_docs",
+          "row": "MC-12",
+          "text": "this call is in the documentation copy site/versioned_docs/version-1.0 for version 1.0 (Docusaurus versioned docs): it is matched against today's routes, which that version's server may not have had"
+        }
+      ],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "claim:calls this route": "a stored calls_route edge links this call to the route",
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "handler:resolved": "the route's handler is a stored function",
+        "item_kind:fact": "a typed declaration the framework enforces at run time",
+        "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+        "match:exact": "the call's composed URL path equals the route path",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "provenance:fact": "a stored fact: every edge of the path was read from the code",
+        "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
+        "shape:complete": "every item is known (declared by the framework or a committed spec)",
+        "shape:not_read": "this part of the request or response was not read: no claim either way",
+        "shape:partial": "the items listed are facts; others may exist"
+      },
+      "omitted": [
+        {
+          "field": "ide",
+          "how": "editor links: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        },
+        {
+          "field": "shape items' provenance (rule, file, line, call chain)",
+          "how": "call endpoint with detail full"
+        },
+        {
+          "field": "shape.*.evidence",
+          "how": "the declaration that proves provably_none or complete: call endpoint with detail full"
+        },
+        {
+          "field": "shape.follow.chains",
+          "how": "each followed chain with its steps and stop site: call endpoint with detail full"
+        },
+        {
+          "field": "shape_links",
+          "how": "editor links of shape items: the source tool shows the lines"
+        }
+      ],
+      "page": {
+        "list": "results[0].callers",
+        "more": 0,
+        "returned": 3,
+        "total": 3
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "depth": 6,
+        "detail": "compact",
+        "limit": 50,
+        "match": "identity",
+        "resolved": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+        "scope": "with_documentation",
+        "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+      },
+      "results": [
+        {
+          "callers": [
+            {
+              "claim": "calls this route",
+              "edges": [
+                {
+                  "confidence": 0.9,
+                  "kind": "calls_route",
+                  "match": "exact",
+                  "provenance": "inferred"
+                }
+              ],
+              "end_line": 3,
+              "file": "docs/docs/api/delete-flow.js",
+              "file_state": "unchanged",
+              "id": "client_call:docs/docs/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+              "kind": "client_call",
+              "line": 3,
+              "name": "DELETE '/flows/42'",
+              "owner": {
+                "id": "function:docs/docs/api/delete-flow.js#deleteFlow",
+                "kind": "function",
+                "qualified_name": "deleteFlow"
+              },
+              "qualified_name": "deleteFlow.DELETE '/flows/42'",
+              "reasons": [],
+              "source_root": "docs"
+            },
+            {
+              "claim": "calls this route",
+              "edges": [
+                {
+                  "confidence": 0.9,
+                  "kind": "calls_route",
+                  "match": "exact",
+                  "provenance": "inferred"
+                }
+              ],
+              "end_line": 3,
+              "file": "site/versioned_docs/version-1.0/api/delete-flow.js",
+              "file_state": "unchanged",
+              "id": "client_call:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow.DELETE%20%27%2Fflows%2F42%27",
+              "kind": "client_call",
+              "line": 3,
+              "name": "DELETE '/flows/42'",
+              "owner": {
+                "id": "function:site/versioned_docs/version-1.0/api/delete-flow.js#deleteFlow",
+                "kind": "function",
+                "qualified_name": "deleteFlow"
+              },
+              "qualified_name": "deleteFlow.DELETE '/flows/42'",
+              "reasons": [
+                {
+                  "code": "versioned_docs_assumed",
+                  "detail": "versioned_docs",
+                  "text": "Assumption: this call is in the documentation copy site/versioned_docs/version-1.0 for version 1.0 (Docusaurus versioned docs): it is matched against today's routes, which that version's server may not have had"
+                }
+              ],
+              "source_root": "site",
+              "versioned_docs_assumptions": [
+                "versioned_docs"
+              ]
+            },
+            {
+              "claim": "calls this route",
+              "edges": [
+                {
+                  "confidence": 0.9,
+                  "kind": "calls_route",
+                  "match": "exact",
+                  "provenance": "inferred"
+                }
+              ],
+              "end_line": 6,
+              "file": "web/src/flows.js",
+              "file_state": "unchanged",
+              "id": "client_call:web/src/flows.js#removeFlow.DELETE%20%27%2Fflows%2F7%27",
+              "kind": "client_call",
+              "line": 6,
+              "name": "DELETE '/flows/7'",
+              "owner": {
+                "id": "function:web/src/flows.js#removeFlow",
+                "kind": "function",
+                "qualified_name": "removeFlow"
+              },
+              "qualified_name": "removeFlow.DELETE '/flows/7'",
+              "reasons": [],
+              "source_root": "web"
+            }
+          ],
+          "callers_precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "end_line": 18,
+          "file": "api/server.js",
+          "file_state": "unchanged",
+          "framework": "express",
+          "handler": {
+            "edge": {
+              "confidence": 1,
+              "kind": "exposes_route",
+              "provenance": "fact"
+            },
+            "expression": null,
+            "node": {
+              "end_line": 11,
+              "file": "api/server.js",
+              "file_state": "unchanged",
+              "id": "function:api/server.js#deleteFlow",
+              "kind": "function",
+              "line": 9,
+              "name": "deleteFlow",
+              "qualified_name": "deleteFlow"
+            },
+            "state": "resolved"
+          },
+          "id": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+          "kind": "route",
+          "line": 18,
+          "method": "DELETE",
+          "model_tables": [],
+          "name": "DELETE /flows/:id",
+          "near_misses": [],
+          "near_misses_incomplete": 0,
+          "openapi": {
+            "operations": [],
+            "specs": 0
+          },
+          "pattern": "/flows/:id",
+          "precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "qualified_name": "DELETE /flows/:id",
+          "served_paths": [
+            {
+              "path": "/flows/{id}",
+              "scope": "production"
+            }
+          ],
+          "shape": {
+            "body": {
+              "items": [],
+              "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+              "state": "not_read"
+            },
+            "cookie": {
+              "items": [],
+              "reason": "nothing read in the handler or the functions it passes the value to",
+              "state": "not_read"
+            },
+            "follow": {
+              "chains": 5,
+              "depth_limit": 6,
+              "stops": {
+                "ended": 5
+              }
+            },
+            "header": {
+              "items": [],
+              "reason": "nothing read in the handler or the functions it passes the value to",
+              "state": "not_read"
+            },
+            "models": [],
+            "path": {
+              "items": [
+                {
+                  "access": "declared",
+                  "kind": "fact",
+                  "name": "id",
+                  "presence": "required",
+                  "type": "string"
+                }
+              ],
+              "state": "complete"
+            },
+            "query": {
+              "items": [],
+              "reason": "nothing read in the handler or the functions it passes the value to",
+              "state": "not_read"
+            },
+            "responses": {
+              "items": [
+                {
+                  "content_type": null,
+                  "kind": "read_in_handler",
+                  "status": "204",
+                  "type": "null"
+                }
+              ],
+              "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
+              "state": "partial"
+            },
+            "security": {
+              "items": [],
+              "state": "not_read"
+            },
+            "security_schemes": []
+          },
+          "shares_code": {
+            "capped": false,
+            "depth": 6,
+            "entries": [],
+            "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+          },
+          "transport": "http"
+        }
+      ],
+      "summary": null,
+      "tool": "endpoint",
+      "unknowns": [
+        {
+          "kind": "shape_partial",
+          "row": "MC-12",
+          "text": "responses: statuses read from code; errors thrown by called functions, error middleware and unread calls may add others"
+        },
+        {
+          "kind": "shares_code_lower_bound",
+          "row": "MC-40",
+          "text": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "scope": "test",
+        "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+      },
+      "name": "callers"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "error": {
+        "code": "bad_request",
+        "message": "scope must be production, with_documentation, documentation or all, not \"test\""
+      },
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+      },
+      "omitted": [],
+      "page": null,
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "depth": 1,
+        "limit": 50,
+        "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+        "unknowns_cursor": "",
+        "unknowns_limit": 20
+      },
+      "results": [],
+      "summary": null,
+      "tool": "callers",
+      "unknowns": []
+    },
+    "is_error": true
+  },
+  {
+    "call": {
+      "arguments": {
+        "depth": 2,
+        "target": "function:api/server.js#deleteFlow"
+      },
+      "name": "impact"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [
+        {
+          "beyond": 3,
+          "cap": "depth",
+          "limit": 2,
+          "row": "MC-3",
+          "step": 3,
+          "text": "depth cap reached (2): 3 beyond step 2; call again with a larger depth (at most 10) to see them"
+        }
+      ],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "bound:depth": "the walk stopped at the depth cap: nodes lie beyond",
+        "claim:depends on": "every edge of the path to the target is a stored fact",
+        "claim:may depend on": "the path to the target has an inferred edge",
+        "confidence:weakest_edge": "confidence = the lowest stored edge confidence on the shortest path; a fact path has none",
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "provenance:fact": "a stored fact: every edge of the path was read from the code",
+        "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path"
+      },
+      "omitted": [
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        },
+        {
+          "field": "via.evidence",
+          "how": "evidence spans past the first location: the source tool shows the lines"
+        },
+        {
+          "field": "via.type",
+          "how": "the record type (always edge)"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 2,
+        "total": 2
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "depth": 2,
+        "limit": 50,
+        "match": "identity",
+        "resolved": "function:api/server.js#deleteFlow",
+        "scope": "production",
+        "target": "function:api/server.js#deleteFlow",
+        "unknowns_cursor": "",
+        "unknowns_limit": 20
+      },
+      "results": [
+        {
+          "claim": "depends on",
+          "distance": 1,
+          "end_line": 18,
+          "file": "api/server.js",
+          "file_state": "unchanged",
+          "id": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
+          "kind": "route",
+          "line": 18,
+          "name": "DELETE /flows/:id",
+          "provenance": "fact",
+          "qualified_name": "DELETE /flows/:id",
+          "via": [
+            {
+              "confidence": 1,
+              "edge": "exposes_route",
+              "file": "api/server.js",
+              "line": 18,
+              "provenance": "fact",
+              "source": "function:api/server.js#deleteFlow",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+            }
+          ]
+        },
+        {
+          "claim": "may depend on",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 2,
+          "end_line": 6,
+          "file": "web/src/flows.js",
+          "file_state": "unchanged",
+          "id": "client_call:web/src/flows.js#removeFlow.DELETE%20%27%2Fflows%2F7%27",
+          "kind": "client_call",
+          "line": 6,
+          "name": "DELETE '/flows/7'",
+          "provenance": "inferred",
+          "qualified_name": "removeFlow.DELETE '/flows/7'",
+          "via": [
+            {
+              "confidence": 1,
+              "edge": "exposes_route",
+              "file": "api/server.js",
+              "line": 18,
+              "provenance": "fact",
+              "source": "function:api/server.js#deleteFlow",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+            },
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "web/src/flows.js",
+              "line": 6,
+              "provenance": "inferred",
+              "source": "client_call:web/src/flows.js#removeFlow.DELETE%20%27%2Fflows%2F7%27",
+              "target": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid"
+            }
+          ]
+        }
+      ],
+      "summary": null,
+      "tool": "impact",
+      "unknowns": [
+        {
+          "data": {
+            "call_sites": {
+              "items": [],
+              "total": 0
+            },
+            "count": 0
+          },
+          "kind": "possibly_missing_callers",
+          "row": "MC-16",
+          "text": "no unresolved call site names a reached function (name-matched blind spots; calls the indexer did not record are not covered)"
+        },
+        {
+          "kind": "unknown_calls_in_result_files",
+          "row": "MC-16",
+          "text": "3 unresolved call sites in the files of these results; none names a reached function"
+        },
+        {
+          "data": {
+            "ends": 0,
+            "how": "scope: with_documentation",
+            "results": 2
+          },
+          "kind": "documentation_scope_hidden",
+          "row": "MC-46",
+          "text": "2 results and 0 '? not modelled' ends in documentation examples not shown (production scope; the documentation scope rule): call again with scope with_documentation to include them, or documentation for them alone"
+        },
+        {
+          "data": {
+            "unfiltered": [
+              "bounds",
+              "possibly_missing_callers",
+              "near_miss",
+              "possible_caller"
+            ]
+          },
+          "kind": "test_scope_unfiltered",
+          "row": "MC-31",
+          "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "target": "route:api/server.js#GET%20%2Fflows%2F%3Aid"
+      },
+      "name": "callers"
+    },
+    "envelope": {
+      "assumptions": [
+        {
+          "id": "origin_assumed",
+          "row": "MC-14",
+          "text": "origin http://api:3000 assumed to be this repository's server"
+        }
+      ],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "claim:called by": "a stored call path leads from this node to the target",
+        "confidence:weakest_edge": "confidence = the lowest stored edge confidence on the shortest path; a fact path has none",
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path"
+      },
+      "omitted": [
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        },
+        {
+          "field": "via.evidence",
+          "how": "evidence spans past the first location: the source tool shows the lines"
+        },
+        {
+          "field": "via.type",
+          "how": "the record type (always edge)"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 6,
+        "total": 6
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "depth": 2,
+        "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+        "limit": 50,
+        "match": "identity",
+        "resolved": "route:api/server.js#GET%20%2Fflows%2F%3Aid",
+        "scope": "production",
+        "target": "route:api/server.js#GET%20%2Fflows%2F%3Aid",
+        "unknowns_cursor": "",
+        "unknowns_limit": 20
+      },
+      "results": [
+        {
+          "claim": "called by",
+          "confidence": 0.7,
+          "confidence_rule": "weakest_edge",
+          "distance": 1,
+          "end_line": 8,
+          "file": "docs/server/index.js",
+          "file_state": "unchanged",
+          "id": "client_call:docs/server/index.js#getDocument.GET%20%60http%3A%2F%2Fapi%3A3000%2Fflows%2F%24%7Breq.params.id%7D%60",
+          "kind": "client_call",
+          "line": 8,
+          "name": "GET `http://api:3000/flows/${req.params.id}`",
+          "origin_assumptions": [
+            "origin http://api:3000 assumed to be this repository's server"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "getDocument.GET `http://api:3000/flows/${req.params.id}`",
+          "via": [
+            {
+              "confidence": 0.7,
+              "edge": "calls_route",
+              "file": "docs/server/index.js",
+              "line": 8,
+              "origin_assumptions": [
+                "origin http://api:3000 assumed to be this repository's server"
+              ],
+              "provenance": "inferred",
+              "source": "client_call:docs/server/index.js#getDocument.GET%20%60http%3A%2F%2Fapi%3A3000%2Fflows%2F%24%7Breq.params.id%7D%60",
+              "target": "route:api/server.js#GET%20%2Fflows%2F%3Aid"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 1,
+          "end_line": 5,
+          "file": "docs/worker/sync.js",
+          "file_state": "unchanged",
+          "id": "client_call:docs/worker/sync.js#syncFlow.GET%20%27%2Fflows%2F7%27",
+          "kind": "client_call",
+          "line": 5,
+          "name": "GET '/flows/7'",
+          "provenance": "inferred",
+          "qualified_name": "syncFlow.GET '/flows/7'",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "docs/worker/sync.js",
+              "line": 5,
+              "provenance": "inferred",
+              "source": "client_call:docs/worker/sync.js#syncFlow.GET%20%27%2Fflows%2F7%27",
+              "target": "route:api/server.js#GET%20%2Fflows%2F%3Aid"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 1,
+          "end_line": 2,
+          "file": "web/src/flows.js",
+          "file_state": "unchanged",
+          "id": "client_call:web/src/flows.js#loadFlow.GET%20%27%2Fflows%2F7%27",
+          "kind": "client_call",
+          "line": 2,
+          "name": "GET '/flows/7'",
+          "provenance": "inferred",
+          "qualified_name": "loadFlow.GET '/flows/7'",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "web/src/flows.js",
+              "line": 2,
+              "provenance": "inferred",
+              "source": "client_call:web/src/flows.js#loadFlow.GET%20%27%2Fflows%2F7%27",
+              "target": "route:api/server.js#GET%20%2Fflows%2F%3Aid"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.7,
+          "confidence_rule": "weakest_edge",
+          "distance": 2,
+          "end_line": 10,
+          "file": "docs/server/index.js",
+          "file_state": "unchanged",
+          "id": "function:docs/server/index.js#getDocument",
+          "kind": "function",
+          "line": 7,
+          "name": "getDocument",
+          "origin_assumptions": [
+            "origin http://api:3000 assumed to be this repository's server"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "getDocument",
+          "via": [
+            {
+              "confidence": 0.7,
+              "edge": "calls_route",
+              "file": "docs/server/index.js",
+              "line": 8,
+              "origin_assumptions": [
+                "origin http://api:3000 assumed to be this repository's server"
+              ],
+              "provenance": "inferred",
+              "source": "client_call:docs/server/index.js#getDocument.GET%20%60http%3A%2F%2Fapi%3A3000%2Fflows%2F%24%7Breq.params.id%7D%60",
+              "target": "route:api/server.js#GET%20%2Fflows%2F%3Aid"
+            },
+            {
+              "confidence": 1,
+              "edge": "contains",
+              "file": "docs/server/index.js",
+              "line": 8,
+              "provenance": "fact",
+              "source": "function:docs/server/index.js#getDocument",
+              "target": "client_call:docs/server/index.js#getDocument.GET%20%60http%3A%2F%2Fapi%3A3000%2Fflows%2F%24%7Breq.params.id%7D%60"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 2,
+          "end_line": 6,
+          "file": "docs/worker/sync.js",
+          "file_state": "unchanged",
+          "id": "function:docs/worker/sync.js#syncFlow",
+          "kind": "function",
+          "line": 4,
+          "name": "syncFlow",
+          "provenance": "inferred",
+          "qualified_name": "syncFlow",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "docs/worker/sync.js",
+              "line": 5,
+              "provenance": "inferred",
+              "source": "client_call:docs/worker/sync.js#syncFlow.GET%20%27%2Fflows%2F7%27",
+              "target": "route:api/server.js#GET%20%2Fflows%2F%3Aid"
+            },
+            {
+              "confidence": 1,
+              "edge": "contains",
+              "file": "docs/worker/sync.js",
+              "line": 5,
+              "provenance": "fact",
+              "source": "function:docs/worker/sync.js#syncFlow",
+              "target": "client_call:docs/worker/sync.js#syncFlow.GET%20%27%2Fflows%2F7%27"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.9,
+          "confidence_rule": "weakest_edge",
+          "distance": 2,
+          "end_line": 3,
+          "file": "web/src/flows.js",
+          "file_state": "unchanged",
+          "id": "function:web/src/flows.js#loadFlow",
+          "kind": "function",
+          "line": 1,
+          "name": "loadFlow",
+          "provenance": "inferred",
+          "qualified_name": "loadFlow",
+          "via": [
+            {
+              "confidence": 0.9,
+              "edge": "calls_route",
+              "file": "web/src/flows.js",
+              "line": 2,
+              "provenance": "inferred",
+              "source": "client_call:web/src/flows.js#loadFlow.GET%20%27%2Fflows%2F7%27",
+              "target": "route:api/server.js#GET%20%2Fflows%2F%3Aid"
+            },
+            {
+              "confidence": 1,
+              "edge": "contains",
+              "file": "web/src/flows.js",
+              "line": 2,
+              "provenance": "fact",
+              "source": "function:web/src/flows.js#loadFlow",
+              "target": "client_call:web/src/flows.js#loadFlow.GET%20%27%2Fflows%2F7%27"
+            }
+          ]
+        }
+      ],
+      "summary": null,
+      "tool": "callers",
+      "unknowns": [
+        {
+          "data": {
+            "nodes": [
+              "function:docs/server/index.js#getDocument",
+              "function:docs/worker/sync.js#syncFlow",
+              "function:web/src/flows.js#loadFlow"
+            ],
+            "total": 3
+          },
+          "kind": "not_modelled_end",
+          "row": "MC-17",
+          "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+        },
+        {
+          "data": {
+            "ends": 0,
+            "how": "scope: with_documentation",
+            "results": 2
+          },
+          "kind": "documentation_scope_hidden",
+          "row": "MC-46",
+          "text": "2 results and 0 '? not modelled' ends in documentation examples not shown (production scope; the documentation scope rule): call again with scope with_documentation to include them, or documentation for them alone"
+        },
+        {
+          "data": {
+            "unfiltered": [
+              "bounds",
+              "possibly_missing_callers",
+              "near_miss",
+              "possible_caller"
+            ]
+          },
+          "kind": "test_scope_unfiltered",
+          "row": "MC-31",
+          "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {},
+      "name": "unresolved"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "call_status:unplaced": "not modelled by the MCP server (row MC-D): passed on as served, with no meaning claimed",
+        "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+      },
+      "omitted": [
+        {
+          "field": "calls end_line, source_root and an unchanged file_state",
+          "how": "the find tool with the call's identity"
+        },
+        {
+          "field": "calls.owner kind and qualified name",
+          "how": "both are in the owner's identity"
+        },
+        {
+          "field": "calls.qualified_name (owner name and call name)",
+          "how": "it is the owner's name and the call's name"
+        },
+        {
+          "field": "endpoints_no_caller.caller_count",
+          "how": "always 0 here (that is why the row is listed)"
+        },
+        {
+          "field": "endpoints_no_caller.documented",
+          "how": "the endpoints tool lists the row with detail full"
+        },
+        {
+          "field": "endpoints_no_caller.framework",
+          "how": "the endpoints tool lists the row with detail full"
+        },
+        {
+          "field": "endpoints_no_caller.path_count",
+          "how": "the endpoints tool lists the row with detail full"
+        },
+        {
+          "field": "endpoints_no_caller.pattern",
+          "how": "the endpoints tool lists the row with detail full"
+        },
+        {
+          "field": "endpoints_no_caller.scope",
+          "how": "the endpoints tool lists the row with detail full"
+        },
+        {
+          "field": "endpoints_no_caller.shape",
+          "how": "the endpoint tool shows the route's shape"
+        },
+        {
+          "field": "ide",
+          "how": "editor links: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 5,
+        "total": 5
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "file": "",
+        "limit": 50,
+        "scope": "production",
+        "status": "unplaced",
+        "transport": "http"
+      },
+      "results": [
+        {
+          "base": "none",
+          "entry": "unlinked_call",
+          "file": "doc/tools/preview.js",
+          "id": "client_call:doc/tools/preview.js#preview.GET%20%27%2Fflows%2F7%27",
+          "kind": "client_call",
+          "library": "fetch",
+          "line": 8,
+          "method": "GET",
+          "name": "GET '/flows/7'",
+          "owner": "function:doc/tools/preview.js#preview",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": null,
+              "resolution": "literal",
+              "status": "unplaced",
+              "template": "/flows/7"
+            }
+          ],
+          "reasons": [
+            {
+              "code": "status_unknown",
+              "detail": "unplaced",
+              "text": "Status \"unplaced\" is not known to this Graphvein version"
+            }
+          ],
+          "status": "unplaced",
+          "targets": [],
+          "url_expression": "'/flows/7'"
+        },
+        {
+          "claim": "no stored caller",
+          "entry": "endpoint_no_stored_caller",
+          "file": "docs/server/index.js",
+          "flags": [],
+          "id": "route:docs/server/index.js#GET%20%2Fdocuments%2F%3Aid",
+          "line": 12,
+          "method": "GET",
+          "name": "GET /documents/:id",
+          "path": "/documents/{id}"
+        },
+        {
+          "claim": "no stored caller in this scope; called by 1 documentation examples (scope with_documentation includes them)",
+          "documentation_caller_count": 1,
+          "entry": "endpoint_no_stored_caller",
+          "file": "api/server.js",
+          "flags": [],
+          "id": "route:api/server.js#GET%20%2Fexport",
+          "line": 20,
+          "method": "GET",
+          "name": "GET /export",
+          "path": "/export"
+        },
+        {
+          "claim": "no stored caller in this scope; called by 1 documentation examples (scope with_documentation includes them)",
+          "documentation_caller_count": 1,
+          "entry": "endpoint_no_stored_caller",
+          "file": "api/server.js",
+          "flags": [],
+          "id": "route:api/server.js#GET%20%2Fhealth",
+          "line": 19,
+          "method": "GET",
+          "name": "GET /health",
+          "path": "/health"
+        },
+        {
+          "claim": "no stored caller",
+          "entry": "endpoint_no_stored_caller",
+          "file": "doc/tools/preview.js",
+          "flags": [],
+          "id": "route:doc/tools/preview.js#GET%20%2Fpreview",
+          "line": 12,
+          "method": "GET",
+          "name": "GET /preview",
+          "path": "/preview"
+        }
+      ],
+      "summary": {
+        "callers_precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "calls": {
+          "by_status": {
+            "linked": 4,
+            "unplaced": 1
+          },
+          "edges_from_unlinked": 0,
+          "linked_without_edge": 0,
+          "total": 5,
+          "unknown_scope": 0
+        },
+        "documentation_left_out": {
+          "called_only_by_documentation": 2,
+          "calls": 6,
+          "how": "scope=with_documentation"
+        },
+        "endpoint_count": 6,
+        "never_called": 4,
+        "precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "transport": "http"
+      },
+      "tool": "unresolved",
+      "unknowns": [
+        {
+          "data": {
+            "called_only_by_documentation": 2,
+            "calls": 6,
+            "how": "scope: with_documentation"
+          },
+          "kind": "documentation_scope_hidden",
+          "row": "MC-46",
+          "text": "6 calls in documentation examples not counted (production scope); 2 endpoints whose only stored callers are such examples count as without a stored caller: call again with scope with_documentation to include them"
+        },
+        {
+          "data": "unplaced",
+          "kind": "not_modelled_by_mcp",
+          "row": "MC-D",
+          "text": "field label call_status:unplaced is not modelled by the MCP server; its value is passed on as served, with no claim"
+        },
+        {
+          "data": "javascript",
+          "kind": "not_modelled_by_mcp",
+          "row": "MC-D",
+          "text": "field calls.attributes.language is not modelled by the MCP server; its value is passed on as served, with no claim"
+        },
+        {
+          "data": "route_file",
+          "kind": "not_modelled_by_mcp",
+          "row": "MC-D",
+          "text": "field calls.attributes.server_side is not modelled by the MCP server; its value is passed on as served, with no claim"
+        },
+        {
+          "data": {
+            "reason": "relative_url_without_base",
+            "row": "SI-6"
+          },
+          "kind": "not_modelled_by_mcp",
+          "row": "MC-D",
+          "text": "field calls.attributes.service_identity is not modelled by the MCP server; its value is passed on as served, with no claim"
+        },
+        {
+          "data": "route:api/server.js#GET%20%2Fflows%2F%3Aid",
+          "kind": "not_modelled_by_mcp",
+          "row": "MC-D",
+          "text": "field calls.attributes.suggested_target is not modelled by the MCP server; its value is passed on as served, with no claim"
+        },
+        {
+          "data": "relative_url_without_base",
+          "kind": "not_modelled_by_mcp",
+          "row": "MC-D",
+          "text": "field calls.attributes.unplaced_reason is not modelled by the MCP server; its value is passed on as served, with no claim"
+        },
+        {
+          "data": "not_resolved",
+          "kind": "not_modelled_by_mcp",
+          "row": "MC-D",
+          "text": "field calls.paths.form is not modelled by the MCP server; its value is passed on as served, with no claim"
+        },
+        {
+          "data": {
+            "reason": "relative_url_without_base",
+            "row": "SI-6"
+          },
+          "kind": "not_modelled_by_mcp",
+          "row": "MC-D",
+          "text": "field calls.paths.service_identity is not modelled by the MCP server; its value is passed on as served, with no claim"
+        },
+        {
+          "data": "route:api/server.js#GET%20%2Fflows%2F%3Aid",
+          "kind": "not_modelled_by_mcp",
+          "row": "MC-D",
+          "text": "field calls.paths.suggested_target is not modelled by the MCP server; its value is passed on as served, with no claim"
+        },
+        {
+          "data": "relative_url_without_base",
+          "kind": "not_modelled_by_mcp",
+          "row": "MC-D",
+          "text": "field calls.paths.unplaced_reason is not modelled by the MCP server; its value is passed on as served, with no claim"
+        },
+        {
+          "data": [
+            {
+              "area": "http_routes",
+              "framework": "Javalin",
+              "manifests": [
+                "kt/build.gradle.kts"
+              ],
+              "packages": [
+                "io.javalin:javalin"
+              ]
+            },
+            {
+              "area": "http_routes",
+              "framework": "Spring Web MVC",
+              "manifests": [
+                "shipping/pom.xml"
+              ],
+              "packages": [
+                "org.springframework.boot:spring-boot-starter-web"
+              ]
+            },
+            {
+              "area": "http_routes",
+              "framework": "Symfony",
+              "manifests": [
+                "ratings/composer.json"
+              ],
+              "packages": [
+                "symfony/http-kernel",
+                "symfony/routing"
+              ]
+            }
+          ],
+          "kind": "frameworks_not_read",
+          "row": "MC-48",
+          "text": "declared and not read: Javalin (kt/build.gradle.kts); Spring Web MVC (shipping/pom.xml); Symfony (ratings/composer.json); their endpoints and calls are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
+        },
+        {
+          "data": [
+            {
+              "declarations_not_read": 1,
+              "forms": [
+                "version_catalog"
+              ],
+              "manifest": "kt/build.gradle.kts",
+              "reason": "read in part: 1 declaration not read (version catalog reference libs.x: 1); frameworks they declare are not listed"
+            }
+          ],
+          "kind": "manifest_read_in_part",
+          "row": "MC-48",
+          "text": "manifests read in part: kt/build.gradle.kts (read in part: 1 declaration not read (version catalog reference libs.x: 1); frameworks they declare are not listed); the frameworks their unread declarations name are not known, so this answer is not complete for their endpoints and calls"
+        },
+        {
+          "kind": "recognised_calls_only",
+          "row": "MC-26",
+          "text": "only calls the extractors recognise are listed or counted: a request made another way (an unknown client library, a computed method) is in no list"
+        },
+        {
+          "kind": "no_stored_caller_not_proof",
+          "row": "MC-27",
+          "text": "an endpoint with no stored caller may still be called: by unlinked calls above, from outside the repository, or in a way no extractor reads"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "file": "docs/"
+      },
+      "name": "unresolved"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+      },
+      "omitted": [
+        {
+          "field": "endpoints_no_caller.caller_count",
+          "how": "always 0 here (that is why the row is listed)"
+        },
+        {
+          "field": "endpoints_no_caller.documented",
+          "how": "the endpoints tool lists the row with detail full"
+        },
+        {
+          "field": "endpoints_no_caller.framework",
+          "how": "the endpoints tool lists the row with detail full"
+        },
+        {
+          "field": "endpoints_no_caller.path_count",
+          "how": "the endpoints tool lists the row with detail full"
+        },
+        {
+          "field": "endpoints_no_caller.pattern",
+          "how": "the endpoints tool lists the row with detail full"
+        },
+        {
+          "field": "endpoints_no_caller.scope",
+          "how": "the endpoints tool lists the row with detail full"
+        },
+        {
+          "field": "endpoints_no_caller.shape",
+          "how": "the endpoint tool shows the route's shape"
+        },
+        {
+          "field": "ide",
+          "how": "editor links: open the file at file and line; the source tool shows the lines"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 1,
+        "total": 1
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "file": "docs/",
+        "limit": 50,
+        "scope": "production",
+        "status": "unplaced",
+        "transport": "http"
+      },
+      "results": [
+        {
+          "claim": "no stored caller",
+          "entry": "endpoint_no_stored_caller",
+          "file": "docs/server/index.js",
+          "flags": [],
+          "id": "route:docs/server/index.js#GET%20%2Fdocuments%2F%3Aid",
+          "line": 12,
+          "method": "GET",
+          "name": "GET /documents/:id",
+          "path": "/documents/{id}"
+        }
+      ],
+      "summary": {
+        "callers_precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "calls": {
+          "by_status": {
+            "linked": 4,
+            "unplaced": 1
+          },
+          "edges_from_unlinked": 0,
+          "linked_without_edge": 0,
+          "total": 5,
+          "unknown_scope": 0
+        },
+        "documentation_left_out": {
+          "called_only_by_documentation": 2,
+          "calls": 6,
+          "how": "scope=with_documentation"
+        },
+        "endpoint_count": 6,
+        "never_called": 4,
+        "precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "transport": "http"
+      },
+      "tool": "unresolved",
+      "unknowns": [
+        {
+          "data": {
+            "called_only_by_documentation": 2,
+            "calls": 6,
+            "how": "scope: with_documentation",
+            "results_in_filter": 1
+          },
+          "kind": "documentation_scope_hidden",
+          "row": "MC-46",
+          "text": "1 unlinked calls in documentation examples in docs/ not listed (production scope); the whole transport leaves out 6 calls in documentation examples: call again with scope with_documentation to include them"
+        },
+        {
+          "kind": "summary_unfiltered",
+          "row": "MC-47",
+          "text": "the file filter keeps the listed calls and endpoints only: the summary counts are the whole transport's in this scope"
+        },
+        {
+          "kind": "recognised_calls_only",
+          "row": "MC-26",
+          "text": "only calls the extractors recognise are listed or counted: a request made another way (an unknown client library, a computed method) is in no list"
+        },
+        {
+          "kind": "no_stored_caller_not_proof",
+          "row": "MC-27",
+          "text": "an endpoint with no stored caller may still be called: by unlinked calls above, from outside the repository, or in a way no extractor reads"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "file": "api/server.js"
+      },
+      "name": "unresolved"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+      },
+      "omitted": [
+        {
+          "field": "endpoints_no_caller.caller_count",
+          "how": "always 0 here (that is why the row is listed)"
+        },
+        {
+          "field": "endpoints_no_caller.documented",
+          "how": "the endpoints tool lists the row with detail full"
+        },
+        {
+          "field": "endpoints_no_caller.framework",
+          "how": "the endpoints tool lists the row with detail full"
+        },
+        {
+          "field": "endpoints_no_caller.path_count",
+          "how": "the endpoints tool lists the row with detail full"
+        },
+        {
+          "field": "endpoints_no_caller.pattern",
+          "how": "the endpoints tool lists the row with detail full"
+        },
+        {
+          "field": "endpoints_no_caller.scope",
+          "how": "the endpoints tool lists the row with detail full"
+        },
+        {
+          "field": "endpoints_no_caller.shape",
+          "how": "the endpoint tool shows the route's shape"
+        },
+        {
+          "field": "ide",
+          "how": "editor links: open the file at file and line; the source tool shows the lines"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 2,
+        "total": 2
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "file": "api/server.js",
+        "limit": 50,
+        "scope": "production",
+        "status": "unplaced",
+        "transport": "http"
+      },
+      "results": [
+        {
+          "claim": "no stored caller in this scope; called by 1 documentation examples (scope with_documentation includes them)",
+          "documentation_caller_count": 1,
+          "entry": "endpoint_no_stored_caller",
+          "file": "api/server.js",
+          "flags": [],
+          "id": "route:api/server.js#GET%20%2Fexport",
+          "line": 20,
+          "method": "GET",
+          "name": "GET /export",
+          "path": "/export"
+        },
+        {
+          "claim": "no stored caller in this scope; called by 1 documentation examples (scope with_documentation includes them)",
+          "documentation_caller_count": 1,
+          "entry": "endpoint_no_stored_caller",
+          "file": "api/server.js",
+          "flags": [],
+          "id": "route:api/server.js#GET%20%2Fhealth",
+          "line": 19,
+          "method": "GET",
+          "name": "GET /health",
+          "path": "/health"
+        }
+      ],
+      "summary": {
+        "callers_precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "calls": {
+          "by_status": {
+            "linked": 4,
+            "unplaced": 1
+          },
+          "edges_from_unlinked": 0,
+          "linked_without_edge": 0,
+          "total": 5,
+          "unknown_scope": 0
+        },
+        "documentation_left_out": {
+          "called_only_by_documentation": 2,
+          "calls": 6,
+          "how": "scope=with_documentation"
+        },
+        "endpoint_count": 6,
+        "never_called": 4,
+        "precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "transport": "http"
+      },
+      "tool": "unresolved",
+      "unknowns": [
+        {
+          "data": {
+            "called_only_by_documentation": 2,
+            "calls": 6,
+            "how": "scope: with_documentation",
+            "results_in_filter": 0
+          },
+          "kind": "documentation_scope_hidden",
+          "row": "MC-46",
+          "text": "0 unlinked calls in documentation examples in api/server.js not listed (production scope); the whole transport leaves out 6 calls in documentation examples: call again with scope with_documentation to include them"
+        },
+        {
+          "kind": "summary_unfiltered",
+          "row": "MC-47",
+          "text": "the file filter keeps the listed calls and endpoints only: the summary counts are the whole transport's in this scope"
+        },
+        {
+          "kind": "recognised_calls_only",
+          "row": "MC-26",
+          "text": "only calls the extractors recognise are listed or counted: a request made another way (an unknown client library, a computed method) is in no list"
+        },
+        {
+          "kind": "no_stored_caller_not_proof",
+          "row": "MC-27",
+          "text": "an endpoint with no stored caller may still be called: by unlinked calls above, from outside the repository, or in a way no extractor reads"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "file": "web/src/none.js"
+      },
+      "name": "unresolved"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+      },
+      "omitted": [
+        {
+          "field": "ide",
+          "how": "editor links: open the file at file and line; the source tool shows the lines"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 0,
+        "total": 0
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "file": "web/src/none.js",
+        "limit": 50,
+        "scope": "production",
+        "status": "unplaced",
+        "transport": "http"
+      },
+      "results": [],
+      "summary": {
+        "callers_precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "calls": {
+          "by_status": {
+            "linked": 4,
+            "unplaced": 1
+          },
+          "edges_from_unlinked": 0,
+          "linked_without_edge": 0,
+          "total": 5,
+          "unknown_scope": 0
+        },
+        "documentation_left_out": {
+          "called_only_by_documentation": 2,
+          "calls": 6,
+          "how": "scope=with_documentation"
+        },
+        "endpoint_count": 6,
+        "never_called": 4,
+        "precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "transport": "http"
+      },
+      "tool": "unresolved",
+      "unknowns": [
+        {
+          "data": {
+            "called_only_by_documentation": 2,
+            "calls": 6,
+            "how": "scope: with_documentation",
+            "results_in_filter": 0
+          },
+          "kind": "documentation_scope_hidden",
+          "row": "MC-46",
+          "text": "0 unlinked calls in documentation examples in web/src/none.js not listed (production scope); the whole transport leaves out 6 calls in documentation examples: call again with scope with_documentation to include them"
+        },
+        {
+          "kind": "summary_unfiltered",
+          "row": "MC-47",
+          "text": "the file filter keeps the listed calls and endpoints only: the summary counts are the whole transport's in this scope"
+        },
+        {
+          "kind": "no_row_matches_filter",
+          "row": "MC-47",
+          "text": "no unlinked call and no endpoint without a stored caller of this transport and scope is in web/src/none.js: not proof that its calls all link"
+        },
+        {
+          "kind": "recognised_calls_only",
+          "row": "MC-26",
+          "text": "only calls the extractors recognise are listed or counted: a request made another way (an unknown client library, a computed method) is in no list"
+        },
+        {
+          "kind": "no_stored_caller_not_proof",
+          "row": "MC-27",
+          "text": "an endpoint with no stored caller may still be called: by unlinked calls above, from outside the repository, or in a way no extractor reads"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "file": "/abs/path.js"
+      },
+      "name": "unresolved"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "error": {
+        "code": "bad_request",
+        "message": "file must be a repository-relative path with forward slashes, not \"/abs/path.js\""
+      },
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+      },
+      "omitted": [],
+      "page": null,
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "file": "/abs/path.js",
+        "limit": 50,
+        "scope": "production",
+        "transport": "http"
+      },
+      "results": [],
+      "summary": null,
+      "tool": "unresolved",
+      "unknowns": []
+    },
+    "is_error": true
+  },
+  {
+    "call": {
+      "arguments": {
+        "file": "shipping/src/main/java/shop/Controller.java",
+        "term": "Controller"
+      },
+      "name": "find"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+      },
+      "omitted": [
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 1,
+        "total": 1
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "file": "shipping/src/main/java/shop/Controller.java",
+        "kind": "",
+        "limit": 50,
+        "term": "Controller"
+      },
+      "results": [
+        {
+          "end_line": 7,
+          "file": "shipping/src/main/java/shop/Controller.java",
+          "file_state": "unchanged",
+          "id": "class:shipping/src/main/java/shop/Controller.java#Controller",
+          "kind": "class",
+          "line": 3,
+          "name": "Controller",
+          "qualified_name": "Controller"
+        }
+      ],
+      "summary": null,
+      "tool": "find",
+      "unknowns": [
+        {
+          "data": [
+            {
+              "area": "http_routes",
+              "framework": "Spring Web MVC",
+              "manifests": [
+                "shipping/pom.xml"
+              ],
+              "packages": [
+                "org.springframework.boot:spring-boot-starter-web"
+              ]
+            }
+          ],
+          "kind": "frameworks_not_read",
+          "row": "MC-48",
+          "text": "declared and not read: Spring Web MVC (shipping/pom.xml); their routes, procedures, tables, commands and tools are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "depth": 1,
+        "direction": "down",
+        "target": "class:shipping/src/main/java/shop/Controller.java#Controller"
+      },
+      "name": "chain"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+      },
+      "omitted": [
+        {
+          "field": "map",
+          "how": "the UI's folding hint (members drawn per step); every member is listed"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 0,
+        "total": 0
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "depth": 1,
+        "direction": "down",
+        "limit": 50,
+        "match": "identity",
+        "resolved": "class:shipping/src/main/java/shop/Controller.java#Controller",
+        "scope": "production",
+        "target": "class:shipping/src/main/java/shop/Controller.java#Controller"
+      },
+      "results": [],
+      "summary": {
+        "caps": {
+          "depth": 10,
+          "fan_out": 200,
+          "members": 2000
+        },
+        "down": {
+          "caps": [],
+          "hidden_test": 0,
+          "members": 0
+        },
+        "start": {
+          "id": "class:shipping/src/main/java/shop/Controller.java#Controller",
+          "kind": "class",
+          "level": "node"
+        }
+      },
+      "tool": "chain",
+      "unknowns": [
+        {
+          "data": [
+            {
+              "area": "http_routes",
+              "framework": "Spring Web MVC",
+              "manifests": [
+                "shipping/pom.xml"
+              ],
+              "packages": [
+                "org.springframework.boot:spring-boot-starter-web"
+              ]
+            }
+          ],
+          "kind": "frameworks_not_read",
+          "row": "MC-48",
+          "text": "declared and not read: Spring Web MVC (shipping/pom.xml); their routes, procedures, tables, commands and tools, and the calls their code makes are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
+        },
+        {
+          "data": {
+            "contains": 1
+          },
+          "kind": "not_followed",
+          "row": "MC-21",
+          "text": "down: stored edges of these kinds lead on from members but no chain row follows them (counts by kind)"
+        },
+        {
+          "kind": "no_member",
+          "row": "MC-21",
+          "text": "no member beyond the start within the depth: not proof that nothing calls or is called by it (see bounds and ends)"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "target": "class:shipping/src/main/java/shop/Controller.java#Controller"
+      },
+      "name": "callers"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-70",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-70"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+      },
+      "labels": {
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+      },
+      "omitted": [
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 0,
+        "total": 0
+      },
+      "repository": "scope",
+      "request": {
+        "cursor": "",
+        "depth": 1,
+        "limit": 50,
+        "match": "identity",
+        "resolved": "class:shipping/src/main/java/shop/Controller.java#Controller",
+        "scope": "production",
+        "target": "class:shipping/src/main/java/shop/Controller.java#Controller",
+        "unknowns_cursor": "",
+        "unknowns_limit": 20
+      },
+      "results": [],
+      "summary": null,
+      "tool": "callers",
+      "unknowns": [
+        {
+          "data": [
+            {
+              "area": "http_routes",
+              "framework": "Spring Web MVC",
+              "manifests": [
+                "shipping/pom.xml"
+              ],
+              "packages": [
+                "org.springframework.boot:spring-boot-starter-web"
+              ]
+            }
+          ],
+          "kind": "frameworks_not_read",
+          "row": "MC-48",
+          "text": "declared and not read: Spring Web MVC (shipping/pom.xml); their routes, procedures, tables, commands and tools, and the calls their code makes are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
+        },
+        {
+          "data": {
+            "unfiltered": [
+              "bounds",
+              "possibly_missing_callers",
+              "near_miss",
+              "possible_caller"
+            ]
+          },
+          "kind": "test_scope_unfiltered",
+          "row": "MC-31",
+          "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+        },
+        {
+          "kind": "no_result",
+          "row": "MC-14",
+          "text": "no stored caller within the depth: not proof that nothing calls it (see bounds, ends and near misses)"
+        }
+      ]
+    },
+    "is_error": false
+  }
+]

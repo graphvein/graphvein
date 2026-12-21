@@ -27,6 +27,7 @@
             "template": "/health/"
           }
         ],
+        "scope": "documentation",
         "service_identity": {
           "identity": "documentation",
           "row": "SI-7"
@@ -67,6 +68,7 @@
             "template": "/api/stock"
           }
         ],
+        "scope": "documentation",
         "service_identity": {
           "identity": "documentation",
           "row": "SI-7"
@@ -116,6 +118,7 @@
             "template": "/api/stock"
           }
         ],
+        "scope": "documentation",
         "service_identity": {
           "identity": "documentation",
           "row": "SI-7"

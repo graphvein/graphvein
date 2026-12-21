@@ -178,6 +178,10 @@ type Bound struct {
 
 // Page is a tool's paging of a complete list (MC-4).
 type Page struct {
+	// List names the list the page counts when it is not results (the
+	// endpoint tool's results[0].callers, the table tool's users): the
+	// envelope's other lists are not paged by it.
+	List       string `json:"list,omitempty"`
 	Returned   int    `json:"returned"`
 	Total      int    `json:"total"`
 	More       int    `json:"more"`

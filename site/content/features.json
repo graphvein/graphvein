@@ -51,6 +51,10 @@
         {
           "term": "Unlinked calls",
           "text": "Counted as unmatched, dynamic or behind a wrapper. Select a count to list the calls behind it."
+        },
+        {
+          "term": "Documentation examples",
+          "text": "Calls in documentation folders are counted apart from production code; one click includes them again."
         }
       ],
       "sections": [
@@ -207,7 +211,7 @@
         },
         {
           "term": "Models",
-          "text": "Prisma, Drizzle, Sequelize, TypeORM, SQLModel, Diesel, GORM, and Supabase generated types."
+          "text": "Prisma, Drizzle, Sequelize, TypeORM, SQLModel, SQLAlchemy (declarative, Core and Flask-SQLAlchemy), Diesel, GORM, and Supabase generated types."
         },
         {
           "term": "Assumptions",
@@ -250,7 +254,7 @@
       "limits": [
         "It does not evaluate existing data: a NOT NULL added to a table with rows shows as may fail.",
         "Extensions, function bodies and triggers are opaque; tables after them are marked partial.",
-        "Alembic and Diesel migrations and SQLAlchemy tables are found, not read.",
+        "Alembic and Diesel migrations are found, not read.",
         "MySQL, SQL Server and CockroachDB facts are mapped, not checked against a real database."
       ],
       "related": [

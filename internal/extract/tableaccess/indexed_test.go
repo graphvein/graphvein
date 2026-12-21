@@ -97,3 +97,12 @@ const supabaseFixture = "../../../testdata/fixtures/table-access-supabase"
 func TestTableAccessSupabaseFixture(t *testing.T) {
 	checkIndexedFixture(t, supabaseFixture)
 }
+
+const sqlalchemyFixture = "../../../testdata/fixtures/table-access-sqlalchemy"
+
+// TestTableAccessSQLAlchemyFixture checks the SQLAlchemy fixture (rows
+// CT-P1..CT-P5 over the SQLAlchemy front end's tables, T101 SAC) against
+// testdata/fixtures/table-access-sqlalchemy.golden.json, cold and warm.
+func TestTableAccessSQLAlchemyFixture(t *testing.T) {
+	checkIndexedFixture(t, sqlalchemyFixture)
+}

@@ -1,0 +1,5 @@
+services:
+  eventbus:
+    build: eventbus
+    ports:
+      - "4005:4005"

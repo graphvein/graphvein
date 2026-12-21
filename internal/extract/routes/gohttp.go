@@ -117,6 +117,9 @@ type goObject struct {
 	at          goAt
 	expr        *facts.GoExpr
 	conditional bool
+	// assume are the path assumptions every path through the object
+	// rests on (GR-V8: returned by a factory beside error returns).
+	assume []string
 }
 
 // goBinding records that a parameter holds an object in one call's
@@ -162,6 +165,9 @@ type goRegistration struct {
 	sharedPath bool
 	// prefixRoute is set on a gorilla/mux PathPrefix route (GM-R2).
 	prefixRoute bool
+	// assume are path assumptions of the registration itself (GR-V9: its
+	// receiver was read from a struct field).
+	assume []string
 }
 
 // goLinker links the Go route payload of one index run.
@@ -224,7 +230,23 @@ type goLinker struct {
 	refused      map[int]bool
 	unread       map[string]map[string]int
 	counted      map[string]bool
-	diagnostics  []contract.Diagnostic
+	// fieldWrites are the kept writes of each struct field, untypedWrites
+	// the field names with a write of unproven owner type, fieldParams
+	// the receiver field objects to bind and unkeptMemo the module's
+	// unkept field uses (gohttp_fields.go, T126).
+	fieldWrites   map[string][]goFieldWrite
+	untypedWrites map[string]bool
+	fieldParams   []goFieldParam
+	unkeptMemo    map[string]int
+	typedMemo     map[string]bool
+	// createdIn is the record each router a constructor or a zero value
+	// makes is made in, exposed those leaving that record's run and
+	// callerMemo each record's one caller (T126
+	// review 2, V6: one creation site run twice makes two routers).
+	createdIn   map[string]*goRecord
+	exposed     map[string]bool
+	callerMemo  map[*goRecord]*goRecord
+	diagnostics []contract.Diagnostic
 	// safeRequests are the request helpers that keep a request's path
 	// (GR-O7, decided once per link); plainImports cache the module
 	// imports of files that are not recognised router files.
@@ -272,6 +294,8 @@ type goLinker struct {
 	// muxOpaqueAt are where each muxOpaque call is (a sibling
 	// in the other branch of an if never coexists with a hop).
 	muxOpaqueAt map[string][]goAt
+	// defaultLib memoizes defaultMuxLibrary by module base (T126).
+	defaultLib map[string]goDefaultLib
 	// gates memoizes the GR-C7 sibling patterns of each net/http root;
 	// gateRefused are the registrations a GR-C7 hop refused a path of,
 	// gatePassed those it gave one (assumption GR-V2).
@@ -380,6 +404,8 @@ func runGoDepth(files map[string]facts.Facts, sources map[string][]byte, rules t
 	for _, file := range recognized {
 		l.safeFile(file)
 	}
+	// Receiver field objects bind at their methods' owner calls (GR-F2).
+	l.bindFieldParams()
 	// Serving positions (GR-C6) read every file's objects and bindings;
 	// the StripPrefix calls no composition or serving position read are
 	// then wrapped routers (GR-C4).
@@ -394,6 +420,9 @@ func runGoDepth(files map[string]facts.Facts, sources map[string][]byte, rules t
 	for _, file := range recognized {
 		l.safeStep("escape", file, func(rec *goRecord) { l.escapeWalk(rec) })
 	}
+	// A router made by a function that may run more than once and used
+	// outside it may be another call's router (GR-O5, GR-F1; V6).
+	l.sharedInstances()
 	l.nodes, l.edges = l.emit()
 	for _, file := range facts.Paths(files) {
 		l.diagnostics = append(l.diagnostics, goUnreadDiagnostic(file, l.unread[file])...)

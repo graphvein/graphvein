@@ -31,6 +31,7 @@ function page(gap: "none" | "failed" | "mount" | "withheld"): UnreadPage {
       router_forms: list([]),
       failed: list(gap === "failed" ? [{ code: "go_routes_failed", file: "routes.go", line: null, ide: null, expression: null, message: "routes.go: Go route linking failed: boom" }] : []),
       mounts_unresolved: list(gap === "mount" ? [{ code: "route_mount_unresolved", file: "app.js", line: 7, ide: null, expression: "app.use(r)", message: "app.use(r) at 7:1-7:10" }] : []),
+      registrations_not_stored: list([]),
       routes_withheld: list(gap === "withheld" ? [{ code: "route_mount_unresolved", file: "webserver/router/router.go", line: 90, ide: null, expression: 'ANY "/*" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)', message: "m" }] : []),
       forms: 0,
       form_files_not_counted: 0,

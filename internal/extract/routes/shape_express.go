@@ -33,7 +33,7 @@ func LinkShapes(nodes []contract.Node, files map[string]facts.Facts, modules *ty
 	if !routeshape.ValidDepth(depth) {
 		depth = routeshape.DefaultDepth
 	}
-	l := &shapeLinker{r: &resolver{files: files, objects: map[string]string{}, objectFiles: map[string]string{}, modules: modules}, depth: depth}
+	l := &shapeLinker{r: &resolver{files: files, objects: map[string]string{}, objectFiles: map[string]string{}, objectScopes: map[string]int{}, modules: modules}, depth: depth}
 	var diagnostics []contract.Diagnostic
 	l.nextGET = map[string]bool{}
 	for _, n := range nodes {

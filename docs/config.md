@@ -15,7 +15,7 @@ ide: vscode
 is optional; if supplied it must be a nonempty string without NUL and without
 the substring `@ref:`, which is reserved for ref snapshots (see
 [Changes](#changes)). These are
-supported root keys alongside optional `ide`, `ui`, `clients`, `tests`, `openapi`, `changes`, `architecture`, `index`, `explorer`, `tryit` and `egress`. Repository resolution is
+supported root keys alongside optional `ide`, `ui`, `clients`, `tests`, `docs`, `openapi`, `changes`, `architecture`, `index`, `explorer`, `tryit` and `egress`. Repository resolution is
 `--repository`, then the
 configured repository, then the absolute root's directory basename. Teammates
 can share an ID even when their checkout directories have different names.
@@ -153,7 +153,9 @@ sidebar and serves them from one server
 [serve](cli/serve.md#workspace-multi-index-server)). The list is a
 registry file outside every repository:
 
-- Location: `GRAPHVEIN_WORKSPACE_FILE` when set; otherwise `workspace.yaml`
+- Location: `GRAPHVEIN_WORKSPACE_FILE` when set; otherwise, in a
+  [portable copy](#portable-copy), `graphvein-data/workspace.yaml` beside
+  the program; otherwise `workspace.yaml`
   in a `graphvein` folder of the user configuration directory:
   `%AppData%\graphvein\workspace.yaml` on Windows,
   `~/Library/Application Support/graphvein/workspace.yaml` on macOS,
@@ -205,9 +207,51 @@ the Add a folder confirmation, or moved with Move… in Settings or
 `graphvein store move`). Settings' Storage section opens without an index
 and shows where each index is, its place and size; Move and Change… are
 checked by the server before anything is written
-([serve](cli/serve.md#storage-get-apiv0store-post-apiv0storecheck-move-default),
+([serve](cli/serve.md#storage-get-apiv0store-post-apiv0storecheck-move-default-portable),
 [ADR 0088](adr/0088-settings-editing.md) revision 1). Indexes that exist
 never move on their own.
+
+### Portable copy
+
+A copy of Graphvein is portable when a folder named `graphvein-data` sits
+beside the program (its symbolic links resolved), as a portable VS Code
+keeps its data folder beside the program: a copy on a USB drive, or a
+second release next to the first. That folder then holds `workspace.yaml`,
+`stores.yaml` and new indexes (`graphvein-data/stores/`) instead of the
+per-user folders ([ADR 0093](adr/0093-per-user-store-location.md)
+revision 1). The environment keeps its place: `GRAPHVEIN_WORKSPACE_FILE`
+still names the registry, and `GRAPHVEIN_STORE_DIR`, then `stores.yaml`'s
+`default_dir`, still decide where new indexes go before
+`graphvein-data/stores`; `GRAPHVEIN_POSTGRES_URL` and
+`GRAPHVEIN_SQLITE_PATH` are unchanged.
+
+- In the files inside `graphvein-data`, a path on the same drive or
+  volume as that folder is written relative to it (`..\..\src\shop`), so
+  the copy keeps working when the drive gets another letter; a path on
+  another drive is written absolute. Store folders in
+  `graphvein-data/stores` are named from the relative path for the same
+  reason. (Entry ids in links are still made from the absolute path, so a
+  link copied before the letter changed names an entry the server no
+  longer knows.)
+- A `graphvein-data` that exists but cannot be written (a read-only
+  drive), or a file of that name, is refused by every command with the
+  reason; Graphvein never falls back to the per-user folders silently.
+- `graphvein store portable` says whether the copy is portable;
+  `graphvein store portable on` makes it portable and `off` goes back
+  (both show what moves and ask first; `--yes` skips the question).
+  Settings, Storage, "Graphvein's data folder" does the same with a
+  preview. The indexes in the current stores folder are copied with
+  SQLite `VACUUM INTO`, each copy is checked (the same run ids and row
+  counts), the registry and `stores.yaml` are written at the new place,
+  and only then is the switch made and the old copies deleted; if a step
+  fails, nothing is removed. Indexes in folders you chose (a `stores.yaml`
+  entry, `default_dir`, a folder's own `.graphvein`) stay where they are.
+  Switching on builds `graphvein-data.partial` and renames it; switching
+  off writes the per-user files and removes `graphvein-data` last (its
+  removal turns portable mode off). Switching off is refused while a
+  per-user `workspace.yaml` or `stores.yaml` exists: two lists are never
+  merged. Close other Graphvein windows and commands first. Settings kept
+  by the browser (Appearance) do not move.
 
 ## IDE
 
@@ -595,6 +639,26 @@ segment, ? matches one non-slash character, [...] is a character class with !
 or ^ negation, and a whole ** segment matches zero or more segments. The scanner
 is unchanged. Configuration edits relink without reparsing unchanged files.
 See [test scope](extract/test-scope.md) for built-ins and matching behavior.
+
+## Documentation examples
+
+Optional `docs.include` and `docs.exclude` (T124, ADR 0109) use exactly the
+`tests` pattern syntax and validation above. Calls in documentation
+examples (built in: a root `docs/` or `doc/`, a Docusaurus
+`versioned_docs/version-<name>/` at any depth, a root `website/docs/` or
+`website/versioned_docs/`) are labelled `scope: "documentation"`; include
+adds paths, exclude wins over both. Production answers leave these calls
+out and say how many they left out. Applies at the next index run (the
+keys are recorded only when set).
+
+```yaml
+version: 1
+docs:
+  include: ['packages/site/docs/**']
+  exclude: ['docs/app/']
+```
+
+See [documentation scope](extract/documentation-scope.md).
 
 ## Architecture
 

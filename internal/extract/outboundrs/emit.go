@@ -238,7 +238,56 @@ func (l *linker) alternative(call string, s scope, site facts.RustOutSite, a alt
 				id = outbound.Identity{Row: outbound.RowNotPlaced, Reason: outbound.ReasonBaseNotRead}
 			}
 		}
+		// Row SI-D4: a declared value of the whole base expression,
+		// tried after the rows above and the declarations SI-D and SI-D3.
+		var dv outbound.Identity
+		dvApplies := false
+		if !external && !id.Placed && id.Row != outbound.RowGatewayNotRead && l.declared.Declared(rsBaseKey(u)) == "" && u.Base == "unresolved" &&
+			(u.Form == outbound.URLTemplateEnvBase || u.Form == outbound.URLTemplateOtherBase) {
+			did, v, declared, applies := outboundlink.DeclaredValue(l.resolver, l.declared, s.file, u.Expression, *u.Template)
+			if declared {
+				setAttr("declared_env_base", v.Attribute())
+				dv, dvApplies = did, applies
+			}
+		}
 		switch {
+		case dvApplies:
+			l.rows[outbound.RowDeclaredValue]++
+			id = dv
+			switch {
+			case id.Placed:
+				full := outboundlink.JoinBase(id.BasePath, *u.Template)
+				link := l.endpoints.Link(id, method, full, u.Trailing, test)
+				status = link.Status
+				entry["candidates"], entry["candidate_count"] = link.Candidates, link.Count
+				if link.Reason != "" {
+					setAttr("unplaced_reason", link.Reason)
+				}
+				if link.Status == "linked" {
+					entry["match"] = link.Match
+					entry["assumes"] = link.Assumes
+					entry["confidence"] = link.Confidence
+					l.edges = append(l.edges, outboundlink.Edge(call, link.Candidates[0], s.file, site.Span, link.Confidence))
+				}
+				if full != *u.Template {
+					entry["endpoint_path"] = full
+				}
+			case id.ExternalHost != "":
+				status = outbound.CallStatusExternal
+				setAttr("external_host", id.ExternalHost)
+				node, edge := outboundlink.External(call, s.file, site.Span, id, id.Confidence, false)
+				if !l.externals[node.Identity] {
+					l.externals[node.Identity] = true
+					l.nodes = append(l.nodes, node)
+				}
+				l.edges = append(l.edges, edge)
+			default:
+				status = outbound.CallStatusUnplaced
+				setAttr("unplaced_reason", id.Reason)
+				if target, ok := l.endpoints.Suggested(method, *u.Template, u.Trailing, test); ok {
+					setAttr("suggested_target", target)
+				}
+			}
 		case external:
 			status = outbound.CallStatusExternal
 			setAttr("external_host", id.ExternalHost)

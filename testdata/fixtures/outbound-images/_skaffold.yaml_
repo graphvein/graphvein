@@ -1,0 +1,13 @@
+apiVersion: skaffold/v4beta2
+kind: Config
+build:
+  artifacts:
+    - image: shopco/orders
+      context: orders
+    - image: shopco/reviews
+      context: reviews
+    - image: shopco/hub
+      context: hub
+manifests:
+  rawYaml:
+    - deploy/k8s/*.yaml

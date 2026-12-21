@@ -163,6 +163,12 @@ type routeCapture struct {
 	http string
 	// echo and mux report imports of echo and gorilla/mux (T098).
 	echo, mux bool
+	// keptSel are the selector and keyed-element nodes the payload keeps
+	// (row RN-unkept, T126).
+	keptSel map[*parse.Node]bool
+	// guarded are the return statements whose last value is a name the
+	// enclosing if tests non-nil (row RR-guarded, T126 review 2).
+	guarded map[*parse.Node]bool
 }
 
 // goMajorElem reports a major version path element (v2, v4, ...).
@@ -309,11 +315,21 @@ func captureRoutes(source []byte, root *parse.Node, imports []facts.Import, test
 	if gate == "" && c.callsEntry(root) {
 		gate = "RG-generated"
 	}
+	if gate == "" && http != "" && c.fieldGate(root) {
+		// Row RG-field (T126): a registration or subrouter call
+		// on a field chain in a file importing net/http; the router
+		// type is the field's, declared in another file. Its route
+		// chains are read as gorilla/mux's where the field is one.
+		gate = "RG-field"
+		c.mux = true
+	}
 	if gate == "" {
 		tagRoute("RG-D", struct{}{})
 		return nil
 	}
 	c.out = &facts.GoRoutes{}
+	c.keptSel = map[*parse.Node]bool{}
+	c.guarded = guardedReturns(root)
 	tagRoute(gate, struct{ Routes bool }{true})
 	for _, d := range root.Children {
 		switch d.Kind {
@@ -365,6 +381,10 @@ func captureRoutes(source []byte, root *parse.Node, imports []facts.Import, test
 			tagRoute("RV-var", v)
 			c.out.Vars = append(c.out.Vars, v)
 		}
+	}
+	if u := c.unkept(root, imports); u != nil {
+		c.out.Unkept = u
+		tagRoute("RN-unkept", struct{ Unkept bool }{true})
 	}
 	return c.out
 }
@@ -665,6 +685,12 @@ func bound(n *parse.Node, out map[string]bool) {
 //     be a router (maybeRouter: a composite literal, a field, a call
 //     rooted at such a parameter).
 func (c *routeCapture) excluded(call *parse.Node, fr *frame) bool {
+	if c.fieldRouted(call) {
+		tagRoute("RC-field", struct{}{})
+		// Row RC-field (T126): a router held in a field of the
+		// receiver chain's root, whatever the root's type is.
+		return false
+	}
 	callee := call.Fields["function"]
 	if callee == nil || callee.Kind != "selector_expression" {
 		return false
@@ -795,6 +821,11 @@ func bindingsOf(n *parse.Node, block int) []pendingBinding {
 					return []pendingBinding{{kind: facts.GoBindHandler, names: []string{op.Text}, values: right, block: block, span: n}}
 				}
 			}
+			if len(left) == 1 && len(right) == 1 && fieldRoot(left[0]) != nil {
+				// x.f = v: a field write (row RL-field), kept when finish
+				// finds its value router-shaped.
+				return []pendingBinding{{kind: facts.GoBindAssign, names: []string{""}, target: left[0], values: right, block: block, span: n}}
+			}
 			if names := targetNames(n.Fields["left"]); names != nil {
 				return []pendingBinding{{kind: facts.GoBindAssign, names: names, values: valueNodes(n.Fields["right"]), block: block, span: n}}
 			}
@@ -901,8 +932,11 @@ func (c *routeCapture) relevant(fn *parse.Node) bool {
 
 // pending items of a record, reduced only when kept.
 type pendingBinding struct {
-	kind   string
-	names  []string
+	kind  string
+	names []string
+	// target is the field chain of a one-to-one assignment x.f = v (row
+	// RL-field); nil otherwise.
+	target *parse.Node
 	typ    *parse.Node
 	values []*parse.Node
 	block  int
@@ -919,6 +953,9 @@ type pendingCall struct {
 	// entry marks a generated server's entry call (row RC-generated),
 	// kept whatever its arguments are.
 	entry bool
+	// owner is the name of a method call x.M(...) on a local or
+	// parameter (row RC-owner): kept when a kept field write starts at x.
+	owner string
 	// context is where the call's value goes when no other kept syntax
 	// holds the call (row RU-context).
 	context string
@@ -1136,6 +1173,12 @@ func (c *routeCapture) walk(fr *frame, n *parse.Node, block int, kept, chain boo
 			return
 		case !kept && !chain && c.passesValue(n):
 			kind = facts.GoCallPlain
+		case !kept && !chain && !fr.serving && c.ownerCall(n) != "":
+			// Row RC-owner candidate: finish keeps it when a kept field
+			// write starts at the receiver.
+			fr.calls = append(fr.calls, pendingCall{kind: facts.GoCallPlain, node: n, block: block, owner: c.ownerCall(n)})
+			c.walkCall(fr, n, block, kept, chain, "")
+			return
 		default:
 			tagRoute("RC-D", n.Kind)
 		}
@@ -1569,8 +1612,27 @@ func (c *routeCapture) closureUses(n *parse.Node, m *maybeRouter) []string {
 func (c *routeCapture) finish(fr *frame, f *facts.GoRouteFunc) {
 	f.Jumps = fr.jumps
 	m := c.maybeRouter(fr)
+	// Row RL-field: a field write whose value may hold a router or reads
+	// a field; its target's root is an owner (row RC-owner).
+	fieldKept := make([]bool, len(fr.bindings))
+	owners := map[string]bool{}
+	for i, b := range fr.bindings {
+		if b.target != nil && len(b.values) == 1 && c.fieldValue(b.values[0], m) {
+			fieldKept[i] = true
+			owners[fieldRoot(b.target).Text] = true
+		}
+	}
 	calls := fr.calls[:0]
 	for _, call := range fr.calls {
+		if call.owner != "" {
+			if owners[call.owner] {
+				tagRoute("RC-owner", struct{ Call bool }{true})
+				calls = append(calls, call)
+			} else {
+				tagRoute("RC-D", call.node.Kind)
+			}
+			continue
+		}
 		keep := call.kind == facts.GoCallRouter || call.serve || call.entry
 		if !keep && !c.excludedRoot(call.node.Fields["function"], fr) {
 			for _, a := range kids(call.node.Fields["arguments"]) {
@@ -1608,6 +1670,15 @@ func (c *routeCapture) finish(fr *frame, f *facts.GoRouteFunc) {
 	}
 	kept := make([]bool, len(fr.bindings))
 	for i, b := range fr.bindings {
+		if fieldKept[i] {
+			kept[i] = true
+			used[fieldRoot(b.target).Text] = true
+			c.usesOf(b.target, used, m)
+			for _, v := range b.values {
+				c.usesOf(v, used, m)
+			}
+			continue
+		}
 		// x.Handler = h is kept with the names it uses: a serving
 		// position may read it (row GR-C6).
 		if b.kind == facts.GoBindHandler {
@@ -1623,6 +1694,10 @@ func (c *routeCapture) finish(fr *frame, f *facts.GoRouteFunc) {
 		// (rows GR-C3, GR-C6). So is one whose value calls a generated
 		// server's entry function (row RC-generated: an instance).
 		for _, v := range b.values {
+			if b.target != nil {
+				// A field write is kept by row RL-field only.
+				break
+			}
 			if !kept[i] && (c.holdsServe(v, true) || c.callsEntry(v)) {
 				kept[i] = true
 				c.usesOf(b.typ, used, m)
@@ -1664,6 +1739,11 @@ func (c *routeCapture) finish(fr *frame, f *facts.GoRouteFunc) {
 		}
 		c.parent, c.block = fr.index+1, b.block
 		out := facts.GoBinding{Kind: b.kind, Names: b.names, Block: b.block, Span: facts.Span(b.span)}
+		if fieldKept[i] {
+			t := rd.reduce(b.target, 0)
+			out.Target = &t
+			tagRoute("RL-field", struct{ Target bool }{true})
+		}
 		if b.typ != nil {
 			t := rd.reduce(b.typ, 0)
 			out.Type = &t
@@ -1692,13 +1772,17 @@ func (c *routeCapture) finish(fr *frame, f *facts.GoRouteFunc) {
 	}
 	for _, r := range fr.returns {
 		c.parent, c.block = fr.index+1, r.block
-		out := facts.GoRouteReturn{Block: r.block, Span: facts.Span(r.node)}
+		out := facts.GoRouteReturn{Block: r.block, Span: facts.Span(r.node), Guarded: c.guarded[r.node]}
 		if list := kids(r.node); len(list) == 1 {
 			for _, v := range valueNodes(list[0]) {
 				out.Values = append(out.Values, rd.reduce(v, 0))
 			}
 		}
-		tagRoute("RR-return", out)
+		if out.Guarded {
+			tagRoute("RR-guarded", out)
+		} else {
+			tagRoute("RR-return", out)
+		}
 		f.Returns = append(f.Returns, out)
 	}
 	for _, x := range escapes {

@@ -62,7 +62,7 @@ type sourceRoute struct {
 // cases.Listen, which is replaced to capture the handler.
 func sourceCases() map[string]func() http.Handler {
 	return map[string]func() http.Handler{
-		"R1": cases.R1, "R2": cases.R2, "R6": cases.R6, "R9": cases.R9, "R10": cases.R10, "R12": cases.R12,
+		"R1": cases.R1, "R2": cases.R2, "R6": cases.R6, "EP1": cases.EP1, "R6U": cases.R6U, "R9": cases.R9, "R10": cases.R10, "R12": cases.R12,
 		"R11": func() http.Handler {
 			var got http.Handler
 			cases.Listen = func(_ string, h http.Handler) error { got = h; return nil }
@@ -70,7 +70,7 @@ func sourceCases() map[string]func() http.Handler {
 			return got
 		},
 		"H1": cases.H1, "H2": cases.H2, "H3": cases.H3, "H4": cases.H4, "H5": cases.H5, "H6": cases.H6,
-		"H7": cases.H7, "H8": cases.H8, "H9": cases.H9, "H10": cases.H10,
+		"H7": cases.H7, "H8": cases.H8, "H9": cases.H9, "H10": cases.H10, "H15": cases.H15,
 		"P1": cases.P1, "P2": cases.P2, "P3": cases.P3, "P4": cases.P4, "P5": cases.P5, "P6": cases.P6,
 		"P12": cases.P12, "P13": cases.P13, "P14": cases.P14, "P15": cases.P15, "P16": cases.P16,
 		"P17": cases.P17, "P18": cases.P18, "P19": cases.P19, "P20": cases.P20, "P21": cases.P21, "P22": cases.P22, "P23": cases.P23,

@@ -20,12 +20,19 @@ export interface NeverCalledProps {
   dynamicCount: number;
   /** Never-called endpoints of the transport in the current scope and root. */
   neverCount: number;
+  /** T124: the callers in documentation examples production scope left
+   * out; when some exist, only documentation examples call the endpoint. */
+  documentationCallers?: number;
   /** serve --project (T022 B9 R1): no other member's call is linked to
    * the endpoint either, and the counts are the project's. */
   project?: boolean;
   onReviewDynamic: () => void;
   onAllNever: () => void;
 }
+
+/** EXCLUDED_BOTH says what production scope leaves out and names both
+ * switches of the toolbar (T124 PREB wording, developer 2026-12-20). */
+export const EXCLUDED_BOTH = "test calls and documentation examples are excluded; turn on Include tests or Include docs examples to see them";
 
 /** NeverCalled renders the empty callers state. */
 export function NeverCalled(props: NeverCalledProps) {
@@ -37,12 +44,23 @@ export function NeverCalled(props: NeverCalledProps) {
       <div aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-never-soft text-never">
         <Ban className="size-4" />
       </div>
-      <b className="text-sm">
-        {props.scope === "production" ? `No production ${caller}` : `No ${caller}`} in {props.repository}
-        {props.root !== null ? ` (source root ${props.root})` : ""} is linked to this {noun}
-        {props.scope === "production" ? " (test calls are excluded; turn on Include tests to see them)" : ""}
-        {props.project === true ? ", and no call of another repository of the project is linked to it" : ""}.
-      </b>
+      {props.scope === "production" && (props.documentationCallers ?? 0) > 0 ? (
+        <b className="text-sm" data-testid="docs-only">
+          Only documentation examples call this {noun}; no production {caller} is linked to it
+          {props.project === true ? ", and no call of another repository of the project is linked to it" : ""}.
+        </b>
+      ) : (
+        <b className="text-sm">
+          {props.scope === "production" ? `No production ${caller}` : `No ${caller}`} in {props.repository}
+          {props.root !== null ? ` (source root ${props.root})` : ""} is linked to this {noun}
+          {props.scope === "production"
+            ? ` (${EXCLUDED_BOTH})`
+            : props.scope === "with_documentation"
+              ? " (test calls are excluded; turn on Include tests to see them)"
+              : ""}
+          {props.project === true ? ", and no call of another repository of the project is linked to it" : ""}.
+        </b>
+      )}
       <span className="text-muted-foreground">
         Unresolved calls may still reach it. It may also be used by external clients, scripts or tests that are not
         indexed, or it may be dead code. Graphvein does not guess.

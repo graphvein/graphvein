@@ -111,11 +111,15 @@ const (
 	ExampleBasesInputKey  = "clients.example_bases"
 	RequestHelpersKey     = "clients.request_helpers"
 	ServiceBasesInputKey  = "clients.service_bases"
+	// DocsIncludeInputKey and DocsExcludeInputKey are the documentation
+	// scope patterns (T124, ADR 0109).
+	DocsIncludeInputKey = "docs.include"
+	DocsExcludeInputKey = "docs.exclude"
 )
 
 // declarationKeys are the index-input declarations outside the Settings
 // form, compared by DeclarationsChanged and CompareIndexInputs.
-var declarationKeys = []string{WrappersInputKey, RoutePrefixesInputKey, EnvBasesInputKey, ExternalBasesInputKey, ExampleBasesInputKey, RequestHelpersKey, ServiceBasesInputKey}
+var declarationKeys = []string{WrappersInputKey, RoutePrefixesInputKey, EnvBasesInputKey, ExternalBasesInputKey, ExampleBasesInputKey, RequestHelpersKey, ServiceBasesInputKey, DocsIncludeInputKey, DocsExcludeInputKey}
 
 // decodeExternalBases reads clients.external_bases: the base keys (an
 // environment variable, a literal host or a base expression) the user

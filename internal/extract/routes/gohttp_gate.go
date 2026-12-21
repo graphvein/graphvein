@@ -16,9 +16,10 @@ import (
 // ServeMux does not set. The "/" pattern is the least specific of a mux, so
 // a request reaches the chi router only when no other pattern of that mux
 // matches it, when the mux does not redirect it (a path that is not clean,
-// or /tree for a registered /tree/), and when a forwarding closure does
-// not answer it itself. A composed path any of these may take is refused:
-// no claim, never a guess.
+// or /tree when a pattern may match /tree/ exactly: a subtree /tree/, a
+// /tree/{$} or a /tree/{x...}, Go 1.27.5 matchOrRedirect and exactMatch),
+// and when a forwarding closure does not answer it itself. A composed
+// path any of these may take is refused: no claim, never a guess.
 
 // goGate is the set of patterns that may take a request from a root
 // ServeMux's "/" pattern: its other registrations and compositions. opaque
@@ -30,6 +31,9 @@ type goGate struct {
 	// unknown pattern has no pat; a mux-wide reason has no record): GR-C3
 	// hops skip those in the other branch of an if.
 	entries []goGateEntry
+	// assume is the path assumption of every path through the gate:
+	// GR-V7 for the DefaultServeMux (T126), empty otherwise.
+	assume string
 }
 
 // goGateEntry is one sibling of a gate.
@@ -120,13 +124,33 @@ func (l *goLinker) gate(g *goGraph, root string) *goGate {
 		if l.muxOpaque[id] {
 			gt.opaque = true
 		}
-		if o := l.objects[id]; o != nil && (len(o.escapes) > 0 || o.kind == "default") {
+		o := l.objects[id]
+		if o != nil && len(o.escapes) > 0 {
 			gt.entries = append(gt.entries, goGateEntry{})
 			// Step GR8: a mux that escapes may get registrations no rule
-			// sees (A2); the DefaultServeMux gets the init-time
-			// registrations of imported packages (net/http/pprof,
-			// expvar: B2).
+			// sees (A2).
 			gt.opaque = true
+		}
+		if o != nil && o.kind == "default" {
+			// The DefaultServeMux gets the registrations of the
+			// packages a program links (B2). T126: the standard
+			// library's fixed patterns are an audited list
+			// (gohttp_default.go), always read as siblings (T126
+			// review rcg-A2); a module importing a package that
+			// registers at paths its caller chooses, or storing the
+			// mux or its registration functions where no rule follows
+			// them (rcg-A3), makes the gate opaque; any other
+			// package's registrations are assumption GR-V7.
+			patterns, opaque := l.defaultMuxLibrary(o.file)
+			if opaque {
+				gt.entries = append(gt.entries, goGateEntry{})
+				gt.opaque = true
+			}
+			for _, p := range patterns {
+				add(p, goAt{})
+			}
+			gt.assume = goDefaultMuxAssumption
+			l.tag("GR-C7/DefaultServeMux")
 		}
 	}
 	sort.Strings(ids)
@@ -136,7 +160,7 @@ func (l *goLinker) gate(g *goGraph, root string) *goGate {
 		}
 	}
 	for _, c := range l.compositions {
-		if c.kind != "mux" && c.kind != "muxchi" || !goAny(c.parents, group) {
+		if !goMuxComposition(c.kind) || !goAny(c.parents, group) {
 			continue
 		}
 		outer, _, ok := l.constant(c.at, c.outer)
@@ -144,7 +168,7 @@ func (l *goLinker) gate(g *goGraph, root string) *goGate {
 		case !ok || l.module(c.at.rec.file).legacy:
 			gt.opaque = true
 			gt.entries = append(gt.entries, goGateEntry{at: c.at})
-		case c.kind == "muxchi":
+		case c.kind == "muxchi" || c.kind == "muxgin":
 			// The hop itself ("/"); a second one conflicts and is
 			// refused as invalid_pattern.
 		default:
@@ -167,8 +191,9 @@ func goAny(ids []string, set map[string]bool) bool {
 // allows reports that a chi registration with method (ANY for every
 // method) and path p (chi syntax, as the root mux sees it) is reached
 // through the hop: p is clean, has a ServeMux equivalent, and no sibling
-// pattern, no /tree -> /tree/ redirect of a sibling and no shadow of the
-// forwarding closure may match any request of it.
+// pattern, no /tree -> /tree/ redirect (a sibling that may match /tree/
+// exactly) and no shadow of the forwarding closure may match any request
+// of it.
 func (h *goGateHop) allows(method, p string) bool {
 	if h.gate.opaque {
 		return false
@@ -177,17 +202,25 @@ func (h *goGateHop) allows(method, p string) bool {
 	if !ok {
 		return false
 	}
+	// The trailing-slash redirect (Go 1.27.5 ServeMux.matchOrRedirect):
+	// a request for path x that no pattern matches exactly (the hop's "/"
+	// matches it inexactly) is redirected to x/ when the pattern matching
+	// x/ matches it exactly (exactMatch). slash is every x/ of the route's
+	// requests; nil when the route matches paths ending in '/' (a final
+	// '/' or catch-all: the sibling check below already covers their x/).
+	var slash *goMuxPat
+	if goExactSlash(q) == nil {
+		slash, ok = goChiAsMux(method, p+"/")
+		if !ok {
+			return false
+		}
+	}
 	for _, s := range h.gate.patterns {
 		if s.comparePathsAndMethods(q) != goDisjoint {
 			return false
 		}
-		// ServeMux redirects /tree to /tree/ when /tree/ is a subtree
-		// pattern and /tree matches no pattern exactly.
-		if text := s.str; strings.HasSuffix(text, "/") && s.last().multi && len(s.segments) > 1 {
-			bare, err := goParseMuxPattern(strings.TrimSuffix(text, "/"))
-			if err != nil || bare.comparePathsAndMethods(q) != goDisjoint {
-				return false
-			}
+		if e := goExactSlash(s); slash != nil && e != nil && e.comparePathsAndMethods(slash) != goDisjoint {
+			return false
 		}
 	}
 	for _, sh := range h.shadows {
@@ -204,6 +237,39 @@ func (h *goGateHop) allows(method, p string) bool {
 		}
 	}
 	return true
+}
+
+// allowsGin is allows for a gin route: the gin path read as a ServeMux
+// pattern (goGinAsMux).
+func (h *goGateHop) allowsGin(method, p string) bool {
+	q, ok := goGinAsMux(p)
+	if !ok {
+		return false
+	}
+	return h.allows(method, q)
+}
+
+// goGinAsMux rewrites a composed gin path (httprouter syntax) as the chi
+// syntax allows reads: a ":name" segment is a parameter, a final
+// "*name" a catch-all (gin matches it with an empty rest too, as
+// ServeMux's {x...} does). A parameter inside a segment, or a "*" that is
+// not a whole final segment, has no ServeMux equivalent.
+func goGinAsMux(p string) (string, bool) {
+	if !strings.HasPrefix(p, "/") {
+		return "", false
+	}
+	segs := strings.Split(p[1:], "/")
+	for i, seg := range segs {
+		switch {
+		case strings.HasPrefix(seg, ":") && len(seg) > 1 && !strings.ContainsAny(seg[1:], ":*{}"):
+			segs[i] = "{" + seg[1:] + "}"
+		case strings.HasPrefix(seg, "*") && len(seg) > 1 && i == len(segs)-1 && !strings.ContainsAny(seg[1:], ":*{}"):
+			segs[i] = "*"
+		case strings.ContainsAny(seg, ":*{}"):
+			return "", false
+		}
+	}
+	return "/" + strings.Join(segs, "/"), true
 }
 
 // goChiAsMux is a ServeMux pattern matching every request a chi route with
@@ -243,16 +309,17 @@ func goChiAsMux(method, p string) (*goMuxPat, bool) {
 }
 
 // goHopsAllow checks the siblings of every net/http hop of a chain
-// (Go 1.27.1 ServeMux precedence: the most specific matching
-// pattern wins, and /tree redirects to /tree/ when only the subtree
-// pattern matches it exactly): a hop's composed pattern is refused when a
-// sibling pattern on the hop's parent mux that is more specific than the
-// hop's outer pattern matches every request of it (the composed path is
-// then never dispatched to the route; a partial overlap is the matcher's
-// precedence, not a claim), when a sibling subtree's bare path does (a
-// redirect, the outer pattern ending in a wildcard), or when the parent
-// mux has a registration of unknown pattern or escapes. A sibling in the
-// other branch of an if than the hop's composition is skipped.
+// (Go 1.27.5 ServeMux precedence: the most specific matching pattern
+// wins, and /tree redirects to /tree/ when no pattern matches it exactly
+// and one matches /tree/ exactly): a hop's composed pattern is refused
+// when a sibling pattern on the hop's parent mux that is more specific
+// than the hop's outer pattern matches every request of it (the composed
+// path is then never dispatched to the route; a partial overlap is the
+// matcher's precedence, not a claim), when a sibling matches every q/
+// exactly for every request q of it (a redirect, the outer pattern ending
+// in a multi wildcard), or when the parent mux has a registration of
+// unknown pattern or escapes. A sibling in the other branch of an if than
+// the hop's composition is skipped.
 func goHopsAllow(pattern string, hops []goHop) bool {
 	_, _, curPath, _ := goSplitPattern(pattern)
 	method, host, _, _ := goSplitPattern(pattern)
@@ -274,6 +341,12 @@ func goHopsAllow(pattern string, hops []goHop) bool {
 		if err != nil {
 			return false
 		}
+		var slash *goMuxPat
+		if goExactSlash(q) == nil {
+			if slash, err = goParseMuxPattern(text + "/{$}"); err != nil {
+				return false
+			}
+		}
 		for _, en := range h.gate.entries {
 			if goExclusive(en.at, h.at) {
 				continue
@@ -286,11 +359,11 @@ func goHopsAllow(pattern string, hops []goHop) bool {
 			if s.comparePathsAndMethods(outer) == goMoreSpecific && goCoversAll(s, q) {
 				return false
 			}
-			if t := s.str; strings.HasSuffix(t, "/") && s.last().multi && len(s.segments) > 1 && outer.last().multi {
-				bare, err := goParseMuxPattern(strings.TrimSuffix(t, "/"))
-				if err != nil || goCoversAll(bare, q) {
-					return false
-				}
+			// The trailing-slash redirect (matchOrRedirect): every
+			// request of q is redirected when the outer pattern matches
+			// it inexactly and a sibling matches each q/ exactly.
+			if e := goExactSlash(s); e != nil && slash != nil && outer.last().multi && goCoversAll(e, slash) {
+				return false
 			}
 		}
 	}
@@ -386,6 +459,24 @@ func goChiCovers(a, b string) bool {
 		}
 	}
 	return true
+}
+
+// goExactSlash is the part of pattern s that matches a path ending in '/'
+// exactly (Go 1.27.5 net/http exactMatch): s itself when it ends in {$},
+// s with its final multi wildcard ("/" or {x...}) matching the empty rest
+// (that is, ending in {$}) otherwise; nil for a pattern whose last segment
+// is a literal or a single wildcard, which never matches such a path.
+func goExactSlash(s *goMuxPat) *goMuxPat {
+	last := s.last()
+	switch {
+	case !last.wild && last.s == "/":
+		return s
+	case last.multi:
+		e := *s
+		e.segments = append(append([]goMuxSegment(nil), s.segments[:len(s.segments)-1]...), goMuxSegment{s: "/"})
+		return &e
+	}
+	return nil
 }
 
 // goCoversAll reports that pattern s matches every request of pattern q

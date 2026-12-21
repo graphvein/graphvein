@@ -310,6 +310,7 @@
       "files_without_facts": 3,
       "mounts": 0,
       "mounts_unresolved": 0,
+      "registrations_not_stored": 0,
       "route_failures": 0,
       "router_form_files": 0,
       "router_form_files_not_counted": 0,
@@ -471,7 +472,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-69"
+        "version": "extractors-70"
       }
     },
     "limit": 200,
@@ -499,6 +500,11 @@
         "truncated": false
       },
       "mounts_unresolved": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "registrations_not_stored": {
         "items": [],
         "total": 0,
         "truncated": false
@@ -936,6 +942,7 @@
       "files_without_facts": 3,
       "mounts": 0,
       "mounts_unresolved": 9,
+      "registrations_not_stored": 0,
       "route_failures": 0,
       "router_form_files": 0,
       "router_form_files_not_counted": 0,
@@ -1120,7 +1127,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-69"
+        "version": "extractors-70"
       }
     },
     "limit": 200,
@@ -1268,6 +1275,11 @@
           }
         ],
         "total": 9,
+        "truncated": false
+      },
+      "registrations_not_stored": {
+        "items": [],
+        "total": 0,
         "truncated": false
       },
       "router_forms": {
@@ -2851,6 +2863,7 @@
       "files_without_facts": 1,
       "mounts": 5,
       "mounts_unresolved": 1,
+      "registrations_not_stored": 0,
       "route_failures": 0,
       "router_form_files": 1,
       "router_form_files_not_counted": 0,
@@ -2978,7 +2991,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-69"
+        "version": "extractors-70"
       }
     },
     "limit": 200,
@@ -3178,6 +3191,11 @@
           }
         ],
         "total": 1,
+        "truncated": false
+      },
+      "registrations_not_stored": {
+        "items": [],
+        "total": 0,
         "truncated": false
       },
       "router_forms": {

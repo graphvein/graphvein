@@ -33,6 +33,8 @@ the dumps of the scratch drivers.
 | `ma14`, `ma14w` | go-sdk replaced by v0.2.0; a workspace |
 | `ca15`, `ca15v` | `SetArgs` with a fixed list on the root; a store to `os.Args` |
 | `ca16` | files the go command never builds: under `testdata`, a leading `_`, `//go:build ignore` |
+| `ca17`, `ca17n` | T126: stores through `*p` whose pointee holds no command by value (a module composite through a receiver, `new(T)` locals, range variables over tables of anonymous structs, a map table and a local table, a standard library pointer conversion): the names are kept; a store through a pointer to a struct holding a `cobra.Command` by value: the module's commands are refused |
+| `ca18`, `ca18n` | T126 class 3b: commands listed in a range over a table literal and adjusted in a switch on the range variable (ollama's shape): each element kept, a clause applied only to the elements its case values match (a `Hidden` store in one clause, a `fallthrough` into a `Deprecated` store, `AddCommand` through the variable of an array table); refused: a range over an `append` result, a case value from a call, the variable's address, the variable bound again, a range clause assigning an outer variable, an indexed element, the variable copied out of the loop |
 | `mp5` | conditional registrations whose schema comes from a call or whose input has a chan field |
 | `mb3` | go-sdk receiving middleware, mark3labs tool middleware, hooks, `Use` |
 | `mb4` | middleware added in test files: `Use` on a test file's mark3labs server, go-sdk receiving middleware through a helper of another test file (the test tools' handlers unproven, EA-4 in the inferred tier); the production server untouched |

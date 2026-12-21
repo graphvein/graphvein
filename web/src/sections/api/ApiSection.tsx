@@ -330,7 +330,7 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
   const [notice, setNotice] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
   const [reloadedFor, setReloadedFor] = useState<string | null>(null);
-  const scope: Scope = params.tests ? "all" : "production";
+  const scope: Scope = params.tests ? "all" : params.docs ? "with_documentation" : "production";
 
   const endpoints = useEndpoints(client, scope, params.root, reload);
   const data = endpoints.state.kind === "ok" ? endpoints.state.data : null;
@@ -696,6 +696,9 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
             }}
           />
         }
+        onIncludeDocs={() => {
+          update({ docs: true });
+        }}
         openGap={(category) => {
           update({ gap: { transport: d.transport, category } });
         }}
@@ -937,6 +940,10 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
         tests={params.tests}
         onTests={(tests) => {
           update({ tests });
+        }}
+        docs={params.docs}
+        onDocs={(docs) => {
+          update({ docs });
         }}
         root={params.root}
         onRoot={(root) => {

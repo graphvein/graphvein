@@ -389,6 +389,10 @@ func TestSessionGoldens(t *testing.T) {
 			{"link_changes", args("base", "yesterday")},
 		})
 		golden.Check(t, filepath.Join("testdata", "session-link-changes.golden.json"), map[string]any{"one_pass": before.Calls, "two_passes": after.Calls})
+
+		// T124: documentation scope, the unresolved file filter and the
+		// frameworks found, not read (MC-46..MC-48).
+		answerScopeSession(t, w, s)
 	})
 	// Row MC-D: a field and a label value the contract does not name are
 	// passed on as unknowns, never dropped.

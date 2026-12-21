@@ -491,6 +491,34 @@ func (l *linker) settle(st *fileState, e pathEntry, u urlForm, q request, sid ou
 		e["service_identity"] = outboundlink.IdentityAttribute(did)
 		return
 	}
+	// Row SI-D4: a declared value of the whole base expression.
+	if expression, _ := base["base_expression"].(string); expression != "" && !u.hostOnly && !u.composed &&
+		(u.form == outbound.URLTemplateEnvBase || u.form == outbound.URLTemplateOtherBase) {
+		if v, declared := l.in.Declared.Value(expression); declared {
+			base["declared_env_base"] = v.Attribute()
+			if p, applies := l.model.DeclaredValue(st.file, v, u.path); applies {
+				did := identity.FromPlacement(p)
+				switch {
+				case did.Placed:
+					l.placed(st, e, u, q, p, did, id, c, scope)
+					return
+				case did.ExternalHost != "":
+					tag(outbound.RowDeclaredValue)
+					e["status"] = outbound.CallStatusExternal
+					e["external_host"] = strings.ToLower(did.ExternalHost)
+					e["service_identity"] = outboundlink.IdentityAttribute(did)
+					node, edge := outboundlink.External(id, st.file, c.Span, did, did.Confidence, false)
+					if !l.external[node.Identity] {
+						l.external[node.Identity] = true
+						l.nodes = append(l.nodes, node)
+					}
+					l.edges = append(l.edges, edge)
+					return
+				}
+				sid = did
+			}
+		}
+	}
 	l.unplaced(e, q.method, sid, scope)
 }
 

@@ -70,6 +70,10 @@ func (l *goLinker) escapeWalk(rec *goRecord) {
 	fn := rec.fn
 	for j, bd := range fn.Bindings {
 		at := goAt{rec, bd.Block, goStart(bd.Span)}
+		if bd.Target != nil && goStoreRecorded(fn, bd.Span) {
+			// The payload's escape record of the value reads it (below).
+			continue
+		}
 		for i := range bd.Values {
 			ctx := l.bindingCtx(at, bd, i)
 			l.walkEsc(at, bd.Span, &bd.Values[i], ctx, fmt.Sprintf("%s/xb%d/%d", rec.key, j, i))
@@ -110,6 +114,17 @@ func (l *goLinker) escapeWalk(rec *goRecord) {
 		if x.Form == facts.GoEscapeComposite && x.Detail == "Handler" && l.httpServerType(at, x.Type) {
 			// An http.Server literal's Handler serves the router at its
 			// own paths (GR-C6).
+			continue
+		}
+		if x.Form == facts.GoEscapeStore {
+			if bd := goStoreBinding(fn, x.Span); bd != nil && l.targetRead(goAt{rec, bd.Block, goStart(bd.Span)}, *bd) {
+				continue
+			}
+		}
+		if x.Form == facts.GoEscapeComposite && x.Detail != "" && l.fieldStoreRead(at, &x.Value, rec.file, x.Type, x.Detail) {
+			// A literal key of a router field GR-F1 or GR-F2 reads
+			// (GR-F3).
+			l.tag("GR-F3")
 			continue
 		}
 		if x.Form == facts.GoEscapeMethod && x.Value.Kind == facts.GoSelector {
@@ -153,6 +168,14 @@ func (l *goLinker) bindingCtx(at goAt, bd facts.GoBinding, i int) goEscCtx {
 			return goEscCtx{kind: goEscLocal}
 		}
 		return store(name)
+	}
+	if bd.Target != nil && bd.Target.Kind == facts.GoSelector && len(bd.Values) == 1 {
+		// A field write GR-F1 or GR-F2 reads (GR-F3); otherwise a
+		// store, as the escape record of a router-shaped value says.
+		if l.targetRead(at, bd) {
+			return goEscCtx{kind: goEscModelled}
+		}
+		return store(goSelectorText(bd.Target))
 	}
 	switch bd.Kind {
 	case facts.GoBindHandler:
@@ -206,6 +229,13 @@ func (l *goLinker) walkEsc(at goAt, span contract.Span, e *facts.GoExpr, ctx goE
 			l.walkEsc(at, span, e.Object, ctx, site+"/o")
 			return
 		}
+		if fw, _ := l.routerField(at, e); fw != "" {
+			// A router field's value (GR-F1, GR-F2) goes where ctx says.
+			if ctx.kind == goEscAway {
+				l.escapeValue(at, span, e, ctx, site)
+			}
+			return
+		}
 		// x.M as a value: a method value or a field read of a router.
 		l.walkEsc(at, span, e.Object, goEscCtx{kind: goEscAway, form: facts.GoEscapeMethod, detail: e.Name}, site+"/o")
 	case facts.GoCall:
@@ -219,6 +249,11 @@ func (l *goLinker) walkEsc(at goAt, span contract.Span, e *facts.GoExpr, ctx goE
 				key = el.Key.Name
 			}
 			if server && key == "Handler" {
+				continue
+			}
+			if key != "" && l.fieldStoreRead(at, &el.Value, at.rec.file, e.Type, key) {
+				// A router field GR-F1 or GR-F2 reads (GR-F3).
+				l.tag("GR-F3")
 				continue
 			}
 			l.walkEsc(at, span, &el.Value, goEscCtx{kind: goEscAway, form: facts.GoEscapeComposite, detail: key}, fmt.Sprintf("%s/e%d", site, i))
@@ -624,6 +659,11 @@ func (l *goLinker) escapeHeld(at goAt, e *facts.GoExpr, site string, seen, out m
 			if server && el.Key != nil && el.Key.Kind == facts.GoIdentifier && el.Key.Name == "Handler" {
 				continue
 			}
+			if el.Key != nil && el.Key.Kind == facts.GoIdentifier && l.fieldStoreRead(at, &el.Value, at.rec.file, e.Type, el.Key.Name) {
+				// A router field GR-F1 or GR-F2 reads (GR-F3): its
+				// uses are read where the field is.
+				continue
+			}
 			l.escapeHeld(at, &el.Value, fmt.Sprintf("%s/e%d", site, i), seen, out)
 		}
 	case facts.GoFuncLit:
@@ -982,7 +1022,9 @@ func (l *goLinker) unreadResults(rec *goRecord, result int, seen map[string]bool
 			if why != "" {
 				return
 			}
-			if u.Result != -1 && u.Result != result {
+			if u.Use == facts.GoResultUnchecked || u.Result != -1 && u.Result != result {
+				// An unchecked error is no use of the router (row
+				// RN-unchecked: only GR-O5's error-path rule reads it).
 				continue
 			}
 			switch u.Use {
@@ -1072,4 +1114,55 @@ func (l *goLinker) argumentRead(file, k string, arg int) bool {
 		}
 	}
 	return true
+}
+
+// targetRead reports a field write binding that GR-F1 or GR-F2 reads
+// (GR-F3).
+func (l *goLinker) targetRead(at goAt, bd facts.GoBinding) bool {
+	t, file := l.exprType(at, bd.Target.Object)
+	if t != nil && l.fieldStoreRead(at, &bd.Values[0], file, t, bd.Target.Name) {
+		l.tag("GR-F3")
+		return true
+	}
+	return false
+}
+
+// goStoreBinding is the field write binding (row RL-field) whose statement
+// holds a store escape's span.
+func goStoreBinding(fn *facts.GoRouteFunc, span contract.Span) *facts.GoBinding {
+	for j := range fn.Bindings {
+		bd := &fn.Bindings[j]
+		if bd.Target != nil && goSpanWithin(span, bd.Span) {
+			return bd
+		}
+	}
+	return nil
+}
+
+// goStoreRecorded reports a store escape inside a binding's statement.
+func goStoreRecorded(fn *facts.GoRouteFunc, stmt contract.Span) bool {
+	for _, x := range fn.Escapes {
+		if x.Form == facts.GoEscapeStore && goSpanWithin(x.Span, stmt) {
+			return true
+		}
+	}
+	return false
+}
+
+// goSpanWithin reports that a lies inside b.
+func goSpanWithin(a, b contract.Span) bool {
+	starts := a.StartLine > b.StartLine || a.StartLine == b.StartLine && a.StartColumn >= b.StartColumn
+	ends := a.EndLine < b.EndLine || a.EndLine == b.EndLine && a.EndColumn <= b.EndColumn
+	return starts && ends
+}
+
+// goSelectorText is a field chain's text (x.f.g).
+func goSelectorText(e *facts.GoExpr) string {
+	if e == nil {
+		return ""
+	}
+	if e.Kind == facts.GoSelector {
+		return goSelectorText(e.Object) + "." + e.Name
+	}
+	return e.Name
 }

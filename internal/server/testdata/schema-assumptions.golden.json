@@ -297,6 +297,48 @@
     },
     {
       "folded_into": null,
+      "id": "SA-V1",
+      "source": "models",
+      "text": "The SQLAlchemy (and Flask-SQLAlchemy) version the nearest uv.lock, poetry.lock, requirements file or exact pyproject.toml pin names created the tables; 2.0.x and 2.1.x are read with per-major cells, other majors are D, and without a pin the cells that differ by major are unknown.",
+      "title": "Pins"
+    },
+    {
+      "folded_into": null,
+      "id": "SA-V2",
+      "source": "models",
+      "text": "The model modules import as the application imports them; failures the source proves are SA-P1.",
+      "title": "Import succeeds"
+    },
+    {
+      "folded_into": null,
+      "id": "SA-V3",
+      "source": "models",
+      "text": "Every class mapped from one declarative base registers in that base's metadata; Flask-SQLAlchemy: db.metadata of one SQLAlchemy() instance; __bind_key__ is D.",
+      "title": "One metadata per base"
+    },
+    {
+      "folded_into": null,
+      "id": "SA-V4",
+      "source": "models",
+      "text": "The database was made by create_all for the reached classes or by migrations that match them; a migration set of the same repository is compared and reported as overlap, never merged.",
+      "title": "Schema deployed"
+    },
+    {
+      "folded_into": null,
+      "id": "SA-V5",
+      "source": "models",
+      "text": "type_annotation_map is read only as a literal class attribute of the base; event hooks that resolve types are absent.",
+      "title": "No runtime type map edits"
+    },
+    {
+      "folded_into": null,
+      "id": "SA-V6",
+      "source": "models",
+      "text": "Facts that differ by dialect are claimed per dialect for sqlite and postgresql only; the dialect is never inferred from the models.",
+      "title": "Dialect"
+    },
+    {
+      "folded_into": null,
       "id": "V1",
       "source": "models",
       "text": "SQLModel 0.0.39, SQLAlchemy 2.0.51, Pydantic 2.13.4 (pydantic-core 2.46.4).",
@@ -464,13 +506,13 @@
       "title": "Supabase client talks to the migrated database"
     }
   ],
-  "extractor": "extractors-69",
+  "extractor": "extractors-70",
   "index": {
     "contract_version": 1,
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-69"
+      "version": "extractors-70"
     }
   },
   "repository": "fixture",
@@ -3028,6 +3070,484 @@
         "source": "models",
         "summary": "stated, never claimed as facts",
         "tool": "sequelize"
+      }
+    },
+    "models/sqlalchemy": {
+      "D": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "nothing; the class or column partial with the reason",
+        "tool": "sqlalchemy"
+      },
+      "SA-C1": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "the type the annotation maps to, rendered by T1",
+        "tool": "sqlalchemy"
+      },
+      "SA-C2": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "the explicit type, rendered by T1",
+        "tool": "sqlalchemy"
+      },
+      "SA-C3": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "nullability, per dialect for a primary key that is nullable in the metadata",
+        "tool": "sqlalchemy"
+      },
+      "SA-C4": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "enum types per dialect",
+        "tool": "sqlalchemy"
+      },
+      "SA-C5": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "primary key, index, unique, defaults",
+        "tool": "sqlalchemy"
+      },
+      "SA-C6": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "a foreign key",
+        "tool": "sqlalchemy"
+      },
+      "SA-K1": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "the group, pins and the reached classes",
+        "tool": "sqlalchemy"
+      },
+      "SA-K2": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "annotation types mapped through a literal type_annotation_map",
+        "tool": "sqlalchemy"
+      },
+      "SA-K3": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "db.\u003cName\u003e as the resolved SQLAlchemy name",
+        "tool": "sqlalchemy"
+      },
+      "SA-K4": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "an audited external mixin or class decorator leaves the mapping unchanged",
+        "tool": "sqlalchemy"
+      },
+      "SA-L1": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "the kit's table and column records",
+        "tool": "sqlalchemy"
+      },
+      "SA-L2": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "foreign keys resolved within the group",
+        "tool": "sqlalchemy"
+      },
+      "SA-L3": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "overlap with a migration set reported, never merged",
+        "tool": "sqlalchemy"
+      },
+      "SA-M1": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "a column from Mapped[...] with or without mapped_column(...)",
+        "tool": "sqlalchemy"
+      },
+      "SA-M2": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "a column from Column(...) or mapped_column(...) without annotation",
+        "tool": "sqlalchemy"
+      },
+      "SA-M3": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "no column",
+        "tool": "sqlalchemy"
+      },
+      "SA-M4": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "none; the column set partial",
+        "tool": "sqlalchemy"
+      },
+      "SA-M4a": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "no column",
+        "tool": "sqlalchemy"
+      },
+      "SA-M4b": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "no table fact",
+        "tool": "sqlalchemy"
+      },
+      "SA-M5": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "the mixin's columns on each mapped subclass",
+        "tool": "sqlalchemy"
+      },
+      "SA-M6": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "no member",
+        "tool": "sqlalchemy"
+      },
+      "SA-M7": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "a column from a functools.partial alias of Column or mapped_column",
+        "tool": "sqlalchemy"
+      },
+      "SA-N1": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "table name as written",
+        "tool": "sqlalchemy"
+      },
+      "SA-N2": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "single-table inheritance: the subclass's columns join the mapped base's table",
+        "tool": "sqlalchemy"
+      },
+      "SA-N3": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "Flask-SQLAlchemy's generated name and __table_cls__",
+        "tool": "sqlalchemy"
+      },
+      "SA-P1": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "schema_model_import_failure, no table for the class",
+        "tool": "sqlalchemy"
+      },
+      "SA-U1": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "none; a marker",
+        "tool": "sqlalchemy"
+      },
+      "SA-X1": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "constraints, indexes and schema",
+        "tool": "sqlalchemy"
+      },
+      "SA-X1b": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "no fact; the table stays complete (2.1)",
+        "tool": "sqlalchemy"
+      },
+      "SA-X2": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "none (completeness only)",
+        "tool": "sqlalchemy"
+      },
+      "SC-1": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "a Core table",
+        "tool": "sqlalchemy"
+      },
+      "T1": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "the rendered type per dialect",
+        "tool": "sqlalchemy"
+      },
+      "T1b": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "the rendered uppercase or postgresql type per dialect",
+        "tool": "sqlalchemy"
       }
     },
     "models/sqlmodel": {

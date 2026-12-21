@@ -811,7 +811,7 @@ func TestWorkspaceGuards(t *testing.T) {
 	f := newWSFixture(t, sharedOpen(nil), nil)
 	dir := t.TempDir()
 	body, _ := json.Marshal(map[string]string{"path": dir})
-	for _, p := range []string{workspaceCheckPath, workspaceAddPath, workspaceRemovePath, storeCheckPath, storeMovePath, storeDefaultPath} {
+	for _, p := range []string{workspaceCheckPath, workspaceAddPath, workspaceRemovePath, storeCheckPath, storeMovePath, storeDefaultPath, storePortablePath} {
 		for name, tc := range map[string]struct {
 			method string
 			body   string

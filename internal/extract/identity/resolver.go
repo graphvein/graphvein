@@ -130,3 +130,16 @@ func (r Resolver) DeclaredService(key, value string) outbound.Identity {
 	}
 	return FromPlacement(r.Model.DeclaredService(key, value))
 }
+
+// DeclaredValue implements outbound.ValueResolver (row SI-D4): Row is ""
+// when the value has no host, so the row does not apply.
+func (r Resolver) DeclaredValue(file string, v outbound.DeclaredValue, path string) outbound.Identity {
+	if r.Model == nil {
+		return outbound.Identity{Row: outbound.RowNotPlaced, Reason: outbound.ReasonBaseNotRead}
+	}
+	p, ok := r.Model.DeclaredValue(file, v, path)
+	if !ok {
+		return outbound.Identity{}
+	}
+	return FromPlacement(p)
+}

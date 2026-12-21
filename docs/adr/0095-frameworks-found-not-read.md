@@ -120,3 +120,71 @@ with `http_routes` and `rpc`, worded "declared", never "used" (a CLI
 library is often a build-script dependency). Row FN-S1 now needs a run of
 `extractors-66` or later: an `extractors-65` run read three of the five
 areas, so its empty `cli` list would read as "none declared".
+
+## Revision 2 (2026-12-20): Maven, Gradle and Composer; answers that do not cover a framework (T124)
+
+**Status:** Proposed
+
+The v0.4.1 head-to-head asked for the routes and calls of robot-shop's
+shipping (Spring Boot, `pom.xml`) and ratings (Symfony, `composer.json`)
+services and got confident empty answers; neither framework was named as
+found, not read.
+
+- Manifests (rows FN-M6..FN-M8): `pom.xml` (the project's direct
+  `dependencies`, `groupId:artifactId`, parsed as XML, never built: a
+  `${...}` coordinate is not read), `build.gradle` and `build.gradle.kts`
+  (one dependency line of a closed configuration list with one string
+  literal, read as text, never evaluated) and `composer.json` (`require`
+  and `require-dev` keys). Two ecosystems, `maven` and `composer`; rows
+  FN-F89..FN-F111 (Spring Web MVC and WebFlux, Jersey, RESTEasy,
+  Micronaut, Quarkus REST, Javalin, Spark Java, gRPC Java, Spring Data JPA,
+  Hibernate, MyBatis; Symfony, Laravel, Slim, Laminas MVC, Doctrine ORM,
+  Eloquent). No reader reads a Java or PHP framework, so neither ecosystem
+  has a read list.
+- Answers (row FN-S6): `GET /api/v0/frameworks-not-read` answers the
+  architecture's `frameworks_not_read` alone; the MCP `endpoints`,
+  `unresolved`, `find` (with a file filter) and the `endpoint` tool's
+  `not_found` refusal name the declared frameworks they do not cover (MCP
+  row MC-48), so an empty list is never presented as complete for them.
+- Components (row FN-S7): a deploy-service component and the unassigned
+  root name the unread build manifests among their files ("no package
+  manifest Graphvein reads (found shipping/pom.xml, not read)").
+
+Aggregate extractor version extractors-70 (shared with ADR 0109). Known
+gaps: Maven parent POMs, profiles, BOMs and `dependencyManagement`,
+Gradle version catalogs and map notation, and Composer's `suggest` are not
+read; Java and PHP HTTP clients stay unread, so a Java or PHP service's
+outbound calls are not in any answer.
+
+### Review fixes for Revision 2 (2026-12-20, T124)
+
+**Status:** Proposed
+
+An independent review found a Gradle dependency inside a block comment
+opened mid-line claimed as found (finding F5), and build manifests read
+only in part answering as complete (finding F6).
+
+- Row FN-M7 lexes the script before reading it (the Gradle lexer audit,
+  rows GL-1..GL-11: line and block comments, Kotlin's nested comments,
+  shebang lines, single-line, triple-quoted, slashy and dollar-slashy
+  strings and character literals), so a line is read only where a
+  compiler sees code.
+- Row FN-P: a `pom.xml`, `build.gradle`, `build.gradle.kts` or
+  `composer.json` with declarations the pass does not read (version
+  catalog references, `platform(...)`, interpolation, map notation, local
+  files, other forms of a closed-list configuration, `${...}` coordinates,
+  coordinates without a part, profile dependencies, a file or section that
+  is not well-formed, a string or comment that does not close) gets the
+  info diagnostic and `file` node attribute `manifest_read_in_part`
+  (`{reason, forms, declarations_not_read}`).
+- Public answer shape change (row FN-S8): `frameworks_not_read` gains
+  `read_in_part` (the manifests read in part, with their forms, counts and
+  reason) and `complete` (true only when the list is known and no manifest
+  was read in part), in the architecture answer, `GET
+  /api/v0/frameworks-not-read` and the MCP overview. The MCP answers of row
+  MC-48 add the unknown `manifest_read_in_part` for the manifests they
+  cover. Both fields are additive; an older client that reads only `known`
+  and `frameworks` sees the same values as before.
+
+Rows FN-M1..FN-M5 are not recorded as read in part (their unreadable
+forms stay FN-U).

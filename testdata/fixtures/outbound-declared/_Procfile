@@ -1,0 +1,1 @@
+eventbus: uvicorn eventbus.main:app --port 4005

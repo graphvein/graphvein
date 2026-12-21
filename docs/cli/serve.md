@@ -496,10 +496,10 @@ closes its index; the folder and its index are never deleted. 409
 `entry_in_use` (the index named on the command line), 409 `index_running`,
 404 `unknown_entry`.
 
-### Storage: GET /api/v0/store, POST /api/v0/store/check, /move, /default
+### Storage: GET /api/v0/store, POST /api/v0/store/check, /move, /default, /portable
 
-Where this machine keeps indexes (Settings' Storage section; ADR 0093,
-ADR 0088 revision; claim rows WS-77..WS-80). The GET needs no index and
+Where this machine keeps indexes (Settings' Storage section; ADR 0093 and
+its revision 1, ADR 0088 revision; claim rows WS-77..WS-84). The GET needs no index and
 opens no store; the POSTs pass the same checks as the workspace POSTs.
 
 **GET /api/v0/store** answers 200:
@@ -507,6 +507,9 @@ opens no store; the POSTs pass the same checks as the workspace POSTs.
 ```json
 {
   "api_version": 0,
+  "data_folder": {"path": "/home/dev/.local/share/graphvein", "portable": false,
+                  "portable_path": "/opt/graphvein-0.5.0/graphvein-data", "volume": null,
+                  "switchable": true, "reason": null, "error": null},
   "team_mode": {"env": "GRAPHVEIN_POSTGRES_URL", "set": false},
   "sqlite_path": {"env": "GRAPHVEIN_SQLITE_PATH", "set": false, "entry": null},
   "default_dir": {"path": "/home/dev/.local/share/graphvein/stores", "source": "platform",
@@ -523,6 +526,14 @@ opens no store; the POSTs pass the same checks as the workspace POSTs.
 }
 ```
 
+`data_folder` is Graphvein's data folder ([portable copy](../config.md#portable-copy)):
+`path` is the `graphvein-data` folder beside the program when it exists
+(`portable` true), else Graphvein's folder in the per-user data folder;
+`portable_path` is that `graphvein-data` folder either way; `volume` the
+Windows drive whose paths are stored relative to it; `switchable` is
+false, with a `reason`, in team mode, while `GRAPHVEIN_WORKSPACE_FILE` or
+`GRAPHVEIN_STORE_DIR` is set, or for a command-line index the server
+cannot close; `error` names a `graphvein-data` that cannot be used.
 `sqlite_path.entry` is the command-line entry that uses
 `GRAPHVEIN_SQLITE_PATH`; `default_dir.source` is `platform`, `env`
 (`GRAPHVEIN_STORE_DIR`, then `editable` is false) or `stores_file`; an
@@ -546,6 +557,15 @@ codes: WS-75's for the typed folder, and `team_mode`, `sqlite_path_env`,
 `no_index`, `folder_gone`, `entry_in_use`, `same_place` (a move, WS-78),
 `team_mode`, `set_by_environment`, `unchanged`, `no_platform_folder`
 (a default folder, WS-80). An unknown `id` is 404 `unknown_entry`.
+`{"portable": true}` (or `false`) checks a switch of portable mode
+(WS-83): ready answers carry `"portable": {"on", "from", "to", "entries",
+"moves": [{"folder", "from", "to", "size"}], "stays": [{"folder", "path",
+"size"}], "relative", "volume", "bytes", "free"}` (`free` null when it
+cannot be read), a confirm value bound to that plan and `command`
+(`graphvein store portable on|off`); refusals `team_mode`,
+`set_by_environment`, `entry_in_use`, `portable_unusable`, `unchanged`,
+`no_platform_folder`, `per_user_exists`, `index_exists`, `no_space`,
+`network_path`, `not_writable`.
 
 **store/move** `{"id", "dest_dir", "confirm"}` uses the value up, plans the
 move again, stops serving the entry (its requests answer 409
@@ -567,6 +587,15 @@ wait); 500 `move_failed` (the original is kept).
 `default_dir`; indexes that exist stay where they are. 409
 `confirm_required`, `path_changed`.
 
+**store/portable** `{"portable", "confirm"}` (WS-84) uses the value up,
+checks the switch again, stops serving every entry (409 `store_moving`
+meanwhile) and closes their indexes, then switches as `graphvein store
+portable on|off` does and answers 200 `{"api_version": 0, "portable",
+"data_folder", "moved", "remaining": [], "warning": null}`; the server
+then reads `workspace.yaml` and `stores.yaml` at their new place. 409
+`confirm_required`, `path_changed`, `index_running`, `index_busy`,
+`index_locked`; 500 `switch_failed` (nothing was changed).
+
 ## Security behaviour
 
 - **Loopback only.** The listener is opened by `egress.ListenLoopback`
@@ -583,7 +612,7 @@ wait); 500 `move_failed` (the original is kept).
   edits of `graphvein.yaml`), `/api/v0/workspace/check`, `/add` and
   `/remove` (POST only; [workspace](#post-apiv0workspacecheck-add-remove)),
   and `/api/v0/store/check`, `/move` and `/default` (POST only;
-  [storage](#storage-get-apiv0store-post-apiv0storecheck-move-default)). Other
+  [storage](#storage-get-apiv0store-post-apiv0storecheck-move-default-portable)). Other
   methods, including OPTIONS, get 405 `method_not_allowed` with
   `Allow: GET, HEAD` (or `Allow: GET, HEAD, POST` on the re-index path,
   `/api/v0/tryit/environments`, `/api/v0/explorer/path-values` and
@@ -1515,7 +1544,7 @@ and the manifest's try-it environments are listed read-only.
 
 **Storage** (T068, [ADR 0088](../adr/0088-settings-editing.md) revision
 1) is the first section: where this machine keeps indexes, read from
-[`GET /api/v0/store`](#storage-get-apiv0store-post-apiv0storecheck-move-default).
+[`GET /api/v0/store`](#storage-get-apiv0store-post-apiv0storecheck-move-default-portable).
 It is not in `graphvein.yaml` and needs no index: with no folder indexed,
 Settings shows only this section and says repository settings appear once
 a folder is indexed. Rows: "Index of <entry>" (the viewed entry's index
@@ -1747,7 +1776,10 @@ Concurrent requests wait for each other rather than scanning in parallel.
   only for `unknown`.
 - `index.indexed` is true when at least one run exists. `last_run` is the
   run with the latest finish time (null when there is none); `commit` is
-  omitted when the producer recorded none.
+  the external indexer's header commit, else the commit the run read from
+  the checkout's HEAD (on a branch or detached, ADR 0056; T124), and is
+  omitted when neither was recorded (not a git checkout, or a run the
+  change journal no longer keeps).
 - `index.parse_failed` (T074, additive) counts the distinct files of the
   stored run's `parse_failed` diagnostics: files whose facts are missing,
   so every count of the index is incomplete. It is omitted when zero. The
@@ -1814,10 +1846,22 @@ editor; a repeated `editor` is 400 as for every parameter.
 
 Common parameters:
 
-- `scope` = `production` (default) | `test` | `all`. Production is a node
-  without a `scope` attribute, test is `scope: "test"`, all is every node. A
-  node with any other `scope` value is only in `all` and is counted in
-  `unknown_scope`.
+- `scope` = `production` (default) | `test` | `documentation` |
+  `with_documentation` | `all`. `with_documentation` is production with
+  the documentation calls switched back on (tests stay out).
+  Production is a node without a `scope` attribute, test is
+  `scope: "test"`, documentation is `scope: "documentation"` (calls in
+  documentation examples, T124: [documentation scope](../extract/documentation-scope.md);
+  the endpoints listed are the production ones, which the examples call),
+  all is every node. A node with any other `scope` value is only in `all`
+  and is counted in `unknown_scope`. In production scope, what was left
+  out because it is in documentation examples is stated (row DS-A1): a
+  transport's `documentation_left_out` (`calls`,
+  `called_only_by_documentation`: endpoints whose only stored callers are
+  documentation examples, counted in `never_called`, and `how`
+  `scope=with_documentation`; absent when there is none), a route row's
+  `documentation_caller_count` (absent when 0) and an endpoint's
+  `documentation_callers` (`count`, `how`; absent when there is none).
 - `root` (optional): an exact source root (below; `.` allowed). Calls of
   other roots are left out of every count, caller and list. An unknown root
   gives empty results, not an error.
@@ -2885,7 +2929,9 @@ extractors-30 has no provenance attributes: `claims`, `opaque_sites` and
   `dialects` (the sorted list every table stores; tables that differ or
   lack it add `dialects` to `conflicts`), omitted for every other group;
   its columns' nodes carry `by_dialect` (per-dialect facts, the flat facts
-  null), and any model column may carry `type_family` (`{name, unknown}`:
+  null; `nullable` is per dialect only where a front end states it so,
+  ADR 0110 Revision 2, and the grid's Null cell then shows one line per
+  dialect), and any model column may carry `type_family` (`{name, unknown}`:
   a type whose listed modifiers are unknown, `type` null) and `tool_type`
   (the ORM's own type, not a database fact, no claim). `/table` adds
   `dialects` beside `dialect` (omitted otherwise) and serves a
@@ -3928,6 +3974,16 @@ best tier, then route, operation, table, symbol, file.
   "totals", "groups"}` with project totals that are the members' sums.
   `first` with `repository`, or outside project mode, is 400.
 
+### GET /api/v0/frameworks-not-read?scope=
+
+T124 ([frameworks found, not read](../extract/frameworks-not-read.md)
+row FN-S6): the architecture answer's `frameworks_not_read` alone, without
+building the architecture. `scope` is `production` (default: manifests the
+test rules classify as test are left out) or `all`. Answer:
+`{api_version, repository, index, scope, frameworks_not_read}` with
+`frameworks_not_read` exactly as in `GET /api/v0/architecture`. The MCP
+server reads it to name the declared frameworks an answer does not cover.
+
 ### GET /api/v0/unread?scope=&limit=
 
 The "What Graphvein couldn't read" page (T040, ADR 0089, claim contract
@@ -3962,11 +4018,12 @@ them in the project scope, the selected one otherwise (T078).
             "files_without_facts": 3, "unresolved_calls_external": 30,
             "unresolved_calls_unknown": 8, "files_counted": 17,
             "files_not_counted": 0, "route_failures": 0, "mounts_unresolved": 0,
-            "routes_withheld": 0, "files_records_dropped": 0, "files_structure_outside_contract": 0},
+            "routes_withheld": 0, "registrations_not_stored": 0, "files_records_dropped": 0, "files_structure_outside_contract": 0},
  "route_paths": {"document": {"available": true, "reason": null},
                  "unplaced": {"total": 1, "truncated": false, "items": [...]},
                  "mounts": {...}, "dynamic": {...}, "router_forms": {...},
                  "failed": {...}, "mounts_unresolved": {...}, "routes_withheld": {...},
+                 "registrations_not_stored": {...},
                  "forms": 0, "form_files_not_counted": 0},
  "client_calls": {"dynamic": {...}, "wrapper": {...}, "path_as_sent": {...}},
  "shapes": {"routes": 10, "without_shape": {...}, "shape_invalid": {...},
@@ -4020,6 +4077,11 @@ them in the project scope, the selected one otherwise (T078).
   a forwarding closure or a route of the router it is mounted on may
   answer it. They are not in `mounts_unresolved`, and the route is
   labelled by its pattern with "(path withheld)" (ADR 0089 Revision 5).
+  `registrations_not_stored`: stored `route_registration_unread` diagnostics
+  (row CR-46), a route registration the linker found but stores no route
+  for, with its reason in the expression (a FastAPI or Starlette
+  websocket route; a FastAPI registration whose receiver no row reads),
+  and the line from the same message form as `dynamic`.
   A route with no path of any kind is otherwise labelled "(shadowed)"
   when its `shadowed_paths` are stored, else "(path not known)", in
   these lists and in search results.

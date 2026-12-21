@@ -72,8 +72,21 @@ import "github.com/graphvein/graphvein/internal/contract"
 // T119, ADR 0107; docs/contract/claims/outbound-http.md, rows OB-GO);
 // version 25 marks the stores and sites of the arms of an exhaustive if or
 // switch (GoOutArm, the branch rule) and the helpers a local is passed to
-// (PassedTo).
-const GoModelsVersion = 25
+// (PassedTo); version 26 keeps the fields of an anonymous struct type
+// (GoStructType Elements: the cobra rows type a range variable over a
+// table of anonymous structs, T126); version 27 records the calls of
+// module functions whose error the caller does not check (GoResultUse
+// GoResultUnchecked, row RN-unchecked, T126: the error-path rule
+// of contract row GR-O5), keeps the occurrences of a range variable over
+// a composite literal, marks the literal's positional elements
+// (GoEntryUse.Range), the tag and case values of an expression switch
+// (Tag, Cmp) and records switches on a name (GoEntrySwitch: the cobra
+// rows read a command table element by element, T126 class 3b); version
+// 28 counts the store-position uses of field names in every Go file
+// (GoNameUse.Stores and the "=.f" keys of GoRoutes.Unkept, row RN-stores,
+// T126 review 2: a router field is read only when no write of its name
+// lies outside the kept writes).
+const GoModelsVersion = 28
 
 // GoMaxDepth bounds a reduced Go expression tree, as the TypeScript model
 // payload bounds its trees: deeper nodes are kind unknown.
@@ -274,7 +287,15 @@ type GoEntryUse struct {
 	// element is read (not assigned to, not addressed), or the operand of
 	// a range clause. Every other occurrence (a slice of it, a value bound
 	// to a name, a conversion, a send, ...) may share or write it.
-	Read bool    `json:",omitempty"`
+	Read bool `json:",omitempty"`
+	// Range marks a positional element of a composite literal that is
+	// itself the operand of a range clause (payload version 27): the
+	// element is copied to the range variables, one iteration each.
+	Range bool `json:",omitempty"`
+	// Tag marks the tag of an expression switch (payload version 27): it
+	// is compared with each case value (Cmp is set too); the case values
+	// of a switch with a tag are marked Cmp.
+	Tag  bool    `json:",omitempty"`
 	Key  string  `json:",omitempty"`
 	Type *GoExpr `json:",omitempty"`
 	Span contract.Span
@@ -347,6 +368,10 @@ type GoEntryFunc struct {
 	// kinds it refuses (a goto, a kind outside the audit), in source
 	// order (GoEntryHold).
 	Holds []GoEntryHold `json:",omitempty"`
+	// Switches are the body's expression switches (outside nested
+	// literals) whose tag is a name and that have no initializer
+	// (GoEntrySwitch; payload version 27).
+	Switches []GoEntrySwitch `json:",omitempty"`
 	// Flow is the body's control-flow graph (GoFlow): Flow[0] is the
 	// entry (a zero span), every other node one statement or statement
 	// header in source order. It holds the language's control flow only
@@ -388,6 +413,31 @@ const (
 	// (Detail names it): the body has no proven order.
 	GoHoldRefused = "refused"
 )
+
+// GoEntrySwitch is an expression switch `switch x { case a, b: .. }`
+// whose tag is a name: the cobra rows apply a clause written on a range
+// variable over a table of commands only to the elements its case values
+// match (T126).
+type GoEntrySwitch struct {
+	Tag     string
+	TagSpan contract.Span
+	// Block is the switch's block (GoBlockSwitch).
+	Block   int
+	Clauses []GoEntryClause
+	Span    contract.Span
+}
+
+// GoEntryClause is one clause of a GoEntrySwitch in source order.
+type GoEntryClause struct {
+	// Block is the clause's block (GoBlockCase).
+	Block int
+	// Values are the case values; a default clause has none.
+	Values  []GoExpr `json:",omitempty"`
+	Default bool     `json:",omitempty"`
+	// Fallthrough marks a clause holding a fallthrough statement of
+	// this switch: control may pass to the next clause in source order.
+	Fallthrough bool `json:",omitempty"`
+}
 
 // GoEntryHold is one statement of a body the grammar audit reads as
 // ending or blocking what follows, or a refused kind.
@@ -507,6 +557,14 @@ type GoMarshaler struct {
 type GoNameUse struct {
 	Calls  int `json:",omitempty"`
 	Values int `json:",omitempty"`
+	// Stores counts, for a `.f` key, the uses of the field name in a
+	// position that may change the field (row RN-stores, T126 review 2):
+	// a selector target of any assignment, increment, decrement, range
+	// clause or receive, an operand of `&`, a keyed composite element
+	// `f: v` and a reflection lookup FieldByName("f"). A router field is
+	// read only when no such use lies outside the writes the link pass
+	// reads (contract rows GR-F1, GR-F2).
+	Stores int `json:",omitempty"`
 	// Results are how the results of the name's calls outside the
 	// captured router syntax are used, where no rule reads them by
 	// construction (row RN-results, T023 GR11). A call whose result is
@@ -514,6 +572,21 @@ type GoNameUse struct {
 	// http.Server's Handler, the engine's own Run or ServeHTTP, a router's
 	// own methods) or discarded records nothing.
 	Results []GoResultUse `json:",omitempty"`
+	// Callers are the first two calls of a module name in the file
+	// (row RN-callers, payload version 28, T126 review 2): the enclosing
+	// named function of each and whether the call may run repeatedly
+	// there. A router made by a function is one router per run of its
+	// one caller only (contract rows GR-O5, GR-F1).
+	Callers []GoCaller `json:",omitempty"`
+}
+
+// GoCaller is one call of a module name (row RN-callers): Func is the
+// enclosing named function (F or .M; "" outside any), Repeat marks a call
+// inside a loop, a go or defer statement or a function literal.
+type GoCaller struct {
+	Func   string `json:",omitempty"`
+	Repeat bool   `json:",omitempty"`
+	Line   int
 }
 
 // Go result use forms (GoResultUse.Use).
@@ -521,6 +594,13 @@ const (
 	GoResultArgument = "argument" // an argument of a module function or method call: Callee, Arg
 	GoResultReturn   = "return"   // returned by the enclosing function: Callee names it (F or .M)
 	GoResultOther    = "other"    // anything else (a store, an element, a standard-library argument, another method): Callee says what
+	// GoResultUnchecked marks a binding `a, err := f()` (or `=`) of a
+	// module call, captured or not, whose last target is not checked by
+	// the next statement as `if err != nil { ...; return or exit }` (row
+	// RN-unchecked, T126): Result is the last target's index.
+	// It is no use of a router: only the error-path rule of contract row
+	// GR-O5 reads it.
+	GoResultUnchecked = "unchecked"
 )
 
 // GoResultUse is one use of a call's result. Result is the result index
@@ -607,6 +687,13 @@ type GoRoutes struct {
 	// It is syntax: whether a server's routes exist and where they are
 	// served is decided at link time (contract row GR-G1).
 	Generated *GoGenerated `json:",omitempty"`
+	// Unkept counts the selector uses `.f` of the file (as Names counts
+	// their Values) that no kept syntax above holds (row RN-unkept,
+	// T126): a router held in a field is read only when every use of the
+	// field's name in the module is kept. A key "=.f" counts the
+	// store-position uses of f (GoNameUse.Stores) that no kept write
+	// holds (row RN-stores, T126 review 2).
+	Unkept map[string]int `json:",omitempty"`
 }
 
 // GoGenerated is a generated server file (row RO-server): the generator,
@@ -724,8 +811,12 @@ const (
 // position when the counts agree; an assignment target that is not an
 // identifier is "" (a field, an index expression).
 type GoBinding struct {
-	Kind   string
-	Names  []string
+	Kind  string
+	Names []string
+	// Target is the field chain of a one-to-one assignment x.f = v whose
+	// value may hold a router or reads a field (row RL-field, T126 unit
+	// RCH); its Names hold "".
+	Target *GoExpr  `json:",omitempty"`
 	Type   *GoExpr  `json:",omitempty"`
 	Values []GoExpr `json:",omitempty"`
 	Block  int      `json:",omitempty"`
@@ -769,6 +860,12 @@ type GoRouteReturn struct {
 	Values []GoExpr `json:",omitempty"`
 	Block  int      `json:",omitempty"`
 	Span   contract.Span
+	// Guarded marks a return whose last value is a name x written
+	// directly in the body of `if x != nil` (or `if nil != x`), with no
+	// statement before it in that body naming x (row RR-guarded, payload
+	// version 28, T126 review 2): x is not nil there. GR-O5's error path
+	// reads it as a non-nil error.
+	Guarded bool `json:",omitempty"`
 }
 
 // GoSignature is a function's single declared result type.
@@ -1001,7 +1098,7 @@ const (
 	GoChan       = "chan"       // nothing
 	GoFuncType   = "func"       // nothing
 	GoInterface  = "interface"  // nothing
-	GoStructType = "struct"     // nothing (an anonymous struct type)
+	GoStructType = "struct"     // Elements: the fields (Key the name, absent for an embedded field; Value the type; payload version 26)
 	GoUnknown    = "unknown"    // nothing
 	// GoFuncLit is a function literal in router syntax (docs/lang/go-routes.md):
 	// Func is 1 + the index of its record in GoRoutes.Funcs when it was
@@ -1144,11 +1241,16 @@ func (g *GoFacts) ModelsValid() bool {
 		}
 	}
 	for name, u := range g.Names {
-		if name == "" || u.Calls < 0 || u.Values < 0 || u.Calls+u.Values == 0 {
+		if name == "" || u.Calls < 0 || u.Values < 0 || u.Stores < 0 || u.Calls+u.Values+u.Stores == 0 {
 			return false
 		}
+		for _, c := range u.Callers {
+			if c.Line <= 0 {
+				return false
+			}
+		}
 		for _, r := range u.Results {
-			if r.Use != GoResultArgument && r.Use != GoResultReturn && r.Use != GoResultOther || r.Line <= 0 || r.Result < -1 || r.Arg < 0 {
+			if r.Use != GoResultArgument && r.Use != GoResultReturn && r.Use != GoResultOther && r.Use != GoResultUnchecked || r.Line <= 0 || r.Result < -1 || r.Arg < 0 {
 				return false
 			}
 		}

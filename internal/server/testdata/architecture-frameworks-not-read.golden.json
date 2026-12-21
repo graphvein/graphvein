@@ -1,5 +1,6 @@
 {
   "all": {
+    "complete": false,
     "frameworks": [
       {
         "area": "http_routes",
@@ -55,6 +56,17 @@
         ],
         "packages": [
           "hono"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Jersey",
+        "manifest_count": 1,
+        "manifests": [
+          "java/build.gradle"
+        ],
+        "packages": [
+          "org.glassfish.jersey.core:jersey-server"
         ]
       },
       {
@@ -80,6 +92,51 @@
         ]
       },
       {
+        "area": "http_routes",
+        "framework": "Slim",
+        "manifest_count": 1,
+        "manifests": [
+          "php/composer.json"
+        ],
+        "packages": [
+          "slim/slim"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Spring Web MVC",
+        "manifest_count": 1,
+        "manifests": [
+          "java/pom.xml"
+        ],
+        "packages": [
+          "org.springframework.boot:spring-boot-starter-web"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Spring WebFlux",
+        "manifest_count": 1,
+        "manifests": [
+          "kt/build.gradle.kts"
+        ],
+        "packages": [
+          "org.springframework.boot:spring-boot-starter-webflux"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Symfony",
+        "manifest_count": 1,
+        "manifests": [
+          "php/composer.json"
+        ],
+        "packages": [
+          "symfony/http-kernel",
+          "symfony/routing"
+        ]
+      },
+      {
         "area": "rpc",
         "framework": "gRPC",
         "manifest_count": 1,
@@ -103,6 +160,28 @@
       },
       {
         "area": "orm",
+        "framework": "Doctrine ORM",
+        "manifest_count": 1,
+        "manifests": [
+          "php/composer.json"
+        ],
+        "packages": [
+          "doctrine/orm"
+        ]
+      },
+      {
+        "area": "orm",
+        "framework": "Hibernate",
+        "manifest_count": 1,
+        "manifests": [
+          "kt/build.gradle.kts"
+        ],
+        "packages": [
+          "org.hibernate.orm:hibernate-core"
+        ]
+      },
+      {
+        "area": "orm",
         "framework": "Mongoose",
         "manifest_count": 1,
         "manifests": [
@@ -122,12 +201,52 @@
         "packages": [
           "peewee"
         ]
+      },
+      {
+        "area": "orm",
+        "framework": "Spring Data JPA",
+        "manifest_count": 1,
+        "manifests": [
+          "java/pom.xml"
+        ],
+        "packages": [
+          "org.springframework.boot:spring-boot-starter-data-jpa"
+        ]
       }
     ],
     "known": true,
+    "read_in_part": [
+      {
+        "declarations_not_read": 1,
+        "forms": [
+          "map_notation"
+        ],
+        "manifest": "java/build.gradle",
+        "reason": "read in part: 1 declaration not read (map notation group: ...: 1); frameworks they declare are not listed"
+      },
+      {
+        "declarations_not_read": 1,
+        "forms": [
+          "property_reference"
+        ],
+        "manifest": "java/pom.xml",
+        "reason": "read in part: 1 declaration not read (property reference ${...}: 1); frameworks they declare are not listed"
+      },
+      {
+        "declarations_not_read": 3,
+        "forms": [
+          "version_catalog",
+          "platform",
+          "interpolation"
+        ],
+        "manifest": "kt/build.gradle.kts",
+        "reason": "read in part: 3 declarations not read (version catalog reference libs.x: 1, platform(...): 1, interpolated coordinate $: 1); frameworks they declare are not listed"
+      }
+    ],
     "reason": null
   },
   "production": {
+    "complete": false,
     "frameworks": [
       {
         "area": "http_routes",
@@ -187,6 +306,17 @@
       },
       {
         "area": "http_routes",
+        "framework": "Jersey",
+        "manifest_count": 1,
+        "manifests": [
+          "java/build.gradle"
+        ],
+        "packages": [
+          "org.glassfish.jersey.core:jersey-server"
+        ]
+      },
+      {
+        "area": "http_routes",
         "framework": "Sanic",
         "manifest_count": 1,
         "manifests": [
@@ -194,6 +324,51 @@
         ],
         "packages": [
           "sanic"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Slim",
+        "manifest_count": 1,
+        "manifests": [
+          "php/composer.json"
+        ],
+        "packages": [
+          "slim/slim"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Spring Web MVC",
+        "manifest_count": 1,
+        "manifests": [
+          "java/pom.xml"
+        ],
+        "packages": [
+          "org.springframework.boot:spring-boot-starter-web"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Spring WebFlux",
+        "manifest_count": 1,
+        "manifests": [
+          "kt/build.gradle.kts"
+        ],
+        "packages": [
+          "org.springframework.boot:spring-boot-starter-webflux"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "framework": "Symfony",
+        "manifest_count": 1,
+        "manifests": [
+          "php/composer.json"
+        ],
+        "packages": [
+          "symfony/http-kernel",
+          "symfony/routing"
         ]
       },
       {
@@ -220,6 +395,28 @@
       },
       {
         "area": "orm",
+        "framework": "Doctrine ORM",
+        "manifest_count": 1,
+        "manifests": [
+          "php/composer.json"
+        ],
+        "packages": [
+          "doctrine/orm"
+        ]
+      },
+      {
+        "area": "orm",
+        "framework": "Hibernate",
+        "manifest_count": 1,
+        "manifests": [
+          "kt/build.gradle.kts"
+        ],
+        "packages": [
+          "org.hibernate.orm:hibernate-core"
+        ]
+      },
+      {
+        "area": "orm",
         "framework": "Mongoose",
         "manifest_count": 1,
         "manifests": [
@@ -239,9 +436,48 @@
         "packages": [
           "peewee"
         ]
+      },
+      {
+        "area": "orm",
+        "framework": "Spring Data JPA",
+        "manifest_count": 1,
+        "manifests": [
+          "java/pom.xml"
+        ],
+        "packages": [
+          "org.springframework.boot:spring-boot-starter-data-jpa"
+        ]
       }
     ],
     "known": true,
+    "read_in_part": [
+      {
+        "declarations_not_read": 1,
+        "forms": [
+          "map_notation"
+        ],
+        "manifest": "java/build.gradle",
+        "reason": "read in part: 1 declaration not read (map notation group: ...: 1); frameworks they declare are not listed"
+      },
+      {
+        "declarations_not_read": 1,
+        "forms": [
+          "property_reference"
+        ],
+        "manifest": "java/pom.xml",
+        "reason": "read in part: 1 declaration not read (property reference ${...}: 1); frameworks they declare are not listed"
+      },
+      {
+        "declarations_not_read": 3,
+        "forms": [
+          "version_catalog",
+          "platform",
+          "interpolation"
+        ],
+        "manifest": "kt/build.gradle.kts",
+        "reason": "read in part: 3 declarations not read (version catalog reference libs.x: 1, platform(...): 1, interpolated coordinate $: 1); frameworks they declare are not listed"
+      }
+    ],
     "reason": null
   }
 }

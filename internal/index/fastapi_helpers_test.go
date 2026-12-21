@@ -105,3 +105,22 @@ func TestFastAPIHelperGoldenAndReplay(t *testing.T) {
 		t.Fatal("target-only replay differs from fresh")
 	}
 }
+
+// TestFastAPIInFunctionGolden indexes the fastapi-in-function fixture
+// (T127, rows FP-1..FP-3): a registration on a helper's parameter is read
+// through the helper's one bound call in a start position; every other
+// registration on a receiver no row reads, and every websocket
+// registration, is a route_registration_unread diagnostic with its reason.
+func TestFastAPIInFunctionGolden(t *testing.T) {
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS("../../testdata/fixtures/fastapi-in-function")); err != nil {
+		t.Fatal(err)
+	}
+	s, opt := open(t), options(t)
+	emit(t, root, s, opt)
+	snapshot, err := s.Dump(context.Background(), "fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	golden.Check(t, "../../testdata/fixtures/fastapi-in-function.golden.json", goRoutesSnapshot(t, snapshot))
+}

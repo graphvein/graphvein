@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/graphvein/graphvein/internal/config"
@@ -172,7 +173,22 @@ type workspaceServer struct {
 	// wake asks the check loop for a pass now (an entry was added), so a
 	// new entry is checked without waiting for the interval.
 	wake chan struct{}
+
+	// reg and storesRes are the registry and the store resolver in use:
+	// WorkspaceOptions' at start, replaced when portable mode is switched
+	// (POST /api/v0/store/portable), which moves both files.
+	reg       atomic.Pointer[workspace.Registry]
+	storesRes atomic.Pointer[storeloc.Resolver]
+	// switching is set while portable mode is switched: every entry is
+	// refused as while its store moves.
+	switching atomic.Bool
 }
+
+// registry is the workspace registry in use.
+func (s *workspaceServer) registry() *workspace.Registry { return s.reg.Load() }
+
+// stores is the store resolver in use; nil turns the store endpoints off.
+func (s *workspaceServer) stores() *storeloc.Resolver { return s.storesRes.Load() }
 
 func newWorkspaceServer(opt Options, allowedHosts []string) *workspaceServer {
 	ctx, cancel := context.WithCancel(context.Background())
@@ -185,12 +201,14 @@ func newWorkspaceServer(opt Options, allowedHosts []string) *workspaceServer {
 	if s.ws.Registry == nil {
 		s.ws.Registry = workspace.Unavailable(errors.New("no workspace registry is configured"))
 	}
+	s.reg.Store(s.ws.Registry)
+	s.storesRes.Store(s.ws.Stores)
 	if c := s.ws.Current; c != nil {
 		s.currentID = c.Entry.ID
 		s.open[c.Entry.ID] = &openIndex{entry: c.Entry, handler: s.newHandler(c), pinned: true}
 	} else if s.ws.WorkDir != "" {
 		if dir, err := workspace.Resolve(s.ws.WorkDir); err == nil {
-			if entries, err := s.ws.Registry.Entries(); err == nil {
+			if entries, err := s.registry().Entries(); err == nil {
 				workspace.Sort(entries)
 				for _, e := range entries {
 					if workspace.SamePath(e.Path, dir) {
@@ -236,7 +254,7 @@ func (s *workspaceServer) serveAPI(w http.ResponseWriter, r *http.Request) {
 	case workspacePath:
 		s.list(w, r)
 		return
-	case workspaceCheckPath, workspaceAddPath, workspaceRemovePath, storeCheckPath, storeMovePath, storeDefaultPath:
+	case workspaceCheckPath, workspaceAddPath, workspaceRemovePath, storeCheckPath, storeMovePath, storeDefaultPath, storePortablePath:
 		s.post(w, r)
 		return
 	case storePath:
@@ -298,7 +316,7 @@ func (s *workspaceServer) entryOf(r *http.Request) (string, *http.Request, error
 // entries lists the registry with the command-line entry first if the
 // registry lacks it (its write failed), and the registry's error.
 func (s *workspaceServer) entries() ([]workspace.Entry, error) {
-	entries, err := s.ws.Registry.Entries()
+	entries, err := s.registry().Entries()
 	if c := s.ws.Current; c != nil {
 		found := false
 		for _, e := range entries {
@@ -598,12 +616,12 @@ type checkDoc struct {
 func (s *workspaceServer) list(w http.ResponseWriter, r *http.Request) {
 	entries, regErr := s.entries()
 	registered := map[string]bool{}
-	if regEntries, err := s.ws.Registry.Entries(); err == nil {
+	if regEntries, err := s.registry().Entries(); err == nil {
 		for _, e := range regEntries {
 			registered[e.ID] = true
 		}
 	}
-	out := workspaceResponse{APIVersion: 0, Registry: registryDoc{Path: s.ws.Registry.Path()}, Token: s.token, OpenLimit: s.maxOpen(), Entries: []workspaceItem{}}
+	out := workspaceResponse{APIVersion: 0, Registry: registryDoc{Path: s.registry().Path()}, Token: s.token, OpenLimit: s.maxOpen(), Entries: []workspaceItem{}}
 	if regErr != nil {
 		msg := regErr.Error()
 		out.Registry.Error = &msg
@@ -735,8 +753,8 @@ func (s *workspaceServer) suggestion(entries []workspace.Entry) *workspaceSugges
 	// An index of the working directory, wherever the store resolver
 	// finds it (WS-72): its own .graphvein, a stores.yaml entry or the
 	// stores folder. Nothing is opened or created.
-	if s.ws.Stores != nil {
-		if loc, err := s.ws.Stores.Resolve(dir, storeloc.Scope{}); err == nil && loc.Exists {
+	if s.stores() != nil {
+		if loc, err := s.stores().Resolve(dir, storeloc.Scope{}); err == nil && loc.Exists {
 			return &workspaceSuggestion{Path: dir, Kind: workspace.KindRepository}
 		}
 	}

@@ -1,5 +1,14 @@
 {
   "api_version": 0,
+  "data_folder": {
+    "error": null,
+    "path": "\u003cdata\u003e/graphvein",
+    "portable": false,
+    "portable_path": "\u003cprogram\u003e/graphvein-data",
+    "reason": null,
+    "switchable": true,
+    "volume": null
+  },
   "default_dir": {
     "editable": true,
     "env": "GRAPHVEIN_STORE_DIR",

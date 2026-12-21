@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"path"
 	"sort"
 	"strings"
 )
@@ -13,7 +14,8 @@ import (
 type unresolvedArgs struct {
 	Transport  string `json:"transport,omitempty" jsonschema:"http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools)"`
 	Status     string `json:"status,omitempty" jsonschema:"comma-separated call statuses (default: every status but linked that the transport's summary counts)"`
-	Scope      string `json:"scope,omitempty" jsonschema:"production (default), test or all"`
+	File       string `json:"file,omitempty" jsonschema:"keep only the calls in this repository-relative file, and the endpoints without a stored caller declared in it; a folder ending in / keeps everything below it"`
+	Scope      string `json:"scope,omitempty" jsonschema:"production (default; documentation examples left out and counted), with_documentation (production with them), test, documentation (only them) or all"`
 	Repository string `json:"repository,omitempty" jsonschema:"project mode: the member (required when the project has several)"`
 	Limit      int    `json:"limit,omitempty" jsonschema:"entries per page (default 50, at most 500)"`
 	Cursor     string `json:"cursor,omitempty" jsonschema:"next_cursor of a previous page"`
@@ -36,6 +38,10 @@ func unresolvedTool(ctx context.Context, s *Server, in unresolvedArgs, e *Envelo
 	transport, scope := orDefault(in.Transport, "http"), orDefault(in.Scope, "production")
 	tagRow("MC-2")
 	e.Request["transport"], e.Request["scope"], e.Request["limit"], e.Request["cursor"] = transport, scope, n, in.Cursor
+	e.Request["file"] = in.File
+	if strings.HasPrefix(in.File, "/") || strings.Contains(in.File, "\\") {
+		return badRequest("file must be a repository-relative path with forward slashes, not %q", in.File)
+	}
 	q := url.Values{"transport": {transport}, "scope": {scope}}
 	if err := s.memberParam(e, q, in.Repository); err != nil {
 		return err
@@ -65,10 +71,22 @@ func unresolvedTool(ctx context.Context, s *Server, in unresolvedArgs, e *Envelo
 	}
 	e.Request["status"] = strings.Join(statuses, ",")
 	summary := map[string]any{"transport": transport, "calls": calls}
-	for _, k := range []string{"endpoint_count", "never_called", "never_called_in_project", "possibly_called_in_project", "precision", "callers_precision"} {
+	for _, k := range []string{"endpoint_count", "never_called", "never_called_in_project", "possibly_called_in_project", "precision", "callers_precision", "documentation_left_out"} {
 		if val, ok := t[k]; ok {
 			summary[k] = val
 		}
+	}
+	if in.File == "" {
+		documentationLeftOut(e, t["documentation_left_out"])
+	} else if t["documentation_left_out"] != nil {
+		// MC-47 with MC-46 (review finding F7): a filtered answer states
+		// the hidden documentation calls of the filtered set, beside the
+		// whole transport's count.
+		hidden, err := s.hiddenDocumentationCalls(ctx, q, splitList(in.Status), in.File)
+		if err != nil {
+			return err
+		}
+		documentationLeftOutFiltered(e, t["documentation_left_out"], in.File, hidden)
 	}
 	labelPrecision(e, t["precision"])
 	labelPrecision(e, t["callers_precision"])
@@ -105,6 +123,9 @@ func unresolvedTool(ctx context.Context, s *Server, in unresolvedArgs, e *Envelo
 			return err
 		}
 		for _, c := range listOf(cv["calls"]) {
+			if node, _ := c.(map[string]any)["node"].(map[string]any); !fileMatches(in.File, str(node["file"])) {
+				continue
+			}
 			entries = append(entries, unlinkedCall(e, c))
 		}
 		for _, k := range sortedKeys(cv) {
@@ -120,6 +141,9 @@ func unresolvedTool(ctx context.Context, s *Server, in unresolvedArgs, e *Envelo
 	tagRow("MC-27")
 	for _, r := range listOf(t["endpoints"]) {
 		row, _ := r.(map[string]any)
+		if !fileMatches(in.File, str(row["file"])) {
+			continue
+		}
 		if entry := noCallerEndpoint(e, row); entry != nil {
 			entries = append(entries, entry)
 		}
@@ -128,9 +152,94 @@ func unresolvedTool(ctx context.Context, s *Server, in unresolvedArgs, e *Envelo
 		entries = []any{}
 	}
 	e.Results = page(e, entries, offset, n)
+	if in.File != "" {
+		// MC-47: the filter keeps entries; the summary stays the view's.
+		tagRow("MC-47")
+		e.unknown("MC-47", "summary_unfiltered", "the file filter keeps the listed calls and endpoints only: the summary counts are the whole transport's in this scope", nil)
+		if len(entries) == 0 {
+			e.unknown("MC-47", "no_row_matches_filter", "no unlinked call and no endpoint without a stored caller of this transport and scope is in "+in.File+": not proof that its calls all link", nil)
+		}
+	}
+	// MC-48 (T124): the declared frameworks the endpoints listed here do
+	// not cover, narrowed to the file filter's folder.
+	if areas := notReadAreas(transport); areas != nil {
+		folder := in.File
+		if folder != "" && !strings.HasSuffix(folder, "/") {
+			folder = path.Dir(folder)
+		}
+		if err := s.notReadNote(ctx, e, q, scope, folder, areas, "their endpoints and calls"); err != nil {
+			return err
+		}
+	}
 	e.unknown("MC-26", "recognised_calls_only", "only calls the extractors recognise are listed or counted: a request made another way (an unknown client library, a computed method) is in no list", nil)
 	e.unknown("MC-27", "no_stored_caller_not_proof", "an endpoint with no stored caller may still be called: by unlinked calls above, from outside the repository, or in a way no extractor reads", nil)
 	return nil
+}
+
+// hiddenDocumentationCalls counts the unlinked calls (of the requested
+// statuses, else of every status but linked) that production scope left
+// out as documentation examples and that the file filter keeps (MC-47
+// with MC-46): the calls view in documentation scope, narrowed to the
+// filter.
+func (s *Server) hiddenDocumentationCalls(ctx context.Context, q url.Values, statuses []string, filter string) (int, error) {
+	dq := url.Values{}
+	for k, val := range q {
+		dq[k] = val
+	}
+	dq.Set("scope", scopeDocumentation)
+	if len(statuses) == 0 {
+		raw, err := s.reader.Read(ctx, "/api/v0/api/endpoints", dq)
+		if err != nil {
+			return 0, err
+		}
+		v, err := decode(raw)
+		if err != nil {
+			return 0, err
+		}
+		for _, tr := range listOf(v["transports"]) {
+			t, _ := tr.(map[string]any)
+			calls, _ := t["calls"].(map[string]any)
+			byStatus, _ := calls["by_status"].(map[string]any)
+			for _, st := range sortedKeys(byStatus) {
+				if st != "linked" {
+					statuses = append(statuses, st)
+				}
+			}
+		}
+	}
+	if len(statuses) == 0 {
+		return 0, nil
+	}
+	dq.Set("status", strings.Join(statuses, ","))
+	raw, err := s.reader.Read(ctx, "/api/v0/api/calls", dq)
+	if err != nil {
+		return 0, err
+	}
+	cv, err := decode(raw)
+	if err != nil {
+		return 0, err
+	}
+	n := 0
+	for _, c := range listOf(cv["calls"]) {
+		if node, _ := c.(map[string]any)["node"].(map[string]any); fileMatches(filter, str(node["file"])) {
+			n++
+		}
+	}
+	return n, nil
+}
+
+// documentationLeftOutFiltered is documentationLeftOut for a file-filtered
+// unresolved answer: the count it leads with is the filtered set's hidden
+// documentation calls (results_in_filter), the transport's counts follow
+// and are named as the whole transport's.
+func documentationLeftOutFiltered(e *Envelope, val any, filter string, hidden int) {
+	m, ok := val.(map[string]any)
+	if !ok {
+		return
+	}
+	tagRow("MC-46")
+	text := fmt.Sprintf("%d unlinked calls in documentation examples in %s not listed (production scope); the whole transport leaves out %v calls in documentation examples: call again with scope with_documentation to include them", hidden, filter, m["calls"])
+	e.unknown("MC-46", "documentation_scope_hidden", text, map[string]any{"results_in_filter": hidden, "calls": m["calls"], "called_only_by_documentation": m["called_only_by_documentation"], "how": "scope: with_documentation"})
 }
 
 // unlinkedCall maps one call of the calls view: location and owner, its
@@ -226,6 +335,12 @@ func noCallerEndpoint(e *Envelope, row map[string]any) map[string]any {
 			claim = "may be called (an unread use may reach it)"
 		}
 	}
+	if dc, ok := row["documentation_caller_count"].(json.Number); ok && dc.String() != "0" {
+		// Row DS-M2 (MC-46): called only by documentation examples,
+		// which production scope leaves out.
+		claim = "no stored caller in this scope; called by " + dc.String() + " documentation examples (scope with_documentation includes them)"
+		tagRow("MC-46")
+	}
 	if pp, ok := row["project_possible_caller_count"].(json.Number); ok && pp.String() != "0" {
 		claim = "may be called from another member (ambiguous or incomplete project link outcome)"
 		tagRow("MC-18")
@@ -261,7 +376,7 @@ var (
 	}
 	callPathKeys = keySet("template", "resolution", "status", "candidates", "candidate_count", "conditional", "base", "match", "origin",
 		"trailing_slash", "origin_resolution", "nextjs_origin", "nextjs_rewrite", "nextjs_rewrite_destination", "nextjs_rewrite_phase", "origin_assumption", "assumes", "route_prefix")
-	noCallerKeys    = keySet("id", "name", "method", "path", "prefix_unknown", "served_paths", "command", "action", "file", "line", "flags", "project_possible_caller_count")
+	noCallerKeys    = keySet("id", "name", "method", "path", "prefix_unknown", "served_paths", "command", "action", "file", "line", "flags", "project_possible_caller_count", "documentation_caller_count")
 	noCallerOmitted = map[string]string{
 		"caller_count":         "always 0 here (that is why the row is listed)",
 		"project_caller_count": "always 0 here (that is why the row is listed)",
@@ -273,3 +388,16 @@ var (
 		"shape":                "the endpoint tool shows the route's shape",
 	}
 )
+
+// fileMatches is the unresolved tool's file filter (MC-47): no filter
+// keeps every file; a filter ending in / keeps the files below that
+// folder; any other filter keeps that one file.
+func fileMatches(filter, file string) bool {
+	if filter == "" {
+		return true
+	}
+	if strings.HasSuffix(filter, "/") {
+		return strings.HasPrefix(file, filter)
+	}
+	return file == filter
+}

@@ -100,6 +100,11 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 	// lets are the single-declarator `let` statements of blocks, for row
 	// QM-1 (cacheIncrementalLets).
 	var lets []letDeclaration
+	// builtRefs are the classified references of rows DO-2 to DO-4 and
+	// builtDecls the function-local `const` object declarations they may
+	// build (markBuiltObjects).
+	var builtRefs []builtRef
+	builtDecls := map[scopedName]*parse.Node{}
 	// nodeScope records the URL scope of each name node the walk visits
 	// and forOuter the scope enclosing each for-in/of statement, to
 	// resolve the write sites of reassigned helpers.
@@ -172,6 +177,11 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 		}
 		if n.Kind == "identifier" || n.Kind == "shorthand_property_identifier" {
 			references = append(references, urlReference{n, scope})
+			// Rows DO-2 to DO-4: the role of each reference of a built
+			// init object (markBuiltObjects).
+			ref := builtReference(stack, m, scope)
+			ref.at = mutation{scope, n.Text}
+			builtRefs = append(builtRefs, ref)
 			safe, receiver := fetchSafeReference(stack)
 			if !safe {
 				escapes[mutation{scope, n.Text}] = true
@@ -278,6 +288,11 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 			v := n.Fields["value"]
 			if name != nil && (name.Kind == "identifier" || name.Kind == "undefined") {
 				r.URLScopes[scope].Bindings[name.Text] = facts.RouteBinding{Evaluation: &facts.URLBinding{Value: m.url(v), Constant: constant, Single: single, Offset: int(n.Start)}}
+				if constant && single && name.Kind == "identifier" {
+					if f := enclosingFunction(stack); f != nil {
+						builtDecls[scopedName{scope, name.Text}] = f
+					}
+				}
 				if v != nil && (v.Kind == "arrow_function" || v.Kind == "function_expression") {
 					walk(v, scope, name.Text, constant, single)
 				} else {
@@ -300,6 +315,18 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 					}
 				}
 				shadow(name)
+				if elements, ok := patternElements(name); ok && constant && single && v != nil {
+					// Row DO-1: the property each shorthand name reads.
+					source := m.url(v)
+					for _, e := range elements {
+						p := &facts.PatternProperty{Source: source, Key: e.name}
+						if e.def != nil {
+							d := m.url(e.def)
+							p.Default = &d
+						}
+						r.URLScopes[scope].Bindings[e.name] = facts.RouteBinding{Pattern: p}
+					}
+				}
 				patternValues(name, scope)
 				walk(v, scope, "", false, false)
 			}
@@ -488,6 +515,7 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 	}
 	walk(root, 0, "", false, false)
 	cacheIncrementalLets(r, lets, sites)
+	markBuiltObjects(r, builtRefs, builtDecls)
 	markReassignedHelpers(r, sites, nodeScope, forOuter)
 	for _, f := range viaFetch {
 		if _, _, bound := urlBinding(r, f.at.scope, f.receiver); bound {
@@ -644,8 +672,29 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 	}
 	compact := m.compactor()
 	for _, scope := range r.URLScopes {
-		for _, b := range scope.Bindings {
+		for name, b := range scope.Bindings {
+			if p := b.Pattern; p != nil {
+				copied := *p
+				copied.Source = compact(p.Source)
+				if p.Default != nil {
+					d := compact(*p.Default)
+					copied.Default = &d
+				}
+				b.Pattern = &copied
+				scope.Bindings[name] = b
+			}
 			if b.Evaluation != nil {
+				for i := range b.Evaluation.BuiltWrites {
+					w := &b.Evaluation.BuiltWrites[i]
+					w.Value = compact(w.Value)
+					if w.KeyExpr != nil {
+						k := compact(*w.KeyExpr)
+						w.KeyExpr = &k
+					}
+					for j := range w.Guards {
+						w.Guards[j] = compact(w.Guards[j])
+					}
+				}
 				b.Evaluation.Value = compact(b.Evaluation.Value)
 				if h := b.Evaluation.Helper; h != nil {
 					for i := range h.Parameters {

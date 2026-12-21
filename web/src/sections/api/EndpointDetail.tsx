@@ -591,6 +591,9 @@ export interface EndpointDetailProps {
   /** "Shares code with" (rows EF-34, EF-120..EF-124), on the Overview tab
    * under the handler; the API section owns its depth. */
   shares?: ReactNode;
+  /** Switches the documentation examples back on (T124 row DS-A2): the
+   * left-out note's button; absent, the note only says how. */
+  onIncludeDocs?: () => void;
 }
 
 const TAB_LABEL: Record<DetailTab, string> = { overview: "Overview", callers: "Callers", flow: "Flow" };
@@ -657,7 +660,7 @@ function TabStrip({ tab, onTab, callers, projectCallers = 0, aside }: { tab: Det
 }
 
 /** EndpointDetailView renders a loaded endpoint. */
-export function EndpointDetailView({ detail: d, summary, openGap, peek = null, onPeek, tab = DEFAULT_TAB, onTab, flow, tabAside, shares }: EndpointDetailProps) {
+export function EndpointDetailView({ detail: d, summary, openGap, peek = null, onPeek, tab = DEFAULT_TAB, onTab, flow, tabAside, shares, onIncludeDocs }: EndpointDetailProps) {
   // The header is a flag group only while the switch is on (markup unchanged off).
   const flags = useReport().url !== null;
   const near = shownNearMisses(d.transport, d.near_misses);
@@ -737,6 +740,20 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
         }
         last
       >
+        {d.documentation_callers !== null && d.documentation_callers.count > 0 && (
+          <p className="m-0 text-[12.5px] text-muted-foreground" data-testid="documentation-callers">
+            {d.documentation_callers.count === 1
+              ? "1 more caller is a code example in the documentation, not production code."
+              : `${String(d.documentation_callers.count)} more callers are code examples in the documentation, not production code.`}{" "}
+            {onIncludeDocs !== undefined ? (
+              <button type="button" className="font-medium text-brand-text underline underline-offset-2" onClick={onIncludeDocs} data-testid="include-docs">
+                Show them
+              </button>
+            ) : (
+              "Turn on Include docs examples to list them, marked docs."
+            )}
+          </p>
+        )}
         {d.callers.length === 0 && unreadUses(d) > 0 && (
           <p className="text-[13px] text-muted-foreground" data-testid="may-be-called">
             No linked use, but {unreadUses(d) === 1 ? "1 unread use" : `${String(unreadUses(d))} unread uses`} (an action passed as a prop or
@@ -756,6 +773,7 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
             root={d.root}
             dynamicCount={dynamicCount}
             neverCount={summary !== undefined ? neverScoped(summary).count : 0}
+            documentationCallers={d.documentation_callers?.count ?? 0}
             project={d.project !== null}
             onReviewDynamic={() => {
               openGap("dynamic");

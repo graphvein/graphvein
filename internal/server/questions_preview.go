@@ -9,6 +9,7 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -16,7 +17,9 @@ import (
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
+	"github.com/graphvein/graphvein/internal/extract/identity"
 	"github.com/graphvein/graphvein/internal/extract/outbound"
+	"github.com/graphvein/graphvein/internal/extract/outboundlink"
 	routepaths "github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/helpkind"
 	"github.com/graphvein/graphvein/internal/secretclass"
@@ -60,6 +63,9 @@ type linkState struct {
 	Target     *string  `json:"target"`
 	Confidence *float64 `json:"confidence"`
 	Assumes    []string `json:"assumes"`
+	// host is the external system of an external outcome (compared, not
+	// listed).
+	host string
 }
 
 type previewResponse struct {
@@ -216,13 +222,35 @@ func previewAnswer(ctx context.Context, opt Options, rd *reader, runs []store.Ru
 	case helpkind.RoutePrefix:
 		err = d.previewRoutePrefix(&out, q)
 	case helpkind.EnvBase:
-		if u, merged := d.mergedUnplaced[q.Key]; merged && (out.Value == "external" || config.ValidServiceValue(out.Value)) {
+		u, merged := d.mergedUnplaced[q.Key]
+		outboundAnswer := merged && (out.Value == "external" || config.ValidServiceValue(out.Value))
+		// Row HR-44: a merged base has one answer. Changing it from a
+		// value to a service or external (or back) removes the other
+		// declaration in the same edit.
+		restore := d.cfgText
+		if merged {
+			if e := d.mergedEnv[q.Key]; outboundAnswer && e.Declared != nil {
+				d.cfgText, err = config.RemoveDeclaration(d.cfgText, config.EnvBasesInputKey, func(n *yaml.Node) bool { return config.EntryField(n, "expression") == e.Key })
+			} else if !outboundAnswer && u.Declared != nil {
+				d.cfgText, err = removeOutbound(d.cfgText, u.Key, u.Declared.Value)
+				// The value replaces the outbound answer: its calls are
+				// placed as if that declaration were gone (row HR-44).
+				d.replacing = u.Key
+			}
+			if err != nil {
+				d.cfgText = restore
+				refuse(&out, err.Error())
+				break
+			}
+		}
+		if outboundAnswer {
 			// Row HR-39: a service or external preset of a merged base
 			// question writes the outbound declaration.
 			err = d.previewUnplaced(&out, &u)
-			break
+		} else {
+			err = d.previewEnvBase(&out, q, preset, req.Environment)
 		}
-		err = d.previewEnvBase(&out, q, preset, req.Environment)
+		d.cfgText, d.replacing = restore, ""
 	case helpkind.ClientWrapper:
 		err = d.previewWrapper(&out, q, preset)
 	case helpkind.Unplaced:
@@ -336,20 +364,50 @@ func (d *helpData) previewEnvBase(out *previewResponse, q *helpkind.Question, pr
 	}
 	s := string(text)
 	out.File, out.Text, out.Class = config.File, &s, helpkind.PreviewExact
-	if !config.ValidPrefixValue(out.Value) {
+	var mine []contract.Node
+	for _, c := range d.calls {
+		if e, _ := c.Attributes["base_expression"].(string); e == q.Key && production(c) {
+			mine = append(mine, c)
+		}
+	}
+	server, browser := callSides(mine)
+	// Rows HR-41, HR-23: the note says the rule of each side's calls.
+	var notes []string
+	if server > 0 {
+		// Server-side calls are placed by the value's host and port (row
+		// SI-D4), never by its path.
+		notes = append(notes, "server-side calls are placed by this address's host and port, and link only to the routes of the service there; a value without a host places none")
+	}
+	if browser > 0 && !config.ValidPrefixValue(out.Value) {
 		// Row HR-23: an origin is used by try-it, and links use the path
 		// part it implies ("/" when it has none).
-		path := config.EnvBaseLinkPath(out.Value)
-		if path == "" {
+		if path := config.EnvBaseLinkPath(out.Value); path == "" && server == 0 {
 			note := "this server address implies no path for links, so this answer changes no link (try-it offers it)"
 			out.Note = &note
 			return nil
+		} else if path == "" {
+			notes = append(notes, "this server address implies no path for browser links, so it changes no browser call's link (try-it offers it)")
+		} else {
+			notes = append(notes, "links use the path this server address holds after the host ("+path+"); try-it uses the whole address")
 		}
-		note := "links use the path this server address holds after the host (" + path + "); try-it uses the whole address"
+	}
+	if server > 0 && browser > 0 && len(notes) > 0 {
+		notes[0] = fmt.Sprintf("%d %s: %s", server, pluralWord(server, "server-side call", "server-side calls"), notes[0])
+		if len(notes) > 1 {
+			notes[1] = fmt.Sprintf("%d %s: %s", browser, pluralWord(browser, "browser call", "browser calls"), notes[1])
+		}
+	}
+	if len(notes) > 0 {
+		note := strings.Join(notes, ". ")
 		out.Note = &note
 	}
 	d.linkPreview(out, nil, []config.EnvBase{b}, "")
-	out.Checks = append(out.Checks, "every stored call was matched again with the declared base (the link pass's matcher)")
+	if server > 0 {
+		out.Checks = append(out.Checks, "every stored server-side call with this base was placed again with the declared value (the outbound passes' identity layer and endpoint linker)")
+	}
+	if browser > 0 || server == 0 {
+		out.Checks = append(out.Checks, "every stored call was matched again with the declared base (the link pass's matcher)")
+	}
 	return nil
 }
 
@@ -496,6 +554,15 @@ func (d *helpData) linkPreview(out *previewResponse, prefixes []config.RoutePref
 
 // linkChanges is linkPreview's counts and items.
 func (d *helpData) linkChanges(prefixes []config.RoutePrefix, bases []config.EnvBase, dropHop string) (map[string]int, []previewItem) {
+	if len(prefixes) == 0 && dropHop == "" {
+		// The routes stay as stored: one matcher serves both sides (each
+		// value preset of a question runs this).
+		if d.storedMatcher == nil {
+			m := clients.NewStoredRouteMatcher(d.routes)
+			d.storedMatcher = &m
+		}
+		return d.linkCounts(*d.storedMatcher, *d.storedMatcher, bases)
+	}
 	after := make([]contract.Node, len(d.routes))
 	for i, r := range d.routes {
 		n := r
@@ -520,12 +587,32 @@ func (d *helpData) linkChanges(prefixes []config.RoutePrefix, bases []config.Env
 	routepaths.ApplyDeclaredPrefixes(after, prefixes)
 	// The stored attributes decode as []any; ApplyDeclaredPrefixes stores
 	// []map[string]any. The matcher reads both.
-	before := clients.NewStoredRouteMatcher(d.routes)
-	changed := clients.NewStoredRouteMatcher(after)
+	return d.linkCounts(clients.NewStoredRouteMatcher(d.routes), clients.NewStoredRouteMatcher(after), bases)
+}
+
+// linkCounts reruns the matcher (and, for server-side calls, row SI-D4)
+// over every stored production call, before and after.
+func (d *helpData) linkCounts(before, changed clients.RouteMatcher, bases []config.EnvBase) (map[string]int, []previewItem) {
 	var items []previewItem
 	counts := map[string]int{}
 	for _, c := range d.calls {
 		if !production(c) {
+			continue
+		}
+		if serverSide(c) {
+			// Row HR-45: a server-side call is never matched by its path
+			// alone; a declared value places it by its host and port as
+			// the outbound passes do (row SI-D4).
+			for _, b := range bases {
+				v := outbound.DeclaredValue{Expression: b.Expression, Environment: b.Use, Value: b.UsedValue()}
+				before, after, changed := d.serverValue(c, v)
+				if !changed {
+					continue
+				}
+				change := serverChange(before, after)
+				counts["links_"+change]++
+				items = append(items, previewItem{Change: change, Record: c.Identity, Name: c.Name, File: c.File, Line: lineOf(c), Before: before, After: after})
+			}
 			continue
 		}
 		attrs := c.Attributes
@@ -582,6 +669,211 @@ func state(r clients.CallResult) *linkState {
 		s.Target, s.Confidence = &t, &c
 	}
 	return s
+}
+
+// changesNothing marks the removal of a declaration that placed nothing
+// (row HR-46): the index keeps every record as it is.
+func changesNothing(out *previewResponse) {
+	note := "this declaration placed nothing in the latest index: removing it changes nothing"
+	out.Note = &note
+	out.Class = helpkind.PreviewExact
+	out.Checks = append(out.Checks, "no stored call was placed by this declaration")
+}
+
+// removeOutbound removes an outbound declaration (clients.external_bases,
+// clients.example_bases, clients.request_helpers or clients.service_bases)
+// of key from text.
+func removeOutbound(text []byte, key, value string) ([]byte, error) {
+	if config.ValidServiceValue(value) {
+		return config.RemoveDeclaration(text, config.ServiceBasesInputKey, func(n *yaml.Node) bool { return config.EntryField(n, "base") == key })
+	}
+	list := map[string]string{"external": config.ExternalBasesInputKey, "example": config.ExampleBasesInputKey, "yes": config.RequestHelpersKey}[value]
+	return config.RemoveDeclaration(text, list, func(n *yaml.Node) bool { return config.EntryField(n, "") == key })
+}
+
+// serverSide reports a call an outbound pass decided (Python, Go, Rust,
+// or a TypeScript call row OB-TS5 proves server-side).
+func serverSide(c contract.Node) bool {
+	_, ok := c.Attributes["language"].(string)
+	return ok
+}
+
+// serverValue previews row SI-D4 for one stored server-side call whose
+// base expression is v's: the call as read (an unplaced call, or one a
+// declaration of the expression was applied to at the last index run,
+// whose stored outcome is before) is placed with v by the identity layer
+// (identity.Model.DeclaredValue) and linked by the endpoint linker, the
+// same code the outbound passes run at the next index run (rows HR-42,
+// HR-45). changed is false when the declaration does not apply or the
+// outcome stays the same.
+func (d *helpData) serverValue(c contract.Node, v outbound.DeclaredValue) (before, after *linkState, changed bool) {
+	return d.serverPreview(c, v.Expression, &v)
+}
+
+// serverRemoval previews removing the declaration of expression for one
+// stored server-side call: a call the declaration placed returns to
+// unplaced (SI-D4 applies only where no SI row places the call), so its
+// link or external system is removed (row HR-46).
+func (d *helpData) serverRemoval(c contract.Node, expression string) (before, after *linkState, changed bool) {
+	return d.serverPreview(c, expression, nil)
+}
+
+func (d *helpData) serverPreview(c contract.Node, expression string, v *outbound.DeclaredValue) (before, after *linkState, changed bool) {
+	e, _ := c.Attributes["base_expression"].(string)
+	// The call as read was unplaced: it is stored unplaced, or a
+	// declaration of the expression placed it (row SI-D4 applies only
+	// where no SI row places the call). A call an SI row placed keeps that
+	// placement whatever the declaration says.
+	si, _ := c.Attributes["service_identity"].(map[string]any)
+	applied := declaredValueOf(c) == expression && si != nil && si["row"] == outbound.RowDeclaredValue
+	if e != expression || !applied && statusOf(c) != outbound.CallStatusUnplaced || d.identity == nil {
+		return nil, nil, false
+	}
+	if d.baseKeyDeclared(c) {
+		// A declaration of the call's base key (rows SI-D to SI-D3)
+		// decides before SI-D4, in the passes and here.
+		return nil, nil, false
+	}
+	template := readPath(c)
+	if template == "" {
+		return nil, nil, false
+	}
+	before = &linkState{Status: outbound.CallStatusUnplaced, Assumes: []string{}}
+	if applied {
+		before = storedState(c)
+	}
+	after = &linkState{Status: outbound.CallStatusUnplaced, Assumes: []string{}}
+	if v != nil {
+		method, _ := c.Attributes["method"].(string)
+		p, applies := d.identity.DeclaredValue(c.File, *v, template)
+		id := identity.FromPlacement(p)
+		switch {
+		case !applies:
+		case id.Placed:
+			full := outboundlink.JoinBase(id.BasePath, template)
+			if id.GatewayPath != "" {
+				full = id.GatewayPath
+			}
+			if d.endpoints == nil {
+				d.endpoints = outboundlink.New(d.routes)
+			}
+			r := d.endpoints.Link(id, method, full, false, false)
+			after = &linkState{Status: r.Status, Assumes: append([]string{}, id.Assumes...)}
+			if r.Status == "linked" {
+				t, conf := r.Candidates[0], r.Confidence
+				after.Target, after.Confidence = &t, &conf
+			}
+		case id.ExternalHost != "":
+			conf := id.Confidence
+			after = &linkState{Status: outbound.CallStatusExternal, Confidence: &conf, Assumes: append([]string{}, id.Assumes...), host: strings.ToLower(id.ExternalHost)}
+		}
+	}
+	return before, after, after.Status != before.Status || deref(after.Target) != deref(before.Target) || after.host != before.host
+}
+
+// serverChange names a server-side outcome change as the preview counts
+// it: a link added, a link or external system removed (the re-index
+// drops its edge), else changed (another target, a call made external, a
+// call placed without a route).
+func serverChange(before, after *linkState) string {
+	switch {
+	case after.Status == "linked" && before.Status != "linked":
+		return "added"
+	case before.Status == "linked" && after.Status != "linked",
+		before.Status == outbound.CallStatusExternal && after.Status != outbound.CallStatusExternal:
+		return "removed"
+	}
+	return "changed"
+}
+
+// declaredValueOf is the expression of the clients.env_bases declaration
+// the last index run applied to a call ("" when none).
+func declaredValueOf(c contract.Node) string {
+	m, _ := c.Attributes["declared_env_base"].(map[string]any)
+	e, _ := m["expression"].(string)
+	return e
+}
+
+// readPath is the path of a stored server-side call as the pass read it
+// (its first path entry's template; a declared value does not change it).
+func readPath(c contract.Node) string {
+	for _, e := range anyList(c.Attributes["paths"]) {
+		if m, ok := e.(map[string]any); ok {
+			t, _ := m["template"].(string)
+			return t
+		}
+	}
+	return ""
+}
+
+// storedState is a stored call's outcome: its status, and the route it
+// links to or the external host it calls, with the confidence and the
+// assumptions of its placement.
+func storedState(c contract.Node) *linkState {
+	s := &linkState{Status: statusOf(c), Assumes: []string{}}
+	if si, _ := c.Attributes["service_identity"].(map[string]any); si != nil {
+		s.Assumes = append(s.Assumes, stringList(si["assumes"])...)
+	}
+	var entry map[string]any
+	for _, e := range anyList(c.Attributes["paths"]) {
+		if m, ok := e.(map[string]any); ok {
+			entry = m
+			break
+		}
+	}
+	switch s.Status {
+	case "linked":
+		if cands := stringList(entry["candidates"]); len(cands) > 0 {
+			t := cands[0]
+			s.Target = &t
+		}
+		if conf, ok := entry["confidence"].(float64); ok {
+			s.Confidence = &conf
+		}
+	case outbound.CallStatusExternal:
+		s.host, _ = c.Attributes["external_host"].(string)
+		if conf, ok := entry["confidence"].(float64); ok {
+			s.Confidence = &conf
+		} else if conf, ok := c.Attributes["confidence"].(float64); ok {
+			s.Confidence = &conf
+		}
+	}
+	return s
+}
+
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
+
+// baseKeyDeclared reports a stored call whose base key graphvein.yaml
+// declares external, an example or a service (rows SI-D to SI-D3).
+func (d *helpData) baseKeyDeclared(c contract.Node) bool {
+	if k, _ := c.Attributes["declared_base"].(string); k != "" && k != d.replacing {
+		return true
+	}
+	entry := map[string]any{}
+	for _, e := range anyList(c.Attributes["paths"]) {
+		if m, ok := e.(map[string]any); ok {
+			entry = m
+			break
+		}
+	}
+	key := outbound.BaseKey(c.Attributes, entry)
+	if key == "" || key == d.replacing {
+		return false
+	}
+	if slices.Contains(d.cfg.Clients.ExternalBases, key) || slices.Contains(d.cfg.Clients.ExampleBases, key) {
+		return true
+	}
+	for _, b := range d.cfg.Clients.ServiceBases {
+		if b.Base == key {
+			return true
+		}
+	}
+	return false
 }
 
 // callRequest is one stored alternative as the matcher reads it.
@@ -706,6 +998,47 @@ func (d *helpData) previewRemove(opt Options, out *previewResponse, q *helpkind.
 		return nil
 	}
 	out.Value = q.Declared.Value
+	if u, merged := d.mergedUnplaced[q.Key]; merged && q.Kind == helpkind.EnvBase {
+		// Row HR-44: removing a merged base's answer removes the
+		// declaration that holds it (both when both are written).
+		e := d.mergedEnv[q.Key]
+		restore := d.cfgText
+		defer func() { d.cfgText = restore }()
+		summary := map[string]int{}
+		var items []previewItem
+		var notRun []string
+		for _, side := range []*helpkind.Question{&e, &u} {
+			if side.Declared == nil {
+				continue
+			}
+			part := previewResponse{Summary: map[string]int{}, Items: listOf[previewItem](nil, 50), Checks: []string{}, NotRun: []string{}}
+			if err := d.previewRemoveOne(opt, &part, side); err != nil {
+				return err
+			}
+			if part.Refused != nil {
+				out.Refused, out.Text = part.Refused, nil
+				return nil
+			}
+			d.cfgText = []byte(*part.Text)
+			for k, v := range part.Summary {
+				summary[k] += v
+			}
+			items = append(items, part.Items.Items...)
+			notRun = append(notRun, part.NotRun...)
+			out.Class, out.Note = part.Class, part.Note
+		}
+		t := string(d.cfgText)
+		out.File, out.Text, out.Summary = config.File, &t, summary
+		out.Items = listOf(items, 50)
+		out.NotRun = append(out.NotRun, notRun...)
+		return nil
+	}
+	return d.previewRemoveOne(opt, out, q)
+}
+
+// previewRemoveOne previews the removal of one question's declaration.
+func (d *helpData) previewRemoveOne(opt Options, out *previewResponse, q *helpkind.Question) error {
+	out.Source, out.Value = "remove", q.Declared.Value
 	var text []byte
 	var err error
 	switch q.Kind {
@@ -721,14 +1054,42 @@ func (d *helpData) previewRemove(opt Options, out *previewResponse, q *helpkind.
 		if err == nil {
 			out.Class = helpkind.PreviewEstimated
 			var items []previewItem
+			browser := 0
+			for _, k := range []string{"links_added", "links_changed", "links_removed"} {
+				out.Summary[k] = 0
+			}
 			for _, c := range d.calls {
-				if m, ok := c.Attributes["declared_env_base"].(map[string]any); ok && m["expression"] == q.Key {
-					items = append(items, previewItem{Change: "changed", Record: c.Identity, Name: c.Name, File: c.File, Line: lineOf(c)})
+				if declaredValueOf(c) != q.Key {
+					continue
 				}
+				if serverSide(c) {
+					// Only a call the declaration placed (row SI-D4)
+					// changes when it is removed (row HR-46): it returns
+					// to unplaced, and its link or external system is
+					// removed (row HR-45: the re-link code).
+					before, after, changed := d.serverRemoval(c, q.Key)
+					if !changed {
+						continue
+					}
+					change := serverChange(before, after)
+					out.Summary["links_"+change]++
+					items = append(items, previewItem{Change: change, Record: c.Identity, Name: c.Name, File: c.File, Line: lineOf(c), Before: before, After: after})
+					continue
+				}
+				browser++
+				items = append(items, previewItem{Change: "changed", Record: c.Identity, Name: c.Name, File: c.File, Line: lineOf(c)})
 			}
 			out.Summary["calls_lose_declared_base"] = len(items)
 			out.Items = listOf(items, 50)
-			out.NotRun = append(out.NotRun, "their links after the next index run (they return to what the code proves: exact after that run)")
+			switch {
+			case len(items) == 0:
+				changesNothing(out)
+			case browser == 0:
+				out.Class = helpkind.PreviewExact
+				out.Checks = append(out.Checks, "every stored server-side call the declaration placed was placed again without it (the outbound passes' identity layer)")
+			default:
+				out.NotRun = append(out.NotRun, "the links of the browser calls after the next index run (they return to what the code proves: exact after that run)")
+			}
 		}
 	case helpkind.ClientWrapper:
 		module, function, _ := strings.Cut(strings.TrimPrefix(q.Key, "function:"), "#")
@@ -758,18 +1119,32 @@ func (d *helpData) previewRemove(opt Options, out *previewResponse, q *helpkind.
 		// The calls the declaration made return to unplaced (a helper's
 		// call sites leave the index) at the next index run.
 		var items []previewItem
+		applied := false
 		for _, c := range d.calls {
-			if declaredBy(c, q.Key) {
-				items = append(items, previewItem{Change: "changed", Record: c.Identity, Name: c.Name, File: c.File, Line: lineOf(c), Before: &linkState{Status: statusOf(c), Assumes: []string{}}, After: &linkState{Status: outbound.CallStatusUnplaced, Assumes: []string{}}})
+			if !declaredBy(c, q.Key) {
+				continue
 			}
+			applied = true
+			if statusOf(c) == outbound.CallStatusUnplaced {
+				// The declaration placed nothing for this call (row
+				// HR-46): removing it changes nothing.
+				continue
+			}
+			items = append(items, previewItem{Change: "changed", Record: c.Identity, Name: c.Name, File: c.File, Line: lineOf(c), Before: &linkState{Status: statusOf(c), Assumes: []string{}}, After: &linkState{Status: outbound.CallStatusUnplaced, Assumes: []string{}}})
 		}
-		if len(items) > 0 {
+		switch {
+		case len(items) > 0:
 			out.Summary["calls_relabelled"] = len(items)
 			out.Items = listOf(items, 50)
-		} else {
+			out.NotRun = append(out.NotRun, "the calls are read without the declaration at the next index run")
+		case applied || q.Declared.Reason != nil:
+			out.Summary["calls_relabelled"] = 0
+			changesNothing(out)
+		default:
+			// Not read by an index run yet: the calls it would change.
 			out.Summary["calls_relabelled"] = q.Records
+			out.NotRun = append(out.NotRun, "the calls are read without the declaration at the next index run")
 		}
-		out.NotRun = append(out.NotRun, "the calls are read without the declaration at the next index run")
 	case helpkind.IgnoreFolder:
 		data, rerr := readEditFile(ignoreFilePath(opt))
 		if rerr != nil {

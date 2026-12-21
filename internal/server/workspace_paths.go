@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/graphvein/graphvein/internal/config"
+	"github.com/graphvein/graphvein/internal/storeloc"
 	"github.com/graphvein/graphvein/internal/workspace"
 )
 
@@ -76,7 +77,9 @@ type confirmRecord struct {
 	// entry, from and to are a move's (WS-78) or a default folder
 	// change's (WS-80, from and to the folders) checked values.
 	entry, from, to string
-	expires         time.Time
+	// portable is a portable switch's checked plan (WS-83).
+	portable *storeloc.PortablePlan
+	expires  time.Time
 }
 
 // refusal is a typed path the server will not index, with its claim row.
@@ -162,6 +165,8 @@ func (s *workspaceServer) post(w http.ResponseWriter, r *http.Request) {
 			err = s.storeMove(w, r, body)
 		case storeDefaultPath:
 			err = s.storeDefault(w, r, body)
+		case storePortablePath:
+			err = s.storePortable(w, r, body)
 		default:
 			err = s.remove(w, r, body)
 		}
@@ -357,7 +362,7 @@ func (s *workspaceServer) examine(ctx context.Context, typed string, choice stor
 	}
 	// WS-71, WS-73..WS-75: where the index is or would be kept, and the
 	// place the check chose.
-	if s.ws.Stores != nil {
+	if s.stores() != nil {
 		store, places, rf := s.placeOf(resolved, choice, entries)
 		if rf != nil {
 			out.Refusal = rf
@@ -518,7 +523,7 @@ func (s *workspaceServer) configDir(path string) (string, bool) {
 		}
 	}
 	dirs := append([]string{}, s.ws.ConfigDirs...)
-	if p := s.ws.Registry.Path(); p != "" {
+	if p := s.registry().Path(); p != "" {
 		dirs = append(dirs, filepath.Dir(p))
 	}
 	for _, d := range dirs {
@@ -693,7 +698,7 @@ func (s *workspaceServer) add(w http.ResponseWriter, r *http.Request, body []byt
 	if err := s.recordPlace(ctx, c.path, c.choice); err != nil {
 		return err
 	}
-	e, added, err := s.ws.Registry.Add(workspace.Entry{Kind: c.kind, Name: c.name, Path: c.path})
+	e, added, err := s.registry().Add(workspace.Entry{Kind: c.kind, Name: c.name, Path: c.path})
 	if err != nil {
 		return &apiError{http.StatusInternalServerError, "registry_error", "writing the workspace registry: " + err.Error()}
 	}
@@ -777,7 +782,7 @@ func (s *workspaceServer) remove(w http.ResponseWriter, r *http.Request, body []
 		return &apiError{http.StatusConflict, "index_running", "an index run of this entry is running; remove it when it has finished"}
 	}
 	s.mu.Unlock()
-	removed, err := s.ws.Registry.Remove(id)
+	removed, err := s.registry().Remove(id)
 	if err != nil {
 		return &apiError{http.StatusInternalServerError, "registry_error", "writing the workspace registry: " + err.Error()}
 	}

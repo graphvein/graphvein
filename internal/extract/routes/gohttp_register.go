@@ -173,6 +173,9 @@ func (l *goLinker) register(at goAt, c *facts.GoRouteCall, site, fw string, recv
 	file := at.rec.file
 	args := e.Args
 	reg := goRegistration{file: file, site: site, record: at.rec, call: c, framework: fw, objects: recv.objects, conditional: conditional(at)}
+	if recv.viaField {
+		reg.assume = []string{goFieldAssumption}
+	}
 	for _, id := range recv.objects {
 		if o := l.objects[id]; o.kind == "with" {
 			reg.middleware = append([]string(nil), o.middleware...)
@@ -496,13 +499,19 @@ func (l *goLinker) composes(at goAt, c *facts.GoRouteCall, site string, recv goV
 			// A closure forwarding to a ServeMux is not modelled.
 			return false
 		}
-	case goChi:
-		// GR-C7: a chi router at the pattern "/" of a ServeMux.
+	case goChi, goGin:
+		// GR-C7: a chi router or (T126) a gin engine at the pattern "/"
+		// of a ServeMux. Both route on the request's URL path, which
+		// the ServeMux passes on unchanged.
 		outer, _, ok := l.constant(at, &c.Call.Args[0])
 		if !ok || outer != "/" || prefix != nil {
 			return false
 		}
 		kind = "muxchi"
+		if l.framework(v) == goGin {
+			kind = "muxgin"
+			l.tag("GR-C7/gin engine")
+		}
 		if fwd != nil {
 			l.tag("GR-C7/forwarding closure")
 		} else {
@@ -950,7 +959,7 @@ func (l *goLinker) conflicts() {
 		}
 	}
 	for i, c := range l.compositions {
-		if c.kind != "mux" && c.kind != "muxchi" || l.module(c.at.rec.file).legacy {
+		if !goMuxComposition(c.kind) || l.module(c.at.rec.file).legacy {
 			continue
 		}
 		id := single(c.parents)

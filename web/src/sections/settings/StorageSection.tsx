@@ -4,7 +4,9 @@
 // /api/v0/store answers without one, so the page without a folder shows
 // it too (MachineSettings). Rows: the viewed entry's index (path, place,
 // size, Move…, Copy path), the folder new indexes go to (Change…), team
-// mode (set or not, never the URL) and the workspace list file. Move and
+// mode (set or not, never the URL) and the workspace list file, after
+// Graphvein's data folder (portable mode, T129: Make portable… and Stop
+// using portable mode… open a preview the server checks). Move and
 // Change… are dialogs whose typed folder the server checks first
 // (POST /api/v0/store/check); the action then sends the check's one-time
 // confirm value. Nothing here is assumed: a value the answer does not
@@ -27,6 +29,7 @@ import {
   dirSourceWords,
   formatBytes,
   type MoveResult,
+  type PortableResult,
   type StoreCheck,
   type StoreClient,
   type StoreEntry,
@@ -49,7 +52,7 @@ function Tag({
   tone = "muted",
 }: {
   children: ReactNode;
-  tone?: "muted" | "warn";
+  tone?: "muted" | "warn" | "brand";
 }) {
   return (
     <span
@@ -57,7 +60,9 @@ function Tag({
         "inline-flex h-[22px] flex-none items-center rounded-md border px-1.5 text-[12px] font-medium whitespace-nowrap",
         tone === "warn"
           ? "border-dynamic/40 bg-dynamic-soft text-dynamic"
-          : "border-transparent bg-muted text-muted-foreground",
+          : tone === "brand"
+            ? "border-brand/35 bg-brand-soft text-brand-text"
+            : "border-transparent bg-muted text-muted-foreground",
       )}
     >
       {children}
@@ -139,7 +144,10 @@ export function StorageSection({
   const token = workspace?.workspace.token ?? null;
   const { view, reload } = useStoreSettings(client);
   const [dialog, setDialog] = useState<
-    { kind: "move"; entry: StoreEntry } | { kind: "default" } | null
+    | { kind: "move"; entry: StoreEntry }
+    | { kind: "default" }
+    | { kind: "portable"; on: boolean }
+    | null
   >(null);
   return (
     <section
@@ -195,12 +203,28 @@ export function StorageSection({
           onDefault={() => {
             setDialog({ kind: "default" });
           }}
+          onPortable={(on) => {
+            setDialog({ kind: "portable", on });
+          }}
         />
       )}
       {dialog !== null &&
         token !== null &&
         view.kind === "ok" &&
-        (dialog.kind === "move" ? (
+        (dialog.kind === "portable" ? (
+          <PortableDialog
+            on={dialog.on}
+            client={client}
+            token={token}
+            onClose={(switched) => {
+              setDialog(null);
+              if (switched) {
+                reload();
+                workspace?.refresh();
+              }
+            }}
+          />
+        ) : dialog.kind === "move" ? (
           <MoveDialog
             entry={dialog.entry}
             settings={view.settings}
@@ -235,12 +259,14 @@ function StorageRows({
   token,
   onMove,
   onDefault,
+  onPortable,
 }: {
   settings: StoreSettings;
   entryId: string | null;
   token: string | null;
   onMove: (e: StoreEntry) => void;
   onDefault: () => void;
+  onPortable: (on: boolean) => void;
 }) {
   const entry =
     entryId === null
@@ -258,6 +284,13 @@ function StorageRows({
       : null;
   return (
     <div className="grid divide-y px-4">
+      {settings.data_folder !== null && (
+        <DataFolderRow
+          folder={settings.data_folder}
+          disabledReason={noToken}
+          onPortable={onPortable}
+        />
+      )}
       {entry !== undefined && (
         <IndexRow
           entry={entry}
@@ -369,6 +402,85 @@ function StorageRows({
         )}
       </StorageRow>
     </div>
+  );
+}
+
+/** DataFolderRow is "Graphvein's data folder" (WS-60): where settings,
+ * the workspace list, stores.yaml and new indexes are kept, and the
+ * portable switch. */
+function DataFolderRow({
+  folder,
+  disabledReason,
+  onPortable,
+}: {
+  folder: NonNullable<StoreSettings["data_folder"]>;
+  disabledReason: string | null;
+  onPortable: (on: boolean) => void;
+}) {
+  const on = folder.portable;
+  return (
+    <StorageRow
+      title="Graphvein's data folder"
+      source={on ? "graphvein-data beside the program" : "per-user data folder"}
+      help={
+        on
+          ? "Settings, the workspace list, stores.yaml and new indexes. Portable while a graphvein-data folder sits beside the program."
+          : "Settings, the workspace list, stores.yaml and new indexes. To keep them beside the program instead (a USB drive, a second release side by side), make this copy portable."
+      }
+      testId="storage-data-folder"
+    >
+      <span className="flex min-w-0 flex-wrap items-center gap-2">
+        <code
+          className="font-mono [overflow-wrap:anywhere]"
+          data-testid="storage-data-folder-path"
+        >
+          {folder.path ?? "not known"}
+        </code>
+        <Tag tone={on ? "brand" : "muted"}>{on ? "portable" : "per-user"}</Tag>
+      </span>
+      {folder.error !== null && (
+        <span
+          className="text-[12.5px] text-unmatched"
+          data-testid="storage-data-folder-error"
+        >
+          {folder.error}
+        </span>
+      )}
+      {on && (
+        <span
+          className="text-[12.5px] text-muted-foreground"
+          data-testid="storage-data-folder-relative"
+        >
+          {folder.volume !== null
+            ? `Paths on drive ${folder.volume} are stored relative to this folder, so the copy keeps working when the drive gets another letter.`
+            : "Paths on the same drive are stored relative to this folder, so the copy keeps working when the drive is mounted somewhere else."}
+        </span>
+      )}
+      <span className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!folder.switchable || disabledReason !== null}
+          onClick={() => {
+            onPortable(!on);
+          }}
+          data-testid="storage-portable-switch"
+        >
+          {on ? "Stop using portable mode…" : "Make portable…"}
+        </Button>
+        {folder.path !== null && (
+          <CopyPath path={folder.path} testId="storage-data-folder-copy" />
+        )}
+      </span>
+      {(!folder.switchable || disabledReason !== null) && (
+        <span
+          className="text-[12.5px] text-muted-foreground"
+          data-testid="storage-portable-reason"
+        >
+          {disabledReason ?? folder.reason}
+        </span>
+      )}
+    </StorageRow>
   );
 }
 
@@ -918,6 +1030,344 @@ export function MoveDialog({
         if (move.kind !== "moving") onClose(done);
       }}
       testId="storage-move-dialog"
+    >
+      {body}
+      {footer}
+    </Modal>
+  );
+}
+
+type PortableState =
+  | { kind: "checking" }
+  | { kind: "check_failed"; message: string }
+  | { kind: "ready"; check: StoreCheck }
+  | { kind: "switching"; check: StoreCheck }
+  | { kind: "done"; result: PortableResult; check: StoreCheck }
+  | { kind: "failed"; check: StoreCheck; code: string; message: string };
+
+function plural(n: number, one: string, many: string): string {
+  return n === 1 ? `1 ${one}` : `${String(n)} ${many}`;
+}
+
+/** PortableDialog previews and runs a portable switch (WS-60): the
+ * server's check names what moves and what stays; the button sends the
+ * check's confirm value. */
+export function PortableDialog({
+  on,
+  client,
+  token,
+  onClose,
+}: {
+  on: boolean;
+  client: StoreClient;
+  token: string;
+  onClose: (switched: boolean) => void;
+}) {
+  const [state, setState] = useState<PortableState>({ kind: "checking" });
+  const [copied, setCopied] = useState<"idle" | "done" | "failed">("idle");
+  useEffect(() => {
+    let live = true;
+    client.checkPortable(on, token).then(
+      (check) => {
+        if (live) setState({ kind: "ready", check });
+      },
+      (err: unknown) => {
+        if (live)
+          setState({ kind: "check_failed", message: errorText(err).message });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [client, on, token]);
+  const check =
+    state.kind === "checking" || state.kind === "check_failed"
+      ? null
+      : state.check;
+  const plan = check?.outcome === "ready" ? check.portable : null;
+  const busy = state.kind === "switching";
+  const start = () => {
+    if (check === null || check.confirm === null || plan === null) return;
+    setState({ kind: "switching", check });
+    client.switchPortable(on, check.confirm, token).then(
+      (result) => {
+        setState({ kind: "done", result, check });
+      },
+      (err: unknown) => {
+        setState({ kind: "failed", check, ...errorText(err) });
+      },
+    );
+  };
+  const n = plan?.moves.length ?? 0;
+  const action = on
+    ? n > 0
+      ? `Move ${plural(n, "index", "indexes")} and make portable`
+      : "Make portable"
+    : n > 0
+      ? `Move ${plural(n, "index", "indexes")} back and stop`
+      : "Stop using portable mode";
+  const drive =
+    plan?.volume !== null && plan?.volume !== undefined
+      ? `Drive ${plan.volume}`
+      : "The destination";
+  let body: ReactNode;
+  if (state.kind === "done") {
+    const r = state.result;
+    body = (
+      <div className="grid gap-2" data-testid="storage-portable-done">
+        <p className="m-0 flex items-start gap-2 font-medium">
+          <Check
+            aria-hidden="true"
+            className="mt-0.5 size-4 flex-none text-linked"
+          />
+          <span className="min-w-0 [overflow-wrap:anywhere]">
+            {r.portable
+              ? "This copy is portable now: settings and indexes are kept in "
+              : "This copy uses the per-user folders again: "}
+            <code className="font-mono">{plan?.to ?? ""}</code>.
+          </span>
+        </p>
+        <p className="m-0 text-[12.5px] text-muted-foreground">
+          {plural(r.moved, "index was", "indexes were")} copied and checked
+          before the old copies went.
+        </p>
+        {r.remaining.length > 0 && (
+          <p
+            className="m-0 flex items-start gap-1.5 text-[12.5px] text-unmatched"
+            data-testid="storage-portable-remaining"
+          >
+            <TriangleAlert
+              aria-hidden="true"
+              className="mt-0.5 size-3.5 flex-none"
+            />
+            Not deleted: {r.remaining.join(", ")}. Delete them by hand.
+          </p>
+        )}
+      </div>
+    );
+  } else if (state.kind === "checking") {
+    body = (
+      <p
+        className="m-0 flex items-center gap-1.5 text-[12.5px]"
+        data-testid="storage-checking"
+      >
+        <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />
+        Checking…
+      </p>
+    );
+  } else if (state.kind === "check_failed" || plan === null) {
+    const r = check?.refusal ?? null;
+    body = (
+      <p
+        role="alert"
+        className="m-0 flex items-start gap-1.5 text-[12.5px] text-unmatched"
+        data-testid="storage-refused"
+        data-code={
+          state.kind === "check_failed"
+            ? "request_failed"
+            : (r?.code ?? check?.outcome ?? "")
+        }
+      >
+        <TriangleAlert
+          aria-hidden="true"
+          className="mt-0.5 size-3.5 flex-none"
+        />
+        <span className="min-w-0 [overflow-wrap:anywhere]">
+          {state.kind === "check_failed"
+            ? `The check failed: ${state.message}`
+            : r !== null
+              ? r.message
+              : `Refused: ${check?.outcome ?? ""}`}
+        </span>
+      </p>
+    );
+  } else {
+    const stays = plan.stays;
+    body = (
+      <div className="grid gap-3" data-testid="storage-portable-preview">
+        <dl className="m-0 grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 text-[13px]">
+          <dt className="text-muted-foreground">From</dt>
+          <dd
+            className="m-0 min-w-0 font-mono [overflow-wrap:anywhere]"
+            data-testid="storage-portable-from"
+          >
+            {plan.from}
+          </dd>
+          <dt className="text-muted-foreground">To</dt>
+          <dd
+            className="m-0 min-w-0 font-mono [overflow-wrap:anywhere]"
+            data-testid="storage-portable-to"
+          >
+            {plan.to}
+          </dd>
+        </dl>
+        <table className="w-full border-collapse text-[12.5px]">
+          <tbody>
+            <tr className="border-t">
+              <td className="py-1.5 align-top">
+                Settings, workspace list (
+                {plural(plan.entries, "folder", "folders")}) and stores.yaml
+              </td>
+              <td className="py-1.5 pl-3 text-right whitespace-nowrap text-muted-foreground">
+                moved
+              </td>
+            </tr>
+            <tr className="border-t" data-testid="storage-portable-moves">
+              <td className="py-1.5 align-top">
+                {plural(n, "index", "indexes")} in the default folder
+              </td>
+              <td className="py-1.5 pl-3 text-right whitespace-nowrap text-muted-foreground">
+                moved · {formatBytes(plan.bytes)}
+              </td>
+            </tr>
+            {stays.length > 0 && (
+              <tr className="border-t" data-testid="storage-portable-stays">
+                <td className="py-1.5 align-top [overflow-wrap:anywhere]">
+                  {plural(stays.length, "index", "indexes")} in{" "}
+                  {stays.length === 1
+                    ? "a folder you chose"
+                    : "folders you chose"}{" "}
+                  (
+                  <code className="font-mono">
+                    {stays
+                      .map((st) => st.path.replace(/[\\/]index\.db$/, ""))
+                      .join(", ")}
+                  </code>
+                  )
+                </td>
+                <td className="py-1.5 pl-3 text-right whitespace-nowrap text-muted-foreground">
+                  {stays.length === 1
+                    ? "stays where it is"
+                    : "stay where they are"}
+                </td>
+              </tr>
+            )}
+            {plan.on && plan.relative > 0 && (
+              <tr className="border-t" data-testid="storage-portable-relative">
+                <td className="py-1.5 align-top">
+                  Paths on{" "}
+                  {plan.volume !== null
+                    ? `drive ${plan.volume}`
+                    : "the same drive"}{" "}
+                  ({plural(plan.relative, "folder", "folders")})
+                </td>
+                <td className="py-1.5 pl-3 text-right whitespace-nowrap text-muted-foreground">
+                  stored relative
+                </td>
+              </tr>
+            )}
+            <tr className="border-t" data-testid="storage-portable-browser">
+              <td className="py-1.5 align-top">
+                Settings kept by this browser (Appearance)
+              </td>
+              <td className="py-1.5 pl-3 text-right whitespace-nowrap text-muted-foreground">
+                do not move
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p
+          className={cn(
+            "m-0 text-[12.5px]",
+            plan.free !== null ? "text-linked" : "text-muted-foreground",
+          )}
+          data-testid="storage-portable-space"
+        >
+          {plan.free !== null
+            ? `${drive} has ${formatBytes(plan.free)} free; ${formatBytes(plan.bytes)} is needed.`
+            : `The free space could not be read; ${formatBytes(plan.bytes)} is needed.`}
+        </p>
+        <p className="m-0 text-[12.5px] leading-snug text-muted-foreground">
+          Graphvein copies each index, checks it opens, and only then removes
+          the old copy. If a step fails, nothing is removed and Graphvein stays{" "}
+          {on ? "per-user" : "portable"}.
+          {on ? "" : " The graphvein-data folder is removed last."} Other
+          Graphvein windows and commands must be closed first.
+        </p>
+        {state.kind === "failed" && (
+          <p
+            role="alert"
+            className="m-0 flex items-start gap-1.5 text-[12.5px] text-unmatched"
+            data-testid="storage-portable-failed"
+            data-code={state.code}
+          >
+            <TriangleAlert
+              aria-hidden="true"
+              className="mt-0.5 size-3.5 flex-none"
+            />
+            <span>{state.message} Nothing was changed.</span>
+          </p>
+        )}
+      </div>
+    );
+  }
+  const command = check?.command ?? null;
+  const footer =
+    state.kind === "done" ? (
+      <DialogFooter>
+        <Button
+          onClick={() => {
+            onClose(true);
+          }}
+          data-autofocus=""
+        >
+          Close
+        </Button>
+      </DialogFooter>
+    ) : (
+      <DialogFooter>
+        {command !== null && (
+          <Button
+            variant="outline"
+            onClick={() => {
+              void copyText(command).then((ok) => {
+                setCopied(ok ? "done" : "failed");
+              });
+            }}
+            data-testid="storage-copy-command"
+          >
+            {copied === "done"
+              ? "Command copied"
+              : copied === "failed"
+                ? `Copy by hand: ${command}`
+                : "Copy command"}
+          </Button>
+        )}
+        <Button
+          variant="outline"
+          onClick={() => {
+            onClose(false);
+          }}
+          disabled={busy}
+          data-autofocus=""
+        >
+          Cancel
+        </Button>
+        <Button
+          disabled={plan === null || busy || state.kind === "failed"}
+          onClick={start}
+          data-testid="storage-portable-confirm"
+        >
+          {busy && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+          {busy ? "Moving…" : action}
+        </Button>
+      </DialogFooter>
+    );
+  return (
+    <Modal
+      title={
+        state.kind === "done"
+          ? on
+            ? "This copy is portable"
+            : "Portable mode is off"
+          : on
+            ? "Make this copy portable?"
+            : "Stop using portable mode?"
+      }
+      onClose={() => {
+        if (!busy) onClose(state.kind === "done");
+      }}
+      testId="storage-portable-dialog"
     >
       {body}
       {footer}

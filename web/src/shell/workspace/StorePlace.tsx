@@ -5,7 +5,13 @@
 // shown comes from the server's answer; a typed folder is never shown as
 // accepted before the server checked it.
 
-import { Check, Database, LoaderCircle, TriangleAlert } from "lucide-react";
+import {
+  Check,
+  Database,
+  LoaderCircle,
+  TriangleAlert,
+  Usb,
+} from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import {
@@ -55,6 +61,17 @@ export function firstRunWords(
     };
   const dir = s.default_dir.path;
   if (dir === null) return null;
+  const df = s.data_folder;
+  if (
+    df !== null &&
+    df.portable &&
+    df.path !== null &&
+    s.default_dir.source === "portable"
+  )
+    return {
+      text: "Portable copy: settings and indexes are kept beside the program, in",
+      path: df.path,
+    };
   if (s.default_dir.source === "env")
     return {
       text: `Indexes are kept in the folder ${s.default_dir.env} names, not in your repositories:`,
@@ -76,15 +93,64 @@ export function firstRunWords(
  * until the server answered. */
 export function FirstRunStoreLine() {
   const { view } = useStoreSettings(useStoreClient());
+  if (view.kind === "loading") return <StoreLinePlaceholder />;
   if (view.kind !== "ok") return null;
   const words = firstRunWords(view.settings);
   if (words === null) return null;
+  // The placeholder stays under the line, so a shorter line (a portable
+  // copy's) keeps the reserved height and the card does not move.
+  return (
+    <div className="grid">
+      <div className="[grid-area:1/1]">
+        <StoreLinePlaceholder />
+      </div>
+      <div className="grid [grid-area:1/1]">
+        <StoreLine
+          words={words}
+          portable={view.settings.data_folder?.portable === true}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** StoreLinePlaceholder keeps the store line's height while GET
+ * /api/v0/store has not answered (WS-59), so the welcome card does not
+ * move when the line appears: an invisible line of the usual length. */
+function StoreLinePlaceholder() {
+  return (
+    <div
+      aria-hidden="true"
+      className="invisible"
+      data-testid="first-run-store-placeholder"
+    >
+      <StoreLine
+        words={{
+          text: "Indexes are kept in Graphvein's own folder on this machine, not in your repositories:",
+          path: "C:\\Users\\you\\AppData\\Local\\graphvein\\stores",
+        }}
+        inert
+      />
+    </div>
+  );
+}
+
+function StoreLine({
+  words,
+  inert = false,
+  portable = false,
+}: {
+  words: { text: string; path: string | null };
+  inert?: boolean;
+  portable?: boolean;
+}) {
+  const Icon = portable ? Usb : Database;
   return (
     <p
       className="m-0 flex items-start gap-2.5 rounded-md border bg-muted/60 px-3 py-2.5 text-[13px] leading-snug"
-      data-testid="first-run-store"
+      data-testid={inert ? undefined : "first-run-store"}
     >
-      <Database
+      <Icon
         aria-hidden="true"
         className="mt-0.5 size-4 flex-none text-muted-foreground"
       />
@@ -97,7 +163,8 @@ export function FirstRunStoreLine() {
         <a
           href={settingsHash("storage")}
           className="font-medium whitespace-nowrap text-brand-text hover:underline"
-          data-testid="first-run-store-settings"
+          data-testid={inert ? undefined : "first-run-store-settings"}
+          tabIndex={inert ? -1 : undefined}
         >
           Change in Settings
         </a>

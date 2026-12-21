@@ -1,0 +1,1442 @@
+{
+  "Diagnostics": [
+    {
+      "code": "schema_model_import_failure",
+      "file": "failures.py",
+      "message": "failures.py:11: model class NoName cannot be created (no __tablename__ or __table__ and no mapped base with a table); no table claimed (SA-P1) [SQLAlchemy front end]",
+      "severity": "warning",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_model_not_claimed",
+      "file": "refusals.py",
+      "message": "refusals.py:23: model class Reflected: no table claimed (SA-U1: tables defined at run time (DeferredReflection), not read) [SQLAlchemy front end]",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_model_name_unknown",
+      "file": "refusals.py",
+      "message": "refusals.py:37: model class Helper: table name unknown (SA-N1: an unread statement in class Helper (line 42)); no table node [SQLAlchemy front end]",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_model_not_claimed",
+      "file": "refusals.py",
+      "message": "refusals.py:66: imperative mapping: tables defined at run time, not read (SA-U1) [SQLAlchemy front end]",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_model_import_failure",
+      "file": "failures.py",
+      "message": "failures.py:15: model class NoKey cannot be created (no primary key column and no PrimaryKeyConstraint); no table claimed (SA-P1) [SQLAlchemy front end]",
+      "severity": "warning",
+      "type": "diagnostic"
+    }
+  ],
+  "Edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refusals.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 34,
+            "start_column": 0,
+            "start_line": 27
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "class:refusals.py#Declared",
+      "target": "table:refusals.py#Declared",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refusals.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 51,
+            "start_column": 0,
+            "start_line": 47
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "class:refusals.py#Decorated",
+      "target": "table:refusals.py#Decorated",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refusals.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 20,
+            "start_column": 0,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "class:refusals.py#Overlap",
+      "target": "table:refusals.py#Overlap",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refusals.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 30,
+            "start_column": 0,
+            "start_line": 30
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:refusals.py#Declared",
+      "target": "column:refusals.py#Declared.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refusals.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 50,
+            "start_column": 0,
+            "start_line": 50
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:refusals.py#Decorated",
+      "target": "column:refusals.py#Decorated.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refusals.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 51,
+            "start_column": 0,
+            "start_line": 51
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:refusals.py#Decorated",
+      "target": "column:refusals.py#Decorated.label",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refusals.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 18,
+            "start_column": 0,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:refusals.py#Overlap",
+      "target": "column:refusals.py#Overlap.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refusals.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 19,
+            "start_column": 0,
+            "start_line": 19
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:refusals.py#Overlap",
+      "target": "column:refusals.py#Overlap.payload",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refusals.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 58,
+            "start_column": 0,
+            "start_line": 58
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:refusals.py#imperative_table",
+      "target": "column:refusals.py#imperative_table.id",
+      "type": "edge"
+    }
+  ],
+  "Nodes": [
+    {
+      "attributes": {
+        "attribute": "id",
+        "by_dialect": {
+          "postgresql": {
+            "server_default": null,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          },
+          "sqlite": {
+            "server_default": false,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          }
+        },
+        "claims": [
+          {
+            "fact": "name",
+            "file": "refusals.py",
+            "row": "SA-M1",
+            "span": {
+              "end_column": 0,
+              "end_line": 30,
+              "start_column": 0,
+              "start_line": 30
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "type",
+            "file": "refusals.py",
+            "row": "SA-C1",
+            "span": {
+              "end_column": 0,
+              "end_line": 30,
+              "start_column": 0,
+              "start_line": 30
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "type",
+            "file": "refusals.py",
+            "row": "SA-C1",
+            "span": {
+              "end_column": 0,
+              "end_line": 30,
+              "start_column": 0,
+              "start_line": 30
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "refusals.py",
+            "row": "SA-C3",
+            "span": {
+              "end_column": 0,
+              "end_line": 30,
+              "start_column": 0,
+              "start_line": 30
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "primary_key",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 30,
+              "start_column": 0,
+              "start_line": 30
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 30,
+              "start_column": 0,
+              "start_line": 30
+            },
+            "verification": "mapped"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "server_default",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 30,
+              "start_column": 0,
+              "start_line": 30
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "foreign_keys",
+            "file": "refusals.py",
+            "row": "SA-C6",
+            "span": {
+              "end_column": 0,
+              "end_line": 30,
+              "start_column": 0,
+              "start_line": 30
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "absent",
+        "defined_in": {
+          "file": "refusals.py",
+          "line": 30
+        },
+        "foreign_keys": [],
+        "index": null,
+        "length": null,
+        "name": "id",
+        "nullable": false,
+        "precision": null,
+        "primary_key": true,
+        "reasons": [],
+        "scale": null,
+        "server_default": null,
+        "server_default_text": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "type_family": null,
+        "unique": null
+      },
+      "content_hash": "sha256:1ff6ff519956797e9b34b6d1d1479aa88594d68071eb34dda662930a7f5ea954",
+      "file": "refusals.py",
+      "identity": "column:refusals.py#Declared.id",
+      "kind": "column",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "Declared.id",
+      "span": {
+        "end_column": 0,
+        "end_line": 30,
+        "start_column": 0,
+        "start_line": 30
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "id",
+        "by_dialect": {
+          "postgresql": {
+            "server_default": null,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          },
+          "sqlite": {
+            "server_default": false,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          }
+        },
+        "claims": [
+          {
+            "fact": "name",
+            "file": "refusals.py",
+            "row": "SA-M1",
+            "span": {
+              "end_column": 0,
+              "end_line": 50,
+              "start_column": 0,
+              "start_line": 50
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "type",
+            "file": "refusals.py",
+            "row": "SA-C1",
+            "span": {
+              "end_column": 0,
+              "end_line": 50,
+              "start_column": 0,
+              "start_line": 50
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "type",
+            "file": "refusals.py",
+            "row": "SA-C1",
+            "span": {
+              "end_column": 0,
+              "end_line": 50,
+              "start_column": 0,
+              "start_line": 50
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "refusals.py",
+            "row": "SA-C3",
+            "span": {
+              "end_column": 0,
+              "end_line": 50,
+              "start_column": 0,
+              "start_line": 50
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 50,
+              "start_column": 0,
+              "start_line": 50
+            },
+            "verification": "mapped"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "server_default",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 50,
+              "start_column": 0,
+              "start_line": 50
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "absent",
+        "defined_in": {
+          "file": "refusals.py",
+          "line": 50
+        },
+        "foreign_keys": null,
+        "index": null,
+        "length": null,
+        "name": "id",
+        "nullable": false,
+        "precision": null,
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "primary_key",
+            "file": "refusals.py",
+            "line": 50,
+            "reason": "the table's primary key is not known",
+            "row": "SA-X1"
+          }
+        ],
+        "scale": null,
+        "server_default": null,
+        "server_default_text": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "type_family": null,
+        "unique": null
+      },
+      "content_hash": "sha256:1ff6ff519956797e9b34b6d1d1479aa88594d68071eb34dda662930a7f5ea954",
+      "file": "refusals.py",
+      "identity": "column:refusals.py#Decorated.id",
+      "kind": "column",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "Decorated.id",
+      "span": {
+        "end_column": 0,
+        "end_line": 50,
+        "start_column": 0,
+        "start_line": 50
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "label",
+        "by_dialect": {
+          "postgresql": {
+            "length": "none",
+            "server_default": false,
+            "server_default_text": null,
+            "type": "VARCHAR",
+            "type_family": null
+          },
+          "sqlite": {
+            "length": "none",
+            "server_default": false,
+            "server_default_text": null,
+            "type": "VARCHAR",
+            "type_family": null
+          }
+        },
+        "claims": [
+          {
+            "fact": "name",
+            "file": "refusals.py",
+            "row": "SA-M1",
+            "span": {
+              "end_column": 0,
+              "end_line": 51,
+              "start_column": 0,
+              "start_line": 51
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "type",
+            "file": "refusals.py",
+            "row": "SA-C1",
+            "span": {
+              "end_column": 0,
+              "end_line": 51,
+              "start_column": 0,
+              "start_line": 51
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "type",
+            "file": "refusals.py",
+            "row": "SA-C1",
+            "span": {
+              "end_column": 0,
+              "end_line": 51,
+              "start_column": 0,
+              "start_line": 51
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "length",
+            "file": "refusals.py",
+            "row": "SA-C1",
+            "span": {
+              "end_column": 0,
+              "end_line": 51,
+              "start_column": 0,
+              "start_line": 51
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "length",
+            "file": "refusals.py",
+            "row": "SA-C1",
+            "span": {
+              "end_column": 0,
+              "end_line": 51,
+              "start_column": 0,
+              "start_line": 51
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "refusals.py",
+            "row": "SA-C3",
+            "span": {
+              "end_column": 0,
+              "end_line": 51,
+              "start_column": 0,
+              "start_line": 51
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 51,
+              "start_column": 0,
+              "start_line": 51
+            },
+            "verification": "mapped"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "server_default",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 51,
+              "start_column": 0,
+              "start_line": 51
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "server_default",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 51,
+              "start_column": 0,
+              "start_line": 51
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "absent",
+        "defined_in": {
+          "file": "refusals.py",
+          "line": 51
+        },
+        "foreign_keys": null,
+        "index": null,
+        "length": null,
+        "name": "label",
+        "nullable": false,
+        "precision": null,
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "primary_key",
+            "file": "refusals.py",
+            "line": 51,
+            "reason": "the table's primary key is not known",
+            "row": "SA-X1"
+          }
+        ],
+        "scale": null,
+        "server_default": null,
+        "server_default_text": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "type_family": null,
+        "unique": null
+      },
+      "content_hash": "sha256:6a8f1e81445fc5507c468d8a3e1ad111b5aba21f2d44d1e688ff636fcae58c4c",
+      "file": "refusals.py",
+      "identity": "column:refusals.py#Decorated.label",
+      "kind": "column",
+      "level": 4,
+      "name": "label",
+      "qualified_name": "Decorated.label",
+      "span": {
+        "end_column": 0,
+        "end_line": 51,
+        "start_column": 0,
+        "start_line": 51
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "id",
+        "by_dialect": {
+          "postgresql": {
+            "server_default": null,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          },
+          "sqlite": {
+            "server_default": false,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          }
+        },
+        "claims": [
+          {
+            "fact": "name",
+            "file": "refusals.py",
+            "row": "SA-M1",
+            "span": {
+              "end_column": 0,
+              "end_line": 18,
+              "start_column": 0,
+              "start_line": 18
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "type",
+            "file": "refusals.py",
+            "row": "SA-C1",
+            "span": {
+              "end_column": 0,
+              "end_line": 18,
+              "start_column": 0,
+              "start_line": 18
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "type",
+            "file": "refusals.py",
+            "row": "SA-C1",
+            "span": {
+              "end_column": 0,
+              "end_line": 18,
+              "start_column": 0,
+              "start_line": 18
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "refusals.py",
+            "row": "SA-C3",
+            "span": {
+              "end_column": 0,
+              "end_line": 18,
+              "start_column": 0,
+              "start_line": 18
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "primary_key",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 18,
+              "start_column": 0,
+              "start_line": 18
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 18,
+              "start_column": 0,
+              "start_line": 18
+            },
+            "verification": "mapped"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "server_default",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 18,
+              "start_column": 0,
+              "start_line": 18
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "foreign_keys",
+            "file": "refusals.py",
+            "row": "SA-C6",
+            "span": {
+              "end_column": 0,
+              "end_line": 18,
+              "start_column": 0,
+              "start_line": 18
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "absent",
+        "defined_in": {
+          "file": "refusals.py",
+          "line": 18
+        },
+        "foreign_keys": [],
+        "index": null,
+        "length": null,
+        "name": "id",
+        "nullable": false,
+        "precision": null,
+        "primary_key": true,
+        "reasons": [],
+        "scale": null,
+        "server_default": null,
+        "server_default_text": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "type_family": null,
+        "unique": null
+      },
+      "content_hash": "sha256:1ff6ff519956797e9b34b6d1d1479aa88594d68071eb34dda662930a7f5ea954",
+      "file": "refusals.py",
+      "identity": "column:refusals.py#Overlap.id",
+      "kind": "column",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "Overlap.id",
+      "span": {
+        "end_column": 0,
+        "end_line": 18,
+        "start_column": 0,
+        "start_line": 18
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "payload",
+        "by_dialect": {
+          "postgresql": {
+            "server_default": false,
+            "server_default_text": null,
+            "type": "JSONB",
+            "type_family": null
+          },
+          "sqlite": {
+            "server_default": false,
+            "server_default_text": null,
+            "type": null,
+            "type_family": null
+          }
+        },
+        "claims": [
+          {
+            "fact": "name",
+            "file": "refusals.py",
+            "row": "SA-M2",
+            "span": {
+              "end_column": 0,
+              "end_line": 19,
+              "start_column": 0,
+              "start_line": 19
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "type",
+            "file": "refusals.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 19,
+              "start_column": 0,
+              "start_line": 19
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "refusals.py",
+            "row": "SA-C3",
+            "span": {
+              "end_column": 0,
+              "end_line": 19,
+              "start_column": 0,
+              "start_line": 19
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "primary_key",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 19,
+              "start_column": 0,
+              "start_line": 19
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 19,
+              "start_column": 0,
+              "start_line": 19
+            },
+            "verification": "mapped"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "server_default",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 19,
+              "start_column": 0,
+              "start_line": 19
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "server_default",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 19,
+              "start_column": 0,
+              "start_line": 19
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "foreign_keys",
+            "file": "refusals.py",
+            "row": "SA-C6",
+            "span": {
+              "end_column": 0,
+              "end_line": 19,
+              "start_column": 0,
+              "start_line": 19
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "absent",
+        "defined_in": {
+          "file": "refusals.py",
+          "line": 19
+        },
+        "foreign_keys": [],
+        "index": null,
+        "length": null,
+        "name": "payload",
+        "nullable": true,
+        "precision": null,
+        "primary_key": false,
+        "reasons": [
+          {
+            "fact": "type",
+            "file": "refusals.py",
+            "line": 19,
+            "reason": "sqlite: JSONB has no sqlite rendering (create_all fails there)",
+            "row": "T1b"
+          }
+        ],
+        "scale": null,
+        "server_default": null,
+        "server_default_text": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "type_family": null,
+        "unique": null
+      },
+      "content_hash": "sha256:3daedba2f08daebb960540825878641afd3146418390d3a64ba50071aaf42104",
+      "file": "refusals.py",
+      "identity": "column:refusals.py#Overlap.payload",
+      "kind": "column",
+      "level": 4,
+      "name": "payload",
+      "qualified_name": "Overlap.payload",
+      "span": {
+        "end_column": 0,
+        "end_line": 19,
+        "start_column": 0,
+        "start_line": 19
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "id",
+        "by_dialect": {
+          "postgresql": {
+            "server_default": null,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          },
+          "sqlite": {
+            "server_default": false,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          }
+        },
+        "claims": [
+          {
+            "fact": "name",
+            "file": "refusals.py",
+            "row": "SC-1",
+            "span": {
+              "end_column": 0,
+              "end_line": 58,
+              "start_column": 0,
+              "start_line": 58
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "type",
+            "file": "refusals.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 58,
+              "start_column": 0,
+              "start_line": 58
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "type",
+            "file": "refusals.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 58,
+              "start_column": 0,
+              "start_line": 58
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "refusals.py",
+            "row": "SA-C3",
+            "span": {
+              "end_column": 0,
+              "end_line": 58,
+              "start_column": 0,
+              "start_line": 58
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "primary_key",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 58,
+              "start_column": 0,
+              "start_line": 58
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "index",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 58,
+              "start_column": 0,
+              "start_line": 58
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "unique",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 58,
+              "start_column": 0,
+              "start_line": 58
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 58,
+              "start_column": 0,
+              "start_line": 58
+            },
+            "verification": "mapped"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "server_default",
+            "file": "refusals.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 58,
+              "start_column": 0,
+              "start_line": 58
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "foreign_keys",
+            "file": "refusals.py",
+            "row": "SA-C6",
+            "span": {
+              "end_column": 0,
+              "end_line": 58,
+              "start_column": 0,
+              "start_line": 58
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "absent",
+        "defined_in": {
+          "file": "refusals.py",
+          "line": 58
+        },
+        "foreign_keys": [],
+        "index": false,
+        "length": null,
+        "name": "id",
+        "nullable": false,
+        "precision": null,
+        "primary_key": true,
+        "reasons": [],
+        "scale": null,
+        "server_default": null,
+        "server_default_text": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "type_family": null,
+        "unique": false
+      },
+      "content_hash": "sha256:030f7d86115db56eb4f00b62842e3ad2fb5bb26bd9da3531745981b6476790de",
+      "file": "refusals.py",
+      "identity": "column:refusals.py#imperative_table.id",
+      "kind": "column",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "imperative_table.id",
+      "span": {
+        "end_column": 0,
+        "end_line": 58,
+        "start_column": 0,
+        "start_line": 58
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "check_constraints": [],
+        "class": "class:refusals.py#Declared",
+        "column_set": "partial",
+        "constraint_set": "partial",
+        "ddl_hooks": false,
+        "dialects": [
+          "postgresql",
+          "sqlite"
+        ],
+        "form": "declarative",
+        "indexes": [],
+        "name": "declared",
+        "pins": {
+          "flask-sqlalchemy": "3.1.1",
+          "sqlalchemy": "2.1.10"
+        },
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "column_set",
+            "file": "refusals.py",
+            "line": 33,
+            "reason": "declared_attr extra is not read",
+            "row": "SA-M4"
+          }
+        ],
+        "schema": null,
+        "schema_known": true,
+        "set": "models/sqlalchemy/refusals.py#Base",
+        "source": "model",
+        "state": "partial",
+        "tool": "sqlalchemy",
+        "unique_constraints": [],
+        "verification": "oracle",
+        "verification_counts": {
+          "mapped": 1,
+          "oracle": 7
+        }
+      },
+      "content_hash": "sha256:841b26ccc7456a54e71f81aab1cb1b180b99a3f13d79b2f3a329e486f45ed621",
+      "file": "refusals.py",
+      "identity": "table:refusals.py#Declared",
+      "kind": "table",
+      "level": 4,
+      "name": "declared",
+      "qualified_name": "Declared",
+      "span": {
+        "end_column": 0,
+        "end_line": 34,
+        "start_column": 0,
+        "start_line": 27
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "check_constraints": [],
+        "class": "class:refusals.py#Decorated",
+        "column_set": "partial",
+        "constraint_set": "partial",
+        "ddl_hooks": true,
+        "dialects": [
+          "postgresql",
+          "sqlite"
+        ],
+        "form": "declarative",
+        "indexes": [],
+        "name": "decorated",
+        "pins": {
+          "flask-sqlalchemy": "3.1.1",
+          "sqlalchemy": "2.1.10"
+        },
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "column_set",
+            "file": "refusals.py",
+            "line": 47,
+            "reason": "class decorator tag_class runs after the table is made and is not read",
+            "row": "D"
+          }
+        ],
+        "schema": null,
+        "schema_known": true,
+        "set": "models/sqlalchemy/refusals.py#Base",
+        "source": "model",
+        "state": "partial",
+        "tool": "sqlalchemy",
+        "unique_constraints": [],
+        "verification": "oracle",
+        "verification_counts": {
+          "mapped": 2,
+          "oracle": 13
+        }
+      },
+      "content_hash": "sha256:135371cfa0de601cba1c49a9e91d7cd65837b2e052b936eb39ae11ef9c826cd6",
+      "file": "refusals.py",
+      "identity": "table:refusals.py#Decorated",
+      "kind": "table",
+      "level": 4,
+      "name": "decorated",
+      "qualified_name": "Decorated",
+      "span": {
+        "end_column": 0,
+        "end_line": 51,
+        "start_column": 0,
+        "start_line": 47
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "check_constraints": [],
+        "class": "class:refusals.py#Overlap",
+        "column_set": "complete",
+        "constraint_set": "partial",
+        "ddl_hooks": false,
+        "dialects": [
+          "postgresql",
+          "sqlite"
+        ],
+        "form": "declarative",
+        "indexes": [],
+        "name": "overlap",
+        "pins": {
+          "flask-sqlalchemy": "3.1.1",
+          "sqlalchemy": "2.1.10"
+        },
+        "primary_key": [
+          "id"
+        ],
+        "reasons": [
+          {
+            "fact": "constraint_set",
+            "file": "refusals.py",
+            "line": 54,
+            "reason": "append_constraint at refusals.py:54",
+            "row": "SA-X2"
+          }
+        ],
+        "schema": null,
+        "schema_known": true,
+        "set": "models/sqlalchemy/refusals.py#Base",
+        "source": "model",
+        "state": "partial",
+        "tool": "sqlalchemy",
+        "unique_constraints": [],
+        "verification": "oracle",
+        "verification_counts": {
+          "mapped": 2,
+          "oracle": 14
+        }
+      },
+      "content_hash": "sha256:e186cb56711721888e43cb859ebf88242285839fac71cb2642b7946341f6b59f",
+      "file": "refusals.py",
+      "identity": "table:refusals.py#Overlap",
+      "kind": "table",
+      "level": 4,
+      "name": "overlap",
+      "qualified_name": "Overlap",
+      "span": {
+        "end_column": 0,
+        "end_line": 20,
+        "start_column": 0,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "check_constraints": [],
+        "column_set": "complete",
+        "constraint_set": "complete",
+        "ddl_hooks": false,
+        "dialects": [
+          "postgresql",
+          "sqlite"
+        ],
+        "form": "core",
+        "indexes": [],
+        "name": "imperative",
+        "pins": {
+          "flask-sqlalchemy": "3.1.1",
+          "sqlalchemy": "2.1.10"
+        },
+        "primary_key": [
+          "id"
+        ],
+        "reasons": [],
+        "schema": null,
+        "schema_known": true,
+        "set": "models/sqlalchemy/refusals.py#imperative_metadata",
+        "source": "model",
+        "state": "complete",
+        "tool": "sqlalchemy",
+        "unique_constraints": [],
+        "verification": "oracle",
+        "verification_counts": {
+          "mapped": 1,
+          "oracle": 9
+        }
+      },
+      "content_hash": "sha256:030f7d86115db56eb4f00b62842e3ad2fb5bb26bd9da3531745981b6476790de",
+      "file": "refusals.py",
+      "identity": "table:refusals.py#imperative_table",
+      "kind": "table",
+      "level": 4,
+      "name": "imperative",
+      "qualified_name": "imperative_table",
+      "span": {
+        "end_column": 0,
+        "end_line": 58,
+        "start_column": 0,
+        "start_line": 58
+      },
+      "type": "node"
+    }
+  ]
+}

@@ -26,6 +26,17 @@ with the refusals of the claim contract's default branch D.
   assumption), a dynamic prefix, a prefix ending with `/`, a closure, a
   helper serving its parameter, and a production mux that only a test
   serves under a prefix.
+- `ginhop/errpath.go` (T126, GR-O5's error path): gin engines
+  from `(http.Handler, error)` factory methods with an error return at a
+  ServeMux's `/`; `CheckedRoutes`'s caller checks the error and returns
+  (`/errpath/checked` with GR-V8), `LooseRoutes`'s caller checks it only
+  after using the engine (`escaped_router`).
+- `ginhop/ginhop.go` (T126, row GR-C7): a gin engine from a factory
+  method returning `(http.Handler, error)` served at the DefaultServeMux's
+  `/` with an `http.Server` without a `Handler`; its siblings are
+  `nethttp/mux.go`'s DefaultServeMux patterns and `expvar`'s `GET
+  /debug/vars` (imported there): the routes they may take have no path,
+  the others carry GR-V7.
 - `chiapp/serve.go`, `ginapp/serve.go`: a chi router and a gin engine
   under `StripPrefix`, a gin engine through a wrapper in an
   `http.Server` literal (an identity wrapper, so no
@@ -97,7 +108,9 @@ with the refusals of the claim contract's default branch D.
   `R12` a package variable; every route there has no path). `hop.go`:
   GR-C7 hops beside siblings the gate cannot see (A2: `H1` an interface
   helper, `H2` a struct field, `H7` a method value, `H8` a function
-  value), the DefaultServeMux with `net/http/pprof` (B2: `H3`),
+  value), the DefaultServeMux with `net/http/pprof` (B2: `H3`; since
+  T126 its init patterns are read as siblings: `/ok` has a path with
+  GR-V7, `/debug/pprof/heap2` none),
   forwarding closures deciding through helpers (B1: `H9`, `H10`) and by
   method (B4: `H4`), and the hops that keep their paths (`H5` a shadow,
   `H6` a disjoint sibling). `mux.go`: net/http compositions with a more
@@ -107,10 +120,16 @@ with the refusals of the claim contract's default branch D.
   `chi.go`: a static and a parameter parent route taking a mounted path
   (B5: `P3`, `P4`), trailing slashes, nesting, refused `Handle` and
   `StripPrefix` mounts, a helper and a factory. `gin.go`: groups, `Any`
-  and `Static`. `wrap.go`: wrappers answering a path, a prefix, a
+  and `Static`, and `H15` (T126) a gin engine at a ServeMux's `/` beside
+  a subtree, an exact, a method and a redirecting sibling. `wrap.go`: wrappers answering a path, a prefix, a
   trailing-slash redirect (B3: `PW1`, `PW5`, `PW2`), rewriting the path
   (`PW3`, `PW4`), answering a method (B4: `PW7`), a proven wrapper
   (`PW8`) and chi mounted through a path-answering wrapper (`PC1`).
+  `errpath.go` (T126, GR-O5's error path): `EP1` a
+  `(router, error)` constructor with an error return of a nil router
+  whose only call checks the error and panics before using the router
+  (paths with GR-V8), `R6U` the same constructor form whose call uses the
+  router before checking the error (escaped, no path).
   `confirm.go`: confirmation-pass forms, a
   router returned through a module interface method (`R13`), one
   appended to a slice (`R14`) and a closure answering one host (`H14`).

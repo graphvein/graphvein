@@ -203,6 +203,16 @@ describe("HelpPanel", () => {
     expect(within(screen.getByTestId("help-question")).getByRole("img", { name: /^Declared by you, not used: the hop changed/ })).toBeTruthy();
   });
 
+  it("words a declaration that placed nothing as declared but not placed, with its reason", async () => {
+    const reason = "declared but not placed: no single service of the project is known to listen on that port";
+    render(<HelpPanel run="r" fetcher={() => Promise.resolve(answer([question({ declared: { value: "http://localhost:4999", line: 6, used: false, reason } })]))} client={client()} />);
+    fireEvent.click(await screen.findByTestId("help-toggle"));
+    const text = (await screen.findByTestId("help-answered")).textContent;
+    expect(text).toContain(reason);
+    expect(text).not.toContain("not used");
+    expect(within(screen.getByTestId("help-question")).getByRole("img", { name: /^Declared by you, declared but not placed: no single service/ })).toBeTruthy();
+  });
+
   it("names the kinds with icons and plain words with counts", async () => {
     render(<HelpPanel run="r" fetcher={() => Promise.resolve(answer([question()]))} client={client()} />);
     expect((await screen.findByTestId("help-kind-count")).textContent).toBe("route prefix · 1");

@@ -25,6 +25,12 @@ import (
 // comes from a clients.env_bases declaration.
 const AssumeUserDeclaredEnvBase = "user_declared_env_base"
 
+// EnvBaseUnapplied is the transient attribute holding a call's base and
+// paths as read before a declared environment base rewrote them; the
+// server-side pass restores a server-side call from it and removes it
+// from every call before anything is stored.
+const EnvBaseUnapplied = "env_base_unapplied"
+
 // EnvBaseNotApplied reasons, as the preview and the questions list name
 // them.
 const (
@@ -62,6 +68,21 @@ func applyEnvBase(attrs map[string]any, ev *evaluation, bases map[string]config.
 		}
 	}
 	value := b.LinkPath()
+	// The call as read before the declaration, for the server-side pass
+	// (internal/extract/outboundts), which places a server-side call by
+	// the declared origin's host and port instead (row SI-D4) and removes
+	// this attribute from every call.
+	unapplied := map[string]any{"base": attrs["base"], "base_expression": attrs["base_expression"]}
+	var before []map[string]any
+	for _, p := range paths {
+		c := make(map[string]any, len(p))
+		for k, v := range p {
+			c[k] = v
+		}
+		before = append(before, c)
+	}
+	unapplied["paths"] = before
+	attrs[EnvBaseUnapplied] = unapplied
 	for _, p := range paths {
 		template, isTemplate := p["template"].(string)
 		if !isTemplate {
@@ -143,5 +164,6 @@ func ApplyEnvBaseStored(attrs map[string]any, bases []config.EnvBase) map[string
 	}
 	out["paths"] = paths
 	applyEnvBase(out, nil, envBaseIndex(bases))
+	delete(out, EnvBaseUnapplied)
 	return out
 }

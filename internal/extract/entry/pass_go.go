@@ -23,7 +23,7 @@ var GoTable = Table{
 	Doc:     "docs/contract/claims/entry-go.md",
 	Section: "## Claim contract",
 	Rows: []string{
-		"ECB-K1", "ECB-K2", "ECB-K3", "ECB-R1", "ECB-R2", "ECB-C1", "ECB-C2", "ECB-H1", "ECB-H2", "ECB-H3", "ECB-P1", "ECB-P2", "ECB-U1", "ECB-D",
+		"ECB-K1", "ECB-K2", "ECB-K3", "ECB-K4", "ECB-R1", "ECB-R2", "ECB-C1", "ECB-C2", "ECB-H1", "ECB-H2", "ECB-H3", "ECB-P1", "ECB-P2", "ECB-U1", "ECB-D",
 		"EMG-K1", "EMG-R1", "EMG-R2", "EMG-R3", "EMG-C1", "EMG-H1", "EMG-P1", "EMG-P2", "EMG-U1", "EMG-D",
 	},
 }
@@ -966,6 +966,11 @@ func (p *goPass) depType(at goAt, e *facts.GoExpr, depth int) (goType, bool) {
 func (p *goPass) libValue(at goAt, e *facts.GoExpr) bool {
 	if e == nil || e.Kind != facts.GoIdentifier {
 		return false
+	}
+	if p.rangeTableVar(at, e.Name) != nil {
+		// The value variable of a range over a table literal of cobra
+		// commands holds one of its elements (T126).
+		return true
 	}
 	v, vat, idx, ok := p.value(at, e.Name)
 	if !ok || idx != 0 || v == nil {
@@ -3025,12 +3030,14 @@ func (p *goPass) cobra() {
 					if field != "DisableDefaultCmd" {
 						continue
 					}
-					if o := p.command(at, obj.Object, 0); o != nil {
+					if os, ok := p.commandsAt(at, obj.Object); ok {
 						value := s.Value
 						if s.Op != "=" {
 							value = facts.GoExpr{Kind: facts.GoUnknown}
 						}
-						disables = append(disables, goStore{field: field, value: &value, at: at, obj: o})
+						for _, o := range os {
+							disables = append(disables, goStore{field: field, value: &value, at: at, obj: o})
+						}
 					} else if !p.provenOther(at, obj.Object) {
 						mark(module, "completion")
 					}
@@ -3039,15 +3046,19 @@ func (p *goPass) cobra() {
 				switch field {
 				case "CompletionOptions":
 					// A whole-struct store is not read (R5).
-					if o := p.command(at, obj, 0); o != nil {
-						o.completionDisabled = -1
+					if os, ok := p.commandsAt(at, obj); ok {
+						for _, o := range os {
+							o.completionDisabled = -1
+						}
 					} else if !p.provenOther(at, obj) {
 						mark(module, "completion")
 					}
 					continue
 				case "GroupID":
-					if o := p.command(at, obj, 0); o != nil {
-						o.groupUnknown = true
+					if os, ok := p.commandsAt(at, obj); ok {
+						for _, o := range os {
+							o.groupUnknown = true
+						}
 					} else if !p.provenOther(at, obj) {
 						mark(module, "group")
 					}
@@ -3056,9 +3067,11 @@ func (p *goPass) cobra() {
 				default:
 					continue
 				}
-				if o := p.command(at, obj, 0); o != nil {
+				if os, ok := p.commandsAt(at, obj); ok {
 					value := s.Value
-					o.stores = append(o.stores, goStore{field: field, value: &value, at: at, obj: o})
+					for _, o := range os {
+						o.stores = append(o.stores, goStore{field: field, value: &value, at: at, obj: o})
+					}
 					continue
 				}
 				if !p.provenOther(at, obj) {
@@ -3074,8 +3087,8 @@ func (p *goPass) cobra() {
 				}
 				switch cl.Name {
 				case "AddCommand":
-					parent := p.command(at, cl.Object, 0)
-					if parent == nil {
+					parents, ok := p.commandsAt(at, cl.Object)
+					if !ok {
 						// Arguments added to a value that may be a command
 						// are children, never roots; the command they are
 						// added to has children the rows do not see.
@@ -3089,17 +3102,31 @@ func (p *goPass) cobra() {
 						}
 						continue
 					}
-					for j := range c.Call.Args {
-						a := &c.Call.Args[j]
-						ch := goChild{at: at, span: c.Span}
-						if a.Kind != facts.GoSpread {
-							ch.obj = p.command(at, a, 0)
+					for _, parent := range parents {
+						for j := range c.Call.Args {
+							a := &c.Call.Args[j]
+							if a.Kind != facts.GoSpread && p.command(at, a, 0) == nil {
+								// A range variable over a table: one child per
+								// element the call may run for (T126).
+								if kids, ok := p.commandsAt(at, a); ok {
+									for _, k := range kids {
+										ch := goChild{at: at, span: c.Span, obj: k, self: k == parent}
+										k.isChild = k.isChild || !ch.self
+										parent.children = append(parent.children, ch)
+									}
+									continue
+								}
+							}
+							ch := goChild{at: at, span: c.Span}
+							if a.Kind != facts.GoSpread {
+								ch.obj = p.command(at, a, 0)
+							}
+							if ch.obj != nil {
+								ch.self = ch.obj == parent
+								ch.obj.isChild = ch.obj.isChild || !ch.self
+							}
+							parent.children = append(parent.children, ch)
 						}
-						if ch.obj != nil {
-							ch.self = ch.obj == parent
-							ch.obj.isChild = ch.obj.isChild || !ch.self
-						}
-						parent.children = append(parent.children, ch)
 					}
 				case "AddGroup":
 					// P5: the literal groups of a proven object in its
@@ -3117,14 +3144,18 @@ func (p *goPass) cobra() {
 						mark(module, "implicitgroup")
 					}
 				case "RemoveCommand", "ResetCommands":
-					if o := p.command(at, cl.Object, 0); o != nil {
-						o.removes = true
+					if os, ok := p.commandsAt(at, cl.Object); ok {
+						for _, o := range os {
+							o.removes = true
+						}
 					} else if !p.provenOther(at, cl.Object) {
 						mark(module, "children")
 					}
 				case "SetHelpCommand", "InitDefaultHelpCmd", "InitDefaultCompletionCmd":
-					if o := p.command(at, cl.Object, 0); o != nil {
-						o.setHelp = true
+					if os, ok := p.commandsAt(at, cl.Object); ok {
+						for _, o := range os {
+							o.setHelp = true
+						}
 					} else if !p.provenOther(at, cl.Object) {
 						mark(module, "help")
 					}
@@ -3136,8 +3167,10 @@ func (p *goPass) cobra() {
 				case "SetArgs":
 					// A fixed argument list: the program does not parse its
 					// own arguments (clause 1 of the Revision 2 addition).
-					if o := p.command(at, cl.Object, 0); o != nil {
-						o.fixedArgs = true
+					if os, ok := p.commandsAt(at, cl.Object); ok {
+						for _, o := range os {
+							o.fixedArgs = true
+						}
 					} else if !p.provenOther(at, cl.Object) {
 						mark(module, "args")
 					}
@@ -3300,10 +3333,65 @@ func (p *goPass) pointeeNoCommand(at goAt, ptr *facts.GoExpr) bool {
 				}
 			}
 			for _, b := range r.f.Bindings {
-				for _, n := range b.Names {
-					if n == ptr.Name && b.Kind == facts.GoBindVar && b.Type != nil {
+				for i, n := range b.Names {
+					if n != ptr.Name {
+						continue
+					}
+					if b.Kind == facts.GoBindVar && b.Type != nil {
 						return p.typeNoCommand(r.at(b.Block), b.Type, 0)
 					}
+					// T126: x := new(T), x := &T{...} or x := (*T)(v)
+					// declares x of type *T for its whole scope (Go's
+					// static types), so a later write to x cannot make it
+					// point to another type.
+					if (b.Kind == facts.GoBindDefine || b.Kind == facts.GoBindVar) && len(b.Values) == len(b.Names) {
+						if t := goNewOrAddr(&b.Values[i]); t != nil && (b.Values[i].Callee == nil || b.Values[i].Callee.Kind != facts.GoIdentifier || p.builtin(r.at(b.Block), "new")) {
+							return p.typeNoCommand(r.at(b.Block), &facts.GoExpr{Kind: facts.GoPointer, Object: t}, 0)
+						}
+						// (*pkg.T)(v) with pkg a standard library import:
+						// a conversion to *pkg.T, or a call through a
+						// package variable; either way a type of the
+						// standard library, which never imports cobra.
+						if v := &b.Values[i]; v.Kind == facts.GoCall && v.Callee != nil && v.Callee.Kind == facts.GoUnary && v.Callee.Value == "*" && v.Callee.Object != nil && v.Callee.Object.Kind == facts.GoSelector {
+							if nt, ok := p.namedType(r.at(b.Block), v.Callee.Object); ok && nt.lib != "" && !strings.Contains(strings.SplitN(nt.lib, "/", 2)[0], ".") {
+								return true
+							}
+						}
+					}
+				}
+			}
+			// T126: a range variable bound once in the record, over a
+			// table literal: its static type is the table's element
+			// type.
+			if ts, ats, ok := p.rangeVarTypes(r, ptr.Name); ok {
+				for k, t := range ts {
+					if !p.typeNoCommand(ats[k], t, 0) {
+						return false
+					}
+				}
+				return true
+			}
+		}
+	}
+	if ptr.Kind == facts.GoSelector && ptr.Object != nil && ptr.Object.Kind == facts.GoIdentifier {
+		// T126: a field of a range variable over a table of anonymous
+		// structs (payload version 26 keeps their fields).
+		if r := at.scope(ptr.Object.Name); r != nil {
+			if ts, ats, ok := p.rangeVarTypes(r, ptr.Object.Name); ok {
+				proven := true
+				for k, t := range ts {
+					found := false
+					if t.Kind == facts.GoStructType {
+						for _, el := range t.Elements {
+							if el.Key != nil && el.Key.Name == ptr.Name {
+								found = p.typeNoCommand(ats[k], &el.Value, 0)
+							}
+						}
+					}
+					proven = proven && found
+				}
+				if proven {
+					return true
 				}
 			}
 		}
@@ -3323,6 +3411,90 @@ func (p *goPass) pointeeNoCommand(at goAt, ptr *facts.GoExpr) bool {
 		}
 	}
 	return p.provenOther(at, ptr)
+}
+
+// rangeVarTypes are the static types of name in record r when every
+// binding of name in r (at least one; no parameter, result or receiver of
+// that name) is the value variable of `for k, v := range e` over a table:
+// e a slice, array or map composite literal with its type written, or a
+// local bound exactly once in r to one. Each type is the literal's element
+// (map: value) type, with where it is written. A caller proves its rule
+// for every one: whichever binding is in scope, the rule holds.
+func (p *goPass) rangeVarTypes(r *goRec, name string) ([]*facts.GoExpr, []goAt, bool) {
+	prms := append(append([]facts.GoParam(nil), r.f.Params...), r.f.Results...)
+	if r.f.Receiver != nil {
+		prms = append(prms, *r.f.Receiver)
+	}
+	for _, prm := range prms {
+		if prm.Name == name {
+			return nil, nil, false
+		}
+	}
+	all := func(n string) ([]*facts.GoBinding, []int) {
+		var bs []*facts.GoBinding
+		var is []int
+		for k := range r.f.Bindings {
+			b := &r.f.Bindings[k]
+			for i, x := range b.Names {
+				if x == n {
+					bs, is = append(bs, b), append(is, i)
+				}
+			}
+		}
+		return bs, is
+	}
+	bs, is := all(name)
+	if len(bs) == 0 {
+		return nil, nil, false
+	}
+	var types []*facts.GoExpr
+	var ats []goAt
+	for k, b := range bs {
+		if b.Kind != facts.GoBindRange || is[k] != 1 || len(b.Values) != 1 {
+			return nil, nil, false
+		}
+		table := &b.Values[0]
+		if table.Kind == facts.GoIdentifier {
+			tbs, tis := all(table.Name)
+			if len(tbs) != 1 {
+				return nil, nil, false
+			}
+			tb, ti := tbs[0], tis[0]
+			if tb.Kind != facts.GoBindDefine && tb.Kind != facts.GoBindVar || len(tb.Values) != len(tb.Names) || tb.Type != nil {
+				return nil, nil, false
+			}
+			table = &tb.Values[ti]
+		}
+		if table.Kind != facts.GoComposite || table.Type == nil {
+			return nil, nil, false
+		}
+		var t *facts.GoExpr
+		switch tt := table.Type; tt.Kind {
+		case facts.GoSlice, facts.GoArray:
+			t = tt.Object
+		case facts.GoMap:
+			t = tt.Right
+		}
+		if t == nil {
+			return nil, nil, false
+		}
+		types, ats = append(types, t), append(ats, r.at(b.Block))
+	}
+	return types, ats, true
+}
+
+// goNewOrAddr returns T of new(T), &T{...} or the conversion (*T)(v),
+// nil for any other expression.
+func goNewOrAddr(v *facts.GoExpr) *facts.GoExpr {
+	switch {
+	case v.Kind == facts.GoCall && v.Callee != nil && v.Callee.Kind == facts.GoPointer && v.Callee.Object != nil && len(v.Args) == 1:
+		return v.Callee.Object
+	case v.Kind == facts.GoCall && v.Callee != nil && v.Callee.Kind == facts.GoIdentifier && v.Callee.Name == "new" && len(v.Args) == 1:
+		return &v.Args[0]
+	case v.Kind == facts.GoUnary && v.Value == "&" && v.Object != nil && v.Object.Kind == facts.GoComposite && v.Object.Type != nil:
+		return v.Object.Type
+	}
+	return nil
 }
 
 // typeNoCommand reports a pointer type whose pointee holds no cobra
@@ -3356,7 +3528,7 @@ func (p *goPass) typeNoCommand(at goAt, t *facts.GoExpr, depth int) bool {
 		}
 		return p.typeNoCommand(uat, &facts.GoExpr{Kind: facts.GoPointer, Object: u}, depth+1)
 	}
-	return p.moduleOnly(nt, depth+1)
+	return p.noCommandByValue(nt, depth+1)
 }
 
 // provenOtherValue reports a stored value that is no command: a string,
@@ -3387,12 +3559,79 @@ func (p *goPass) provenOtherValue(at goAt, v *facts.GoExpr) bool {
 			}
 			if p.ownType(at.file, c.Name) {
 				t := goType{name: c.Name, files: p.ownFiles(at.file)}
-				return p.moduleOnly(t, 0)
+				return p.noCommandByValue(t, 0)
 			}
 		}
 	}
 	t, ok := p.typeOfValue(at, v, 0)
-	return ok && !(t.lib == goCobra && t.name == "Command") && (t.lib != "" || p.moduleOnly(t, 0))
+	return ok && !(t.lib == goCobra && t.name == "Command") && (t.lib != "" || p.noCommandByValue(t, 0))
+}
+
+// noCommandByValue reports a module type whose values hold no cobra
+// Command by value (T126), so that writing a whole value of it (`*p = v`)
+// changes no command the rows read: every declaration the builds may
+// select is a reference type (pointer, slice, map, channel, function,
+// interface: the value refers to commands, never holds one), a
+// predeclared type, a standard library type (the standard library never
+// imports cobra), an array of such a type, a named type over one, or a
+// struct whose every field, embedded or not, is one. Any other type (a
+// third-party library type, cobra's own, a type parameter, an anonymous
+// struct) may hold one.
+func (p *goPass) noCommandByValue(t goType, depth int) bool {
+	if depth > goMaxDepth || t.lib != "" {
+		return false
+	}
+	if goPredeclared[t.name] && len(t.files) > 0 && p.universe(goAt{file: t.files[0]}, t.name) {
+		return true
+	}
+	cands := p.typeDecls(t)
+	if len(cands) == 0 {
+		return false
+	}
+	for _, c := range cands {
+		at := goAt{file: c.file}
+		if c.s != nil {
+			for i := range c.s.Fields {
+				if !p.exprNoCommandByValue(at, &c.s.Fields[i].Type, depth+1) {
+					return false
+				}
+			}
+			continue
+		}
+		if !p.exprNoCommandByValue(at, c.u, depth+1) {
+			return false
+		}
+	}
+	return true
+}
+
+// exprNoCommandByValue is noCommandByValue for a type expression written
+// at at.
+func (p *goPass) exprNoCommandByValue(at goAt, e *facts.GoExpr, depth int) bool {
+	if e == nil || depth > goMaxDepth {
+		return false
+	}
+	switch e.Kind {
+	case facts.GoPointer, facts.GoSlice, facts.GoMap, facts.GoChan, facts.GoFuncType, facts.GoInterface:
+		return true
+	case facts.GoArray:
+		return p.exprNoCommandByValue(at, e.Object, depth+1)
+	case facts.GoIdentifier:
+		if (goPredeclared[e.Name] || e.Name == "error" || e.Name == "any") && p.universe(at, e.Name) {
+			return true
+		}
+	case facts.GoSelector:
+	default:
+		return false
+	}
+	nt, ok := p.namedType(at, e)
+	if !ok {
+		return false
+	}
+	if nt.lib != "" {
+		return !strings.Contains(strings.SplitN(nt.lib, "/", 2)[0], ".")
+	}
+	return p.noCommandByValue(nt, depth)
 }
 
 // afterCreation reports a statement placed in the straight-line part of

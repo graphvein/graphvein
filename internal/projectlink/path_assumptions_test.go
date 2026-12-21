@@ -45,3 +45,24 @@ func TestProjectLinkPathAssumptions(t *testing.T) {
 		})
 	}
 }
+
+// TestProjectLinkPendingPathAssumption checks that a link to a route path
+// entry resting on a path assumption without an adjudicated band (GR-V7,
+// T126 review rcg-B1; GR-V8 and GR-V9, T126 review 2, V7) takes the "not
+// yet checked on real code" confidence, 0.3.
+func TestProjectLinkPendingPathAssumption(t *testing.T) {
+	for _, id := range []string{"GR-V7", "GR-V8", "GR-V9"} {
+		assumed := routeNode("route:main.go#GET /x", "GET", "/x", "")
+		assumed.Attributes["paths"].([]any)[0].(map[string]any)["assumptions"] = []any{id}
+		result := projectlink.Link(projectlink.Input{Project: "p", ManifestHash: "sha256:m", Members: []projectlink.Member{
+			member("front", callNode("call:a", "GET", "/x", nil)),
+			member("api", assumed),
+		}})
+		if len(result.Set.Links) != 1 {
+			t.Fatalf("%s: links %+v, want one", id, result.Set.Links)
+		}
+		if l := result.Set.Links[0]; l.Confidence != 0.3 || !reflect.DeepEqual(l.Assumes, []string{id}) {
+			t.Fatalf("link %+v, want %s at 0.3", l, id)
+		}
+	}
+}

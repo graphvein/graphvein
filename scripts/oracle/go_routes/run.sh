@@ -14,6 +14,10 @@
 #    testdata/fixtures/go-routes/source with the real routers at both
 #    pairs and dispatches every path Graphvein claims for it
 #    (source-routes.json, written in step 1).
+# 4. TestGoGateOracle builds each case of testdata/fixtures/go-routes-gate
+#    (the ServeMux gate cases of the T126 review fixes) with the real
+#    net/http and gin v1.12.0 / chi v5.5.0 and dispatches every path
+#    Graphvein claims for it (gate-claims.json, written in step 1).
 #
 # Usage:
 #   bash scripts/oracle/go_routes/run.sh OUT [CORPUS_DIR]
@@ -39,13 +43,17 @@ out=$(cd "$out" && pwd)
 		go test ./internal/extract/routes -run '^TestGoRoutesGraphExport$' -count=1 -v
 	GRAPHVEIN_GO_ROUTES_SOURCE_OUT="$out/source" \
 		go test ./internal/extract/routes -run '^TestGoRoutesSourceExport$' -count=1 -v
+	GRAPHVEIN_GO_GATE_OUT="$out/gate-claims.json" \
+		go test ./internal/extract/routes -run '^TestGoGateFixtures$' -count=1 -v
 )
 (
 	cd "$here"
 	printf 'pair a: chi v5.5.0, gin v1.12.0\n'
-	GRAPHVEIN_GO_ROUTES_GRAPHS="$out" go test -run '^TestGoRoutesOracle$' -count=1 -v .
+	GRAPHVEIN_GO_ROUTES_GRAPHS="$out" go test -run '^(TestGoRoutesOracle|TestGoDefaultMuxLibrary)$' -count=1 -v .
 	GRAPHVEIN_GO_ROUTES_SOURCE="$out/source" go test -run '^TestGoRoutesSourceOracle$' -count=1 -v .
+	GRAPHVEIN_GO_GATE="$out/gate-claims.json" GRAPHVEIN_GO_GATE_FIXTURES="$repo/testdata/fixtures/go-routes-gate" \
+		go test -run '^TestGoGateOracle$' -count=1 -v .
 	printf 'pair b: chi v5.2.4, gin v1.10.0\n'
-	GRAPHVEIN_GO_ROUTES_GRAPHS="$out" go test -modfile=go.b.mod -run '^TestGoRoutesOracle$' -count=1 -v .
+	GRAPHVEIN_GO_ROUTES_GRAPHS="$out" go test -modfile=go.b.mod -run '^(TestGoRoutesOracle|TestGoDefaultMuxLibrary)$' -count=1 -v .
 	GRAPHVEIN_GO_ROUTES_SOURCE="$out/source" go test -modfile=go.b.mod -run '^TestGoRoutesSourceOracle$' -count=1 -v .
 )

@@ -20,7 +20,7 @@ command trees. The golden is `entry-go-cobra.golden.json`
 | `compl` | `internal/compl` | a store of the whole `CompletionOptions` (R5) |
 | `ungated` | `internal/ungated` | a file without a cobra import renames, rewires and removes children (R3) |
 | `fielded` | `fielded/` (own module) | `Use` and `Run` stored through a struct field (R2) |
-| `ranged` | `ranged/` (own module) | `Hidden` and `Run` stored through a range variable over a slice literal holding the commands (R2; Revision 2: the commands are elements of a composite, so they are not claimed) |
+| `ranged` | `ranged/` (own module) | `Hidden` and `Run` stored through a range variable over a slice literal holding the commands (R2; Revision 2 refused the elements of a composite; since T126, ADR 0103 Revision 8, row ECB-K4, the table is read element by element: `x` and `y` are claimed with `hidden_unknown` and their handlers unproven, the root's `Hidden` is not written) |
 | `embedded` | `embedded/` (own module) | `Aliases` and `Run` stored through an embedding struct (R2; Revision 2: the command is an element of the struct literal, not claimed) |
 | `fieldremove` | `fieldremove/` (own module) | `RemoveCommand` through a struct field (R2; Revision 2: the root is an element of the struct literal, not claimed) |
 | `comphelper` | `comphelper/` (own module) | `DisableDefaultCmd` stored through a helper's parameter (R5) |

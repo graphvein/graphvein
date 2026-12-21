@@ -314,3 +314,41 @@ now has fourteen tools.
 ### Review notes for Revision 1 (delegated review, 2026-11-25, T043)
 
 Accepted after gate 1 (CI run 45612588023: changes and postgres green; postgres log 0 FAIL, 254 `/postgres` PASS). One independent review (the T043 review notes, internal): A1 (`unknown_calls_in_result_files` counted the files of hidden test results), B1-B4 (unfiltered parts unlabelled, `test_code`/`via_test_code` unexplained, `link_changes` comparing the newest pass with itself, a member without a checkout reading another `graphvein.yaml`) and the docs points were fixed before the gate; the link changes `state` (compared / same pass / no comparison) is shared with the server endpoint and the CLI. MCP goldens changed only as explained in the task summary. 14 tools. Known gaps: the test-code filter applies to results, not to the walk (caps and blind spots still count test code; `via_test_code` marks nodes reached only through it); `link_changes` names a changed link but not what changed in it.
+
+## Revision 2 (2026-12-20): documentation scope, unresolved file filter, frameworks not read (T124)
+
+**Status:** Proposed
+
+From the v0.4.1 head-to-head and QA:
+
+- MC-46: `callers` and `impact` take `scope` `documentation` (ADR 0109):
+  production answers leave documentation examples out with a count and
+  how to see them; `endpoints`, `endpoint` and `unresolved` pass the
+  scope to the API view and state what production left out.
+- MC-47: `unresolved` takes `file` (a repository-relative file, or a
+  folder ending in `/`); the summary stays the whole transport's and says
+  so.
+- MC-48: answers about endpoints and calls, a file's folder, or an
+  endpoint not found name the declared frameworks they do not cover (ADR
+  0095 Revision 2).
+- MC-1: `index.commit` is the commit the run recorded from the checkout's
+  HEAD (branch or detached; it was null for every built-in run because
+  only an external indexer's header commit was read).
+- MC-4: `page.list` names the list a page counts when it is not
+  `results` (the `endpoint` tool's callers, the `table` tool's users).
+
+### Review fixes for Revision 2 (2026-12-20, T124)
+
+**Status:** Proposed
+
+- MC-46: a node classified as documentation by its file is not
+  documentation when the index holds production evidence for its folder
+  (ADR 0109 row DS-P); in the documentation scope `endpoints` lists only
+  the endpoints some documentation example calls.
+- MC-47: a file-filtered `unresolved` in production states the hidden
+  unlinked documentation calls of the filtered set
+  (`results_in_filter` in the unknown `documentation_scope_hidden`),
+  beside the whole transport's count, which its text names as such.
+- MC-48: the answers that name frameworks found, not read, also name the
+  build manifests read only in part that they cover (unknown
+  `manifest_read_in_part`, ADR 0095 Revision 2 review fixes).

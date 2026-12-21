@@ -70,4 +70,7 @@ var workspaceRows = []workspaceRow{
 	{"WS-79", "move", "TestStoreMove"},
 	{"WS-80", "folder for new indexes", "TestStoreDefaultDir"},
 	{"WS-81", "runs after a move", "TestServeEntryAfterMove"},
+	{"WS-82", "data folder", "TestStorePortable"},
+	{"WS-83", "portable check", "TestStorePortable"},
+	{"WS-84", "portable switch", "TestStorePortable"},
 }

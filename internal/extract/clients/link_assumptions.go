@@ -83,6 +83,14 @@ func LinkAssumptions(attrs map[string]any, route string) []LinkAssumption {
 			out = append(out, a)
 		}
 	}
+	// Rows NE-1 to NE-3: a path holding a Next.js public value rests on
+	// the build that inlined it.
+	for _, a := range NextPublicEnvTexts(attrs) {
+		if !seen[a] {
+			seen[a] = true
+			out = append(out, a)
+		}
+	}
 	// Row VD-L1: a call in a versioned documentation copy is matched
 	// against today's routes; its copy documents an older server.
 	if text := VersionedDocsText(attrs); text != "" {
@@ -113,6 +121,13 @@ func AssumptionText(id string) string {
 func PathAssumption(id string) bool {
 	_, ok := routes.PathAssumptionText[id]
 	return ok
+}
+
+// CapPendingPathConfidence lowers a link's confidence to the "not yet
+// checked on real code" band when ids name a path assumption whose text
+// the developer has not approved (routes.PathAssumptionPending: GR-V7).
+func CapPendingPathConfidence(confidence float64, ids []string) float64 {
+	return routes.CapPendingPathConfidence(confidence, ids)
 }
 
 // objectList reads a stored list of objects, typed or decoded from JSON.

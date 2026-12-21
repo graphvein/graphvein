@@ -1145,6 +1145,157 @@ branch); the fixture `testdata/fixtures/user-wrappers` reaches every row
 (options method, default method, re-export, alias, written parameter,
 missing function, invalid entries).
 
+## Destructured options wrappers (T125 DO)
+
+extractors-70, additive (ADR 0112; T125 family DO; owncast's `fetchData`). A fetch
+wrapper may read its method from a destructured options parameter and
+build its init object with member assignments:
+
+```ts
+const { data, method = 'GET', auth = true } = options || {};
+const requestOptions: RequestInit = { method };
+const headers: Record<string, string> = {};
+if (!['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase())) headers[CSRF] = '1';
+if (data) requestOptions.body = JSON.stringify(data);
+requestOptions.headers = headers;
+const response = await fetch(url, requestOptions);
+```
+
+Before T125 such a function was no wrapper (its init is an identifier,
+row FI-4, and its method no parameter read), so none of its invocations
+was a `client_call`. The rows below admit it: at recognition the init
+identifier becomes the object the fetch receives, built from the cached
+syntax, and each invocation evaluates it with the caller's arguments by
+the existing rules (the method by row CP-2, the members by rows FI-5 to
+FI-19, which refuse a GET with a body). The TypeScript extractor caches,
+at parse time, the property each name of such a pattern reads
+(`RouteBinding.Pattern`) and, for a function-local `const` object, its
+assignment statements and the roles of its references
+(`URLBinding.Built`, `BuiltWrites`, `BuiltFetches`, `BuiltValues`): a
+parse-time cache change of extractors-70.
+
+| Row | Form | Claim |
+|---|---|---|
+| DO-1 | a name bound by `const { … } = P \|\| {}` or `const { … } = P ?? {}` (one declarator, through parentheses and type assertions; every element of the pattern a shorthand name, with or without a default), where `P` is a parameter of the wrapper that the wrapper never writes (row PW-C1), read in the wrapper's function | at each invocation the name reads property `name` of the caller's argument for `P`: an object literal is read as the Request constructor reads an init member (own entries and CP-1-proven spreads in source order); a missing, `undefined` or `null` argument reads as `{}`; an absent or `undefined` property gives the default (a destructuring default applies to `undefined` only, so `null` stays `null`), no default `undefined`. As the method of the init (an own `method` entry whose value is that name), the wrapper is admitted when the default is a literal or absent; any other argument (an identifier, a call) makes the method `dynamic` |
+| DO-2 | the wrapper's fetch init argument is an identifier `O` bound by a `const` of one identifier declarator in the wrapper's function, initialised with an object literal of data entries (no spread, computed key, method, accessor or `__proto__`) whose own `method` entry is a row DO-1 name (`{ method }` or `{ method: method }`), whose every reference other than its declaration lies in that function and is: the init argument of exactly one direct fetch (`fetch`, `window.`/`globalThis.`/`self.fetch`, the identifier itself as the second argument), or the target object of an assignment statement `O.k = v` (a plain `=` expression statement, no optional chain) that is a statement of the function body or of `if` statements without `else` nested in it (in their consequence), declared before it and placed before the fetch | the init is `O`'s initializer with each write applied in source order: a write under the guards `g1 … gn` (outermost first) gives `g1 ? (… gn ? v : prev …) : prev`, where `prev` is the earlier value of `k` or `undefined` (an `undefined` member is absent, WebIDL); a write of `method` or `__proto__` refuses; the evaluator folds a guard it knows at the invocation and keeps both values otherwise. Names in the values and guards are read where the write is: row DO-1 names as their pattern property, row DO-3 names as their object, the wrapper's parameters per invocation, any other name frozen there (row FI-16's freezing) |
+| DO-3 | a write value (or an initializer entry) that is an identifier `H` bound in the same function as `O` is (row DO-2's declaration and write rules), whose only references besides its own writes are exactly one write value | `H`'s object at the fetch (its initializer and every write before the fetch, as DO-2; a later write through `H` still changes the object `O` holds, so all are applied), one level deep; `H` stored twice, or also read elsewhere, is no proof: the identifier is frozen as any other name (row FI-13 then refuses an unknown `headers`) |
+| DO-4 | a write `O[K] = v` (or `H[K] = v`) whose key `K` the evaluator proves, where the write is, to be one known string (a module const of a string literal) | the key is that string; any other computed key refuses rows DO-2 and DO-3 for the whole init |
+| DO-D | anything else: a pattern with a `key: target` pair, a nested pattern or a rest element; a bare `const { … } = P` (it throws for an undefined argument); a pattern of `let`/`var` or of several declarators; an init without a `method` entry or with another method value (a literal method, a parameter: row FI-4 keeps such an init unread, as before); a reference of `O` or `H` of any other kind (passed to a call, returned, stored, a member call, an update, a compound or logical assignment, a write inside a loop, `try`, `switch`, `else` branch or nested function, a write after the fetch); a top-level fetch | the existing rules: the wrapper's init identifier stays unread (row FI-4) and the function is no wrapper |
+
+The rows read the object the fetch receives; the Request constructor
+copies the init and its headers when the fetch is called, so writes after
+the call do not change the request (they are refused all the same). A
+guard reading a run-time value (`auth && ADMIN_USERNAME`) keeps both
+values, so every member value must be harmless both ways (rows FI-6 to
+FI-14). Every branch reports its row (`TestDOContract` keeps this table
+and the code table `clients.DestructuredOptionsRows` 1:1, checks every
+call of `testdata/fixtures/client-destructured-options` against its row
+and that every row's branch reports; `TestDONodeOracle` runs the
+fixture's own functions in Node with the fetch init oracle harness, with
+the admin variable unset and set, and checks every claimed method against
+`new Request(url, init).method`). Known gaps: a nested wrapper that passes
+its own options as a `const` object (`const opts = {method: 'GET',
+...options}; return fetchData(url, opts)`) stays `dynamic` (the existing
+rule for a supplied nonliteral options argument); a caller's options
+`const` identifier likewise.
+
+## Next.js public env values (T125 NE)
+
+extractors-70, link time only (ADR 0112, which supersedes ADR 0100;
+T125 family NE). `next build` replaces every static member read
+`process.env.NEXT_PUBLIC_X` of the code it compiles with the value of the
+build process environment, which `@next/env` fills from the app root's
+`.env.production.local`, `.env.local`, `.env.production` and `.env`, in
+that order (the first file defining a key wins; a key the real
+environment already has is never replaced); `next.config` `env` entries
+override them (read from the releases 16.2.10 and 15.5.29:
+`dist/lib/static-env.js`, `@next/env`). The rows read those files at the
+app roots of row NX-P1 (a package.json declaring `next` with an app or
+pages directory) and give a read the value Next.js would inline, as a
+literal piece of the URL. The real build environment is not in the
+repository, so every such value is inferred under a named assumption,
+never a fact: the call stores `next_public_env` (one entry per value:
+`file`, `line`, `key`, `value`, `tier` `build` or `local`) and
+`assumes` `NE-V1` or `NE-V2`. Its links take the band of the weakest
+assumption they name: under NE-V1 alone the checked band (40 of 40
+adjudicated owncast links right, Wilson 95% lower bound
+0.91, capped at 0.9), under NE-V2 confidence 0.3 ("not yet checked on
+real code") until adjudication evidence exists. The texts are shown
+wherever link assumptions are shown:
+
+- NE-V1: "the build that produced the deployed app ran without `KEY` set
+  in its environment (and no next.config plugin defines it), so Next.js
+  inlined the value `FILE` gives it (line N)";
+- NE-V2 (the approved local-env wording): "the value of `KEY` in your
+  local `FILE` (line N) applies where the Next.js app is built".
+
+Value grammar (row NE-R2): blank lines and lines starting with `#` are
+skipped; every other line is `KEY=V` with an optional `export `, V
+nonempty, unquoted or in one pair of `'` or `"`, of the characters
+`A-Z a-z 0-9 - . _ ~ : / ? & = % + @ , ; ! * ( ) [ ]` (dotenv 16.3.1
+gives such a V unchanged and dotenv-expand 10.0.0 has nothing to expand).
+Only `NEXT_PUBLIC_` keys are kept; no other line's key or value is
+stored, logged or shown. Any of the four files that the scan did not
+keep (an ignored `.env.local`, an uncommitted, ignored `.env.production`
+or `.env`) is read from the working tree as a local file (a regular file
+of at most 1 MiB of UTF-8, as the identity pass reads local env files),
+and only its `NEXT_PUBLIC_` values are kept; one present there but not
+read as a regular file (a symlink, which Next.js follows, a directory, an
+unreadable or larger file) refuses the whole app (row NE-R2).
+
+Config forms (row NE-R1, T125 review fixes): `next build` loads the
+app's `next.config.*` before it compiles, and what that file runs may
+define `env` entries or change `process.env`. A config is read only when
+every token of the file is of a form that cannot: imports and requires
+of npm packages and Node.js builtins only (no relative or absolute
+specifier, none the TypeScript resolver resolves to a repository file,
+no dynamic `import()`, no non-literal `require`, no package whose name
+contains `env`); calls only of a callee rooted at such a binding (a
+plugin wrapper, the case NE-V1 names), `process` or a pure conversion
+(`Number`, `String`, `Boolean`, `parseInt`, `parseFloat`); spreads only
+of a name the file binds with `let`, `const` or `var` whose every value
+is an object literal or such a plugin call; `process.env` read only
+through a member, never written, passed or spread; no `env` string,
+`delete`, `with`, subscript assignment, `DefinePlugin` or
+`EnvironmentPlugin`; every template substitution a name or member
+chain. The rules hold for the whole file, so a config exported as a
+function (`module.exports = async phase => ...`) is read when every
+branch is.
+
+| Row | Form | Claim |
+|---|---|---|
+| NE-1 | a static member read `process.env.NEXT_PUBLIC_X` (directly, or as the initializer of a module const read through the existing const and import rules, as owncast's `export const NEXT_PUBLIC_API_HOST = process.env.NEXT_PUBLIC_API_HOST`) in a file Next.js builds (row NE-R4), whose first definition in Next's file order is a line of the value grammar in the committed `.env.production` of the app root, the value an absolute path (`/`, `/api`) | the read is that string, a literal piece the URL evaluator joins as written (`${HOST}api/admin/x` with `/` gives `/api/admin/x`); `assumes` NE-V1 |
+| NE-2 | as NE-1, the first definition in the committed `.env` | as NE-1 (`file` `.env`) |
+| NE-3 | as NE-1, the first definition in `.env.production.local` or `.env.local` (a local file, ignored or committed), or in an `.env.production` or `.env` the scan did not keep (an uncommitted, ignored file of the working tree) | as NE-1, `tier` `local`, `assumes` NE-V2 |
+| NE-R1 | an override the repository shows: the key named in a Dockerfile, a CI workflow or pipeline file, a hosting configuration (`vercel.json`, `netlify.toml`, ...), any `package.json`, a shell script or Makefile with a line, not a comment, that runs a production build (`next build`, `npm run build` and the like; `.next build` in a path is no command), or the app's own `next.config.*`; for the whole app, a `next.config.*` with an `env` key or assignment or outside the config forms (a module of the repository imported or required, a spread or call no form reads, a function export whose body is not read), a `next.config.*` the scan did not keep, or an app `package.json` naming `NODE_ENV` or `--experimental-build-mode` | the existing rules: the read stays an environment member |
+| NE-R2 | the key's first definition outside the value grammar, or defined twice in its file; a file with a line outside the line grammar, or an env file of Next's list at the app root present in the working tree but not read as a regular file (a symlink, a directory, unreadable, over 1 MiB, not UTF-8), refuses the whole app | as NE-R1 |
+| NE-R3 | a read that is not the static member of the global `process.env`: an optional chain (`process.env?.X`), a subscript, destructuring, an alias, a module binding named `process` | as NE-R1 (Next.js does not inline it, or is not proven to) |
+| NE-R4 | the reading file is not built by Next.js: not reached by resolved static imports from the app's `pages/`, `src/pages/`, `app/`, `src/app/` modules or its middleware, proxy or instrumentation module, outside the app root (a deeper app root owns its files), a test file or `next.config.*` itself | as NE-R1 |
+| NE-R5 | a secret-looking key or value (the secret classifier's key and value rules) | as NE-R1; the value is never read |
+| NE-R6 | a value that is no absolute path: an origin (`http://localhost:8080`, which only host-and-port placement can prove to be a server of the repository), a relative path, a protocol-relative URL | as NE-R1: an origin stays an unresolved base where it is followed by `/` |
+| NE-D | anything else: a key no env file of the app root defines, a repository without a Next.js app root | the existing rules |
+
+Every branch reports its row (`TestNEContract` keeps this table and the
+code table `clients.NextPublicEnvRows` 1:1, checks every call of
+`testdata/fixtures/client-next-public-env` against its row and that
+every row's branch reports; `TestReadNextConfig` checks the config
+forms). `TestNENextBuildOracle` (when
+`GRAPHVEIN_NEXT_ORACLE` names Next.js installations) runs `next build`
+on the fixture's apps at each pinned version and compares every inlined
+value with the string the client bundle shows Next.js inlined, checks
+that Next.js inlines another value than the env files give for every
+refused config and symlinked file (the refusal is needed), and
+checks that a key set in the build environment changes Next's value (the
+case NE-V1 names). Known gaps: dynamic `import()` and `next/dynamic`
+modules are not followed by row NE-R4 (recall loss only); files of
+workspace packages outside the app root that Next.js compiles
+(`transpilePackages`) are not read; a `next.config` plugin that defines
+`env` entries is not read (NE-V1 names it); `next dev` reads other files
+and is not modelled; the config forms refuse some configs that define no
+`env` (a webpack callback calling methods of its parameter,
+`require.resolve`, `Object.assign`, a local helper call): recall loss
+only.
+
 ## Versioned documentation copies (T096 D)
 
 T050 open question 3, link time only (no cached syntax; part of the

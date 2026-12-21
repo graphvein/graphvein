@@ -121,6 +121,10 @@ type site struct {
 	reads        map[string]map[string]bool
 	writes       map[string]map[string]bool
 	unknown      *Unknown
+	// loaded are the Python model tables a site loads as entities (a
+	// select's class entity, Session.get, refresh), whose eager loads
+	// make it partial (finishModelSite).
+	loaded []string
 	// extra are further unknown entries of the site (a Prisma site's
 	// relation_write_side and site_partial entries, Revision 3).
 	extra []Unknown
@@ -249,16 +253,16 @@ func analyze(in Input) analysis {
 			unknownExecution(in, file, f, sqlxSites, part)
 		})
 	}
-	models := sqlmodelTables(in.Models)
-	group := sqlmodelGroup(models)
+	models := modelTables(in.Models)
+	groups := modelGroups(models)
 	for _, file := range facts.Paths(in.Python) {
 		f := in.Python[file]
 		if f.Python == nil || f.Python.Models == nil || !f.Python.ModelsValid() {
 			continue
 		}
 		a.guard(file, "sqlmodel", func(part *analysis) {
-			spans := linkPythonFile(in, file, f, models, group, part)
-			unknownPythonExecution(in, f, spans, part)
+			spans := linkPythonFile(in, file, f, models, groups, part)
+			unknownPythonExecution(in, f, models, spans, part)
 		})
 	}
 	if groups := prismaGroups(in.Prisma, in.Sources); len(groups) > 0 {

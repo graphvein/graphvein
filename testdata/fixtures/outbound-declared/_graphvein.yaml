@@ -1,0 +1,35 @@
+version: 1
+clients:
+  env_bases:
+    - expression: process.env.EVENTS_API
+      environments:
+        development: http://localhost:4005
+      use: development
+    - expression: os.environ["EVENTS_API"]
+      environments:
+        development: http://127.0.0.1:4005
+      use: development
+    - expression: os.Getenv("EVENTS_API")
+      environments:
+        development: http://localhost:4005/
+      use: development
+    - expression: std::env::var("EVENTS_API")
+      environments:
+        development: http://localhost:4005
+      use: development
+    - expression: process.env.QUERY_URL
+      environments:
+        development: /api
+      use: development
+    - expression: process.env.AUDIT_API
+      environments:
+        development: http://localhost:4999
+      use: development
+    - expression: process.env.PAY_API
+      environments:
+        production: https://api.paysvc.net
+      use: production
+    - expression: process.env.REACT_APP_API
+      environments:
+        development: http://localhost:4000
+      use: development

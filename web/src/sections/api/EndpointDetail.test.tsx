@@ -132,7 +132,7 @@ describe("EndpointDetailView", () => {
     const box = screen.getByTestId("never-called");
     // The golden is production scope: test calls are not callers there.
     expect(box.textContent).toContain(
-      "No production client call in fixture is linked to this route (test calls are excluded; turn on Include tests to see them).",
+      "No production client call in fixture is linked to this route (test calls and documentation examples are excluded; turn on Include tests or Include docs examples to see them).",
     );
     expect(screen.getByText("No linked caller in production")).toBeTruthy();
     expect(box.textContent).toContain("Unresolved calls may still reach it.");

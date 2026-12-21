@@ -36,3 +36,26 @@ func P22() http.Handler {
 	o.POST("", tg.G("P22/only"))
 	return e
 }
+
+// H15 serves a gin engine from a ServeMux's "/" (row GR-C7, T126) beside
+// a subtree, an exact and a method pattern: the engine answers the paths
+// none of them may take.
+func H15() http.Handler {
+	gin.SetMode(gin.ReleaseMode)
+	e := gin.New()
+	e.GET("/h15/users/:id", tg.G("H15/user"))
+	e.POST("/h15/chat", tg.G("H15/chat"))
+	e.Any("/h15/files/*rest", tg.G("H15/files"))
+	e.GET("/h15/admin/x", tg.G("H15/admin"))
+	e.GET("/h15/exact", tg.G("H15/exact"))
+	e.POST("/h15/get-only", tg.G("H15/get-only-post"))
+	e.GET("/h15/get-only", tg.G("H15/get-only-get"))
+	e.GET("/h15/tree", tg.G("H15/tree"))
+	m := http.NewServeMux()
+	m.Handle("/h15/admin/", tg.T("H15/mux-admin"))
+	m.Handle("/h15/exact", tg.T("H15/mux-exact"))
+	m.Handle("GET /h15/get-only", tg.T("H15/mux-get-only"))
+	m.Handle("/h15/tree/", tg.T("H15/mux-tree"))
+	m.Handle("/", e)
+	return m
+}

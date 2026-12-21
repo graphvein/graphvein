@@ -20,7 +20,7 @@ const (
 )
 
 // goImplemented are the implementation steps whose rows the linker implements.
-var goImplemented = map[string]bool{"GR2": true, "GR3": true, "GR4": true, "GR5": true, "GR6": true, "GR7": true, "T098": true, "T108": true}
+var goImplemented = map[string]bool{"GR2": true, "GR3": true, "GR4": true, "GR5": true, "GR6": true, "GR7": true, "T098": true, "T108": true, "T126": true}
 
 // goTable reads the first Markdown table after heading in path: the row
 // ids in order and each row's line.
@@ -114,8 +114,8 @@ func TestGoRoutesContract(t *testing.T) {
 	if !reflect.DeepEqual(ids, taskIDs) {
 		t.Errorf("code rows %v, task rows %v", ids, taskIDs)
 	}
-	if len(goContract) != 54 || goContract[len(goContract)-1].ID != "D" {
-		t.Errorf("the contract has %d rows, want 53 plus D last", len(goContract))
+	if len(goContract) != 57 || goContract[len(goContract)-1].ID != "D" {
+		t.Errorf("the contract has %d rows, want 56 plus D last", len(goContract))
 	}
 	var forms []string
 	for _, f := range goUnreadForms {

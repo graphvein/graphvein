@@ -104,6 +104,14 @@ fallback behavior.
 errors go to stderr and do not emit a response. Empty arrays are always `[]`.
 Human output starts with freshness, prints IDE links on node lines, includes
 evidence locations and an inferred confidence label on reached result lines.
+`callers` and `impact` keep every reached node (test code and
+documentation examples included) and label a result line `scope=test` or
+`scope=documentation` with the answers' own rules: test scope first, then
+the documentation scope (a call labelled `documentation`, or a node in a
+documentation folder the index holds no production evidence for, rows
+DS-P and DS-L1 of [the documentation scope](../extract/documentation-scope.md));
+production lines carry no label. The labels are in the text output only;
+`--json` is unchanged. With `--project` each member's rules apply.
 Impact ends with the matched count and up to 20 call
 sites as file:line. Additional sites point to `--json`; missing data is explicitly
 reported as unavailable. Field meanings and

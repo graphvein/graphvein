@@ -95,7 +95,7 @@ func captureOutbound(file string, source []byte, parsed *ast.File, fset *token.F
 					}
 				}
 			}
-			c.fieldList(d.Type.Params)
+			c.paramList(d.Type.Params)
 			c.fieldList(d.Type.Results)
 			c.block(d.Body.List)
 			c.fn, c.scopes = nil, nil
@@ -145,6 +145,7 @@ func captureOutbound(file string, source []byte, parsed *ast.File, fset *token.F
 	if len(pkgInit.Sites) > 0 {
 		out.Funcs = append(out.Funcs, pkgInit)
 	}
+	out.Funcs = keepInvocations(out.Funcs)
 	for name := range c.stores {
 		out.Stores = append(out.Stores, name)
 	}
@@ -248,6 +249,27 @@ func (c *outCapture) store(n *ast.Ident, value facts.GoOutExpr) {
 	l.Values = append(l.Values, value)
 	if c.owners[c.fn][i-1] != c.depth {
 		l.Addr = true
+	}
+}
+
+// paramList declares a declared function's parameters with their
+// positions (GoOutLocalVar.Pos), blank and unnamed ones counted.
+func (c *outCapture) paramList(list *ast.FieldList) {
+	if list == nil {
+		return
+	}
+	pos := 0
+	for _, field := range list.List {
+		if len(field.Names) == 0 {
+			pos++
+			continue
+		}
+		for _, n := range field.Names {
+			pos++
+			if i := c.declare(n, true, field.Type); i > 0 {
+				c.local(i).Pos = pos
+			}
+		}
 	}
 }
 
@@ -486,10 +508,12 @@ func (c *outCapture) stmt(s ast.Stmt) {
 		c.expr(x.Call)
 	case *ast.ReturnStmt:
 		for _, e := range x.Results {
+			c.alias(e)
 			c.expr(e)
 		}
 	case *ast.SendStmt:
 		c.expr(x.Chan)
+		c.alias(x.Value)
 		c.expr(x.Value)
 	case *ast.IncDecStmt:
 		c.expr(x.X)
@@ -527,6 +551,7 @@ func (c *outCapture) clauses(body *ast.BlockStmt, alias *ast.Ident) {
 func (c *outCapture) assign(a *ast.AssignStmt) {
 	before := len(c.fn.Sites)
 	for _, e := range a.Rhs {
+		c.alias(e)
 		c.expr(e)
 	}
 	arm := c.armFor[a]
@@ -567,11 +592,14 @@ func (c *outCapture) assign(a *ast.AssignStmt) {
 	}
 	// The site whose first result the first name receives.
 	if len(a.Rhs) == 1 && len(a.Lhs) >= 1 && len(c.fn.Sites) > before {
+		// The call's own site: the first site of the value (an
+		// argument's call, a wrapper's invocation included, comes after
+		// it).
 		call, ok := a.Rhs[0].(*ast.CallExpr)
-		last := &c.fn.Sites[len(c.fn.Sites)-1]
-		if id, isIdent := a.Lhs[0].(*ast.Ident); ok && isIdent && last.Span == c.span(call) {
-			last.Assign = c.lookup(id.Name)
-			last.Arm = arm
+		first := &c.fn.Sites[before]
+		if id, isIdent := a.Lhs[0].(*ast.Ident); ok && isIdent && first.Span == c.span(call) {
+			first.Assign = c.lookup(id.Name)
+			first.Arm = arm
 		}
 	}
 }
@@ -583,6 +611,11 @@ func (c *outCapture) target(e ast.Expr, value facts.GoOutExpr) {
 		c.store(x, value)
 	case *ast.ParenExpr:
 		c.target(x.X, value)
+	case *ast.StarExpr:
+		// *v = e: a store through the name's pointer (row OB-GO5's
+		// local, T126 review 2, V5).
+		c.aliasRoot(x.X)
+		c.expr(x.X)
 	case *ast.SelectorExpr:
 		if id, ok := x.X.(*ast.Ident); ok {
 			if i := c.lookup(id.Name); i > 0 {
@@ -613,8 +646,20 @@ func (c *outCapture) expr(e ast.Expr) {
 			c.pop()
 			c.depth--
 			return false
+		case *ast.CompositeLit:
+			for _, el := range x.Elts {
+				if kv, ok := el.(*ast.KeyValueExpr); ok {
+					el = kv.Value
+				}
+				c.alias(el)
+			}
 		case *ast.UnaryExpr:
 			if x.Op == token.AND {
+				if _, ok := x.X.(*ast.SelectorExpr); ok {
+					// &v.F: a field of the name written through a
+					// pointer (V5).
+					c.aliasRoot(x.X)
+				}
 				if id, ok := x.X.(*ast.Ident); ok {
 					if i := c.lookup(id.Name); i > 0 {
 						c.local(i).Addr = true
@@ -749,12 +794,22 @@ func (c *outCapture) marked(x *ast.IfStmt) bool { return c.armDone[x] }
 func (c *outCapture) site(call *ast.CallExpr) {
 	sel, ok := call.Fun.(*ast.SelectorExpr)
 	if !ok {
+		if id, ok := call.Fun.(*ast.Ident); ok && c.lookup(id.Name) == 0 {
+			// F(...): a wrapper's invocation when the file declares F
+			// with a site.
+			c.invoke(call, id.Name)
+		}
 		return
 	}
 	name := sel.Sel.Name
 	id, isIdent := sel.X.(*ast.Ident)
 	free := isIdent && c.lookup(id.Name) == 0
 	if !(free && outboundFunctions[name]) && !outboundMethods[name] {
+		if isIdent && !free {
+			// x.M(...) on a local: a wrapper's invocation when the file
+			// declares M with a site (kept by invocations).
+			c.invoke(call, name)
+		}
 		return
 	}
 	if !free && name == "Get" && !clientShaped(sel.X) {
@@ -769,6 +824,72 @@ func (c *outCapture) site(call *ast.CallExpr) {
 		s.Args[len(s.Args)-1].Ellipsis = true
 	}
 	c.fn.Sites = append(c.fn.Sites, s)
+}
+
+// invoke records a call that may invoke a wrapper the file declares
+// (GoOutSite.Invoke); invocations of names that hold no site are dropped
+// when the file is done (keepInvocations).
+func (c *outCapture) invoke(call *ast.CallExpr, name string) {
+	if len(call.Args) == 0 {
+		return
+	}
+	s := facts.GoOutSite{Callee: c.reduce(call.Fun, 0), Closure: c.depth > 0, Invoke: true, Span: c.span(call), Hash: contract.ContentHash(c.text(call))}
+	for _, a := range call.Args {
+		s.Args = append(s.Args, c.reduce(a, 0))
+		s.Texts = append(s.Texts, c.compact(a))
+	}
+	if call.Ellipsis.IsValid() && len(s.Args) > 0 {
+		s.Args[len(s.Args)-1].Ellipsis = true
+	}
+	c.fn.Sites = append(c.fn.Sites, s)
+}
+
+// keepInvocations keeps the invocations of the functions and methods
+// the file declares that hold a request site, or an invocation kept
+// before (three levels of wrappers at most), and drops every other
+// invocation and the records left without a site.
+func keepInvocations(funcs []facts.GoOutFunc) []facts.GoOutFunc {
+	short := func(fn *facts.GoOutFunc) string {
+		if i := strings.LastIndex(fn.Name, "."); i >= 0 {
+			return fn.Name[i+1:]
+		}
+		return fn.Name
+	}
+	calls := map[string]bool{}
+	for i := range funcs {
+		for _, s := range funcs[i].Sites {
+			if !s.Invoke && funcs[i].Kind != "" {
+				calls[short(&funcs[i])] = true
+			}
+		}
+	}
+	for level := 1; level < 3; level++ {
+		next := map[string]bool{}
+		for i := range funcs {
+			for _, s := range funcs[i].Sites {
+				if s.Invoke && calls[s.Callee.Name] && funcs[i].Kind != "" {
+					next[short(&funcs[i])] = true
+				}
+			}
+		}
+		for k := range next {
+			calls[k] = true
+		}
+	}
+	var out []facts.GoOutFunc
+	for _, fn := range funcs {
+		var sites []facts.GoOutSite
+		for _, s := range fn.Sites {
+			if !s.Invoke || calls[s.Callee.Name] {
+				sites = append(sites, s)
+			}
+		}
+		fn.Sites = sites
+		if len(sites) > 0 {
+			out = append(out, fn)
+		}
+	}
+	return out
 }
 
 // clientShaped reports whether a Get receiver may be a client value: a
@@ -902,4 +1023,47 @@ func (c *outCapture) compact(n ast.Node) string {
 		out = out[:outboundTextLimit] + "..."
 	}
 	return out
+}
+
+// alias marks a local read as a whole value (GoOutLocalVar.Alias, row
+// OB-GO5, T126 review 2, V5): copied by an assignment, returned, sent or
+// put in a composite literal; another name may then change what it points
+// to.
+func (c *outCapture) alias(e ast.Expr) {
+	for {
+		p, ok := e.(*ast.ParenExpr)
+		if !ok {
+			break
+		}
+		e = p.X
+	}
+	if id, ok := e.(*ast.Ident); ok {
+		if i := c.lookup(id.Name); i > 0 {
+			c.local(i).Alias = true
+		}
+	}
+}
+
+// aliasRoot marks the local a selector, index or star chain starts at
+// (&v.F, *v = e).
+func (c *outCapture) aliasRoot(e ast.Expr) {
+	for {
+		switch x := e.(type) {
+		case *ast.ParenExpr:
+			e = x.X
+		case *ast.SelectorExpr:
+			e = x.X
+		case *ast.StarExpr:
+			e = x.X
+		case *ast.IndexExpr:
+			e = x.X
+		case *ast.Ident:
+			if i := c.lookup(x.Name); i > 0 {
+				c.local(i).Alias = true
+			}
+			return
+		default:
+			return
+		}
+	}
 }

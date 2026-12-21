@@ -25,6 +25,20 @@ var DialectFacts = []string{
 	"autoincrement", "server_default", "server_default_text",
 }
 
+// OptionalDialectFacts are column facts a front end may state either once
+// (the usual case, also in a group with run-time dialects) or per dialect
+// when the ORM's metadata gives a different value on some dialect (T101,
+// ADR 0110 Revision 2): SQLAlchemy creates an Optional primary key
+// nullable on sqlite and NOT NULL on postgresql. Stated per dialect, the
+// flat value is written unknown, as for DialectFacts; stated once, it
+// stays a single value.
+var OptionalDialectFacts = []string{"nullable"}
+
+// perDialectFact reports a fact that may be stated per dialect.
+func perDialectFact(f string) bool {
+	return slices.Contains(DialectFacts, f) || slices.Contains(OptionalDialectFacts, f)
+}
+
 // TypeModifiers are the modifiers a type family may leave unknown: length
 // (character and bit types), precision (numeric precision, or the
 // fractional-seconds precision of a time type), scale, and the generic
@@ -246,7 +260,7 @@ func dialectFacts(c *Column, a map[string]any, t *Table, dialects []string, in L
 			internalError(in, c.File, "%s: per-dialect facts for %q, not a dialect of group %s %v; dropped", subject, d, in.Group.SetKey(), dialects)
 		}
 		for _, f := range sortedFactKeys(c.ByDialect[d]) {
-			if !slices.Contains(DialectFacts, f) {
+			if !perDialectFact(f) {
 				internalError(in, c.File, "%s: %s is not a per-dialect fact; dropped", subject, f)
 				continue
 			}

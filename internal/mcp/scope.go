@@ -9,6 +9,7 @@ import (
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/server"
+	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/testscope"
 )
 
@@ -23,10 +24,22 @@ import (
 type walkScope struct {
 	s     *Server
 	scope string
-	// rules holds each repository's test rules, read once per call.
-	rules map[string]testscope.Rules
-	// test holds the classification of every reached node by key.
+	// rules holds each repository's test rules, read once per call, and
+	// docRules its documentation rules (T124, ADR 0109).
+	rules    map[string]testscope.Rules
+	docRules map[string]testscope.Rules
+	// evidence holds each repository's production evidence (row DS-P),
+	// read from the store once per call when a node needs it.
+	evidence map[string]*testscope.DocEvidence
+	// test holds the classification of every reached node by key, and
+	// docs whether a node that is not test code is documentation (row
+	// DS-M1: the scope attribute "documentation", or a file the
+	// documentation rule classifies).
 	test map[string]bool
+	docs map[string]bool
+	// hiddenDocs counts the results and ends production scope left out
+	// because they are documentation examples, not test code.
+	hiddenDocs [2]int
 	// nodes caches the stored nodes read for the items the scope does
 	// not filter (possible callers, possibly missing call sites), by key.
 	nodes map[string]*contract.Node
@@ -34,15 +47,15 @@ type walkScope struct {
 
 // newWalkScope starts the scope filter of one callers or impact call.
 func newWalkScope(s *Server, scope string) *walkScope {
-	return &walkScope{s: s, scope: scope, rules: map[string]testscope.Rules{}, test: map[string]bool{}, nodes: map[string]*contract.Node{}}
+	return &walkScope{s: s, scope: scope, rules: map[string]testscope.Rules{}, docRules: map[string]testscope.Rules{}, test: map[string]bool{}, docs: map[string]bool{}, nodes: map[string]*contract.Node{}}
 }
 
 // walkScopeParam reads the scope argument of callers and impact: the
 // values of the chain, table and overview tools, production by default.
 func walkScopeParam(scope string) (string, error) {
 	scope = orDefault(scope, "production")
-	if scope != "production" && scope != "all" {
-		return "", badRequest("scope must be production or all, not %q", scope)
+	if scope != "production" && scope != "all" && scope != scopeDocumentation && scope != scopeWithDocumentation {
+		return "", badRequest("scope must be production, with_documentation, documentation or all, not %q", scope)
 	}
 	return scope, nil
 }
@@ -66,38 +79,126 @@ func (w *walkScope) testRules(repository string) (testscope.Rules, error) {
 			}
 		}
 	}
-	rules := config.Defaults().Tests
+	cfg := config.Defaults()
 	if root != "" {
-		cfg, err := config.Load(root)
+		var err error
+		cfg, err = config.Load(root)
 		if err != nil {
 			return testscope.Rules{}, badRequest("reading the test rules of %s: %v", orDefault(repository, w.s.opt.Repository), err)
 		}
-		rules = cfg.Tests
 	}
-	w.rules[repository] = rules
-	return rules, nil
+	if w.docRules == nil {
+		w.docRules = map[string]testscope.Rules{}
+	}
+	if w.docs == nil {
+		w.docs = map[string]bool{}
+	}
+	w.rules[repository], w.docRules[repository] = cfg.Tests, cfg.Docs
+	return cfg.Tests, nil
+}
+
+// scopeDocumentation is the scope of documentation examples (row DS-M1),
+// and scopeWithDocumentation production with them switched back on.
+const (
+	scopeDocumentation     = "documentation"
+	scopeWithDocumentation = "with_documentation"
+)
+
+// classifyNode records the test and documentation classification of one
+// node: test wins (DS-T); documentation is the stored attribute or the
+// documentation rule on the node's file.
+func (w *walkScope) classifyNode(ctx context.Context, repository string, n contract.Node) error {
+	rules, err := w.testRules(repository)
+	if err != nil {
+		return err
+	}
+	key := nodeKey(repository, n.Identity)
+	w.test[key] = server.TestScoped(n, rules)
+	if w.test[key] {
+		w.docs[key] = false
+		return nil
+	}
+	if n.Attributes["scope"] == scopeDocumentation {
+		w.docs[key] = true
+		return nil
+	}
+	if n.File == "" || testscope.ClassifyDocs(n.File, w.docRules[repository]) != testscope.Documentation {
+		w.docs[key] = false
+		return nil
+	}
+	evidence, err := w.docEvidence(ctx, repository)
+	if err != nil {
+		return err
+	}
+	w.docs[key] = evidence.Documentation(n.File, n.Attributes, w.docRules[repository])
+	return nil
+}
+
+// docEvidenceKinds are the stored node kinds row DS-P reads.
+var docEvidenceKinds = []string{"compose_identity", "image_build", "service_listener", "route"}
+
+// docEvidence reads a repository's production evidence (row DS-P) once:
+// a node in a documentation folder that the index holds a production
+// service or server for is not a documentation example, the same rule
+// the index applied to its calls.
+func (w *walkScope) docEvidence(ctx context.Context, repository string) (testscope.DocEvidence, error) {
+	if e := w.evidence[repository]; e != nil {
+		return *e, nil
+	}
+	var nodes []contract.Node
+	for _, kind := range docEvidenceKinds {
+		got, err := w.s.opt.Store.Nodes(ctx, w.storeRepository(repository), store.Query{Kind: kind})
+		if err != nil {
+			return testscope.DocEvidence{}, fmt.Errorf("reading the %s nodes of %s for the documentation scope: %w", kind, w.storeRepository(repository), err)
+		}
+		nodes = append(nodes, got...)
+	}
+	e := testscope.DocEvidenceOf(nodes, w.rules[repository])
+	if w.evidence == nil {
+		w.evidence = map[string]*testscope.DocEvidence{}
+	}
+	w.evidence[repository] = &e
+	return e, nil
 }
 
 // classify records the test-scope classification of every reached node.
-func (w *walkScope) classify(results []any) error {
+func (w *walkScope) classify(ctx context.Context, results []any) error {
 	for _, r := range results {
 		m, _ := r.(map[string]any)
 		node, _ := m["node"].(map[string]any)
-		repository := str(node["repository"])
-		rules, err := w.testRules(repository)
-		if err != nil {
-			return err
-		}
 		attrs, _ := node["attributes"].(map[string]any)
 		n := contract.Node{Identity: str(node["identity"]), File: str(node["file"]), Attributes: attrs}
-		w.test[nodeKey(repository, n.Identity)] = server.TestScoped(n, rules)
+		if err := w.classifyNode(ctx, str(node["repository"]), n); err != nil {
+			return err
+		}
 	}
 	return nil
 }
 
-// hidden reports whether production scope leaves out a reached node.
-func (w *walkScope) hidden(repository, id string) bool {
-	return w.scope == "production" && w.test[nodeKey(repository, id)]
+// hidden reports whether the scope leaves out a reached node: production
+// leaves out test code and documentation examples, documentation keeps
+// only documentation examples (row DS-M1). end selects the counter of a
+// hidden documentation node (0 results, 1 ends).
+func (w *walkScope) hidden(repository, id string, end int) bool {
+	key := nodeKey(repository, id)
+	switch w.scope {
+	case "production":
+		if w.docs[key] {
+			w.hiddenDocs[end]++
+			return true
+		}
+		return w.test[key]
+	case scopeDocumentation:
+		return !w.docs[key]
+	case scopeWithDocumentation:
+		return w.test[key]
+	}
+	return false
+}
+
+// isDocs reports whether a reached node is a documentation example.
+func (w *walkScope) isDocs(repository, id string) bool {
+	return w.docs[nodeKey(repository, id)]
 }
 
 // isTest reports whether a reached node is test code.
@@ -194,6 +295,9 @@ func labelTest(e *Envelope, items []any) {
 		if m["via_test_code"] == true {
 			e.label("test_scope", "via_test_code")
 		}
+		if m["documentation"] == true {
+			e.label("documentation_scope", "documentation")
+		}
 	}
 }
 
@@ -281,8 +385,20 @@ func (w *walkScope) resultFileUnknownCalls(ctx context.Context, files map[string
 // walk ends that are test code, with how to get them, and, on every
 // production-scope answer, the parts the scope does not filter.
 func (w *walkScope) report(e *Envelope, results, ends int) {
-	if w.scope != "production" {
+	if w.scope == scopeDocumentation {
+		tagRow("MC-46")
+		e.unknown("MC-46", "documentation_scope", documentationScopeText, nil)
 		return
+	}
+	if w.scope != "production" && w.scope != scopeWithDocumentation {
+		return
+	}
+	if docs := w.hiddenDocs[0] + w.hiddenDocs[1]; docs > 0 {
+		// Row DS-M1 (MC-46): documentation examples are their own scope.
+		tagRow("MC-46")
+		text := fmt.Sprintf("%d results and %d '? not modelled' ends in documentation examples not shown (production scope; the documentation scope rule): call again with scope with_documentation to include them, or documentation for them alone", w.hiddenDocs[0], w.hiddenDocs[1])
+		e.unknown("MC-46", "documentation_scope_hidden", text, map[string]any{"results": w.hiddenDocs[0], "ends": w.hiddenDocs[1], "how": "scope: with_documentation"})
+		results, ends = results-w.hiddenDocs[0], ends-w.hiddenDocs[1]
 	}
 	if results+ends > 0 {
 		text := fmt.Sprintf("%d results and %d '? not modelled' ends in test code not shown (production scope; the test-scope rule of the chain view): call again with scope all", results, ends)
@@ -291,6 +407,18 @@ func (w *walkScope) report(e *Envelope, results, ends int) {
 	e.unknown("MC-31", "test_scope_unfiltered", testScopeUnfiltered, map[string]any{"unfiltered": []string{"bounds", "possibly_missing_callers", "near_miss", "possible_caller"}})
 }
 
+// documentationScopeText is the MC-46 unknown of a documentation-scope
+// answer of callers and impact.
+const documentationScopeText = "documentation scope lists only the results in documentation examples (a call labelled documentation, or code in a file the documentation rule classifies: docs/, doc/, versioned_docs/version-*, website/docs/ and docs.include): they are examples of using the API, not production callers"
+
+// markDocs sets documentation on an item in a documentation example (row
+// DS-M1).
+func markDocs(item map[string]any, docs bool) {
+	if docs {
+		item["documentation"] = true
+	}
+}
+
 // testScopeUnfiltered is the text of the MC-31 unknown every production
 // scope answer of callers and impact carries.
-const testScopeUnfiltered = "production scope leaves out the results and '? not modelled' ends in test code only: the walk itself still follows test code, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+const testScopeUnfiltered = "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"

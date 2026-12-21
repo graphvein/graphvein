@@ -10,6 +10,10 @@ type piece struct {
 	literal    bool
 	text       string
 	expression expr
+	// nextEnv names the Next.js public env value (row NE-1, NE-2 or NE-3)
+	// this literal text was inlined from, as "file:line:KEY"; empty for
+	// any other piece.
+	nextEnv string
 }
 
 func (r *resolver) pieces(file string, scope int, e expr) []piece {

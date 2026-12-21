@@ -274,7 +274,7 @@ func (s *Server) Serve(ctx context.Context) error {
 	s.http.BaseContext = func(net.Listener) context.Context { return requests }
 	switch {
 	case s.ws != nil:
-		logger.Info("server started", "addr", s.listener.Addr().String(), "workspace", s.ws.ws.Registry.Path(), "current", s.ws.current(), "version", s.opt.Version)
+		logger.Info("server started", "addr", s.listener.Addr().String(), "workspace", s.ws.registry().Path(), "current", s.ws.current(), "version", s.opt.Version)
 		s.ws.start()
 	case s.opt.Project != nil:
 		logger.Info("server started", "addr", s.listener.Addr().String(), "project", s.opt.Project.current().Name, "version", s.opt.Version)

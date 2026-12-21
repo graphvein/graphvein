@@ -34,7 +34,7 @@ func TestCLIConfidenceText(t *testing.T) {
 		printProjectQuery(&b, "callers", query.ProjectResponse{Project: "p", Results: []query.ProjectResult{{
 			Node: node, Distance: 1, Provenance: "inferred", Confidence: &one,
 			Path: []query.ProjectStep{{Edge: contract.Edge{Kind: "calls", Source: "a", Target: "n", Provenance: "inferred", Confidence: 1}, SourceRepository: "web", TargetRepository: "web"}},
-		}}})
+		}}}, nil)
 		for _, want := range []string{"1 web n inferred confidence=1.0\n", "calls web a -> web n inferred confidence=1.0\n"} {
 			if !strings.Contains(b.String(), want) {
 				t.Errorf("output lacks %q:\n%s", want, b.String())

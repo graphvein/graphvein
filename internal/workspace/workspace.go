@@ -20,6 +20,8 @@ import (
 	"time"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/graphvein/graphvein/internal/portable"
 )
 
 // EnvFile names the environment variable that overrides the registry
@@ -71,10 +73,13 @@ func EntryID(kind Kind, path, name string) string {
 	return name + "~" + hex.EncodeToString(sum[:4])
 }
 
-// DefaultPath is the registry file: $GRAPHVEIN_WORKSPACE_FILE, or
-// workspace.yaml in the graphvein folder of os.UserConfigDir (%AppData%
-// on Windows, ~/Library/Application Support on macOS, $XDG_CONFIG_HOME or
-// ~/.config elsewhere).
+// DefaultPath is the registry file: $GRAPHVEIN_WORKSPACE_FILE; else, in
+// a portable copy, workspace.yaml in the graphvein-data folder beside the
+// program (ADR 0093 revision 1); else workspace.yaml in the graphvein
+// folder of os.UserConfigDir (%AppData% on Windows, ~/Library/Application
+// Support on macOS, $XDG_CONFIG_HOME or ~/.config elsewhere). A
+// graphvein-data folder that cannot be used is an error, never a silent
+// fallback to the per-user folder.
 func DefaultPath() (string, error) {
 	if p := os.Getenv(EnvFile); p != "" {
 		abs, err := filepath.Abs(p)
@@ -83,6 +88,20 @@ func DefaultPath() (string, error) {
 		}
 		return abs, nil
 	}
+	st, err := portable.Detect()
+	if err != nil {
+		return "", err
+	}
+	if st.On {
+		return filepath.Join(st.Dir, FileName), nil
+	}
+	return PerUserPath()
+}
+
+// PerUserPath is the registry file of the per-user configuration folder,
+// whatever the environment and portable mode say: where switching
+// portable mode off puts the registry.
+func PerUserPath() (string, error) {
 	dir, err := os.UserConfigDir()
 	if err != nil {
 		return "", fmt.Errorf("finding the user configuration directory for the workspace registry: %w", err)
@@ -97,6 +116,9 @@ func DefaultPath() (string, error) {
 // each other's entries (ADR 0087 "Registry writes").
 type Registry struct {
 	path string
+	// base is the graphvein-data folder holding the file, whose
+	// same-volume paths are stored relative to it; "" elsewhere.
+	base string
 	// err is why the registry has no file (no configuration directory);
 	// every method returns it.
 	err error
@@ -109,7 +131,7 @@ type Registry struct {
 // Open returns the registry stored at path. Nothing is read until a
 // method is called; a missing file is an empty registry.
 func Open(path string) *Registry {
-	return &Registry{path: path, now: time.Now}
+	return &Registry{path: path, base: portable.Base(filepath.Dir(path)), now: time.Now}
 }
 
 // Unavailable returns a registry that refuses every call with err: serve
@@ -163,6 +185,7 @@ func (r *Registry) read() ([]Entry, error) {
 	seen := map[string]bool{}
 	out := make([]Entry, 0, len(f.Entries))
 	for i, e := range f.Entries {
+		e.Path = portable.Load(r.base, e.Path)
 		if err := valid(e); err != nil {
 			return nil, fmt.Errorf("the workspace registry %s, entry %d: %w", r.path, i+1, err)
 		}
@@ -281,12 +304,28 @@ func (r *Registry) lockTimeout() time.Duration {
 // write replaces the file atomically: a temporary file in the same folder
 // renamed over it, so a reader or a crash never sees half a registry.
 func (r *Registry) write(entries []Entry) error {
-	data, err := yaml.Marshal(file{Version: version, Entries: entries})
+	data, err := Encode(r.base, entries)
 	if err != nil {
-		return fmt.Errorf("encoding the workspace registry: %w", err)
+		return err
 	}
-	data = append([]byte("# Graphvein workspace registry (graphvein serve). Entries point at folders;\n# removing one here never deletes the folder or its index.\n"), data...)
 	return writeFileAtomic(r.path, data)
+}
+
+// Encode is the registry file holding entries, as written into a file in
+// the folder base: in a graphvein-data folder (base not empty) a path on
+// that folder's drive or volume is written relative to it, so a portable
+// copy keeps its list when a USB drive gets another letter.
+func Encode(base string, entries []Entry) ([]byte, error) {
+	stored := make([]Entry, len(entries))
+	for i, e := range entries {
+		e.Path = portable.Stored(base, e.Path)
+		stored[i] = e
+	}
+	data, err := yaml.Marshal(file{Version: version, Entries: stored})
+	if err != nil {
+		return nil, fmt.Errorf("encoding the workspace registry: %w", err)
+	}
+	return append([]byte("# Graphvein workspace registry (graphvein serve). Entries point at folders;\n# removing one here never deletes the folder or its index.\n"), data...), nil
 }
 
 // WriteFileAtomic replaces path with data through a temporary file in

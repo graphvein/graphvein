@@ -1,0 +1,20 @@
+apiVersion: skaffold/v4beta6
+kind: Config
+metadata:
+  name: shop-images
+build:
+  artifacts:
+    - image: shopco/reviews
+      context: reviews
+    - image: shopco/search
+      context: search
+      docker:
+        dockerfile: Dockerfile
+    - image: shopco/mailer
+      context: mailer
+      jib: {}
+    - image: shopco/gone
+      context: missing-folder
+manifests:
+  rawYaml:
+    - k8s/images.yaml

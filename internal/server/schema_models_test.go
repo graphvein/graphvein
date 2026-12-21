@@ -16,6 +16,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/models"
 	"github.com/graphvein/graphvein/internal/extract/models/diesel"
+	"github.com/graphvein/graphvein/internal/extract/models/sqlalchemy"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -225,6 +226,9 @@ func TestModelTableList(t *testing.T) {
 		// T018g2 review: a TypeScript linker's marker belongs to its own
 		// group (list marker), never to SQLModel's.
 		{"typescript marker", []contract.Diagnostic{{File: "s.ts", Code: codeModelUnread, Message: "s.ts: 1 exported value(s) not read" + modelListMarker("models/drizzle/drizzle.config.ts")}}, nil, both, "complete", []string{}},
+		// T101: the SQLAlchemy front end's diagnostics on a
+		// Python file are not the SQLModel group's.
+		{"sqlalchemy marker", []contract.Diagnostic{diag(codeModelNotClaimed, "b.py:3: model class X: no table claimed (D: conditional definition)"+sqlalchemy.DiagnosticMarker)}, nil, both, "complete", []string{}},
 	} {
 		s := schemaSet{DiagnosticCounts: map[string]int{}, Conflicts: []string{}}
 		modelGroupState(&s, tables, tc.diags, tc.unfiled, tc.read)

@@ -20,7 +20,7 @@ import (
 	"github.com/graphvein/graphvein/internal/workspace"
 )
 
-const storeUsage = "usage: graphvein store where [path] | store move <path> [<folder>] [--yes] | store list"
+const storeUsage = "usage: graphvein store where [path] | store move <path> [<folder>] [--yes] | store list | store portable [on|off] [--yes]"
 
 // storeCommand is graphvein store where|move|list (ADR 0093): where a
 // folder's index is kept, moving it, and every index Graphvein knows.
@@ -36,6 +36,8 @@ func storeCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) int 
 		return storeMove(args[1:], stdin, stdout, stderr)
 	case "list":
 		return storeList(args[1:], stdout, stderr)
+	case "portable":
+		return storePortable(args[1:], stdin, stdout, stderr)
 	}
 	fmt.Fprintln(stderr, storeUsage)
 	return 2
@@ -109,6 +111,8 @@ func placeOf(loc storeloc.Location) string {
 		return where + " (folder from " + storeloc.EnvStoreDir + ")"
 	case storeloc.DirStoresFile:
 		return where + " (default folder from " + loc.StoresFile + ")"
+	case storeloc.DirPortable:
+		return where + " (portable data folder beside the program)"
 	}
 	return where + " (default folder)"
 }

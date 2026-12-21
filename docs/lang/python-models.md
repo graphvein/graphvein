@@ -2,7 +2,7 @@
 
 ADR 0053; task T018c1 (capture) and T018c2 (model linking); payload version
 2 (query sites and parameter annotations, gate GQ) from ADR 0060, task T018h.
-Aggregate extractor version: extractors-49 (29 from T018c1: cached Python
+Aggregate extractor version: extractors-70 (payload version 3, ADR 0110); extractors-49 (29 from T018c1: cached Python
 facts gained the `Models` payload; 30 from T018f: provenance attributes on
 schema records; 31 from T018g0: model group key, column claims and
 verification; 32 from T018g2: the cached TypeScript model payload; 33 and 34
@@ -24,18 +24,23 @@ present, not read", never as "no models".
 ## Payload
 
 `facts.PythonFacts.Models` (JSON `Models`, omitted when absent), type
-`facts.PythonModels`, version 2 (`facts.PythonModelsVersion`; version 1
-entries are a cache miss once).
+`facts.PythonModels`, version 3 (`facts.PythonModelsVersion`; version 2
+entries are a cache miss once; version 3 is ADR 0110, extractors-70).
 
 - **G1 file gate.** Only a file with an absolute `import`/`from ... import`
-  whose module's first dotted segment is `sqlmodel` or `sqlalchemy` gets a
-  payload (relative imports never pass). **(ADR 0060)** A file that fails G1
+  whose module's first dotted segment is `sqlmodel` or `sqlalchemy` (or,
+  version 3, `flask_sqlalchemy`) gets a payload (relative imports never
+  pass). **(ADR 0060)** A file that fails G1
   but passes gate GQ (see "Query sites") gets a payload with `Queries` and
   `Annotations` only; G2-G5 apply to G1 files alone, so model linking reads
   exactly the files it read before. Every other Python file has no
   `Models` field, so its cached facts are unchanged.
 - **G2 class headers.** In a G1 file, every class with at least one base,
-  keyword or decorator: name, identity, enclosing scope index, span,
+  keyword or decorator, and (version 3, ADR 0110) every class without one
+  whose body is declarative (G3's body test; a plain SQLAlchemy mixin),
+  and (version 3, T101) every class without one that a G3-captured
+  class of the same file names as a base (a same-file mixin with only
+  methods; it is captured with its members): name, identity, enclosing scope index, span,
   `Conditional` (inside `if`/`try`/`for`/`while`/`with`/`match` or a
   function), bases and decorators as dotted names, keywords with literal
   values (anything else is `other`).
@@ -43,17 +48,37 @@ entries are a cache miss once).
   a `table` keyword, has a base whose last segment is `SQLModel`, has a
   base whose last segment names such a same-file class (a subclass of a
   model mixin, T018c1 Revision 3), or is named (last segment) as a base by
-  such a same-file class (fixpoint). Docstrings,
+  such a same-file class (fixpoint). **(version 3, ADR 0110)** Also a
+  SQLAlchemy declarative class by spelling: a base whose last segment is
+  `DeclarativeBase`, `DeclarativeBaseNoMeta` or `MappedAsDataclass`, or a
+  dotted base ending in `.Model` (Flask-SQLAlchemy's `db.Model`); a
+  decorator whose last segment is `mapped`, `mapped_as_dataclass` or
+  `as_declarative`; a body with a declarative member (an annotation
+  `Mapped[...]`, a value calling `Column`, `mapped_column` or
+  `relationship`, an assignment to `__tablename__`, `__abstract__`,
+  `__table_args__`, `__mapper_args__` or `__table__`, a `declared_attr`
+  method); or a class with a base and an empty body (a possible
+  single-table subclass). The same-file fixpoints apply to these classes
+  too; which classes are mapped is decided at link time. Docstrings,
   `pass` and `...` are dropped (M0); private members keep kind and name
   (M7); methods keep name and decorator names (M1); a nested `class Config`
   keeps its `key = value` members (M9); `Relationship(...)` keeps the callee
   only (M5); every other statement keeps its kind and line (M12), so an
   unread member is visible, and an unannotated assignment keeps its value
   when it is a literal (a proven import failure, T018c2's L7).
+  **(version 3)** A method decorated `declared_attr` (any spelling with a
+  `declared_attr` segment) whose body, docstring aside, is one `return`
+  keeps the returned expression as `Value`; an `if` statement without
+  `elif`/`else` whose condition is a name keeps the condition as `Value`
+  (`if TYPE_CHECKING:`).
 - **G4 Core tables.** The lines of calls whose callee's last segment is
   `Table` or `map_imperatively` (U3, U4). This is a spelling test: the
   census found one such line in langflow that is `rich.table.Table`;
-  resolution drops it at link time.
+  resolution drops it at link time. **(version 3, ADR 0110)** Each `Table`
+  call is also kept in `Tables`: its line, scope, the name a plain
+  assignment binds it to, whether it is conditional, and the reduced call
+  (positional arguments and keywords; `Column(...)` arguments reduced as in
+  class bodies), for the SQLAlchemy front end's SC-1 row.
 - **G5 sites.** Mutation sites (X1): `append_column`, `append_constraint`,
   `append_foreign_key`, `set_add` (`.indexes.add`, `.constraints.add`,
   `.foreign_keys.add`), `attribute_assign` (a target chain with
@@ -74,10 +99,11 @@ entries are a cache miss once).
   `default_factory`, `foreign_key`, `ondelete`, `sa_type`, `sa_column`,
   `max_length`, `max_digits` and `decimal_places`; `Column(...)` only for
   `name`, the flags, `default`, `server_default`, `onupdate` and
-  `server_onupdate`; `Index(...)` only for `unique`; other keyword values
+  `server_onupdate`, and (version 3) `type_`, `insert_default` and (T101 review fixes, payload content only) `key`; `Index(...)` only for `unique`; other keyword values
   are `other` (names only). Annotations are reduced to a depth of 8 and keep
   their compacted text; values keep text only for type expressions
-  (`sa_type=`, a `Column`'s type position). Function bodies and description
+  (`sa_type=`, a `Column`'s or (version 3) a `mapped_column`'s type
+  position). Function bodies and description
   values are never captured.
 - **Validity.** `PythonModels.Valid()` and `PythonFacts.ModelsValid()`
   (scope indexes in range) are checked on every cache read
@@ -253,18 +279,18 @@ SQLAlchemy names (a generated table from `sqlmodel/__init__.py` 0.0.39:
 | N2 | no `__tablename__` member anywhere in N's chain, the chain proven (C2), N an ASCII identifier | class names and members | table name = `N.lower()` (`main.py` 867-869, SQLModel's `declared_attr`) | chain not proven, non-ASCII class name, or any unread member in the chain (it might be `__tablename__`): N3 |
 | N3 | table name unknown | - | none: no table node; diagnostic "model table name unknown" with the class | always |
 | M0 | docstring, `pass`, `...` | nothing | nothing | - |
-| M1 | method (`def`/`async def`), undecorated or with decorators all in the allowlist K-dec | name, decorator callee spellings | nothing | name in {`__tablename__`, `__table_args__`, `__table__`, `__mapper_args__`, `__init_subclass__`}, a decorator outside K-dec (including `declared_attr` in any spelling), or a name equal to a field of the chain: D for the class (columns partial) |
+| M1 | method (`def`/`async def`), undecorated or with decorators all in the allowlist K-dec | name, decorator callee spellings; **(payload version 3)** for a `declared_attr` method whose body is one `return`, the returned expression | nothing | name in {`__tablename__`, `__table_args__`, `__table__`, `__mapper_args__`, `__init_subclass__`}, a decorator outside K-dec (including `declared_attr` in any spelling), or a name equal to a field of the chain: D for the class (columns partial) |
 | M2 | `name: <ann> = Field(<args>)`, `Field` resolving to `sqlmodel.Field` | member name, line, annotation (A), value as a reduced call with all keyword names and reduced values and positional args | a column named `name` (or the K1 name) with the F/K facts, **(Rev 1)** only when the annotation carries no A1m metadata | `**kwargs`, more than one positional argument, a keyword outside F rows and K-meta: column D (name known, facts unknown, table partial); a keyword outside `sqlmodel.Field`'s signature: I1; A1m metadata: A1m |
 | M3 | `name: <ann>` (no value) | name, line, annotation | a column: required, no default (`default: absent`), **(Rev 1)** unless the annotation carries A1m metadata | A1m |
 | M4 | `name: <ann> = <literal>` (str, int, float, bool, `None`; not bytes) | name, annotation, literal kind and value | a column: default `absent` when the literal is `None`, else `scalar` with the literal, **(Rev 1)** unless the annotation carries A1m metadata | any other value expression (a name, attribute, call of an unresolved callee, f-string, collection): column D; A1m |
 | M5 | `name: <ann> = Relationship(...)`, resolving to `sqlmodel.Relationship` | name only (arguments are not captured) | no column for `name` (removes an inherited field of that name) | - |
 | M6 | `name: ClassVar[...]` (with or without value), `ClassVar` resolving to `typing.ClassVar` | name, annotation | nothing | - |
-| M7 | **(Rev 1)** `_name: <ann> [= ...]` or `_name = ...` (a leading underscore, annotated or not; an unannotated assignment without the underscore is M12) | member kind and name | nothing (pydantic private attribute) | - |
+| M7 | **(Rev 1)** `_name: <ann> [= ...]` or `_name = ...` (a leading underscore, annotated or not; an unannotated assignment without the underscore is M12) | member kind and name; **(payload version 3)** its line, annotation and reduced value (the SQLAlchemy front end maps private attributes) | nothing (pydantic private attribute) | - |
 | M8 | `model_config = ConfigDict(<k>=<literal>, ...)` or `= {<str>: <literal>, ...}` | keys and literal values | nothing (C5) | see C5 |
 | M9 | nested `class Config:` whose body is only `<key> = <literal>` | nested member keys | nothing (C5) | see C5 |
 | M10 | `__mapper_args__ = {<str>: <literal>}` with keys in K-mapper | keys | nothing | another key or value form: D for the class |
 | M11 | `__table_args__ = (<elements>)` tuple literal | elements (TA rows) | table-level constraints (TA) | dict literal, a non-literal, a trailing options dict, an annotated assignment: table constraints unknown and table schema unknown (partial) |
-| M12 | any other statement in a class body: unannotated assignment (pydantic rejects it or it is not a field), `if`/`try`/`for`/`with` blocks, other nested classes, annotated assignment to a dunder, unpacking targets | member kind and line only; **(Rev 3)** an unannotated assignment's value when it is a literal | none | always D: the class's column set is partial; if the member binds a known name, that column is unknown; **(Rev 3)** a literal value is P1 under T018c2's L7 conditions |
+| M12 | any other statement in a class body: unannotated assignment (pydantic rejects it or it is not a field), `if`/`try`/`for`/`with` blocks, other nested classes, annotated assignment to a dunder, unpacking targets | member kind and line only; **(Rev 3)** an unannotated assignment's value when it is a literal (**payload version 3:** every unannotated assignment's reduced value, for the SQLAlchemy front end's SA-M2); **(payload version 3)** the condition of an `if` without `elif`/`else` when it is a name | none | always D: the class's column set is partial; if the member binds a known name, that column is unknown; **(Rev 3)** a literal value is P1 under T018c2's L7 conditions |
 | A1 | annotation reading for nullability (`_compat.py` 157-171: `is_field_noneable`) **(Rev 1)**: a union of any arity that has a `None` member (`X \| None`, `None \| X \| Y`, `Optional[X]`, `Union[..., None]`), at the top level or inside an outermost `Annotated[...]`, after A5 | reduced annotation: name/attribute, subscript base and arguments, `\|` union operands | optional = true | the type mapping (F5) of a union with more than one non-`None` member fails: without `sa_type`/`sa_column` that is I1; with them the column is fine and nullable (reviewer case `satype_union`) |
 | A2 | a single type that resolves to a class: a builtin, a pinned external class (F5 list), a repository class, or a generic (`list[...]`, `dict`, `Literal[...]`) | as A1 | optional = false | a generic, `Literal`, a builtin outside F5 (`dict`, `list`, ...) or a repository class that is not an enum: the F5 mapping fails or is unproven, so without `sa_type`/`sa_column` that is I1 |
 | A3 | a name that does not resolve, resolves to an import outside the repository other than the F5 classes, or (**(Rev 1)**, B5) resolves to a non-class binding that A5 does not read (a `NewType(...)` call, `type X = ...`, a conditional or repeated binding, a call); a string annotation | as A1 | optional unknown, type unknown | without `sa_type`/`sa_column`: I1 (the mapping may fail) |
@@ -289,13 +315,13 @@ SQLAlchemy names (a generated table from `sqlmodel/__init__.py` 0.0.39:
 | K5 | `comment=`, `doc=`, `info=`, `autoincrement=` | keyword names | nothing | - |
 | K6 | any other `Column` keyword or positional (Sequence, Identity, Computed, `key=`, `quote=`, `system=`, ...) | names only | none | always: column D |
 | T1 | type expression resolving to a SQLAlchemy type class in T-list (`Uuid`, `String`, `Text`, `Unicode`, `UnicodeText`, `Integer`, `BigInteger`, `SmallInteger`, `Boolean`, `DateTime`, `Date`, `Time`, `Interval`, `Float`, `Numeric`, `JSON`, `LargeBinary`, `Enum`) or `sqlmodel.sql.sqltypes.AutoString`, bare or called | reduced expression | type class; `String`/`AutoString`/`Unicode` length from a literal first argument or `length=`; `DateTime` timezone from a `timezone=` literal; `Enum`: class only | another keyword or a non-literal argument (other than for `Enum`): class claimed, arguments unknown (K1b) |
-| TA1 | `UniqueConstraint("<col>", ... [, name=<str literal>])` | reduced call | a unique constraint over the written columns, written name | non-literal column or name: TA-D |
-| TA2 | `Index("<name>", <elements> [, unique=<bool literal>] [, <dialect>_<option>=...])` | reduced call (dialect option names only) | an index with the written name, `unique`, and its columns when every element is a str literal (otherwise elements unknown) | non-literal name, another keyword: TA-D |
-| TA3 | `CheckConstraint(<sqltext>[, name=<str literal \| conv(<str literal>)>])` | reduced call | a check constraint with its written name; the SQL text only when a str literal | another keyword or more than one positional: TA-D |
-| TA-D | any other element (`ForeignKeyConstraint`, `PrimaryKeyConstraint`, an options dict, a starred element, a non-call) | element kind | none | the table's constraint set and schema are unknown (partial) |
-| U1 | SQLAlchemy declarative classes: a base resolving to `sqlalchemy.orm.DeclarativeBase`/`DeclarativeBaseNoMeta`/`MappedAsDataclass`, to a name bound by `declarative_base()`/`registry().generate_base()`, or a class decorated by `<registry>.mapped`/`mapped_as_dataclass`/`as_declarative` | class header record (no members) | none; diagnostic "SQLAlchemy declarative models present, not read" with the count | always (0 corpus uses; coverage backlog, needs corpus evidence first, rule 15) |
+| TA1 | `UniqueConstraint("<col>", ... [, name=<str literal>])` | reduced call | a unique constraint over the written columns, written name (**(T101 review fixes)** unknown when a production Python file of the repository, an Alembic `env.py` included, sets or changes `SQLModel.metadata.naming_convention` after it is made, or a `naming_convention` write whose receiver does not resolve; a `conv(...)` name stays claimed) | non-literal column or name: TA-D |
+| TA2 | `Index("<name>", <elements> [, unique=<bool literal>] [, <dialect>_<option>=...])` | reduced call (dialect option names only) | an index with the written name (unknown under TA1's naming-convention write), `unique`, and its columns when every element is a str literal (otherwise elements unknown) | non-literal name, another keyword: TA-D; **(partial indexes)** a `<dialect>_where` keyword (`postgresql_where`, `sqlite_where`, any dialect): a partial index, holding only for the rows the predicate selects: not claimed, TA-D |
+| TA3 | `CheckConstraint(<sqltext>[, name=<str literal \| conv(<str literal>)>])` | reduced call | a check constraint with its written name (unknown under TA1's naming-convention write unless `conv(...)`); the SQL text only when a str literal | another keyword or more than one positional: TA-D |
+| TA-D | any other element (`ForeignKeyConstraint`, `PrimaryKeyConstraint`, an options dict, a starred element, a non-call) | element kind; **(payload version 3)** a `ForeignKeyConstraint` or `PrimaryKeyConstraint` call and an options dict reduced whole, for the SQLAlchemy front end (SA-X1) | none | the table's constraint set and schema are unknown (partial) |
+| U1 | SQLAlchemy declarative classes: a base resolving to `sqlalchemy.orm.DeclarativeBase`/`DeclarativeBaseNoMeta`/`MappedAsDataclass`, to a name bound by `declarative_base()`/`registry().generate_base()`, or a class decorated by `<registry>.mapped`/`mapped_as_dataclass`/`as_declarative` | class header record; **(payload version 3, ADR 0110)** members under G3's declarative widening | none; diagnostic "SQLAlchemy declarative models present, not read" with the count; **(T101)** not for a class the SQLAlchemy front end decides (claimed, refused by a row or marked, row SA-K1 of the SQLAlchemy contract) | always (0 corpus uses; coverage backlog, needs corpus evidence first, rule 15) |
 | U2 | `Mapped[...]` annotations, `mapped_column(...)`, `relationship(...)`, `declared_attr`, `__table__ = Table(...)` inside a SQLModel class | member kind | none | D for the class (0 corpus uses) |
-| U3 | SQLAlchemy Core `Table("<name>", <metadata>, ...)` calls (callee resolving to `sqlalchemy.Table`) anywhere in a captured file | line of each call | none; diagnostic "tables defined in code, not read" with the count | always |
+| U3 | SQLAlchemy Core `Table("<name>", <metadata>, ...)` calls (callee resolving to `sqlalchemy.Table`) anywhere in a captured file | line of each call; **(payload version 3, ADR 0110)** the reduced call, its scope, the name a plain assignment binds it to and whether it is conditional | none; diagnostic "tables defined in code, not read" with the count; **(T101)** the count leaves out the calls the SQLAlchemy front end decides (row SC-1, SA-U1) | always |
 | U4 | imperative mapping (`registry.map_imperatively`) | line | as U3 | always |
 | X1 | post-definition mutation sites in a captured file: a call `<receiver>.append_column(...)`, `.append_constraint(...)` or `.append_foreign_key(...)`; **(Rev 1, B6)** a call `<x>.indexes.add(...)`, `<x>.constraints.add(...)`, `<x>.foreign_keys.add(...)`; an assignment to an attribute whose target chain contains `__table__`, `.c.` or `.columns.` (`T.__table__.c.x.nullable = True`); a call of `Index`/`UniqueConstraint`/`CheckConstraint`/`ForeignKeyConstraint`/`PrimaryKeyConstraint` that is neither inside `__table_args__` nor an argument of another call (`Table(...)`, `op.create_table(...)`, `append_constraint(...)` own it) and has an argument that is not a str literal (a bound column attaches it to that column's table) | site kind, line, enclosing scope, receiver or argument expressions (reduced) | none; a receiver that resolves (through the scope's bindings, for example `table = SSOConfig.__table__`) to a model table makes that table's constraint set (append_constraint, append_foreign_key, set adds, constructor calls) or column set and column facts (append_column, attribute assignment) not complete | a receiver or argument that resolves to something other than a model table (a local bound to a Core `Table(...)` call, a string): no effect; a site in a test-scope path (ADR 0021 classifier) does not affect production tables; an unresolved receiver or argument in a production path: every model table of the repository loses the corresponding completeness (sets not complete; existing column facts stay, except after an attribute assignment, which makes the facts of the columns it may name unknown; **(Rev 3.2, T018c2 row L8)** an attribute assignment whose target is not proven to leave the table's or the column's identity unchanged refuses that table or column claim). **Gap (Rev 1):** these mutations need no import, so a file outside G1 can hold them; they are not captured and are assumption V6 |
 | U5 | DDL event hooks: `event.listen(<x>, "before_create"\|"after_create"\|"before_drop"\|"after_drop", ...)` and `@event.listens_for(<x>, <those events>)` | line, scope, target expression, event name | none for the metadata facts (hooks do not change `MetaData`); a marker "DDL hooks present" on the resolved table (all tables when unresolved), so T018e2's drift treats the database objects they create as unknown | always (marker only) |

@@ -31,21 +31,7 @@
     {
       "code": "schema_model_not_claimed",
       "file": "app/declarative.py",
-      "message": "app/declarative.py:7: SQLAlchemy declarative class Registry present, not read (U1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "schema_model_not_claimed",
-      "file": "app/declarative.py",
-      "message": "app/declarative.py:11: SQLAlchemy declarative class Account present, not read (U1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "schema_model_unread",
-      "file": "app/declarative.py",
-      "message": "app/declarative.py: 2 model classes present, not read (see the per-class diagnostics)",
+      "message": "app/declarative.py:11: model table Account: no table claimed (SA-X2: attribute_assign at app/mutations.py:105 may rename the table, its schema or a column) [SQLAlchemy front end]",
       "severity": "info",
       "type": "diagnostic"
     },

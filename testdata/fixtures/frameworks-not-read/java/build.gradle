@@ -1,0 +1,4 @@
+dependencies {
+    implementation 'org.glassfish.jersey.core:jersey-server:3.1.0'
+    compile group: 'io.javalin', name: 'javalin', version: '6.1.0'
+}

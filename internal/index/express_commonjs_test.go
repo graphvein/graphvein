@@ -71,3 +71,23 @@ func TestExpressCommonJSUnscannedGolden(t *testing.T) {
 	}
 	golden.Check(t, "../../testdata/fixtures/express-commonjs-unscanned.golden.json", goRoutesSnapshot(t, snapshot))
 }
+
+// TestExpressFactoriesGolden indexes the express-factories fixture (T127,
+// rows EF-1..EF-5): a router factory's call, awaited or not, is the router
+// its body returns; a registration of the body that may not run is
+// conditional; one made outside the body on a single call's router keeps
+// no path; an async factory called without await and a generator give no
+// value.
+func TestExpressFactoriesGolden(t *testing.T) {
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS("../../testdata/fixtures/express-factories")); err != nil {
+		t.Fatal(err)
+	}
+	s, opt := open(t), options(t)
+	emit(t, root, s, opt)
+	snapshot, err := s.Dump(context.Background(), "fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	golden.Check(t, "../../testdata/fixtures/express-factories.golden.json", goRoutesSnapshot(t, snapshot))
+}
