@@ -43,6 +43,7 @@
 #
 # Bash 3.2 compatible; runs in Git Bash on Windows.
 set -euo pipefail
+trap 'echo "export-public: stopped at line $LINENO" >&2' ERR
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(cd "$here/.." && pwd)

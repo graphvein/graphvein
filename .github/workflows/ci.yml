@@ -96,9 +96,9 @@ jobs:
       - name: Vet and test (including golden self-tests)
         env:
           GRAPHVEIN_PYTHON_ORACLE: ${{ steps.python.outputs.python-path }}
-        # internal/index runs about 4 minutes on Linux and past go test's
-        # 10-minute default per package on the Windows runner.
-        run: bash scripts/test.sh -timeout 30m
+        # internal/index alone runs about 10 minutes on Linux, go test's
+        # default limit for a package, and longer on Windows.
+        run: bash scripts/test.sh -timeout 60m
       - name: Build
         run: bash scripts/build.sh
       - name: Version smoke test
@@ -175,7 +175,7 @@ jobs:
       - name: Vet and test (including golden self-tests and Postgres)
         env:
           GRAPHVEIN_PYTHON_ORACLE: ${{ steps.python.outputs.python-path }}
-        run: bash scripts/test.sh -v
+        run: bash scripts/test.sh -timeout 60m -v
       # The web UI drift check runs on Linux only: the Linux build is canonical
       # (ADR 0041). Node 24.22.2 bundles npm 11.19.1, the pinned version.
       - name: Set up Node for the web UI check

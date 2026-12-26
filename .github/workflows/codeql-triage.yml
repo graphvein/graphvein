@@ -16,6 +16,10 @@ on:
         default: list
         type: choice
         options: [list, dismiss]
+      pull_request:
+        description: Number of an open pull request whose alerts to take (empty = the default branch)
+        required: false
+        default: ''
 
 concurrency:
   group: codeql-triage
@@ -42,4 +46,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MODE: ${{ inputs.mode }}
+          PULL_REQUEST: ${{ inputs.pull_request }}
         run: bash scripts/codeql-triage.sh "$MODE" .github/codeql-dismissals.json

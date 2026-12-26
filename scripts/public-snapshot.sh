@@ -14,6 +14,7 @@
 #
 # Bash 3.2 compatible; runs in Git Bash on Windows.
 set -euo pipefail
+trap 'echo "public-snapshot: stopped at line $LINENO" >&2' ERR
 
 if [ $# -lt 1 ] || [ $# -gt 2 ]; then
   echo "usage: bash scripts/public-snapshot.sh OUTDIR [LISTFILE]" >&2
@@ -28,7 +29,13 @@ if [ -e "$out" ] && [ -n "$(ls -A "$out")" ]; then
   exit 1
 fi
 mkdir -p "$out"
-git -C "$root" archive --format=tar HEAD | tar -x -f - -C "$out"
+# Through a file, not a pipe: macOS's tar may stop reading at the end marker
+# while git still writes the padding behind it, which ends git with SIGPIPE
+# and, under pipefail, this script without a message.
+archive=$(mktemp "${TMPDIR:-/tmp}/public-snapshot.XXXXXX")
+trap 'rm -f "$archive"' EXIT
+git -C "$root" archive --format=tar -o "$archive" HEAD
+tar -x -f "$archive" -C "$out"
 
 # Remove the private paths.
 while IFS= read -r line || [ -n "$line" ]; do

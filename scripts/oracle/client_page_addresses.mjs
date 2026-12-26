@@ -21,7 +21,9 @@ globalThis.fetch = async (url, init) => {
   return { json: async () => ({}) };
 };
 
-const baseOf = (file) => fs.readFileSync(path.join(root, file), 'utf8').replace(/<!--.*?-->/gs, '').match(/<base href="([^"]*)"/)[1];
+// The <base href> of one of our own fixture pages, outside its comments.
+const withoutComments = (html) => html.split('<!--').map((part, i) => (i === 0 ? part : part.slice(part.indexOf('-->') + 3))).join('');
+const baseOf = (file) => withoutComments(fs.readFileSync(path.join(root, file), 'utf8')).match(/<base href="([^"]*)"/)[1];
 
 async function run(file, base) {
   page = base;

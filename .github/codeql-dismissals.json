@@ -196,5 +196,53 @@
     "path": "internal/portable/portable.go",
     "reason": "false positive",
     "comment": "False positive: the path is only stat'ed, to find its nearest existing parent and compare the two paths' devices; nothing is opened, read or written here. It is a folder the local user chose, or a path from Graphvein's own settings (ADR 0093)."
+  },
+  {
+    "rule": "js/reflected-xss",
+    "path": "testdata/fixtures/express-forms/main/src/bodies.js",
+    "reason": "used in tests",
+    "comment": "Used in tests: a form of the route shape tests, indexed, and run only by our oracle on 127.0.0.1 (scripts/oracle/express_shape/forms). The route sends a template string, the form the test needs."
+  },
+  {
+    "rule": "js/reflected-xss",
+    "path": "testdata/fixtures/express-forms/main/src/wrap.js",
+    "reason": "used in tests",
+    "comment": "Used in tests: a form of the route shape tests, indexed, and run only by our oracle on 127.0.0.1 (scripts/oracle/express_shape/forms). The route sends the parsed query back, the form the test needs."
+  },
+  {
+    "rule": "js/case-sensitive-middleware-path",
+    "path": "testdata/fixtures/express-forms/main/src/mount/rex.js",
+    "reason": "used in tests",
+    "comment": "Used in tests: a form of the route shape tests, indexed, and run only by our oracle on 127.0.0.1 (scripts/oracle/express_shape/forms). Middleware mounted at a regular expression is the form the test needs; it guards nothing."
+  },
+  {
+    "rule": "js/missing-rate-limiting",
+    "path": "testdata/fixtures/express-middleware/src/libs.js",
+    "reason": "used in tests",
+    "comment": "Used in tests: one middleware library per route for the route shape tests, indexed, and run only by our oracle on 127.0.0.1 (scripts/oracle/express_shape/middleware). There is no real login behind the routes."
+  },
+  {
+    "rule": "js/clear-text-cookie",
+    "path": "testdata/fixtures/express-middleware/src/libs.js",
+    "reason": "used in tests",
+    "comment": "Used in tests: one middleware library per route for the route shape tests, indexed, and run only by our oracle on 127.0.0.1 (scripts/oracle/express_shape/middleware). The cookie holds nothing and the secret is made up."
+  },
+  {
+    "rule": "js/shell-command-injection-from-environment",
+    "path": "site/tools/pictures.cjs",
+    "reason": "false positive",
+    "comment": "False positive: spawnSync starts bash with a script file and a list of arguments; no shell reads them as a command. The paths are the maintainer's own, given when taking the site's pictures. Not part of the program or of CI."
+  },
+  {
+    "rule": "go/path-injection",
+    "path": "internal/server/tryit_suggest.go",
+    "reason": "false positive",
+    "comment": "False positive: the folder is one the local user registered for indexing, and the file names are those the index stored for it. Regular files up to a size limit are read for the port a program listens on, and only that is shown."
+  },
+  {
+    "rule": "go/regex/missing-regexp-anchor",
+    "path": "internal/secretclass/text.go",
+    "reason": "false positive",
+    "comment": "False positive: the pattern finds webhook addresses anywhere in a text in order to mask their credential. It decides about no host and no request, so matching anywhere is what it is for."
   }
 ]
