@@ -5,6 +5,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 bash scripts/check-fixture-ignores.sh
 bash scripts/test-t005a.sh
 bash scripts/test-ci-tested-tree.sh
+bash scripts/test-ci-site-only.sh
 bash scripts/test-codeql-triage.sh
 bash scripts/test-dependabot-triage.sh
 bash scripts/test-export-public.sh

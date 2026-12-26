@@ -48,7 +48,7 @@ fi
 jq -r '.[] | [.rule, .path, .reason, .comment] | @tsv' "$list" | tr -d '\r' > "$tmp/entries.tsv"
 
 # Open alerts, one per line: number TAB rule TAB path TAB line.
-gh api --paginate "repos/$repo/code-scanning/alerts?state=open&per_page=100${pull:+&ref=refs/pull/$pull/merge}" \
+gh api --paginate "repos/$repo/code-scanning/alerts?state=open&per_page=100${pull:+&pr=$pull}" \
   --jq '.[] | [.number, .rule.id, .most_recent_instance.location.path, .most_recent_instance.location.start_line] | @tsv' \
   | tr -d '\r' > "$tmp/alerts.tsv"
 

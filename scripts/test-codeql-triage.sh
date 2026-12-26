@@ -81,9 +81,9 @@ if bash "$src/codeql-triage.sh" dismiss "$t/bad.json" > "$t/out.txt" 2>&1; then 
 
 # The alerts of a pull request instead of the default branch's.
 bash "$src/codeql-triage.sh" list "$t/list.json" > "$t/out.txt" 2>&1 || fail "list mode exited non-zero"
-grep -q 'ref=' "$t/query.txt" && fail "a ref without PULL_REQUEST"
+grep -q 'pr=' "$t/query.txt" && fail "a pull request without PULL_REQUEST"
 PULL_REQUEST=58 bash "$src/codeql-triage.sh" list "$t/list.json" > "$t/out.txt" 2>&1 || fail "PULL_REQUEST refused"
-grep -qF 'per_page=100&ref=refs/pull/58/merge' "$t/query.txt" || fail "the pull request's ref is not asked for"
+grep -qF 'per_page=100&pr=58' "$t/query.txt" || fail "the pull request's alerts are not asked for"
 
 # Usage errors.
 if PULL_REQUEST='58&x' bash "$src/codeql-triage.sh" list "$t/list.json" > "$t/out.txt" 2>&1; then fail "bad PULL_REQUEST accepted"; fi

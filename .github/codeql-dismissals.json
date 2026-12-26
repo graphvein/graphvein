@@ -244,5 +244,11 @@
     "path": "internal/secretclass/text.go",
     "reason": "false positive",
     "comment": "False positive: the pattern finds webhook addresses anywhere in a text in order to mask their credential. It decides about no host and no request, so matching anywhere is what it is for."
+  },
+  {
+    "rule": "js/request-forgery",
+    "path": "testdata/fixtures/service-addresses/shop/server.js",
+    "reason": "used in tests",
+    "comment": "Used in tests: fixture input, indexed and never executed; the calls to another service by host and port, one with a route parameter in its path, are what the service address tests expect (ADR 0121)."
   }
 ]

@@ -75,10 +75,22 @@ func TestSearchText(t *testing.T) {
 		if out.LongLines != 1 || out.NotReached != 0 || out.Total != (TextCount{4, 3}) || out.ByCategory[TextProduction] != (TextCount{3, 2}) {
 			t.Errorf("counts %+v", out)
 		}
-		// No time: nothing is reported as searched.
+		// Little time: every file is counted, as searched or as not reached.
 		out, _ = searchLines(t, root, s, TextQuery{Pattern: "needle", Budget: time.Nanosecond})
-		if out.Searched != 0 || out.NotReached != out.PathFiles || out.PathFiles == 0 {
-			t.Errorf("without time %+v", out)
+		if out.Searched+out.NotReached != out.PathFiles || out.PathFiles == 0 {
+			t.Errorf("with little time %+v", out)
+		}
+		// No time: nothing is reported as searched. The limit is in the past,
+		// because a short one ends late where the clock is coarse (Windows).
+		pattern, err := compileText(TextQuery{Pattern: "needle"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		expired, cancel := context.WithDeadline(context.Background(), time.Now().Add(-time.Hour))
+		defer cancel()
+		files := []string{"package-lock.json", "services/orders/src/long.ts", "services/orders/src/wide.ts"}
+		if out, found, err := scanText(expired, root, files, pattern); err != nil || out.Searched != 0 || out.NotReached != len(files) || len(found) != 0 {
+			t.Errorf("without time %+v, found %v, error %v", out, found, err)
 		}
 		for _, q := range []TextQuery{{Pattern: " "}, {Pattern: "a\nb"}, {Pattern: "(?=x)", Regexp: true}, {Pattern: "x*", Regexp: true}, {Pattern: "a", Path: "/etc"}, {Pattern: "a", Path: `a\b`}, {Pattern: "a", Path: "[a"}, {Pattern: strings.Repeat("a", MaxTextPattern+1)}, {Pattern: "\xff"}} {
 			var pe *TextPatternError
