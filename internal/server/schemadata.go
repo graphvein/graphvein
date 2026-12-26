@@ -272,7 +272,7 @@ type setState struct {
 func deriveSetState(dialect *string, migrations []contract.Node, codes map[string]int) setState {
 	out := setState{notModeledReasons: []string{}, tableListReasons: []string{}}
 	record, known := setOpaqueRecord(migrations)
-	if dialect == nil || !modeledDialects[*dialect] {
+	if (dialect == nil || !modeledDialects[*dialect]) && !alembicSet(migrations) {
 		out.notModeledReasons = append(out.notModeledReasons, "dialect_unsupported")
 	}
 	if codes["schema_migration_order"] > 0 {
@@ -297,6 +297,9 @@ func deriveSetState(dialect *string, migrations []contract.Node, codes map[strin
 	if codes["schema_unsupported_config"] > 0 {
 		out.tableListReasons = append(out.tableListReasons, "unsupported_config")
 	}
+	if alembicListOpen(migrations) {
+		out.tableListReasons = append(out.tableListReasons, "unread_operations")
+	}
 	unsupported, unknownCounts := unsupportedStatements(migrations)
 	if unsupported || codes["schema_unsupported_statement"] > 0 {
 		out.tableListReasons = append(out.tableListReasons, "unsupported_statements")
@@ -310,6 +313,32 @@ func deriveSetState(dialect *string, migrations []contract.Node, codes map[strin
 		out.tableList = tableListMaybe
 	}
 	return out
+}
+
+// alembicSet reports an Alembic set (T101, ADR 0111): its dialect is
+// unknown, and its records claim only dialect-independent facts, so its
+// objects are modeled.
+func alembicSet(migrations []contract.Node) bool {
+	if len(migrations) == 0 {
+		return false
+	}
+	for _, m := range migrations {
+		if m.Attributes["tool"] != "alembic" {
+			return false
+		}
+	}
+	return true
+}
+
+// alembicListOpen reports an Alembic set some of whose operations were not
+// read and may create tables the list does not show (table_list_open).
+func alembicListOpen(migrations []contract.Node) bool {
+	for _, m := range migrations {
+		if list, ok := m.Attributes["table_list_open"].([]any); ok && len(list) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // unsupportedStatements reads the per-migration unsupported counts (T018b1
@@ -680,6 +709,9 @@ func buildSets(g schemaGraph) []schemaSet {
 			sort.Strings(s.Conflicts)
 			if len(gr.migrations) > 0 {
 				s.Platform = gr.migrations[0].Attributes["platform"]
+				if gr.migrations[0].Attributes["tool"] == "alembic" {
+					s.SetAssumptions = setAssumptions(gr.migrations[0].Attributes["assumptions"])
+				}
 			}
 			for _, f := range setFiles(gr.migrations) {
 				for _, d := range diagnosticsByFile[f] {

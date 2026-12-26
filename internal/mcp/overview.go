@@ -9,8 +9,9 @@ import (
 // overviewArgs are the overview tool's arguments.
 type overviewArgs struct {
 	Scope      string `json:"scope,omitempty" jsonschema:"production (default) or all: which components the architecture view counts"`
+	Detail     string `json:"detail,omitempty" jsonschema:"compact (default: a short line per component and link) or full (every field of the architecture, schema and precision views)"`
 	Repository string `json:"repository,omitempty" jsonschema:"project mode: the member (required when the project has several)"`
-	Limit      int    `json:"limit,omitempty" jsonschema:"components per page (default 50, at most 500)"`
+	Limit      int    `json:"limit,omitempty" jsonschema:"components per page (default: as many as fit a short answer, at most 50; at most 500)"`
 	Cursor     string `json:"cursor,omitempty" jsonschema:"next_cursor of a previous page"`
 	unknownsArgs
 }
@@ -31,8 +32,15 @@ func overviewTool(ctx context.Context, s *Server, in overviewArgs, e *Envelope) 
 		return err
 	}
 	scope := orDefault(in.Scope, "production")
+	detail, err := detailParam(in.Detail)
+	if err != nil {
+		return err
+	}
+	if detail == detailCompact && in.UnknownsLimit == 0 {
+		in.UnknownsLimit = shortUnknowns
+	}
 	tagRow("MC-2")
-	e.Request["scope"], e.Request["limit"], e.Request["cursor"] = scope, n, in.Cursor
+	e.Request["scope"], e.Request["detail"], e.Request["limit"], e.Request["cursor"] = scope, detail, n, in.Cursor
 	if err := e.unknownsPaging(in.unknownsArgs); err != nil {
 		return err
 	}
@@ -94,6 +102,21 @@ func overviewTool(ctx context.Context, s *Server, in overviewArgs, e *Envelope) 
 			if known, _ := m["known"].(bool); !known {
 				e.unknown("MC-28", "frameworks_not_read_unknown", "frameworks declared and not read: not known ("+orDefault(str(m["reason"]), "no reason given")+")", nil)
 			} else if list := listOf(m["frameworks"]); len(list) > 0 {
+				var declared, found []any
+				var words []string
+				for _, f := range list {
+					if fm, _ := f.(map[string]any); str(fm["evidence"]) == "code" {
+						found, words = append(found, f), append(words, codeWords(fm))
+					} else {
+						declared = append(declared, f)
+					}
+				}
+				if len(found) > 0 {
+					e.unknown("MC-28", "frameworks_not_read", foundNotRead(words, "Their routes and addresses"), found)
+				}
+				if list = declared; len(list) == 0 {
+					continue
+				}
 				e.unknown("MC-28", "frameworks_not_read", fmt.Sprintf("%d frameworks declared in manifests are not read: their routes, procedures, tables, CLI commands or MCP tools are not in this answer (declared only; this does not say they are used)", len(list)), list)
 			}
 		case "components":
@@ -102,6 +125,10 @@ func overviewTool(ctx context.Context, s *Server, in overviewArgs, e *Envelope) 
 			}
 		case "links":
 			summary[k] = linksSummary(e, val)
+		case "external_systems":
+			// Row CE9 of the architecture claims: the hosts outside the
+			// project its calls go to.
+			summary[k] = val
 		case "databases":
 			var dbs []any
 			for _, d := range listOf(val) {
@@ -180,6 +207,13 @@ func overviewTool(ctx context.Context, s *Server, in overviewArgs, e *Envelope) 
 	}
 	summary["schema"] = schemaOut
 	summary["precision"] = precisionSummary(e, prec)
+	if detail == detailCompact {
+		summary, components = shortOverview(e, summary, components)
+		if in.Limit == 0 {
+			n = fitting(components, offset, n, shortComponents)
+			e.Request["limit"] = n
+		}
+	}
 	e.Summary = summary
 	if components == nil {
 		components = []any{}
@@ -368,8 +402,9 @@ var (
 	}
 	cellKeys    = keySet("value", "state", "counts")
 	cellOmitted = map[string]string{
-		"source": "the fact behind each cell state: GET /api/v0/architecture (graphvein serve)",
-		"rows":   "the rows behind each cell state: GET /api/v0/architecture (graphvein serve)",
+		"source":     "the fact behind each cell state: GET /api/v0/architecture (graphvein serve)",
+		"rows":       "the rows behind each cell state: GET /api/v0/architecture (graphvein serve)",
+		"middleware": "the auth cell as a list: GET /api/v0/architecture (graphvein serve); value and counts say the same as text",
 	}
 	ruleKeys    = keySet("id", "kind", "scope", "label", "reason", "languages")
 	ruleOmitted = map[string]string{"marker": precisionHow, "match": precisionHow, "refusal": precisionHow, "evidence": precisionHow, "facts": ""}

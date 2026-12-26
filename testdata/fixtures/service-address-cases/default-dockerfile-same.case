@@ -1,0 +1,9 @@
+link shop/server.js:3 svc/user Dockerfile `shop/Dockerfile` sets for service `shop`
+-- shop/Dockerfile --
+FROM node:22
+ENV USER_URL=http://user:8080
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});

@@ -79,6 +79,10 @@ type Result struct {
 	// Vars are the template variables the matched route and its upstream
 	// use (rendered before the gateway starts, assumption SI-V20).
 	Vars []string
+	// Checks are the file and line of the login checks the request must
+	// pass on the matched route (row NG-19, assumption SI-V22).
+	Checks []string
+	checks []NginxCheck
 }
 
 func notRead(row, form string) Result {

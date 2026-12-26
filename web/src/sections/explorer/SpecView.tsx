@@ -6,6 +6,7 @@ import { Download } from "lucide-react";
 import { useState } from "react";
 
 import type { ExplorerClient, OpenApiDocument } from "@/api/openapi";
+import type { ServiceOwner } from "@/api/services";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApiRequest } from "@/hooks/useApiRequest";
@@ -13,19 +14,31 @@ import { formatTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 /** downloadName is the saved file's name. */
-export function downloadName(repository: string, format: "json" | "yaml"): string {
-  return `${repository.replace(/[^A-Za-z0-9._-]/g, "_")}-openapi.${format}`;
+export function downloadName(repository: string, format: "json" | "yaml" | "zip", service: ServiceOwner | null = null): string {
+  const safe = (s: string) => s.replace(/[^A-Za-z0-9._-]/g, "_");
+  // A folder whose service is not known never reads as a service's name.
+  const part = service === null ? "" : service.known ? `-${safe(service.label)}` : `-${service.folder === "." ? "root" : safe(service.folder)}.folder`;
+  return `${safe(repository)}${part}-openapi.${format}`;
 }
 
 /** saveDocument fetches the document in a format and hands it to the
  * browser as a download: the same bytes the server serves. */
-export async function saveDocument(client: ExplorerClient, repository: string, format: "json" | "yaml"): Promise<void> {
+export async function saveDocument(client: ExplorerClient, repository: string, format: "json" | "yaml", service: ServiceOwner | null = null): Promise<void> {
   const text = await client.text(format, {});
-  const blob = new Blob([text], { type: format === "json" ? "application/json" : "application/yaml" });
+  save(new Blob([text], { type: format === "json" ? "application/json" : "application/yaml" }), downloadName(repository, format, service));
+}
+
+/** saveArchive downloads one .zip with one document per service. */
+export async function saveArchive(client: ExplorerClient, repository: string, format: "json" | "yaml", service: string | null): Promise<void> {
+  if (client.archive === undefined) throw new Error("this server has no archive");
+  save(await client.archive(format, service), downloadName(repository, "zip"));
+}
+
+function save(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = downloadName(repository, format);
+  a.download = name;
   document.body.append(a);
   a.click();
   a.remove();
@@ -33,11 +46,14 @@ export async function saveDocument(client: ExplorerClient, repository: string, f
 }
 
 /** DownloadButtons offers the document as JSON and YAML. */
-export function DownloadButtons({ client, repository, compact }: { client: ExplorerClient; repository: string; compact?: boolean }) {
+export function DownloadButtons({ client, repository, compact, service = null, archive }: { client: ExplorerClient; repository: string; compact?: boolean; service?: ServiceOwner | null; /** One .zip with a file per service instead: of all (null) or of the folders a selector names. */ archive?: { service: string | null } }) {
+  const name = (format: "json" | "yaml") => (archive !== undefined ? `${downloadName(repository, "zip")}, a zip with one ${format.toUpperCase()} file per service` : downloadName(repository, format, service));
+  const label = (format: "JSON" | "YAML") => (archive !== undefined ? { "aria-label": `${format}: a zip with one file per service` } : {});
+  const zip = archive !== undefined && <span className="text-[11.5px] font-normal text-muted-foreground">zip</span>;
   const [error, setError] = useState<string | null>(null);
-  const save = (format: "json" | "yaml") => {
+  const start = (format: "json" | "yaml") => {
     setError(null);
-    saveDocument(client, repository, format).catch((err: unknown) => {
+    (archive !== undefined ? saveArchive(client, repository, format, archive.service) : saveDocument(client, repository, format, service)).catch((err: unknown) => {
       setError(err instanceof Error ? err.message : String(err));
     });
   };
@@ -48,23 +64,27 @@ export function DownloadButtons({ client, repository, compact }: { client: Explo
         size="sm"
         variant="outline"
         onClick={() => {
-          save("json");
+          start("json");
         }}
-        title={`save ${downloadName(repository, "json")}`}
+        title={`save ${name("json")}`}
+        {...label("JSON")}
       >
         <Download aria-hidden="true" />
         JSON
+        {zip}
       </Button>
       <Button
         size="sm"
         variant="outline"
         onClick={() => {
-          save("yaml");
+          start("yaml");
         }}
-        title={`save ${downloadName(repository, "yaml")}`}
+        title={`save ${name("yaml")}`}
+        {...label("YAML")}
       >
         <Download aria-hidden="true" />
         YAML
+        {zip}
       </Button>
       {error !== null && (
         <span role="alert" className="text-[12px] text-unmatched">
@@ -87,6 +107,7 @@ function Count({ n, text, dashed }: { n: number; text: string; dashed?: boolean 
 /** SpecView is the Spec tab. */
 export function SpecView({ doc, client, reloadKey }: { doc: OpenApiDocument; client: ExplorerClient; reloadKey: string }) {
   const [format, setFormat] = useState<"yaml" | "json">("yaml");
+  const service = doc.service ?? null;
   const text = useApiRequest(JSON.stringify(["openapi-text", format, reloadKey]), (signal) => client.text(format, { signal }));
   const c = doc.counts;
   return (
@@ -109,7 +130,7 @@ export function SpecView({ doc, client, reloadKey }: { doc: OpenApiDocument; cli
               </button>
             ))}
           </div>
-          <span className="font-mono text-[11.5px] text-muted-foreground">GET /api/v0/openapi?format={format}</span>
+          <span className="font-mono text-[11.5px] text-muted-foreground">GET /api/v0/openapi?format={format}{service !== null ? `&service=${service.key}` : ""}</span>
         </div>
         {text.state.kind === "ok" ? (
           <CodeBlock text={text.state.data} />
@@ -130,7 +151,7 @@ export function SpecView({ doc, client, reloadKey }: { doc: OpenApiDocument; cli
         <div className="flex flex-wrap gap-1.5">
           <Count n={c.operations} text="operations" />
           <Count n={c.path_keys} text="paths" />
-          <Count n={c.with_shape} text="with a stored shape" />
+          <Count n={c.with_shape} text="with request details" />
           {c.unresolved > 0 && <Count n={c.unresolved} text="unknown path part" dashed />}
           {c.conflicts > 0 && <Count n={c.conflicts} text="conflicts" dashed />}
           {c.unrepresentable > 0 && <Count n={c.unrepresentable} text="not expressible" dashed />}
@@ -142,9 +163,9 @@ export function SpecView({ doc, client, reloadKey }: { doc: OpenApiDocument; cli
         </p>
         <div className="grid gap-1.5">
           <span className="text-[12.5px] font-medium">Download OpenAPI</span>
-          <DownloadButtons client={client} repository={doc.repository} compact />
+          <DownloadButtons client={client} repository={doc.repository} service={service} compact />
         </div>
-        <p className="text-[11.5px] text-muted-foreground">The same bytes as graphvein openapi and GET /api/v0/openapi.</p>
+        <p className="text-[11.5px] text-muted-foreground">The same bytes as graphvein openapi{service !== null ? ` --service ${service.key}` : ""} and GET /api/v0/openapi{service !== null ? `?service=${service.key}` : ""}.</p>
       </aside>
     </div>
   );

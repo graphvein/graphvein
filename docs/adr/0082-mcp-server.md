@@ -317,7 +317,7 @@ Accepted after gate 1 (CI run 45612588023: changes and postgres green; postgres 
 
 ## Revision 2 (2026-12-20): documentation scope, unresolved file filter, frameworks not read (T124)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 From the v0.4.1 head-to-head and QA:
 
@@ -339,7 +339,7 @@ From the v0.4.1 head-to-head and QA:
 
 ### Review fixes for Revision 2 (2026-12-20, T124)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 - MC-46: a node classified as documentation by its file is not
   documentation when the index holds production evidence for its folder

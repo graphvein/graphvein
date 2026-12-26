@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"path"
 	"sort"
 	"strconv"
 
@@ -38,6 +39,7 @@ var notReadRows = []notReadRow{
 	{"FN-S6", "TestNotReadServerView"},
 	{"FN-S7", "TestNotReadComponentReason"},
 	{"FN-S8", "TestNotReadServerReadInPart"},
+	{"FN-S9", "TestNotReadServerCode"},
 	{"FN-SD", "TestNotReadServerItems"},
 }
 
@@ -86,7 +88,17 @@ type archNotReadFramework struct {
 	Packages      []string `json:"packages"`
 	Manifests     []string `json:"manifests"`
 	ManifestCount int      `json:"manifest_count"`
+	// Evidence is "code" for what the files themselves show (servlets, JSP
+	// pages; row FN-S9): Files are the first of them, FileCount their
+	// number and Folders the folders that hold them. No manifest is named.
+	Evidence  string   `json:"evidence,omitempty"`
+	Files     []string `json:"files,omitempty"`
+	FileCount int      `json:"file_count,omitempty"`
+	Folders   []string `json:"folders,omitempty"`
 }
+
+// maxNotReadFiles bounds the files an item lists (row FN-S9).
+const maxNotReadFiles = 20
 
 // notReadKnown is row FN-S1: whether the latest run proves the pass ran.
 func notReadKnown(last *lastRun) (bool, string) {
@@ -149,7 +161,7 @@ func readNotRead(rd *reader, last *lastRun, rules testscope.Rules, scope string)
 	for i, a := range notread.Areas {
 		area[a] = i
 	}
-	type key struct{ framework, area string }
+	type key struct{ framework, area, evidence string }
 	groups := map[key]*archNotReadFramework{}
 	for file, id := range files {
 		n, ok := nodes[id]
@@ -157,13 +169,19 @@ func readNotRead(rd *reader, last *lastRun, rules testscope.Rules, scope string)
 			continue
 		}
 		for _, e := range notReadEntries(n.Attributes[notread.Attribute]) {
-			k := key{e.Framework, e.Area}
+			k := key{e.Framework, e.Area, e.Evidence}
 			g := groups[k]
 			if g == nil {
-				g = &archNotReadFramework{Framework: e.Framework, Area: e.Area}
+				g = &archNotReadFramework{Framework: e.Framework, Area: e.Area, Manifests: []string{}, Evidence: e.Evidence}
 				groups[k] = g
 			}
 			g.Packages = appendDistinct(g.Packages, e.Package)
+			if e.Evidence == notread.EvidenceCode {
+				if n := len(g.Files); n == 0 || g.Files[n-1] != file {
+					g.Files = append(g.Files, file)
+				}
+				continue
+			}
 			g.Manifests = appendDistinct(g.Manifests, file)
 		}
 	}
@@ -180,6 +198,16 @@ func readNotRead(rd *reader, last *lastRun, rules testscope.Rules, scope string)
 		sort.Strings(g.Packages)
 		sort.Strings(g.Manifests)
 		g.ManifestCount = len(g.Manifests)
+		sort.Strings(g.Files)
+		g.FileCount = len(g.Files)
+		folders := map[string]bool{}
+		for _, f := range g.Files {
+			folders[path.Dir(f)] = true
+		}
+		g.Folders = sortedKeys(folders)
+		if len(g.Files) > maxNotReadFiles {
+			g.Files = g.Files[:maxNotReadFiles]
+		}
 		out.Frameworks = append(out.Frameworks, *g)
 	}
 	sort.Slice(out.Frameworks, func(i, j int) bool {
@@ -232,14 +260,15 @@ func notReadEntries(v any) []notread.Entry {
 		pkg, _ := m["package"].(string)
 		fw, _ := m["framework"].(string)
 		ar, _ := m["area"].(string)
+		evidence, _ := m["evidence"].(string)
 		known := false
 		for _, a := range notread.Areas {
 			known = known || a == ar
 		}
-		if pkg == "" || fw == "" || !known {
+		if pkg == "" || fw == "" || !known || evidence != "" && evidence != notread.EvidenceCode {
 			continue
 		}
-		out = append(out, notread.Entry{Package: pkg, Framework: fw, Area: ar})
+		out = append(out, notread.Entry{Package: pkg, Framework: fw, Area: ar, Evidence: evidence})
 	}
 	return out
 }

@@ -2,6 +2,7 @@ package typescript
 
 import (
 	"math"
+	"regexp"
 	"strconv"
 	"strings"
 	"unicode/utf16"
@@ -9,6 +10,9 @@ import (
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
 )
+
+// arrayHole matches an array literal with a missing element.
+var arrayHole = regexp.MustCompile(`^\[\s*,|,\s*,`)
 
 // URL syntax is separate from route syntax so broader client evaluation cannot
 // accidentally expand the route-pattern or factory contract.
@@ -30,9 +34,19 @@ func (m *exprMemo) buildURL(n *parse.Node) facts.RouteExpr {
 			}
 		}
 		e.SetParts(parts)
+		if n.Kind == "array" && arrayHole.MatchString(n.Text) {
+			e.SetInvalid(true)
+		}
 	case "identifier", "property_identifier":
 		e.Name = n.Text
 	case "parenthesized_expression", "as_expression", "satisfies_expression", "non_null_expression", "type_assertion":
+		for _, c := range n.Children {
+			if !strings.Contains(c.Kind, "type") && c.Kind != "comment" {
+				return m.url(c)
+			}
+		}
+	case "instantiation_expression":
+		// `fetcher<T>` is the function fetcher (row SK-2).
 		for _, c := range n.Children {
 			if !strings.Contains(c.Kind, "type") && c.Kind != "comment" {
 				return m.url(c)
@@ -49,7 +63,15 @@ func (m *exprMemo) buildURL(n *parse.Node) facts.RouteExpr {
 		if strings.HasPrefix(n.Text, "-") || strings.HasPrefix(n.Text, "+") {
 			e.SetOperator(n.Text[:1])
 			e.SetParts([]facts.RouteExpr{m.url(n.Fields["argument"])})
+		} else if strings.HasPrefix(n.Text, "!") {
+			// Read by the conditions of rows HP-6 and HP-7 only.
+			e.SetOperator("!")
+			e.SetParts([]facts.RouteExpr{m.url(n.Fields["argument"])})
 		}
+	case "arrow_function":
+		// Row SJ-1: `(part) => encodeURIComponent(part)` applies the named
+		// function.
+		e.Name = appliedFunction(n)
 	case "string":
 		e.Kind = "literal"
 		if text, ok := jsString(n.Text); ok {
@@ -90,7 +112,10 @@ func (m *exprMemo) buildURL(n *parse.Node) facts.RouteExpr {
 		e.SetOperator(text(n.Fields["operator"]))
 		if e.Operator() == "" {
 			for _, token := range n.Tokens {
-				if token == "+" || token == "??" || token == "||" {
+				// Row UB-3 decides conditions over `&&` and the equality
+				// operators; no other reader keeps their operands.
+				switch token {
+				case "+", "??", "||", "&&", "===", "!==", "==", "!=":
 					e.SetOperator(token)
 				}
 			}
@@ -500,3 +525,27 @@ func eligibleURLStatements(body []facts.URLStatement) bool {
 	}
 	return true
 }
+
+// appliedFunction is the name F of an arrow function `(x) => F(x)` with F
+// one of encodeURIComponent and String, "" for any other.
+func appliedFunction(n *parse.Node) string {
+	p, body := n.Fields["parameter"], unwrapTransparent(n.Fields["body"])
+	if ps := n.Fields["parameters"]; ps != nil && len(ps.Children) == 1 {
+		p = ps.Children[0]
+		if p.Kind == "required_parameter" && p.Fields["value"] == nil {
+			p = p.Fields["pattern"]
+		}
+	}
+	if p == nil || p.Kind != "identifier" || body == nil || body.Kind != "call_expression" {
+		return ""
+	}
+	callee, args := body.Fields["function"], body.Fields["arguments"]
+	if callee == nil || callee.Kind != "identifier" || callee.Text != "encodeURIComponent" && callee.Text != "String" || args == nil || len(args.Children) != 1 || args.Children[0].Text != p.Text {
+		return ""
+	}
+	return callee.Text
+}
+
+// URLExpression is the client URL syntax of an expression, for readers that
+// look at a tree at link time.
+func URLExpression(n *parse.Node) facts.RouteExpr { return urlExpr(n) }

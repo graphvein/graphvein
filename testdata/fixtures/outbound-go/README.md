@@ -27,6 +27,6 @@ clients (OB-GO)"). The golden is `../outbound-go.golden.json`
 
 Planted values (`hunter2-planted`, `s3cr3t-planted`, `pa55-planted`, the
 `Webhook` token) must never appear in a record: the user information of a URL
-and the token segment of a webhook URL (`Webhook`, SEC-4 on a path
-segment) are stored as `{redacted}`; the default of a secret-looking
+is dropped and the token segment of a webhook URL (`Webhook`, SEC-4 on a
+path segment) is stored as `{redacted}`; the default of a secret-looking
 variable and a default with credentials are withheld.

@@ -1,0 +1,7 @@
+[
+  "documents_route: api_operation:docs/shop.json#GET%20%2Fmetrics -\u003e route:server.js#ANY%20%2Fmetrics",
+  "documents_route: api_operation:docs/shop.json#GET%20%2Forders -\u003e route:server.js#GET%20%2Forders",
+  "openapi_coverage: docs/shop.json: OpenAPI coverage: 2 operations; linked=2, ambiguous=0, unmatched=0, test_only=0, unresolved=0",
+  "openapi_coverage: engine/openapi.json: OpenAPI coverage: 3 operations; linked=0, ambiguous=0, unmatched=3, test_only=0, unresolved=0",
+  "openapi_coverage: partner/openapi.json: OpenAPI coverage: 2 operations; linked=0, ambiguous=0, unmatched=1, test_only=1, unresolved=0"
+]

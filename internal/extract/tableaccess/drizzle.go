@@ -1,6 +1,7 @@
 package tableaccess
 
 import (
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -429,12 +430,22 @@ type chainLink struct {
 // callChain splits `r.m1(...).m2(...)` into its receiver r and its method
 // calls in source order.
 func callChain(e facts.RouteExpr) (facts.RouteExpr, []chainLink) {
-	var links []chainLink
+	links := make([]chainLink, 0, chainLength(&e))
 	for e.Kind == "call_expression" && e.Object != nil && e.Object.Kind == "member_expression" && e.Object.Object != nil {
-		links = append([]chainLink{{name: e.Object.Name, args: e.Args, call: e}}, links...)
+		links = append(links, chainLink{name: e.Object.Name, args: e.Args, call: e})
 		e = *e.Object.Object
 	}
+	slices.Reverse(links)
 	return e, links
+}
+
+// chainLength is the number of method calls callChain gives.
+func chainLength(e *facts.RouteExpr) int {
+	n := 0
+	for ; e.Kind == "call_expression" && e.Object != nil && e.Object.Kind == "member_expression" && e.Object.Object != nil; e = e.Object.Object {
+		n++
+	}
+	return n
 }
 
 // selectMethods start a select builder (CT-Z1).
@@ -527,10 +538,7 @@ type drizzleFile struct {
 // every call of a chain starts where the chain starts.
 type chainKey struct{ offset, links int }
 
-func keyOf(e facts.RouteExpr) chainKey {
-	_, links := callChain(e)
-	return chainKey{e.Offset, len(links)}
-}
+func keyOf(e facts.RouteExpr) chainKey { return chainKey{e.Offset, chainLength(&e)} }
 
 // linkDrizzleFile reads a file's calls against the Drizzle groups of its
 // package. Executions holding no site are row D's statement_not_traced

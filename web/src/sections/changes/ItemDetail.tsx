@@ -171,7 +171,7 @@ function ChangeTab({ item, onOpen }: { item: ChangeItem; onOpen: (id: string) =>
       </div>
       {item.change === "unknown_now" && (
         <Banner tone="warn" testId="unknown-now">
-          <b>Unknown now.</b> The head side could not read {item.after?.file ?? item.before?.file ?? "the file"} (a knowledge gap): the fact may still exist. It is not removed.
+          <b>Can't be read any more.</b> The newer index couldn't read {item.after?.file ?? item.before?.file ?? "the file"} (a knowledge gap): the fact may still exist. It is not removed.
         </Banner>
       )}
       {item.change === "known_now" && (

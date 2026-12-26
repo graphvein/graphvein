@@ -8,6 +8,27 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "calls/builds/caller.go",
+      "message": "5 calls could not be resolved without a type checker (external=1, unknown=4)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "calls/builds/off.go",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "calls/scopes.go",
+      "message": "7 calls could not be resolved without a type checker (external=0, unknown=7)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "go_structure_unread",
       "file": "cgotest/x_test.go",
       "message": "1 Go declarations or imports are outside the structural claim contract and claim nothing (undecided_package_import=1)",
@@ -186,6 +207,592 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "calls/builds/also_windows_amd64.go",
+          "span": {
+            "end_column": 21,
+            "end_line": 3,
+            "start_column": 14,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/builds/also_windows_amd64.go#init",
+      "target": "function:calls/builds/on_windows.go#mask",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/gen.go",
+          "span": {
+            "end_column": 24,
+            "end_line": 7,
+            "start_column": 14,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/builds/gen.go#main",
+      "target": "function:calls/dep/dep.go#Load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/on_windows.go",
+          "span": {
+            "end_column": 8,
+            "end_line": 19,
+            "start_column": 1,
+            "start_line": 19
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/builds/on_windows.go#OnWindows",
+      "target": "function:calls/builds/on_windows.go#mask",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/on_windows.go",
+          "span": {
+            "end_column": 14,
+            "end_line": 20,
+            "start_column": 5,
+            "start_line": 20
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/builds/on_windows.go#OnWindows",
+      "target": "function:calls/builds/on_windows.go#max",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/on_windows.go",
+          "span": {
+            "end_column": 13,
+            "end_line": 23,
+            "start_column": 1,
+            "start_line": 23
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/builds/on_windows.go#OnWindows",
+      "target": "function:calls/builds/same.go#sameSystem",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/on_windows.go",
+          "span": {
+            "end_column": 10,
+            "end_line": 21,
+            "start_column": 1,
+            "start_line": 21
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/builds/on_windows.go#OnWindows",
+      "target": "method:calls/builds/on_windows.go#Holder.Close",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/on_windows.go",
+          "span": {
+            "end_column": 10,
+            "end_line": 22,
+            "start_column": 1,
+            "start_line": 22
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/builds/on_windows.go#OnWindows",
+      "target": "method:calls/builds/on_windows.go#Plain.Close",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/tagged.go",
+          "span": {
+            "end_column": 7,
+            "end_line": 8,
+            "start_column": 1,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/builds/tagged.go#Tagged",
+      "target": "function:calls/builds/on_windows.go#only",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/tagged.go",
+          "span": {
+            "end_column": 10,
+            "end_line": 9,
+            "start_column": 1,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/builds/tagged.go#Tagged",
+      "target": "method:calls/builds/on_windows.go#Plain.Close",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 15,
+            "end_line": 50,
+            "start_column": 9,
+            "start_line": 50
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#After",
+      "target": "function:calls/scopes.go#newB",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 8,
+            "end_line": 55,
+            "start_column": 1,
+            "start_line": 55
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#After",
+      "target": "method:calls/scopes.go#A.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 9,
+            "end_line": 51,
+            "start_column": 2,
+            "start_line": 51
+          }
+        },
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 9,
+            "end_line": 53,
+            "start_column": 2,
+            "start_line": 53
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#After",
+      "target": "method:calls/scopes.go#B.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 13,
+            "end_line": 43,
+            "start_column": 7,
+            "start_line": 43
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#Before",
+      "target": "function:calls/scopes.go#newB",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 9,
+            "end_line": 42,
+            "start_column": 2,
+            "start_line": 42
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#Before",
+      "target": "method:calls/scopes.go#A.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 9,
+            "end_line": 44,
+            "start_column": 2,
+            "start_line": 44
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#Before",
+      "target": "method:calls/scopes.go#B.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 16,
+            "end_line": 75,
+            "start_column": 10,
+            "start_line": 75
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#For",
+      "target": "function:calls/scopes.go#newB",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 9,
+            "end_line": 76,
+            "start_column": 2,
+            "start_line": 76
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#For",
+      "target": "method:calls/scopes.go#B.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 26,
+            "end_line": 144,
+            "start_column": 16,
+            "start_line": 144
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#Import",
+      "target": "function:calls/dep/dep.go#Load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 8,
+            "end_line": 105,
+            "start_column": 1,
+            "start_line": 105
+          }
+        },
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 8,
+            "end_line": 107,
+            "start_column": 1,
+            "start_line": 107
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#InnerAfter",
+      "target": "method:calls/scopes.go#A.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 20,
+            "end_line": 153,
+            "start_column": 15,
+            "start_line": 153
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#Plain",
+      "target": "function:calls/scopes.go#run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 9,
+            "end_line": 69,
+            "start_column": 2,
+            "start_line": 69
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#Range",
+      "target": "method:calls/scopes.go#B.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 9,
+            "end_line": 85,
+            "start_column": 2,
+            "start_line": 85
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#Receive",
+      "target": "method:calls/scopes.go#B.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 11,
+            "end_line": 148,
+            "start_column": 1,
+            "start_line": 148
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#Result",
+      "target": "method:calls/dep/dep.go#Store.Load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 9,
+            "end_line": 62,
+            "start_column": 2,
+            "start_line": 62
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#Switch",
+      "target": "method:calls/scopes.go#B.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 9,
+            "end_line": 114,
+            "start_column": 2,
+            "start_line": 114
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#Twice",
+      "target": "method:calls/scopes.go#A.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 9,
+            "end_line": 118,
+            "start_column": 2,
+            "start_line": 118
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/scopes.go#Twice",
+      "target": "method:calls/scopes.go#B.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 8,
+            "end_line": 27,
+            "start_column": 1,
+            "start_line": 27
+          }
+        },
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 8,
+            "end_line": 28,
+            "start_column": 1,
+            "start_line": 28
+          }
+        },
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 8,
+            "end_line": 30,
+            "start_column": 1,
+            "start_line": 30
+          }
+        },
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 8,
+            "end_line": 32,
+            "start_column": 1,
+            "start_line": 32
+          }
+        },
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 9,
+            "end_line": 34,
+            "start_column": 2,
+            "start_line": 34
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "method:calls/scopes.go#A.Stated",
+      "target": "method:calls/scopes.go#A.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 8,
+            "end_line": 29,
+            "start_column": 1,
+            "start_line": 29
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "method:calls/scopes.go#A.Stated",
+      "target": "method:calls/scopes.go#Box.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "_hidden/h.go",
           "span": {
             "end_column": 11,
@@ -332,6 +939,1032 @@
       "provenance": "fact",
       "source": "file:binduse/u.go#binduse%2Fu.go",
       "target": "function:binduse/u.go#U",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/also_windows_amd64.go",
+          "span": {
+            "end_column": 23,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/also_windows_amd64.go#calls%2Fbuilds%2Falso_windows_amd64.go",
+      "target": "function:calls/builds/also_windows_amd64.go#init",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/caller.go",
+          "span": {
+            "end_column": 39,
+            "end_line": 24,
+            "start_column": 0,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/caller.go#calls%2Fbuilds%2Fcaller.go",
+      "target": "function:calls/builds/caller.go#Builtin",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/caller.go",
+          "span": {
+            "end_column": 27,
+            "end_line": 30,
+            "start_column": 0,
+            "start_line": 30
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/caller.go#calls%2Fbuilds%2Fcaller.go",
+      "target": "function:calls/builds/caller.go#Kind",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/caller.go",
+          "span": {
+            "end_column": 37,
+            "end_line": 27,
+            "start_column": 0,
+            "start_line": 27
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/caller.go#calls%2Fbuilds%2Fcaller.go",
+      "target": "function:calls/builds/caller.go#Promoted",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/caller.go",
+          "span": {
+            "end_column": 24,
+            "end_line": 18,
+            "start_column": 0,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/caller.go#calls%2Fbuilds%2Fcaller.go",
+      "target": "function:calls/builds/caller.go#Umask",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/caller.go",
+          "span": {
+            "end_column": 35,
+            "end_line": 21,
+            "start_column": 0,
+            "start_line": 21
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/caller.go#calls%2Fbuilds%2Fcaller.go",
+      "target": "function:calls/builds/caller.go#Variant",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/caller.go",
+          "span": {
+            "end_column": 22,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/caller.go#calls%2Fbuilds%2Fcaller.go",
+      "target": "method:calls/builds/caller.go#base.Close",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/caller.go",
+          "span": {
+            "end_column": 26,
+            "end_line": 15,
+            "start_column": 5,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/caller.go#calls%2Fbuilds%2Fcaller.go",
+      "target": "struct:calls/builds/caller.go#Holder",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/caller.go",
+          "span": {
+            "end_column": 26,
+            "end_line": 12,
+            "start_column": 5,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/caller.go#calls%2Fbuilds%2Fcaller.go",
+      "target": "struct:calls/builds/caller.go#Plain",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/caller.go",
+          "span": {
+            "end_column": 18,
+            "end_line": 7,
+            "start_column": 5,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/caller.go#calls%2Fbuilds%2Fcaller.go",
+      "target": "struct:calls/builds/caller.go#base",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/gen.go",
+          "span": {
+            "end_column": 26,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/gen.go#calls%2Fbuilds%2Fgen.go",
+      "target": "function:calls/builds/gen.go#main",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/off.go",
+          "span": {
+            "end_column": 22,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/off.go#calls%2Fbuilds%2Foff.go",
+      "target": "function:calls/builds/off.go#Off",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/off.go",
+          "span": {
+            "end_column": 13,
+            "end_line": 7,
+            "start_column": 5,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/off.go#calls%2Fbuilds%2Foff.go",
+      "target": "type:calls/builds/off.go#kind",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/on_windows.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 24,
+            "start_column": 0,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/on_windows.go#calls%2Fbuilds%2Fon_windows.go",
+      "target": "function:calls/builds/on_windows.go#OnWindows",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/on_windows.go",
+          "span": {
+            "end_column": 33,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/on_windows.go#calls%2Fbuilds%2Fon_windows.go",
+      "target": "function:calls/builds/on_windows.go#kind",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/on_windows.go",
+          "span": {
+            "end_column": 31,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/on_windows.go#calls%2Fbuilds%2Fon_windows.go",
+      "target": "function:calls/builds/on_windows.go#mask",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/on_windows.go",
+          "span": {
+            "end_column": 39,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/on_windows.go#calls%2Fbuilds%2Fon_windows.go",
+      "target": "function:calls/builds/on_windows.go#max",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/on_windows.go",
+          "span": {
+            "end_column": 14,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/on_windows.go#calls%2Fbuilds%2Fon_windows.go",
+      "target": "function:calls/builds/on_windows.go#only",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/on_windows.go",
+          "span": {
+            "end_column": 24,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/on_windows.go#calls%2Fbuilds%2Fon_windows.go",
+      "target": "method:calls/builds/on_windows.go#Holder.Close",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/on_windows.go",
+          "span": {
+            "end_column": 23,
+            "end_line": 13,
+            "start_column": 0,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/on_windows.go#calls%2Fbuilds%2Fon_windows.go",
+      "target": "method:calls/builds/on_windows.go#Plain.Close",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/same.go",
+          "span": {
+            "end_column": 20,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/same.go#calls%2Fbuilds%2Fsame.go",
+      "target": "function:calls/builds/same.go#sameSystem",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/tagged.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/builds/tagged.go#calls%2Fbuilds%2Ftagged.go",
+      "target": "function:calls/builds/tagged.go#Tagged",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/dep/dep.go",
+          "span": {
+            "end_column": 14,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/dep/dep.go#calls%2Fdep%2Fdep.go",
+      "target": "function:calls/dep/dep.go#Load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/dep/dep.go",
+          "span": {
+            "end_column": 22,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/dep/dep.go#calls%2Fdep%2Fdep.go",
+      "target": "method:calls/dep/dep.go#Store.Load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/dep/dep.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 8,
+            "start_column": 5,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/dep/dep.go#calls%2Fdep%2Fdep.go",
+      "target": "struct:calls/dep/dep.go#Store",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 56,
+            "start_column": 0,
+            "start_line": 49
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#After",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 46,
+            "start_column": 0,
+            "start_line": 40
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#Before",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 133,
+            "start_column": 0,
+            "start_line": 130
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#Converted",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 79,
+            "start_column": 0,
+            "start_line": 74
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#For",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 28,
+            "end_line": 144,
+            "start_column": 0,
+            "start_line": 144
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#Import",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 100,
+            "start_column": 0,
+            "start_line": 96
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#Inner",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 108,
+            "start_column": 0,
+            "start_line": 103
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#InnerAfter",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 127,
+            "start_column": 0,
+            "start_line": 123
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#Named",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 37,
+            "end_line": 90,
+            "start_column": 0,
+            "start_line": 90
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#Param",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 22,
+            "end_line": 153,
+            "start_column": 0,
+            "start_line": 153
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#Plain",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 71,
+            "start_column": 0,
+            "start_line": 67
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#Range",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 87,
+            "start_column": 0,
+            "start_line": 82
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#Receive",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 141,
+            "start_column": 0,
+            "start_line": 136
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#Received",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 150,
+            "start_column": 0,
+            "start_line": 147
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#Result",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 64,
+            "start_column": 0,
+            "start_line": 59
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#Switch",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 120,
+            "start_column": 0,
+            "start_line": 111
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#Twice",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 28,
+            "end_line": 21,
+            "start_column": 0,
+            "start_line": 21
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#newB",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 13,
+            "end_line": 23,
+            "start_column": 0,
+            "start_line": 23
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "function:calls/scopes.go#run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 30,
+            "end_line": 15,
+            "start_column": 5,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "interface:calls/scopes.go#Runner",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 17,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "method:calls/scopes.go#A.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 37,
+            "start_column": 0,
+            "start_line": 26
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "method:calls/scopes.go#A.Stated",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 17,
+            "end_line": 13,
+            "start_column": 0,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "method:calls/scopes.go#B.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 53,
+            "end_line": 93,
+            "start_column": 0,
+            "start_line": 93
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "method:calls/scopes.go#Box.Method",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 22,
+            "end_line": 19,
+            "start_column": 0,
+            "start_line": 19
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "method:calls/scopes.go#Box.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 15,
+            "end_line": 7,
+            "start_column": 5,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "struct:calls/scopes.go#A",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 15,
+            "end_line": 11,
+            "start_column": 5,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "struct:calls/scopes.go#B",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 29,
+            "end_line": 17,
+            "start_column": 5,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "struct:calls/scopes.go#Box",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/variants/v.go",
+          "span": {
+            "end_column": 23,
+            "end_line": 6,
+            "start_column": 4,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/variants/v.go#calls%2Fvariants%2Fv.go",
+      "target": "variable:calls/variants/v.go#Mask",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/variants/v_windows.go",
+          "span": {
+            "end_column": 17,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/variants/v_windows.go#calls%2Fvariants%2Fv_windows.go",
+      "target": "function:calls/variants/v_windows.go#Mask",
       "type": "edge"
     },
     {
@@ -1563,6 +3196,82 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "calls/builds/caller.go",
+          "span": {
+            "end_column": 46,
+            "end_line": 5,
+            "start_column": 7,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:calls/builds/caller.go#calls%2Fbuilds%2Fcaller.go",
+      "target": "file:calls/variants/v.go#calls%2Fvariants%2Fv.go",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/caller.go",
+          "span": {
+            "end_column": 46,
+            "end_line": 5,
+            "start_column": 7,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:calls/builds/caller.go#calls%2Fbuilds%2Fcaller.go",
+      "target": "file:calls/variants/v_windows.go#calls%2Fvariants%2Fv_windows.go",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/builds/gen.go",
+          "span": {
+            "end_column": 41,
+            "end_line": 5,
+            "start_column": 7,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:calls/builds/gen.go#calls%2Fbuilds%2Fgen.go",
+      "target": "file:calls/dep/dep.go#calls%2Fdep%2Fdep.go",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/scopes.go",
+          "span": {
+            "end_column": 41,
+            "end_line": 5,
+            "start_column": 7,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:calls/scopes.go#calls%2Fscopes.go",
+      "target": "file:calls/dep/dep.go#calls%2Fdep%2Fdep.go",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "cgotest/c_test.go",
           "span": {
             "end_column": 10,
@@ -2697,7 +4406,7 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
-      "content_hash": "sha256:427c149082daec9307a7d60d0bdf9b1ff6caf6677b3a8c9930effde55cc6763d",
+      "content_hash": "sha256:f25ddb57986307b4d4a7906a13c82dd2b8f912f94ae05b384b607793a0ea98a3",
       "file": "README.md",
       "identity": "file:README.md#README.md",
       "kind": "file",
@@ -2706,7 +4415,7 @@
       "qualified_name": "README.md",
       "span": {
         "end_column": 0,
-        "end_line": 78,
+        "end_line": 80,
         "start_column": 0,
         "start_line": 1
       },
@@ -2949,6 +4658,371 @@
       "span": {
         "end_column": 0,
         "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:1bf60df98090262b406d9a3183a2e9d3e65b05a029e5f7858b6d42f6e0f04641",
+      "file": "calls/builds/also_windows_amd64.go",
+      "identity": "file:calls/builds/also_windows_amd64.go#calls%2Fbuilds%2Falso_windows_amd64.go",
+      "kind": "file",
+      "level": 3,
+      "name": "also_windows_amd64.go",
+      "qualified_name": "calls/builds/also_windows_amd64.go",
+      "span": {
+        "end_column": 0,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 4,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:calls/builds/caller.go#Umask",
+            "name": "mask",
+            "span": {
+              "end_column": 22,
+              "end_line": 18,
+              "start_column": 15,
+              "start_line": 18
+            }
+          },
+          {
+            "caller": "function:calls/builds/caller.go#Variant",
+            "name": "Mask",
+            "span": {
+              "end_column": 33,
+              "end_line": 21,
+              "start_column": 17,
+              "start_line": 21
+            }
+          },
+          {
+            "caller": "function:calls/builds/caller.go#Promoted",
+            "name": "Close",
+            "span": {
+              "end_column": 35,
+              "end_line": 27,
+              "start_column": 26,
+              "start_line": 27
+            }
+          },
+          {
+            "caller": "function:calls/builds/caller.go#Kind",
+            "name": "kind",
+            "span": {
+              "end_column": 25,
+              "end_line": 30,
+              "start_column": 18,
+              "start_line": 30
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:59fe479c883e461af2eb5255b1c7170e02562b2f035dbc91340a5c7a2525de3b",
+      "file": "calls/builds/caller.go",
+      "identity": "file:calls/builds/caller.go#calls%2Fbuilds%2Fcaller.go",
+      "kind": "file",
+      "level": 3,
+      "name": "caller.go",
+      "qualified_name": "calls/builds/caller.go",
+      "span": {
+        "end_column": 0,
+        "end_line": 31,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:9712fe667af4f38b743eec2982ff8b2790204d41b63916505c846d7280fd8634",
+      "file": "calls/builds/gen.go",
+      "identity": "file:calls/builds/gen.go#calls%2Fbuilds%2Fgen.go",
+      "kind": "file",
+      "level": 3,
+      "name": "gen.go",
+      "qualified_name": "calls/builds/gen.go",
+      "span": {
+        "end_column": 0,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:calls/builds/off.go#Off",
+            "name": "mask",
+            "span": {
+              "end_column": 20,
+              "end_line": 10,
+              "start_column": 13,
+              "start_line": 10
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:0c4c451f74c544983e36714af612990fb21506b54e8d397366409ada2e7aa748",
+      "file": "calls/builds/off.go",
+      "identity": "file:calls/builds/off.go#calls%2Fbuilds%2Foff.go",
+      "kind": "file",
+      "level": 3,
+      "name": "off.go",
+      "qualified_name": "calls/builds/off.go",
+      "span": {
+        "end_column": 0,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:e7d2f167627cb8fe651959197e723536677675bd54fdc655cb3bbaf111b3e3ad",
+      "file": "calls/builds/on_windows.go",
+      "identity": "file:calls/builds/on_windows.go#calls%2Fbuilds%2Fon_windows.go",
+      "kind": "file",
+      "level": 3,
+      "name": "on_windows.go",
+      "qualified_name": "calls/builds/on_windows.go",
+      "span": {
+        "end_column": 0,
+        "end_line": 25,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:cce7450a823e4a4e4b025b62eebb0feabf37eb1f30936d0459032e7cdbee21cc",
+      "file": "calls/builds/same.go",
+      "identity": "file:calls/builds/same.go#calls%2Fbuilds%2Fsame.go",
+      "kind": "file",
+      "level": 3,
+      "name": "same.go",
+      "qualified_name": "calls/builds/same.go",
+      "span": {
+        "end_column": 0,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:eb16fa341a3521e6647616660740cf6c3b2cfc897b1509914d01a9729df4ec88",
+      "file": "calls/builds/tagged.go",
+      "identity": "file:calls/builds/tagged.go#calls%2Fbuilds%2Ftagged.go",
+      "kind": "file",
+      "level": 3,
+      "name": "tagged.go",
+      "qualified_name": "calls/builds/tagged.go",
+      "span": {
+        "end_column": 0,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:4ec37bc301d0babadc02821b46a04f77bdaa13c919c5f9ff1319bcbc67977df1",
+      "file": "calls/dep/dep.go",
+      "identity": "file:calls/dep/dep.go#calls%2Fdep%2Fdep.go",
+      "kind": "file",
+      "level": 3,
+      "name": "dep.go",
+      "qualified_name": "calls/dep/dep.go",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 7,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:calls/scopes.go#Param",
+            "name": "Run",
+            "span": {
+              "end_column": 35,
+              "end_line": 90,
+              "start_column": 28,
+              "start_line": 90
+            }
+          },
+          {
+            "caller": "method:calls/scopes.go#Box.Method",
+            "name": "Run",
+            "span": {
+              "end_column": 51,
+              "end_line": 93,
+              "start_column": 30,
+              "start_line": 93
+            }
+          },
+          {
+            "caller": "method:calls/scopes.go#Box.Method",
+            "name": "any",
+            "span": {
+              "end_column": 36,
+              "end_line": 93,
+              "start_column": 30,
+              "start_line": 93
+            }
+          },
+          {
+            "caller": "function:calls/scopes.go#Inner",
+            "name": "Run",
+            "span": {
+              "end_column": 8,
+              "end_line": 99,
+              "start_column": 1,
+              "start_line": 99
+            }
+          },
+          {
+            "caller": "function:calls/scopes.go#Named",
+            "name": "run",
+            "span": {
+              "end_column": 6,
+              "end_line": 125,
+              "start_column": 1,
+              "start_line": 125
+            }
+          },
+          {
+            "caller": "function:calls/scopes.go#Converted",
+            "name": "run",
+            "span": {
+              "end_column": 14,
+              "end_line": 132,
+              "start_column": 8,
+              "start_line": 132
+            }
+          },
+          {
+            "caller": "function:calls/scopes.go#Received",
+            "name": "run",
+            "span": {
+              "end_column": 7,
+              "end_line": 139,
+              "start_column": 2,
+              "start_line": 139
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:72df18f6ab5007b99ae65f60e9377af565a49f91b148eeb600df1e5617726257",
+      "file": "calls/scopes.go",
+      "identity": "file:calls/scopes.go#calls%2Fscopes.go",
+      "kind": "file",
+      "level": 3,
+      "name": "scopes.go",
+      "qualified_name": "calls/scopes.go",
+      "span": {
+        "end_column": 0,
+        "end_line": 154,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:4ec624fa041c6258f96faa9cc47431e45d76cfbfb4b25a171b0b1e7155d797cb",
+      "file": "calls/variants/v.go",
+      "identity": "file:calls/variants/v.go#calls%2Fvariants%2Fv.go",
+      "kind": "file",
+      "level": 3,
+      "name": "v.go",
+      "qualified_name": "calls/variants/v.go",
+      "span": {
+        "end_column": 0,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:eb663de7aaad1535a5a1aaad3992a4a54f3c0ca4c0a842898a1348e8e422d3ba",
+      "file": "calls/variants/v_windows.go",
+      "identity": "file:calls/variants/v_windows.go#calls%2Fvariants%2Fv_windows.go",
+      "kind": "file",
+      "level": 3,
+      "name": "v_windows.go",
+      "qualified_name": "calls/variants/v_windows.go",
+      "span": {
+        "end_column": 0,
+        "end_line": 5,
         "start_column": 0,
         "start_line": 1
       },
@@ -4335,6 +6409,601 @@
     },
     {
       "attributes": {},
+      "content_hash": "sha256:f4f9c0ff1e8384994d2ab6dc7940a150540458b6b00b9642a4cc8e5186fe3969",
+      "file": "calls/builds/also_windows_amd64.go",
+      "identity": "function:calls/builds/also_windows_amd64.go#init",
+      "kind": "function",
+      "level": 4,
+      "name": "init",
+      "qualified_name": "init",
+      "span": {
+        "end_column": 23,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:65f7b5f6b26256349de2ddb92e3f4aa31900c7ec592791445e28c451998f939b",
+      "file": "calls/builds/caller.go",
+      "identity": "function:calls/builds/caller.go#Builtin",
+      "kind": "function",
+      "level": 4,
+      "name": "Builtin",
+      "qualified_name": "Builtin",
+      "span": {
+        "end_column": 39,
+        "end_line": 24,
+        "start_column": 0,
+        "start_line": 24
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:733d428cc6ea8385adaeec75854010d6def4d7e002c5526561d300e4ea7bedfa",
+      "file": "calls/builds/caller.go",
+      "identity": "function:calls/builds/caller.go#Kind",
+      "kind": "function",
+      "level": 4,
+      "name": "Kind",
+      "qualified_name": "Kind",
+      "span": {
+        "end_column": 27,
+        "end_line": 30,
+        "start_column": 0,
+        "start_line": 30
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:0fa422318d688541078c4594dca4e29a9f2865570a8749520718d8a91cba5ea9",
+      "file": "calls/builds/caller.go",
+      "identity": "function:calls/builds/caller.go#Promoted",
+      "kind": "function",
+      "level": 4,
+      "name": "Promoted",
+      "qualified_name": "Promoted",
+      "span": {
+        "end_column": 37,
+        "end_line": 27,
+        "start_column": 0,
+        "start_line": 27
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:44d598a721e38baa1d32ffb1f9e6167581acdc22fd23a164eb7e8a84c6a66ead",
+      "file": "calls/builds/caller.go",
+      "identity": "function:calls/builds/caller.go#Umask",
+      "kind": "function",
+      "level": 4,
+      "name": "Umask",
+      "qualified_name": "Umask",
+      "span": {
+        "end_column": 24,
+        "end_line": 18,
+        "start_column": 0,
+        "start_line": 18
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:9c49d0e93c091bffa30a7136dfdc78bdc72e34760430c8eb2229ee5bb6152069",
+      "file": "calls/builds/caller.go",
+      "identity": "function:calls/builds/caller.go#Variant",
+      "kind": "function",
+      "level": 4,
+      "name": "Variant",
+      "qualified_name": "Variant",
+      "span": {
+        "end_column": 35,
+        "end_line": 21,
+        "start_column": 0,
+        "start_line": 21
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:3318f0aeab8f5c7debd46ce88bd69a57a75705f8b6ac108be8fcc5bb9c5b2032",
+      "file": "calls/builds/gen.go",
+      "identity": "function:calls/builds/gen.go#main",
+      "kind": "function",
+      "level": 4,
+      "name": "main",
+      "qualified_name": "main",
+      "span": {
+        "end_column": 26,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:5f965dadc65e2635003173fdc6623eada4ee5ed4d758b6b073f920b69cb11d3e",
+      "file": "calls/builds/off.go",
+      "identity": "function:calls/builds/off.go#Off",
+      "kind": "function",
+      "level": 4,
+      "name": "Off",
+      "qualified_name": "Off",
+      "span": {
+        "end_column": 22,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 10
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:3699dd7d99dd940265dadb60c9e79b458a5e3a5715b75bad2da1992c3e84338c",
+      "file": "calls/builds/on_windows.go",
+      "identity": "function:calls/builds/on_windows.go#OnWindows",
+      "kind": "function",
+      "level": 4,
+      "name": "OnWindows",
+      "qualified_name": "OnWindows",
+      "span": {
+        "end_column": 1,
+        "end_line": 24,
+        "start_column": 0,
+        "start_line": 18
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:97d04fcdda1ddb1b42e8557f929b5e24d6fb702eb2440b8a44221eb93be8dd06",
+      "file": "calls/builds/on_windows.go",
+      "identity": "function:calls/builds/on_windows.go#kind",
+      "kind": "function",
+      "level": 4,
+      "name": "kind",
+      "qualified_name": "kind",
+      "span": {
+        "end_column": 33,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:2daafda025a8f459e152ad1106efa3be20e227a3cc613805420bc9f901f6cadc",
+      "file": "calls/builds/on_windows.go",
+      "identity": "function:calls/builds/on_windows.go#mask",
+      "kind": "function",
+      "level": 4,
+      "name": "mask",
+      "qualified_name": "mask",
+      "span": {
+        "end_column": 31,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:c2aaef85d89a18c7e5c2e0c694248b608ed63e60ad963ea34cdbcbb2ee45e2cc",
+      "file": "calls/builds/on_windows.go",
+      "identity": "function:calls/builds/on_windows.go#max",
+      "kind": "function",
+      "level": 4,
+      "name": "max",
+      "qualified_name": "max",
+      "span": {
+        "end_column": 39,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:56ff3ade20eaeb193ef8fcb52ec665654d0c3829bdf3419d1a4007cc49ada7f0",
+      "file": "calls/builds/on_windows.go",
+      "identity": "function:calls/builds/on_windows.go#only",
+      "kind": "function",
+      "level": 4,
+      "name": "only",
+      "qualified_name": "only",
+      "span": {
+        "end_column": 14,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:8b693d180a8cbac96d9dae6edaafbb3ce83206abc1a60e7faf23413e59751281",
+      "file": "calls/builds/same.go",
+      "identity": "function:calls/builds/same.go#sameSystem",
+      "kind": "function",
+      "level": 4,
+      "name": "sameSystem",
+      "qualified_name": "sameSystem",
+      "span": {
+        "end_column": 20,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:e1a6283f8b135400d1148fe7a12f5cb0e02e046889d24708916451650b73d4a5",
+      "file": "calls/builds/tagged.go",
+      "identity": "function:calls/builds/tagged.go#Tagged",
+      "kind": "function",
+      "level": 4,
+      "name": "Tagged",
+      "qualified_name": "Tagged",
+      "span": {
+        "end_column": 1,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:36220bda0894fe5718bf3817464918ea02a27db16c43a2d365f7e1ef1dea5b91",
+      "file": "calls/dep/dep.go",
+      "identity": "function:calls/dep/dep.go#Load",
+      "kind": "function",
+      "level": 4,
+      "name": "Load",
+      "qualified_name": "Load",
+      "span": {
+        "end_column": 14,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:045f3ff619d3189b3fca2bf944d0d4b1bb3558f00bffaab6f03308f7e2c92dc4",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#After",
+      "kind": "function",
+      "level": 4,
+      "name": "After",
+      "qualified_name": "After",
+      "span": {
+        "end_column": 1,
+        "end_line": 56,
+        "start_column": 0,
+        "start_line": 49
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:50a583c8e02867b4ac352b300a7e2710e04cce978e9597ef0e610b21b41ba748",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#Before",
+      "kind": "function",
+      "level": 4,
+      "name": "Before",
+      "qualified_name": "Before",
+      "span": {
+        "end_column": 1,
+        "end_line": 46,
+        "start_column": 0,
+        "start_line": 40
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:0f176922795c88ad95b99aa33f540ac6fed1b72f4e380f123c72ded080eb235f",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#Converted",
+      "kind": "function",
+      "level": 4,
+      "name": "Converted",
+      "qualified_name": "Converted",
+      "span": {
+        "end_column": 1,
+        "end_line": 133,
+        "start_column": 0,
+        "start_line": 130
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:cf12d88f136e3b12c2b88d6529c173dc3cee434ffdb51acc31aaafe2a2fe52fb",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#For",
+      "kind": "function",
+      "level": 4,
+      "name": "For",
+      "qualified_name": "For",
+      "span": {
+        "end_column": 1,
+        "end_line": 79,
+        "start_column": 0,
+        "start_line": 74
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:7872572010462ad29fd9f9a25bd10e6e2eaab1c78506adc23a3eb58dea888087",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#Import",
+      "kind": "function",
+      "level": 4,
+      "name": "Import",
+      "qualified_name": "Import",
+      "span": {
+        "end_column": 28,
+        "end_line": 144,
+        "start_column": 0,
+        "start_line": 144
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:cb13e5f100ecef4fb50773bc9774ea15a653af471244a6a09af0347cf23d1918",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#Inner",
+      "kind": "function",
+      "level": 4,
+      "name": "Inner",
+      "qualified_name": "Inner",
+      "span": {
+        "end_column": 1,
+        "end_line": 100,
+        "start_column": 0,
+        "start_line": 96
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:7b18425575fc5cb6024556a73d928771c080d3629e6cd6920cf90d9a80c0ad43",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#InnerAfter",
+      "kind": "function",
+      "level": 4,
+      "name": "InnerAfter",
+      "qualified_name": "InnerAfter",
+      "span": {
+        "end_column": 1,
+        "end_line": 108,
+        "start_column": 0,
+        "start_line": 103
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:08c4c20b64f76614a21db9e6c9b4d19aaecba99d6e2c7ab83c48613b5c62e547",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#Named",
+      "kind": "function",
+      "level": 4,
+      "name": "Named",
+      "qualified_name": "Named",
+      "span": {
+        "end_column": 1,
+        "end_line": 127,
+        "start_column": 0,
+        "start_line": 123
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:61cd2c8e4f95a5a82cf566b4482e1bcae81d1c7f3287ab97c3a21fbd745fc96d",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#Param",
+      "kind": "function",
+      "level": 4,
+      "name": "Param",
+      "qualified_name": "Param",
+      "span": {
+        "end_column": 37,
+        "end_line": 90,
+        "start_column": 0,
+        "start_line": 90
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:d16fd1d6f42598d439f93e3acd45512e32d103bc44cd501e71c1a09d6581d47c",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#Plain",
+      "kind": "function",
+      "level": 4,
+      "name": "Plain",
+      "qualified_name": "Plain",
+      "span": {
+        "end_column": 22,
+        "end_line": 153,
+        "start_column": 0,
+        "start_line": 153
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:1eeadc168c6408fed8da0ab789eed6290bdde80dc3bc618da73622d42ab0647e",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#Range",
+      "kind": "function",
+      "level": 4,
+      "name": "Range",
+      "qualified_name": "Range",
+      "span": {
+        "end_column": 1,
+        "end_line": 71,
+        "start_column": 0,
+        "start_line": 67
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:bda1ad3953c4a6fe0b252d44d05f0f027058fc06bf62fa00b1d36b0dbc2433f9",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#Receive",
+      "kind": "function",
+      "level": 4,
+      "name": "Receive",
+      "qualified_name": "Receive",
+      "span": {
+        "end_column": 1,
+        "end_line": 87,
+        "start_column": 0,
+        "start_line": 82
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:c06cfe04d53b32506623bc739b5a5ca3b0096b74bc86ea1a9477f33e23add576",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#Received",
+      "kind": "function",
+      "level": 4,
+      "name": "Received",
+      "qualified_name": "Received",
+      "span": {
+        "end_column": 1,
+        "end_line": 141,
+        "start_column": 0,
+        "start_line": 136
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:7abee3e6c9344766906f7aba28a38c5ae516787ce19b83b1bf94fc73a4f96018",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#Result",
+      "kind": "function",
+      "level": 4,
+      "name": "Result",
+      "qualified_name": "Result",
+      "span": {
+        "end_column": 1,
+        "end_line": 150,
+        "start_column": 0,
+        "start_line": 147
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:e6431c245b6ebe646f5ba28d7cb1dac5213b1c6f9437f66a62901411ac6a1ee0",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#Switch",
+      "kind": "function",
+      "level": 4,
+      "name": "Switch",
+      "qualified_name": "Switch",
+      "span": {
+        "end_column": 1,
+        "end_line": 64,
+        "start_column": 0,
+        "start_line": 59
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:91b7e2a5b1302d24876983dfe6163421a5208397ec2dba24cd7ab880908305ba",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#Twice",
+      "kind": "function",
+      "level": 4,
+      "name": "Twice",
+      "qualified_name": "Twice",
+      "span": {
+        "end_column": 1,
+        "end_line": 120,
+        "start_column": 0,
+        "start_line": 111
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:21dfda06dbe53a2b8b543c5fa641f55f0f5a80b13f749460eaf225c569e903dc",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#newB",
+      "kind": "function",
+      "level": 4,
+      "name": "newB",
+      "qualified_name": "newB",
+      "span": {
+        "end_column": 28,
+        "end_line": 21,
+        "start_column": 0,
+        "start_line": 21
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:996c2a91122e78ce242d4cb4e7082ca35f1e6dea503374331407b93f1c0e3bb1",
+      "file": "calls/scopes.go",
+      "identity": "function:calls/scopes.go#run",
+      "kind": "function",
+      "level": 4,
+      "name": "run",
+      "qualified_name": "run",
+      "span": {
+        "end_column": 13,
+        "end_line": 23,
+        "start_column": 0,
+        "start_line": 23
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:cde18c5a1197918c32951d3ec4ec2136f0edea26043ed110eb9e6dd182456c51",
+      "file": "calls/variants/v_windows.go",
+      "identity": "function:calls/variants/v_windows.go#Mask",
+      "kind": "function",
+      "level": 4,
+      "name": "Mask",
+      "qualified_name": "Mask",
+      "span": {
+        "end_column": 17,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
       "content_hash": "sha256:b6bf845ced4ee734064121fe977dc8b4e92c0f7cea2e162fba9a9f43da26e751",
       "file": "cgotest/a.go",
       "identity": "function:cgotest/a.go#A",
@@ -5032,6 +7701,23 @@
     },
     {
       "attributes": {},
+      "content_hash": "sha256:15a7222897d6d675a17c3b9bcb789312555fbddb428f0b3aa19db6ba9a55db34",
+      "file": "calls/scopes.go",
+      "identity": "interface:calls/scopes.go#Runner",
+      "kind": "interface",
+      "level": 4,
+      "name": "Runner",
+      "qualified_name": "Runner",
+      "span": {
+        "end_column": 30,
+        "end_line": 15,
+        "start_column": 5,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
       "content_hash": "sha256:29f4107c4ef2cb3b468b6f3c3b6c848ccd170b4c83b975498abad396577a9ce5",
       "file": "lib/lib.go",
       "identity": "interface:lib/lib.go#I",
@@ -5044,6 +7730,159 @@
         "end_line": 20,
         "start_column": 1,
         "start_line": 20
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:fb3bf4516a7667e066521fd957efecedd4d3cff3c5241f98bec65d1de4c6aed1",
+      "file": "calls/builds/caller.go",
+      "identity": "method:calls/builds/caller.go#base.Close",
+      "kind": "method",
+      "level": 4,
+      "name": "Close",
+      "qualified_name": "base.Close",
+      "span": {
+        "end_column": 22,
+        "end_line": 9,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:27db379181fdbd24f2dfafc609cd7635ea5e0c4e5628946340755ded74412e1b",
+      "file": "calls/builds/on_windows.go",
+      "identity": "method:calls/builds/on_windows.go#Holder.Close",
+      "kind": "method",
+      "level": 4,
+      "name": "Close",
+      "qualified_name": "Holder.Close",
+      "span": {
+        "end_column": 24,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 10
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:c1c3c510738a3f919c419d0f8fd636df206a7a9855b757fc365e59a4b8b9702a",
+      "file": "calls/builds/on_windows.go",
+      "identity": "method:calls/builds/on_windows.go#Plain.Close",
+      "kind": "method",
+      "level": 4,
+      "name": "Close",
+      "qualified_name": "Plain.Close",
+      "span": {
+        "end_column": 23,
+        "end_line": 13,
+        "start_column": 0,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:32839491f1eb9595308a3ff49468353cc10c3bf435156275dd0cbf95060294d0",
+      "file": "calls/dep/dep.go",
+      "identity": "method:calls/dep/dep.go#Store.Load",
+      "kind": "method",
+      "level": 4,
+      "name": "Load",
+      "qualified_name": "Store.Load",
+      "span": {
+        "end_column": 22,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:ce0099657a70a6e50c90d8a6505cf759a5ae09aa8427987f25dde3f0365d371c",
+      "file": "calls/scopes.go",
+      "identity": "method:calls/scopes.go#A.Run",
+      "kind": "method",
+      "level": 4,
+      "name": "Run",
+      "qualified_name": "A.Run",
+      "span": {
+        "end_column": 17,
+        "end_line": 9,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:037caba6fb0db913b5069191298090517e7fedf510ba925c651ea60e22b1dfb1",
+      "file": "calls/scopes.go",
+      "identity": "method:calls/scopes.go#A.Stated",
+      "kind": "method",
+      "level": 4,
+      "name": "Stated",
+      "qualified_name": "A.Stated",
+      "span": {
+        "end_column": 1,
+        "end_line": 37,
+        "start_column": 0,
+        "start_line": 26
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:09fb618bfdba82cc0a9a85ca3a45aefa870f8d08b89925e542bcb34626c9eb7e",
+      "file": "calls/scopes.go",
+      "identity": "method:calls/scopes.go#B.Run",
+      "kind": "method",
+      "level": 4,
+      "name": "Run",
+      "qualified_name": "B.Run",
+      "span": {
+        "end_column": 17,
+        "end_line": 13,
+        "start_column": 0,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:302fce53391d3cbee530c4f8dcc2ac68b0646c0d55a51210f18a712a147a9832",
+      "file": "calls/scopes.go",
+      "identity": "method:calls/scopes.go#Box.Method",
+      "kind": "method",
+      "level": 4,
+      "name": "Method",
+      "qualified_name": "Box.Method",
+      "span": {
+        "end_column": 53,
+        "end_line": 93,
+        "start_column": 0,
+        "start_line": 93
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:deafa1d3fa8236b75ea1b5a99d0936a889a53500d47ab2e958e8f45e31a0727b",
+      "file": "calls/scopes.go",
+      "identity": "method:calls/scopes.go#Box.Run",
+      "kind": "method",
+      "level": 4,
+      "name": "Run",
+      "qualified_name": "Box.Run",
+      "span": {
+        "end_column": 22,
+        "end_line": 19,
+        "start_column": 0,
+        "start_line": 19
       },
       "type": "node"
     },
@@ -5160,6 +7999,7 @@
         "ecosystem": "go",
         "main_files": [
           "bind/a_gen.go",
+          "calls/builds/gen.go",
           "lib/gen.go",
           "prog/main.go"
         ],
@@ -5199,6 +8039,125 @@
         "end_line": 4,
         "start_column": 0,
         "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:89f1d358cc1a8c9651e6707e5560fb019ba0fd71ce77d9382ef7db58935da410",
+      "file": "calls/builds/caller.go",
+      "identity": "struct:calls/builds/caller.go#Holder",
+      "kind": "struct",
+      "level": 4,
+      "name": "Holder",
+      "qualified_name": "Holder",
+      "span": {
+        "end_column": 26,
+        "end_line": 15,
+        "start_column": 5,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:62523dd98373d087c7a5178c3d7b45dc1bda9064fa5404b9f841b4cb000e1e81",
+      "file": "calls/builds/caller.go",
+      "identity": "struct:calls/builds/caller.go#Plain",
+      "kind": "struct",
+      "level": 4,
+      "name": "Plain",
+      "qualified_name": "Plain",
+      "span": {
+        "end_column": 26,
+        "end_line": 12,
+        "start_column": 5,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:7c2a8549083f52415acd8cca1bf7855e5b649c12d399b8621e600d675360e207",
+      "file": "calls/builds/caller.go",
+      "identity": "struct:calls/builds/caller.go#base",
+      "kind": "struct",
+      "level": 4,
+      "name": "base",
+      "qualified_name": "base",
+      "span": {
+        "end_column": 18,
+        "end_line": 7,
+        "start_column": 5,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:181383f4193bcb5177a17aae320d9ff23700b4b5572f2410044c94eec9932c3a",
+      "file": "calls/dep/dep.go",
+      "identity": "struct:calls/dep/dep.go#Store",
+      "kind": "struct",
+      "level": 4,
+      "name": "Store",
+      "qualified_name": "Store",
+      "span": {
+        "end_column": 19,
+        "end_line": 8,
+        "start_column": 5,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:933e89a00a07f9e88a67cc9f47898daa6dd592f1ebb16fcff7ec5fadc61e0511",
+      "file": "calls/scopes.go",
+      "identity": "struct:calls/scopes.go#A",
+      "kind": "struct",
+      "level": 4,
+      "name": "A",
+      "qualified_name": "A",
+      "span": {
+        "end_column": 15,
+        "end_line": 7,
+        "start_column": 5,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:220b1167a54cfc2a731dce4c6a10b719a5f94db852b24ee4625dea4193a7481c",
+      "file": "calls/scopes.go",
+      "identity": "struct:calls/scopes.go#B",
+      "kind": "struct",
+      "level": 4,
+      "name": "B",
+      "qualified_name": "B",
+      "span": {
+        "end_column": 15,
+        "end_line": 11,
+        "start_column": 5,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:06587f304ed66ea4f3194d3ff2bbbf3de199432895dabdf4fc3f0c6ddb4dd7d6",
+      "file": "calls/scopes.go",
+      "identity": "struct:calls/scopes.go#Box",
+      "kind": "struct",
+      "level": 4,
+      "name": "Box",
+      "qualified_name": "Box",
+      "span": {
+        "end_column": 29,
+        "end_line": 17,
+        "start_column": 5,
+        "start_line": 17
       },
       "type": "node"
     },
@@ -5289,6 +8248,23 @@
     },
     {
       "attributes": {},
+      "content_hash": "sha256:cef61ced738ef53b706f8cbc92edd2a80d5dfd7d95aec1aef05ef133359c4122",
+      "file": "calls/builds/off.go",
+      "identity": "type:calls/builds/off.go#kind",
+      "kind": "type",
+      "level": 4,
+      "name": "kind",
+      "qualified_name": "kind",
+      "span": {
+        "end_column": 13,
+        "end_line": 7,
+        "start_column": 5,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
       "content_hash": "sha256:4210b188a029ba1192a769fb3a9db1cc899569bcd62b3c267417bc98158102e4",
       "file": "lib/lib.go",
       "identity": "type:lib/lib.go#N",
@@ -5335,6 +8311,25 @@
         "end_line": 25,
         "start_column": 5,
         "start_line": 25
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:f5acf11d994f563920a2e7f9be5d173f380550b6d2dba0c72749bee47e71816d",
+      "file": "calls/variants/v.go",
+      "identity": "variable:calls/variants/v.go#Mask",
+      "kind": "variable",
+      "level": 4,
+      "name": "Mask",
+      "qualified_name": "Mask",
+      "span": {
+        "end_column": 23,
+        "end_line": 6,
+        "start_column": 4,
+        "start_line": 6
       },
       "type": "node"
     },

@@ -132,8 +132,11 @@ func qmExpected() map[string]qmWant {
 		"poll.ts:14": {row: "QM-5", method: "GET", status: "wrapper"},
 		"poll.ts:19": linked("QM-5", "GET", "/t087/events/:id", 0.9),
 		"poll.ts:21": linked("QM-5", "GET", "/t087/events/:id", 0.9),
-		"poll.ts:24": dynamic("QM-D"),
-		"poll.ts:27": dynamic("QM-D"),
+		// Read by the handed path rows (HP-1): the path is the caller's.
+		"poll.ts:24": {row: "QM-D", method: "GET", status: "wrapper"},
+		"poll.ts:27": {row: "QM-D", method: "GET", status: "wrapper"},
+		"poll.ts:30": linked("QM-D", "GET", "/t087/items/x", 0.9),
+		"poll.ts:31": linked("QM-D", "GET", "/t087/items", 0.9),
 		// A parameter after a literal prefix is a resource path: the
 		// request stays, its invocation gives no call (as before).
 		"poll.ts:34": linked("QM-D", "GET", "/t087/projects/:id", 0.9),

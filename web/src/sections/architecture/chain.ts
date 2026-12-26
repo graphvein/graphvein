@@ -286,10 +286,10 @@ export function buildChainMap(base: MapModel, v: ChainView): { model: MapModel; 
   }
   const focusNodes = new Set<string>();
   for (const n of nodes) if (n.type === "container" || n.type === "member" || n.type === "fold") focusNodes.add(n.id);
-  return { model: { nodes, edges, hidden: base.hidden, cards: base.cards }, focus: { nodes: focusNodes, edges: focusEdges } };
+  return { model: { nodes, edges, hidden: base.hidden, cards: base.cards, ...(base.large === true ? { large: true } : {}) }, focus: { nodes: focusNodes, edges: focusEdges } };
 }
 
-const UNKNOWN = { value: "?", state: "unknown", source: "unknown: a chain edge carries no cells", rows: [], counts: null };
+const UNKNOWN = { value: "?", state: "unknown", source: "unknown: a chain edge carries no cells", rows: [], counts: null, middleware: null };
 const EMPTY_CELLS = { protocol: UNKNOWN, auth: UNKNOWN, tls: UNKNOWN };
 
 /** flowTarget is the endpoint the Flow tab opens for a chain: the start

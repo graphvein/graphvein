@@ -185,7 +185,7 @@ func TestProjectServerGoldens(t *testing.T) {
 			t.Fatalf("project callers of the backend route: %+v", detail.Project)
 		}
 		for _, c := range append(detail.Project.Callers, detail.Project.Operations...) {
-			if c.Repository != "frontend" || c.Assumption != defaultAssume || c.Provenance != "inferred" || c.Stale || c.Node == nil {
+			if c.Repository != "frontend" || c.Assumption != openBaseAssume(c.Kind) || c.Provenance != "inferred" || c.Stale || c.Node == nil {
 				t.Errorf("project link: %+v", c)
 			}
 		}
@@ -605,4 +605,13 @@ func TestProjectPossibleCallers(t *testing.T) {
 			t.Errorf("possible caller = %+v", pc)
 		}
 	})
+}
+
+// openBaseAssume is the assumption of the fixture's project links: a call's
+// also says that its base address has no path.
+func openBaseAssume(kind string) string {
+	if kind == "calls_route" {
+		return defaultAssume + "; VITE_API holds no path"
+	}
+	return defaultAssume
 }

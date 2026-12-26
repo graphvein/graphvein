@@ -110,6 +110,9 @@ type tsFile struct {
 
 // tsPass is the TypeScript entry pass over one index.
 type tsPass struct {
+	// tree lists the commands of the program emitProgram emits up to
+	// commandLimit.
+	tree      *commandTree[*tsObj]
 	in        Input
 	b         *Builder
 	files     map[string]*tsFile

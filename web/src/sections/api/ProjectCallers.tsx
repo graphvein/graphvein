@@ -2,8 +2,8 @@
 // calls and OpenAPI operations of other project members the stored link
 // pass linked to this route, and the calls it left ambiguous with this
 // route among the candidates. Precision rules:
-// - every link shows its repository, the assumption it rests on and its
-//   provenance in the label table's words ("Inferred across
+// - every link shows its repository, a marker with the assumption it rests
+//   on (said once above the list) and its provenance in the label table's words ("Inferred across
 //   repositories", technical "inferred 0.7");
 // - a stale link stays listed, marked stale with its reasons;
 // - an ambiguous call is never shown as a caller: it is listed apart as
@@ -17,9 +17,11 @@
 
 import type { IdeStatus } from "@/api/endpoints";
 import type { PossibleCaller, ProjectEndpoint, ProjectLink } from "@/api/project";
+import { AssumptionLine } from "@/components/Assumptions";
 import { MarkerLegend, MarkerSlots, type LegendItem } from "@/components/markers/Markers";
 import { ProjectLinkChip, provTier, useProjectLinkLabel, useProjectLinkText } from "@/components/precision/ProvChip";
 import { RepoBadge, StaleLinkChip } from "@/components/RepoBadge";
+import { assumptionTitle, projectAssumption, type Assumption } from "@/lib/assumptions";
 import { countWords, markerColumns, type MarkerHit, type MarkerKind } from "@/lib/markers";
 import { cn } from "@/lib/utils";
 import { WrongFactFlag } from "@/components/WrongFactFlag";
@@ -44,48 +46,45 @@ export interface RouteRef {
 }
 
 /** Shared says what every link of one list has in common (T117 A',
- * developer decision 2026-12-13): the same inferred tier and number, the
- * same assumption. A shared fact leaves the rows' chip or paragraph for a
- * marker, and the list's legend states it once; links that differ keep
- * them on every row. */
+ * developer decision 2026-12-13): the same inferred tier and number. It
+ * leaves the rows' chip for a marker, and the list's legend states it
+ * once; links that differ keep the chip on every row. The assumptions are
+ * always said once above the list, with a marker on each row. */
 export interface Shared {
   tier: boolean;
-  assumption: boolean;
 }
 
+/** linkAssumptions are the assumptions of a list of links, each once. */
+function linkAssumptions(links: readonly ProjectLink[]): Assumption[] {
+  return [...new Set(links.map((l) => l.assumption))].filter((t) => t !== "").map(projectAssumption);
+}
 /** sharedOf compares the links of a list of two or more. */
 export function sharedOf(links: readonly ProjectLink[]): Shared {
   const first = links[0];
-  if (links.length < 2 || first === undefined) return { tier: false, assumption: false };
+  if (links.length < 2 || first === undefined) return { tier: false };
   return {
     tier: provTier(first.provenance) === "inferred" && links.every((l) => l.kind === first.kind && l.provenance === first.provenance && l.confidence === first.confidence),
-    assumption: links.every((l) => l.assumption === first.assumption),
   };
 }
 
 /** linkKinds are the marker kinds a link's row carries. */
 function linkKinds(shared: Shared): MarkerKind[] {
-  return markerColumns([[...(shared.tier ? [{ kind: "inferred_link" as const }] : []), ...(shared.assumption ? [{ kind: "assumption" as const }] : [])]]);
+  return markerColumns([[...(shared.tier ? [{ kind: "inferred_link" as const }] : []), { kind: "assumption" as const }]]);
 }
 
-/** LinksLegend states what every link of the list shares: the tier chip
- * itself ("all 3" then the chip, so the label is still the shared chip,
- * T041) and the assumption's text. */
+/** LinksLegend states the tier every link of the list shares, as the chip
+ * itself ("all 3" then the chip, T041), and the assumptions. */
 function LinksLegend({ links, shared }: { links: readonly ProjectLink[]; shared: Shared }) {
   const first = links[0];
-  if (first === undefined || (!shared.tier && !shared.assumption)) return null;
+  if (first === undefined) return null;
   const all = countWords(links.length, links.length, true);
-  const items: LegendItem[] = [];
-  if (shared.tier) items.push({ kind: "inferred_link", count: all, text: `${all} ${String(links.length)}`, extra: <ProjectLinkChip link={first} testId="project-legend-chip" /> });
-  if (shared.assumption)
-    items.push({
-      kind: "assumption",
-      count: all,
-      text: `${all} ${String(links.length)} rest on one assumption:`,
-      title: `Said once: every link below rests on this assumption. ${first.assumption}`,
-      extra: <span className="min-w-0 italic" data-testid="project-legend-assumption">{first.assumption}</span>,
-    });
-  return <MarkerLegend items={items} className="items-baseline" />;
+  const items: LegendItem[] = shared.tier ? [{ kind: "inferred_link", count: all, text: `${all} ${String(links.length)}`, extra: <ProjectLinkChip link={first} testId="project-legend-chip" /> }] : [];
+  return (
+    <>
+      <AssumptionLine place="project" items={links.map((l) => [l.assumption])} all={linkAssumptions(links)} noun={{ one: "link", many: "links" }} />
+      <MarkerLegend items={items} className="items-baseline" />
+    </>
+  );
 }
 
 function LinkRow({ l, what, route, shared }: { l: ProjectLink; what: string; route?: RouteRef | undefined; shared: Shared }) {
@@ -95,7 +94,7 @@ function LinkRow({ l, what, route, shared }: { l: ProjectLink; what: string; rou
   const tier = useProjectLinkLabel(l);
   const hits: MarkerHit[] = [];
   if (shared.tier) hits.push({ kind: "inferred_link", text: `${tier.text}: ${tier.title}` });
-  if (shared.assumption) hits.push({ kind: "assumption", text: `Assumption: ${l.assumption}` });
+  if (l.assumption !== "") hits.push({ kind: "assumption", text: assumptionTitle(linkAssumptions([l])) });
   const name = l.node !== null ? callerName(l.owner, l.node) : l.identity;
   // The row is a flag group only while the switch is on (markup unchanged off).
   const flags = useReport().url !== null;
@@ -121,11 +120,6 @@ function LinkRow({ l, what, route, shared }: { l: ProjectLink; what: string; rou
         </>
       ) : (
         <div className="text-[12.5px] text-dynamic">{l.repository} no longer stores this {what}; the link is from the last link pass.</div>
-      )}
-      {!shared.assumption && (
-        <div className="text-[12.5px] text-muted-foreground" data-testid="project-assumption">
-          Assumption: <span className="italic">{l.assumption}</span>
-        </div>
       )}
       {l.stale && l.stale_reasons.length > 0 && <div className="text-[12px] text-dynamic">Stale: {l.stale_reasons.join("; ")}</div>}
     </li>
@@ -214,14 +208,14 @@ export function ProjectCallers({ project, repository, route }: { project: Projec
       {conflicts.length > 0 && (
         <div className="text-[12.5px]" data-testid="project-declaration-conflicts">
           <span className="font-medium">
-            {conflicts.length} in-repository {conflicts.length === 1 ? "caller is" : "callers are"} linked inside the repository; the declaration names another scope:
+            {conflicts.length} {conflicts.length === 1 ? "caller is" : "callers are"} linked to a different part of this repository than your project file says:
           </span>
           <ul className="mt-1 grid gap-0.5 pl-3">
             {conflicts.map((c) => (
               <li key={c.call} className="grid gap-0.5">
                 <span className="font-mono text-[11.5px] [overflow-wrap:anywhere]">{c.call}</span>
                 <span className="text-muted-foreground">
-                  {c.consumer} declares {c.declared.join("; ")}; the link reaches {c.target_scope === "" ? "the default scope" : `scope ${c.target_scope}`}.
+                  Project file: {c.declared.join("; ")}. Linked to: {c.target_scope === "" ? "the rest of the repository" : c.target_scope}.
                 </span>
               </li>
             ))}

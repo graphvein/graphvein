@@ -16,8 +16,11 @@ import (
 	routepaths "github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/extract/routeshape"
 	"github.com/graphvein/graphvein/internal/query"
+	"github.com/graphvein/graphvein/internal/routeservice"
 	"github.com/graphvein/graphvein/internal/store"
+	"github.com/graphvein/graphvein/internal/testscope"
 	"github.com/graphvein/graphvein/internal/traverse"
+	"github.com/graphvein/graphvein/internal/uncalled"
 )
 
 // This file holds the API section endpoints (ADR 0042, docs/cli/serve.md):
@@ -46,8 +49,10 @@ func badRequest(format string, args ...any) error {
 // (failing with an *apiError before any read) and returns a read function;
 // the handler runs that function inside the consistency check.
 type apiHandler struct {
-	opt     Options
-	compute func(h *apiHandler, q url.Values) (readFunc, error)
+	// services are the services of routes, kept while the run is the same.
+	services serviceCache
+	opt      Options
+	compute  func(h *apiHandler, q url.Values) (readFunc, error)
 }
 
 // readFunc reads one response body. runs are the runs read before it.
@@ -457,6 +462,10 @@ type endpointsResponse struct {
 	// Assumptions lists, with its text, every assumption id an inferred
 	// row of the answer names (row EF-32); absent when no row is inferred.
 	Assumptions []assumptionDoc `json:"assumptions,omitempty"`
+	// Services are the services and folders the listed HTTP routes belong
+	// to, with route counts (ADR 0116, rows RS-1..RS-9); absent unless two
+	// known services own listed routes. Each row's service names its key.
+	Services []routeservice.Count `json:"services,omitempty"`
 	// Premise is the standing premise of every CLI and MCP record, fact
 	// and inferred (row EF-38): present once when the answer holds the
 	// CLI or MCP transport read for the repository, absent otherwise.
@@ -487,6 +496,9 @@ type transportSummary struct {
 	// looked for ("none in Go") instead of a bare "none".
 	LanguagesRead []string `json:"languages_read,omitempty"`
 	Partial       *string  `json:"partial,omitempty"`
+	// RegistrationsNotRead are, for a CLI or MCP transport, the commands or
+	// tools found and not read (row EF-129); absent when there are none.
+	RegistrationsNotRead *registrationsNotRead `json:"registrations_not_read,omitempty"`
 	// FactCount and InferredCount split a CLI or MCP transport's records
 	// in scope by tier (row EF-31); set only in an answer that is not fact
 	// only, so a fact answer holds fact counts alone. EndpointCount counts
@@ -535,6 +547,11 @@ type transportSummary struct {
 	// calls in documentation examples the counts above leave out; absent
 	// when there is none.
 	DocumentationLeftOut *documentationLeftOut `json:"documentation_left_out,omitempty"`
+	// Uncalled (HTTP routes, ADR 0114) counts the rows without a linked
+	// caller by verdict and names once what all of them share: the client
+	// code that is not read and the calls whose address is not known.
+	// Absent when every row has a caller.
+	Uncalled *uncalled.Summary `json:"uncalled,omitempty"`
 }
 
 // documentationLeftOut is what production scope left out of a transport's
@@ -609,6 +626,13 @@ type routeRow struct {
 	// item counts, routeshape.Summary); absent when the route has no
 	// stored shape, which means every section is not read.
 	Shape *routeshape.Summary `json:"shape,omitempty"`
+	// Service is the key of the service or folder the row belongs to
+	// (the answer's services); absent when services are not shown.
+	Service string `json:"service,omitempty"`
+	// Uncalled is the verdict of a route without a caller here, in the
+	// project or among project_possible_caller_count (ADR 0114); absent
+	// otherwise.
+	Uncalled *uncalled.Brief `json:"uncalled,omitempty"`
 }
 
 // routePrefixView is the unknown-prefix path a route row shows (T033 rows
@@ -636,7 +660,16 @@ func routePrefix(n contract.Node, scope string) *routePrefixView {
 	if shown == nil {
 		return nil
 	}
-	return &routePrefixView{Path: shown.Path, Reason: shown.Reason, ReasonText: prefixReasonText(shown.Reason), Hop: shown.Hop, Count: len(list)}
+	return &routePrefixView{Path: shown.Path, Reason: shown.Reason, ReasonText: shownPrefixReason(*shown), Hop: shown.Hop, Count: len(list)}
+}
+
+// shownPrefixReason is the reason text of a shown unknown-prefix path: the
+// route's own, else the one of its reason code.
+func shownPrefixReason(p routepaths.PrefixUnknownPath) string {
+	if p.Text != "" {
+		return "prefix unknown: " + p.Text
+	}
+	return prefixReasonText(p.Reason)
 }
 
 // prefixReasonText words an unknown-prefix reason, "prefix unknown: ...".
@@ -661,6 +694,8 @@ type actionRow struct {
 	Scope       any      `json:"scope"`
 	CallerCount int      `json:"caller_count"`
 	Flags       []string `json:"flags"`
+	// Service is as a route row's.
+	Service string `json:"service,omitempty"`
 }
 
 type commandRow struct {
@@ -679,6 +714,8 @@ type commandRow struct {
 	Scope       any      `json:"scope"`
 	CallerCount int      `json:"caller_count"`
 	Flags       []string `json:"flags"`
+	// Service is as a route row's.
+	Service string `json:"service,omitempty"`
 }
 
 func lineOf(n contract.Node) *int {
@@ -738,6 +775,13 @@ func computeEndpoints(h *apiHandler, q url.Values) (readFunc, error) {
 				out.Premise = premiseDoc()
 			}
 			summary, ids, err := summarize(rd, t, scope, root, roots, tier)
+			if err == nil && t.NoCalls {
+				rules := testscope.Rules{}
+				if cfg, cfgErr := h.opt.loadConfig(); cfgErr == nil {
+					rules = cfg.Tests
+				}
+				summary.RegistrationsNotRead, err = readRegistrations(rd, t.Name, scope, rules)
+			}
 			if len(unread) > 0 {
 				text := partialText(t, unread)
 				summary.LanguagesNotRead, summary.Partial = unread, &text
@@ -808,7 +852,15 @@ func computeEndpoints(h *apiHandler, q url.Values) (readFunc, error) {
 				}
 				addProjectCounts(&summary, calls, scope, root, roots, status)
 			}
+			if rows, ok := summary.Endpoints.([]routeRow); ok {
+				if err := h.addUncalled(rd, runs, &summary, rows, endpoints, scope, root); err != nil {
+					return nil, err
+				}
+			}
 			out.Transports = append(out.Transports, summary)
+		}
+		if err := addServices(rd, &out, h.opt.serviceFolders()); err != nil {
+			return nil, err
 		}
 		out.Assumptions = assumptionDocs(assumed, nil)
 		return out, nil
@@ -1141,8 +1193,16 @@ type endpointResponse struct {
 	// endpoint: its tier and, when inferred, the assumptions it holds
 	// under, with their texts. Absent for the call transports.
 	*RecordTier
-	Endpoint  presentedNode `json:"endpoint"`
-	Transport string        `json:"transport"`
+	Endpoint presentedNode `json:"endpoint"`
+	// Service is the service the endpoint's file belongs to, or its
+	// application folder when the service is not known (ADR 0116); absent
+	// unless two known services own production routes.
+	Service *routeservice.Owner `json:"service,omitempty"`
+	// NameableService is that owner while the routes are not split by
+	// service but lie in two or more application folders: only the detail
+	// states it, to offer "Name this service" (row RS-17).
+	NameableService *routeservice.Owner `json:"nameable_service,omitempty"`
+	Transport       string              `json:"transport"`
 	// CallsModelled is false for a CLI command or MCP tool (T104 row
 	// EF-27): callers and near misses are empty because they are not
 	// modelled, never because none was found.
@@ -1160,6 +1220,9 @@ type endpointResponse struct {
 	SharesCode *sharesCode    `json:"shares_code"`
 	OpenAPI    *openAPIDetail `json:"openapi"`
 	Callers    []callerEntry  `json:"callers"`
+	// CallerAssumptions (HTTP routes) states once each assumption the
+	// callers' links rest on; a caller names them in assumes.
+	CallerAssumptions []callerAssumption `json:"caller_assumptions,omitempty"`
 	// DocumentationCallers (production scope, row DS-A1) counts the
 	// callers in documentation examples Callers leaves out; absent when
 	// there is none.
@@ -1181,6 +1244,10 @@ type endpointResponse struct {
 	// when a stored shape is invalid.
 	Shape      *routeshape.Shape `json:"shape,omitempty"`
 	ShapeError *string           `json:"shape_error,omitempty"`
+	// BeforeHandler (HTTP routes) lists the middleware registered before
+	// the handler: what runs, and what may run with why; absent when none
+	// is stored (route-shape.md, row SM-35).
+	BeforeHandler *routeshape.Before `json:"before_handler,omitempty"`
 	// ShapeLinks (HTTP routes) maps each "file:line" a shape chip shows
 	// (the route's registration, its security dependencies' declarations
 	// and every provenance of the shape) to its editor link, built like a
@@ -1196,6 +1263,11 @@ type endpointResponse struct {
 	// flag path_withheld): the header says "path withheld" rather than
 	// "path not known". Absent otherwise.
 	PathWithheld bool `json:"path_withheld,omitempty"`
+	// Uncalled (HTTP routes without a linked caller, ADR 0114) is the
+	// verdict with its evidence: the calls that may still reach the route,
+	// the client code that is not read and the calls whose address is not
+	// known. Nothing in it is a link.
+	Uncalled *uncalled.Result `json:"uncalled,omitempty"`
 }
 
 type handlerInfo struct {
@@ -1223,6 +1295,9 @@ type callerEntry struct {
 	// ShapeDifferences (HTTP, additive; T029 W4) compares what the call
 	// sends with what the route reads; absent when nothing is compared.
 	ShapeDifferences *shapeDifferencesDoc `json:"shape_differences,omitempty"`
+	// Assumes names the assumptions of caller_assumptions the link rests
+	// on.
+	Assumes []string `json:"assumes,omitempty"`
 }
 
 type nearMissEntry struct {
@@ -1325,6 +1400,13 @@ func computeEndpoint(h *apiHandler, q url.Values) (readFunc, error) {
 			Repository: h.opt.Repository, Index: indexOf(runs), Scope: scope, Root: root, IDE: p.ide, RecordTier: head,
 			Endpoint: p.node(tierNode(endpoint, tier)), Transport: t.Name, CallsModelled: !t.NoCalls, Callers: []callerEntry{}, NearMisses: []nearMissEntry{},
 		}
+		if services, err := h.services.of(ctx, h.opt, runs, false); err != nil {
+			return nil, err
+		} else if services.several {
+			out.Service = newPtr(services.m.Of(endpoint.File))
+		} else if services.folders && endpoint.Kind == httpTransport.EndpointKind {
+			out.NameableService = newPtr(services.m.Of(endpoint.File))
+		}
 		out.Precision, out.CallersPrecision = endpointLabels(runs, t, []contract.Node{endpoint})
 		if out.Handler, err = handlerOf(rd, p, t, endpoint); err != nil {
 			return nil, err
@@ -1340,6 +1422,8 @@ func computeEndpoint(h *apiHandler, q url.Values) (readFunc, error) {
 				return nil, err
 			}
 			out.Shape, out.ShapeError = routeShape(endpoint)
+			out.Shape = routeshape.Served(out.Shape)
+			out.BeforeHandler = routeshape.BeforeHandler(endpoint)
 			out.ShapeLinks = shapeLinks(p, endpoint, out.Shape)
 			if out.ModelTables, err = routeModelTables(rd, out.Shape); err != nil {
 				return nil, err
@@ -1365,10 +1449,12 @@ func computeEndpoint(h *apiHandler, q url.Values) (readFunc, error) {
 		if err != nil {
 			return nil, err
 		}
+		var assumed callerAssumptions
 		for _, c := range callers {
 			entry := callerEntry{Node: p.call(c), Owner: owners[c.Identity], Edges: []any{}, Reasons: callReasons(t, c, true)}
 			if t.Name == httpTransport.Name {
 				entry.ShapeDifferences = shapeDifferences(endpoint, c, presenterLinker(p), presenterLinker(p), false)
+				entry.Assumes = assumed.of(c, id)
 			}
 			sorted := edgesFrom[c.Identity]
 			sort.Slice(sorted, func(i, j int) bool { return sorted[i].Kind < sorted[j].Kind })
@@ -1381,6 +1467,8 @@ func computeEndpoint(h *apiHandler, q url.Values) (readFunc, error) {
 			}
 			out.Callers = append(out.Callers, entry)
 		}
+		out.CallerAssumptions = assumed.list
+		out.ShapeLinks = assumed.placeLinks(p, out.ShapeLinks)
 		// A near miss may still link elsewhere through another alternative;
 		// its reasons say so only when such an edge is stored.
 		missEdges, err := rd.edges(identities(misses), t.CallEdge, store.Outgoing)
@@ -1403,6 +1491,23 @@ func computeEndpoint(h *apiHandler, q url.Values) (readFunc, error) {
 				return nil, err
 			}
 		}
+		if t.Name == httpTransport.Name && len(callers) == 0 && (out.Project == nil || len(out.Project.Callers) == 0 && len(out.Project.PossibleCallers) == 0) {
+			facts, ok, err := h.uncalledFacts(rd, runs, sel.calls, scope)
+			if err != nil {
+				return nil, err
+			}
+			if ok {
+				linked, err := linkedCallers(rd, []string{id}, sel.calls, scope, root)
+				if err != nil {
+					return nil, err
+				}
+				r := uncalled.InOtherRoot(linked[id])
+				if linked[id] == 0 {
+					r = facts.Route(uncalled.RouteOf(endpoint))
+				}
+				out.Uncalled = &r
+			}
+		}
 		return out, nil
 	}, nil
 }
@@ -1411,6 +1516,8 @@ func computeEndpoint(h *apiHandler, q url.Values) (readFunc, error) {
 // is shared by /api/v0/api/endpoint and /api/v0/api/flow (ADR 0045), so the
 // Callers table and the Flow tab count the same calls by construction.
 type endpointCalls struct {
+	// calls are every call of the transport, as read.
+	calls   []contract.Node
 	callers []contract.Node // calls with a stored call edge to the endpoint, by site
 	misses  []contract.Node // near misses, by site
 	missOf  map[string]nearMissResult
@@ -1440,6 +1547,7 @@ func selectCalls(rd *reader, roots *rootFinder, t transport, id, scope string, r
 	if err != nil {
 		return out, err
 	}
+	out.calls = calls
 	for _, e := range edges {
 		if e.Target == id {
 			out.edgesFrom[e.Source] = append(out.edgesFrom[e.Source], e)
@@ -1830,6 +1938,10 @@ func newAPIRoutes(opt Options) map[string]http.Handler {
 		// (T029, openapi.go).
 		openapiPath:        openapiHandler{opt: opt},
 		explorerValuesPath: newExplorerValuesHandler(opt),
+		// The services the routes belong to (ADR 0116, services.go).
+		servicesPath:       &apiHandler{opt: opt, compute: computeServices},
+		serviceNamePath:    serviceNameHandler{opt: opt},
+		serviceAddressPath: serviceAddressHandler{opt: opt},
 		// The Settings page's keys and guarded edit (T039, settings.go).
 		configPath: cfg,
 		// Jump-to search and the couldn't-read page (T040, ADR 0089).

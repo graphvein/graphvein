@@ -92,7 +92,7 @@
         "Name": "OptionalKey"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "f2_enum.py": {
     "Classes": [
@@ -289,7 +289,7 @@
         "Name": "Paint"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "f3_single_table.py": {
     "Classes": [
@@ -536,7 +536,7 @@
         "Name": "Engineer"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "f4_float.py": {
     "Classes": [
@@ -625,7 +625,7 @@
         "Name": "Measure"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "f5_flask_names.py": {
     "Classes": [
@@ -1132,7 +1132,7 @@
         "Name": "ConcreteThing"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "f6_flask_legacy.py": {
     "Classes": [
@@ -1582,7 +1582,7 @@
         "Name": "Member"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_c1_type_map.py": {
     "Classes": [
@@ -1847,7 +1847,7 @@
         "Name": "Everything"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_c2_explicit.py": {
     "Classes": [
@@ -2279,7 +2279,168 @@
         "Name": "Typed"
       }
     ],
-    "Version": 3
+    "Version": 4
+  },
+  "sa_c2b_mutable.py": {
+    "Classes": [
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "Mutable"
+          },
+          {
+            "Kind": "name",
+            "Name": "dict"
+          }
+        ],
+        "EndLine": 10,
+        "Identity": "class:sa_c2b_mutable.py#Tracked",
+        "Line": 7,
+        "MembersCaptured": false,
+        "Name": "Tracked"
+      },
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "DeclarativeBase"
+          }
+        ],
+        "EndLine": 14,
+        "Identity": "class:sa_c2b_mutable.py#Base",
+        "Line": 13,
+        "MembersCaptured": true,
+        "Name": "Base"
+      },
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "Base"
+          }
+        ],
+        "EndLine": 22,
+        "Identity": "class:sa_c2b_mutable.py#Mutables",
+        "Line": 17,
+        "Members": [
+          {
+            "Kind": "assign",
+            "Line": 18,
+            "Name": "__tablename__",
+            "Value": {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "mutables"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 20,
+            "Name": "id",
+            "Value": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Integer",
+                  "Text": "Integer"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "primary_key",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "Column"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 21,
+            "Name": "options",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "name",
+                      "Name": "JSON"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "MutableDict.as_mutable",
+                  "Text": "MutableDict.as_mutable(JSON)"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "nullable",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "False"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "Column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "dict"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[dict]"
+            },
+            "Kind": "annotated",
+            "Line": 22,
+            "Name": "tracked",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "name",
+                      "Name": "Text"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "Tracked.as_mutable",
+                  "Text": "Tracked.as_mutable(Text)"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "index",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          }
+        ],
+        "MembersCaptured": true,
+        "Name": "Mutables"
+      }
+    ],
+    "Version": 4
   },
   "sa_c3_dialect_nullable.py": {
     "Classes": [
@@ -2769,7 +2930,319 @@
         "Line": 41
       }
     ],
-    "Version": 3
+    "Version": 4
+  },
+  "sa_c6_annotated_fk.py": {
+    "Classes": [
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "DeclarativeBase"
+          }
+        ],
+        "EndLine": 8,
+        "Identity": "class:sa_c6_annotated_fk.py#Base",
+        "Line": 7,
+        "MembersCaptured": true,
+        "Name": "Base"
+      },
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "Base"
+          }
+        ],
+        "EndLine": 15,
+        "Identity": "class:sa_c6_annotated_fk.py#Wide",
+        "Line": 11,
+        "Members": [
+          {
+            "Kind": "assign",
+            "Line": 12,
+            "Name": "__tablename__",
+            "Value": {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "wide"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "int"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[int]"
+            },
+            "Kind": "annotated",
+            "Line": 14,
+            "Name": "id",
+            "Value": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "BigInteger",
+                  "Text": "BigInteger"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "primary_key",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "str"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[str]"
+            },
+            "Kind": "annotated",
+            "Line": 15,
+            "Name": "name",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "int",
+                      "Literal": "9"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "String",
+                  "Text": "String(9)"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "unique",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          }
+        ],
+        "MembersCaptured": true,
+        "Name": "Wide"
+      },
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "Base"
+          }
+        ],
+        "EndLine": 22,
+        "Identity": "class:sa_c6_annotated_fk.py#Narrow",
+        "Line": 18,
+        "Members": [
+          {
+            "Kind": "assign",
+            "Line": 19,
+            "Name": "__tablename__",
+            "Value": {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "narrow"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "int"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[int]"
+            },
+            "Kind": "annotated",
+            "Line": 21,
+            "Name": "id",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "name",
+                      "Name": "Wide.id"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "ForeignKey"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "primary_key",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "str"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[str]"
+            },
+            "Kind": "annotated",
+            "Line": 22,
+            "Name": "wide_name",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "wide.name"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "ForeignKey"
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          }
+        ],
+        "MembersCaptured": true,
+        "Name": "Narrow"
+      },
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "Base"
+          }
+        ],
+        "EndLine": 29,
+        "Identity": "class:sa_c6_annotated_fk.py#Chained",
+        "Line": 25,
+        "Members": [
+          {
+            "Kind": "assign",
+            "Line": 26,
+            "Name": "__tablename__",
+            "Value": {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "chained"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "int"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[int]"
+            },
+            "Kind": "annotated",
+            "Line": 28,
+            "Name": "id",
+            "Value": {
+              "Keywords": [
+                {
+                  "Name": "primary_key",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "int"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[int]"
+            },
+            "Kind": "annotated",
+            "Line": 29,
+            "Name": "narrow_id",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "narrow.id"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "ForeignKey"
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          }
+        ],
+        "MembersCaptured": true,
+        "Name": "Chained"
+      }
+    ],
+    "Version": 4
   },
   "sa_c6_foreign_keys.py": {
     "Classes": [
@@ -3068,7 +3541,7 @@
         "Name": "Book"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_k1_naming_assigned.py": {
     "Classes": [
@@ -3231,7 +3704,7 @@
         "Name": "I"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_k2_type_map.py": {
     "Classes": [
@@ -3391,7 +3864,7 @@
         "Name": "Event"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_k4_audited.py": {
     "Classes": [
@@ -3586,7 +4059,7 @@
         "Name": "Visitor"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_k4_generic_repr.py": {
     "Classes": [
@@ -3769,7 +4242,496 @@
         "Name": "Note"
       }
     ],
-    "Version": 3
+    "Version": 4
+  },
+  "sa_m10_unread.py": {
+    "Classes": [
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "DeclarativeBase"
+          }
+        ],
+        "EndLine": 29,
+        "Identity": "class:sa_m10_unread.py#Base",
+        "Line": 28,
+        "MembersCaptured": true,
+        "Name": "Base"
+      },
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "Base"
+          }
+        ],
+        "EndLine": 36,
+        "Identity": "class:sa_m10_unread.py#Team",
+        "Line": 32,
+        "Members": [
+          {
+            "Kind": "assign",
+            "Line": 33,
+            "Name": "__tablename__",
+            "Value": {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "m10_team"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 35,
+            "Name": "id",
+            "Value": {
+              "Args": [
+                {
+                  "Kind": "literal",
+                  "LitKind": "str",
+                  "Literal": "key"
+                }
+              ],
+              "Kind": "call",
+              "Name": "key_column"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 36,
+            "Name": "label",
+            "Value": {
+              "Args": [
+                {
+                  "Kind": "literal",
+                  "LitKind": "str",
+                  "Literal": "team_label"
+                }
+              ],
+              "Kind": "call",
+              "Name": "label_column"
+            }
+          }
+        ],
+        "MembersCaptured": true,
+        "Name": "Team"
+      },
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "Base"
+          }
+        ],
+        "EndLine": 53,
+        "Identity": "class:sa_m10_unread.py#Member",
+        "Line": 39,
+        "Members": [
+          {
+            "Kind": "assign",
+            "Line": 40,
+            "Name": "__tablename__",
+            "Value": {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "m10_member"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 41,
+            "Name": "__table_args__",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "team_id"
+                    },
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "slot"
+                    }
+                  ],
+                  "Keywords": [
+                    {
+                      "Name": "name",
+                      "Value": {
+                        "Kind": "literal",
+                        "LitKind": "str",
+                        "Literal": "uq_m10_member"
+                      }
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "UniqueConstraint"
+                },
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "ix_m10_member_team"
+                    },
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "team_id"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "Index"
+                }
+              ],
+              "Kind": "tuple"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "int"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[int]"
+            },
+            "Kind": "annotated",
+            "Line": 46,
+            "Name": "id",
+            "Value": {
+              "Keywords": [
+                {
+                  "Name": "primary_key",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 47,
+            "Name": "team_id",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "key"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "key_type",
+                  "Text": "key_type(\"key\")"
+                },
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "m10_team.id"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "ForeignKey"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "nullable",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "False"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "Column"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 48,
+            "Name": "lead_id",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "key"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "key_type",
+                  "Text": "key_type(\"key\")"
+                },
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "m10_team.id"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "ForeignKey"
+                }
+              ],
+              "Kind": "call",
+              "Name": "Column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "int"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[int]"
+            },
+            "Kind": "annotated",
+            "Line": 49,
+            "Name": "slot",
+            "Value": {
+              "Keywords": [
+                {
+                  "Value": {
+                    "Kind": "other"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 50,
+            "Name": "owner",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "owner"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "old_name",
+                  "Text": "old_name(\"owner\")"
+                },
+                {
+                  "Kind": "name",
+                  "Name": "Integer"
+                }
+              ],
+              "Kind": "call",
+              "Name": "Column"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 51,
+            "Name": "backup",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "backup"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "old_name",
+                  "Text": "old_name(\"backup\")"
+                },
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "m10_team.id"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "ForeignKey"
+                }
+              ],
+              "Kind": "call",
+              "Name": "Column"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 52,
+            "Name": "number",
+            "Value": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Integer",
+                  "Text": "Integer"
+                },
+                {
+                  "Kind": "call",
+                  "Name": "Identity"
+                }
+              ],
+              "Kind": "call",
+              "Name": "Column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "str"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[str]"
+            },
+            "Kind": "annotated",
+            "Line": 53,
+            "Name": "code",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "int",
+                      "Literal": "4"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "String",
+                  "Text": "String(4)"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Value": {
+                    "Kind": "other"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          }
+        ],
+        "MembersCaptured": true,
+        "Name": "Member"
+      }
+    ],
+    "Helpers": [
+      {
+        "Line": 14,
+        "Name": "key_column",
+        "Parameters": [
+          {
+            "Name": "name"
+          }
+        ],
+        "Positional": 1,
+        "Return": {
+          "Args": [
+            {
+              "Kind": "name",
+              "Name": "kind",
+              "Text": "kind"
+            }
+          ],
+          "Keywords": [
+            {
+              "Name": "primary_key",
+              "Value": {
+                "Kind": "literal",
+                "LitKind": "bool",
+                "Literal": "True"
+              }
+            },
+            {
+              "Value": {
+                "Kind": "other"
+              }
+            }
+          ],
+          "Kind": "call",
+          "Name": "Column"
+        },
+        "Scope": 2
+      },
+      {
+        "Line": 19,
+        "Name": "label_column",
+        "Parameters": [
+          {
+            "Name": "name"
+          }
+        ],
+        "Positional": 1,
+        "Return": {
+          "Args": [
+            {
+              "Kind": "name",
+              "Name": "name",
+              "Text": "name"
+            },
+            {
+              "Kind": "name",
+              "Name": "kind"
+            }
+          ],
+          "Keywords": [
+            {
+              "Name": "nullable",
+              "Value": {
+                "Kind": "literal",
+                "LitKind": "bool",
+                "Literal": "False"
+              }
+            },
+            {
+              "Value": {
+                "Kind": "other"
+              }
+            }
+          ],
+          "Kind": "call",
+          "Name": "Column"
+        },
+        "Scope": 3
+      }
+    ],
+    "Version": 4
   },
   "sa_m4b_polymorphic_load.py": {
     "Classes": [
@@ -4085,7 +5047,7 @@
         "Name": "Cat"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_m5_mixins.py": {
     "Classes": [
@@ -4390,7 +5352,7 @@
         "Name": "Tag"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_m6_proposed.py": {
     "Classes": [
@@ -4610,7 +5572,7 @@
         "Name": "Invoice"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_m7_column_alias.py": {
     "Classes": [
@@ -4893,7 +5855,7 @@
         "Name": "Positional"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_m7_core_alias.py": {
     "CoreTables": [
@@ -4992,7 +5954,1941 @@
         "Line": 10
       }
     ],
-    "Version": 3
+    "Version": 4
+  },
+  "sa_m8_annotated_alias.py": {
+    "Aliases": [
+      {
+        "Line": 10,
+        "Name": "IntPK",
+        "Value": {
+          "Args": [
+            {
+              "Kind": "name",
+              "Name": "int"
+            },
+            {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "BigInteger",
+                  "Text": "BigInteger"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "primary_key",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          ],
+          "Kind": "subscript",
+          "Name": "Annotated"
+        }
+      },
+      {
+        "Line": 11,
+        "Name": "Title",
+        "Value": {
+          "Args": [
+            {
+              "Kind": "name",
+              "Name": "str"
+            },
+            {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "int",
+                      "Literal": "50"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "String",
+                  "Text": "String(50)"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "index",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          ],
+          "Kind": "subscript",
+          "Name": "Annotated"
+        }
+      },
+      {
+        "Line": 12,
+        "Name": "Loose",
+        "Value": {
+          "Args": [
+            {
+              "Kind": "name",
+              "Name": "str"
+            },
+            {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "int",
+                      "Literal": "30"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "String",
+                  "Text": "String(30)"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "nullable",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          ],
+          "Kind": "subscript",
+          "Name": "Annotated"
+        }
+      },
+      {
+        "Line": 13,
+        "Name": "Strict",
+        "Value": {
+          "Args": [
+            {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "str"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Optional"
+            },
+            {
+              "Keywords": [
+                {
+                  "Name": "nullable",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "False"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          ],
+          "Kind": "subscript",
+          "Name": "Annotated"
+        }
+      },
+      {
+        "Line": 14,
+        "Name": "MaybeText",
+        "Value": {
+          "Args": [
+            {
+              "Kind": "name",
+              "Name": "str"
+            }
+          ],
+          "Kind": "subscript",
+          "Name": "Optional"
+        }
+      },
+      {
+        "Line": 16,
+        "Name": "Named",
+        "Value": {
+          "Args": [
+            {
+              "Kind": "name",
+              "Name": "str"
+            },
+            {
+              "Args": [
+                {
+                  "Kind": "literal",
+                  "LitKind": "str",
+                  "Literal": "ignored"
+                },
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "int",
+                      "Literal": "3"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "String",
+                  "Text": "String(3)"
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          ],
+          "Kind": "subscript",
+          "Name": "Annotated"
+        }
+      },
+      {
+        "Line": 17,
+        "Name": "OwnerRef",
+        "Value": {
+          "Args": [
+            {
+              "Kind": "name",
+              "Name": "int"
+            },
+            {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "owner.id"
+                    }
+                  ],
+                  "Keywords": [
+                    {
+                      "Name": "ondelete",
+                      "Value": {
+                        "Kind": "literal",
+                        "LitKind": "str",
+                        "Literal": "CASCADE"
+                      }
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "ForeignKey"
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          ],
+          "Kind": "subscript",
+          "Name": "Annotated"
+        }
+      },
+      {
+        "Line": 18,
+        "Name": "Uniq",
+        "Value": {
+          "Args": [
+            {
+              "Kind": "name",
+              "Name": "str"
+            },
+            {
+              "Keywords": [
+                {
+                  "Name": "unique",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                },
+                {
+                  "Name": "default",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "str",
+                    "Literal": "a"
+                  }
+                },
+                {
+                  "Name": "server_default",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "str",
+                    "Literal": "b"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          ],
+          "Kind": "subscript",
+          "Name": "Annotated"
+        }
+      }
+    ],
+    "Classes": [
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "DeclarativeBase"
+          }
+        ],
+        "EndLine": 22,
+        "Identity": "class:sa_m8_annotated_alias.py#Base",
+        "Line": 21,
+        "MembersCaptured": true,
+        "Name": "Base"
+      },
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "Base"
+          }
+        ],
+        "EndLine": 28,
+        "Identity": "class:sa_m8_annotated_alias.py#Owner",
+        "Line": 25,
+        "Members": [
+          {
+            "Kind": "assign",
+            "Line": 26,
+            "Name": "__tablename__",
+            "Value": {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "owner"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "IntPK"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[IntPK]"
+            },
+            "Kind": "annotated",
+            "Line": 28,
+            "Name": "id"
+          }
+        ],
+        "MembersCaptured": true,
+        "Name": "Owner"
+      },
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "Base"
+          }
+        ],
+        "EndLine": 50,
+        "Identity": "class:sa_m8_annotated_alias.py#Aliased",
+        "Line": 31,
+        "Members": [
+          {
+            "Kind": "assign",
+            "Line": 32,
+            "Name": "__tablename__",
+            "Value": {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "aliased"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "IntPK"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[IntPK]"
+            },
+            "Kind": "annotated",
+            "Line": 34,
+            "Name": "id",
+            "Value": {
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Title"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Title]"
+            },
+            "Kind": "annotated",
+            "Line": 35,
+            "Name": "title"
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "name",
+                      "Name": "Title"
+                    }
+                  ],
+                  "Kind": "subscript",
+                  "Name": "Optional"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Optional[Title]]"
+            },
+            "Kind": "annotated",
+            "Line": 36,
+            "Name": "subtitle"
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "name",
+                      "Name": "Title"
+                    },
+                    {
+                      "Kind": "literal",
+                      "LitKind": "none",
+                      "Literal": "None"
+                    }
+                  ],
+                  "Kind": "union"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Title|None]"
+            },
+            "Kind": "annotated",
+            "Line": 37,
+            "Name": "caption",
+            "Value": {
+              "Keywords": [
+                {
+                  "Name": "index",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "False"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Title"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Title]"
+            },
+            "Kind": "annotated",
+            "Line": 38,
+            "Name": "heading",
+            "Value": {
+              "Args": [
+                {
+                  "Kind": "literal",
+                  "LitKind": "str",
+                  "Literal": "head"
+                },
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "int",
+                      "Literal": "80"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "String",
+                  "Text": "String(80)"
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Loose"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Loose]"
+            },
+            "Kind": "annotated",
+            "Line": 39,
+            "Name": "loose"
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Loose"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Loose]"
+            },
+            "Kind": "annotated",
+            "Line": 40,
+            "Name": "tight",
+            "Value": {
+              "Keywords": [
+                {
+                  "Name": "nullable",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "False"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Strict"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Strict]"
+            },
+            "Kind": "annotated",
+            "Line": 41,
+            "Name": "strict"
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "MaybeText"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[MaybeText]"
+            },
+            "Kind": "annotated",
+            "Line": 42,
+            "Name": "maybe"
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "UserId"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[UserId]"
+            },
+            "Kind": "annotated",
+            "Line": 43,
+            "Name": "user_id"
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Named"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Named]"
+            },
+            "Kind": "annotated",
+            "Line": 44,
+            "Name": "named"
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "OwnerRef"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[OwnerRef]"
+            },
+            "Kind": "annotated",
+            "Line": 45,
+            "Name": "owner_id"
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Uniq"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Uniq]"
+            },
+            "Kind": "annotated",
+            "Line": 46,
+            "Name": "uniq"
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Uniq"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Uniq]"
+            },
+            "Kind": "annotated",
+            "Line": 47,
+            "Name": "uniq_off",
+            "Value": {
+              "Keywords": [
+                {
+                  "Name": "unique",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "False"
+                  }
+                },
+                {
+                  "Name": "default",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "str",
+                    "Literal": "c"
+                  }
+                },
+                {
+                  "Name": "server_default",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "str",
+                    "Literal": "d"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "name",
+                      "Name": "str"
+                    },
+                    {
+                      "Args": [
+                        {
+                          "Args": [
+                            {
+                              "Kind": "literal",
+                              "LitKind": "int",
+                              "Literal": "7"
+                            }
+                          ],
+                          "Kind": "call",
+                          "Name": "String",
+                          "Text": "String(7)"
+                        }
+                      ],
+                      "Kind": "call",
+                      "Name": "mapped_column"
+                    }
+                  ],
+                  "Kind": "subscript",
+                  "Name": "Annotated"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Annotated[str,mapped_column(String(7))]]"
+            },
+            "Kind": "annotated",
+            "Line": 48,
+            "Name": "inline"
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Code"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Code]"
+            },
+            "Kind": "annotated",
+            "Line": 49,
+            "Name": "code"
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Handle"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Handle]"
+            },
+            "Kind": "annotated",
+            "Line": 50,
+            "Name": "handle"
+          }
+        ],
+        "MembersCaptured": true,
+        "Name": "Aliased"
+      }
+    ],
+    "Version": 4
+  },
+  "sa_m8_closed_annotations.py": {
+    "Classes": [
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "TypeDecorator"
+          }
+        ],
+        "EndLine": 23,
+        "Identity": "class:sa_m8_closed_annotations.py#Short",
+        "Line": 21,
+        "MembersCaptured": false,
+        "Name": "Short"
+      },
+      {
+        "Bases": [
+          {
+            "Kind": "subscript",
+            "Name": "_TypeDecorator"
+          }
+        ],
+        "EndLine": 28,
+        "Identity": "class:sa_m8_closed_annotations.py#Wide",
+        "Line": 26,
+        "MembersCaptured": false,
+        "Name": "Wide"
+      },
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "DeclarativeBase"
+          }
+        ],
+        "EndLine": 32,
+        "Identity": "class:sa_m8_closed_annotations.py#Base",
+        "Line": 31,
+        "MembersCaptured": true,
+        "Name": "Base"
+      },
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "Base"
+          }
+        ],
+        "EndLine": 48,
+        "Identity": "class:sa_m8_closed_annotations.py#Closed",
+        "Line": 35,
+        "Members": [
+          {
+            "Kind": "assign",
+            "Line": 36,
+            "Name": "__tablename__",
+            "Value": {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "closed"
+            }
+          },
+          {
+            "Kind": "class",
+            "Line": 38,
+            "Name": "Status"
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "int"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[int]"
+            },
+            "Kind": "annotated",
+            "Line": 42,
+            "Name": "id",
+            "Value": {
+              "Keywords": [
+                {
+                  "Name": "primary_key",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Token"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Token]"
+            },
+            "Kind": "annotated",
+            "Line": 43,
+            "Name": "token",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "int",
+                      "Literal": "64"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "String",
+                  "Text": "String(64)"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "unique",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Verdict"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Verdict]"
+            },
+            "Kind": "annotated",
+            "Line": 44,
+            "Name": "verdict",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "int",
+                      "Literal": "3"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "String",
+                  "Text": "String(3)"
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "name",
+                      "Name": "Payload"
+                    },
+                    {
+                      "Kind": "literal",
+                      "LitKind": "none",
+                      "Literal": "None"
+                    }
+                  ],
+                  "Kind": "union"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Payload|None]"
+            },
+            "Kind": "annotated",
+            "Line": 45,
+            "Name": "payload",
+            "Value": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "JSON",
+                  "Text": "JSON"
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Status"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Status]"
+            },
+            "Kind": "annotated",
+            "Line": 46,
+            "Name": "status",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "int",
+                      "Literal": "4"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "String",
+                  "Text": "String(4)"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "index",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "str"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[str]"
+            },
+            "Kind": "annotated",
+            "Line": 47,
+            "Name": "short",
+            "Value": {
+              "Args": [
+                {
+                  "Kind": "call",
+                  "Name": "Short",
+                  "Text": "Short()"
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "name",
+                      "Name": "str"
+                    },
+                    {
+                      "Kind": "literal",
+                      "LitKind": "none",
+                      "Literal": "None"
+                    }
+                  ],
+                  "Kind": "subscript",
+                  "Name": "Union"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Union[str,None]]"
+            },
+            "Kind": "annotated",
+            "Line": 48,
+            "Name": "wide",
+            "Value": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Wide",
+                  "Text": "Wide"
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          }
+        ],
+        "MembersCaptured": true,
+        "Name": "Closed"
+      },
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "enum.Enum"
+          }
+        ],
+        "EndLine": 40,
+        "Identity": "class:sa_m8_closed_annotations.py#Closed.Status",
+        "Line": 38,
+        "MembersCaptured": false,
+        "Name": "Status",
+        "Scope": 4
+      }
+    ],
+    "Version": 4
+  },
+  "sa_m8_shared.py": {
+    "Aliases": [
+      {
+        "Line": 7,
+        "Name": "Code",
+        "Value": {
+          "Args": [
+            {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "str"
+                },
+                {
+                  "Kind": "literal",
+                  "LitKind": "none",
+                  "Literal": "None"
+                }
+              ],
+              "Kind": "union"
+            },
+            {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "String",
+                  "Text": "String"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "nullable",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                },
+                {
+                  "Name": "default",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "none",
+                    "Literal": "None"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          ],
+          "Kind": "subscript",
+          "Name": "Annotated"
+        }
+      }
+    ],
+    "Version": 4
+  },
+  "sa_m8_type_statement.py": {
+    "Aliases": [
+      {
+        "Line": 7,
+        "Name": "Word",
+        "Statement": true,
+        "Value": {
+          "Kind": "name",
+          "Name": "str"
+        }
+      },
+      {
+        "Line": 8,
+        "Name": "MaybeWord",
+        "Statement": true,
+        "Value": {
+          "Args": [
+            {
+              "Kind": "name",
+              "Name": "str"
+            },
+            {
+              "Kind": "literal",
+              "LitKind": "none",
+              "Literal": "None"
+            }
+          ],
+          "Kind": "union"
+        }
+      },
+      {
+        "Line": 9,
+        "Name": "Short",
+        "Statement": true,
+        "Value": {
+          "Args": [
+            {
+              "Kind": "name",
+              "Name": "str"
+            },
+            {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "int",
+                      "Literal": "7"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "String",
+                  "Text": "String(7)"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "index",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          ],
+          "Kind": "subscript",
+          "Name": "Annotated"
+        }
+      }
+    ],
+    "Classes": [
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "DeclarativeBase"
+          }
+        ],
+        "EndLine": 13,
+        "Identity": "class:sa_m8_type_statement.py#Base",
+        "Line": 12,
+        "MembersCaptured": true,
+        "Name": "Base"
+      },
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "Base"
+          }
+        ],
+        "EndLine": 23,
+        "Identity": "class:sa_m8_type_statement.py#Typed",
+        "Line": 16,
+        "Members": [
+          {
+            "Kind": "assign",
+            "Line": 17,
+            "Name": "__tablename__",
+            "Value": {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "typed"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "int"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[int]"
+            },
+            "Kind": "annotated",
+            "Line": 19,
+            "Name": "id",
+            "Value": {
+              "Keywords": [
+                {
+                  "Name": "primary_key",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Word"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Word]"
+            },
+            "Kind": "annotated",
+            "Line": 20,
+            "Name": "word"
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "MaybeWord"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[MaybeWord]"
+            },
+            "Kind": "annotated",
+            "Line": 21,
+            "Name": "maybe"
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "Short"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Short]"
+            },
+            "Kind": "annotated",
+            "Line": 22,
+            "Name": "short"
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "name",
+                      "Name": "Short"
+                    },
+                    {
+                      "Kind": "literal",
+                      "LitKind": "none",
+                      "Literal": "None"
+                    }
+                  ],
+                  "Kind": "union"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[Short|None]"
+            },
+            "Kind": "annotated",
+            "Line": 23,
+            "Name": "short_none",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "int",
+                      "Literal": "9"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "String",
+                  "Text": "String(9)"
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          }
+        ],
+        "MembersCaptured": true,
+        "Name": "Typed"
+      }
+    ],
+    "Version": 4
+  },
+  "sa_m9_helpers.py": {
+    "Classes": [
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "DeclarativeBase"
+          }
+        ],
+        "EndLine": 32,
+        "Identity": "class:sa_m9_helpers.py#Base",
+        "Line": 31,
+        "MembersCaptured": true,
+        "Name": "Base"
+      },
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "Base"
+          }
+        ],
+        "EndLine": 40,
+        "Identity": "class:sa_m9_helpers.py#Parent",
+        "Line": 35,
+        "Members": [
+          {
+            "Kind": "assign",
+            "Line": 36,
+            "Name": "__tablename__",
+            "Value": {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "m9_parent"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 38,
+            "Name": "id",
+            "Value": {
+              "Kind": "call",
+              "Name": "big_key"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 39,
+            "Name": "label",
+            "Value": {
+              "Args": [
+                {
+                  "Kind": "literal",
+                  "LitKind": "str",
+                  "Literal": "parent_label"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "unique",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "text_column"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 40,
+            "Name": "short",
+            "Value": {
+              "Args": [
+                {
+                  "Kind": "literal",
+                  "LitKind": "str",
+                  "Literal": "short"
+                },
+                {
+                  "Kind": "literal",
+                  "LitKind": "int",
+                  "Literal": "8"
+                }
+              ],
+              "Kind": "call",
+              "Name": "text_column"
+            }
+          }
+        ],
+        "MembersCaptured": true,
+        "Name": "Parent"
+      },
+      {
+        "Bases": [
+          {
+            "Kind": "name",
+            "Name": "Base"
+          }
+        ],
+        "EndLine": 51,
+        "Identity": "class:sa_m9_helpers.py#Child",
+        "Line": 43,
+        "Members": [
+          {
+            "Kind": "assign",
+            "Line": 44,
+            "Name": "__tablename__",
+            "Value": {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "m9_child"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 46,
+            "Name": "id",
+            "Value": {
+              "Kind": "call",
+              "Name": "big_key"
+            }
+          },
+          {
+            "Annotation": {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "int"
+                }
+              ],
+              "Kind": "subscript",
+              "Name": "Mapped",
+              "Text": "Mapped[int]"
+            },
+            "Kind": "annotated",
+            "Line": 47,
+            "Name": "parent_id",
+            "Value": {
+              "Args": [
+                {
+                  "Args": [
+                    {
+                      "Kind": "literal",
+                      "LitKind": "str",
+                      "Literal": "m9_parent.id"
+                    }
+                  ],
+                  "Kind": "call",
+                  "Name": "ForeignKey"
+                }
+              ],
+              "Kind": "call",
+              "Name": "mapped_column"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 48,
+            "Name": "other_id",
+            "Value": {
+              "Args": [
+                {
+                  "Kind": "literal",
+                  "LitKind": "str",
+                  "Literal": "m9_parent.id"
+                }
+              ],
+              "Kind": "call",
+              "Name": "reference"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 49,
+            "Name": "third_id",
+            "Value": {
+              "Args": [
+                {
+                  "Kind": "literal",
+                  "LitKind": "str",
+                  "Literal": "m9_parent.id"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "ondelete",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "str",
+                    "Literal": "SET NULL"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "reference"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 50,
+            "Name": "note",
+            "Value": {
+              "Args": [
+                {
+                  "Kind": "literal",
+                  "LitKind": "int",
+                  "Literal": "12"
+                }
+              ],
+              "Kind": "call",
+              "Name": "required_text"
+            }
+          },
+          {
+            "Kind": "assign",
+            "Line": 51,
+            "Name": "kind",
+            "Value": {
+              "Keywords": [
+                {
+                  "Name": "kind",
+                  "Value": {
+                    "Kind": "call",
+                    "Name": "object"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "typed_column"
+            }
+          }
+        ],
+        "MembersCaptured": true,
+        "Name": "Child"
+      }
+    ],
+    "CoreTables": [
+      55
+    ],
+    "Helpers": [
+      {
+        "Line": 10,
+        "Name": "big_key",
+        "Return": {
+          "Args": [
+            {
+              "Kind": "name",
+              "Name": "Integer",
+              "Text": "Integer"
+            }
+          ],
+          "Keywords": [
+            {
+              "Name": "primary_key",
+              "Value": {
+                "Kind": "literal",
+                "LitKind": "bool",
+                "Literal": "True"
+              }
+            }
+          ],
+          "Kind": "call",
+          "Name": "Column"
+        },
+        "Scope": 1
+      },
+      {
+        "Line": 15,
+        "Name": "text_column",
+        "Parameters": [
+          {
+            "Name": "name"
+          },
+          {
+            "Default": {
+              "Kind": "literal",
+              "LitKind": "int",
+              "Literal": "20"
+            },
+            "Name": "length"
+          },
+          {
+            "Default": {
+              "Kind": "literal",
+              "LitKind": "bool",
+              "Literal": "False"
+            },
+            "Name": "unique"
+          }
+        ],
+        "Positional": 3,
+        "Return": {
+          "Args": [
+            {
+              "Kind": "name",
+              "Name": "name",
+              "Text": "name"
+            },
+            {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "length"
+                }
+              ],
+              "Kind": "call",
+              "Name": "String"
+            }
+          ],
+          "Keywords": [
+            {
+              "Name": "unique",
+              "Value": {
+                "Kind": "name",
+                "Name": "unique"
+              }
+            }
+          ],
+          "Kind": "call",
+          "Name": "Column"
+        },
+        "Scope": 2
+      },
+      {
+        "Line": 19,
+        "Name": "reference",
+        "Parameters": [
+          {
+            "Name": "target"
+          },
+          {
+            "Default": {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "CASCADE"
+            },
+            "Name": "ondelete"
+          }
+        ],
+        "Positional": 1,
+        "Return": {
+          "Args": [
+            {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "target"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "ondelete",
+                  "Value": {
+                    "Kind": "name",
+                    "Name": "ondelete"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "ForeignKey"
+            }
+          ],
+          "Keywords": [
+            {
+              "Name": "nullable",
+              "Value": {
+                "Kind": "literal",
+                "LitKind": "bool",
+                "Literal": "False"
+              }
+            }
+          ],
+          "Kind": "call",
+          "Name": "mapped_column"
+        },
+        "Scope": 3
+      },
+      {
+        "Line": 23,
+        "Name": "required_text",
+        "Parameters": [
+          {
+            "Name": "length"
+          }
+        ],
+        "Positional": 1,
+        "Return": {
+          "Args": [
+            {
+              "Args": [
+                {
+                  "Kind": "name",
+                  "Name": "length"
+                }
+              ],
+              "Kind": "call",
+              "Name": "String"
+            }
+          ],
+          "Kind": "call",
+          "Name": "Required"
+        },
+        "Scope": 4
+      },
+      {
+        "Line": 27,
+        "Name": "typed_column",
+        "Parameters": [
+          {
+            "Name": "kind"
+          }
+        ],
+        "Positional": 1,
+        "Return": {
+          "Args": [
+            {
+              "Args": [
+                {
+                  "Kind": "literal",
+                  "LitKind": "int",
+                  "Literal": "5"
+                }
+              ],
+              "Kind": "call",
+              "Name": "String",
+              "Text": "String(5)"
+            }
+          ],
+          "Keywords": [
+            {
+              "Name": "info",
+              "Value": {
+                "Kind": "other"
+              }
+            },
+            {
+              "Name": "index",
+              "Value": {
+                "Kind": "literal",
+                "LitKind": "bool",
+                "Literal": "True"
+              }
+            }
+          ],
+          "Kind": "call",
+          "Name": "Column"
+        },
+        "Scope": 5
+      }
+    ],
+    "Tables": [
+      {
+        "Binding": "core",
+        "Call": {
+          "Args": [
+            {
+              "Kind": "literal",
+              "LitKind": "str",
+              "Literal": "m9_core"
+            },
+            {
+              "Kind": "name",
+              "Name": "core_metadata"
+            },
+            {
+              "Args": [
+                {
+                  "Kind": "literal",
+                  "LitKind": "str",
+                  "Literal": "id"
+                },
+                {
+                  "Kind": "name",
+                  "Name": "Integer",
+                  "Text": "Integer"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "primary_key",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "bool",
+                    "Literal": "True"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "Column"
+            },
+            {
+              "Args": [
+                {
+                  "Kind": "literal",
+                  "LitKind": "str",
+                  "Literal": "word"
+                }
+              ],
+              "Keywords": [
+                {
+                  "Name": "length",
+                  "Value": {
+                    "Kind": "literal",
+                    "LitKind": "int",
+                    "Literal": "4"
+                  }
+                }
+              ],
+              "Kind": "call",
+              "Name": "text_column"
+            }
+          ],
+          "Kind": "call",
+          "Name": "Table"
+        },
+        "Line": 55
+      }
+    ],
+    "Version": 4
   },
   "sa_p1_alias_later.py": {
     "Classes": [
@@ -5076,7 +7972,7 @@
         "Name": "A"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_p1_attr_index.py": {
     "Classes": [
@@ -5192,7 +8088,7 @@
         "Name": "K"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_p1_attr_unique.py": {
     "Classes": [
@@ -5342,7 +8238,7 @@
         "Name": "K"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_p1_base_later.py": {
     "Classes": [
@@ -5458,7 +8354,7 @@
         "Name": "LaterMixin"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_p1_core_name.py": {
     "CoreTables": [
@@ -5530,7 +8426,7 @@
         "Line": 7
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_p1_dict_middle.py": {
     "Classes": [
@@ -5657,7 +8553,7 @@
         "Name": "K"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_p1_fk_later.py": {
     "Classes": [
@@ -5817,7 +8713,7 @@
         "Name": "K"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_p1_option_keyword.py": {
     "Classes": [
@@ -5912,7 +8808,7 @@
         "Name": "K"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_x1_keyed_columns.py": {
     "Classes": [
@@ -6279,7 +9175,7 @@
         "Name": "Ref"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_x1_partial_index.py": {
     "Classes": [
@@ -6575,6 +9471,7 @@
     ],
     "Queries": [
       {
+        "Callee": "Index",
         "Expression": {
           "Args": [
             {
@@ -6593,9 +9490,11 @@
           "end_line": 17,
           "start_column": 78,
           "start_line": 17
-        }
+        },
+        "Use": "argument"
       },
       {
+        "Callee": "Index",
         "Expression": {
           "Args": [
             {
@@ -6614,9 +9513,11 @@
           "end_line": 18,
           "start_column": 76,
           "start_line": 18
-        }
+        },
+        "Use": "argument"
       },
       {
+        "Callee": "Index",
         "Expression": {
           "Args": [
             {
@@ -6634,9 +9535,11 @@
           "end_line": 36,
           "start_column": 69,
           "start_line": 36
-        }
+        },
+        "Use": "argument"
       },
       {
+        "Callee": "Index",
         "Expression": {
           "Args": [
             {
@@ -6654,7 +9557,8 @@
           "end_line": 36,
           "start_column": 106,
           "start_line": 36
-        }
+        },
+        "Use": "argument"
       }
     ],
     "Tables": [
@@ -6791,7 +9695,7 @@
         "Line": 30
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_x1_table_args.py": {
     "Classes": [
@@ -7173,7 +10077,7 @@
         "Name": "Store"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sa_x1b_dialect_option.py": {
     "Classes": [
@@ -7301,7 +10205,7 @@
         "Name": "Stored"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sc1_core.py": {
     "Classes": [
@@ -7630,7 +10534,7 @@
         "Line": 32
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "sc1_keyed.py": {
     "CoreTables": [
@@ -7801,7 +10705,7 @@
         "Line": 15
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "t1b_postgresql.py": {
     "Classes": [
@@ -8037,7 +10941,7 @@
         "Name": "PgOnly"
       }
     ],
-    "Version": 3
+    "Version": 4
   },
   "t1b_types.py": {
     "Classes": [
@@ -8357,6 +11261,6 @@
         "Name": "Upper"
       }
     ],
-    "Version": 3
+    "Version": 4
   }
 }

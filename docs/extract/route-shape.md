@@ -4,7 +4,7 @@ Graphvein describes what a route accepts and returns: path, query, header
 and cookie parameters, the request body, responses and security. Every part
 says how Graphvein knows it, and a part Graphvein did not read is shown as
 "not read", never as "none". The model is shared by every framework; the
-rules are rows SM-1..SM-29 of the
+rules are rows SM-1..SM-35 of the
 [route shape claim contract](../contract/claims/route-shape.md), and the
 decision is recorded in [ADR 0081](../adr/0081-openapi-explorer-try-it.md)
 ("Shape model").
@@ -18,6 +18,10 @@ without it has every section not read. The attribute holds:
   and `security`, each with a state:
   - `not_read`: Graphvein did not read this part;
   - `provably_none`: the code proves there is nothing (with the evidence);
+  - `none_found`: the handler and every function it passes the value to
+    were read to their end and use nothing; the reason says whether the
+    middleware before the handler was read too. It is what was read, not a
+    proof;
   - `partial`: some items were read and more may exist (with a reason);
   - `complete`: every item is known, from an enforced declaration or a
     committed spec;
@@ -31,6 +35,9 @@ without it has every section not read. The attribute holds:
   - `returned`: the declared type of a returned value, not validated;
   - `mapped`: from a committed spec or a typed frontend client linked to
     the route;
+  - `read_in_middleware`: a name read, or a response sent, by a middleware
+    that runs before the handler; the first chain step names the middleware
+    and where it is registered, and `condition` says why it may not run;
 - `security_schemes` and `models` (named schemas referred to by `ref`);
 - `follow`: the depth limit the run used and every followed call chain,
   with its depth and why it stopped.
@@ -127,7 +134,7 @@ model cannot express, report it as a contract change.
 
 ## Express and Next.js Pages Router API
 
-Rows SH-E1..SH-E36 of the [Express shape claim
+Rows SH-E1..SH-E51 of the [Express shape claim
 contract](../contract/claims/route-shape-express.md). The extractor runs
 after the Express and Next.js linkers (`routes.LinkShapes`) and stores a
 shape on every Express route and every Pages Router API route.
@@ -176,12 +183,79 @@ resolved; names are resolved and calls followed at link time, so a new
   `application/json` except for 204 and 304, and on Express only when the
   code read sets no Content-Type. Middleware is read too: a known library
   or a function that uses the response only for sends that end the
-  request (an auth check answering 401 or 403) changes nothing; any other
-  middleware may change the status, the Content-Type or the body, so none
-  of them is claimed; inline object literals give the
-  field names; a const holding a proven callee's result gives its
-  declared return type (kind `returned`). Thrown errors and `next(err)`
-  keep the section partial.
+  request (an auth check answering 401 or 403) changes nothing. An object
+  literal gives the field names, written in the call or as a const of the
+  function that nothing changes before it is sent; a string is `text/html`
+  by `send` and JSON by `json`; a const holding a proven callee's result
+  gives its declared return type (kind `returned`). The same response sent
+  at several places is one item with every place. Thrown errors and
+  `next(err)` keep the section partial.
+- A handler or middleware may be made by a factory: a member of the object
+  a function returns (`const handlers = createHandlers(deps)`,
+  `handlers.list`), or the function one returns (`createHandler(to)`),
+  through imports and packages of the workspace. The factory must be one
+  function with one return, and the member one of its own functions; a
+  middleware's factory may also return one of several functions.
+- A wrapper around a handler or a middleware (`asyncHandler(handler)`, also
+  the package `express-async-handler`) is followed when it calls the
+  function once with its own arguments and uses the response only for an
+  error of that call (row SH-E51).
+- A response the handler sends only for some methods or addresses has a
+  `condition`; one that no request of the route can get is left out (row
+  SH-E42).
+- A handler or a middleware from a workspace package is also read when the
+  package's entry is a build output the checkout does not hold, if its
+  `tsdown` or `tsup` configuration names the source. What is found that way
+  is inferred at 0.3 and names the configuration it rests on (`WS-V1`). A
+  section in which only that reading finds nothing says so.
+
+**Middleware.** A middleware proven to run before the route (on its app
+or a router of its mount chain, before it in order, below a path that
+matches) or written as a route argument is read once and its results are
+added to every route it runs before.
+
+- A repository middleware is followed like the handler: an inline
+  function, an import, a CommonJS export
+  (`const { requireKey } = require('./auth')`), a member of an exported
+  object, the function a factory returns (`requireRole('admin')`), or a
+  list of these. The query, header, cookie and body names it reads and the
+  statuses it answers become items of kind `read_in_middleware`. They are
+  never required, never typed and never a security scheme.
+- A middleware that only reads, sets headers other than Content-Type, or
+  answers and stops leaves the handler's own responses claimed. One that
+  sets a status and passes the request on, sets a Content-Type, replaces a
+  response method or uses the response in a form not read withholds them,
+  and the section's gaps name it and the lines. One that never passes a
+  request on (`next(new Error())`, `next('route')`, or no `next` at all)
+  leaves no response of the handler.
+- Middleware of a package outside the repository can't be read. When it is
+  the only thing not read, and no code that was read could change the
+  response, the handler's responses are inferred with confidence 0.3 under
+  an assumption that names it: "requireJwtAuth and checkBan don't change
+  what this route sends" (row SH-V1). The OpenAPI document keeps such
+  responses in `x-graphvein` only.
+- `app.param` and `router.param` callbacks, steps chained before the
+  handler (`route(p).all(f).get(h)`) and lists, also nested or spread, are
+  middleware like the others. So is what a function registers on the app it
+  is given (`setup(app)`), with that function as the condition.
+- A middleware registered conditionally, on some mount chains only, in an
+  order that is not proven, or that tests the request's method or path
+  itself gives items with that condition. A middleware after the route or
+  on another path gives none.
+- Library middleware comes from a closed table of audited packages
+  (pino-http, express-session, passport, express-rate-limit, multer and
+  others): what each does to a request it passes on and which statuses it
+  answers. `method-override` may change the response; a package without an
+  entry is outside the repository.
+
+**Nothing used.** When the handler and every function it passes the
+request to were read to their end and nothing uses the query, the headers,
+the cookies or the body, that section is `none_found`: "None used in the
+handler. Code that runs before it may still read some.", or "None used in
+the handler or the middleware before it." when all of that was read too.
+A request that leaves in a form not read (`{ req }`, a computed key, a rest
+parameter, an unknown method, a call that is not proven), or a member such as
+`req.originalUrl` that shows part of the section, keeps it `not_read`.
 
 **Hazards.** A mounted `express-openapi-validator` and the body parsers
 are noted in the sections' reasons (the committed spec, shown as
@@ -192,7 +266,7 @@ branches are merged. Path parameters a Pages handler reads through
 
 ## Next.js App Router route handlers and server actions
 
-Rows SH-N1..SH-N29 of the [Next.js route shape claim
+Rows SH-N1..SH-N31 of the [Next.js route shape claim
 contract](../contract/claims/route-shape-nextjs.md). The same linker as the
 Express rows (`routes.LinkShapes`) stores a shape on every App Router route
 (`framework: nextjs`) and every Next.js `server_action` node; the Pages
@@ -267,6 +341,9 @@ are kept. Names are resolved at link time (`headers` must be the import of
   answer from a build-time render (`dynamic = 'error'` makes Next.js 14
   throw on any read of the request, the body included): no name read there is claimed, and no
   response either when the handler uses any of those values.
+- A query or body that nothing reads, in a handler followed to its end, is
+  `none_found`. Headers and cookies stay not read: a function the handler
+  calls may read them with `next/headers`.
 - Server actions: path and query are not read (an action is a POST to the
   page that renders it); a `FormData` (or untyped) parameter's fields read
   form the body; one typed parameter gives an `intended` body with its
@@ -508,7 +585,16 @@ are `SH-G1`..`SH-G38` of the
 - **Security.** From the route's middleware and its router-level
   middleware (attribute `group_middleware`); see "Security beyond FastAPI"
   below.
-- **Not read.** Middleware other than for security, `c.XML` and the other
+- **Middleware.** A gin or chi middleware proven to run before the route
+  that is one repository function, a method value (`auth.RequireKey`) or a
+  literal in its `Use` call is read like a handler: the query, header,
+  cookie and form names it reads and the statuses it answers are items of
+  kind `read_in_middleware` (row SH-G39). Whether a test of the request's
+  method or path guards an answer is not read, which each one's `condition`
+  says.
+- **Not read.** Middleware a function returns, library middleware other
+  than for security, whether a section is used at all when no name is read
+  (only calls are cached), `c.XML` and the other
   gin renderers, `w.Write`, and the
   routes of oapi-codegen generated servers, whose sections say
   "generated from spec" (the committed spec is their shape source).

@@ -1,4 +1,5 @@
 {
+  "ask_title": "What you can ask it",
   "map_title": "What Graphvein answers",
   "map_intro": "Start from your question. Each page shows the views that answer it, on real repositories, and what they do not cover.",
   "groups": [
@@ -9,20 +10,29 @@
         "/features/architecture-and-flows/",
         "/features/schema-and-data/",
         "/features/cli-and-mcp/"
-      ]
+      ],
+      "shot": "close-parts-light.png"
     },
     {
       "title": "Change it safely",
       "pages": [
         "/features/change-impact/",
         "/features/projects/"
+      ],
+      "shot": "close-impact-light.png",
+      "more": [
+        { "text": "Can I send a test request?", "page": "/features/apis-and-callers/#try-it" }
       ]
     },
     {
-      "title": "Check the answers, use them from an agent",
+      "title": "Ask, and check the answer",
       "pages": [
-        "/features/precision-and-evidence/",
-        "/features/mcp-server/"
+        "/features/mcp-server/",
+        "/features/precision-and-evidence/"
+      ],
+      "shot": "close-caller-light.png",
+      "more": [
+        { "text": "Where does this text appear?", "page": "/features/mcp-server/#search" }
       ]
     }
   ],
@@ -32,25 +42,29 @@
       "icon": "api",
       "label": "API callers",
       "question": "Which calls reach this route?",
-      "detail": "Routes, callers, and the calls not linked.",
+      "detail": "Routes, callers, services, and the calls not linked.",
       "title": "APIs and their callers",
       "lead": "Every route Graphvein found, the client calls matched to it, and every call it could not link, counted by reason.",
       "facts": [
         {
           "term": "Routes",
-          "text": "Express, Next.js, FastAPI, Axum, Tauri commands, and Go's net/http, chi, gin, echo and gorilla/mux."
+          "text": "Express, Next.js, FastAPI, Axum, Tauri commands, Go's net/http, chi, gin, echo and gorilla/mux, and annotated Spring MVC controllers."
         },
         {
           "term": "Client calls",
-          "text": "fetch, axios, Angular HttpClient, hey-api and Orval generated clients, the Supabase JS client; outgoing calls of Go, Python, Rust and Node.js code."
+          "text": "fetch, axios, Angular HttpClient, AngularJS $http behind nginx, hey-api and Orval generated clients, the Supabase JS client, useSWR; outgoing calls of Go, Python, Rust and Node.js code."
         },
         {
           "term": "Labels",
-          "text": "A route is a fact {rank-fact}. A matched call is inferred: {rank-exact} for an exact path, {rank-assumed} when its base URL is assumed, {rank-suffix} for a path suffix."
+          "text": "A route is a fact {rank-fact}. A matched call is inferred: {rank-exact} for an exact path, {rank-setting} when the address starts with an environment variable that is not known, {rank-assumed} when its base URL is assumed, {rank-suffix} for a path suffix."
         },
         {
           "term": "Unlinked calls",
           "text": "Counted as unmatched, dynamic or behind a wrapper. Select a count to list the calls behind it."
+        },
+        {
+          "term": "No linked caller",
+          "text": "The route says which calls may still reach it and which client code was not read. It never says that nothing calls it."
         },
         {
           "term": "Documentation examples",
@@ -68,12 +82,60 @@
           ]
         },
         {
+          "heading": "Routes of several services",
+          "paras": [
+            "Where the Compose files of a repository build two or more services that have routes, each route shows its service and the list can be filtered by one. The same choice then applies to the Explorer, to Changes and to What Graphvein couldn't read.",
+            "Routes in a folder that no Compose service builds are listed under the folder's name. “Name this service” gives the folder a name of your own, after a preview of the routes that move."
+          ],
+          "shots": [
+            "api-robot-shop-services-light.png"
+          ]
+        },
+        {
+          "heading": "A route without a linked caller",
+          "paras": [
+            "“No linked caller” is not “never called”. The route lists the calls that could not be followed and may reach it, each with the reason, and names client code that Graphvein does not read, such as jQuery or a Java HTTP client. Some client code leaves no trace at all, so no answer says that nothing calls a route."
+          ],
+          "shots": [
+            "api-robot-shop-no-caller-light.png"
+          ]
+        },
+        {
+          "heading": "Java: annotated Spring MVC controllers",
+          "paras": [
+            "Paths are read from the annotations, the constants they use and the committed configuration. Where a profile, an environment variable or a configuration server could change the path prefix, the path is inferred and names that assumption. Mappings that are declared on interfaces, inherited or made by composed annotations are listed as found, not read."
+          ],
+          "shots": [
+            "api-robot-shop-spring-light.png"
+          ]
+        },
+        {
           "heading": "SvelteKit's $lib imports, read without running the build",
           "paras": [
-            "A SvelteKit app imports its API helpers through $lib. Graphvein writes the configuration SvelteKit's sync step would write for the release the lockfile pins, so those imports resolve and the frontend calls behind them link to their routes. On Open WebUI that links {openwebui-linked} calls instead of {openwebui-before}."
+            "A SvelteKit app imports its API helpers through $lib. Graphvein writes the configuration SvelteKit's sync step would write for the release the lockfile pins, so those imports resolve and the frontend calls behind them link to their routes. When this was added, Open WebUI went from {openwebui-before} linked calls to {openwebui-linked}."
           ],
           "shots": [
             "api-openwebui-callers-light.png"
+          ]
+        },
+        {
+          "heading": "AngularJS pages behind nginx",
+          "paras": [
+            "An AngularJS page sends its $http calls to the server that delivered it. When one nginx service of the Compose files serves the page as committed, Graphvein follows a call through nginx's rules to the service behind it and links it to that service's route. Otherwise the call stays unplaced, with the reason."
+          ]
+        },
+        {
+          "heading": "Frontend addresses",
+          "paras": [
+            "An address is often not written in one place. Graphvein resolves relative addresses against the page's <base href>, takes constants from the configuration of Vite, webpack, esbuild and Angular, follows class fields such as this.apiUrl, and applies what an axios interceptor puts in front of an address. It also follows calls through an API client class to the request, and reads useSWR with its fetcher.",
+            "Many frontends hand the path to a function, a hook or a component, such as save({ path: '/name' }) or <Slider url=\"/api/tv\" />. The call is linked and shown where the path is written.",
+            "Often the server's address is a setting whose value is not in the repository. The link then names what it assumes, for example “API_URL holds no path, so /items is the whole address”, and has {rank-setting}. Under other assumptions of this kind, such as an application that calls its own route through a setting, it has {rank-unchecked}."
+          ]
+        },
+        {
+          "heading": "Go routes behind a base path",
+          "paras": [
+            "Many self-hosted servers let their operator choose the path they are served at. Such routes are listed with the part of the path that is known, and the page names the setting in front of it."
           ]
         },
         {
@@ -86,18 +148,26 @@
           ]
         },
         {
+          "id": "try-it",
           "heading": "API docs, with a guarded Try it out",
           "paras": [
-            "The Explorer turns the routes into API documentation and an OpenAPI document. Try it out sends a request only to an environment you configured, always through Graphvein's server: without one, nothing is sent."
+            "The Explorer turns the routes into API documentation and an OpenAPI document. An operation opens in sections: path, query, headers, cookies, request body and responses. What a middleware reads or answers before the handler is listed apart, with the middleware's name. “None used in the handler” means that Graphvein read the handler and found nothing; a section it did not read says so.",
+            "Where several services have routes, each service has its own OpenAPI document and its own Try it address.",
+            "Try it out sends a request only to an environment you configured, always through Graphvein's server: without one, nothing is sent. The server sends to the address the page shows. If that address has changed since, it sends nothing and the page shows the new one."
           ],
           "shots": [
-            "explorer-axum-try-it-light.png"
+            "explorer-axum-try-it-light.png",
+            "explorer-fastapi-operation-light.png",
+            "explorer-seerr-middleware-light.png"
           ]
         }
       ],
       "limits": [
         "It does not run your code: a URL built at run time stays dynamic and unlinked.",
         "A call through a wrapper it cannot prove links only once you declare the wrapper.",
+        "Of Java it reads annotated Spring MVC controllers only: no other Java framework gives routes, servlets and JSP pages are counted only, and no Java HTTP client is read.",
+        "What a middleware reads or answers is read for Express, and for gin and chi middleware that is one function; not for FastAPI.",
+        "Services are read from Compose files only. With Kubernetes manifests alone, you name the folders yourself.",
         "A frontend in another repository is linked only in a project of both repositories."
       ],
       "related": [
@@ -109,7 +179,8 @@
           "text": "Link precision",
           "page": "docs/evidence/link-precision.md"
         }
-      ]
+      ],
+      "new": true
     },
     {
       "url": "/features/architecture-and-flows/",
@@ -130,7 +201,7 @@
         },
         {
           "term": "Services",
-          "text": "Outgoing calls of Go, Python, Rust and Node.js code link to another service's routes where Compose, environment files, Dockerfiles or Kubernetes manifests prove the service. Calls to public hosts are external systems."
+          "text": "Outgoing calls of Go, Python, Rust and Node.js code link to another service's routes where Compose, environment files, Dockerfiles or Kubernetes manifests prove the service, or where you list its address. Calls to public hosts are external systems."
         },
         {
           "term": "Flow",
@@ -145,10 +216,11 @@
         {
           "heading": "The map, and what each link rests on",
           "paras": [
-            "Architecture draws the components and the links between them. Select a link to see its protocol, its authentication as written in the code (never claimed to be checked) and what is unknown, such as TLS."
+            "Architecture draws the components and the links between them. In a large repository the cards are short, external systems stand in blocks and the libraries are folded to one line, so that the names can be read; zoom in for the details. Select a link to see its protocol, its authentication as written in the code (never claimed to be checked) and what is unknown, such as TLS."
           ],
           "shots": [
-            "architecture-axum-link-light.png"
+            "architecture-axum-link-light.png",
+            "architecture-langflow-light.png"
           ]
         },
         {
@@ -159,6 +231,16 @@
           "shots": [
             "architecture-robot-shop-services-light.png",
             "api-robot-shop-service-call-light.png"
+          ]
+        },
+        {
+          "heading": "A service that no deployment file names",
+          "paras": [
+            "When a folder's service is not in the deployment files, calls to it have no link. Name the service and list the host and port that other code uses to reach it. A preview lists the calls that would be linked before anything is written, and the next index run links them by method and path, marked “declared by you”.",
+            "An address of another known service or of a gateway is refused, and so is a public host that no deployment file names, each with the reason. Try it out never sends a request to an address listed this way."
+          ],
+          "shots": [
+            "explorer-robot-shop-name-service-light.png"
           ]
         },
         {
@@ -182,6 +264,7 @@
       ],
       "limits": [
         "It does not trace calls it cannot bind: calls are Best effort in every language, and an unresolved call ends a path.",
+        "An address you list is taken on your word, and it links calls of its own repository only.",
         "It reads Kubernetes plain manifests and nginx, Traefik, Envoy and Ingress routing only in the forms its audits cover; Helm templates that do not evaluate, Kustomize overlays and Secrets are not read.",
         "Authentication and TLS are shown as written or unknown, never as checked."
       ],
@@ -201,17 +284,21 @@
       "icon": "schema",
       "label": "Schema",
       "question": "Which tables does this code use?",
-      "detail": "From SQL migrations and ORM models.",
+      "detail": "From SQL and Alembic migrations and ORM models.",
       "title": "Schema and data",
-      "lead": "Tables built from SQL migrations and ORM models, column by column, with the assumptions each rests on and the code that uses them.",
+      "lead": "Tables built from SQL migrations, Alembic migrations and ORM models, column by column, with the assumptions each rests on and the code that uses them.",
       "facts": [
         {
           "term": "Migrations",
-          "text": "SQL migrations, judged under Postgres rules."
+          "text": "SQL migrations, judged under Postgres rules, and Alembic migrations."
         },
         {
           "term": "Models",
           "text": "Prisma, Drizzle, Sequelize, TypeORM, SQLModel, SQLAlchemy (declarative, Core and Flask-SQLAlchemy), Diesel, GORM, and Supabase generated types."
+        },
+        {
+          "term": "Queries",
+          "text": "sqlx, SQLModel, SQLAlchemy, Prisma, Drizzle and the Supabase JS client: which function reads or writes a table."
         },
         {
           "term": "Assumptions",
@@ -233,12 +320,28 @@
           ]
         },
         {
+          "heading": "Alembic migrations, without running them",
+          "paras": [
+            "Graphvein reads the revision files in their order and applies the operations of each upgrade. The database is not known, so column types are shown as written, and server defaults and generated names stay unknown. Conditions, loops, helper functions and SQL text outside the forms it reads leave the tables they may change partial. Models that a revision defines for its own use are not shown as tables of today.",
+            "A fact that depends on which way a condition in a revision went is marked inferred, with that assumption."
+          ],
+          "shots": [
+            "schema-fastapi-alembic-light.png"
+          ]
+        },
+        {
           "heading": "Tables from ORM models",
           "paras": [
             "Model files are read the same way: each table names the model it comes from and the tool version it assumes."
           ],
           "shots": [
             "schema-umami-prisma-light.png"
+          ]
+        },
+        {
+          "heading": "The code that uses a table",
+          "paras": [
+            "A function that queries a table is linked to it, as a read or a write. SQLAlchemy is read in its current style and in the older one with session.query and Model.query. A query that is only partly read says that it may use other tables too."
           ]
         },
         {
@@ -254,8 +357,9 @@
       "limits": [
         "It does not evaluate existing data: a NOT NULL added to a table with rows shows as may fail.",
         "Extensions, function bodies and triggers are opaque; tables after them are marked partial.",
-        "Alembic and Diesel migrations are found, not read.",
-        "MySQL, SQL Server and CockroachDB facts are mapped, not checked against a real database."
+        "Alembic migrations are read for the releases its audit covered; a repository that requires another release has them listed as not read. Diesel, Prisma, drizzle-kit, Sequelize and TypeORM migrations are found, not read.",
+        "MySQL, SQL Server and CockroachDB facts are mapped, not checked against a real database.",
+        "Queries of Diesel, GORM, Sequelize and TypeORM are not linked to tables."
       ],
       "related": [
         {
@@ -266,7 +370,8 @@
           "text": "Known gaps: schema",
           "page": "docs/known-gaps.md"
         }
-      ]
+      ],
+      "new": true
     },
     {
       "url": "/features/cli-and-mcp/",
@@ -274,7 +379,6 @@
       "label": "CLI & MCP",
       "question": "Which commands and tools does it expose?",
       "detail": "Go, TypeScript, Python and Rust, with their handlers.",
-      "new": true,
       "title": "CLI commands and MCP tools",
       "lead": "The command-line commands and MCP tools a program registers, in Go, TypeScript, Python and Rust: each one, its handler where the code proves it, and the other entry points that share code with it.",
       "facts": [
@@ -303,6 +407,12 @@
           ],
           "shots": [
             "cli-gh-tree-light.png"
+          ]
+        },
+        {
+          "heading": "Found, not read",
+          "paras": [
+            "Some programs register commands or tools in a form Graphvein cannot follow. The tab then says how many it found and in which files, and does not say that there are none."
           ]
         },
         {
@@ -403,6 +513,16 @@
           ],
           "shots": [
             "changes-fastapi-impact-light.png"
+          ],
+          "transcript": "graphvein-changes-impact-fastapi.txt"
+        },
+        {
+          "heading": "Callers of Go methods",
+          "paras": [
+            "A change in a Go method reaches the functions that call it, also through a field, a variable or a result whose type the code states. In miniflux, {miniflux-callers} of {miniflux-methods} methods show a caller. Calls into another module of the repository are linked where the build uses that module's folder. Calls through an interface aren't linked, so those callers are missing."
+          ],
+          "shots": [
+            "changes-miniflux-impact-light.png"
           ]
         }
       ],
@@ -499,7 +619,7 @@
         },
         {
           "term": "Inferred",
-          "text": "Matched by a rule with a fixed rank, not a probability."
+          "text": "Matched by a rule. Higher numbers mean stronger evidence for a link. The number isn't a probability."
         },
         {
           "term": "Unknown",
@@ -544,7 +664,7 @@
       "limits": [
         "Precise never means complete: it means the forms read are read exactly.",
         "Calls are Best effort in every language; there is no type checker.",
-        "Java, C# and Dart are read for structure only.",
+        "C# and Dart are read for structure only; Java for structure and annotated Spring MVC routes.",
         "An answer is a declaration, not a proof: what it changes stays inferred and says so."
       ],
       "related": [
@@ -573,7 +693,15 @@
       "facts": [
         {
           "term": "Tools",
-          "text": "Routes, callers, call chains, tables, changes and their impact, search, source and an overview."
+          "text": "Routes, callers, call chains, tables, changes and their impact, search by name, source and an overview."
+        },
+        {
+          "term": "Text search",
+          "text": "Finds settings, topics, SQL and messages in the indexed files and names the function or route around each line. Credentials Graphvein recognises are masked."
+        },
+        {
+          "term": "Wrong or shared names",
+          "text": "A name that is not in the index is answered with the nearest names. Callers, source and tables are answered for each of up to five nodes with one name."
         },
         {
           "term": "Read-only",
@@ -582,6 +710,14 @@
         {
           "term": "Every answer",
           "text": "Says how fresh the index is, what bounded it, what is unknown, and what it left out and how to get it."
+        },
+        {
+          "term": "No linked caller",
+          "text": "A route without one comes with the calls that may reach it and the client code that was not read; agents can filter by that verdict."
+        },
+        {
+          "term": "Services",
+          "text": "Where several services have routes, each route names its service, and the list can be filtered by it."
         },
         {
           "term": "Measured",
@@ -599,9 +735,17 @@
         {
           "heading": "What a change reaches",
           "paras": [
-            "Asked for a name that two functions share, the server refuses and lists both instead of picking one. Asked again with one identity, it answers with the same walk as the app: each step labelled, the cap it stopped at, and the unknowns."
+            "Asked what depends on a name that two functions share, the server lists both instead of picking one. Asked again with one identity, it answers with the same walk as the app: each step labelled, the cap it stopped at, and the unknowns."
           ],
           "transcript": "mcp-impact-fastapi.txt"
+        },
+        {
+          "id": "search",
+          "heading": "Search the text",
+          "paras": [
+            "Some answers have no name in the index: a setting, a topic, SQL inside a string or an error message. The search finds the lines and names the function, route or class around each one, so the agent can go on with its callers or its source. It is a text match, not a fact about the code.",
+            "It looks at production code first and counts the matching lines in tests, documentation and generated files. In the terminal the same search is graphvein search."
+          ]
         }
       ],
       "limits": [

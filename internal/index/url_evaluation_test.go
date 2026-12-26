@@ -51,7 +51,13 @@ func TestURLEvaluationGoldenAndTableReplay(t *testing.T) {
 			t.Errorf("line %d must link: %v", line, sites[line].Attributes)
 		}
 	}
-	for _, line := range []int{14, 15, 16, 20, 21, 22, 23, 30, 32, 35, 36, 37, 38, 42} {
+	// Line 22 (level1, four nested one-return helpers) links since T125:
+	// URL builders run beyond the three-helper limit (row UB-1 of
+	// docs/extract/clients.md); it was dynamic before.
+	if sites[22].Attributes["status"] != "linked" {
+		t.Errorf("line 22 must link through URL builders (row UB-1): %v", sites[22].Attributes)
+	}
+	for _, line := range []int{14, 15, 16, 20, 21, 23, 30, 32, 35, 36, 37, 38, 42} {
 		if sites[line].Attributes["status"] != "dynamic" {
 			t.Errorf("line %d must remain dynamic: %v", line, sites[line].Attributes)
 		}

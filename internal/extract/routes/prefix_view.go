@@ -3,6 +3,8 @@ package routes
 import (
 	"encoding/json"
 	"strings"
+
+	"github.com/graphvein/graphvein/internal/lang/typescript"
 )
 
 // Reading the stored unknown-prefix paths for display (T033, rows
@@ -23,6 +25,13 @@ var PrefixReasonText = map[string]string{
 	NextBasePathUnresolved:    "the Next.js basePath is not read as a literal",
 }
 
+// PrefixSettingText says why a path's prefix is not known when the code puts
+// one unread value in front of it: setting is that value as the code writes it
+// (cfg.BaseURL).
+func PrefixSettingText(setting string) string {
+	return "the code puts `" + setting + "` in front of this path, and Graphvein can't read its value"
+}
+
 // PrefixUnknownPath is one path of a route whose prefix the code does not
 // fix, as the views show it: Path is the display form, the known part
 // above the unknown prefix, "…" for the unknown part and the proven
@@ -36,6 +45,10 @@ type PrefixUnknownPath struct {
 	Scope         string  `json:"scope"`
 	Reason        string  `json:"reason"`
 	Hop           *string `json:"hop"`
+	// Text says why the prefix is not known where the route stores its own
+	// reason (Spring MVC) or the entry names a value (PrefixSettingText);
+	// PrefixReasonText words the reason code otherwise.
+	Text string `json:"reason_text,omitempty"`
 }
 
 // FullPathEntry reports whether a stored "paths" entry is a full composed
@@ -67,6 +80,9 @@ func PrefixUnknownPaths(attrs map[string]any) []PrefixUnknownPath {
 	out := []PrefixUnknownPath{}
 	seen := map[PrefixUnknownPath]bool{}
 	add := func(p PrefixUnknownPath) {
+		if text, _ := attrs[PrefixReasonAttribute].(string); text != "" {
+			p.Text = text
+		}
 		key := p
 		key.Hop = nil
 		if !seen[key] {
@@ -85,6 +101,9 @@ func PrefixUnknownPaths(attrs map[string]any) []PrefixUnknownPath {
 		p.Reason, _ = e["prefix_reason"].(string)
 		if hop, ok := e["hop"].(string); ok {
 			p.Hop = &hop
+		}
+		if setting, _ := e["prefix_setting"].(string); setting != "" {
+			p.Text = PrefixSettingText(setting)
 		}
 		add(p)
 	}
@@ -156,23 +175,31 @@ func storedEntries(v any) []map[string]any {
 // rest on, by id, for the views and the MCP answers: GR-V5
 // (Go, docs/extract/routes.md "Go claim contract"), RO-V1 and RO-V2
 // (route order, docs/extract/routes.md "FastAPI" and "Composition and
-// diagnostics").
+// diagnostics"), MA-3 (a path composed through a module-alias specifier,
+// row CJ-U5; the entry's alias_registrations name the registering files).
 var PathAssumptionText = map[string]string{
-	"GR-V5": "the path is served through a wrapper not proven to keep it: assumes the wrapper passes the request on unchanged",
-	"GR-V7": "the router is served from http.DefaultServeMux: assumes no package outside the module registers a handler on it at a path of its choosing (the standard library's own patterns, of net/http/pprof, expvar and net/rpc's HandleHTTP, are read)",
-	"GR-V8": "the factory returns its router; on its error path the program does not serve",
-	"GR-V9": "the router is read from a struct field: assumes no code outside the writes Graphvein reads (reflection, unsafe code, a decoder, or a write it cannot see) stores another router in that field",
-	"RO-V1": "a mount at an unknown prefix may answer first: assumes the mount added before the route, whose prefix the code does not read, does not take this path",
-	"RO-V2": "a mounted app's catch-all may answer first: assumes the app or router mounted earlier below this path's prefix passes the request on",
+	"GR-V5":  "the wrapper function around this route passes requests on with their path unchanged",
+	"GR-V7":  "the router is served from http.DefaultServeMux: assumes no package outside the module registers a handler on it at a path of its choosing (the standard library's own patterns, of net/http/pprof, expvar and net/rpc's HandleHTTP, are read)",
+	"GR-V8":  "the factory returns its router; on its error path the program does not serve",
+	"GR-V9":  "the router is read from a struct field: assumes no code outside the writes Graphvein reads (reflection, unsafe code, a decoder, or a write it cannot see) stores another router in that field",
+	"GR-V10": "the prefix is a constant read from the repository's copy of a module that go.mod requires by version: assumes that version holds the same value",
+	"GR-V11": "the value in front of this path is only a path, without a method or a host",
+	"GR-V12": "another route of the same router, which Graphvein can't compare with this one, doesn't take this path",
+	"MA-3":   strings.Replace(typescript.AliasAssumption, "<file>", "the file that registers it", 1),
+	"RO-V1":  "a mount at an unknown prefix may answer first: assumes the mount added before the route, whose prefix the code does not read, does not take this path",
+	"RO-V2":  "a mounted app's catch-all may answer first: assumes the app or router mounted earlier below this path's prefix passes the request on",
+	"RO-V3":  "this route is added before the mount that would otherwise take its path",
+	"RO-V4":  "the app runs without the mount that is made only under a condition and would take this path",
 }
 
 // PathAssumptionPending are the path assumptions without an adjudicated
-// evidence band (task T126; texts approved 2026-12-20 and 2026-12-21): a
+// evidence band (task T126; texts approved 2026-12-20 and 2026-12-21;
+// GR-V10's and MA-3's on 2026-12-22): a
 // link through a path entry resting on one is inferred in the "not yet
 // checked on real code" band, confidence PendingPathConfidence, in-repo
 // and project links alike, until an adjudication sets its band (T126
 // review 2, V7: GR-V8 and GR-V9 as GR-V7).
-var PathAssumptionPending = map[string]bool{"GR-V7": true, "GR-V8": true, "GR-V9": true}
+var PathAssumptionPending = map[string]bool{"GR-V7": true, "GR-V8": true, "GR-V9": true, "GR-V10": true, "GR-V11": true, "GR-V12": true, assumeModuleAlias: true, orderAssumption: true, conditionAssumption: true}
 
 // PendingPathConfidence is the confidence of a link resting on a pending
 // path assumption: the fixed confidence of the "not yet checked on real
@@ -200,6 +227,19 @@ type PathAssumption struct {
 	Assumptions    []string `json:"assumptions"`
 	ServedThrough  []string `json:"served_through,omitempty"`
 	MayAnswerFirst []string `json:"may_answer_first,omitempty"`
+	// AliasRegistrations are the files of MA-3's registrations.
+	AliasRegistrations []string `json:"alias_registrations,omitempty"`
+	// Texts are the texts that name something of this path (SM-V1, SM-V7),
+	// by id; PathAssumptionText holds the others.
+	Texts map[string]string `json:"assumption_texts,omitempty"`
+}
+
+// Text is the shown text of one of the path's assumptions.
+func (p PathAssumption) Text(id string) string {
+	if text := p.Texts[id]; text != "" {
+		return text
+	}
+	return PathAssumptionText[id]
 }
 
 // PathAssumptions lists a route's full paths that rest on an assumption,
@@ -219,9 +259,26 @@ func PathAssumptions(attrs map[string]any) []PathAssumption {
 		if e["trailing_slash"] == true && path != "/" {
 			path += "/"
 		}
-		out = append(out, PathAssumption{Path: path, Scope: entryScope(e), Assumptions: ids, ServedThrough: storedStrings(e["served_through"]), MayAnswerFirst: storedStrings(e["may_answer_first"])})
+		out = append(out, PathAssumption{Path: path, Scope: entryScope(e), Assumptions: ids, ServedThrough: storedStrings(e["served_through"]), MayAnswerFirst: storedStrings(e["may_answer_first"]), AliasRegistrations: storedStrings(e["alias_registrations"]), Texts: storedTextMap(e["assumption_texts"])})
 	}
 	return out
+}
+
+// storedTextMap reads a stored map of texts, typed or decoded.
+func storedTextMap(v any) map[string]string {
+	switch m := v.(type) {
+	case map[string]string:
+		return m
+	case map[string]any:
+		out := map[string]string{}
+		for k, x := range m {
+			if text, ok := x.(string); ok {
+				out[k] = text
+			}
+		}
+		return out
+	}
+	return nil
 }
 
 // storedStrings reads a stored list of strings, typed or decoded.

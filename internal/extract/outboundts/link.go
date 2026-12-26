@@ -25,6 +25,7 @@ import (
 	"net/url"
 	pathpkg "path"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -78,7 +79,7 @@ type Output struct {
 // CachePass is the pass's name in the re-index cache.
 const CachePass = "outbound-ts"
 
-const cacheFormat = "outbound-ts-cache-3"
+const cacheFormat = "outbound-ts-cache-5"
 
 // claimTag is a test-only hook reporting the rows a branch applies.
 var claimTag func(row string)
@@ -184,7 +185,7 @@ func (l *linker) unapply(calls []contract.Node) []contract.Node {
 		if list, ok := restored.Attributes["assumes"].([]string); ok {
 			var kept []string
 			for _, a := range list {
-				if a != clients.AssumeUserDeclaredEnvBase {
+				if a != clients.AssumeUserDeclaredEnvBase && a != clients.AssumeOpenBase {
 					kept = append(kept, a)
 				}
 			}
@@ -242,7 +243,7 @@ func (l *linker) cacheKey(server []int) string {
 		h.Write([]byte("\x00" + l.side(l.in.Calls[i]) + "\x00"))
 	}
 	for _, n := range l.in.Nodes {
-		if n.Kind == "route" || strings.HasPrefix(n.Kind, "compose_") || strings.HasPrefix(n.Kind, "kubernetes_") || n.Kind == identity.KindListener || n.Kind == identity.KindHelmChart {
+		if n.Kind == "route" || slices.Contains(identity.ModelKinds, n.Kind) {
 			data, _ := json.Marshal(n)
 			h.Write(data)
 		}
@@ -309,7 +310,7 @@ func stripComposed(calls []contract.Node) []contract.Node {
 }
 
 func (l *linker) decide(server []int) cached {
-	l.model = identity.NewModel(l.in.Nodes)
+	l.model = identity.NewModel(l.in.Nodes).Declare(l.in.Declared)
 	l.endpoints = outboundlink.New(l.in.Nodes)
 	l.external = map[string]contract.Node{}
 	l.taken = map[string]bool{}
@@ -421,6 +422,10 @@ type env struct {
 }
 
 func parseEnv(expression string) (env, bool) {
+	// `(process.env.X || "d") + "/path"` keeps its parentheses.
+	if strings.HasPrefix(expression, "(") && strings.HasSuffix(expression, ")") {
+		expression = expression[1 : len(expression)-1]
+	}
 	m := envBase.FindStringSubmatch(expression)
 	if m == nil {
 		return env{}, false
@@ -446,6 +451,14 @@ func (l *linker) call(n contract.Node) contract.Node {
 	}
 	attrs["language"] = language(n.File)
 	attrs["server_side"] = side
+	if list, ok := attrs["assumes"].([]string); ok && slices.Contains(list, clients.AssumeOpenBase) {
+		// This pass places the call by its base (row AB-1 leaves it out).
+		if list = slices.DeleteFunc(slices.Clone(list), func(a string) bool { return a == clients.AssumeOpenBase }); len(list) > 0 {
+			attrs["assumes"] = list
+		} else {
+			delete(attrs, "assumes")
+		}
+	}
 	n = l.mask(n, attrs)
 	scope, _ := attrs["scope"].(string)
 	method, _ := attrs["method"].(string)
@@ -461,6 +474,9 @@ func (l *linker) call(n contract.Node) contract.Node {
 				entries = append(entries, copyMap(m))
 			}
 		}
+	}
+	for _, e := range entries {
+		clients.StripBaseReading(e)
 	}
 	if len(entries) == 1 && entries[0]["template"] == nil {
 		// OB-E5 with a literal default the client pass leaves dynamic
@@ -633,8 +649,14 @@ func (l *linker) alternative(n contract.Node, attrs, e map[string]any, method, s
 		}
 		query = identity.Query{File: n.File, Env: ev.name, Default: ev.def, HasDefault: ev.hasDefault}
 	}
+	wholeBase := ""
+	if e["form"] == outbound.URLTemplateEnvBase {
+		wholeBase = expression
+	}
+	query.Answered = l.in.Declared.Answers(outbound.BaseKey(attrs, e), wholeBase)
 	p := l.model.Resolve(query)
 	sid := identity.FromPlacement(p)
+	sid.KeepAddressPath(func(basePath string) string { return outbound.JoinPath(basePath, template, join) })
 	if several && (p.Status == identity.StatusPlaced || p.Status == identity.StatusExternal) {
 		// "One of N": the alternative holds on the executions that take
 		// the branch the call's URL is picked by.
@@ -658,7 +680,7 @@ func (l *linker) settle(n contract.Node, attrs, e map[string]any, method, templa
 		// Row SI-D: declared by you an external service.
 		key := outbound.BaseKey(attrs, e)
 		tag(outbound.RowDeclaredExternal)
-		did := outboundlink.DeclaredExternal(key)
+		did := outboundlink.DeclaredExternal(key).WithAddress(sid)
 		e["status"] = outbound.CallStatusExternal
 		e["external_host"] = outboundlink.ExternalName(key)
 		e["service_identity"] = outboundlink.IdentityAttribute(did)
@@ -676,6 +698,7 @@ func (l *linker) settle(n contract.Node, attrs, e map[string]any, method, templa
 			return
 		}
 		e["declared_base"], e["declared_service"] = key, value
+		did = did.WithAddress(sid)
 		if did.Placed {
 			l.placed(n, e, did, method, template, join, scope)
 			return
@@ -684,7 +707,7 @@ func (l *linker) settle(n contract.Node, attrs, e map[string]any, method, templa
 		e["unplaced_reason"] = did.Reason
 		e["service_identity"] = outboundlink.IdentityAttribute(did)
 	default:
-		if l.declaredValue(n, attrs, e, method, template, join, scope) {
+		if l.declaredValue(n, attrs, e, method, template, join, scope, sid) {
 			return
 		}
 		if sid.Reason == "" {
@@ -699,7 +722,7 @@ func (l *linker) settle(n contract.Node, attrs, e map[string]any, method, templa
 // the call by that host and port. It reports whether the row decided the
 // alternative; a declaration that does not apply (a path value) is still
 // named on the call (declared_env_base) for the Help panel.
-func (l *linker) declaredValue(n contract.Node, attrs, e map[string]any, method, template, join, scope string) bool {
+func (l *linker) declaredValue(n contract.Node, attrs, e map[string]any, method, template, join, scope string, sid outbound.Identity) bool {
 	if e["form"] != outbound.URLTemplateEnvBase && e["form"] != outbound.URLTemplateOtherBase {
 		return false
 	}
@@ -715,6 +738,7 @@ func (l *linker) declaredValue(n contract.Node, attrs, e map[string]any, method,
 	if !applies {
 		return false
 	}
+	did = did.WithAddress(sid)
 	switch {
 	case did.Placed:
 		l.placed(n, e, did, method, template, join, scope)
@@ -746,21 +770,10 @@ func form(template string) string {
 	return outbound.URLLiteralAbsolute
 }
 
-// fullPath joins the resolved base's path and the call's path as the
-// library builds the URL: concatenation with one slash (fetch templates,
-// axios, got prefixUrl, ky prefix), or, for ky baseUrl with a rooted
-// input, the input alone (the base's path is replaced, TK-02).
-func fullPath(basePath, template, join string) string {
-	if join == "ky.baseUrl" {
-		return template
-	}
-	return outboundlink.JoinBase(basePath, template)
-}
-
 func (l *linker) placed(n contract.Node, e map[string]any, sid outbound.Identity, method, template, join, scope string) {
 	tag(outbound.RowProjectIdentity)
 	e["service_identity"] = outboundlink.IdentityAttribute(sid)
-	full := fullPath(sid.BasePath, template, join)
+	full := outbound.JoinPath(sid.BasePath, template, join)
 	e["template"] = full
 	trailing := e["trailing_slash"] == true
 	r := l.endpoints.Link(sid, method, full, trailing, scope == "test")
@@ -818,10 +831,9 @@ func (l *linker) unplacedIdentity(e map[string]any, method, template string, sid
 	}
 }
 
-// mask replaces the secret pieces of a server-side call's URL text (user
-// information, token or high-entropy path pieces, a withheld default) by
-// {redacted} in its URL expression, base expression, name and identity,
-// as the Python and Go passes store them (outbound.MaskURLText).
+// mask removes the user information, the secret query values and a withheld
+// default from a server-side call's URL expression, base expression, name
+// and identity, as the Python and Go passes do (outbound.MaskURLText).
 func (l *linker) mask(n contract.Node, attrs map[string]any) contract.Node {
 	if b, ok := attrs["base_expression"].(string); ok {
 		attrs["base_expression"] = maskExpression(b)

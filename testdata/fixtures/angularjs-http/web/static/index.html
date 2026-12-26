@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--# include file="stats.html" -->
+  <title>Shop <script></title>
+</head>
+<body data-ng-app="shop">
+  <!-- <script src="/js/removed.js"></script> -->
+  <div ng-view></div>
+  <script src="https://cdn.example.com/angular-1.8.3/angular.js"></script>
+  <script src="https://cdn.example.com/angular-1.8.3/angular-route.js"></script>
+  <script src="/js/services.js"></script>
+  <script src="js/app.js?v=3"></script>
+  <script>
+    angular.element(document.head).append('<base href="' + window.location.pathname + '" />');
+  </script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+VITE_API=https://svc:{{P:dotenv-url}}@api.example.net
+API_BASE=https://api.example.net/hooks/{{R:dotenv-path}}
+NEXT_PUBLIC_TOKEN={{P:dotenv-token}}

@@ -46,6 +46,7 @@ jobs:
       skip_tests: ${{ steps.paths.outputs.skip_tests }}
       web: ${{ steps.paths.outputs.web }}
       windows: ${{ steps.paths.outputs.windows }}
+      site_only: ${{ steps.site.outputs.site_only }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,6 +57,17 @@ jobs:
           BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/ci-changes.sh
+      # A push that changes only the website, after a push of the same pull
+      # request that passed the full matrix: the required jobs then run
+      # without the steps that test the program (docs/public/ci-plan.md).
+      - id: site
+        if: github.repository == 'graphvein/graphvein' && github.event_name == 'pull_request'
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci-site-only.sh "$BASE" "$HEAD"
 
   # Windows and macOS; Linux runs in the postgres job. Keep the job id and
   # the runner names: "main (windows-2025)" and "main (macos-15)" are
@@ -78,10 +90,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: needs.changes.outputs.site_only != 'true'
         with:
           go-version-file: go.mod
           cache-dependency-path: go.sum
       - name: Download modules for every GOOS (dependency surface test runs offline)
+        if: needs.changes.outputs.site_only != 'true'
         run: go mod download
       - name: Check line endings
         run: bash scripts/check-line-endings.sh
@@ -89,21 +103,26 @@ jobs:
       # tests compare with that version only, so a runner image's own
       # python3 (another version) never decides what they compare.
       - name: Set up Python for the structure oracle
+        if: needs.changes.outputs.site_only != 'true'
         id: python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.14'
       - name: Vet and test (including golden self-tests)
+        if: needs.changes.outputs.site_only != 'true'
         env:
           GRAPHVEIN_PYTHON_ORACLE: ${{ steps.python.outputs.python-path }}
-        # internal/index runs about 4 minutes on Linux and past go test's
-        # 10-minute default per package on the Windows runner.
-        run: bash scripts/test.sh -timeout 30m
+        # internal/index alone runs about 10 minutes on Linux, go test's
+        # default limit for a package, and longer on Windows.
+        run: bash scripts/test.sh -timeout 60m
       - name: Build
+        if: needs.changes.outputs.site_only != 'true'
         run: bash scripts/build.sh
       - name: Version smoke test
+        if: needs.changes.outputs.site_only != 'true'
         run: ./bin/graphvein$(go env GOEXE) version
       - name: Serve smoke test
+        if: needs.changes.outputs.site_only != 'true'
         run: bash scripts/smoke-serve.sh ./bin/graphvein$(go env GOEXE)
 
   parsing-spike:
@@ -168,39 +187,52 @@ jobs:
       # TestPythonStdlibNames / TestPythonMetaPathNames check the committed
       # module lists against it; without it they skip.
       - name: Set up Python for the structure oracle
+        if: needs.changes.outputs.site_only != 'true'
         id: python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.14'
       - name: Vet and test (including golden self-tests and Postgres)
+        if: needs.changes.outputs.site_only != 'true'
         env:
           GRAPHVEIN_PYTHON_ORACLE: ${{ steps.python.outputs.python-path }}
-        run: bash scripts/test.sh -v
+        run: bash scripts/test.sh -timeout 60m -v
+      # The website alone changed: its own tests, a build, and the checks of
+      # the public tree.
+      - name: Test the website
+        if: needs.changes.outputs.site_only == 'true'
+        run: |
+          (cd site && go vet ./... && go test -count=1 ./... && go run . -out "$RUNNER_TEMP/site")
+          go test ./scripts/...
       # The web UI drift check runs on Linux only: the Linux build is canonical
       # (ADR 0041). Node 24.22.2 bundles npm 11.19.1, the pinned version.
       - name: Set up Node for the web UI check
-        if: needs.changes.outputs.web == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: needs.changes.outputs.web == 'true' && needs.changes.outputs.site_only != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: web/.nvmrc
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Web UI check (lint, tests, build drift)
-        if: needs.changes.outputs.web == 'true'
+        if: needs.changes.outputs.web == 'true' && needs.changes.outputs.site_only != 'true'
         run: bash scripts/check-web.sh
       # npm audit (ADR 0086): fails on high or critical advisories in the web
       # UI's production dependencies, reports the rest. Same trigger as the
       # web check.
       - name: Vulnerability scan (web dependencies)
-        if: needs.changes.outputs.web == 'true'
+        if: needs.changes.outputs.web == 'true' && needs.changes.outputs.site_only != 'true'
         run: bash scripts/vulncheck.sh web
       - name: Build
+        if: needs.changes.outputs.site_only != 'true'
         run: bash scripts/build.sh
       # govulncheck in binary mode on the built binary (ADR 0086): fails on a
       # linked vulnerable symbol not covered by scripts/vulncheck/allowlist.txt.
       - name: Vulnerability scan (Go, binary mode)
+        if: needs.changes.outputs.site_only != 'true'
         run: bash scripts/vulncheck.sh go
       - name: Version smoke test
+        if: needs.changes.outputs.site_only != 'true'
         run: ./bin/graphvein$(go env GOEXE) version
       - name: Serve smoke test
+        if: needs.changes.outputs.site_only != 'true'
         run: bash scripts/smoke-serve.sh ./bin/graphvein$(go env GOEXE)

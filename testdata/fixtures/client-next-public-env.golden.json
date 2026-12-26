@@ -1,6 +1,13 @@
 {
   "diagnostics": [
     {
+      "code": "base_path_not_known",
+      "file": "app/pages/index.jsx",
+      "message": "2 calls in app match routes only without the base address, which may hold a path. If the server receives these requests without that path, add \"app\": \"\" under clients.base_paths in graphvein.yaml (a new file starts with version: 1). It applies to every base address in app; a call that then reaches no route keeps its present reading.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "app/pages/index.jsx",
       "message": "12 calls could not be resolved without a type checker (external=12, unknown=0)",
@@ -57,13 +64,6 @@
       "type": "diagnostic"
     },
     {
-      "code": "ts_structure_unread",
-      "file": "cfgphase/next.config.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
       "code": "unresolved_calls",
       "file": "cfgphase/pages/index.jsx",
       "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
@@ -81,13 +81,6 @@
       "code": "nextjs_rewrites_unread",
       "file": "cfgrequire/next.config.js",
       "message": "rewrites are not a literal list of source and destination strings; they are not applied (assumption NX-V1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "cfgrequire/next.config.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -226,6 +219,25 @@
       "type": "edge"
     },
     {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "cfgfunc/pages/index.jsx",
+          "span": {
+            "end_column": 55,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:cfgfunc/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "target": "route:backend.ts#GET%20%2Fapi%2Fitems",
+      "type": "edge"
+    },
+    {
       "confidence": 0.9,
       "evidence": [
         {
@@ -241,6 +253,63 @@
       "kind": "calls_route",
       "provenance": "inferred",
       "source": "client_call:cfgphase/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "target": "route:backend.ts#GET%20%2Fapi%2Fitems",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "cfgrequire/pages/index.jsx",
+          "span": {
+            "end_column": 55,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:cfgrequire/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "target": "route:backend.ts#GET%20%2Fapi%2Fitems",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "cfgspread/pages/index.jsx",
+          "span": {
+            "end_column": 55,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:cfgspread/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
+      "target": "route:backend.ts#GET%20%2Fapi%2Fitems",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "envlink/pages/index.jsx",
+          "span": {
+            "end_column": 55,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:envlink/pages/index.jsx#load.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE%7D%2Fitems%60",
       "target": "route:backend.ts#GET%20%2Fapi%2Fitems",
       "type": "edge"
     },
@@ -1673,6 +1742,44 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "cfgphase/next.config.js",
+          "span": {
+            "end_column": 63,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:cfgphase/next.config.js#cfgphase%2Fnext.config.js",
+      "target": "external:.#npm%3Anext",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgrequire/next.config.js",
+          "span": {
+            "end_column": 42,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:cfgrequire/next.config.js#cfgrequire%2Fnext.config.js",
+      "target": "file:cfgrequire/next.shared.js#cfgrequire%2Fnext.shared.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "cfgspread/next.config.mjs",
           "span": {
             "end_column": 34,
@@ -1757,23 +1864,57 @@
   "nodes": [
     {
       "attributes": {
+        "folders": [
+          ".",
+          "app",
+          "cfgfunc",
+          "cfgphase",
+          "cfgrequire",
+          "cfgspread",
+          "envlink",
+          "envuncommitted",
+          "refused"
+        ]
+      },
+      "content_hash": "sha256:f06b0dc24cabf0c728e6fe4b31ee92867aa5277820dd7e498a0a22b66b00883f",
+      "file": "app/Dockerfile",
+      "identity": "application_folders:app/Dockerfile#application%20folders",
+      "kind": "application_folders",
+      "level": 3,
+      "name": "application folders",
+      "qualified_name": "application folders",
+      "span": {
+        "end_column": 0,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
         "base": "unresolved",
         "base_expression": "",
         "library": "fetch",
         "method": "GET",
         "paths": [
           {
-            "candidate_count": 4,
+            "base": "unresolved",
+            "base_expression": "",
+            "base_not_dropped": true,
+            "candidate_count": 3,
             "candidates": [
               "route:backend.ts#GET%20%2Fapi%2Fitems",
-              "route:backend.ts#GET%20%2Fitems",
               "route:backend.ts#GET%20%2Flocal%2Fitems",
               "route:backend.ts#GET%20%2Fother%2Fitems"
             ],
-            "conditional": false,
+            "conditional": true,
             "match": null,
             "origin": null,
             "resolution": "evaluated",
+            "routes_without_base": [
+              "route:backend.ts#GET%20%2Fitems"
+            ],
             "status": "ambiguous",
             "template": "/items"
           }
@@ -2171,17 +2312,22 @@
         "method": "GET",
         "paths": [
           {
-            "candidate_count": 4,
+            "base": "unresolved",
+            "base_expression": "",
+            "base_not_dropped": true,
+            "candidate_count": 3,
             "candidates": [
               "route:backend.ts#GET%20%2Fapi%2Fitems",
-              "route:backend.ts#GET%20%2Fitems",
               "route:backend.ts#GET%20%2Flocal%2Fitems",
               "route:backend.ts#GET%20%2Fother%2Fitems"
             ],
-            "conditional": false,
+            "conditional": true,
             "match": null,
             "origin": null,
             "resolution": "evaluated",
+            "routes_without_base": [
+              "route:backend.ts#GET%20%2Fitems"
+            ],
             "status": "ambiguous",
             "template": "/items"
           }
@@ -2293,28 +2439,35 @@
     },
     {
       "attributes": {
+        "assumes": [
+          "AB-V1"
+        ],
         "base": "unresolved",
         "base_expression": "process.env.NEXT_PUBLIC_BASE",
         "library": "fetch",
         "method": "GET",
         "paths": [
           {
-            "candidate_count": 4,
-            "candidates": [
-              "route:backend.ts#GET%20%2Fapi%2Fitems",
-              "route:backend.ts#GET%20%2Fitems",
-              "route:backend.ts#GET%20%2Flocal%2Fitems",
-              "route:backend.ts#GET%20%2Fother%2Fitems"
+            "assumes": [
+              "AB-V1"
             ],
-            "conditional": false,
-            "match": null,
+            "base": "constant",
+            "base_path": "/api",
+            "base_path_file": "cfgfunc/.env.production",
+            "base_setting": "NEXT_PUBLIC_BASE",
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Fitems"
+            ],
+            "conditional": true,
+            "match": "exact",
             "origin": null,
             "resolution": "literal",
-            "status": "ambiguous",
-            "template": "/items"
+            "status": "linked",
+            "template": "/api/items"
           }
         ],
-        "status": "ambiguous",
+        "status": "linked",
         "url_expression": "`${process.env.NEXT_PUBLIC_BASE}/items`",
         "wrapper": null
       },
@@ -2385,28 +2538,35 @@
     },
     {
       "attributes": {
+        "assumes": [
+          "AB-V1"
+        ],
         "base": "unresolved",
         "base_expression": "process.env.NEXT_PUBLIC_BASE",
         "library": "fetch",
         "method": "GET",
         "paths": [
           {
-            "candidate_count": 4,
-            "candidates": [
-              "route:backend.ts#GET%20%2Fapi%2Fitems",
-              "route:backend.ts#GET%20%2Fitems",
-              "route:backend.ts#GET%20%2Flocal%2Fitems",
-              "route:backend.ts#GET%20%2Fother%2Fitems"
+            "assumes": [
+              "AB-V1"
             ],
-            "conditional": false,
-            "match": null,
+            "base": "constant",
+            "base_path": "/api",
+            "base_path_file": "cfgrequire/.env.production",
+            "base_setting": "NEXT_PUBLIC_BASE",
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Fitems"
+            ],
+            "conditional": true,
+            "match": "exact",
             "origin": null,
             "resolution": "literal",
-            "status": "ambiguous",
-            "template": "/items"
+            "status": "linked",
+            "template": "/api/items"
           }
         ],
-        "status": "ambiguous",
+        "status": "linked",
         "url_expression": "`${process.env.NEXT_PUBLIC_BASE}/items`",
         "wrapper": null
       },
@@ -2427,28 +2587,35 @@
     },
     {
       "attributes": {
+        "assumes": [
+          "AB-V1"
+        ],
         "base": "unresolved",
         "base_expression": "process.env.NEXT_PUBLIC_BASE",
         "library": "fetch",
         "method": "GET",
         "paths": [
           {
-            "candidate_count": 4,
-            "candidates": [
-              "route:backend.ts#GET%20%2Fapi%2Fitems",
-              "route:backend.ts#GET%20%2Fitems",
-              "route:backend.ts#GET%20%2Flocal%2Fitems",
-              "route:backend.ts#GET%20%2Fother%2Fitems"
+            "assumes": [
+              "AB-V1"
             ],
-            "conditional": false,
-            "match": null,
+            "base": "constant",
+            "base_path": "/api",
+            "base_path_file": "cfgspread/.env.production",
+            "base_setting": "NEXT_PUBLIC_BASE",
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Fitems"
+            ],
+            "conditional": true,
+            "match": "exact",
             "origin": null,
             "resolution": "literal",
-            "status": "ambiguous",
-            "template": "/items"
+            "status": "linked",
+            "template": "/api/items"
           }
         ],
-        "status": "ambiguous",
+        "status": "linked",
         "url_expression": "`${process.env.NEXT_PUBLIC_BASE}/items`",
         "wrapper": null
       },
@@ -2469,28 +2636,35 @@
     },
     {
       "attributes": {
+        "assumes": [
+          "AB-V1"
+        ],
         "base": "unresolved",
         "base_expression": "process.env.NEXT_PUBLIC_BASE",
         "library": "fetch",
         "method": "GET",
         "paths": [
           {
-            "candidate_count": 4,
-            "candidates": [
-              "route:backend.ts#GET%20%2Fapi%2Fitems",
-              "route:backend.ts#GET%20%2Fitems",
-              "route:backend.ts#GET%20%2Flocal%2Fitems",
-              "route:backend.ts#GET%20%2Fother%2Fitems"
+            "assumes": [
+              "AB-V1"
             ],
-            "conditional": false,
-            "match": null,
+            "base": "constant",
+            "base_path": "/api",
+            "base_path_file": "envlink/.env",
+            "base_setting": "NEXT_PUBLIC_BASE",
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Fapi%2Fitems"
+            ],
+            "conditional": true,
+            "match": "exact",
             "origin": null,
             "resolution": "literal",
-            "status": "ambiguous",
-            "template": "/items"
+            "status": "linked",
+            "template": "/api/items"
           }
         ],
-        "status": "ambiguous",
+        "status": "linked",
         "url_expression": "`${process.env.NEXT_PUBLIC_BASE}/items`",
         "wrapper": null
       },
@@ -2640,6 +2814,20 @@
       "level": 1,
       "name": "express",
       "qualified_name": "npm:express",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "ecosystem": "npm",
+        "name": "next"
+      },
+      "content_hash": "sha256:2a9b6b8a42c080a2025e97e7a897476251d58fde7ad732533c57a8e4a4c05ac0",
+      "file": ".",
+      "identity": "external:.#npm%3Anext",
+      "kind": "external",
+      "level": 1,
+      "name": "next",
+      "qualified_name": "npm:next",
       "type": "node"
     },
     {
@@ -3601,6 +3789,550 @@
     },
     {
       "attributes": {
+        "env": [
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "app/.env",
+            "layer": "env_file",
+            "line": 2,
+            "local": [],
+            "name": "NEXT_PUBLIC_API_HOST",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "app/.env",
+            "layer": "env_file",
+            "line": 1,
+            "local": [],
+            "name": "NEXT_PUBLIC_BASE",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "app/.env.local",
+            "layer": "env_file",
+            "line": 1,
+            "local": [
+              "app/.env.local"
+            ],
+            "name": "NEXT_PUBLIC_LOCAL",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "app/.env.production",
+            "layer": "env_file",
+            "line": 1,
+            "local": [],
+            "name": "NEXT_PUBLIC_API_HOST",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "app/.env.production",
+            "layer": "env_file",
+            "line": 7,
+            "local": [],
+            "name": "NEXT_PUBLIC_BUILT_ARG",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "app/.env.production",
+            "layer": "env_file",
+            "line": 2,
+            "local": [],
+            "name": "NEXT_PUBLIC_ORIGIN",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "host": "localhost",
+              "kind": "url",
+              "port": "8080",
+              "scheme": "http"
+            },
+            "withheld": null
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "app/.env.production",
+            "layer": "env_file",
+            "line": 8,
+            "local": [],
+            "name": "NEXT_PUBLIC_RELATIVE",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "app/.env.production",
+            "layer": "env_file",
+            "line": 4,
+            "local": [],
+            "name": "NEXT_PUBLIC_SECRET_TOKEN",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "SEC-1"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "app/.env.production",
+            "layer": "env_file",
+            "line": 3,
+            "local": [],
+            "name": "NEXT_PUBLIC_SPACED",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "app/.env.production",
+            "layer": "env_file",
+            "line": 6,
+            "local": [],
+            "name": "NEXT_PUBLIC_TWICE",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "app/.env.production",
+            "layer": "env_file",
+            "line": 10,
+            "local": [],
+            "name": "PRIVATE_DB_PASSWORD",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "SEC-1"
+          }
+        ],
+        "folder": "app",
+        "source": "dotenv"
+      },
+      "content_hash": "sha256:1f3f8c4278b4514b0dec3fafa5d1a538b7863f3b2bd6caa2891d0ff4b182f9d3",
+      "file": "app/.env",
+      "identity": "folder_environment:app/.env#dotenv%20environment%20of%20app",
+      "kind": "folder_environment",
+      "level": 3,
+      "name": "dotenv environment of app",
+      "qualified_name": "dotenv environment of app",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "env": [
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "cfgfunc/.env.production",
+            "layer": "env_file",
+            "line": 1,
+            "local": [],
+            "name": "NEXT_PUBLIC_BASE",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          }
+        ],
+        "folder": "cfgfunc",
+        "source": "dotenv"
+      },
+      "content_hash": "sha256:b4f4031119d9a09c3cb7ab5ecda7e23cbca374f00707713c45b59c67315e9da8",
+      "file": "cfgfunc/.env.production",
+      "identity": "folder_environment:cfgfunc/.env.production#dotenv%20environment%20of%20cfgfunc",
+      "kind": "folder_environment",
+      "level": 3,
+      "name": "dotenv environment of cfgfunc",
+      "qualified_name": "dotenv environment of cfgfunc",
+      "span": {
+        "end_column": 0,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "env": [
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "cfgphase/.env.production",
+            "layer": "env_file",
+            "line": 1,
+            "local": [],
+            "name": "NEXT_PUBLIC_BASE",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          }
+        ],
+        "folder": "cfgphase",
+        "source": "dotenv"
+      },
+      "content_hash": "sha256:85740436e15ed24e1f513c81441c7e7a50c878ab363fb1e18b3918c5ee102b03",
+      "file": "cfgphase/.env.production",
+      "identity": "folder_environment:cfgphase/.env.production#dotenv%20environment%20of%20cfgphase",
+      "kind": "folder_environment",
+      "level": 3,
+      "name": "dotenv environment of cfgphase",
+      "qualified_name": "dotenv environment of cfgphase",
+      "span": {
+        "end_column": 0,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "env": [
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "cfgrequire/.env.production",
+            "layer": "env_file",
+            "line": 1,
+            "local": [],
+            "name": "NEXT_PUBLIC_BASE",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          }
+        ],
+        "folder": "cfgrequire",
+        "source": "dotenv"
+      },
+      "content_hash": "sha256:7b18697dcd0bd6ba3ab56320ff7b276295f5cf2e868f4b07e7c76368eec7befc",
+      "file": "cfgrequire/.env.production",
+      "identity": "folder_environment:cfgrequire/.env.production#dotenv%20environment%20of%20cfgrequire",
+      "kind": "folder_environment",
+      "level": 3,
+      "name": "dotenv environment of cfgrequire",
+      "qualified_name": "dotenv environment of cfgrequire",
+      "span": {
+        "end_column": 0,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "env": [
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "cfgspread/.env.production",
+            "layer": "env_file",
+            "line": 1,
+            "local": [],
+            "name": "NEXT_PUBLIC_BASE",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          }
+        ],
+        "folder": "cfgspread",
+        "source": "dotenv"
+      },
+      "content_hash": "sha256:4bc8546edecc61896dca358a4fd3c90987bf9639316c5e662a12dcdbf3957d9e",
+      "file": "cfgspread/.env.production",
+      "identity": "folder_environment:cfgspread/.env.production#dotenv%20environment%20of%20cfgspread",
+      "kind": "folder_environment",
+      "level": 3,
+      "name": "dotenv environment of cfgspread",
+      "qualified_name": "dotenv environment of cfgspread",
+      "span": {
+        "end_column": 0,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "env": [
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "envlink/.env",
+            "layer": "env_file",
+            "line": 1,
+            "local": [],
+            "name": "NEXT_PUBLIC_BASE",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          }
+        ],
+        "folder": "envlink",
+        "source": "dotenv"
+      },
+      "content_hash": "sha256:327faf5aad66497e690a131ebe9a8ccd02021c9f55db62d8bfc9ae4229a058ad",
+      "file": "envlink/.env",
+      "identity": "folder_environment:envlink/.env#dotenv%20environment%20of%20envlink",
+      "kind": "folder_environment",
+      "level": 3,
+      "name": "dotenv environment of envlink",
+      "qualified_name": "dotenv environment of envlink",
+      "span": {
+        "end_column": 0,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "env": [
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "envuncommitted/.env",
+            "layer": "env_file",
+            "line": 1,
+            "local": [],
+            "name": "NEXT_PUBLIC_BASE",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          },
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "envuncommitted/.env.production",
+            "layer": "env_file",
+            "line": 1,
+            "local": [
+              "envuncommitted/.env.production"
+            ],
+            "name": "NEXT_PUBLIC_BASE",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          }
+        ],
+        "folder": "envuncommitted",
+        "source": "dotenv"
+      },
+      "content_hash": "sha256:e67b256b80b413d3d3d56548337aa2c2ae8affda82ea3e7f971ea58e3419c8d2",
+      "file": "envuncommitted/.env",
+      "identity": "folder_environment:envuncommitted/.env#dotenv%20environment%20of%20envuncommitted",
+      "kind": "folder_environment",
+      "level": 3,
+      "name": "dotenv environment of envuncommitted",
+      "qualified_name": "dotenv environment of envuncommitted",
+      "span": {
+        "end_column": 0,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "env": [
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "refused/.env.production",
+            "layer": "env_file",
+            "line": 1,
+            "local": [],
+            "name": "NEXT_PUBLIC_API_HOST",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          }
+        ],
+        "folder": "refused",
+        "source": "dotenv"
+      },
+      "content_hash": "sha256:cf85546da0237cd06dba2f92d5c633fdaca974c794dcf0b0581a444b69f4a380",
+      "file": "refused/.env.production",
+      "identity": "folder_environment:refused/.env.production#dotenv%20environment%20of%20refused",
+      "kind": "folder_environment",
+      "level": 3,
+      "name": "dotenv environment of refused",
+      "qualified_name": "dotenv environment of refused",
+      "span": {
+        "end_column": 0,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
         "default_export": true,
         "exported": true
       },
@@ -4115,15 +4847,18 @@
         ],
         "pattern": "/api/admin/status",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -4131,8 +4866,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -4149,12 +4884,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "backend.ts",
+                    "function": "handler",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -4162,7 +4908,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:3cbc41a9a1a3540c64360d9baaf20f0fff8dd96d6c12c41f0c27b4fd2cc40457",
@@ -4196,15 +4942,18 @@
         ],
         "pattern": "/api/items",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -4212,8 +4961,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -4230,12 +4979,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "backend.ts",
+                    "function": "handler",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -4243,7 +5003,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:3544d264ffb379af85f0a4ac0cde45b86ab0494efb6a55c2d0f7593178f20ec2",
@@ -4277,15 +5037,18 @@
         ],
         "pattern": "/items",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -4293,8 +5056,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -4311,12 +5074,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "backend.ts",
+                    "function": "handler",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -4324,7 +5098,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:24da588cdaf3c8776d6d85d6d6ce6aa94c83580fd3886e035cbd76ab6e0fba77",
@@ -4358,15 +5132,18 @@
         ],
         "pattern": "/local/items",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -4374,8 +5151,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -4392,12 +5169,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "backend.ts",
+                    "function": "handler",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -4405,7 +5193,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:00af270dd6efbbf908ed006e7300b78dd1fcd7172ce8ce3513bac851e30e1003",
@@ -4439,15 +5227,18 @@
         ],
         "pattern": "/other/items",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -4455,8 +5246,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -4473,12 +5264,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "backend.ts",
+                    "function": "handler",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -4486,7 +5288,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:71dd50f931be3a4fe159a94893547c47c4f522e247d312899e11e87ea7db50eb",
@@ -4520,15 +5322,18 @@
         ],
         "pattern": "/api/admin/config",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -4536,8 +5341,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -4554,12 +5359,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "backend.ts",
+                    "function": "handler",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -4567,7 +5383,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:15206ae7b27c451c1e47e7bc8286f671f3acf018768bd44ec35f25dc36b2269b",

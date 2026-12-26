@@ -9,7 +9,7 @@ import "github.com/graphvein/graphvein/internal/lang/typescript"
 // TypeScript syntax of LF-3, the typescript package's pattern shadow
 // hook), so TestLinkPrecisionRules can check that the code, the table and
 // the fixture stay 1:1.
-var LinkPrecisionRows = []string{"LF-1", "LF-2", "LF-3", "LF-U"}
+var LinkPrecisionRows = []string{"LF-1", "LF-2", "LF-3", "LF-4", "LF-U"}
 
 var linkTagHook func(row string)
 

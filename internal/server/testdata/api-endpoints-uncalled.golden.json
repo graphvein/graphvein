@@ -1,0 +1,592 @@
+{
+  "api_version": 0,
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-71"
+    }
+  },
+  "repository": "shop",
+  "root": null,
+  "scope": "production",
+  "transports": [
+    {
+      "callers_precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "calls": {
+        "by_status": {
+          "dynamic": 1,
+          "unmatched": 1,
+          "wrapper": 2
+        },
+        "edges_from_unlinked": 0,
+        "linked_without_edge": 0,
+        "total": 4,
+        "unknown_scope": 0
+      },
+      "calls_modelled": true,
+      "endpoint_count": 9,
+      "endpoints": [
+        {
+          "caller_count": 0,
+          "documented": false,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#DELETE%20%2Fdevices%2F%3Aid",
+          "line": 13,
+          "method": "DELETE",
+          "name": "DELETE /devices/:id",
+          "path": "/devices/{id}",
+          "path_count": 1,
+          "pattern": "/devices/:id",
+          "scope": null,
+          "shape": {
+            "depth_cap": 0,
+            "depth_limit": 6,
+            "sections": {
+              "body": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "items": 1,
+                "state": "complete"
+              },
+              "query": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "items": 1,
+                "state": "partial"
+              },
+              "security": {
+                "items": 0,
+                "state": "not_read"
+              }
+            }
+          },
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        },
+        {
+          "caller_count": 0,
+          "documented": false,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#GET%20%2Ffiles%2F%3Afolder%2F%3Aname",
+          "line": 12,
+          "method": "GET",
+          "name": "GET /files/:folder/:name",
+          "path": "/files/{folder}/{name}",
+          "path_count": 1,
+          "pattern": "/files/:folder/:name",
+          "scope": null,
+          "shape": {
+            "depth_cap": 0,
+            "depth_limit": 6,
+            "sections": {
+              "body": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "items": 2,
+                "state": "complete"
+              },
+              "query": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "items": 1,
+                "state": "partial"
+              },
+              "security": {
+                "items": 0,
+                "state": "not_read"
+              }
+            }
+          },
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        },
+        {
+          "caller_count": 0,
+          "documented": false,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#GET%20%2Fhealth",
+          "line": 5,
+          "method": "GET",
+          "name": "GET /health",
+          "path": "/health",
+          "path_count": 1,
+          "pattern": "/health",
+          "scope": null,
+          "shape": {
+            "depth_cap": 0,
+            "depth_limit": 6,
+            "sections": {
+              "body": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "items": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "items": 1,
+                "state": "partial"
+              },
+              "security": {
+                "items": 0,
+                "state": "not_read"
+              }
+            }
+          },
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        },
+        {
+          "caller_count": 0,
+          "documented": false,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#GET%20%2Fhistory%2F%3Aid",
+          "line": 7,
+          "method": "GET",
+          "name": "GET /history/:id",
+          "path": "/history/{id}",
+          "path_count": 1,
+          "pattern": "/history/:id",
+          "scope": null,
+          "shape": {
+            "depth_cap": 0,
+            "depth_limit": 6,
+            "sections": {
+              "body": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "items": 1,
+                "state": "complete"
+              },
+              "query": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "items": 1,
+                "state": "partial"
+              },
+              "security": {
+                "items": 0,
+                "state": "not_read"
+              }
+            }
+          },
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        },
+        {
+          "caller_count": 0,
+          "documented": false,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#POST%20%2Flogin",
+          "line": 8,
+          "method": "POST",
+          "name": "POST /login",
+          "path": "/login",
+          "path_count": 1,
+          "pattern": "/login",
+          "scope": null,
+          "shape": {
+            "depth_cap": 0,
+            "depth_limit": 6,
+            "sections": {
+              "body": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "items": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "items": 1,
+                "state": "partial"
+              },
+              "security": {
+                "items": 0,
+                "state": "not_read"
+              }
+            }
+          },
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        },
+        {
+          "caller_count": 0,
+          "documented": false,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#PATCH%20%2Fprofile",
+          "line": 10,
+          "method": "PATCH",
+          "name": "PATCH /profile",
+          "path": "/profile",
+          "path_count": 1,
+          "pattern": "/profile",
+          "scope": null,
+          "shape": {
+            "depth_cap": 0,
+            "depth_limit": 6,
+            "sections": {
+              "body": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "items": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "items": 1,
+                "state": "partial"
+              },
+              "security": {
+                "items": 0,
+                "state": "not_read"
+              }
+            }
+          },
+          "uncalled": {
+            "verdict": "address_not_known"
+          }
+        },
+        {
+          "caller_count": 0,
+          "documented": false,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#DELETE%20%2Fsessions%2F%3Aid",
+          "line": 11,
+          "method": "DELETE",
+          "name": "DELETE /sessions/:id",
+          "path": "/sessions/{id}",
+          "path_count": 1,
+          "pattern": "/sessions/:id",
+          "scope": null,
+          "shape": {
+            "depth_cap": 0,
+            "depth_limit": 6,
+            "sections": {
+              "body": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "items": 1,
+                "state": "complete"
+              },
+              "query": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "items": 1,
+                "state": "partial"
+              },
+              "security": {
+                "items": 0,
+                "state": "not_read"
+              }
+            }
+          },
+          "uncalled": {
+            "verdict": "address_not_known"
+          }
+        },
+        {
+          "caller_count": 0,
+          "documented": false,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#PUT%20%2Fsettings",
+          "line": 9,
+          "method": "PUT",
+          "name": "PUT /settings",
+          "path": "/settings",
+          "path_count": 1,
+          "pattern": "/settings",
+          "scope": null,
+          "shape": {
+            "depth_cap": 0,
+            "depth_limit": 6,
+            "sections": {
+              "body": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "items": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "items": 1,
+                "state": "partial"
+              },
+              "security": {
+                "items": 0,
+                "state": "not_read"
+              }
+            }
+          },
+          "uncalled": {
+            "verdict": "clients_not_read"
+          }
+        },
+        {
+          "caller_count": 0,
+          "documented": false,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#GET%20%2Funiqueid",
+          "line": 6,
+          "method": "GET",
+          "name": "GET /uniqueid",
+          "path": "/uniqueid",
+          "path_count": 1,
+          "pattern": "/uniqueid",
+          "scope": null,
+          "shape": {
+            "depth_cap": 0,
+            "depth_limit": 6,
+            "sections": {
+              "body": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "items": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "items": 1,
+                "state": "partial"
+              },
+              "security": {
+                "items": 0,
+                "state": "not_read"
+              }
+            }
+          },
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        }
+      ],
+      "frameworks": [
+        "express"
+      ],
+      "never_called": 9,
+      "openapi": {
+        "documented_endpoints": 0,
+        "specs": 0
+      },
+      "precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "roots": [
+        {
+          "by_status": {
+            "dynamic": 1,
+            "unmatched": 1,
+            "wrapper": 2
+          },
+          "manifest": null,
+          "root": "client",
+          "total": 4
+        }
+      ],
+      "transport": "http",
+      "uncalled": {
+        "helper_count": 1,
+        "unknown_address_count": 3,
+        "unread_clients": [
+          {
+            "client": "htmx",
+            "file_count": 1,
+            "files": [
+              "web/templates/settings.html"
+            ],
+            "label": "htmx attributes",
+            "sites": 1
+          }
+        ],
+        "verdicts": [
+          {
+            "count": 5,
+            "text": "No linked caller found. Some calls could not be followed and may reach it.",
+            "verdict": "possible_callers"
+          },
+          {
+            "count": 1,
+            "text": "No linked caller found. This repository also has HTTP clients, which Graphvein does not read; they may call it. Some helper functions that send requests could not be followed and may reach it.",
+            "verdict": "clients_not_read"
+          },
+          {
+            "count": 2,
+            "text": "No caller found among the calls whose path is known; the address of some other calls is not known. Some helper functions that send requests could not be followed and may reach it.",
+            "verdict": "address_not_known"
+          },
+          {
+            "count": 1,
+            "text": "No caller found among the client calls Graphvein reads.",
+            "verdict": "no_caller"
+          }
+        ]
+      }
+    }
+  ]
+}

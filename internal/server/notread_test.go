@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -64,7 +65,7 @@ func TestNotReadServerKnown(t *testing.T) {
 		reason string
 	}{
 		{nil, false, reasonNotIndexed},
-		{run("other", "extractors-70"), false, reasonExternalIndexer},
+		{run("other", "extractors-71"), false, reasonExternalIndexer},
 		{run(builtinIndexer, "dev"), false, reasonVersionUnreadable},
 		{run(builtinIndexer, "extractors-064"), false, reasonVersionUnreadable},
 		{run(builtinIndexer, "extractors-64"), false, reasonBeforePass},
@@ -171,26 +172,25 @@ func TestNotReadComponentReason(t *testing.T) {
 		want  string
 	}{
 		{nil, ""},
-		{[]string{"shipping/pom.xml"}, " (found shipping/pom.xml, not read)"},
-		{[]string{"d/composer.json", "a/build.gradle", "c/build.gradle.kts", "b/pom.xml"}, " (found a/build.gradle, b/pom.xml, c/build.gradle.kts and 1 more, not read)"},
+		{[]string{"shop/composer.json"}, " (found shop/composer.json, not read)"},
+		{[]string{"d/composer.json", "a/composer.json", "c/composer.json", "b/composer.json"}, " (found a/composer.json, b/composer.json, c/composer.json and 1 more, not read)"},
 	}
 	for _, c := range cases {
 		if got := foundNotRead(c.files); got != c.want {
 			t.Errorf("%v: %q, want %q", c.files, got, c.want)
 		}
 	}
-	for _, name := range []string{"pom.xml", "build.gradle", "build.gradle.kts", "composer.json"} {
-		if !unreadManifestNames[name] || manifestBaseNames[name] {
+	for name, read := range map[string]bool{"pom.xml": true, "build.gradle": true, "build.gradle.kts": true, "composer.json": false} {
+		if unreadManifestNames[name] == read || manifestBaseNames[name] != read {
 			t.Errorf("%s: unread %v, read by the component reader %v", name, unreadManifestNames[name], manifestBaseNames[name])
 		}
 	}
 	backends(t, func(t *testing.T, w, s store.Store) {
 		root := t.TempDir()
 		files := map[string]string{
-			"docker-compose.yml":    "services:\n  shipping:\n    build: shipping\n",
-			"shipping/pom.xml":      "<project><dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency></dependencies></project>\n",
-			"shipping/Main.java":    "class Main {}\n",
+			"docker-compose.yml":    "services:\n  ratings:\n    build: ratings\n",
 			"ratings/composer.json": "{\"require\":{\"symfony/routing\":\"^5.2\"}}\n",
+			"shop/composer.json":    "{\"require\":{\"symfony/routing\":\"^5.2\"}}\n",
 		}
 		for name, text := range files {
 			if err := os.MkdirAll(filepath.Join(root, filepath.Dir(name)), 0o755); err != nil {
@@ -216,8 +216,8 @@ func TestNotReadComponentReason(t *testing.T) {
 			t.Fatal(err)
 		}
 		want := map[string]string{
-			"shipping": "no package manifest Graphvein reads (found shipping/pom.xml, not read); Compose service shipping (docker-compose.yml) builds from this folder",
-			".":        "files under no package manifest Graphvein reads (found ratings/composer.json, not read)",
+			"ratings": "no package manifest Graphvein reads (found ratings/composer.json, not read); Compose service ratings (docker-compose.yml) builds from this folder",
+			".":       "files under no package manifest Graphvein reads (found shop/composer.json, not read)",
 		}
 		for _, c := range body.Components {
 			if w, ok := want[c.Directory]; ok {
@@ -283,6 +283,42 @@ func TestNotReadServerReadInPart(t *testing.T) {
 		}
 		if p := got.ReadInPart[1]; p.DeclarationsNotRead == nil || *p.DeclarationsNotRead != 1 || p.Forms[0] != "version_catalog" {
 			t.Errorf("catalog: %+v", p)
+		}
+	})
+}
+
+// TestNotReadServerCode checks row FN-S9: servlets and JSP pages are
+// counted in files, no manifest is named, a servlet of the tests counts
+// only under scope=all, and the listed files are bounded.
+func TestNotReadServerCode(t *testing.T) {
+	backends(t, func(t *testing.T, w, s store.Store) {
+		root := t.TempDir()
+		if err := os.CopyFS(root, os.DirFS("../../testdata/fixtures/servlets")); err != nil {
+			t.Fatal(err)
+		}
+		opt := testOptions(root, s)
+		read := func(scope string) map[string]any {
+			rec := get(t, opt, http.MethodGet, frameworksNotReadPath+"?scope="+scope, nil)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("%s: %d %s", scope, rec.Code, rec.Body.String())
+			}
+			var body map[string]any
+			if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+				t.Fatal(err)
+			}
+			return body["frameworks_not_read"].(map[string]any)
+		}
+		indexRoot(t, root, w)
+		golden.Check(t, "testdata/servlets-not-read.golden.json", map[string]any{"production": read("production"), "all": read("all")})
+		for i := 0; i < maxNotReadFiles+5; i++ {
+			if err := os.WriteFile(filepath.Join(root, "mapped/src/main/webapp", fmt.Sprintf("p%02d.jsp", i)), []byte("<p></p>\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		indexRoot(t, root, w)
+		jsp := read("production")["frameworks"].([]any)[0].(map[string]any)
+		if n := len(jsp["files"].([]any)); n != maxNotReadFiles || jsp["file_count"] != float64(maxNotReadFiles+7) {
+			t.Errorf("%d files listed of %v", n, jsp["file_count"])
 		}
 	})
 }

@@ -2,6 +2,7 @@ package clients
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 
 	"github.com/graphvein/graphvein/internal/config"
@@ -97,7 +98,9 @@ func (r *resolver) parameterValues(file string, c facts.ClientCall, q request, s
 	}
 	var out []parameterValue
 	seen := map[string]bool{}
-	for _, name := range urlPieceNames(q.url, nil) {
+	built := map[string]bool{}
+	r.destructuredNames(file, c.URLScope, q.url, built)
+	for _, name := range r.builderPieceNames(file, c.URLScope, q.url, nil) {
 		if seen[name] {
 			continue
 		}
@@ -121,6 +124,11 @@ func (r *resolver) parameterValues(file string, c facts.ClientCall, q request, s
 			}
 			args := s.call.Expression.Args
 			if index >= len(args) {
+				// An omitted argument of a value a row UB-3 helper tests
+				// takes the branch of an empty one.
+				if built[name] && params[index].Default.Kind == "" && !slices.ContainsFunc(args, func(a expr) bool { return a.Kind == "spread_element" }) {
+					out = append(out, parameterValue{parameter: name, file: s.file, line: s.call.Span.StartLine})
+				}
 				continue
 			}
 			spread := false
@@ -136,7 +144,11 @@ func (r *resolver) parameterValues(file string, c facts.ClientCall, q request, s
 				continue
 			}
 			proven := true
-			for _, v := range values {
+			for i, v := range values {
+				if built[name] && params[index].Default.Kind == "" && (v.kind == "undefined" || v.kind == "null") {
+					values[i] = stringValue("")
+					continue
+				}
 				proven = proven && v.kind == "string" && allLiteral(v.pieces)
 			}
 			if !proven {
@@ -193,7 +205,7 @@ func (m matcher) parameterRefusal(identity, file string, span contract.Span, val
 			e := copyEntry(paths[0])
 			e["scope"] = entry["scope"]
 			e["method"] = entry["method"]
-			e["base"] = ev.bases[sprintKey(e)]
+			e["base"] = ev.baseOf(e)
 			e["path_template"] = e["template"]
 			var candidates []string
 			switch got := m.link(identity, file, span, e); {
@@ -286,9 +298,115 @@ func sprintKey(entry map[string]any) string {
 func (r *resolver) parameterExpansion(file string, c facts.ClientCall, q request, method string, static bool, basePaths map[string]string, envBases map[string]config.EnvBase) func(parameter, value string) (map[string]any, *evaluation) {
 	return func(parameter, value string) (map[string]any, *evaluation) {
 		expanded := q
-		expanded.url = substitute(q.url, map[string]expr{parameter: {Kind: "literal", Name: value, Text: value}})
+		expanded.url = r.substituteBuilders(file, c.URLScope, q.url, map[string]expr{parameter: {Kind: "literal", Name: value, Text: value}})
 		attrs, ev := r.pathAttributes(file, c.Scope, c.URLScope, expanded, method, static, basePaths)
 		applyEnvBase(attrs, ev, envBases)
 		return attrs, ev
 	}
+}
+
+// builderPieceNames is urlPieceNames that also reads, through a call of a
+// builder member of a plain object (row UB-2, `O.k(p)`), the pieces of its
+// arguments: the builder places each argument in its template, so a
+// parameter passed to it is a piece of the request's URL as much as one
+// written in the template at the request.
+func (r *resolver) builderPieceNames(file string, scope int, e expr, out []string) []string {
+	switch e.Kind {
+	case "identifier":
+		return append(out, e.Name)
+	case "template_string":
+		for _, p := range e.Parts() {
+			out = r.builderPieceNames(file, scope, p, out)
+		}
+	case "binary_expression":
+		if e.Operator() == "+" {
+			for _, p := range e.Parts() {
+				out = r.builderPieceNames(file, scope, p, out)
+			}
+		}
+	case "call_expression":
+		if r.builderCall(file, scope, e) {
+			for _, a := range e.Args {
+				if a.Kind != "object" {
+					out = r.builderPieceNames(file, scope, a, out)
+					continue
+				}
+				// The object argument of a row UB-3 helper: its property
+				// values are its pieces.
+				if !a.Invalid() && !a.Spread() {
+					for _, key := range a.Keys() {
+						out = r.builderPieceNames(file, scope, a.Properties()[key], out)
+					}
+				}
+			}
+		}
+	}
+	return out
+}
+
+// destructuredNames collects the plain names passed as the properties or
+// arguments of a row UB-3 helper call that is a piece of a URL expression.
+func (r *resolver) destructuredNames(file string, scope int, e expr, out map[string]bool) {
+	switch e.Kind {
+	case "template_string", "binary_expression":
+		for _, p := range e.Parts() {
+			r.destructuredNames(file, scope, p, out)
+		}
+	case "call_expression":
+		if e.Object == nil || !newEvaluation(r).destructuredHelper(evaluationContext{file: file, scope: scope}, *e.Object) {
+			return
+		}
+		for _, a := range e.Args {
+			if a.Kind == "identifier" {
+				out[a.Name] = true
+			}
+			if a.Kind == "object" && !a.Invalid() && !a.Spread() {
+				for _, key := range a.Keys() {
+					if p := a.Properties()[key]; p.Kind == "identifier" {
+						out[p.Name] = true
+					}
+				}
+			}
+		}
+	}
+}
+
+// builderCall reports whether e calls a builder member row UB-2 reads or
+// a helper row UB-3 reads.
+func (r *resolver) builderCall(file string, scope int, e expr) bool {
+	if e.Kind != "call_expression" || e.Object == nil {
+		return false
+	}
+	ev := newEvaluation(r)
+	c := evaluationContext{file: file, scope: scope}
+	if _, _, ok := ev.memberBuilder(c, *e.Object); ok {
+		return true
+	}
+	return ev.destructuredHelper(c, *e.Object)
+}
+
+// substituteBuilders is substitute that also replaces the names in the
+// arguments of row UB-2 builder calls (builderPieceNames).
+func (r *resolver) substituteBuilders(file string, scope int, e expr, values map[string]expr) expr {
+	e = substitute(e, values)
+	var walk func(e expr) expr
+	walk = func(e expr) expr {
+		if r.builderCall(file, scope, e) {
+			args := make([]expr, len(e.Args))
+			for i, a := range e.Args {
+				args[i] = walk(substitute(a, values))
+			}
+			e.Args = args
+			return e
+		}
+		if len(e.Parts()) > 0 && (e.Kind == "template_string" || e.Kind == "binary_expression") {
+			parts := make([]expr, len(e.Parts()))
+			for i, p := range e.Parts() {
+				parts[i] = walk(p)
+			}
+			e.SetParts(parts)
+		}
+		return e
+	}
+	return walk(e)
 }

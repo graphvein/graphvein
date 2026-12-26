@@ -53,7 +53,7 @@ done and checked.
 - The agent loop: the remaining MCP tools (rationale, dispositions,
   findings), agent-proposed decisions confirmed in the UI, and
   spec-versus-implementation drift.
-- The showcase 3D view.
+- An optional 3D view (not a condition for v1).
 - Release preparation: signed binaries, an npm wrapper package and a
   documentation site.
 

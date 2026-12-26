@@ -794,6 +794,99 @@ func TestLinkCacheAcrossBackends(t *testing.T) {
 	})
 }
 
+// TestEntryCacheRowsAcrossBackends checks the row of a file's entry point
+// payload (store.EntryCachePath, ADR 0006 Revision 3): it is saved with the
+// file's row or not at all, promoted with it, kept by ingestion while the
+// file's row has its hash and version, and dropped with a removed file and
+// when the file's newer facts have none.
+func TestEntryCacheRowsAcrossBackends(t *testing.T) {
+	backends(t, func(t *testing.T, s store.Store, db *sql.DB) {
+		ctx := context.Background()
+		row := func(file, hash, version string) (string, string) {
+			t.Helper()
+			facts, err := s.FactCache(ctx, "entryrows", file, hash, version)
+			if err != nil {
+				t.Fatal(err)
+			}
+			payload, err := s.FactCache(ctx, "entryrows", store.EntryCachePath(file), hash, version)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return string(facts), string(payload)
+		}
+		save := func(file, hash string) {
+			t.Helper()
+			if err := s.SaveFactCacheRows(ctx, "entryrows", hash, "v+staged", []store.FactCacheRow{{Path: file, Payload: []byte("facts")}, {Path: store.EntryCachePath(file), Payload: []byte("payload")}}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		save("kept.py", "h1")
+		save("gone.py", "h2")
+		save("lost_it.py", "h3")
+		if f, p := row("kept.py", "h1", "v+staged"); f != "facts" || p != "payload" {
+			t.Fatalf("saved %q and %q", f, p)
+		}
+		stopped, cancel := context.WithCancel(ctx)
+		cancel()
+		if err := s.SaveFactCacheRows(stopped, "entryrows", "h9", "v+staged", []store.FactCacheRow{{Path: "kept.py", Payload: []byte("new")}, {Path: store.EntryCachePath("kept.py"), Payload: []byte("new")}}); err == nil {
+			t.Fatal("a cancelled save succeeded")
+		}
+		var keys []store.FactCacheKey
+		for file, hash := range map[string]string{"kept.py": "h1", "gone.py": "h2", "lost_it.py": "h3"} {
+			keys = append(keys, store.FactCacheKey{Path: file, ContentHash: hash}, store.FactCacheKey{Path: store.EntryCachePath(file), ContentHash: hash})
+		}
+		if err := s.PromoteFactCache(ctx, "entryrows", "v+staged", "v", keys); err != nil {
+			t.Fatal(err)
+		}
+		if f, p := row("kept.py", "h1", "v"); f != "facts" || p != "payload" {
+			t.Fatalf("promoted %q and %q", f, p)
+		}
+		// lost_it.py was edited: its new facts have no payload.
+		if err := s.SaveFactCache(ctx, "entryrows", "lost_it.py", "h4", "v", []byte("facts")); err != nil {
+			t.Fatal(err)
+		}
+		root := t.TempDir()
+		for _, name := range []string{"kept.py", "lost_it.py"} {
+			if err := os.WriteFile(filepath.Join(root, name), []byte("x = 1\n"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		// The snapshot is made in another store, so this one's rows are the
+		// ones saved above when the snapshot is ingested.
+		var stream bytes.Buffer
+		other, err := sqlite.Open(ctx, filepath.Join(t.TempDir(), "other.db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer other.Close()
+		if _, err := index.Emit(ctx, root, other, &stream, index.Options{Repository: "entryrows", Parser: parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")}}); err != nil {
+			t.Fatal(err)
+		}
+		if err := ingest.Stream(ctx, &stream, s); err != nil {
+			t.Fatal(err)
+		}
+		r, err := db.QueryContext(ctx, "SELECT path FROM fact_cache WHERE repository='entryrows' ORDER BY path")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer r.Close()
+		var left []string
+		for r.Next() {
+			var path string
+			if err := r.Scan(&path); err != nil {
+				t.Fatal(err)
+			}
+			left = append(left, path)
+		}
+		if err := r.Err(); err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Join(left, " "); got != store.EntryCachePath("kept.py")+" kept.py lost_it.py" {
+			t.Fatalf("rows after ingestion: %s", got)
+		}
+	})
+}
+
 // TestPromoteFactCacheAcrossBackends checks the staging promotion of the
 // built-in indexer (T116 MEM-B): promoted entries keep their bytes and are
 // served under the new version only, and an entry whose path, hash or

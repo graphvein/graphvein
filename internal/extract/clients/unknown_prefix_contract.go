@@ -8,7 +8,7 @@ package clients
 // one of them through upTag; TestUnknownPrefixMatcherContract keeps this
 // list, the public table and the docs copy 1:1, and the unknown-prefix
 // fixture (internal/index TestUnknownPrefixLinks) reaches every row.
-var UnknownPrefixMatcherRows = []string{"UP-13", "UP-14", "UP-15", "UP-16", "UP-17", "UP-18", "UP-19", "UP-20", "UP-21", "UP-22", "D"}
+var UnknownPrefixMatcherRows = []string{"UP-13", "UP-14", "UP-15", "UP-16", "UP-17", "UP-18", "UP-19", "UP-20", "UP-21", "UP-22", "UP-24", "D"}
 
 // UnknownPrefixCallRows are the call-side rows of the same contract
 // (section "Call side") in table order, then the default branch

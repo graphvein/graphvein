@@ -24,15 +24,15 @@ describe("documentation callers", () => {
     render(<EndpointDetailView detail={d} summary={undefined} openGap={vi.fn()} tab="callers" />);
     // The developer's wording (2026-12-20).
     expect(screen.getByTestId("documentation-callers").textContent).toContain("2 more callers are code examples in the documentation, not production code.");
-    expect(screen.queryByText("docs")).toBeNull();
+    expect(document.querySelector('tr [data-marker="docs_only"]')).toBeNull();
   });
 
-  it("all scope: documentation callers carry the docs badge", () => {
+  it("all scope: documentation callers carry the documentation icon", () => {
     const d = parseEndpointDetail(structuredClone(all));
     expect(d.documentation_callers).toBeNull();
     render(<EndpointDetailView detail={d} summary={undefined} openGap={vi.fn()} tab="callers" />);
     expect(screen.queryByTestId("documentation-callers")).toBeNull();
-    expect(screen.getAllByText("docs")).toHaveLength(2);
+    expect(document.querySelectorAll('tr [data-marker="docs_only"]')).toHaveLength(2);
   });
 
   it("the note is a one-click way to show them", () => {

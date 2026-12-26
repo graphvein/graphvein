@@ -1,0 +1,9 @@
+{
+  "name": "workspace-build",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "server",
+    "web"
+  ]
+}

@@ -35,7 +35,7 @@ func securityLines(t *testing.T, s store.Snapshot) []string {
 				}
 			}
 		}
-		v, ok := n.Attributes[routeshape.AttributeKey]
+		v, ok := routeshape.Stored(n.Attributes)
 		if !ok {
 			lines = append(lines, "  no shape")
 		} else {
@@ -133,7 +133,7 @@ func TestRouteSecurityExport(t *testing.T) {
 	}
 	var claims []claim
 	for _, n := range snapshot.Nodes {
-		v, ok := n.Attributes[routeshape.AttributeKey]
+		v, ok := routeshape.Stored(n.Attributes)
 		if n.Kind != "route" || !ok {
 			continue
 		}

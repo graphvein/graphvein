@@ -17,6 +17,7 @@ import (
 	"github.com/graphvein/graphvein/internal/store/postgres"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 	"github.com/graphvein/graphvein/internal/traverse"
+	"github.com/graphvein/graphvein/internal/uncalled"
 )
 
 // openReadStore opens root's store read-only, located as openStore
@@ -179,7 +180,7 @@ func queryCommand(command string, args []string, stdout, stderr io.Writer) int {
 			for _, a := range r.EntryAssumptions {
 				// An inferred CLI command or MCP tool on the path: the
 				// step holds only if its assumptions do.
-				fmt.Fprintf(stdout, "  holds if %s: %s\n", a.ID, a.Text)
+				fmt.Fprintf(stdout, "  holds if %s: %s\n", a.ID, plainText(a.Text))
 			}
 			for _, e := range r.Path {
 				fmt.Fprintf(stdout, "  %s %s -> %s %s confidence=%s\n", e.Kind, e.Source, e.Target, e.Provenance, contract.ConfidenceText(e.Confidence))
@@ -189,6 +190,7 @@ func queryCommand(command string, args []string, stdout, stderr io.Writer) int {
 			}
 		}
 		printWalkLimits(stdout, out.Bounds, out.Ends)
+		printUncalled(stdout, out.Uncalled)
 		if out.Error != "" {
 			fmt.Fprintln(stdout, out.Error)
 			if out.Error == "no matching target" && len(out.Candidates) > 0 {
@@ -231,7 +233,77 @@ func printWalkLimits(w io.Writer, bounds []traverse.Bound, ends []query.End) {
 	}
 }
 
+// printUncalled prints what the missing caller of each reached route means
+// (ADR 0114): the verdict, the calls that may reach the route, and the
+// client code that is not read.
+func printUncalled(w io.Writer, list *query.UncalledRoutes) {
+	if list == nil {
+		return
+	}
+	for _, r := range list.Routes {
+		name := r.Route
+		if r.Repository != "" {
+			name = r.Repository + " " + name
+		}
+		fmt.Fprintf(w, "%s\n  %s\n", name, r.Text)
+		for _, c := range r.Possible {
+			fmt.Fprintf(w, "  may be called by %s: %s\n", uncalledCall(c), c.Text)
+		}
+		if n := r.PossibleCount - len(r.Possible); n > 0 {
+			fmt.Fprintf(w, "  %d more\n", n)
+		}
+		for _, c := range r.UnknownAddress {
+			if c.Text != "" {
+				fmt.Fprintf(w, "  not followed: %s %s\n", uncalledCall(c), c.Text)
+			}
+		}
+		for _, c := range r.Unread {
+			where := strings.Join(c.Files, ", ")
+			if n := c.FileCount - len(c.Files); n > 0 {
+				where += fmt.Sprintf(" and %d more files", n)
+			}
+			fmt.Fprintf(w, "  not read: %s in %s\n", c.Label, where)
+		}
+	}
+	if n := list.Count - len(list.Routes); n > 0 {
+		fmt.Fprintf(w, "%d more routes without a linked caller\n", n)
+	}
+}
+
+// callsNamed reports a route whose list names a call that may reach it.
+func callsNamed(list *query.UncalledRoutes) bool {
+	if list != nil {
+		for _, r := range list.Routes {
+			if r.PossibleCount > 0 {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func uncalledCall(c uncalled.Call) string {
+	out := fmt.Sprintf("%s:%d", c.File, c.Line)
+	if c.Repository != "" {
+		out = c.Repository + " " + out
+	}
+	if c.Client != "" {
+		out += " " + c.Client
+	}
+	if c.Method != nil {
+		out += " " + *c.Method
+	}
+	if c.Path != nil {
+		out += " " + *c.Path
+	}
+	return out
+}
+
 // partialHeader introduces the candidates of a term that names no node but
 // ends a qualified name inside a name ("Items" in "listItems"): they are
 // offered, never chosen (T030 review).
 const partialHeader = "names that end with this term inside a name (not resolved; pass one identity or the whole name):"
+
+// plainText is an assumption's text for the terminal: without the
+// backticks that mark names of the code for the web UI and agents.
+func plainText(text string) string { return strings.ReplaceAll(text, "`", "") }

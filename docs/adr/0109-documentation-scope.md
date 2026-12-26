@@ -1,6 +1,6 @@
 # ADR 0109 - Documentation scope
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 **Date:** 2026-12-20
 
 ## Context
@@ -89,7 +89,7 @@ See [documentation scope](../extract/documentation-scope.md) and
 
 ## Review fixes (2026-12-20, T124)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 An independent review of T124 found that a production service kept in a
 root `docs/` folder had its calls labelled documentation (finding F4),

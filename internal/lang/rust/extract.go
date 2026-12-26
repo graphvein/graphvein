@@ -525,6 +525,10 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 		}
 	}
 	visit(root, walkCtx{caller: facts.ID("file", file, file)})
+	hidden := hiddenCalls(root)
+	for i := range out.Calls {
+		out.Calls[i].Shadowed = out.Calls[i].Shadowed || hidden[out.Calls[i].Span]
+	}
 	out.Rust = syntax(file, source, root, out)
 	out.Rust.Methods = captureMethods(root, out.Nodes)
 	out.Rust.Outbound = captureOutbound(file, source, root, out.Nodes)

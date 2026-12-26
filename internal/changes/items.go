@@ -22,19 +22,88 @@ type Filter struct {
 	// Q matches a substring of the identity or the name.
 	Q            string
 	IncludeTests bool
+	// Service names the service filter for the cursor; File keeps the
+	// items with a side in a file it accepts, and every item without a
+	// file (nil: no filter).
+	Service string
+	File    func(file string) bool
 	// Raw adds both stored payloads to every item.
 	Raw bool
 }
 
 func (f Filter) key() string {
-	sum := sha256.Sum256([]byte(strings.Join([]string{f.Group, f.Change, f.Cause, f.Kind, f.Q, fmt.Sprint(f.IncludeTests)}, "\x00")))
+	sum := sha256.Sum256([]byte(strings.Join([]string{f.Group, f.Change, f.Cause, f.Kind, f.Q, fmt.Sprint(f.IncludeTests), f.Service}, "\x00")))
 	return hex.EncodeToString(sum[:8])
 }
 
 func (f Filter) match(it *Item) bool {
 	return (f.Group == "" || it.Group == f.Group) && (f.Change == "" || it.Change == f.Change) &&
 		(f.Cause == "" || it.Cause != nil && *it.Cause == f.Cause) && (f.Kind == "" || it.Kind == f.Kind) &&
-		(f.Q == "" || strings.Contains(it.Identity, f.Q) || strings.Contains(it.Name, f.Q))
+		(f.Q == "" || strings.Contains(it.Identity, f.Q) || strings.Contains(it.Name, f.Q)) &&
+		(f.File == nil || inFile(it, f.File))
+}
+
+// inFile reports that a side of it is in a file keep accepts, or that it
+// has no file: a move between two services belongs to both.
+func inFile(it *Item, keep func(string) bool) bool {
+	known := false
+	for _, s := range []*State{it.Before, it.After} {
+		if s != nil && s.File != "" {
+			known = true
+			if keep(s.File) {
+				return true
+			}
+		}
+	}
+	return !known
+}
+
+// FilesOf calls f with the distinct files of each item's sides.
+func (c *Comparison) FilesOf(f func(files []string)) {
+	for i := range c.items {
+		var files []string
+		for _, s := range []*State{c.items[i].Before, c.items[i].After} {
+			if s != nil && s.File != "" && (len(files) == 0 || files[0] != s.File) {
+				files = append(files, s.File)
+			}
+		}
+		f(files)
+	}
+}
+
+// SummaryOf is the summary with the items of keep's files only: the total
+// and each group's items, changes, causes, kinds and hidden tests. Moves,
+// other changes and context are counted per record, not per item, and
+// stay the whole comparison's.
+func (c *Comparison) SummaryOf(keep func(file string) bool) Summary {
+	out := c.Summary
+	out.Total = 0
+	out.Groups = make([]GroupCount, len(c.Summary.Groups))
+	at := map[string]int{}
+	for i, g := range c.Summary.Groups {
+		at[g.Group] = i
+		g.Items, g.HiddenTests = 0, 0
+		g.Changes, g.Causes, g.Kinds = map[string]int{}, map[string]int{}, map[string]int{}
+		out.Groups[i] = g
+	}
+	for i := range c.items {
+		it := &c.items[i]
+		if !inFile(it, keep) {
+			continue
+		}
+		out.Total++
+		g := &out.Groups[at[it.Group]]
+		g.Items++
+		g.Changes[it.Change]++
+		if it.Cause != nil {
+			g.Causes[*it.Cause]++
+		}
+		g.Kinds[it.Kind]++
+		if it.Test {
+			g.HiddenTests++
+		}
+	}
+	return out
 }
 
 // Page is one request's position: an opaque cursor from the previous page

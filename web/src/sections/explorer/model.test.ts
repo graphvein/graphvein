@@ -103,10 +103,10 @@ describe("section states (T029: absence only where proven)", () => {
     expect([...states].sort()).toEqual(["complete", "declared", "no_template_params", "not_read", "partial", "provably_none", "template"]);
   });
 
-  it("keeps a partial section's reason", () => {
+  it("keeps why a partial section may be incomplete", () => {
     const partial = doc.operations.flatMap((o) => SECTION_KEYS.map((k) => sectionStatus(o, k))).find((s) => s.kind === "partial");
     expect(partial).toMatchObject({ kind: "partial" });
-    if (partial?.kind === "partial") expect(partial.reason).not.toBeNull();
+    if (partial?.kind === "partial") expect(partial.gaps.length).toBeGreaterThan(0);
   });
 
   it("reads a route whose shape could not be read as not read", () => {
@@ -193,7 +193,7 @@ describe("names a security scheme reads (T029 part B display fix)", () => {
   function withProvenNone(o: DocOperation, key: "header" | "query" | "cookie"): DocOperation {
     const c = structuredClone(o);
     if (c.shape === null) throw new Error("no shape");
-    c.shape.sections[key] = { state: "provably_none", reason: null, evidence: { kind: "fact", rule: "SH-F23", file: c.file, line: c.line, chain: [], confidence: 1 }, standard: 0 };
+    c.shape.sections[key] = { state: "provably_none", reason: null, gaps: [], evidence: { kind: "fact", rule: "SH-F23", file: c.file, line: c.line, chain: [], confidence: 1 }, standard: 0 };
     return c;
   }
 

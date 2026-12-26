@@ -1,7 +1,23 @@
 {
   "api_version": 0,
+  "caller_assumptions": [
+    {
+      "id": "UP-V1",
+      "rule": "UP-V1",
+      "text": "The route is served below a prefix the code does not fix (configuration or an unproven hop); the call is taken to reach it because its path ends with the route's proven path below that prefix."
+    },
+    {
+      "id": "UP-V2",
+      "rule": "UP-V2",
+      "text": "The call's unknown base and the route's unknown prefix are the same value (for example both read from the same configuration)."
+    }
+  ],
   "callers": [
     {
+      "assumes": [
+        "UP-V1",
+        "UP-V2"
+      ],
       "edges": [
         {
           "confidence": 0.6,
@@ -115,14 +131,22 @@
         "status": "unread"
       },
       "shape": {
+        "version": 2
+      },
+      "shape_full": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -191,8 +215,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -210,10 +239,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -242,7 +276,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -251,7 +284,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     "content_hash": "sha256:3c5732595db8a120f0622d89f075f6f8075f354f37ff7518852cd54aa587c41c",
@@ -323,10 +356,17 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-70"
+      "version": "extractors-71"
     }
   },
   "model_tables": [],
+  "nameable_service": {
+    "folder": "docs",
+    "id": "folder:docs@docs/app/api/search",
+    "key": "folder:docs",
+    "known": false,
+    "label": "docs/"
+  },
   "near_misses": [],
   "near_misses_incomplete": 0,
   "openapi": {
@@ -344,12 +384,17 @@
   "shape": {
     "body": {
       "items": [],
-      "reason": "nothing read in the handler or the functions it passes the value to",
-      "state": "not_read"
+      "reason": "None used in the handler. Code that runs before it may still read some.",
+      "state": "none_found"
     },
     "cookie": {
+      "gaps": [
+        {
+          "cause": "other",
+          "text": "None used in the handler; a function it calls may read them with next/headers"
+        }
+      ],
       "items": [],
-      "reason": "nothing read in the handler or the functions it passes the value to",
       "state": "not_read"
     },
     "follow": {
@@ -418,8 +463,13 @@
       "depth_limit": 6
     },
     "header": {
+      "gaps": [
+        {
+          "cause": "other",
+          "text": "None used in the handler; a function it calls may read them with next/headers"
+        }
+      ],
       "items": [],
-      "reason": "nothing read in the handler or the functions it passes the value to",
       "state": "not_read"
     },
     "models": [],
@@ -437,10 +487,16 @@
     },
     "query": {
       "items": [],
-      "reason": "nothing read in the handler or the functions it passes the value to",
-      "state": "not_read"
+      "reason": "None used in the handler. Code that runs before it may still read some.",
+      "state": "none_found"
     },
     "responses": {
+      "gaps": [
+        {
+          "cause": "error_handling",
+          "text": "Errors thrown by called functions and error handlers may add responses"
+        }
+      ],
       "items": [
         {
           "content_type": "application/json",
@@ -469,16 +525,20 @@
           "status": "200"
         }
       ],
-      "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
       "state": "partial"
     },
     "security": {
+      "gaps": [
+        {
+          "cause": "other",
+          "text": "Security is not read for Next.js route handlers and server actions"
+        }
+      ],
       "items": [],
-      "reason": "security is not read for Next.js route handlers and server actions",
       "state": "not_read"
     },
     "security_schemes": [],
-    "version": 1
+    "version": 2
   },
   "shape_links": {
     "docs/app/api/search/route.js:1": {

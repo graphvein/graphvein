@@ -1,0 +1,794 @@
+[
+  {
+    "call": {
+      "arguments": {
+        "target": "GET /invoices/{id}"
+      },
+      "name": "endpoint"
+    },
+    "envelope": {
+      "assumptions": [
+        {
+          "id": "user_declared_service_address",
+          "row": "MC-12",
+          "text": "billing:8080 is the address of billing, as you declared in graphvein.yaml"
+        },
+        {
+          "id": "SI-V1",
+          "row": "MC-12",
+          "text": "this call runs in a container of the Compose project `compose.yml`, where host `web` is service `web` (built from `web`)"
+        },
+        {
+          "id": "SI-V9",
+          "row": "MC-12",
+          "text": "gateway `web` routes `/billing/invoices/8` to service `billing` as `web/site.conf:3 (location /billing/)` configures it"
+        },
+        {
+          "id": "SI-V3",
+          "row": "MC-12",
+          "text": "the environment variable `BILLING_HOST` is unset where `shop` runs, so the default `billing` names service `billing`"
+        }
+      ],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "state": "fresh"
+      },
+      "labels": {
+        "claim:calls this route": "a stored calls_route edge links this call to the route",
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "handler:inline": "the handler is an inline function",
+        "item_kind:fact": "a typed declaration the framework enforces at run time",
+        "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+        "match:exact": "the call's composed URL path equals the route path",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
+        "service:declared": "you named this service in graphvein.yaml (services.folders): not read from the code",
+        "shape:complete": "every item is known (declared by the framework or a committed spec)",
+        "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
+        "shape:not_read": "this part of the request or response was not read: no claim either way",
+        "shape:partial": "the items listed are facts; others may exist"
+      },
+      "omitted": [
+        {
+          "field": "ide",
+          "how": "editor links: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        },
+        {
+          "field": "shape items' provenance (rule, call chain, other places that send the same response)",
+          "how": "call endpoint with detail full"
+        },
+        {
+          "field": "shape.*.evidence",
+          "how": "the declaration that proves provably_none or complete: call endpoint with detail full"
+        },
+        {
+          "field": "shape.follow.chains",
+          "how": "each followed chain with its steps and stop site: call endpoint with detail full"
+        },
+        {
+          "field": "shape_links",
+          "how": "editor links of shape items: the source tool shows the lines"
+        }
+      ],
+      "page": {
+        "list": "results[0].callers",
+        "more": 0,
+        "returned": 4,
+        "total": 4
+      },
+      "repository": "shop",
+      "request": {
+        "cursor": "",
+        "depth": 6,
+        "detail": "compact",
+        "limit": 50,
+        "match": "served_path",
+        "resolved": "route:billing/server.js#GET%20%2Finvoices%2F%3Aid",
+        "scope": "production",
+        "target": "GET /invoices/{id}"
+      },
+      "results": [
+        {
+          "callers": [
+            {
+              "claim": "calls this route",
+              "edges": [
+                {
+                  "confidence": 0.6,
+                  "kind": "calls_route",
+                  "match": "exact",
+                  "provenance": "inferred"
+                }
+              ],
+              "end_line": 6,
+              "file": "gate/main.go",
+              "file_state": "unchanged",
+              "id": "client_call:gate/main.go#main.GET%20%22http%3A%2F%2Fbilling%3A8080%2Finvoices%2F7%22",
+              "kind": "client_call",
+              "line": 6,
+              "name": "GET \"http://billing:8080/invoices/7\"",
+              "owner": {
+                "id": "function:gate/main.go#main",
+                "kind": "function",
+                "qualified_name": "main"
+              },
+              "qualified_name": "main.GET \"http://billing:8080/invoices/7\"",
+              "reasons": [
+                {
+                  "code": "service_assumed",
+                  "detail": "user_declared_service_address",
+                  "text": "Assumption: billing:8080 is the address of billing, as you declared in graphvein.yaml"
+                }
+              ],
+              "service_assumptions": [
+                "user_declared_service_address"
+              ],
+              "source_root": "gate"
+            },
+            {
+              "claim": "calls this route",
+              "edges": [
+                {
+                  "confidence": 0.3,
+                  "kind": "calls_route",
+                  "match": "exact",
+                  "provenance": "inferred"
+                }
+              ],
+              "end_line": 7,
+              "file": "gate/main.go",
+              "file_state": "unchanged",
+              "id": "client_call:gate/main.go#main.GET%20%22http%3A%2F%2Fweb%2Fbilling%2Finvoices%2F8%22",
+              "kind": "client_call",
+              "line": 7,
+              "name": "GET \"http://web/billing/invoices/8\"",
+              "owner": {
+                "id": "function:gate/main.go#main",
+                "kind": "function",
+                "qualified_name": "main"
+              },
+              "qualified_name": "main.GET \"http://web/billing/invoices/8\"",
+              "reasons": [
+                {
+                  "code": "service_assumed",
+                  "detail": "user_declared_service_address",
+                  "text": "Assumption: billing:8080 is the address of billing, as you declared in graphvein.yaml"
+                }
+              ],
+              "service_assumptions": [
+                "SI-V1",
+                "SI-V9",
+                "user_declared_service_address"
+              ],
+              "source_root": "gate"
+            },
+            {
+              "claim": "calls this route",
+              "edges": [
+                {
+                  "confidence": 0.3,
+                  "kind": "calls_route",
+                  "match": "exact",
+                  "provenance": "inferred"
+                }
+              ],
+              "end_line": 15,
+              "file": "shop/server.js",
+              "file_state": "unchanged",
+              "id": "client_call:shop/server.js#GET%20%60http%3A%2F%2F%24%7BbillingHost%7D%3A8080%2Finvoices%2F%24%7Breq.params.id%7D%60",
+              "kind": "client_call",
+              "line": 15,
+              "name": "GET `http://${billingHost}:8080/invoices/${req.params.id}`",
+              "owner": {
+                "id": "file:shop/server.js#shop%2Fserver.js",
+                "kind": "file",
+                "qualified_name": "shop/server.js"
+              },
+              "qualified_name": "GET `http://${billingHost}:8080/invoices/${req.params.id}`",
+              "reasons": [
+                {
+                  "code": "service_assumed",
+                  "detail": "user_declared_service_address",
+                  "text": "Assumption: billing:8080 is the address of billing, as you declared in graphvein.yaml"
+                }
+              ],
+              "service_assumptions": [
+                "SI-V3",
+                "user_declared_service_address"
+              ],
+              "source_root": "shop"
+            },
+            {
+              "claim": "calls this route",
+              "edges": [
+                {
+                  "confidence": 0.6,
+                  "kind": "calls_route",
+                  "match": "exact",
+                  "provenance": "inferred"
+                }
+              ],
+              "end_line": 2,
+              "file": "stock/src/main.rs",
+              "file_state": "unchanged",
+              "id": "client_call:stock/src/main.rs#main.GET%20%22http%3A%2F%2Fbilling%3A8080%2Finvoices%2F3%22",
+              "kind": "client_call",
+              "line": 2,
+              "name": "GET \"http://billing:8080/invoices/3\"",
+              "owner": {
+                "id": "function:stock/src/main.rs#main",
+                "kind": "function",
+                "qualified_name": "main"
+              },
+              "qualified_name": "main.GET \"http://billing:8080/invoices/3\"",
+              "reasons": [
+                {
+                  "code": "service_assumed",
+                  "detail": "user_declared_service_address",
+                  "text": "Assumption: billing:8080 is the address of billing, as you declared in graphvein.yaml"
+                }
+              ],
+              "service_assumptions": [
+                "user_declared_service_address"
+              ],
+              "source_root": "stock"
+            }
+          ],
+          "callers_precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "end_line": 6,
+          "file": "billing/server.js",
+          "file_state": "unchanged",
+          "framework": "express",
+          "handler": {
+            "edge": null,
+            "expression": null,
+            "node": null,
+            "state": "inline"
+          },
+          "id": "route:billing/server.js#GET%20%2Finvoices%2F%3Aid",
+          "kind": "route",
+          "line": 6,
+          "method": "GET",
+          "model_tables": [],
+          "name": "GET /invoices/:id",
+          "near_misses": [],
+          "near_misses_incomplete": 0,
+          "openapi": {
+            "operations": [],
+            "specs": 0
+          },
+          "pattern": "/invoices/:id",
+          "precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "qualified_name": "GET /invoices/:id",
+          "served_paths": [
+            {
+              "path": "/invoices/{id}",
+              "scope": "production"
+            }
+          ],
+          "service": {
+            "declared": [
+              {
+                "addresses": [
+                  "billing:8080"
+                ],
+                "folder": "billing",
+                "line": 4,
+                "service": "billing"
+              }
+            ],
+            "file": "graphvein.yaml",
+            "folder": "billing",
+            "id": "billing@billing",
+            "key": "billing",
+            "known": true,
+            "label": "billing",
+            "line": 4,
+            "name": "billing",
+            "rule": "declared",
+            "service": "billing"
+          },
+          "shape": {
+            "body": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "cookie": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "follow": {
+              "chains": 5,
+              "depth_limit": 6,
+              "stops": {
+                "ended": 5
+              }
+            },
+            "header": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "models": [],
+            "path": {
+              "items": [
+                {
+                  "access": "declared",
+                  "at": "billing/server.js:6",
+                  "kind": "fact",
+                  "name": "id",
+                  "presence": "required",
+                  "type": "string"
+                }
+              ],
+              "state": "complete"
+            },
+            "query": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "responses": {
+              "items": [
+                {
+                  "at": "billing/server.js:6",
+                  "content_type": "application/json",
+                  "kind": "read_in_handler",
+                  "status": "200",
+                  "type": "object{} (additional fields unknown)"
+                }
+              ],
+              "reason": "Errors thrown by called functions and error handlers may add responses",
+              "state": "partial"
+            },
+            "security": {
+              "items": [],
+              "state": "not_read"
+            },
+            "security_schemes": []
+          },
+          "shares_code": {
+            "capped": false,
+            "depth": 6,
+            "entries": [],
+            "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+          },
+          "transport": "http"
+        }
+      ],
+      "summary": null,
+      "tool": "endpoint",
+      "unknowns": [
+        {
+          "kind": "shape_partial",
+          "row": "MC-12",
+          "text": "responses: Errors thrown by called functions and error handlers may add responses"
+        },
+        {
+          "kind": "shares_code_lower_bound",
+          "row": "MC-40",
+          "text": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "target": "GET /invoices/{id}"
+      },
+      "name": "callers"
+    },
+    "envelope": {
+      "assumptions": [
+        {
+          "id": "user_declared_service_address",
+          "row": "MC-14",
+          "text": "billing:8080 is the address of billing, as you declared in graphvein.yaml"
+        },
+        {
+          "id": "SI-V1",
+          "row": "MC-14",
+          "text": "this call runs in a container of the Compose project `compose.yml`, where host `web` is service `web` (built from `web`)"
+        },
+        {
+          "id": "SI-V9",
+          "row": "MC-14",
+          "text": "gateway `web` routes `/billing/invoices/8` to service `billing` as `web/site.conf:3 (location /billing/)` configures it"
+        },
+        {
+          "id": "SI-V3",
+          "row": "MC-14",
+          "text": "the environment variable `BILLING_HOST` is unset where `shop` runs, so the default `billing` names service `billing`"
+        }
+      ],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "claim:called by": "a stored call path leads from this node to the target",
+        "confidence:weakest_edge": "confidence = the lowest stored edge confidence on the shortest path; a fact path has none",
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path"
+      },
+      "omitted": [
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        },
+        {
+          "field": "via.evidence",
+          "how": "evidence spans past the first location: the source tool shows the lines"
+        },
+        {
+          "field": "via.type",
+          "how": "the record type (always edge)"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 7,
+        "total": 7
+      },
+      "repository": "shop",
+      "request": {
+        "cursor": "",
+        "depth": 2,
+        "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+        "limit": 50,
+        "match": "served_path",
+        "resolved": "route:billing/server.js#GET%20%2Finvoices%2F%3Aid",
+        "scope": "production",
+        "target": "GET /invoices/{id}",
+        "unknowns_cursor": "",
+        "unknowns_limit": 20
+      },
+      "results": [
+        {
+          "claim": "called by",
+          "confidence": 0.6,
+          "confidence_rule": "weakest_edge",
+          "distance": 1,
+          "end_line": 6,
+          "file": "gate/main.go",
+          "file_state": "unchanged",
+          "id": "client_call:gate/main.go#main.GET%20%22http%3A%2F%2Fbilling%3A8080%2Finvoices%2F7%22",
+          "kind": "client_call",
+          "line": 6,
+          "name": "GET \"http://billing:8080/invoices/7\"",
+          "provenance": "inferred",
+          "qualified_name": "main.GET \"http://billing:8080/invoices/7\"",
+          "via": [
+            {
+              "confidence": 0.6,
+              "edge": "calls_route",
+              "file": "gate/main.go",
+              "line": 6,
+              "provenance": "inferred",
+              "service_assumptions": [
+                "user_declared_service_address"
+              ],
+              "source": "client_call:gate/main.go#main.GET%20%22http%3A%2F%2Fbilling%3A8080%2Finvoices%2F7%22",
+              "target": "route:billing/server.js#GET%20%2Finvoices%2F%3Aid"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.3,
+          "confidence_rule": "weakest_edge",
+          "distance": 1,
+          "end_line": 7,
+          "file": "gate/main.go",
+          "file_state": "unchanged",
+          "id": "client_call:gate/main.go#main.GET%20%22http%3A%2F%2Fweb%2Fbilling%2Finvoices%2F8%22",
+          "kind": "client_call",
+          "line": 7,
+          "name": "GET \"http://web/billing/invoices/8\"",
+          "provenance": "inferred",
+          "qualified_name": "main.GET \"http://web/billing/invoices/8\"",
+          "via": [
+            {
+              "confidence": 0.3,
+              "edge": "calls_route",
+              "file": "gate/main.go",
+              "line": 7,
+              "provenance": "inferred",
+              "service_assumptions": [
+                "SI-V1",
+                "SI-V9",
+                "user_declared_service_address"
+              ],
+              "source": "client_call:gate/main.go#main.GET%20%22http%3A%2F%2Fweb%2Fbilling%2Finvoices%2F8%22",
+              "target": "route:billing/server.js#GET%20%2Finvoices%2F%3Aid"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.3,
+          "confidence_rule": "weakest_edge",
+          "distance": 1,
+          "end_line": 15,
+          "file": "shop/server.js",
+          "file_state": "unchanged",
+          "id": "client_call:shop/server.js#GET%20%60http%3A%2F%2F%24%7BbillingHost%7D%3A8080%2Finvoices%2F%24%7Breq.params.id%7D%60",
+          "kind": "client_call",
+          "line": 15,
+          "name": "GET `http://${billingHost}:8080/invoices/${req.params.id}`",
+          "provenance": "inferred",
+          "qualified_name": "GET `http://${billingHost}:8080/invoices/${req.params.id}`",
+          "via": [
+            {
+              "confidence": 0.3,
+              "edge": "calls_route",
+              "file": "shop/server.js",
+              "line": 15,
+              "provenance": "inferred",
+              "service_assumptions": [
+                "SI-V3",
+                "user_declared_service_address"
+              ],
+              "source": "client_call:shop/server.js#GET%20%60http%3A%2F%2F%24%7BbillingHost%7D%3A8080%2Finvoices%2F%24%7Breq.params.id%7D%60",
+              "target": "route:billing/server.js#GET%20%2Finvoices%2F%3Aid"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.6,
+          "confidence_rule": "weakest_edge",
+          "distance": 1,
+          "end_line": 2,
+          "file": "stock/src/main.rs",
+          "file_state": "unchanged",
+          "id": "client_call:stock/src/main.rs#main.GET%20%22http%3A%2F%2Fbilling%3A8080%2Finvoices%2F3%22",
+          "kind": "client_call",
+          "line": 2,
+          "name": "GET \"http://billing:8080/invoices/3\"",
+          "provenance": "inferred",
+          "qualified_name": "main.GET \"http://billing:8080/invoices/3\"",
+          "via": [
+            {
+              "confidence": 0.6,
+              "edge": "calls_route",
+              "file": "stock/src/main.rs",
+              "line": 2,
+              "provenance": "inferred",
+              "service_assumptions": [
+                "user_declared_service_address"
+              ],
+              "source": "client_call:stock/src/main.rs#main.GET%20%22http%3A%2F%2Fbilling%3A8080%2Finvoices%2F3%22",
+              "target": "route:billing/server.js#GET%20%2Finvoices%2F%3Aid"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.3,
+          "confidence_rule": "weakest_edge",
+          "distance": 2,
+          "end_line": 30,
+          "file": "shop/server.js",
+          "file_state": "unchanged",
+          "id": "file:shop/server.js#shop%2Fserver.js",
+          "kind": "file",
+          "line": 1,
+          "name": "server.js",
+          "provenance": "inferred",
+          "qualified_name": "shop/server.js",
+          "via": [
+            {
+              "confidence": 0.3,
+              "edge": "calls_route",
+              "file": "shop/server.js",
+              "line": 15,
+              "provenance": "inferred",
+              "service_assumptions": [
+                "SI-V3",
+                "user_declared_service_address"
+              ],
+              "source": "client_call:shop/server.js#GET%20%60http%3A%2F%2F%24%7BbillingHost%7D%3A8080%2Finvoices%2F%24%7Breq.params.id%7D%60",
+              "target": "route:billing/server.js#GET%20%2Finvoices%2F%3Aid"
+            },
+            {
+              "confidence": 1,
+              "edge": "contains",
+              "file": "shop/server.js",
+              "line": 15,
+              "provenance": "fact",
+              "source": "file:shop/server.js#shop%2Fserver.js",
+              "target": "client_call:shop/server.js#GET%20%60http%3A%2F%2F%24%7BbillingHost%7D%3A8080%2Finvoices%2F%24%7Breq.params.id%7D%60"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.6,
+          "confidence_rule": "weakest_edge",
+          "distance": 2,
+          "end_line": 9,
+          "file": "gate/main.go",
+          "file_state": "unchanged",
+          "id": "function:gate/main.go#main",
+          "kind": "function",
+          "line": 5,
+          "name": "main",
+          "provenance": "inferred",
+          "qualified_name": "main",
+          "via": [
+            {
+              "confidence": 0.6,
+              "edge": "calls_route",
+              "file": "gate/main.go",
+              "line": 6,
+              "provenance": "inferred",
+              "service_assumptions": [
+                "user_declared_service_address"
+              ],
+              "source": "client_call:gate/main.go#main.GET%20%22http%3A%2F%2Fbilling%3A8080%2Finvoices%2F7%22",
+              "target": "route:billing/server.js#GET%20%2Finvoices%2F%3Aid"
+            },
+            {
+              "confidence": 1,
+              "edge": "contains",
+              "file": "gate/main.go",
+              "line": 6,
+              "provenance": "fact",
+              "source": "function:gate/main.go#main",
+              "target": "client_call:gate/main.go#main.GET%20%22http%3A%2F%2Fbilling%3A8080%2Finvoices%2F7%22"
+            }
+          ]
+        },
+        {
+          "claim": "called by",
+          "confidence": 0.6,
+          "confidence_rule": "weakest_edge",
+          "distance": 2,
+          "end_line": 3,
+          "file": "stock/src/main.rs",
+          "file_state": "unchanged",
+          "id": "function:stock/src/main.rs#main",
+          "kind": "function",
+          "line": 1,
+          "name": "main",
+          "provenance": "inferred",
+          "qualified_name": "main",
+          "via": [
+            {
+              "confidence": 0.6,
+              "edge": "calls_route",
+              "file": "stock/src/main.rs",
+              "line": 2,
+              "provenance": "inferred",
+              "service_assumptions": [
+                "user_declared_service_address"
+              ],
+              "source": "client_call:stock/src/main.rs#main.GET%20%22http%3A%2F%2Fbilling%3A8080%2Finvoices%2F3%22",
+              "target": "route:billing/server.js#GET%20%2Finvoices%2F%3Aid"
+            },
+            {
+              "confidence": 1,
+              "edge": "contains",
+              "file": "stock/src/main.rs",
+              "line": 2,
+              "provenance": "fact",
+              "source": "function:stock/src/main.rs#main",
+              "target": "client_call:stock/src/main.rs#main.GET%20%22http%3A%2F%2Fbilling%3A8080%2Finvoices%2F3%22"
+            }
+          ]
+        }
+      ],
+      "summary": null,
+      "tool": "callers",
+      "unknowns": [
+        {
+          "data": {
+            "nodes": [
+              "function:gate/main.go#main",
+              "function:stock/src/main.rs#main"
+            ],
+            "total": 2
+          },
+          "kind": "not_modelled_end",
+          "row": "MC-17",
+          "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+        },
+        {
+          "data": {
+            "unfiltered": [
+              "bounds",
+              "possibly_missing_callers",
+              "near_miss",
+              "possible_caller"
+            ]
+          },
+          "kind": "test_scope_unfiltered",
+          "row": "MC-31",
+          "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+        }
+      ]
+    },
+    "is_error": false
+  }
+]

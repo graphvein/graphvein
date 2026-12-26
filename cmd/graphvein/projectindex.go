@@ -354,6 +354,9 @@ func memberSettingsWords(ctx context.Context, s store.Store, m config.Member) (s
 // and every stale link. Freshness is computed from stored runs (ADR 0075
 // "Storage"); nothing is written.
 func projectStatus(ctx context.Context, project config.Project, stdout, stderr io.Writer) int {
+	if olderStore(ctx, project.Dir, stdout) {
+		return 0
+	}
 	s, err := openStore(ctx, project.Dir)
 	if err != nil {
 		fmt.Fprintln(stderr, err)

@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/contract"
@@ -63,8 +64,8 @@ func withStaging(on bool, f func()) {
 	f()
 }
 
-// stagingRun is one emit and its fact cache rows for every scanned file
-// (payload under the run's version, and whether a staged row is left).
+// stagingRun is one emit and its fact cache rows for every scanned file and
+// its entry point payload row, by path (payload under the run's version, and whether a staged row is left).
 type stagingRun struct {
 	stream  []byte
 	summary Summary
@@ -92,18 +93,33 @@ func stagingEmit(t *testing.T, root string, s store.Store, opt Options, staging 
 	version := fmt.Sprintf("%s/max=%d", Version, 2<<20)
 	out.cached, out.staged = map[string]string{}, map[string]bool{}
 	for _, f := range scanned.Files {
-		data, err := s.FactCache(ctx, opt.Repository, f.Record.Path, f.Record.ContentHash, version)
-		if err != nil {
-			t.Fatal(err)
+		for _, path := range []string{f.Record.Path, store.EntryCachePath(f.Record.Path)} {
+			data, err := s.FactCache(ctx, opt.Repository, path, f.Record.ContentHash, version)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if data != nil {
+				out.cached[path] = string(data)
+			}
+			data, err = s.FactCache(ctx, opt.Repository, path, f.Record.ContentHash, stagedVersion(version))
+			if err != nil {
+				t.Fatal(err)
+			}
+			out.staged[path] = data != nil
 		}
-		if data != nil {
-			out.cached[f.Record.Path] = string(data)
+		// A file's facts and its payload row are stored together.
+		path := store.EntryCachePath(f.Record.Path)
+		var row struct{ Python *struct{ Entry any } }
+		if text := out.cached[f.Record.Path]; text != "" && f.Record.Language == "python" {
+			if err := json.Unmarshal([]byte(text), &row); err != nil {
+				t.Fatal(err)
+			}
+			if held := row.Python != nil && row.Python.Entry == true; held != (out.cached[path] != "") {
+				t.Fatalf("%s says %v of its payload row, which is there: %v", f.Record.Path, held, !held)
+			}
+		} else if out.cached[path] != "" || out.staged[path] != out.staged[f.Record.Path] && out.staged[path] {
+			t.Fatalf("a payload row of %s without its facts", f.Record.Path)
 		}
-		data, err = s.FactCache(ctx, opt.Repository, f.Record.Path, f.Record.ContentHash, stagedVersion(version))
-		if err != nil {
-			t.Fatal(err)
-		}
-		out.staged[f.Record.Path] = data != nil
 	}
 	return out
 }
@@ -129,8 +145,8 @@ func sameRuns(t *testing.T, label string, memory, staged stagingRun) {
 	// A staged entry is left only by a file dropped while linking (one row
 	// per path: such a file has no cached entry).
 	left := 0
-	for _, kept := range staged.staged {
-		if kept {
+	for path, kept := range staged.staged {
+		if kept && !strings.HasPrefix(path, store.EntryCachePrefix) {
 			left++
 		}
 	}
@@ -256,15 +272,22 @@ func (s failingStore) SaveFactCache(ctx context.Context, repository, path, hash,
 	return s.Store.SaveFactCache(ctx, repository, path, hash, version, data)
 }
 
+func (s failingStore) SaveFactCacheRows(ctx context.Context, repository, hash, version string, rows []store.FactCacheRow) error {
+	if s.stage && strings.HasSuffix(version, "+staged") {
+		return errInjected
+	}
+	return s.Store.SaveFactCacheRows(ctx, repository, hash, version, rows)
+}
+
 // TestStagingInterruptedRun checks that a run that stops after staging
 // (before or while promoting) fails, that nothing it staged is served to
 // the next run under the run's version, and that the next run parses
 // every file again and emits what a clean first index emits.
 func TestStagingInterruptedRun(t *testing.T) {
 	stagingBackends(t, func(t *testing.T, open func() (store.Store, string)) {
-		root := copyRepository(t, "../../testdata/repos/typescript")
-		for _, failure := range []string{"promote", "stage"} {
-			t.Run(failure, func(t *testing.T) {
+		for _, c := range [][2]string{{"typescript", "promote"}, {"typescript", "stage"}, {"python", "promote"}, {"python", "stage"}} {
+			t.Run(c[0]+"/"+c[1], func(t *testing.T) {
+				root, failure := copyRepository(t, "../../testdata/repos/"+c[0]), c[1]
 				ctx := context.Background()
 				clean, cleanRepository := open()
 				opt := Options{Repository: cleanRepository, GeneratedAt: "2026-12-13T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
@@ -327,8 +350,14 @@ func TestStagingFixtures(t *testing.T) {
 			staged := stagingEmit(t, root, stagedStore, opt, true, extractFile)
 			sameRuns(t, "first index", memory, staged)
 			warm := stagingEmit(t, root, stagedStore, opt, true, extractFile)
-			if warm.summary.Parsed != staged.summary.Parsed-len(staged.cached) {
-				t.Fatalf("re-index parsed %d files, want the %d not cached", warm.summary.Parsed, staged.summary.Parsed-len(staged.cached))
+			files := 0
+			for path := range staged.cached {
+				if !strings.HasPrefix(path, store.EntryCachePrefix) {
+					files++
+				}
+			}
+			if warm.summary.Parsed != staged.summary.Parsed-files {
+				t.Fatalf("re-index parsed %d files, want the %d not cached", warm.summary.Parsed, staged.summary.Parsed-files)
 			}
 			sameRuns(t, "unchanged re-index", stagingEmit(t, root, memoryStore, opt, false, extractFile), warm)
 		})
@@ -338,17 +367,19 @@ func TestStagingFixtures(t *testing.T) {
 	}
 }
 
-// countingStore counts the fact cache reads of one path.
+// countingStore counts the fact cache reads by path. The index reads the
+// store from one goroutine at a time but for the passes that restore
+// payloads, so a mutex guards the counts.
 type countingStore struct {
 	store.Store
-	path  string
-	reads *int
+	mu    *sync.Mutex
+	reads map[string]int
 }
 
 func (s countingStore) FactCache(ctx context.Context, repository, path, hash, version string) ([]byte, error) {
-	if path == s.path {
-		*s.reads++
-	}
+	s.mu.Lock()
+	s.reads[path]++
+	s.mu.Unlock()
 	return s.Store.FactCache(ctx, repository, path, hash, version)
 }
 
@@ -356,27 +387,27 @@ func (s countingStore) FactCache(ctx context.Context, repository, path, hash, ve
 // payloads the index left in the fact cache one file at a time: two
 // console scripts import one shared module, and the staged first index and
 // a re-index after an edit (the shared module replayed) emit what the
-// in-memory runs emit. The shared module's row is read once by the index
-// (read-back or cache phase, after the first index's cache miss), once by
-// the pass's checks, and then once by each program that runs it when
-// nothing is kept between programs (budget 0), or once for both within the
-// default budget.
+// in-memory runs emit. The shared module's facts are read by the index alone
+// (read-back or cache phase, after the first index's cache miss); its
+// payload row is read once by the pass's checks, and then once by each
+// program that runs it when nothing is kept between programs (budget 0), or
+// once for both within the default budget.
 func TestStagingPythonPrograms(t *testing.T) {
 	for _, c := range []struct {
-		name               string
-		budget             int
-		firstReads, reRead int
-	}{{"released per program", 0, 5, 4}, {"kept between programs", -1, 4, 3}} {
+		name   string
+		budget int
+		reads  int
+	}{{"released per program", 0, 3}, {"kept between programs", -1, 2}} {
 		t.Run(c.name, func(t *testing.T) {
 			if c.budget >= 0 {
 				defer entry.SetPythonResidentBudget(c.budget)()
 			}
-			stagingPythonPrograms(t, c.firstReads, c.reRead)
+			stagingPythonPrograms(t, c.reads)
 		})
 	}
 }
 
-func stagingPythonPrograms(t *testing.T, firstReads, reReads int) {
+func stagingPythonPrograms(t *testing.T, payloadReads int) {
 	stagingBackends(t, func(t *testing.T, open func() (store.Store, string)) {
 		root := t.TempDir()
 		files := map[string]string{
@@ -402,17 +433,17 @@ func stagingPythonPrograms(t *testing.T, firstReads, reReads int) {
 		memoryOpt := Options{Repository: memoryRepository, GeneratedAt: "2026-12-13T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
 		opt := memoryOpt
 		opt.Repository = stagedRepository
-		run := func(label string, want int) {
+		run := func(label string, factReads int) {
 			t.Helper()
 			memory := stagingEmit(t, root, memoryStore, memoryOpt, false, extractFile)
 			if !bytes.Contains(memory.stream, []byte(`"cli_command"`)) {
 				t.Fatalf("%s: no command record\n%s", label, memory.stream)
 			}
-			reads := 0
+			reads := map[string]int{}
 			var stream bytes.Buffer
 			var err error
 			withStaging(true, func() {
-				_, err = emit(ctx, root, countingStore{Store: stagedStore, path: "p/shared.py", reads: &reads}, &stream, opt, extractFile)
+				_, err = emit(ctx, root, countingStore{Store: stagedStore, mu: &sync.Mutex{}, reads: reads}, &stream, opt, extractFile)
 			})
 			if err != nil {
 				t.Fatal(err)
@@ -420,19 +451,162 @@ func stagingPythonPrograms(t *testing.T, firstReads, reReads int) {
 			if _, records, _ := bytes.Cut(stream.Bytes(), []byte("\n")); !bytes.Equal(records, memory.stream) {
 				t.Fatalf("%s: the staged run's snapshot differs\nin memory:\n%s\nstaged:\n%s", label, memory.stream, records)
 			}
-			if reads != want {
-				t.Fatalf("%s: the shared module's row was read %d times, want %d", label, reads, want)
+			if got := reads["p/shared.py"]; got != factReads {
+				t.Fatalf("%s: the shared module's facts were read %d times, want %d", label, got, factReads)
+			}
+			if got := reads[store.EntryCachePath("p/shared.py")]; got != payloadReads {
+				t.Fatalf("%s: the shared module's payload was read %d times, want %d", label, got, payloadReads)
 			}
 		}
-		run("first index", firstReads)
+		run("first index", 2)
 		// p/a.py is parsed and staged again; p/shared.py is replayed, its
 		// payload left in its cached row.
 		full := filepath.Join(root, "p", "a.py")
 		if err := os.WriteFile(full, []byte(files["p/a.py"]+"\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		run("re-index after an edit", reReads)
+		run("re-index after an edit", 1)
 	})
+}
+
+// TestDroppedPythonPayload: a Python file dropped while linking keeps its
+// facts and its payload staged, no run is served either, and the runs emit
+// what the in-memory runs emit.
+func TestDroppedPythonPayload(t *testing.T) {
+	root := t.TempDir()
+	for name, text := range map[string]string{
+		"cli.py":   "import click\n\n\n@click.command()\ndef serve():\n    pass\n\n\nif __name__ == \"__main__\":\n    serve()\n",
+		"ghost.py": "import click\n\nfrom cli import serve\n\n\n@click.command()\ndef ghost():\n    serve()\n\n\nif __name__ == \"__main__\":\n    ghost()\n",
+	} {
+		if err := os.WriteFile(filepath.Join(root, name), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	extract := func(file string, source []byte, node *parse.Node, language string) (typescript.Facts, error) {
+		out, err := extractFile(file, source, node, language)
+		if file == "ghost.py" && out.Python != nil && len(out.Nodes) > 0 {
+			out.Nodes[0].Kind = ""
+		}
+		return out, err
+	}
+	stagingBackends(t, func(t *testing.T, open func() (store.Store, string)) {
+		memoryStore, memoryRepository := open()
+		stagedStore, stagedRepository := open()
+		opt := Options{Repository: memoryRepository, GeneratedAt: "2026-12-24T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+		memory := stagingEmit(t, root, memoryStore, opt, false, extract)
+		opt.Repository = stagedRepository
+		for _, label := range []string{"first index", "re-index"} {
+			got := stagingEmit(t, root, stagedStore, opt, true, extract)
+			if got.summary.Dropped != 1 || got.cached["cli.py"] == "" || got.cached[store.EntryCachePath("cli.py")] == "" {
+				t.Fatalf("%s: %+v, cached %d rows", label, got.summary, len(got.cached))
+			}
+			if !got.staged["ghost.py"] || !got.staged[store.EntryCachePath("ghost.py")] || got.cached["ghost.py"] != "" || got.cached[store.EntryCachePath("ghost.py")] != "" {
+				t.Fatalf("%s: the rows of the dropped file are served", label)
+			}
+			if !bytes.Equal(got.stream, memory.stream) {
+				t.Fatalf("%s: the snapshot differs from the in-memory run's", label)
+			}
+		}
+	})
+}
+
+// TestPythonPayloadsOfSeveralRepositories: runs for two repositories of one
+// store at the same time keep their payload rows apart, and a branch run
+// after an edit reads the payloads of the unchanged files from the main
+// repository's rows.
+func TestPythonPayloadsOfSeveralRepositories(t *testing.T) {
+	stagingBackends(t, func(t *testing.T, open func() (store.Store, string)) {
+		ctx := context.Background()
+		s, main := open()
+		cache := filepath.Join(t.TempDir(), "cache")
+		tree := func(command string) string {
+			root := t.TempDir()
+			for name, text := range map[string]string{
+				"pyproject.toml": "[project]\nname = \"tool\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\ndependencies = [\"click==8.5.1\"]\n\n[project.scripts]\ntool = \"p.app:cli\"\n",
+				"uv.lock":        "version = 1\nrevision = 3\nrequires-python = \">=3.14\"\n\n[[package]]\nname = \"click\"\nversion = \"8.5.1\"\nsource = { registry = \"https://pypi.org/simple\" }\n\n[[package]]\nname = \"tool\"\nversion = \"0.1.0\"\nsource = { editable = \".\" }\n\n[package.metadata]\nrequires-dist = [{ name = \"click\", specifier = \"==8.5.1\" }]\n",
+				"p/__init__.py":  "",
+				"p/shared.py":    "import click\n\n\n@click.group()\ndef cli():\n    pass\n\n\n@cli.command(\"" + command + "\")\ndef run():\n    pass\n",
+				"p/app.py":       "from p.shared import cli\n",
+			} {
+				full := filepath.Join(root, filepath.FromSlash(name))
+				if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(full, []byte(text), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			return root
+		}
+		run := func(root, repository, fallback string, into store.Store) ([]byte, Summary, error) {
+			var out bytes.Buffer
+			summary, err := Emit(ctx, root, into, &out, Options{Repository: repository, CacheFallback: fallback, GeneratedAt: "2026-12-24T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: cache}})
+			_, records, _ := bytes.Cut(out.Bytes(), []byte("\n"))
+			return records, summary, err
+		}
+		alone := func(root string) []byte {
+			clean, repository := open()
+			records, _, err := run(root, repository, "", clean)
+			if err != nil || !bytes.Contains(records, []byte(`"cli_command"`)) {
+				t.Fatalf("no command record (%v):\n%s", err, records)
+			}
+			return records
+		}
+		roots, repositories := []string{tree("serve"), tree("halt")}, []string{main, main + "-second"}
+		want := [][]byte{alone(roots[0]), alone(roots[1])}
+		got, errs := make([][]byte, 2), make([]error, 2)
+		var wg sync.WaitGroup
+		for i := range roots {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				got[i], _, errs[i] = run(roots[i], repositories[i], "", s)
+			}()
+		}
+		wg.Wait()
+		for i := range roots {
+			if errs[i] != nil || !bytes.Equal(got[i], want[i]) {
+				t.Fatalf("run %d beside another differs from the run alone (%v)", i, errs[i])
+			}
+		}
+		// p/app.py is edited in the branch; p/shared.py comes from main's rows.
+		if err := os.WriteFile(filepath.Join(roots[0], "p", "app.py"), []byte("from p.shared import cli\n\nNAME = 1\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		branch, summary, err := run(roots[0], main+"-branch", main, s)
+		if err != nil || summary.Parsed != 1 || summary.Reused != 2 || !bytes.Equal(branch, alone(roots[0])) {
+			t.Fatalf("the branch run differs from a first index: %+v (%v)", summary, err)
+		}
+	})
+}
+
+// TestInlinePythonPayloadIsAMiss: a row written before the payload had a row
+// of its own (ADR 0006 Revision 3) holds it inline; the file is parsed
+// again instead of being replayed without its payload.
+func TestInlinePythonPayloadIsAMiss(t *testing.T) {
+	f := scan.File{Record: contract.File{Path: "cli.py", Language: "python"}}
+	old := facts.Facts{Exports: map[string]string{}, Python: &facts.PythonFacts{EntryVersion: facts.PyEntryVersion, Entry: &facts.PyEntry{Main: true}}}
+	data, err := json.Marshal(old)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := decodeCached(f, data); got.facts != nil || got.invalid != nil {
+		t.Fatalf("an inline payload was replayed: %+v", got)
+	}
+	rows, err := encodeFacts("cli.py", old, nil)
+	if err != nil || len(rows) != 2 || rows[1].Path != store.EntryCachePath("cli.py") {
+		t.Fatal(rows, err)
+	}
+	if got := decodeCached(f, rows[0].Payload); got.facts == nil || !got.deferred || got.facts.Python.Entry != nil {
+		t.Fatalf("the split row was not replayed, or its payload not marked: %+v", got)
+	}
+	old.Python.Entry = nil
+	if rows, err = encodeFacts("cli.py", old, nil); err != nil || len(rows) != 1 {
+		t.Fatal(rows, err)
+	}
+	if got := decodeCached(f, rows[0].Payload); got.facts == nil || got.deferred {
+		t.Fatalf("a file without a payload was marked: %+v", got)
+	}
 }
 
 // TestDecodeStagedRustPayload: a staged Rust file's entry point payload
@@ -456,4 +630,61 @@ func TestDecodeStagedRustPayload(t *testing.T) {
 	if got := decodeStaged(scan.File{Record: contract.File{Path: "src/lib.rs", Language: "rust"}}, data); got.facts == nil || got.deferred {
 		t.Fatalf("a staged Rust file without a payload was marked: %+v", got)
 	}
+}
+
+// TestRelinkReadsRouteSyntaxAgain drops a file while linking, after the
+// route syntax was released for the entry point pass: the next link pass
+// must read it back and link the routes as a run that kept it (ADR 0094
+// Revision 3).
+func TestRelinkReadsRouteSyntaxAgain(t *testing.T) {
+	root := t.TempDir()
+	for name, text := range map[string]string{
+		"package.json":  `{"name":"app","dependencies":{"express":"4.21.0"}}`,
+		"src/users.ts":  "import { Router } from 'express'\nexport const users = Router()\nusers.get('/:id', (req, res) => { res.json({ id: req.params.id }) })\n",
+		"src/app.ts":    "import express from 'express'\nimport { users } from './users'\nconst app = express()\napp.use('/api/users', users)\napp.listen(3000)\n",
+		"src/client.ts": "export async function load(id: string) { return fetch(`/api/users/${id}`) }\n",
+		"src/unread.ts": "declare const $: any\nexport const ping = () => $.ajax({ url: '/api/users/1' })\n",
+		"src/ghost.ts":  "import { load } from './client'\nexport function ghost() { return load('1') }\n",
+	} {
+		full := filepath.Join(root, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// ghost.ts names a caller it does not emit: its linked edge is invalid,
+	// so the file is dropped by the first link pass.
+	extract := func(file string, source []byte, node *parse.Node, language string) (typescript.Facts, error) {
+		out, err := extractFile(file, source, node, language)
+		if file == "src/ghost.ts" {
+			for i := range out.Calls {
+				out.Calls[i].Source = "function:src/ghost.ts#nowhere"
+			}
+		}
+		return out, err
+	}
+	stagingBackends(t, func(t *testing.T, open func() (store.Store, string)) {
+		memoryStore, memoryRepository := open()
+		stagedStore, stagedRepository := open()
+		opt := Options{Repository: memoryRepository, GeneratedAt: "2026-12-23T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+		memory := stagingEmit(t, root, memoryStore, opt, false, extract)
+		opt.Repository = stagedRepository
+		released := stagingEmit(t, root, stagedStore, opt, true, extract)
+		if released.summary.Dropped != 1 {
+			t.Fatalf("%d files dropped, want ghost.ts", released.summary.Dropped)
+		}
+		for _, want := range []string{`"kind":"client_call"`, `/api/users/{id}`, `"code":"client_not_read"`} {
+			if !bytes.Contains(released.stream, []byte(want)) {
+				t.Errorf("the relinked snapshot has no %s", want)
+			}
+		}
+		sameRuns(t, "relink", memory, released)
+		// Replayed files are read back from their promoted rows.
+		again := stagingEmit(t, root, stagedStore, opt, true, extract)
+		if again.summary.Parsed != 1 || again.summary.Dropped != 1 || !bytes.Equal(again.stream, released.stream) {
+			t.Fatalf("re-index: %+v", again.summary)
+		}
+	})
 }

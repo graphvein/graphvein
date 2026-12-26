@@ -70,6 +70,7 @@ func (l *linker) proxy(s scope, i int) {
 		t := strings.TrimSuffix(*u.Template, "/") + "/{*}"
 		u.Template, u.Trailing = &t, false
 	}
+	u.Join = outbound.JoinHTTPUtil
 	if target.Form == outbound.URLLiteralAbsolute {
 		u.Form = outbound.URLLiteralAbsolute
 	}

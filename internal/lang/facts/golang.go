@@ -1,5 +1,7 @@
 package facts
 
+import "strings"
+
 import "github.com/graphvein/graphvein/internal/contract"
 
 // GoModelsVersion identifies the Go payload shape (ADR 0063). Readers
@@ -85,8 +87,25 @@ import "github.com/graphvein/graphvein/internal/contract"
 // 28 counts the store-position uses of field names in every Go file
 // (GoNameUse.Stores and the "=.f" keys of GoRoutes.Unkept, row RN-stores,
 // T126 review 2: a router field is read only when no write of its name
-// lies outside the kept writes).
-const GoModelsVersion = 28
+// lies outside the kept writes); version 29 states the owner type of the
+// store positions whose owner the file's syntax proves (StoreOwners, row
+// RN-owners), counts under Stores and "=.f" only the others, and lists the
+// embedded types (Embeds, row RN-embeds); version 30 (T126 review 4) lists
+// the struct types of a file outside Structs (InnerStructs), the type
+// arguments given to qualified names (OutsideArgs) and the package-level
+// names without a held value (Unvalued), names embedded fields and type
+// arguments in InnerFields, and records a store of a whole value of
+// unstated type in generic code as one through a type parameter; version
+// 31 records the functions that only strip a prefix from the request path
+// (Strippers, row RW-strip, T150) and states the whole field list of an
+// unkeyed literal of an unnamed struct type; version 32 changes no field: the
+// file's calls (Facts.Calls) name a receiver's type only where its declaration
+// is in scope at the call (row GS-C1 of docs/lang/go-structure.md), so calls
+// cached before are read again; version 33 (T148) keeps the calls of
+// net/http/httptest's server constructors that a binding or a statement
+// holds; version 34 joins them all; version 35 adds the syntax of every
+// call's callee and of the declarations it may name (Calls).
+const GoModelsVersion = 35
 
 // GoMaxDepth bounds a reduced Go expression tree, as the TypeScript model
 // payload bounds its trees: deeper nodes are kind unknown.
@@ -177,6 +196,10 @@ type GoFacts struct {
 	// literal that serves the same request. Whether a call of one passes a
 	// router through is decided at link time (contract row GR-O7).
 	Wrappers []GoWrapper `json:",omitempty"`
+	// Strippers are the functions of such a file that serve a handler
+	// with a prefix parameter taken off the request path, and do nothing
+	// else to the request (row RW-strip).
+	Strippers []GoStripper `json:",omitempty"`
 	// Requests are the functions and methods of such a file whose one
 	// *http.Request parameter passes the local part of the proof
 	// (row RQ-request): the request is only read, or passed on to calls
@@ -188,6 +211,37 @@ type GoFacts struct {
 	// imported package). A router factory is read only when every call of
 	// its name is a call the router linker reads and no other use exists.
 	Names map[string]GoNameUse `json:",omitempty"`
+	// StoreOwners states, in a file without route payload, the owner types
+	// of store positions of field names that the file's syntax proves (row
+	// RN-owners, payload version 29): a type name T or pkg.T as the file
+	// writes it, with a path of fields and elements (GoElementStep) below it after
+	// "#" (T#a.b), or
+	// GoReflectOwner or a GoSelectedOwner key, to the field names stored, sorted. GoNameUse.Stores counts the others. The
+	// link pass resolves the type: a store into another struct's field of
+	// the same name does not write a router field (rows GR-F1, GR-F2).
+	StoreOwners map[string][]string `json:",omitempty"`
+	// Embeds are, in every Go file, the types its struct types embed and
+	// the types its function-local type declarations name (row RN-embeds,
+	// payload version 29): T or pkg.T, sorted. A struct one of them names
+	// may be reached through promoted fields.
+	Embeds []string `json:",omitempty"`
+	// InnerFields are, in every Go file, the fields of its local and
+	// anonymous struct types, "f T" or "f pkg.T" for each type the field's
+	// type names behind pointers or as a type argument, sorted ("f ?" for a
+	// type parameter or local type; an embedded field f is its type's name;
+	// row RN-inner, payload version 30).
+	InnerFields []string `json:",omitempty"`
+	// InnerStructs are the field names, in order and space-separated, of
+	// those struct types that may have a router field, sorted (row RN-twins,
+	// payload version 30).
+	InnerStructs []string `json:",omitempty"`
+	// OutsideArgs are the type arguments a Go file gives a qualified type,
+	// "pkg.T A", sorted (row RN-args, payload version 30).
+	OutsideArgs []string `json:",omitempty"`
+	// Unvalued are the package-level variables of a Go file and its constants
+	// whose value Consts does not hold, sorted (row RN-unvalued, payload
+	// version 30).
+	Unvalued []string `json:",omitempty"`
 	// Predeclared lists, in every Go file (test files included), the
 	// predeclared identifiers (Go specification, "Predeclared
 	// identifiers": the builtin functions, the basic types, any, error,
@@ -236,6 +290,23 @@ type GoFacts struct {
 	// binds, which receiver is an *http.Client and what a URL evaluates to
 	// are decided at link time.
 	Outbound *GoOutbound `json:",omitempty"`
+
+	// Calls is what the call rows of docs/lang/go-structure.md read (GS-T1
+	// to GS-C4, ADR 0126), in every Go file go/parser accepts, test files
+	// included. It is syntax only: what a name means, and which method a
+	// call reaches, is decided at link time.
+	Calls *GoCalls `json:",omitempty"`
+}
+
+// GoCalls is the call syntax of one file, in the line format
+// internal/lang/golang/callsyntax.go documents.
+type GoCalls struct {
+	// Nodes are types and expressions, one per line, numbered from 1; a node
+	// names its parts by number. Facts.Call.Callee is such a number.
+	Nodes string `json:",omitempty"`
+	// Decls are the package-level declarations and methods, one per line:
+	// kind and name, and the number of the type, signature or value.
+	Decls string `json:",omitempty"`
 }
 
 // GoEntry is the entry point syntax of one captured file.
@@ -558,7 +629,8 @@ type GoNameUse struct {
 	Calls  int `json:",omitempty"`
 	Values int `json:",omitempty"`
 	// Stores counts, for a `.f` key, the uses of the field name in a
-	// position that may change the field (row RN-stores, T126 review 2):
+	// position that may change the field (row RN-stores, T126 review 2)
+	// and whose owner type the syntax does not prove (row RN-owners):
 	// a selector target of any assignment, increment, decrement, range
 	// clause or receive, an operand of `&`, a keyed composite element
 	// `f: v` and a reflection lookup FieldByName("f"). A router field is
@@ -641,6 +713,18 @@ type GoWrapper struct {
 	Line   int
 }
 
+// GoStripper is a function whose syntax does what net/http's StripPrefix
+// does (row RW-strip): it returns its http.Handler parameter, or a handler
+// that passes the request on to it with its string parameter taken off the
+// front of the path.
+type GoStripper struct {
+	Name string
+	// Param is the index of the http.Handler parameter; the other one of the
+	// two parameters is the prefix.
+	Param int `json:",omitempty"`
+	Line  int
+}
+
 // GoRequestFunc is a function or method whose *http.Request parameter is
 // only read or passed on (row RQ-request).
 type GoRequestFunc struct {
@@ -694,6 +778,10 @@ type GoRoutes struct {
 	// store-position uses of f (GoNameUse.Stores) that no kept write
 	// holds (row RN-stores, T126 review 2).
 	Unkept map[string]int `json:",omitempty"`
+	// StoreOwners is GoFacts.StoreOwners of a gated file: the store
+	// positions that no kept write holds and whose owner type the syntax
+	// proves (row RN-owners).
+	StoreOwners map[string][]string `json:",omitempty"`
 }
 
 // GoGenerated is a generated server file (row RO-server): the generator,
@@ -1240,6 +1328,11 @@ func (g *GoFacts) ModelsValid() bool {
 			return false
 		}
 	}
+	for _, w := range g.Strippers {
+		if w.Name == "" || w.Line <= 0 || w.Param < 0 || w.Param > 1 {
+			return false
+		}
+	}
 	for name, u := range g.Names {
 		if name == "" || u.Calls < 0 || u.Values < 0 || u.Stores < 0 || u.Calls+u.Values+u.Stores == 0 {
 			return false
@@ -1270,7 +1363,66 @@ func (g *GoFacts) ModelsValid() bool {
 			return false
 		}
 	}
-	return g.Routes.valid() && g.Entry.valid()
+	for _, pairs := range [][]string{g.InnerFields, g.OutsideArgs} {
+		for _, e := range pairs {
+			if !strings.Contains(e, " ") {
+				return false
+			}
+		}
+	}
+	for _, names := range [][]string{g.InnerFields, g.OutsideArgs, g.InnerStructs, g.Unvalued, g.Embeds} {
+		for i, e := range names {
+			if e == "" || i > 0 && names[i-1] >= e {
+				return false
+			}
+		}
+	}
+	return validStoreOwners(g.StoreOwners) && g.Routes.valid() && g.Entry.valid()
+}
+
+// GoReflectOwner is the StoreOwners key of the reflection lookups
+// FieldByName("f"): they may reach a field of any struct.
+const GoReflectOwner = "?"
+
+// GoElementStep is the step of a StoreOwners path to an element of a slice,
+// array or map.
+const GoElementStep = "[]"
+
+// GoSelectedOwner starts the StoreOwners key of an owner whose type the
+// file does not state: the other field and method names, sorted and
+// comma-separated, the code selects on the same variable, its field or its
+// element. A struct without one of them is not the owner's type.
+const GoSelectedOwner = "~"
+
+// GoPointerOwner starts the StoreOwners key of a store to *y.f with y of no
+// stated type: the field f, whose type points to the struct stored into; "?"
+// for a store to *x with x a pointer to a type parameter. "f@pkg.F" names the
+// function of another package that gave y.
+const GoPointerOwner = "&"
+
+// GoShapeOwner starts the StoreOwners key of an unkeyed literal of a struct type
+// without a name: all its field names, in order and space-separated. Only a
+// struct with the same list can take the value.
+const GoShapeOwner = "="
+
+// GoWholeStore is the field name of a store into every field of its owner:
+// an assignment to *x, or a composite literal with positional elements.
+const GoWholeStore = "*"
+
+// validStoreOwners checks row RN-owners: named owners, each with sorted
+// distinct field names.
+func validStoreOwners(owners map[string][]string) bool {
+	for owner, fields := range owners {
+		if owner == "" || len(fields) == 0 {
+			return false
+		}
+		for i, f := range fields {
+			if f == "" || i > 0 && fields[i-1] >= f {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // valid checks the entry payload: records, block trees, kinds, indexes,
@@ -1377,6 +1529,9 @@ func validPasses(passes []GoRequestPass) bool {
 func (r *GoRoutes) valid() bool {
 	if r == nil {
 		return true
+	}
+	if !validStoreOwners(r.StoreOwners) {
+		return false
 	}
 	if g := r.Generated; g != nil && (g.Generator == "" || g.Version == "" || g.Framework != "chi" && g.Framework != "gin" && g.Framework != "net/http") {
 		return false

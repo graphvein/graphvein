@@ -19,11 +19,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "state": "fresh"
         },
@@ -123,15 +123,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "evidence:checked": "the inferred record's assumption sets were checked on 30 or more real claims of its family, all correct (adjudicated: how many); confidence at most 0.9",
@@ -277,15 +277,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "component:read": "the component's manifest was read",
@@ -299,36 +299,8 @@
         },
         "omitted": [
           {
-            "field": "precision.binary_extractor",
-            "how": "this binary's extractor version: freshness.index.extractor_current"
-          },
-          {
-            "field": "precision.default.covers",
-            "how": "GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
-          },
-          {
-            "field": "precision.default.families.facts.by_language",
-            "how": "fact counts by language: GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
-          },
-          {
-            "field": "precision.rules.evidence",
-            "how": "GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
-          },
-          {
-            "field": "precision.rules.facts.by_language",
-            "how": "fact counts by language: GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
-          },
-          {
-            "field": "precision.rules.marker",
-            "how": "GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
-          },
-          {
-            "field": "precision.rules.match",
-            "how": "GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
-          },
-          {
-            "field": "precision.rules.refusal",
-            "how": "GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
+            "field": "components' manifests and markers, links' security and protocol cells, databases' users, edges not drawn, the precision rules and counts that are 0",
+            "how": "call this tool with detail full"
           }
         ],
         "page": {
@@ -339,252 +311,93 @@
         "repository": "entryinferred",
         "request": {
           "cursor": "",
-          "limit": 50,
+          "detail": "compact",
+          "limit": 5,
           "scope": "production",
           "unknowns_cursor": "",
-          "unknowns_limit": 20
+          "unknowns_limit": 3
         },
         "results": [
           {
             "counts": {
-              "client_calls": 0,
-              "client_wrapper_calls": 0,
-              "files": 1,
-              "ipc_calls": 0,
-              "ipc_commands": 0,
-              "ipc_wrapper_calls": 0,
-              "manifests": 0,
-              "routes": 0,
-              "tables": 0,
-              "test_files": 0,
-              "wrapper_calls": 0
+              "files": 1
             },
-            "directory": ".",
-            "frameworks": [],
-            "hidden_by": null,
             "id": ".",
             "kinds": [
               "unassigned_files"
             ],
-            "manifests": [],
-            "markers": [],
             "name": "unassigned",
-            "reason": "files under no package manifest Graphvein reads",
-            "rows": [
-              "CK7"
-            ],
-            "state": "unassigned",
-            "visibility": "shown"
+            "state": "unassigned"
           },
           {
             "counts": {
-              "client_calls": 0,
-              "client_wrapper_calls": 0,
-              "files": 2,
-              "ipc_calls": 0,
-              "ipc_commands": 0,
-              "ipc_wrapper_calls": 0,
-              "manifests": 1,
-              "routes": 0,
-              "tables": 0,
-              "test_files": 0,
-              "wrapper_calls": 0
+              "files": 2
             },
-            "directory": "go",
-            "frameworks": [],
-            "hidden_by": null,
             "id": "go",
             "inferred_kinds": [
               {
-                "adjudicated": 0,
                 "assumes": [
                   "EA-2",
                   "EA-3",
                   "EA-6"
                 ],
-                "assumption_texts": [
-                  "The library code the program is built with (installed, vendored or replaced) behaves like the release that was read.",
-                  "The committed program starts: its own startup code and the library's checks at startup run without error.",
-                  "Nothing outside the repository changes the program's arguments before it parses them."
-                ],
-                "commands": 2,
                 "evidence": "unchecked",
-                "evidence_label": "not yet checked on real code",
                 "kind": "cli",
-                "records": 2,
-                "row": "CK10",
-                "text": "2 commands, all inferred",
-                "tier": "inferred"
+                "text": "2 commands, all inferred"
               }
             ],
             "kinds": [
               "binary"
             ],
-            "manifests": [
-              {
-                "ecosystem": "go",
-                "file": "go/go.mod",
-                "name": "example.com/entrytool",
-                "package": "package:go/go.mod#example.com%2Fentrytool",
-                "unread": null
-              }
-            ],
-            "markers": [],
-            "name": "example.com/entrytool",
-            "reason": null,
-            "rows": [
-              "CK10",
-              "CK5"
-            ],
-            "state": "read",
-            "visibility": "shown"
+            "name": "example.com/entrytool"
           },
           {
             "counts": {
-              "client_calls": 0,
-              "client_wrapper_calls": 0,
-              "files": 2,
-              "ipc_calls": 0,
-              "ipc_commands": 0,
-              "ipc_wrapper_calls": 0,
-              "manifests": 1,
-              "routes": 0,
-              "tables": 0,
-              "test_files": 0,
-              "wrapper_calls": 0
+              "files": 2
             },
-            "directory": "js",
-            "frameworks": [],
-            "hidden_by": null,
             "id": "js",
             "kinds": [
               "binary"
             ],
-            "manifests": [
-              {
-                "ecosystem": "npm",
-                "file": "js/package.json",
-                "name": "entry-js",
-                "package": "package:js/package.json#entry-js",
-                "unread": null
-              }
-            ],
-            "markers": [],
-            "name": "entry-js",
-            "reason": null,
-            "rows": [
-              "CK5"
-            ],
-            "state": "read",
-            "visibility": "shown"
+            "name": "entry-js"
           },
           {
             "counts": {
-              "client_calls": 0,
-              "client_wrapper_calls": 0,
-              "files": 3,
-              "ipc_calls": 0,
-              "ipc_commands": 0,
-              "ipc_wrapper_calls": 0,
-              "manifests": 1,
-              "routes": 0,
-              "tables": 0,
-              "test_files": 0,
-              "wrapper_calls": 0
+              "files": 3
             },
-            "directory": "py",
-            "frameworks": [],
-            "hidden_by": null,
             "id": "py",
             "inferred_kinds": [
               {
-                "adjudicated": 180,
                 "assumes": [
                   "EA-4"
                 ],
-                "assumption_texts": [
-                  "Middleware and hooks on the server pass calls to the registered handler, apart from calls they reject (for example failed authentication), and do not hide, rename or replace tools."
-                ],
                 "evidence": "checked",
-                "evidence_label": "checked on 180 claims",
                 "kind": "mcp_server",
-                "records": 1,
-                "row": "CK11",
-                "text": "1 tool, all inferred",
-                "tier": "inferred"
+                "text": "1 tool, all inferred"
               }
             ],
             "kinds": [
               "binary"
             ],
-            "manifests": [
-              {
-                "ecosystem": "python",
-                "file": "py/pyproject.toml",
-                "name": "entry-py",
-                "package": "package:py/pyproject.toml#entry-py",
-                "unread": null
-              }
-            ],
-            "markers": [],
-            "name": "entry-py",
-            "reason": null,
-            "rows": [
-              "CK11",
-              "CK5"
-            ],
-            "state": "read",
-            "visibility": "shown"
+            "name": "entry-py"
           },
           {
             "counts": {
-              "client_calls": 0,
-              "client_wrapper_calls": 0,
-              "files": 2,
-              "ipc_calls": 0,
-              "ipc_commands": 0,
-              "ipc_wrapper_calls": 0,
-              "manifests": 1,
-              "routes": 0,
-              "tables": 0,
-              "test_files": 0,
-              "wrapper_calls": 0
+              "files": 2
             },
-            "directory": "rs",
-            "frameworks": [],
-            "hidden_by": null,
             "id": "rs",
             "kinds": [
               "binary"
             ],
-            "manifests": [
-              {
-                "ecosystem": "cargo",
-                "file": "rs/Cargo.toml",
-                "name": "entry-rs",
-                "package": "package:rs/Cargo.toml#entry-rs",
-                "unread": null
-              }
-            ],
-            "markers": [],
-            "name": "entry-rs",
-            "reason": null,
-            "rows": [
-              "CK5"
-            ],
-            "state": "read",
-            "visibility": "shown"
+            "name": "entry-rs"
           }
         ],
         "summary": {
           "databases": [],
           "documents": [],
           "frameworks_not_read": {
-            "complete": true,
-            "frameworks": [],
-            "known": true,
-            "read_in_part": [],
-            "reason": null
+            "count": 0,
+            "known": true
           },
           "hidden": {
             "configured_components": 0,
@@ -593,404 +406,35 @@
             "test_edges": {}
           },
           "libraries": {
-            "components": [],
+            "components": 0,
             "links_in": 0,
             "links_out": 0
           },
           "links": {
             "by_family": {},
-            "cells_note": "a cell state unknown means the property is not proven either way",
             "count": 0,
             "links": []
           },
           "manifests": "read",
-          "not_drawn": {
-            "calls": 2
-          },
-          "notice": null,
           "precision": {
-            "default": {
-              "families": [
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "tables"
-                  },
-                  "family": "schema_other",
-                  "label": "best_effort",
-                  "languages": []
-                },
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "edges"
-                  },
-                  "family": "table_access_other",
-                  "label": "best_effort",
-                  "languages": []
-                },
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "nodes"
-                  },
-                  "family": "routes",
-                  "label": "best_effort",
-                  "languages": []
-                },
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "nodes"
-                  },
-                  "family": "client_calls",
-                  "label": "best_effort",
-                  "languages": []
-                },
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "nodes"
-                  },
-                  "family": "ipc_commands",
-                  "label": "best_effort",
-                  "languages": []
-                },
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "nodes"
-                  },
-                  "family": "ipc_calls",
-                  "label": "best_effort",
-                  "languages": []
-                },
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "nodes"
-                  },
-                  "family": "server_actions",
-                  "label": "best_effort",
-                  "languages": []
-                },
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "nodes"
-                  },
-                  "family": "action_calls",
-                  "label": "best_effort",
-                  "languages": []
-                },
-                {
-                  "facts": {
-                    "total": 2,
-                    "unit": "nodes"
-                  },
-                  "family": "cli_commands",
-                  "label": "best_effort",
-                  "languages": [
-                    "go"
-                  ]
-                },
-                {
-                  "facts": {
-                    "total": 1,
-                    "unit": "nodes"
-                  },
-                  "family": "mcp_tools",
-                  "label": "best_effort",
-                  "languages": [
-                    "python"
-                  ]
-                },
-                {
-                  "facts": {
-                    "total": 2,
-                    "unit": "edges"
-                  },
-                  "family": "code_calls",
-                  "label": "best_effort",
-                  "languages": [
-                    "go",
-                    "rust"
-                  ]
-                },
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "links"
-                  },
-                  "family": "cross_repository_links",
-                  "label": "best_effort",
-                  "languages": []
-                }
-              ],
-              "label": "best_effort",
-              "row": "D",
-              "scope": "everything else"
+            "facts": {
+              "best_effort": [
+                "cli_commands",
+                "mcp_tools",
+                "code_calls"
+              ]
             },
             "files": {
-              "languages": [
-                {
-                  "by_label": {
-                    "precise": 1
-                  },
-                  "language": "go",
-                  "reported_by_label": null,
-                  "total": 1
-                },
-                {
-                  "by_label": {
-                    "precise": 1
-                  },
-                  "language": "javascript",
-                  "reported_by_label": null,
-                  "total": 1
-                },
-                {
-                  "by_label": {
-                    "best_effort": 1
-                  },
-                  "language": "json",
-                  "reported_by_label": null,
-                  "total": 1
-                },
-                {
-                  "by_label": {
-                    "best_effort": 1
-                  },
-                  "language": "markdown",
-                  "reported_by_label": null,
-                  "total": 1
-                },
-                {
-                  "by_label": {
-                    "precise": 2
-                  },
-                  "language": "python",
-                  "reported_by_label": null,
-                  "total": 2
-                },
-                {
-                  "by_label": {
-                    "precise": 1
-                  },
-                  "language": "rust",
-                  "reported_by_label": null,
-                  "total": 1
-                },
-                {
-                  "by_label": {
-                    "best_effort": 2
-                  },
-                  "language": "toml",
-                  "reported_by_label": null,
-                  "total": 2
-                },
-                {
-                  "by_label": {
-                    "best_effort": 1
-                  },
-                  "language": "unknown",
-                  "reported_by_label": null,
-                  "total": 1
-                }
-              ],
-              "reported_by": null,
-              "total": 10
-            },
-            "rules": [
-              {
-                "facts": {
-                  "total": 0,
-                  "unit": "tables"
-                },
-                "id": "PL-F1",
-                "kind": "family",
-                "label": "precise",
-                "languages": [],
-                "reason": null,
-                "scope": "SQL migration schema, sqlx sets, postgres dialect"
-              },
-              {
-                "facts": {
-                  "total": 0,
-                  "unit": "tables"
-                },
-                "id": "PL-F2",
-                "kind": "family",
-                "label": "precise",
-                "languages": [],
-                "reason": null,
-                "scope": "SQLModel / SQLAlchemy models"
-              },
-              {
-                "facts": {
-                  "total": 0,
-                  "unit": "tables"
-                },
-                "id": "PL-F3",
-                "kind": "family",
-                "label": "precise",
-                "languages": [],
-                "reason": null,
-                "scope": "Prisma models"
-              },
-              {
-                "facts": {
-                  "total": 0,
-                  "unit": "tables"
-                },
-                "id": "PL-F4",
-                "kind": "family",
-                "label": "precise",
-                "languages": [],
-                "reason": null,
-                "scope": "Drizzle models"
-              },
-              {
-                "facts": {
-                  "total": 0,
-                  "unit": "tables"
-                },
-                "id": "PL-F5",
-                "kind": "family",
-                "label": "precise",
-                "languages": [],
-                "reason": null,
-                "scope": "Sequelize models"
-              },
-              {
-                "facts": {
-                  "total": 0,
-                  "unit": "tables"
-                },
-                "id": "PL-F6",
-                "kind": "family",
-                "label": "precise",
-                "languages": [],
-                "reason": null,
-                "scope": "Diesel models"
-              },
-              {
-                "facts": {
-                  "total": 0,
-                  "unit": "tables"
-                },
-                "id": "PL-F7",
-                "kind": "family",
-                "label": "precise",
-                "languages": [],
-                "reason": null,
-                "scope": "GORM models"
-              },
-              {
-                "facts": {
-                  "total": 0,
-                  "unit": "tables"
-                },
-                "id": "PL-F8",
-                "kind": "family",
-                "label": "precise",
-                "languages": [],
-                "reason": null,
-                "scope": "TypeORM models"
-              },
-              {
-                "facts": {
-                  "total": 0,
-                  "unit": "edges"
-                },
-                "id": "PL-F9",
-                "kind": "family",
-                "label": "precise",
-                "languages": [],
-                "reason": null,
-                "scope": "Code-to-table links"
-              },
-              {
-                "facts": {
-                  "total": 0,
-                  "unit": "nodes"
-                },
-                "id": "PL-F10",
-                "kind": "family",
-                "label": "precise",
-                "languages": [],
-                "reason": null,
-                "scope": "Go HTTP routes"
-              },
-              {
-                "facts": null,
-                "id": "PL-L1",
-                "kind": "file",
-                "label": "precise",
-                "languages": [
-                  "go"
-                ],
-                "reason": null,
-                "scope": "Go structure"
-              },
-              {
-                "facts": null,
-                "id": "PL-L2",
-                "kind": "file",
-                "label": "precise",
-                "languages": [
-                  "python"
-                ],
-                "reason": null,
-                "scope": "Python structure"
-              },
-              {
-                "facts": null,
-                "id": "PL-L3",
-                "kind": "file",
-                "label": "precise",
-                "languages": [
-                  "typescript",
-                  "tsx",
-                  "javascript"
-                ],
-                "reason": null,
-                "scope": "TypeScript, TSX, JavaScript structure"
-              },
-              {
-                "facts": null,
-                "id": "PL-L4",
-                "kind": "file",
-                "label": "precise",
-                "languages": [
-                  "rust"
-                ],
-                "reason": null,
-                "scope": "Rust structure"
-              }
-            ],
-            "run": {
-              "built_in": true,
-              "extractor_matches": true,
-              "refusal": null
+              "best_effort": 5,
+              "precise": 5
             }
           },
           "schema": {
-            "failed_sets": 0,
             "found": "none",
-            "model_groups": 0,
-            "refused_sources": [],
-            "scan_gaps": 0,
-            "sets": 0,
-            "sets_without_records": 0,
             "sources_read": [
               "migrations",
               "models"
-            ],
-            "test_only_sets": 0,
-            "unknown_reason": null,
-            "unread_tools": [],
-            "unreadable_manifests": 0
+            ]
           }
         },
         "tool": "overview",
@@ -1016,7 +460,7 @@
         "listChanged": true
       }
     },
-    "instructions": "Graphvein answers questions about this codebase from a stored index: routes and their handlers, the callers of a route or function, what a change or a node reaches, tables and the code that reads or writes them, and unresolved calls. Every answer carries the index freshness, its labels, unknowns, assumptions and the caps that bound it (an empty result with a bound cap means unknown beyond the cap, not none). Absence of a result is never proof of absence. For such questions about this repository, search for and use Graphvein's tools before reading files. Answers come in layers, each with its own selector; a fact answer names in omitted what another layer holds.\n- Facts: the default; a step that is not a fact says \"may\" and names what it rests on.\n- Inferred CLI commands and MCP tools, and inferred details of fact ones: endpoints with tier=inferred or tier=all; each names its assumptions and evidence band. Verify one with source.",
+    "instructions": "Graphvein answers questions about this codebase from a stored index: routes and their handlers, callers, what a change reaches, tables and the code that uses them, unresolved calls. Search for and use its tools before reading files. Start with names and links; a target is a name, an identity, 'METHOD /path', a file or file:line. Use search_text for settings, topics, SQL and messages, and to check that a list is complete: its matches are text, not facts. Every answer states its freshness, unknowns, assumptions and caps. An empty result never proves absence. Answers come in layers, each with its own selector; a fact answer names in omitted what another layer holds.\n- Facts: the default; a step that is not a fact says \"may\" and names what it rests on.\n- Inferred CLI commands and MCP tools, and inferred details of fact ones: endpoints with tier=inferred or tier=all; each names its assumptions and evidence band. Verify one with source.",
     "protocolVersion": "2025-06-18",
     "serverInfo": {
       "name": "graphvein",
@@ -1366,7 +810,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead'. CLI commands and MCP tools come in tiers: fact (default) holds by the code alone, inferred only under named assumptions, each naming what to verify (assumption texts, evidence band); a fact answer counts what it leaves out in omitted.",
+      "description": "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead': the row's uncalled verdict says whether calls that could not be followed may reach it (filter: uncalled). CLI commands and MCP tools come in tiers: fact (default) holds by the code alone, inferred only under named assumptions, each naming what to verify (assumption texts, evidence band); a fact answer counts what it leaves out in omitted.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1398,12 +842,20 @@
             "description": "production (default; documentation examples left out and counted), with_documentation (production with them), test, documentation (only them) or all",
             "type": "string"
           },
+          "service": {
+            "description": "keep the rows of one service of a repository of several (the summary's services lists the keys); folder:* keeps the rows whose service is not known",
+            "type": "string"
+          },
           "tier": {
             "description": "cli and mcp only: fact (default: records that hold by the audited forms alone), inferred (records that hold only under the named assumptions, each with its assumption texts) or all (both, each row marked)",
             "type": "string"
           },
           "transport": {
             "description": "http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
+            "type": "string"
+          },
+          "uncalled": {
+            "description": "http only: keep the routes without a linked caller: any, or one verdict: possible_callers (calls that could not be followed may reach it), clients_not_read, address_not_known, not_checked, no_caller (none among the client calls Graphvein reads; no verdict proves that nothing calls the route)",
             "type": "string"
           }
         },
@@ -1445,7 +897,7 @@
             "type": "string"
           },
           "file": {
-            "description": "exact repository-relative file",
+            "description": "only nodes in this repository-relative file; a folder ending in / keeps everything below it",
             "type": "string"
           },
           "kind": {
@@ -1620,8 +1072,12 @@
             "description": "next_cursor of a previous page",
             "type": "string"
           },
+          "detail": {
+            "description": "compact (default: a short line per component and link) or full (every field of the architecture, schema and precision views)",
+            "type": "string"
+          },
           "limit": {
-            "description": "components per page (default 50, at most 500)",
+            "description": "components per page (default: as many as fit a short answer, at most 50; at most 500)",
             "type": "integer"
           },
           "repository": {
@@ -1662,6 +1118,79 @@
         "type": "object"
       },
       "title": "Repository overview"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Which lines hold this text? For what has no stored name (settings, topics, SQL, messages, comments) and to check that a list from another tool is complete. A text or regular expression in the indexed files, each match with file, line and the stored function or route around it, whose id the other tools take. A text match is not a fact about the code. Credentials are shown as * and never found.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "case_sensitive": {
+            "description": "tell upper and lower case apart (default: no)",
+            "type": "boolean"
+          },
+          "context": {
+            "description": "lines shown before and after each match (default 0, at most 5)",
+            "type": "integer"
+          },
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "matching lines per page (default 30, at most 500)",
+            "type": "integer"
+          },
+          "path": {
+            "description": "search only this file or folder, or the files a pattern matches: *.sql, web/**/*.ts",
+            "type": "string"
+          },
+          "regexp": {
+            "description": "read text as a regular expression (Go syntax, one line at a time; no look-around)",
+            "type": "boolean"
+          },
+          "repository": {
+            "description": "project mode: search only this member (default: every member)",
+            "type": "string"
+          },
+          "scope": {
+            "description": "production (default), test, documentation, generated (lock files, minified and generated code) or all; what a scope leaves out is counted",
+            "type": "string"
+          },
+          "text": {
+            "description": "the text to find on one line, for example a setting, a topic, an error message or a piece of SQL; an expression with regexp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "name": "search_text",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Search the text of the files"
     },
     {
       "annotations": {
@@ -1895,12 +1424,16 @@
             "description": "next_cursor of a previous page",
             "type": "string"
           },
+          "detail": {
+            "description": "compact (default: a short line per call and endpoint) or full (every stored fact)",
+            "type": "string"
+          },
           "file": {
             "description": "keep only the calls in this repository-relative file, and the endpoints without a stored caller declared in it; a folder ending in / keeps everything below it",
             "type": "string"
           },
           "limit": {
-            "description": "entries per page (default 50, at most 500)",
+            "description": "entries per page (default: as many as fit a short answer, at most 50; at most 500)",
             "type": "integer"
           },
           "repository": {

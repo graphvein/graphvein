@@ -143,6 +143,7 @@
             "origin": "http://localhost:8003",
             "resolution": "evaluated",
             "service_identity": {
+              "address": "localhost:8003",
               "candidates": [
                 "svc_a",
                 "svc_b",
@@ -158,6 +159,7 @@
           }
         ],
         "service_identity": {
+          "address": "localhost:8003",
           "candidates": [
             "svc_a",
             "svc_b",
@@ -193,6 +195,7 @@
             "origin": "http://printer.local:8004",
             "resolution": "evaluated",
             "service_identity": {
+              "address": "printer.local:8004",
               "candidates": [
                 "svc_c",
                 "svc_d"
@@ -206,6 +209,7 @@
           }
         ],
         "service_identity": {
+          "address": "printer.local:8004",
           "candidates": [
             "svc_c",
             "svc_d"
@@ -317,6 +321,7 @@
     },
     {
       "attributes": {
+        "default_of": "PORT",
         "detail": "uvicorn.run port (the default of PORT) in svc_b/main.py",
         "folder": "svc_b",
         "line": 14,

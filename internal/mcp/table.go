@@ -366,6 +366,17 @@ func columnOf(e *Envelope, c any, detail string) map[string]any {
 // in omitted (they state "not set", which full detail shows).
 func factsOf(e *Envelope, what string, attrs map[string]any, detail string) map[string]any {
 	out := map[string]any{}
+	for _, id := range listOf(attrs["assumes"]) {
+		e.assume(str(id), "MC-22")
+	}
+	if parts, ok := attrs["inferred_facts"].(map[string]any); ok {
+		for _, part := range parts {
+			m, _ := part.(map[string]any)
+			for _, id := range listOf(m["assumes"]) {
+				e.assume(str(id), "MC-22")
+			}
+		}
+	}
 	for _, k := range sortedKeys(attrs) {
 		val := attrs[k]
 		if k == "claims" {

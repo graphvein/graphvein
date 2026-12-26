@@ -67,9 +67,9 @@ describe("markers in the API section", () => {
     const byItem = new Map(markers.map((m) => [m.getAttribute("data-item"), m]));
     expect(byItem.get(rows[0]?.id ?? "")?.textContent).toBe("paths changed");
     const unknown = byItem.get(rows[1]?.id ?? "");
-    expect(unknown?.textContent).toBe("unknown now");
+    expect(unknown?.textContent).toBe("can't be read any more");
     expect(unknown?.getAttribute("data-tone")).toBe("knowledge");
-    expect(unknown?.getAttribute("title")).toBe("unknown now since previous run: open in Changes");
+    expect(unknown?.getAttribute("title")).toBe("can't be read any more since previous run: open in Changes");
     // The removed route and the golden's removed Tauri command are no rows:
     // they are counted in the footer.
     expect(screen.getByTestId("endpoints-gone").textContent).toBe("2 endpoints no longer in the index since previous run");

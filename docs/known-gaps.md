@@ -20,6 +20,21 @@ Each item links to the decision record (ADR) that describes it in full.
   every view that shows call edges carries the Best effort label
   ([ADR 0066](adr/0066-precision-labels.md),
   [ADR 0068](adr/0068-go-structure-contract.md)).
+- **Go calls through an interface aren't linked to a method.** The same goes
+  for calls on type parameters, calls of functions kept in a variable, and
+  calls into another module, unless a `go.work` or a `replace` line makes every
+  program of the repository build that module from its folder. A
+  method that's only called this way shows no caller. A call inside a function
+  literal counts for the function around it, even if that function only keeps
+  the literal and never runs it
+  ([ADR 0126](adr/0126-go-calls-on-declared-types.md),
+  [Go structure](lang/go-structure.md)).
+- **Few calls on objects are linked in TypeScript and Python.** `x.save()` is
+  linked to the method only when Graphvein can tell which class `x` belongs
+  to, for example inside the class itself. The other calls stay unresolved,
+  so a method can have more callers than Graphvein shows
+  ([TypeScript resolution](lang/typescript-resolution.md),
+  [Python structure](lang/python-structure.md)).
 - **Precise structure covers four languages.** Go, Python, Rust and
   TypeScript/JavaScript files, declarations and imports can be labelled
   Precise. A file the parser or the reference compiler rejects is labelled
@@ -27,8 +42,9 @@ Each item links to the decision record (ADR) that describes it in full.
   ([ADR 0066](adr/0066-precision-labels.md),
   [ADR 0070](adr/0070-typescript-structure-contract.md)).
 - **Java, C# and Dart are Best effort only.** Files, types, callables and
-  some imports are read; calls, build files and frameworks are not
-  ([ADR 0067](adr/0067-java-csharp-dart-best-effort.md)).
+  some imports are read; calls are not
+  ([ADR 0067](adr/0067-java-csharp-dart-best-effort.md)). Of their
+  frameworks only annotated Spring MVC controllers are read.
 - **Other languages are listed as files only**, with language "unknown":
   no declarations, imports or calls.
 - **Ignored and vendored folders are invisible.** Files in `vendor`,
@@ -76,6 +92,14 @@ Each item links to the decision record (ADR) that describes it in full.
   modelled. Graphvein never states that a route has no middleware
   ([ADR 0079](adr/0079-architecture-graph.md),
   [ADR 0107](adr/0107-outbound-http-calls-and-service-identity.md)).
+- **A route without a linked caller is not always uncalled.** Some client
+  libraries are not read (jQuery, `superagent`, `EventSource`, Java, PHP,
+  Ruby and C# HTTP clients), and some addresses are not known. Graphvein
+  names those it recognises by the text of the call or import. Other client
+  code leaves no trace: WebSockets, links and images in markup, `curl` in
+  scripts, health checks, a client behind a module of its own. So no answer
+  says that nothing calls a route
+  ([uncalled routes](contract/claims/uncalled-routes.md)).
 - **Vue and Svelte component files are not read.** `.vue` and `.svelte`
   files are listed as files only: their imports, calls and client calls
   are not seen. SvelteKit's `$lib` and `kit.alias` imports resolve in the
@@ -87,8 +111,8 @@ Each item links to the decision record (ADR) that describes it in full.
 ## Routes and calls
 
 - **Only the listed frameworks give routes.** Express, FastAPI, Axum,
-  Go `net/http`, chi, gin, echo v4 and gorilla/mux, Next.js, Angular and
-  Tauri are read. A gorilla/mux route with a `Host`, `Headers`,
+  Go `net/http`, chi, gin, echo v4 and gorilla/mux, Next.js, annotated
+  Spring MVC controllers, Angular and Tauri are read. A gorilla/mux route with a `Host`, `Headers`,
   `Queries`, `Schemes` or `MatcherFunc` matcher, or a path variable whose
   regexp can match `/`, is listed without a path; a mux route an earlier
   route may take for one of its methods (also one Graphvein does not read,
@@ -189,6 +213,34 @@ Each item links to the decision record (ADR) that describes it in full.
   on GR-V7, GR-V8 or GR-V9 are not yet checked on real code
   ([ADR 0076](adr/0076-go-http-routers.md),
   [ADR 0101](adr/0101-go-echo-and-gorilla-mux.md)).
+- **Some Go routes lost a path that v0.4.2 showed.** When other code in the
+  module may store another router in a struct field, for example through a
+  generic pointer, the routes on that field are listed without a path.
+  This affects 45 routes of opencloud and 5 of pomerium.
+- **A base path from configuration is named, not read.** For
+  `basePath + "/cart"` Graphvein shows the known part and the value in front
+  of it. A base path that a middleware strips, that a function of the project
+  joins, or that is kept in a package variable filled at start is not
+  recognised. Links to such routes have the lowest number
+  ([ADR 0124](adr/0124-routes-behind-a-configured-base-path.md)).
+- **Commands and tools in other forms are counted, not read.** A command group
+  of an own class, commands registered in a loop or a root command that other
+  code may rewrite give no command. The CLI and MCP tabs then say "found, not
+  read" with the files
+  ([entry points](contract/claims/entry-points.md)).
+- **Client classes and SWR are read in listed forms.** The class must be
+  created in places Graphvein knows, all with the same client. A client
+  handed over by a framework plugin, a list as the SWR key, SWR middleware and
+  most fetchers that change the address are not followed
+  ([client calls](extract/clients.md),
+  [ADR 0125](adr/0125-client-classes-and-swr-fetchers.md)).
+- **Paths handed to a function are followed in listed forms.** Graphvein
+  follows a path through arguments, properties of an object, hooks and
+  component attributes, over at most four functions. It does not follow one
+  kept in `useMemo`, a request function taken from a React context, or a hook
+  that returns request functions. An object is read only where no use of it may
+  change what is read ([client calls](extract/clients.md),
+  [ADR 0128](adr/0128-paths-handed-to-functions-and-components.md)).
 - **Documentation examples are a path rule.** A client call in a root
   `docs/` or `doc/` folder, a Docusaurus `versioned_docs/version-*` folder
   or a root `website/docs/` folder is a documentation example and is left
@@ -198,18 +250,73 @@ Each item links to the decision record (ADR) that describes it in full.
   Help questions and search still count documentation calls, and in a
   project the callers of other members are not split by scope
   ([documentation scope](extract/documentation-scope.md)).
-- **Java and PHP routes and HTTP clients are not read.** Spring,
-  Symfony and the other frameworks a `pom.xml`, Gradle build or
+- **Of Java, only annotated Spring MVC controllers give routes.**
+  Mappings declared on an interface or an abstract class, inherited ones,
+  composed annotations of the repository, and paths filled in by
+  configuration (`${...}`) or SpEL are listed as found, not read; a mapping
+  carried by a library's composed annotation is not seen. Methods that
+  answer with a page are no API route, and a method whose return type does
+  not show which it is, is listed. The path prefix comes from committed
+  files only (configuration, Dockerfile, Compose); one that a start script or
+  a Kubernetes manifest sets makes the prefix unknown. WebFlux functional
+  routes, JAX-RS resources, Spring Cloud Gateway routes, Feign and the other Java HTTP
+  clients, JPA and Kotlin controllers are not read; a declared framework that is not read is
+  named as found ([Spring MVC routes](contract/claims/spring-mvc.md),
+  [ADR 0118](adr/0118-spring-mvc-routes.md)). Maven and Gradle files are read as text: versions a remote
+  parent, an imported BOM or a build script computes are unknown
+  ([build files](lang/java-builds.md),
+  [ADR 0117](adr/0117-maven-and-gradle-build-files.md)).
+- **The service of a route comes from Compose files only.** A service owns
+  the routes of the folder it is built from. Kubernetes manifests,
+  Procfiles and folder names name no service, and a service built from the
+  repository root owns none; "Name this service" gives such a folder a
+  name. Services appear only where at least two known ones have routes
+  ([route services](contract/claims/route-services.md),
+  [ADR 0116](adr/0116-services-of-routes.md)).
+- **An address you list for a service is taken on your word.** Calls to it
+  link by host, port, method and path, inferred and "declared by you". In a
+  project it links the calls of its own repository only
+  ([ADR 0121](adr/0121-links-from-named-folders.md)).
+- **What middleware reads and answers is read in part.** Express middleware
+  of the repository is read where its form is modelled, and a closed list of
+  published packages is known; a response behind any other package is
+  inferred. gin and chi middleware is read when it is one function that
+  takes the request. FastAPI middleware (`@app.middleware`,
+  `BaseHTTPMiddleware`) is not read, and Axum `from_fn` layers are named
+  only. A Go route never says "none used in the handler"
+  ([ADR 0119](adr/0119-request-and-response-shapes-through-middleware.md)).
+- **Servlets and JSP pages are found, not read.** The API page counts the
+  files; their routes, links and includes are not shown
+  ([frameworks found, not read](extract/frameworks-not-read.md)).
+- **PHP routes and HTTP clients are not read.** The frameworks a
   `composer.json` declares are named as found, not read.
 - **Route order is not modelled.** When two routes can answer the same
   request, both are shown as candidates; which one the framework picks
   first is not decided ([ADR 0081](adr/0081-openapi-explorer-try-it.md),
   [ADR 0076](adr/0076-go-http-routers.md)).
-- **Client URLs are evaluated only in simple forms.** URL builders,
-  interceptors, `Request` and `URL` objects and most values that flow
-  through local variables are not evaluated. Such calls are marked dynamic and do
-  not link ([ADR 0018](adr/0018-client-calls-and-cross-boundary-linking.md),
+- **Client URLs are evaluated only in simple forms.** URL builders and
+  axios interceptors outside the listed forms, `Request` and `URL` objects and
+  most values that flow through local variables are not evaluated. Such calls
+  are marked dynamic and do not link ([client calls](extract/clients.md),
+  [ADR 0018](adr/0018-client-calls-and-cross-boundary-linking.md),
   [ADR 0020](adr/0020-bounded-client-url-evaluation.md)).
+- **An address relative to the page needs a `<base>`.** `fetch('api/x')`
+  is resolved against the `<base href>` of the one page of its package, under
+  a named assumption. Without that element the address depends on the page the
+  browser shows: a link then says where it takes that page to be served, at
+  the lowest confidence ([client calls](extract/clients.md)).
+- **The address of a server is often a setting the repository does not hold.**
+  Graphvein then takes `API_URL` in front of `/items` to hold no path, unless a
+  file says otherwise, and the link names that. Many of the values the files do
+  hold are for development or examples, so a deployment may differ. On public
+  projects this held for 40 of the 43 settings whose value their files show
+  ([client calls](extract/clients.md),
+  [evidence](evidence/link-precision.md#when-the-servers-address-is-a-setting)).
+- **Class fields and interceptors are read in listed forms.** A field with a
+  decorator, a static field, a getter or a field that other code may write is
+  not followed. An interceptor counts only when its module is certainly loaded
+  and nothing removes it. Such calls stay dynamic or name what was not read
+  ([client calls](extract/clients.md)).
 - **A `NEXT_PUBLIC_*` value is read only as an absolute path from the
   app's env files.** In the files `next build` compiles, Graphvein reads
   the value an app's env files give the variable when it is an absolute
@@ -221,6 +328,11 @@ Each item links to the decision record (ADR) that describes it in full.
   Such links assume the deployed build ran without the variable set
   otherwise; a value from a local, uncommitted file is not yet checked on
   real code ([client calls](extract/clients.md)).
+- **A call that runs only in a build with a flag is linked like any other.**
+  When code behind a build variable (`if (__DEMO__)`) sends a request,
+  Graphvein links it to the route its address names, also when only that
+  build runs it and has no server
+  ([client calls](extract/clients.md)).
 - **A URL piece from a function parameter is still matched as one path
   segment in some forms.** In a function such as
   `` fetch(`/files/${path}`) ``, a call is no longer linked to the
@@ -265,6 +377,27 @@ Each item links to the decision record (ADR) that describes it in full.
   component) keeps the browser client rules
   ([ADR 0107](adr/0107-outbound-http-calls-and-service-identity.md),
   [outbound HTTP](contract/claims/outbound-http.md)).
+- **A script too large to parse weakens every axios link.** Graphvein does
+  not read a script over the size limit (2 MiB) or one it cannot parse, so it
+  cannot rule out that such a file changes requests. Links of axios calls,
+  and of calls through a wrapper object, then rest on the assumption that it
+  does not, and have a lower confidence. Excluding a vendored script in
+  `.graphveinignore` removes the assumption
+  ([client calls](extract/clients.md), row AX-N3).
+- **AngularJS `$http` calls need a proven page server.** A call links only
+  when one Compose nginx service serves its page and script as committed and
+  its configuration is read. A page served by another program, a build step
+  in the image, or code that can change requests leaves the call `unplaced`
+  with the reason. Other clients of such a page (`fetch`, axios) are not
+  followed through the gateway yet
+  ([AngularJS calls](extract/angularjs-http.md)).
+- **nginx image templates do not see the Dockerfile's `ENV`.** In
+  `/etc/nginx/templates/*.template` a variable only the image's `ENV` sets
+  leaves the routes that use it unread; an entrypoint script's `envsubst`
+  reads it.
+- **Compose networks and aliases are not read.** A host is matched to the
+  service of that name in the Compose project (assumption SI-V1), also when
+  the two services share no network or an alias answers instead.
 - **Links between services are inferred, and most are not yet checked
   on real code.** A server-side call links to another service's route only when
   Compose, environment files, Dockerfile `ENV` lines or plain Kubernetes
@@ -281,6 +414,14 @@ Each item links to the decision record (ADR) that describes it in full.
   file. Values of secret-looking keys and any value that is not a host or
   a plain URL are never stored
   ([service identity](extract/service-identity.md)).
+- **Passwords and tokens in source code are masked when Graphvein
+  recognises them** (ADR 0122): by the name they are given to, by their
+  place in a URL or connection string, or by their look. A password of
+  ordinary letters in a place that says nothing about it, such as a path
+  segment or the argument of a call named `check`, is stored like any other
+  text. The source view shows your own files and hides what it recognises.
+  Replace a credential that is written in source code rather than rely on
+  the masking.
 - **A declaration is taken on your word.** An answer given in "Help
   Graphvein read more" (a route prefix, an environment base, a service or
   external base, a request helper) is a statement, not a proof: what it
@@ -336,19 +477,38 @@ Each item links to the decision record (ADR) that describes it in full.
 - **Statements Graphvein cannot read** make the rest of the migration set
   partial. Tables made with `LIKE`, `INHERITS`, `PARTITION OF` or `OF`
   have no columns ([ADR 0047](adr/0047-sql-migration-schema.md)).
-- **Some tools are found, not read.** Alembic and Diesel migrations are
-  listed as "not read"; a repository's Alembic migrations give no schema
-  ([ADR 0053](adr/0053-python-model-syntax-payload.md),
-  [ADR 0055](adr/0055-schema-assumptions-and-model-tables-in-the-api.md),
+- **Alembic migrations are read in the forms audited.** Graphvein reads the
+  revision files of Alembic 1.18 to 1.20 without running them. The database
+  dialect is not known, so column types are shown as written, and server
+  defaults and generated names stay unknown. Conditions, loops, helper
+  functions and SQL text outside the audited forms make the tables they may
+  change, or the whole set, partial. A fact that holds only if a condition in
+  a revision went the way the earlier revisions imply is marked inferred,
+  with its assumption. A repository that pins or requires another Alembic
+  release, sets `version_locations` or configures Alembic only in
+  `pyproject.toml` has its migrations listed as "not read"
+  ([Alembic](extract/schema-alembic.md#known-gaps),
+  [ADR 0111](adr/0111-alembic-revision-payload-and-front-end.md)).
+- **Some tools are found, not read.** Diesel, Prisma Migrate, drizzle-kit,
+  Sequelize and TypeORM migrations are listed as "not read"
+  ([ADR 0055](adr/0055-schema-assumptions-and-model-tables-in-the-api.md),
   [ADR 0062](adr/0062-diesel-models.md)).
-- **SQLAlchemy models are read in the forms audited.** Repository helpers
-  that return columns, mixins from other files with methods only,
+- **SQLAlchemy models are read in the forms audited.** A column built in
+  part by a repository function the reader does not follow is shown by
+  name with its other facts unknown, and as an inferred record when the
+  function could also name it; mixins from other files with methods only,
   external mixins and class decorators outside the audited list leave a
   column set partial; a constraint over a column not read, an index with
   a dialect predicate and the tables of a module that fails to import are
   not claimed; enum labels are never claimed
   ([SQLAlchemy](extract/schema-sqlalchemy.md#known-gaps),
   [ADR 0110](adr/0110-sqlalchemy-model-payload-and-front-end.md)).
+- **Queries are a lower bound.** Functions are linked to the tables they
+  read or write for sqlx, SQLModel, SQLAlchemy, Prisma, Drizzle and the
+  Supabase JS client. Queries of Diesel, GORM, Sequelize and TypeORM, SQL
+  sent through a database driver and repository helpers that take the table
+  as a parameter are not linked, and what triggers, views and database
+  functions touch is not known ([table access](extract/table-access.md)).
 - **ORM versions are assumed.** Model facts follow the pinned versions of
   each tool; the assumption is shown on every table. Column order and
   generated constraint names are never claimed
@@ -411,11 +571,11 @@ Each item links to the decision record (ADR) that describes it in full.
   source files it parses. A first index peaks at about 0.45 GB plus
   0.2 GB per 1,000 parsed source files (about 2.5 GB for 10,000 files),
   up to about 0.35 GB per 1,000 files for TypeScript code with many
-  routes or command-line programs, and up to about 0.8 GB per 1,000 files
+  routes or command-line programs, and up to about 0.6 GB per 1,000 files
   for large TypeScript monorepos (one of about 9,800 files peaked at
-  7.6 GB); a re-index of an unchanged repository
-  needs about as much (measured on Linux with four workers;
-  other systems may differ somewhat). Excluding vendored and
+  5.3 GB); a re-index of an unchanged repository
+  needs about as much, up to a third more (6.1 GB there; measured on
+  Linux with four workers; other systems may differ somewhat). Excluding vendored and
   generated folders in `.graphveinignore` reduces what is held: one
   TypeScript monorepo of about 28,000 files, most of them in one vendored
   folder, finished within a 7 GiB memory cap once that folder was
@@ -468,3 +628,10 @@ Each item links to the decision record (ADR) that describes it in full.
 - **In project mode**, `changes` reads one member's change set and does
   not cross links; `link_changes` names a changed link but not what
   changed in it; `find` needs the member's checkout.
+- **The text search reads one line at a time**, and of a line longer than
+  4,096 bytes only the start. Ignored files, binary files and files added
+  since the last index are not searched. A credential Graphvein does not
+  recognise can be found and is shown, as in the source view. An expression
+  without a fixed text, such as `[0-9]+`, can reach the time limit of 10
+  seconds in a large repository; the answer then counts the files not
+  searched ([ADR 0127](adr/0127-text-search-over-the-source.md)).

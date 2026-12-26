@@ -1,7 +1,10 @@
 {
   "links": [
     {
-      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `monorepo/users`",
+      "assumes": [
+        "AB-V1"
+      ],
+      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `monorepo/users`; VITE_API holds no path",
       "attributes": {
         "declaration": "`frontend` consumes `monorepo/users`",
         "match": "exact",
@@ -9,7 +12,7 @@
         "target_scope": "users",
         "template": "/t022/users"
       },
-      "confidence": 0.9,
+      "confidence": 0.8,
       "evidence": [
         {
           "file": "api.ts",
@@ -37,7 +40,10 @@
       }
     },
     {
-      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `monorepo/users`",
+      "assumes": [
+        "AB-V1"
+      ],
+      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `monorepo/users`; VITE_API holds no path",
       "attributes": {
         "declaration": "`frontend` consumes `monorepo/users`",
         "match": "exact",
@@ -45,7 +51,7 @@
         "target_scope": "users",
         "template": "/t022/users/{id}"
       },
-      "confidence": 0.9,
+      "confidence": 0.8,
       "evidence": [
         {
           "file": "api.ts",
@@ -73,7 +79,10 @@
       }
     },
     {
-      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `monorepo/users`",
+      "assumes": [
+        "AB-V1"
+      ],
+      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `monorepo/users`; VITE_API holds no path",
       "attributes": {
         "declaration": "`frontend` consumes `monorepo/users`",
         "match": "exact",
@@ -81,7 +90,7 @@
         "target_scope": "users",
         "template": "/t022/users"
       },
-      "confidence": 0.9,
+      "confidence": 0.8,
       "evidence": [
         {
           "file": "api.ts",
@@ -109,7 +118,10 @@
       }
     },
     {
-      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `monorepo/users`",
+      "assumes": [
+        "AB-V1"
+      ],
+      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `monorepo/users`; VITE_PARTNER holds no path",
       "attributes": {
         "declaration": "`frontend` consumes `monorepo/users`",
         "match": "exact",
@@ -117,7 +129,7 @@
         "target_scope": "users",
         "template": "/t022/users"
       },
-      "confidence": 0.9,
+      "confidence": 0.8,
       "evidence": [
         {
           "file": "api.ts",
@@ -145,7 +157,10 @@
       }
     },
     {
-      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `monorepo/users`",
+      "assumes": [
+        "AB-V1"
+      ],
+      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `monorepo/users`; VITE_API holds no path",
       "attributes": {
         "declaration": "`frontend` consumes `monorepo/users`",
         "match": "exact",
@@ -153,7 +168,7 @@
         "target_scope": "users",
         "template": "/t022/users/{id}"
       },
-      "confidence": 0.9,
+      "confidence": 0.8,
       "evidence": [
         {
           "file": "api.ts",
@@ -181,7 +196,10 @@
       }
     },
     {
-      "assumption": "declared in graphvein-project.yaml: `monorepo/admin` consumes `monorepo/users`; resolves an in-repository ambiguity across link scopes",
+      "assumes": [
+        "AB-V1"
+      ],
+      "assumption": "declared in graphvein-project.yaml: `monorepo/admin` consumes `monorepo/users`; resolves an in-repository ambiguity across link scopes; VITE_ADMIN holds no path",
       "attributes": {
         "declaration": "`monorepo/admin` consumes `monorepo/users`",
         "match": "exact",
@@ -190,7 +208,7 @@
         "target_scope": "users",
         "template": "/t022/mono/health"
       },
-      "confidence": 0.9,
+      "confidence": 0.8,
       "evidence": [
         {
           "file": "admin/client.ts",
@@ -218,7 +236,10 @@
       }
     },
     {
-      "assumption": "declared in graphvein-project.yaml: `monorepo/web` consumes `monorepo/orders` (bases: VITE_ORDERS); resolves an in-repository ambiguity across link scopes",
+      "assumes": [
+        "AB-V1"
+      ],
+      "assumption": "declared in graphvein-project.yaml: `monorepo/web` consumes `monorepo/orders` (bases: VITE_ORDERS); resolves an in-repository ambiguity across link scopes; VITE_ORDERS holds no path",
       "attributes": {
         "declaration": "`monorepo/web` consumes `monorepo/orders` (bases: VITE_ORDERS)",
         "match": "exact",
@@ -227,7 +248,7 @@
         "target_scope": "orders",
         "template": "/t022/users"
       },
-      "confidence": 0.9,
+      "confidence": 0.8,
       "evidence": [
         {
           "file": "web/client.ts",
@@ -255,7 +276,10 @@
       }
     },
     {
-      "assumption": "declared in graphvein-project.yaml: `monorepo/web` consumes `monorepo/users` (bases: VITE_USERS); resolves an in-repository ambiguity across link scopes",
+      "assumes": [
+        "AB-V1"
+      ],
+      "assumption": "declared in graphvein-project.yaml: `monorepo/web` consumes `monorepo/users` (bases: VITE_USERS); resolves an in-repository ambiguity across link scopes; VITE_USERS holds no path",
       "attributes": {
         "declaration": "`monorepo/web` consumes `monorepo/users` (bases: VITE_USERS)",
         "match": "exact",
@@ -264,7 +288,7 @@
         "target_scope": "users",
         "template": "/t022/users"
       },
-      "confidence": 0.9,
+      "confidence": 0.8,
       "evidence": [
         {
           "file": "web/client.ts",

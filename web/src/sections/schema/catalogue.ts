@@ -7,6 +7,7 @@
 
 import { createContext, useContext } from "react";
 
+import { evidenceLabel } from "@/api/endpoints";
 import type { Assumption, AssumptionCatalogue, Claim, ContractRow, SchemaTable } from "@/api/schema";
 
 /** CatalogueView is the catalogue request as the view needs it. */
@@ -81,12 +82,13 @@ export type RowChip =
 
 /** rowChip is the set difference of R-3: the union of the assumptions of
  * the rows behind the record's claims, minus the table's rests_on. */
-export function rowChip(claims: readonly Claim[] | null, source: string, restsOn: readonly string[] | null, c: CatalogueView): RowChip {
+export function rowChip(claims: readonly Claim[] | null, source: string, restsOn: readonly string[] | null, c: CatalogueView, inferred: readonly string[] = []): RowChip {
   if (claims === null || restsOn === null) return { kind: "not_recorded" };
   if (c.kind !== "ok") return { kind: "unavailable" };
   const base = new Set(restsOn);
   const ids = new Set<string>();
   const unknownRows = new Set<string>();
+  for (const a of inferred) if (!base.has(a)) ids.add(a);
   for (const cl of claims) {
     if (cl.row === null) {
       unknownRows.add("(row not recorded)");
@@ -100,6 +102,31 @@ export function rowChip(claims: readonly Claim[] | null, source: string, restsOn
     for (const a of row.assumptions) if (!base.has(a)) ids.add(a);
   }
   return { kind: "ids", ids: [...ids].sort(), unknownRows: [...unknownRows].sort() };
+}
+
+/** Inferred is what of a record rests on an assumption of the inferred
+ * tier: the record itself (fact null) or one of its facts, with the
+ * assumptions and the evidence in words. */
+export interface Inferred {
+  fact: string | null;
+  assumes: string[];
+  /** The assumptions in words, with this record's file and line. */
+  texts: string[];
+  evidence: string;
+}
+
+/** inferredOf reads a record's tier attributes (assumes, evidence,
+ * adjudicated, assumption_texts, inferred_facts); empty for a proven record. */
+export function inferredOf(attrs: Record<string, unknown>): Inferred[] {
+  const read = (fact: string | null, v: unknown): Inferred | null => {
+    if (typeof v !== "object" || v === null) return null;
+    const o = v as Record<string, unknown>;
+    if (!Array.isArray(o.assumes)) return null;
+    const band = o.evidence === "checked" || o.evidence === "limited" || o.evidence === "unchecked" ? o.evidence : null;
+    return { fact, assumes: o.assumes.filter((a): a is string => typeof a === "string"), texts: Array.isArray(o.assumption_texts) ? o.assumption_texts.filter((a): a is string => typeof a === "string") : [], evidence: evidenceLabel(band, typeof o.adjudicated === "number" ? o.adjudicated : null) };
+  };
+  const parts = typeof attrs.inferred_facts === "object" && attrs.inferred_facts !== null ? Object.entries(attrs.inferred_facts) : [];
+  return [read(null, attrs), ...parts.map(([fact, v]) => read(fact, v))].filter((i): i is Inferred => i !== null && i.assumes.length > 0);
 }
 
 /** rowsOfClaims lists the distinct contract rows behind a list of claims. */

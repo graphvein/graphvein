@@ -27,8 +27,8 @@ import {
   shortName,
   sideMissingText,
   sideName,
-  VERIFICATION_TITLE,
-  verificationTitle,
+  accessCheck,
+  columnUseNote,
   wordingText,
 } from "@/sections/changes/words";
 import { CHANGE_GOLDENS, impactOf, itemsOf, rawItems, summaryOf, type ChangeCase } from "@/test/changesFixtures";
@@ -63,7 +63,7 @@ describe("the principle", () => {
   it("unknown now is never removed, known now never added", () => {
     expect(sideMissingText("head", { change: "unknown_now", wording: null })).toContain("not removed");
     expect(sideMissingText("base", { change: "known_now", wording: null })).toContain("not added");
-    expect(itemChangeLabel({ change: "unknown_now", wording: null })).toBe("unknown now");
+    expect(itemChangeLabel({ change: "unknown_now", wording: null })).toBe("can't be read any more");
   });
 
   it("a removed file the head tree lacks reads deleted, else no longer in the index", () => {
@@ -74,7 +74,7 @@ describe("the principle", () => {
   it("not extracted groups carry no count", () => {
     const s = summaryOf("previous-rev1-rev2").summary;
     const arch = groupEntries(s.groups, s.not_extracted).find((e) => e.id === "architecture");
-    expect(arch).toEqual({ id: "architecture", label: "Architecture", count: null, text: "not extracted" });
+    expect(arch).toEqual({ id: "architecture", label: "Architecture", count: null, text: "not compared" });
     // A proven zero stays a zero.
     expect(groupEntries(s.groups, s.not_extracted).find((e) => e.id === "angular")?.text).toBe("0");
   });
@@ -111,20 +111,59 @@ describe("names", () => {
     expect(sideName(ref.head, "ref:rev1..rev3", [], "head")).toBe(`commit ${(ref.head.commit ?? "").slice(0, 7)}`);
   });
 
-  it("verification titles are the documented ones (R5-4)", () => {
-    expect(verificationTitle("oracle")).toBe("compared by an oracle on fixtures");
-    expect(verificationTitle("mapped")).toBe("mapped, not verified");
-    expect(verificationTitle("someday")).toBe("verification someday: not verified");
-    for (const t of Object.values(VERIFICATION_TITLE)) expect(t).not.toMatch(/real database|checked against/);
-    // Every verification value the goldens' impacts send has its title.
-    const values = new Set<string>();
+  const access = (o: object) => ({ tool: "sqlmodel", role: "executes", operations: ["select"], rows: ["CT-P1"], verification: "oracle", verification_wording: "", assumes: [], column_use: null, ...o });
+
+  it("says how a table access was checked, per library and state (R5-4)", () => {
+    expect(accessCheck(access({}))).toEqual({
+      kind: "query_checked",
+      text: "Checked: Graphvein compared this kind of query with the SQL that SQLModel produces. This query itself wasn't run.",
+      note: "select with SQLModel, run here · CT-P1",
+    });
+    expect(accessCheck(access({ verification: "mapped", operations: ["get"], rows: ["CT-P3"] }))).toEqual({
+      kind: "query_read",
+      text: "Read from the code. Graphvein hasn't compared every query of this kind with the SQL that SQLModel produces.",
+      note: "get with SQLModel, run here · CT-P3",
+    });
+    expect(accessCheck(access({ tool: "sqlx", role: "builds" }))).toMatchObject({ text: "Checked: Graphvein compared this kind of query with how PostgreSQL reads it. This query itself wasn't run.", note: "select with sqlx, built here, not run here · CT-P1" });
+    expect(accessCheck(access({ tool: "supabase" })).text).toContain("with the request that the Supabase client builds.");
+    expect(accessCheck(access({ tool: "sql,sqlmodel", operations: ["insert", "select"] })).text).toContain("with how PostgreSQL reads it and the SQL that SQLModel produces.");
+    // A value this UI doesn't know, or an owner without an entry, claims nothing.
+    expect(accessCheck(access({ verification: "someday" }))).toEqual({ kind: "unknown", text: "The index doesn't say how this query was checked.", note: "select with SQLModel, run here · CT-P1" });
+    expect(accessCheck(access({ verification: "unknown", tool: "", role: "", operations: [], rows: [] }))).toEqual({ kind: "unknown", text: "The index doesn't say how this query was checked.", note: "" });
+  });
+
+  it("every verification the goldens' impacts send is one of the two known states, in plain words", () => {
+    const kinds = new Set<string>();
     for (const c of CASES) {
       for (const it of itemsOf(c, { base: "previous", tests: true, limit: 500 }).items) {
-        for (const p of impactOf(c, it.id)?.paths ?? []) for (const st of p.steps) if (st.access !== null) values.add(st.access.verification);
+        for (const p of impactOf(c, it.id)?.paths ?? []) {
+          for (const st of p.steps) {
+            if (st.access === null) continue;
+            const hit = accessCheck(st.access);
+            kinds.add(hit.kind);
+            expect(hit.text).not.toMatch(/oracle|mapped|CT-|undefined/);
+          }
+        }
       }
     }
-    expect(values.size).toBeGreaterThan(0);
-    for (const v of values) expect(VERIFICATION_TITLE[v], v).toBeDefined();
+    expect([...kinds].sort()).toEqual(["query_checked", "query_read"]);
+  });
+
+  it("the column note names the changed column and counts only the paths it holds for", () => {
+    const seed = "column:prisma/schema.prisma#Tag.label";
+    const paths = impactOf("prisma-unbound", seed)?.paths ?? [];
+    expect(paths.map((p) => p.kind)).toContain("variable");
+    expect(columnUseNote(paths, seed)).toEqual({ subject: "These places use", pronoun: "they use", column: "label" });
+    const functions = paths.filter((p) => p.kind === "function");
+    expect(columnUseNote(functions, seed)?.subject).toBe("These functions use");
+    expect(columnUseNote(functions.slice(0, 1), seed)).toEqual({ subject: "1 function uses", pronoun: "it uses", column: "label" });
+    // One path that carries no such note: the line says how many do.
+    const others = functions.map((p, i) => (i === 0 ? { ...p, steps: [...p.steps, ...p.steps] } : p));
+    expect(functions.length).toBeGreaterThan(2);
+    expect(columnUseNote(others, seed)?.subject).toBe(`${String(functions.length - 1)} functions use`);
+    // No column changed: nothing is said.
+    expect(columnUseNote(paths, "table:prisma/schema.prisma#Tag")).toBeNull();
+    expect(columnUseNote(paths, null)).toBeNull();
   });
 
   it("seeds are node items of C2-C13 and C16", () => {
@@ -208,6 +247,14 @@ describe("impact grouping and folding", () => {
 });
 
 describe("route titles (T025)", () => {
+  it("shows the production path where a test's is stored first, and never a test's for an unknown prefix", () => {
+    const test = { template: "/version", scope: "test" };
+    expect(routeTitle("GET /version", [test, { template: "/api/version" }]).text).toBe("GET /api/version");
+    const prefixed = [{ path: "…/version", reason: "route_prefix_unresolved", hop: null, scope: "production" as const }];
+    expect(routeTitle("GET /version", [test], prefixed)).toMatchObject({ text: "GET …/version", marker: "prefix unknown" });
+    expect(routeTitle("GET /version", [test]).text).toBe("GET /version");
+  });
+
   it("shows a path whose prefix is unknown with its marker, never as a full path (T033 UP-29)", () => {
     const prefixed = [{ path: "…/api/version", reason: "route_prefix_unresolved", hop: null, scope: "production" as const }];
     const t = routeTitle("GET /version", [], prefixed);

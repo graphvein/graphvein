@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/graphvein/graphvein/internal/extract/routes"
 	"net/url"
+	"strconv"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/config"
@@ -40,6 +41,14 @@ type targetLookup struct {
 	scope string
 }
 
+// nothing starts the sentence that says that the lookup found nothing.
+func (lk targetLookup) nothing() string {
+	if lk.what == "stored node" {
+		return "nothing in the index"
+	}
+	return "no " + strings.TrimPrefix(lk.what, "stored ") + " in the index"
+}
+
 // resolved is a target resolved to one node or component.
 type resolved struct {
 	id   string
@@ -57,7 +66,13 @@ type candidate struct {
 const (
 	matchServedPath = "served_path"
 	matchComponent  = "component"
-	componentPrefix = "component:"
+	// The places of row MC-56: a component by the last part of its folder or
+	// its name, a file, a line of one and a name in one.
+	matchComponentName = "component_name"
+	matchFile          = "file"
+	matchLine          = "file_line"
+	matchInFile        = "name_in_file"
+	componentPrefix    = "component:"
 )
 
 // resolve resolves target for a tool (MC-7). repo is the member to look
@@ -71,8 +86,18 @@ func (s *Server) resolve(ctx context.Context, e *Envelope, repo, target string, 
 	if err == nil {
 		e.Request["resolved"] = r.id
 		e.Request["match"] = r.match
+		if kind, _, _, perr := contract.ParseIdentity(r.id); perr == nil && kind == "file" && e.Tool == "callers" {
+			tagRow("MC-56")
+			e.unknown("MC-56", "target_is_file", "a file is not called: callers follows calls to functions and routes. Call impact with this file to see what imports it, or name a function in it", nil)
+		}
 	}
 	return r, err
+}
+
+// resolveIn is query.Resolve's exact part: the nodes name names.
+func resolveIn(name string, nodes []contract.Node) []contract.Node {
+	found, _ := query.Resolve(name, nodes)
+	return found
 }
 
 func (s *Server) resolveOnce(ctx context.Context, e *Envelope, repo, target string, lk targetLookup) (resolved, error) {
@@ -87,6 +112,13 @@ func (s *Server) resolveOnce(ctx context.Context, e *Envelope, repo, target stri
 	if isIdentity(target) {
 		if kind, _, _, _ := contract.ParseIdentity(target); lk.kind != "" && kind != lk.kind {
 			return resolved{}, &toolError{code: "not_found", message: fmt.Sprintf("%s is a %s identity: the %s lookup takes %s nodes only", target, kind, e.Tool, lk.kind)}
+		}
+		stored, err := s.isStored(ctx, e, repo, target)
+		if err != nil {
+			return resolved{}, err
+		}
+		if !stored {
+			return resolved{}, &toolError{code: "not_found", message: lk.nothing() + " has the identity " + target, miss: &lookupMiss{repo: repo, target: target, lookup: lk}}
 		}
 		return resolved{id: target, repo: repo, match: query.MatchIdentity}, nil
 	}
@@ -162,18 +194,30 @@ func (s *Server) resolveOnce(ctx context.Context, e *Envelope, repo, target stri
 	case len(found) > 1:
 		return resolved{}, s.ambiguous(fmt.Sprintf("%d %ss match %q", len(found), lk.what, target), found)
 	}
-	forms := "an identity, a name or a qualified-name suffix at a name boundary"
-	if lk.routes {
-		forms += fmt.Sprintf(", or 'METHOD /path' as served (any served path, scope %s)", scope)
-	}
+	// Row MC-56: a component by a shorter name, and a place in the code.
 	if lk.components {
-		forms += ", or a component directory"
+		if id := s.componentNamed(ctx, repo, strings.TrimSuffix(cleanPath(s.rootOf(repo), target), "/")); id != "" {
+			return resolved{id: id, repo: repo, match: matchComponentName}, nil
+		}
 	}
-	if len(others) > 0 {
-		return resolved{}, &toolError{code: "not_found", candidates: s.candidateList(others),
-			message: fmt.Sprintf("no %s is named %q (%s); the candidates end with it inside a name or are not a %s the tool reads: call again with one identity", lk.what, target, forms, lk.what)}
+	if lk.kind == "" && !route {
+		places, match, err := s.pathTarget(ctx, repos, target, func(r string, n contract.Node) bool { return only == nil || only[r+"\x00"+n.Identity] })
+		switch {
+		case err != nil:
+			return resolved{}, err
+		case len(places) == 1:
+			tagRow("MC-56")
+			return resolved{id: places[0].id, repo: places[0].repo, match: match}, nil
+		case len(places) > 1:
+			return resolved{}, s.ambiguous(fmt.Sprintf("%d %ss match %q", len(places), lk.what, target), places)
+		}
 	}
-	return resolved{}, &toolError{code: "not_found", message: fmt.Sprintf("no %s matches %q (%s)", lk.what, target, forms)}
+	message := lk.nothing() + " is named " + strconv.Quote(target)
+	if scope != "all" {
+		message += " in scope " + scope
+	}
+	return resolved{}, &toolError{code: "not_found", message: message, candidates: s.candidateList(others),
+		miss: &lookupMiss{repo: repo, target: target, lookup: lk, partial: others}}
 }
 
 // lookupRepos is the member list a lookup reads: the given repository, or
@@ -192,7 +236,42 @@ func (s *Server) lookupRepos(e *Envelope, repo string) []string {
 }
 
 func (s *Server) ambiguous(what string, list []candidate) error {
-	return &toolError{code: "ambiguous", candidates: s.candidateList(list), message: what + "; call again with one identity"}
+	return &toolError{code: "ambiguous", matches: distinctCandidates(list), candidates: s.candidateList(list), message: what + "; call again with one identity"}
+}
+
+func distinctCandidates(list []candidate) []candidate {
+	var out []candidate
+	seen := map[candidate]bool{}
+	for _, c := range list {
+		if !seen[c] {
+			seen[c] = true
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// isStored reports whether an identity names a stored node of repo, or of
+// any member when repo is empty. A repository without a stored run says yes:
+// the views then refuse it with their own reason.
+func (s *Server) isStored(ctx context.Context, e *Envelope, repo, id string) (bool, error) {
+	for _, r := range s.lookupRepos(e, repo) {
+		nodes, err := s.opt.Store.NodesByIdentity(ctx, s.storeRepo(r), []string{id})
+		if err != nil {
+			return false, fmt.Errorf("looking up %s: %w", id, err)
+		}
+		if len(nodes) > 0 {
+			return true, nil
+		}
+		runs, err := s.opt.Store.Runs(ctx, s.storeRepo(r))
+		if err != nil {
+			return false, fmt.Errorf("reading the runs of %s: %w", s.storeRepo(r), err)
+		}
+		if len(runs) == 0 {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // candidateList is the refusal's candidates: identities, or in project

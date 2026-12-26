@@ -2,8 +2,8 @@
   "diagnostics": [
     {
       "code": "ts_structure_unread",
-      "file": "cjs/index.js",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=2)",
+      "file": "anypaths/main.ts",
+      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (paths_target_missing=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -602,6 +602,44 @@
       "provenance": "fact",
       "source": "class:src/spans.ts#Members",
       "target": "method:src/spans.ts#Members.over%40overload%28a%3Astring%29%3Avoid",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "anypaths/local/shape.ts",
+          "span": {
+            "end_column": 22,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:anypaths/local/shape.ts#anypaths%2Flocal%2Fshape.ts",
+      "target": "variable:anypaths/local/shape.ts#shape",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "anypaths/main.ts",
+          "span": {
+            "end_column": 45,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:anypaths/main.ts#anypaths%2Fmain.ts",
+      "target": "variable:anypaths/main.ts#used",
       "type": "edge"
     },
     {
@@ -2622,6 +2660,53 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "anypaths/main.ts",
+          "span": {
+            "end_column": 27,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        },
+        {
+          "file": "anypaths/main.ts",
+          "span": {
+            "end_column": 37,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:anypaths/main.ts#anypaths%2Fmain.ts",
+      "target": "external:.#npm%3Aleft-pad",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "anypaths/main.ts",
+          "span": {
+            "end_column": 30,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:anypaths/main.ts#anypaths%2Fmain.ts",
+      "target": "file:anypaths/local/shape.ts#anypaths%2Flocal%2Fshape.ts",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "cfgdir/app.ts",
           "span": {
             "end_column": 26,
@@ -2635,6 +2720,44 @@
       "provenance": "fact",
       "source": "file:cfgdir/app.ts#cfgdir%2Fapp.ts",
       "target": "file:cfgdir/lib/y.ts#cfgdir%2Flib%2Fy.ts",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cjs/index.js",
+          "span": {
+            "end_column": 40,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:cjs/index.js#cjs%2Findex.js",
+      "target": "file:cjs/other.js#cjs%2Fother.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cjs/index.js",
+          "span": {
+            "end_column": 31,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:cjs/index.js#cjs%2Findex.js",
+      "target": "file:cjs/util.js#cjs%2Futil.js",
       "type": "edge"
     },
     {
@@ -3715,7 +3838,7 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
-      "content_hash": "sha256:27b76ae5f54f4762e3d8f9a26c54433fc4152dbeee33d519872392663cf4ec0b",
+      "content_hash": "sha256:666ebbbb9ec9a7865a336cb0e60c0ef075e6c02ab7fcca41f333ebaef095abf2",
       "file": "README.md",
       "identity": "file:README.md#README.md",
       "kind": "file",
@@ -3724,7 +3847,95 @@
       "qualified_name": "README.md",
       "span": {
         "end_column": 0,
-        "end_line": 61,
+        "end_line": 62,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:4c6c3968cc79e77921de2a7cfb49217442fa653e372580c2815849621bb7734b",
+      "file": "anypaths/local/shape.ts",
+      "identity": "file:anypaths/local/shape.ts#anypaths%2Flocal%2Fshape.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "shape.ts",
+      "qualified_name": "anypaths/local/shape.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:49024f8a6cd7eef4e8eb6dbbcbd76bbfb0a872ccce18aa1eaa4b3101d30909f7",
+      "file": "anypaths/main.ts",
+      "identity": "file:anypaths/main.ts#anypaths%2Fmain.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "main.ts",
+      "qualified_name": "anypaths/main.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:2a61db1634ca376b3cae61ee348ab633f10e0eeed2a58f560f374ff24ba18302",
+      "file": "anypaths/package.json",
+      "identity": "file:anypaths/package.json#anypaths%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "anypaths/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:b543c64efd8569e983a49c8a8fa88ac5f31ca81c2a1cdd958a0d4ef00831620f",
+      "file": "anypaths/tsconfig.json",
+      "identity": "file:anypaths/tsconfig.json#anypaths%2Ftsconfig.json",
+      "kind": "file",
+      "level": 3,
+      "name": "tsconfig.json",
+      "qualified_name": "anypaths/tsconfig.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 5,
         "start_column": 0,
         "start_line": 1
       },
@@ -7681,6 +7892,44 @@
         "end_line": 10,
         "start_column": 0,
         "start_line": 10
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:cf8408aa54f6639fb193f7a4b7c2d803bfad011b6b93b59f505c27200fe776bc",
+      "file": "anypaths/local/shape.ts",
+      "identity": "variable:anypaths/local/shape.ts#shape",
+      "kind": "variable",
+      "level": 4,
+      "name": "shape",
+      "qualified_name": "shape",
+      "span": {
+        "end_column": 22,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:97563989ad17a36da8f476f89e27cdbbd82e6a01300ce16fcdeecf3613c4706b",
+      "file": "anypaths/main.ts",
+      "identity": "variable:anypaths/main.ts#used",
+      "kind": "variable",
+      "level": 4,
+      "name": "used",
+      "qualified_name": "used",
+      "span": {
+        "end_column": 45,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 6
       },
       "type": "node"
     },

@@ -122,7 +122,7 @@ handlers and Pages Router API routes of another member are targets
   UP-V1 and UP-V2 at 0.6 (decision U6 of T033, as inside the repository):
   "; Next.js route: assumes NX-V1, UP-V1, UP-V2".
 - A link (any row) to a route path entry that rests on a path assumption
-  of the route side (GR-V5, RO-V1, RO-V2; [routes](routes.md)) stores the
+  of the route side (GR-V5, RO-V1 to RO-V4; [routes](routes.md)) stores the
   ids in `assumes` after any Next.js or unknown-prefix ones, and its
   assumption text ends "; route path: assumes RO-V2" (the
   matcher rule is "Path assumptions on links" in
@@ -252,7 +252,7 @@ B5) was removed when B5 implemented scopes; its ID is not reused. The code table
 | PL-R6 | a source in a member with `consumes` that no entry covers | none (outcome `unmatched`, reason not declared) | - |
 | PL-R12 | an operation path entry without `consumes`, in a member that itself stores route nodes (a server's own spec documents its own server; T022 review) | none (outcome `unmatched`, reason "spec of a server repository"): only a `consumes` entry naming the provider links it across (PL-L6) | - |
 | PL-R7 | a candidate provider without a stored index | none (outcome `incomplete`, naming the provider): its routes could make the source ambiguous; the indexed providers' matching routes are listed as candidates (T022 review), or the reason ends "no route of an indexed provider matches" | - |
-| PL-R8 | no candidate provider has a candidate route | none (outcome `unmatched`) | - |
+| PL-R8 | no candidate provider has a candidate route (for a call no `consumes` entry of its consumer covers, a route path of another member without a literal segment is none: row LF-4 of [the client contract](clients.md)) | none (outcome `unmatched`) | - |
 | PL-R13 | the only matches of a call alternative in its candidate providers are routes' `unresolved_prefix_paths` entries (routes served below a prefix their code does not fix; T033, row UP-25 of the [unknown-prefix contract](../contract/claims/unknown-prefix-paths.md)), and no `consumes` entry naming the provider covers it (no `consumes`, or an entry naming the source's own member) | none (outcome `unproven`, reason "only routes whose prefix is not read from code match ... without a consumes entry naming the provider"): neither the server nor the prefix the call reaches is shown (decision U5) | - |
 | PL-R9 | only test-scope routes match a production source | none (outcome `test_only`, candidates listed) | - |
 | PL-R10 | exactly one possible provider (a member, or one link scope of a member), with tied routes | none (outcome `ambiguous`, candidates listed) | - |

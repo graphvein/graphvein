@@ -489,7 +489,7 @@ func predictedFile(candidate, file string) bool {
 // Generated source, when scanned, remains authoritative over this bounded model.
 // Existing client attribute maps in the context are updated when a proven
 // mutator send must become a wrapper.
-func LinkOrval(files map[string]facts.Facts, modules *typescript.ModuleResolver, sources map[string][]byte, specs, routes []contract.Node, root string, rules testscope.Rules) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
+func LinkOrval(files map[string]facts.Facts, modules *typescript.ModuleResolver, sources map[string][]byte, specs, routes []contract.Node, root string, goPrograms map[string][]string, linked []contract.Edge, rules testscope.Rules) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 	r := &resolver{files: files, modules: modules, defaults: map[string][]baseAssignment{}, memo: map[string]memoValue{}}
 	var projects []orvalProject
 	var diagnostics []contract.Diagnostic
@@ -530,7 +530,9 @@ func LinkOrval(files map[string]facts.Facts, modules *typescript.ModuleResolver,
 	var edges []contract.Edge
 	duplicates := map[string]int{}
 	transportDiagnostics := map[string]bool{}
-	matcher := newMatcher(routes, routesProof(files, modules, routes)).withNextOrigins(nextOrigins(sources))
+	client := newMatcher(routes, routesProof(files, modules, routes)).withNextOrigins(nextOrigins(sources))
+	program := newPrograms(routes, sources, goPrograms)
+	var unplaced []func(talks talkers)
 	for _, file := range facts.Paths(files) {
 		d := files[file].Routes
 		if d == nil {
@@ -620,13 +622,26 @@ func LinkOrval(files map[string]facts.Facts, modules *typescript.ModuleResolver,
 							for _, path := range attrs["paths"].([]map[string]any) {
 								path["resolution"] = "generated"
 							}
-							links := matcher.linkPaths(identity, file, call.Span, attrs, evaluation)
-							for i := range links {
-								if evidence != nil {
-									links[i].Evidence = append(links[i].Evidence, *evidence)
+							span := call.Span
+							link := func(m matcher) {
+								links := pageRootLinks(attrs, m.linkPaths(identity, file, span, attrs, evaluation))
+								for i := range links {
+									if evidence != nil {
+										links[i].Evidence = append(links[i].Evidence, *evidence)
+									}
 								}
+								edges = append(edges, links...)
 							}
-							edges = append(edges, links...)
+							before, done := cloneAttributes(attrs), len(edges)
+							link(client)
+							if program.unplaced(file, attrs) {
+								edges = edges[:done]
+								unplaced = append(unplaced, func(talks talkers) {
+									linkTag("LF-4")
+									restoreAttributes(attrs, before)
+									link(program.admitted(client, file, attrs["scope"] == "test", talks))
+								})
+							}
 							if evidence != nil {
 								for _, n := range routes {
 									if n.Kind == "client_call" && n.File == evidence.File && n.Span != nil && *n.Span == evidence.Span {
@@ -640,6 +655,12 @@ func LinkOrval(files map[string]facts.Facts, modules *typescript.ModuleResolver,
 					edges = append(edges, facts.Edge("contains", call.Owner, identity, file, call.Span))
 				}
 			}
+		}
+	}
+	if len(unplaced) > 0 {
+		talks := program.talks(append(append([]contract.Node(nil), routes...), nodes...), append(append([]contract.Edge(nil), linked...), edges...))
+		for _, relink := range unplaced {
+			relink(talks)
 		}
 	}
 	return nodes, edges, diagnostics

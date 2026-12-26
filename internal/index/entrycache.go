@@ -8,6 +8,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/lang/facts"
+	"github.com/graphvein/graphvein/internal/secretmask"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -28,6 +29,9 @@ type entryCache struct {
 	// (restore).
 	deferred map[string]string
 	hashes   map[string]entry.FileDigest
+	// sources are the files' normalized sources, which the masked pieces
+	// of their cached facts are read back from (facts).
+	sources map[string][]byte
 	// staged marks the deferred files parsed by this run, whose payload is
 	// in their staged row until cache save promotes it (staging.go).
 	staged map[string]bool
@@ -72,8 +76,8 @@ func (c *entryCache) Save(pass, key string, data []byte) {
 	c.pending[pass] = entryCacheEntry{key: key, data: data}
 }
 
-// flush writes the outputs the last link stored.
-func (c *entryCache) flush() error {
+// flush writes the outputs the last link stored, masked as the records are.
+func (c *entryCache) flush(records *secretmask.Records) error {
 	if c.err != nil {
 		return c.err
 	}
@@ -84,12 +88,26 @@ func (c *entryCache) flush() error {
 	sort.Strings(passes)
 	for _, pass := range passes {
 		p := c.pending[pass]
-		if err := c.store.SaveFactCache(c.ctx, c.repository, store.LinkCachePath(pass), p.key, c.version, p.data); err != nil {
+		if err := c.store.SaveFactCache(c.ctx, c.repository, store.LinkCachePath(pass), p.key, c.version, records.Line(p.data)); err != nil {
 			return fmt.Errorf("saving the %s entry point cache: %w", pass, err)
 		}
 	}
 	c.pending = nil
 	return nil
+}
+
+// facts reads one file's cached facts with their masked pieces restored.
+func (c *entryCache) facts(repo, file, version string) ([]byte, error) {
+	return c.row(repo, file, file, version)
+}
+
+// row reads one of file's rows, at path, as facts does.
+func (c *entryCache) row(repo, path, file, version string) ([]byte, error) {
+	data, err := c.store.FactCache(c.ctx, repo, path, c.hashes[file].Hash, version)
+	if err != nil {
+		return nil, err
+	}
+	return secretmask.Restore(data, c.sources[file])
 }
 
 // entryPayloads is the part of a cached fact entry restore decodes.
@@ -122,7 +140,7 @@ const (
 )
 
 // pyEntry implements entry.Input.PyEntry: it reads one Python file's
-// payload from the row restore would read it from, with the row's size,
+// payload from its own row (store.EntryCachePath), with the row's size,
 // or returns nil for a file whose payload was not left out. The pass may
 // read a payload again for a later program, so nothing here keeps it. A store
 // error or a row that no longer decodes fails the run (err), as in
@@ -136,19 +154,17 @@ func (c *entryCache) pyEntry(file string) (*facts.PyEntry, int) {
 	if c.staged[file] {
 		version = stagedVersion(version)
 	}
-	data, err := c.store.FactCache(c.ctx, repo, file, c.hashes[file].Hash, version)
-	var payload struct {
-		Python *struct{ Entry *facts.PyEntry }
-	}
-	if err == nil && (len(data) == 0 || json.Unmarshal(data, &payload) != nil || payload.Python == nil || payload.Python.Entry == nil) {
+	data, err := c.row(repo, store.EntryCachePath(file), file, version)
+	var payload *facts.PyEntry
+	if err == nil && (len(data) == 0 || json.Unmarshal(data, &payload) != nil || payload == nil) {
 		err = fmt.Errorf("the cached facts of %s changed during the run", file)
 	}
 	if err != nil {
 		c.err = fmt.Errorf("reading the entry point payload of %s: %w", file, err)
 		return nil, 0
 	}
-	payload.Python.Entry.Intern()
-	return payload.Python.Entry, len(data)
+	payload.Intern()
+	return payload, len(data)
 }
 
 // restoreFamily restores the payloads of one family's files. The
@@ -159,55 +175,67 @@ func (c *entryCache) restoreFamily(files map[string]facts.Facts, family int) map
 	if c.err != nil || len(files) == 0 {
 		return files
 	}
-	var out map[string]facts.Facts
-	for file := range files {
-		repo, ok := c.deferred[file]
-		if fx := files[file]; !ok || family == familyGo && fx.Go == nil || family == familyTypeScript && fx.TypeScript == nil || family == familyRust && fx.Rust == nil {
+	var paths []string
+	for file, fx := range files {
+		if _, ok := c.deferred[file]; !ok || family == familyGo && fx.Go == nil || family == familyTypeScript && fx.TypeScript == nil || family == familyRust && fx.Rust == nil {
 			continue
 		}
-		if out == nil {
-			out = make(map[string]facts.Facts, len(files))
-			for k, v := range files {
-				out[k] = v
-			}
-		}
-		version := c.version
-		if c.staged[file] {
-			version = stagedVersion(version)
-		}
-		data, err := c.store.FactCache(c.ctx, repo, file, c.hashes[file].Hash, version)
-		var payload entryPayloads
-		if err == nil && (len(data) == 0 || json.Unmarshal(data, &payload) != nil) {
-			err = fmt.Errorf("the cached facts of %s changed during the run", file)
-		}
-		if err != nil {
-			c.err = fmt.Errorf("reading the entry point payload of %s: %w", file, err)
-			return files
-		}
-		fx := out[file]
-		switch {
-		case family == familyTypeScript && payload.TypeScript != nil && payload.TypeScript.Entry != nil:
-			t := *fx.TypeScript
-			t.Entry = payload.TypeScript.Entry
-			fx.TypeScript = &t
-		case family == familyGo && payload.Go != nil && payload.Go.Entry != nil:
-			g := *fx.Go
-			g.Entry = payload.Go.Entry
-			fx.Go = &g
-		case family == familyRust && payload.Rust != nil:
-			// A Rust file of the current payload version may hold no entry
-			// payload at all (nothing to restore).
-			r := *fx.Rust
-			r.Entry = payload.Rust.Entry
-			fx.Rust = &r
-		default:
-			c.err = fmt.Errorf("reading the entry point payload of %s: the cached facts of %s changed during the run", file, file)
-			return files
-		}
-		out[file] = fx
+		paths = append(paths, file)
 	}
-	if out == nil {
+	if len(paths) == 0 {
 		return files
 	}
+	sort.Strings(paths)
+	restored, failed := make([]facts.Facts, len(paths)), make([]error, len(paths))
+	inParallel(len(paths), 1, func(i int) {
+		restored[i], failed[i] = c.restoreFile(paths[i], files[paths[i]], family)
+	})
+	out := make(map[string]facts.Facts, len(files))
+	for k, v := range files {
+		out[k] = v
+	}
+	for i, file := range paths {
+		if failed[i] != nil {
+			c.err = fmt.Errorf("reading the entry point payload of %s: %w", file, failed[i])
+			return files
+		}
+		out[file] = restored[i]
+	}
 	return out
+}
+
+// restoreFile returns fx, one file's facts, with its entry point payload.
+func (c *entryCache) restoreFile(file string, fx facts.Facts, family int) (facts.Facts, error) {
+	version := c.version
+	if c.staged[file] {
+		version = stagedVersion(version)
+	}
+	changed := fmt.Errorf("the cached facts of %s changed during the run", file)
+	data, err := c.facts(c.deferred[file], file, version)
+	if err != nil {
+		return fx, err
+	}
+	var payload entryPayloads
+	if len(data) == 0 || json.Unmarshal(data, &payload) != nil {
+		return fx, changed
+	}
+	switch {
+	case family == familyTypeScript && payload.TypeScript != nil && payload.TypeScript.Entry != nil:
+		t := *fx.TypeScript
+		t.Entry = payload.TypeScript.Entry
+		fx.TypeScript = &t
+	case family == familyGo && payload.Go != nil && payload.Go.Entry != nil:
+		g := *fx.Go
+		g.Entry = payload.Go.Entry
+		fx.Go = &g
+	case family == familyRust && payload.Rust != nil:
+		// A Rust file of the current payload version may hold no entry
+		// payload at all (nothing to restore).
+		r := *fx.Rust
+		r.Entry = payload.Rust.Entry
+		fx.Rust = &r
+	default:
+		return fx, changed
+	}
+	return fx, nil
 }

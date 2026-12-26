@@ -39,12 +39,9 @@ type eagerInfo struct {
 // eagerLoads returns a class table's eager loads: eager false when the
 // ORM loads nothing beyond the class's own table (and its joined
 // ancestors), else the sorted identities (nil when not known).
-func (l *linker) eagerLoads(t *table) (eager bool, ids []string) {
-	if t.cls == nil {
-		return false, nil
-	}
+func (l *linker) eagerLoads(k classKey, t *table) (eager bool, ids []string) {
 	l.eagerSetup()
-	e := l.eagerOf(t.cls.key, 0)
+	e := l.eagerOf(k, 0)
 	if !e.eager {
 		return false, nil
 	}
@@ -258,7 +255,7 @@ func (l *linker) eagerOf(k classKey, depth int) *eagerInfo {
 			}
 		}
 		for _, m := range cr.rec.Members {
-			if m.Name == "__mapper_args__" && !mapperArgsLoadNothing(&m) {
+			if m.Name == "__mapper_args__" && l.argsOf(k, *me.key) && !mapperArgsLoadNothing(&m) {
 				// with_polymorphic, properties and any other key not
 				// known to load nothing may load other tables.
 				e.eager, e.open = true, true
@@ -295,6 +292,17 @@ func (l *linker) inherits(sub, k classKey) bool {
 		}
 	}
 	return false
+}
+
+// argsOf reports whether class k takes the __mapper_args__ of a class of
+// its method resolution order: its own or an unmapped base's; SQLAlchemy
+// does not pass on those of a mapped class.
+func (l *linker) argsOf(k, base classKey) bool {
+	if k == base {
+		return true
+	}
+	d := l.built[base]
+	return d == nil || d.table == nil && d.parent == nil
 }
 
 func hasMapperKey(cr *classRec, key string) bool {

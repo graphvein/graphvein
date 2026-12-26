@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 
@@ -459,6 +460,63 @@ func findByKey(list *yaml.Node, key, want string) *yaml.Node {
 // relative, slash-separated folder inside the member. The server checks a
 // scope folder from a UI edit with it before it looks at the filesystem.
 func ScopePathValid(s string) bool { return scopePathValid(s) }
+
+// NotEditableError refuses the edit of a configuration file, in words for
+// the user; Code is the API's.
+type NotEditableError struct{ Code, Message string }
+
+func (e *NotEditableError) Error() string { return e.Message }
+
+// Editable refuses a configuration file that is a symbolic link (the atomic
+// write would replace the link, and the file it names may belong to
+// something else) or that its owner may not write; a missing file is
+// editable.
+func Editable(path string) error {
+	fi, err := os.Lstat(path)
+	if err != nil {
+		return nil
+	}
+	name := filepath.Base(path)
+	if fi.Mode()&os.ModeSymlink != 0 {
+		return &NotEditableError{"symlinked_file", name + " is a link to another file. Edit that file directly, or replace the link with a real file."}
+	}
+	if fi.Mode().Perm()&0o200 == 0 {
+		return &NotEditableError{"read_only_file", name + " is read-only. Make it writable, then save again."}
+	}
+	return nil
+}
+
+// WriteConfigFile is WriteFileAtomic for graphvein.yaml and the project
+// manifest: never over a file Editable refuses, and with a reason the user
+// can act on (a *NotEditableError).
+func WriteConfigFile(path string, data []byte) error {
+	if err := Editable(path); err != nil {
+		return err
+	}
+	if err := WriteFileAtomic(path, data); err != nil {
+		return notWritten(path, err)
+	}
+	return nil
+}
+
+// notWritten says why path was not written without the temporary file's
+// name, which means nothing to the user.
+func notWritten(path string, err error) error {
+	name := filepath.Base(path)
+	if errors.Is(err, fs.ErrPermission) {
+		return &NotEditableError{"read_only_folder", "Graphvein isn't allowed to write to the folder of " + name + ". Change the folder's permissions, then save again."}
+	}
+	reason := err
+	var pe *fs.PathError
+	var le *os.LinkError
+	switch {
+	case errors.As(err, &pe):
+		reason = pe.Err
+	case errors.As(err, &le):
+		reason = le.Err
+	}
+	return &NotEditableError{"not_saved", fmt.Sprintf("%s couldn't be saved: %v.", name, reason)}
+}
 
 // WriteFileAtomic replaces path with data through a temporary file in the
 // same directory, so a crash never leaves a half-written manifest. The CLI

@@ -1,0 +1,1580 @@
+[
+  {
+    "call": {
+      "arguments": {
+        "path_prefix": "/health"
+      },
+      "name": "endpoints"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "state": "fresh"
+      },
+      "labels": {
+        "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
+        "flag:handler_inline": "the handler is an inline function",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "service:assumed": "the route's file is in the Dockerfile folder of this Compose service, whose build context other services share (assumption SI-V7)",
+        "service:known": "the route's file is in the build folder of this Compose service",
+        "service:not_known": "no single service's folder holds the route's file: folder:\u003cdir\u003e names its application folder, never a service",
+        "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
+      },
+      "omitted": [
+        {
+          "field": "rows.documented (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.name (when it equals method and path)",
+          "how": "it is method and path; endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.path_count (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.pattern (when it equals path)",
+          "how": "it is the path; endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.scope (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.shape",
+          "how": "per-route request and response section states: call endpoint with the route, or endpoints with detail full"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 8,
+        "total": 8
+      },
+      "repository": "services",
+      "request": {
+        "cursor": "",
+        "detail": "compact",
+        "limit": 50,
+        "method": "",
+        "path_prefix": "/health",
+        "scope": "production",
+        "transport": "http"
+      },
+      "results": [
+        {
+          "caller_count": 0,
+          "file": "apps/jobs/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:apps/jobs/server.js#GET%20%2Fhealth",
+          "line": 5,
+          "method": "GET",
+          "path": "/health",
+          "service": "jobs",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "apps/pay/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:apps/pay/server.js#GET%20%2Fhealth",
+          "line": 5,
+          "method": "GET",
+          "path": "/health",
+          "service": "pay",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "cart/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:cart/server.js#GET%20%2Fhealth",
+          "line": 5,
+          "method": "GET",
+          "path": "/health",
+          "service": "cart",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "legacy/admin/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:legacy/admin/server.js#GET%20%2Fhealth",
+          "line": 5,
+          "method": "GET",
+          "path": "/health",
+          "service": "folder:legacy",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "legacy/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:legacy/server.js#GET%20%2Fhealth",
+          "line": 5,
+          "method": "GET",
+          "path": "/health",
+          "service": "folder:legacy",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "reports/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:reports/server.js#GET%20%2Fhealth",
+          "line": 5,
+          "method": "GET",
+          "path": "/health",
+          "service": "folder:reports",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "tools/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:tools/server.js#GET%20%2Fhealth",
+          "line": 5,
+          "method": "GET",
+          "path": "/health",
+          "service": "folder:tools",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#GET%20%2Fhealth",
+          "line": 5,
+          "method": "GET",
+          "path": "/health",
+          "service": "user",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        }
+      ],
+      "summary": {
+        "callers_precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "calls": {
+          "by_status": {},
+          "edges_from_unlinked": 0,
+          "linked_without_edge": 0,
+          "total": 0,
+          "unknown_scope": 0
+        },
+        "endpoint_count": 15,
+        "frameworks": [
+          "express"
+        ],
+        "never_called": 15,
+        "openapi": {
+          "documented_endpoints": 0,
+          "specs": 0
+        },
+        "precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "roots": [],
+        "services": [
+          {
+            "file": "compose.yaml",
+            "folder": "cart",
+            "id": "compose:cart@cart",
+            "key": "cart",
+            "known": true,
+            "label": "cart",
+            "line": 2,
+            "name": "cart",
+            "routes": 3,
+            "rule": "context",
+            "service": "compose:cart"
+          },
+          {
+            "assumption": {
+              "id": "SI-V7",
+              "text": "service jobs is built from the folder of its Dockerfile apps/jobs/Dockerfile (its build context apps is shared with other services)"
+            },
+            "file": "compose.yaml",
+            "folder": "apps/jobs",
+            "id": "compose:jobs@apps/jobs",
+            "key": "jobs",
+            "known": true,
+            "label": "jobs",
+            "line": 12,
+            "name": "jobs",
+            "routes": 1,
+            "rule": "dockerfile",
+            "service": "compose:jobs"
+          },
+          {
+            "assumption": {
+              "id": "SI-V7",
+              "text": "service pay is built from the folder of its Dockerfile apps/pay/Dockerfile (its build context apps is shared with other services)"
+            },
+            "file": "compose.yaml",
+            "folder": "apps/pay",
+            "id": "compose:pay@apps/pay",
+            "key": "pay",
+            "known": true,
+            "label": "pay",
+            "line": 8,
+            "name": "pay",
+            "routes": 2,
+            "rule": "dockerfile",
+            "service": "compose:pay"
+          },
+          {
+            "file": "compose.yaml",
+            "folder": "user",
+            "id": "compose:user@user",
+            "key": "user",
+            "known": true,
+            "label": "user",
+            "line": 5,
+            "name": "user",
+            "routes": 2,
+            "rule": "context",
+            "service": "compose:user"
+          },
+          {
+            "folder": "legacy",
+            "key": "folder:legacy",
+            "known": false,
+            "label": "legacy/",
+            "routes": 4
+          },
+          {
+            "folder": "reports",
+            "key": "folder:reports",
+            "known": false,
+            "label": "reports/",
+            "routes": 2
+          },
+          {
+            "folder": "tools",
+            "key": "folder:tools",
+            "known": false,
+            "label": "tools/",
+            "routes": 1
+          }
+        ],
+        "transport": "http",
+        "uncalled": {
+          "helper_count": 0,
+          "unknown_address_count": 0,
+          "unread_clients": [],
+          "verdicts": [
+            {
+              "count": 15,
+              "text": "No caller found among the client calls Graphvein reads.",
+              "verdict": "no_caller"
+            }
+          ]
+        }
+      },
+      "tool": "endpoints",
+      "unknowns": [
+        {
+          "kind": "callers_not_followed",
+          "row": "MC-49",
+          "text": "routes without a linked caller, by the row's uncalled verdict: no_caller (15): No caller found among the client calls Graphvein reads. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "service": "pay"
+      },
+      "name": "endpoints"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
+        "flag:handler_inline": "the handler is an inline function",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "service:assumed": "the route's file is in the Dockerfile folder of this Compose service, whose build context other services share (assumption SI-V7)",
+        "service:known": "the route's file is in the build folder of this Compose service",
+        "service:not_known": "no single service's folder holds the route's file: folder:\u003cdir\u003e names its application folder, never a service",
+        "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
+      },
+      "omitted": [
+        {
+          "field": "rows.documented (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.name (when it equals method and path)",
+          "how": "it is method and path; endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.path_count (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.pattern (when it equals path)",
+          "how": "it is the path; endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.scope (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.shape",
+          "how": "per-route request and response section states: call endpoint with the route, or endpoints with detail full"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 2,
+        "total": 2
+      },
+      "repository": "services",
+      "request": {
+        "cursor": "",
+        "detail": "compact",
+        "limit": 50,
+        "method": "",
+        "path_prefix": "",
+        "scope": "production",
+        "service": "pay",
+        "transport": "http"
+      },
+      "results": [
+        {
+          "caller_count": 0,
+          "file": "apps/pay/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:apps/pay/server.js#GET%20%2Fhealth",
+          "line": 5,
+          "method": "GET",
+          "path": "/health",
+          "service": "pay",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "apps/pay/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:apps/pay/server.js#POST%20%2Fpay%2F%3Aid",
+          "line": 8,
+          "method": "POST",
+          "name": "POST /pay/:id",
+          "path": "/pay/{id}",
+          "pattern": "/pay/:id",
+          "service": "pay",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        }
+      ],
+      "summary": {
+        "callers_precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "calls": {
+          "by_status": {},
+          "edges_from_unlinked": 0,
+          "linked_without_edge": 0,
+          "total": 0,
+          "unknown_scope": 0
+        },
+        "endpoint_count": 15,
+        "frameworks": [
+          "express"
+        ],
+        "never_called": 15,
+        "openapi": {
+          "documented_endpoints": 0,
+          "specs": 0
+        },
+        "precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "roots": [],
+        "service_endpoint_count": 2,
+        "services": [
+          {
+            "file": "compose.yaml",
+            "folder": "cart",
+            "id": "compose:cart@cart",
+            "key": "cart",
+            "known": true,
+            "label": "cart",
+            "line": 2,
+            "name": "cart",
+            "routes": 3,
+            "rule": "context",
+            "service": "compose:cart"
+          },
+          {
+            "assumption": {
+              "id": "SI-V7",
+              "text": "service jobs is built from the folder of its Dockerfile apps/jobs/Dockerfile (its build context apps is shared with other services)"
+            },
+            "file": "compose.yaml",
+            "folder": "apps/jobs",
+            "id": "compose:jobs@apps/jobs",
+            "key": "jobs",
+            "known": true,
+            "label": "jobs",
+            "line": 12,
+            "name": "jobs",
+            "routes": 1,
+            "rule": "dockerfile",
+            "service": "compose:jobs"
+          },
+          {
+            "assumption": {
+              "id": "SI-V7",
+              "text": "service pay is built from the folder of its Dockerfile apps/pay/Dockerfile (its build context apps is shared with other services)"
+            },
+            "file": "compose.yaml",
+            "folder": "apps/pay",
+            "id": "compose:pay@apps/pay",
+            "key": "pay",
+            "known": true,
+            "label": "pay",
+            "line": 8,
+            "name": "pay",
+            "routes": 2,
+            "rule": "dockerfile",
+            "service": "compose:pay"
+          },
+          {
+            "file": "compose.yaml",
+            "folder": "user",
+            "id": "compose:user@user",
+            "key": "user",
+            "known": true,
+            "label": "user",
+            "line": 5,
+            "name": "user",
+            "routes": 2,
+            "rule": "context",
+            "service": "compose:user"
+          },
+          {
+            "folder": "legacy",
+            "key": "folder:legacy",
+            "known": false,
+            "label": "legacy/",
+            "routes": 4
+          },
+          {
+            "folder": "reports",
+            "key": "folder:reports",
+            "known": false,
+            "label": "reports/",
+            "routes": 2
+          },
+          {
+            "folder": "tools",
+            "key": "folder:tools",
+            "known": false,
+            "label": "tools/",
+            "routes": 1
+          }
+        ],
+        "transport": "http",
+        "uncalled": {
+          "helper_count": 0,
+          "unknown_address_count": 0,
+          "unread_clients": [],
+          "verdicts": [
+            {
+              "count": 15,
+              "text": "No caller found among the client calls Graphvein reads.",
+              "verdict": "no_caller"
+            }
+          ]
+        }
+      },
+      "tool": "endpoints",
+      "unknowns": [
+        {
+          "kind": "callers_not_followed",
+          "row": "MC-49",
+          "text": "routes without a linked caller, by the row's uncalled verdict: no_caller (15): No caller found among the client calls Graphvein reads. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "path_prefix": "/health",
+        "service": "folder:*"
+      },
+      "name": "endpoints"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
+        "flag:handler_inline": "the handler is an inline function",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "service:assumed": "the route's file is in the Dockerfile folder of this Compose service, whose build context other services share (assumption SI-V7)",
+        "service:known": "the route's file is in the build folder of this Compose service",
+        "service:not_known": "no single service's folder holds the route's file: folder:\u003cdir\u003e names its application folder, never a service",
+        "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
+      },
+      "omitted": [
+        {
+          "field": "rows.documented (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.name (when it equals method and path)",
+          "how": "it is method and path; endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.path_count (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.pattern (when it equals path)",
+          "how": "it is the path; endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.scope (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.shape",
+          "how": "per-route request and response section states: call endpoint with the route, or endpoints with detail full"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 4,
+        "total": 4
+      },
+      "repository": "services",
+      "request": {
+        "cursor": "",
+        "detail": "compact",
+        "limit": 50,
+        "method": "",
+        "path_prefix": "/health",
+        "scope": "production",
+        "service": "folder:*",
+        "transport": "http"
+      },
+      "results": [
+        {
+          "caller_count": 0,
+          "file": "legacy/admin/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:legacy/admin/server.js#GET%20%2Fhealth",
+          "line": 5,
+          "method": "GET",
+          "path": "/health",
+          "service": "folder:legacy",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "legacy/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:legacy/server.js#GET%20%2Fhealth",
+          "line": 5,
+          "method": "GET",
+          "path": "/health",
+          "service": "folder:legacy",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "reports/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:reports/server.js#GET%20%2Fhealth",
+          "line": 5,
+          "method": "GET",
+          "path": "/health",
+          "service": "folder:reports",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "tools/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:tools/server.js#GET%20%2Fhealth",
+          "line": 5,
+          "method": "GET",
+          "path": "/health",
+          "service": "folder:tools",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        }
+      ],
+      "summary": {
+        "callers_precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "calls": {
+          "by_status": {},
+          "edges_from_unlinked": 0,
+          "linked_without_edge": 0,
+          "total": 0,
+          "unknown_scope": 0
+        },
+        "endpoint_count": 15,
+        "frameworks": [
+          "express"
+        ],
+        "never_called": 15,
+        "openapi": {
+          "documented_endpoints": 0,
+          "specs": 0
+        },
+        "precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "roots": [],
+        "service_endpoint_count": 7,
+        "services": [
+          {
+            "file": "compose.yaml",
+            "folder": "cart",
+            "id": "compose:cart@cart",
+            "key": "cart",
+            "known": true,
+            "label": "cart",
+            "line": 2,
+            "name": "cart",
+            "routes": 3,
+            "rule": "context",
+            "service": "compose:cart"
+          },
+          {
+            "assumption": {
+              "id": "SI-V7",
+              "text": "service jobs is built from the folder of its Dockerfile apps/jobs/Dockerfile (its build context apps is shared with other services)"
+            },
+            "file": "compose.yaml",
+            "folder": "apps/jobs",
+            "id": "compose:jobs@apps/jobs",
+            "key": "jobs",
+            "known": true,
+            "label": "jobs",
+            "line": 12,
+            "name": "jobs",
+            "routes": 1,
+            "rule": "dockerfile",
+            "service": "compose:jobs"
+          },
+          {
+            "assumption": {
+              "id": "SI-V7",
+              "text": "service pay is built from the folder of its Dockerfile apps/pay/Dockerfile (its build context apps is shared with other services)"
+            },
+            "file": "compose.yaml",
+            "folder": "apps/pay",
+            "id": "compose:pay@apps/pay",
+            "key": "pay",
+            "known": true,
+            "label": "pay",
+            "line": 8,
+            "name": "pay",
+            "routes": 2,
+            "rule": "dockerfile",
+            "service": "compose:pay"
+          },
+          {
+            "file": "compose.yaml",
+            "folder": "user",
+            "id": "compose:user@user",
+            "key": "user",
+            "known": true,
+            "label": "user",
+            "line": 5,
+            "name": "user",
+            "routes": 2,
+            "rule": "context",
+            "service": "compose:user"
+          },
+          {
+            "folder": "legacy",
+            "key": "folder:legacy",
+            "known": false,
+            "label": "legacy/",
+            "routes": 4
+          },
+          {
+            "folder": "reports",
+            "key": "folder:reports",
+            "known": false,
+            "label": "reports/",
+            "routes": 2
+          },
+          {
+            "folder": "tools",
+            "key": "folder:tools",
+            "known": false,
+            "label": "tools/",
+            "routes": 1
+          }
+        ],
+        "transport": "http",
+        "uncalled": {
+          "helper_count": 0,
+          "unknown_address_count": 0,
+          "unread_clients": [],
+          "verdicts": [
+            {
+              "count": 15,
+              "text": "No caller found among the client calls Graphvein reads.",
+              "verdict": "no_caller"
+            }
+          ]
+        }
+      },
+      "tool": "endpoints",
+      "unknowns": [
+        {
+          "kind": "callers_not_followed",
+          "row": "MC-49",
+          "text": "routes without a linked caller, by the row's uncalled verdict: no_caller (15): No caller found among the client calls Graphvein reads. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "service": "nope"
+      },
+      "name": "endpoints"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "error": {
+        "code": "bad_request",
+        "message": "no listed route belongs to a service \"nope\" (services: cart, jobs, pay, user, folder:legacy, folder:reports, folder:tools)"
+      },
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "service:assumed": "the route's file is in the Dockerfile folder of this Compose service, whose build context other services share (assumption SI-V7)",
+        "service:known": "the route's file is in the build folder of this Compose service",
+        "service:not_known": "no single service's folder holds the route's file: folder:\u003cdir\u003e names its application folder, never a service"
+      },
+      "omitted": [],
+      "page": null,
+      "repository": "services",
+      "request": {
+        "cursor": "",
+        "detail": "compact",
+        "limit": 50,
+        "method": "",
+        "path_prefix": "",
+        "scope": "production",
+        "service": "nope",
+        "transport": "http"
+      },
+      "results": [],
+      "summary": {
+        "callers_precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "calls": {
+          "by_status": {},
+          "edges_from_unlinked": 0,
+          "linked_without_edge": 0,
+          "total": 0,
+          "unknown_scope": 0
+        },
+        "endpoint_count": 15,
+        "frameworks": [
+          "express"
+        ],
+        "never_called": 15,
+        "openapi": {
+          "documented_endpoints": 0,
+          "specs": 0
+        },
+        "precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "roots": [],
+        "transport": "http",
+        "uncalled": {
+          "helper_count": 0,
+          "unknown_address_count": 0,
+          "unread_clients": [],
+          "verdicts": [
+            {
+              "count": 15,
+              "text": "No caller found among the client calls Graphvein reads.",
+              "verdict": "no_caller"
+            }
+          ]
+        }
+      },
+      "tool": "endpoints",
+      "unknowns": [
+        {
+          "kind": "callers_not_followed",
+          "row": "MC-49",
+          "text": "routes without a linked caller, by the row's uncalled verdict: no_caller (15): No caller found among the client calls Graphvein reads. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+        }
+      ]
+    },
+    "is_error": true
+  },
+  {
+    "call": {
+      "arguments": {
+        "target": "GET /pay/{id}"
+      },
+      "name": "endpoint"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+      },
+      "omitted": [],
+      "page": null,
+      "repository": "services",
+      "request": {
+        "cursor": "",
+        "detail": "compact",
+        "limit": 50,
+        "scope": "production",
+        "target": "GET /pay/{id}"
+      },
+      "results": [],
+      "summary": {
+        "nearest_names": [
+          "route:apps/pay/server.js#POST%20%2Fpay%2F%3Aid"
+        ],
+        "text_matches": {
+          "files": 1,
+          "files_searched": 20,
+          "label": "text match, not a fact",
+          "matching_lines": 1,
+          "results": [
+            {
+              "file": "apps/pay/server.js",
+              "in": {
+                "id": "route:apps/pay/server.js#POST%20%2Fpay%2F%3Aid",
+                "lines": "8-10"
+              },
+              "matches": [
+                {
+                  "line": 8,
+                  "text": "app.post('/pay/:id', (req, res) =\u003e {"
+                }
+              ]
+            }
+          ],
+          "text": "/pay/"
+        }
+      },
+      "tool": "endpoint",
+      "unknowns": [
+        {
+          "kind": "no_match",
+          "row": "MC-54",
+          "text": "no endpoint in the index is named \"GET /pay/{id}\" in scope production. It may still exist: the summary lists the nearest names in the index and the lines that hold the text. Neither answers the question"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "target": "POST /pay/{id}"
+      },
+      "name": "endpoint"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "handler:inline": "the handler is an inline function",
+        "item_kind:fact": "a typed declaration the framework enforces at run time",
+        "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "service:assumed": "the route's file is in the Dockerfile folder of this Compose service, whose build context other services share (assumption SI-V7)",
+        "shape:complete": "every item is known (declared by the framework or a committed spec)",
+        "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
+        "shape:not_read": "this part of the request or response was not read: no claim either way",
+        "shape:partial": "the items listed are facts; others may exist",
+        "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
+      },
+      "omitted": [
+        {
+          "field": "ide",
+          "how": "editor links: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        },
+        {
+          "field": "shape items' provenance (rule, call chain, other places that send the same response)",
+          "how": "call endpoint with detail full"
+        },
+        {
+          "field": "shape.*.evidence",
+          "how": "the declaration that proves provably_none or complete: call endpoint with detail full"
+        },
+        {
+          "field": "shape.follow.chains",
+          "how": "each followed chain with its steps and stop site: call endpoint with detail full"
+        },
+        {
+          "field": "shape_links",
+          "how": "editor links of shape items: the source tool shows the lines"
+        }
+      ],
+      "page": {
+        "list": "results[0].callers",
+        "more": 0,
+        "returned": 0,
+        "total": 0
+      },
+      "repository": "services",
+      "request": {
+        "cursor": "",
+        "depth": 6,
+        "detail": "compact",
+        "limit": 50,
+        "match": "served_path",
+        "resolved": "route:apps/pay/server.js#POST%20%2Fpay%2F%3Aid",
+        "scope": "production",
+        "target": "POST /pay/{id}"
+      },
+      "results": [
+        {
+          "callers": [],
+          "callers_precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "end_line": 10,
+          "file": "apps/pay/server.js",
+          "file_state": "unchanged",
+          "framework": "express",
+          "handler": {
+            "edge": null,
+            "expression": null,
+            "node": null,
+            "state": "inline"
+          },
+          "id": "route:apps/pay/server.js#POST%20%2Fpay%2F%3Aid",
+          "kind": "route",
+          "line": 8,
+          "method": "POST",
+          "model_tables": [],
+          "name": "POST /pay/:id",
+          "near_misses": [],
+          "near_misses_incomplete": 0,
+          "openapi": {
+            "operations": [],
+            "specs": 0
+          },
+          "pattern": "/pay/:id",
+          "precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "qualified_name": "POST /pay/:id",
+          "served_paths": [
+            {
+              "path": "/pay/{id}",
+              "scope": "production"
+            }
+          ],
+          "service": {
+            "assumption": {
+              "id": "SI-V7",
+              "text": "service pay is built from the folder of its Dockerfile apps/pay/Dockerfile (its build context apps is shared with other services)"
+            },
+            "file": "compose.yaml",
+            "folder": "apps/pay",
+            "id": "compose:pay@apps/pay",
+            "key": "pay",
+            "known": true,
+            "label": "pay",
+            "line": 8,
+            "name": "pay",
+            "rule": "dockerfile",
+            "service": "compose:pay"
+          },
+          "shape": {
+            "body": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "cookie": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "follow": {
+              "chains": 5,
+              "depth_limit": 6,
+              "stops": {
+                "ended": 5
+              }
+            },
+            "header": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "models": [],
+            "path": {
+              "items": [
+                {
+                  "access": "declared",
+                  "at": "apps/pay/server.js:8",
+                  "kind": "fact",
+                  "name": "id",
+                  "presence": "required",
+                  "type": "string"
+                }
+              ],
+              "state": "complete"
+            },
+            "query": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "responses": {
+              "items": [
+                {
+                  "at": "apps/pay/server.js:9",
+                  "content_type": "application/json",
+                  "kind": "read_in_handler",
+                  "status": "200",
+                  "type": "object{ok(presence unknown): unknown (value not read)} (additional fields unknown)"
+                }
+              ],
+              "reason": "Errors thrown by called functions and error handlers may add responses",
+              "state": "partial"
+            },
+            "security": {
+              "items": [],
+              "state": "not_read"
+            },
+            "security_schemes": []
+          },
+          "shares_code": {
+            "capped": false,
+            "depth": 6,
+            "entries": [],
+            "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+          },
+          "transport": "http",
+          "uncalled": {
+            "helper_count": 0,
+            "possible_caller_count": 0,
+            "possible_callers": [],
+            "text": "No caller found among the client calls Graphvein reads.",
+            "unknown_address_calls": [],
+            "unknown_address_count": 0,
+            "unread_clients": [],
+            "verdict": "no_caller"
+          }
+        }
+      ],
+      "summary": null,
+      "tool": "endpoint",
+      "unknowns": [
+        {
+          "kind": "shape_partial",
+          "row": "MC-12",
+          "text": "responses: Errors thrown by called functions and error handlers may add responses"
+        },
+        {
+          "kind": "shares_code_lower_bound",
+          "row": "MC-40",
+          "text": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+        },
+        {
+          "kind": "no_stored_caller",
+          "row": "MC-12",
+          "text": "No caller found among the client calls Graphvein reads."
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "target": "GET /reports"
+      },
+      "name": "endpoint"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "handler:inline": "the handler is an inline function",
+        "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "service:not_known": "no single service's folder holds the route's file: folder:\u003cdir\u003e names its application folder, never a service",
+        "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
+        "shape:not_read": "this part of the request or response was not read: no claim either way",
+        "shape:partial": "the items listed are facts; others may exist",
+        "shape:provably_none": "the code proves this part has no item",
+        "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
+      },
+      "omitted": [
+        {
+          "field": "ide",
+          "how": "editor links: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        },
+        {
+          "field": "shape items' provenance (rule, call chain, other places that send the same response)",
+          "how": "call endpoint with detail full"
+        },
+        {
+          "field": "shape.*.evidence",
+          "how": "the declaration that proves provably_none or complete: call endpoint with detail full"
+        },
+        {
+          "field": "shape.follow.chains",
+          "how": "each followed chain with its steps and stop site: call endpoint with detail full"
+        },
+        {
+          "field": "shape_links",
+          "how": "editor links of shape items: the source tool shows the lines"
+        }
+      ],
+      "page": {
+        "list": "results[0].callers",
+        "more": 0,
+        "returned": 0,
+        "total": 0
+      },
+      "repository": "services",
+      "request": {
+        "cursor": "",
+        "depth": 6,
+        "detail": "compact",
+        "limit": 50,
+        "match": "served_path",
+        "resolved": "route:reports/server.js#GET%20%2Freports",
+        "scope": "production",
+        "target": "GET /reports"
+      },
+      "results": [
+        {
+          "callers": [],
+          "callers_precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "end_line": 10,
+          "file": "reports/server.js",
+          "file_state": "unchanged",
+          "framework": "express",
+          "handler": {
+            "edge": null,
+            "expression": null,
+            "node": null,
+            "state": "inline"
+          },
+          "id": "route:reports/server.js#GET%20%2Freports",
+          "kind": "route",
+          "line": 8,
+          "method": "GET",
+          "model_tables": [],
+          "name": "GET /reports",
+          "near_misses": [],
+          "near_misses_incomplete": 0,
+          "openapi": {
+            "operations": [],
+            "specs": 0
+          },
+          "pattern": "/reports",
+          "precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "qualified_name": "GET /reports",
+          "served_paths": [
+            {
+              "path": "/reports",
+              "scope": "production"
+            }
+          ],
+          "service": {
+            "folder": "reports",
+            "id": "folder:reports@reports",
+            "key": "folder:reports",
+            "known": false,
+            "label": "reports/"
+          },
+          "shape": {
+            "body": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "cookie": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "follow": {
+              "chains": 5,
+              "depth_limit": 6,
+              "stops": {
+                "ended": 5
+              }
+            },
+            "header": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "models": [],
+            "path": {
+              "items": [],
+              "state": "provably_none"
+            },
+            "query": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "responses": {
+              "items": [
+                {
+                  "at": "reports/server.js:9",
+                  "content_type": "application/json",
+                  "kind": "read_in_handler",
+                  "status": "200",
+                  "type": "object{ok(presence unknown): unknown (value not read)} (additional fields unknown)"
+                }
+              ],
+              "reason": "Errors thrown by called functions and error handlers may add responses",
+              "state": "partial"
+            },
+            "security": {
+              "items": [],
+              "state": "not_read"
+            },
+            "security_schemes": []
+          },
+          "shares_code": {
+            "capped": false,
+            "depth": 6,
+            "entries": [],
+            "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+          },
+          "transport": "http",
+          "uncalled": {
+            "helper_count": 0,
+            "possible_caller_count": 0,
+            "possible_callers": [],
+            "text": "No caller found among the client calls Graphvein reads.",
+            "unknown_address_calls": [],
+            "unknown_address_count": 0,
+            "unread_clients": [],
+            "verdict": "no_caller"
+          }
+        }
+      ],
+      "summary": null,
+      "tool": "endpoint",
+      "unknowns": [
+        {
+          "kind": "shape_partial",
+          "row": "MC-12",
+          "text": "responses: Errors thrown by called functions and error handlers may add responses"
+        },
+        {
+          "kind": "shares_code_lower_bound",
+          "row": "MC-40",
+          "text": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+        },
+        {
+          "kind": "no_stored_caller",
+          "row": "MC-12",
+          "text": "No caller found among the client calls Graphvein reads."
+        }
+      ]
+    },
+    "is_error": false
+  }
+]

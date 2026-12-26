@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isFullPathEntry, pathAssumptions, pathAssumptionTitle, prefixDisplay, prefixReasonText, prefixUnknownPaths, servedPath, shadowedPaths } from "@/lib/routePath";
+import { chosenPath, isFullPathEntry, pathAssumptions, pathAssumptionTitle, prefixDisplay, prefixReasonText, prefixUnknownPaths, servedPath, shadowedPaths, shownRoutePath } from "@/lib/routePath";
 
 describe("servedPath (T025 revision)", () => {
   it("restores a FastAPI trailing slash and keeps the root", () => {
@@ -33,16 +33,40 @@ describe("unknown-prefix paths (T033 UP-29, NX-R4 under U6)", () => {
     expect(isFullPathEntry({ template: "/api/search", resolution: "unresolved" })).toBe(false);
     expect(isFullPathEntry({ template: "/api/known", resolution: "literal" })).toBe(true);
   });
+  it("names the value in front of the path", () => {
+    const attrs = { paths: [], unresolved_prefix_paths: [{ template: "/cart", prefix: "unresolved", prefix_reason: "route_prefix_unresolved", prefix_setting: "cfg.BaseURL", hop: "mount:main.go#main%20cfg.BaseURL" }] };
+    const [p] = prefixUnknownPaths(attrs);
+    expect(prefixReasonText(p?.reason ?? "", p?.text)).toBe("prefix unknown: the code puts `cfg.BaseURL` in front of this path, and Graphvein can't read its value");
+  });
+
   it("words the reason", () => {
     expect(prefixReasonText("route_mount_unresolved")).toBe("prefix unknown: the router is reached through a mount Graphvein does not prove");
     expect(prefixReasonText("other")).toBe("prefix unknown");
   });
 });
 
+describe("the one path a view shows (the server's routePath)", () => {
+  const test = { template: "/agents/{id}", scope: "test" };
+  const production = { template: "/api/agents/{id}" };
+  it("is the first production path, also where a test's is stored first", () => {
+    expect(shownRoutePath({ paths: [test, production] })).toBe("/api/agents/{id}");
+    for (const scope of ["production", "all", "with_documentation"]) expect(shownRoutePath({ paths: [test, production] }, scope), scope).toBe("/api/agents/{id}");
+    expect(shownRoutePath({ paths: [production, test] }, "test")).toBe("/agents/{id}");
+    expect(shownRoutePath({ paths: [test] })).toBe("/agents/{id}");
+    expect(shownRoutePath({ paths: [production] }, "test")).toBe("/api/agents/{id}");
+    expect(shownRoutePath({ paths: [] })).toBeNull();
+  });
+  it("is never a test's path in place of a production path with an unknown prefix", () => {
+    const attrs = { paths: [test], unresolved_prefix_paths: [{ template: "/agents/{id}", prefix_reason: "route_prefix_unresolved" }] };
+    expect(chosenPath(attrs)).toMatchObject({ kind: "prefix", path: "…/agents/{id}" });
+    expect(chosenPath(attrs, "test")).toEqual({ kind: "full", path: "/agents/{id}", test: true });
+  });
+});
+
 describe("path assumptions and withheld paths", () => {
   it("reads a path's assumptions with the mounts they name", () => {
     const a = pathAssumptions({ template: "/health", assumptions: ["RO-V1"], may_answer_first: ['app.mount(os.environ["SUB"],sub) (api/app/main.py:58)'] });
-    expect(a).toEqual({ ids: ["RO-V1"], names: ['app.mount(os.environ["SUB"],sub) (api/app/main.py:58)'] });
+    expect(a).toEqual({ ids: ["RO-V1"], names: ['app.mount(os.environ["SUB"],sub) (api/app/main.py:58)'], texts: {} });
     expect(a === null ? "" : pathAssumptionTitle(a)).toContain("a mount at an unknown prefix may answer first");
     expect(pathAssumptions({ template: "/x" })).toBeNull();
   });

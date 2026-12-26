@@ -7,7 +7,7 @@
 // IDE links) wait for it.
 
 import { ArrowLeft, ArrowRight, ExternalLink, X } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import type { IdeLink, IdeStatus } from "@/api/endpoints";
 import type { JSONObject } from "@/api/endpoints";
@@ -17,8 +17,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useEditor } from "@/hooks/useEditor";
 import { EDITOR_OFF, GENERIC_IDE_LABEL, ideLabel, presentIde } from "@/lib/ide";
 import { cn } from "@/lib/utils";
-import { absenceCell, type Cell, completenessBadge, foreignKeyCell, incomingAbsenceCell, type IncomingSet, primaryKeyCell, schemaCell, uniqueKeysCell } from "@/sections/schema/cells";
-import { rowSource, useSchemaWhy, tableSource } from "@/sections/schema/catalogue";
+import { absenceCell, type Cell, completenessBadge, foreignKeyCell, incomingAbsenceCell, type IncomingSet, primaryKeyCell, reasonWords, schemaCell, uniqueKeysCell } from "@/sections/schema/cells";
+import { inferredOf, rowSource, useSchemaWhy, tableSource } from "@/sections/schema/catalogue";
 import { cellWhy, ColumnGrid, referenceEntries, TestHiddenMark, type GridColumn, type GridWhy } from "@/sections/schema/ColumnGrid";
 import { columnUnclaimed } from "@/sections/schema/Dialects";
 import { OverlapNote, type OverlapTarget } from "@/sections/schema/OverlapNote";
@@ -118,7 +118,7 @@ export function migrationFile(id: string): string {
  * file, line and fact; migration reasons migration, span and, with /table,
  * migration_ref and link. */
 export function reasonItem(r: JSONObject): WhyReason & { fact?: string | null } {
-  const text = typeof r.reason === "string" ? r.reason : rawText(r.reason);
+  const text = typeof r.reason === "string" ? reasonWords(r.reason) : rawText(r.reason);
   const row = typeof r.row === "string" ? r.row : null;
   const link = readLink(r.link);
   const fact = Object.hasOwn(r, "fact") ? (typeof r.fact === "string" ? r.fact : null) : undefined;
@@ -140,7 +140,7 @@ export function siteItem(s: OpaqueSite): WhyReason {
   const file = s.migration === null ? "migration not recorded" : migrationFile(s.migration);
   const line = s.span === null ? "" : `:${String(s.span.start_line)}`;
   return {
-    text: `${s.kind ?? "opaque"} statement: its effect is not visible in source`,
+    text: `${s.kind !== null ? `${s.kind} statement` : "statement"}: Graphvein couldn't read what it does`,
     row: s.row,
     where: { label: `${file}${line}`, link: s.link, migration: s.link === null ? s.migration : null },
   };
@@ -167,8 +167,8 @@ export function stateWhy(name: string, completeness: string, attrs: Record<strin
       title: `${name}: complete as far as the migrations show`,
       lead:
         sites === null
-          ? "Opaque statements run after this table is created; this index does not record every one of them (see the Migrations tab). Absences carry ◑."
-          : "These opaque statements run after this table is created; their effects are not visible in source, so a live database may differ. Absences carry ◑.",
+          ? "Graphvein couldn't read some later statements, which may change this table. This index doesn't record every one of them (see the Migrations tab). Absences carry ◑."
+          : "Graphvein couldn't read these later statements, which may change this table, so a live database may differ. Absences carry ◑.",
       reasons,
       rows,
       entry: rows[0] !== undefined ? `row:${source}:${rows[0]}` : null,
@@ -190,8 +190,13 @@ export function stateWhy(name: string, completeness: string, attrs: Record<strin
   return { ...base, kind: "state", title: `${name}: state unknown`, lead: `The stored state (${rawText(attrs.state)}) is not one this view can read; every fact is last known from source.`, entry: null };
 }
 
-/** StateBanner states the table's completeness with every reason inline. */
+/** FIRST_REASONS are the reasons the banner shows before "Show all". */
+const FIRST_REASONS = 3;
+
+/** StateBanner states the table's completeness and its reasons, the first
+ * ones inline. */
 function StateBanner({ completeness, attrs, detail, onMigration, why, model }: { completeness: string; attrs: Record<string, unknown>; detail: Detail | null; onMigration: (id: string) => void; why: GridWhy; model: boolean }) {
+  const [all, setAll] = useState(false);
   if (completeness === "complete") return null;
   if (completeness === "complete_in_source") {
     const n = attrInt(attrs, "opaque_after");
@@ -199,8 +204,7 @@ function StateBanner({ completeness, attrs, detail, onMigration, why, model }: {
       <div className="flex items-start gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-[13px]" data-testid="state-banner">
         <HalfCircle className="mt-0.5" />
         <span>
-          <b className="font-semibold">Complete as far as the migrations show.</b> {n === null ? "Opaque statements run" : `${String(n)} opaque ${n === 1 ? "statement runs" : "statements run"}`}{" "}
-          after this table is created; their effects are not visible in source, so a live database may differ. Absence claims carry <HalfCircle className="inline size-3 align-[-2px]" />.{" "}
+          <b className="font-semibold">Complete as far as the migrations show.</b> Graphvein couldn't read {n === null ? "some later statements" : `${String(n)} later ${n === 1 ? "statement" : "statements"}`}, which may change this table. Absence claims carry <HalfCircle className="inline size-3 align-[-2px]" />.{" "}
           <button type="button" className="font-medium text-brand-text underline underline-offset-[3px]" onClick={() => { onMigration(""); }}>
             See the statements
           </button>
@@ -219,15 +223,15 @@ function StateBanner({ completeness, attrs, detail, onMigration, why, model }: {
         ) : (
           <>
             <b className="font-semibold">
-              Partial: {reasons === null ? "statements" : `${String(reasons.length)} ${reasons.length === 1 ? "statement" : "statements"}`} touching this table could not be modeled.
+              Partial: Graphvein couldn't read {reasons === null ? "some statements that change" : `${String(reasons.length)} ${reasons.length === 1 ? "statement that changes" : "statements that change"}`} this table.
             </b>{" "}
-            Columns, keys and indexes below are last known from source.
+            The columns, keys and indexes below are the last ones it could read.
           </>
         )}
         {reasons !== null && (
           <ul className="m-0 mt-1 grid gap-1 pl-5" data-testid="reasons">
-            {reasons.map((r, i) => {
-              const text = typeof r.reason === "string" ? r.reason : rawText(r.reason);
+            {reasons.slice(0, all ? undefined : FIRST_REASONS).map((r, i) => {
+              const text = typeof r.reason === "string" ? reasonWords(r.reason) : rawText(r.reason);
               const rowId = typeof r.row === "string" ? r.row : null;
               const rowChip = rowId === null ? null : (
                 <WhyButton
@@ -296,12 +300,17 @@ function StateBanner({ completeness, attrs, detail, onMigration, why, model }: {
             })}
           </ul>
         )}
+        {reasons !== null && !all && reasons.length > FIRST_REASONS && (
+          <button type="button" className="mt-1 ml-5 font-medium underline underline-offset-[3px]" onClick={() => { setAll(true); }}>
+            Show all {reasons.length} reasons
+          </button>
+        )}
       </Banner>
     );
   }
   return (
     <div className="rounded-lg border border-dashed border-muted-foreground/70 px-3 py-2 text-[13px]" data-testid="state-banner" title={`state ${rawText(attrs.state)}, opaque_after ${rawText(attrs.opaque_after)}`}>
-      <b className="font-semibold">State unknown.</b> The stored state ({rawText(attrs.state)}, opaque after {rawText(attrs.opaque_after)}) is not one the view can read; every fact below is last known from source.
+      <b className="font-semibold">State unknown.</b> The stored state ({rawText(attrs.state)}, later statements not read {rawText(attrs.opaque_after)}) is not one the view can read; every fact below is last known from source.
     </div>
   );
 }
@@ -514,12 +523,12 @@ function History({ detail, table, onMigration }: { detail: Detail | null; table:
       ))}
       {table.completeness === "complete_in_source" && n !== null && (
         <li className="list-none text-muted-foreground">
-          {n} opaque {n === 1 ? "statement runs" : "statements run"} after this table is created; their effects are not shown.
+          Graphvein couldn't read {n} later {n === 1 ? "statement" : "statements"}, which may change this table.
         </li>
       )}
       {table.altered_by.length === 0 && (table.completeness === "complete" || table.completeness === "complete_in_source") && (
         <li className="list-none text-muted-foreground" data-testid="no-alters">
-          <CellText c={absenceCell(table.completeness, "No modeled ALTER, RENAME or DROP touches this table.")} />
+          <CellText c={absenceCell(table.completeness, "Graphvein read no ALTER, RENAME or DROP of this table.")} />
         </li>
       )}
     </ul>
@@ -808,8 +817,8 @@ export function TableDetailView({ table, group, detail, names, changed, multiSet
   const anyPy = model && columns.some((c) => c.default_state === "python");
   const badgeWhy = () => stateWhy(name, completeness, attrs, detail, sites, source, restsOn);
   return (
-    <div className="grid content-start" data-testid="table-detail" data-table={name}>
-      <div className="sticky top-0 z-10 grid content-start gap-1.5 overflow-y-auto border-b bg-card px-5 pt-4 pb-3 min-[1000px]:h-[124px]" data-testid="detail-header">
+    <div className="grid grid-cols-[minmax(0,1fr)] content-start" data-testid="table-detail" data-table={name}>
+      <div className="sticky top-0 z-10 grid content-start gap-1.5 border-b bg-card px-5 pt-4 pb-3 min-[1000px]:min-h-[124px]" data-testid="detail-header">
         <div className="flex flex-wrap items-center gap-2.5">
           <h2 className="m-0 font-mono text-xl font-semibold">{name}</h2>
           <NodeMarker id={table.node.identity} groups={VIEW_GROUPS.tables} />
@@ -892,6 +901,7 @@ export function TableDetailView({ table, group, detail, names, changed, multiSet
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <RestsOn ids={restsOn} source={source} testId="table-rests-on" />
+          {!model && inferredOf(attrs).length > 0 && <RowChip claims={[]} source={source} restsOn={attrs.tier === "inferred" ? [] : restsOn} name={name} attrs={attrs} />}
           {anyPy && (
             <span className="text-[12.5px] text-muted-foreground">
               Python-side defaults are marked <span className="rounded-[3px] bg-ipc-soft px-1 text-[10.5px] font-semibold text-ipc">PY</span>
@@ -946,7 +956,7 @@ export function TableDetailView({ table, group, detail, names, changed, multiSet
         </Section>
       ) : (
         <Section title="Indexes" aside={`${String(indexNodes.length)} from CREATE INDEX${completeness !== "complete" && completeness !== "complete_in_source" ? " · last known" : ""}`} testId="indexes-section">
-          <Indexes nodes={indexNodes} completeness={completeness} chip={(n) => <RowChip claims={indexClaims(n.identity, n.attributes)} source={source} restsOn={restsOn} name={`index ${typeof n.attributes.name === "string" ? n.attributes.name : "unnamed"}`} />} />
+          <Indexes nodes={indexNodes} completeness={completeness} chip={(n) => <RowChip claims={indexClaims(n.identity, n.attributes)} source={source} restsOn={restsOn} name={`index ${typeof n.attributes.name === "string" ? n.attributes.name : "unnamed"}`} attrs={n.attributes} />} />
         </Section>
       )}
       {!model && <RowSecurity attrs={attrs} completeness={completeness} />}
@@ -960,7 +970,7 @@ export function TableDetailView({ table, group, detail, names, changed, multiSet
                 <li key={i} className="list-none text-unmatched">
                   <span className="font-mono">{columnLabel(names, u.column)}</span> → unresolved:{" "}
                   <span className="font-mono">{ok && typeof r.table === "string" ? r.table : rawText(ok ? r.table : r)}</span>{" "}
-                  <span className="text-muted-foreground">({ok && typeof r.reason === "string" ? r.reason : `status ${rawText(ok ? r.status : r)}`})</span>
+                  <span className="text-muted-foreground">({ok && typeof r.reason === "string" ? reasonWords(r.reason) : `status ${rawText(ok ? r.status : r)}`})</span>
                 </li>
               );
             })}

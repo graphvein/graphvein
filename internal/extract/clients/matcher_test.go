@@ -140,3 +140,28 @@ func TestLinkPrecisionHostPatternProvesOrigin(t *testing.T) {
 		t.Fatal("host-pattern catch-all not linked", attrs)
 	}
 }
+
+// TestStoredMaskedSegment: a path segment masked as a secret in a stored
+// call is a literal of the call: it takes a route's parameter as its value
+// did, and no literal segment (ADR 0122).
+func TestStoredMaskedSegment(t *testing.T) {
+	route := func(name, template string) contract.Node {
+		id, err := contract.Identity("route", "r.ts", name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return contract.Node{Kind: "route", Identity: id, Name: name, Attributes: map[string]any{"framework": "express", "method": "GET",
+			"paths": []any{map[string]any{"template": template, "conditional": false}}}}
+	}
+	m := NewStoredRouteMatcher([]contract.Node{route("GET /hooks/:id/run", "/hooks/{id}/run"), route("GET /hooks/latest/run", "/hooks/latest/run"), route("GET /only/literal", "/only/literal")})
+	call := func(template string) CallResult {
+		return m.Call(CallRequest{Method: "GET", Template: template, Base: "none"})
+	}
+	masked, plain := call("/hooks/{redacted}/run"), call("/hooks/anything/run")
+	if masked.Status != "linked" || plain.Status != "linked" || masked.Candidates[0] != plain.Candidates[0] || masked.Confidence != plain.Confidence {
+		t.Errorf("masked %+v, plain %+v", masked, plain)
+	}
+	if got := call("/only/{redacted}"); got.Status == "linked" {
+		t.Errorf("a masked segment took a literal one: %+v", got)
+	}
+}

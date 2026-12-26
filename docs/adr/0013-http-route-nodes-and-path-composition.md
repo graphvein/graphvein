@@ -230,7 +230,7 @@ Revision 1 review notes (2026-11-24): confirmed pre-existing wrong facts (mounte
 
 ## Revision 2 (T127: Express router factories)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 ### Context
 

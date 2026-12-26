@@ -2,6 +2,7 @@
 // anchors are unique, and every link resolves: an app link to a route the
 // app has (and a Help anchor to a heading of the guide), a relative link to
 // a public document of the repository.
+import { NUMBER_NOTE } from "@/lib/labels";
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_HASH, parseRoute } from "@/router";
@@ -106,12 +107,14 @@ describe("guide files", () => {
     for (const r of PENDING_ROUTES) expect(parseRoute(r).kind, r).toBe("not_found");
   });
 
-  it("never says 'breaks' and calls the number a rank, not a probability", () => {
+  it("never says 'breaks' and says what the number means, and that it is no probability", () => {
     const text = GUIDE.flatMap((p) =>
       p.blocks.flatMap((b) => (b.t === "heading" || b.t === "paragraph" ? [plainText(b.c)] : b.t === "list" ? b.items.map(plainText) : b.t === "example" ? [plainText(b.fixed.note)] : [])),
     ).join("\n");
     expect(text).not.toMatch(/\bbreaks?\b(?!\s*")/i);
-    expect(text).toContain("fixed rank per match rule, not a probability");
+    expect(text).toContain(NUMBER_NOTE);
+    expect(text).toContain("The number isn't a probability.");
+    expect(text).not.toContain("fixed rank");
   });
 });
 

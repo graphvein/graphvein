@@ -1,0 +1,23 @@
+# A variable on the host's side leaves the container's port known.
+none shop/server.js:3
+link shop/server.js:4 other where host `stock` is service `stock`
+diagnostic The service user listens on port 5001 (compose.yml:3), not 8080.
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://user:8080/users");
+  await fetch("http://stock:5001/items");
+});
+-- other/server.js --
+const express = require("express"); const app = express();
+app.get("/items", (req, res) => res.json([]));
+-- compose.yml --
+services:
+  shop: {build: ./shop}
+  user: {image: ex/user, ports: ["${USER_PORT:-5002}:5001"]}
+  stock: {build: ./other, ports: ["127.0.0.1:${P}:5001/tcp"]}
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "compose:user", addresses: ["user:8080"]}

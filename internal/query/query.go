@@ -13,6 +13,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/traverse"
+	"github.com/graphvein/graphvein/internal/uncalled"
 )
 
 // Options keeps CLI and backend fixture behavior on the same query path.
@@ -40,7 +41,8 @@ type Result struct {
 	Provenance string          `json:"provenance,omitempty"`
 	Confidence *float64        `json:"confidence,omitempty"`
 	// EntryAssumptions are the assumptions of the inferred CLI commands
-	// and MCP tools the path's inferred steps rest on (EntryAssumption).
+	// and MCP tools the path's inferred steps rest on (EntryAssumption),
+	// and those of its inferred imports and calls steps (edgeAssumptions).
 	EntryAssumptions []EntryAssumption `json:"entry_assumptions,omitempty"`
 }
 
@@ -69,8 +71,11 @@ type Response struct {
 	// Ends are the reached functions and methods (the target included)
 	// with no stored edge to follow: the walk ends there because nothing
 	// is modelled, not because nothing calls them (T030 G10).
-	Ends  []End  `json:"ends"`
-	Error string `json:"error,omitempty"`
+	Ends []End `json:"ends"`
+	// Uncalled are the routes among the target and the results without a
+	// production caller (ADR 0114); absent when there is none.
+	Uncalled *UncalledRoutes `json:"uncalled_routes,omitempty"`
+	Error    string          `json:"error,omitempty"`
 }
 
 // End is one "? not modelled" end of a callers or impact walk: Node has
@@ -329,6 +334,16 @@ func Execute(ctx context.Context, s store.Store, opt Options) (Response, error) 
 		return out, err
 	}
 	out.Caps, out.Bounds = walk.Caps(), walk.Bounds()
+	for i := range out.Results {
+		r := &out.Results[i]
+		if err := fetch(assumedFiles(r.Path)); err != nil {
+			return out, err
+		}
+		r.EntryAssumptions = append(r.EntryAssumptions, edgeAssumptions(r.Path, func(id string) (contract.Node, bool) {
+			n, ok := byID[id]
+			return n, ok
+		})...)
+	}
 	sort.Slice(out.Results, func(i, j int) bool {
 		a, b := out.Results[i], out.Results[j]
 		if a.Distance != b.Distance {
@@ -341,6 +356,17 @@ func Execute(ctx context.Context, s store.Store, opt Options) (Response, error) 
 		ids = append(ids, r.Node.Identity)
 	}
 	out.Ends = endsOf(opt.Command, ids, ended)
+	var routes []routeRef
+	for _, id := range ids {
+		if n := byID[id]; n.Kind == "route" {
+			routes = append(routes, routeRef{opt.Repository, n})
+		}
+	}
+	if out.Uncalled, err = uncalledRoutes(ctx, s, routes, nil, false, func() (uncalled.Facts, error) {
+		return uncalled.Read(ctx, s, uncalled.Options{Repository: opt.Repository, Runs: runs, Include: uncalled.Production, IncludeFile: uncalled.ProductionFile})
+	}); err != nil {
+		return out, err
+	}
 	if opt.Command == "impact" {
 		var fileIDs []string
 		for file := range files {

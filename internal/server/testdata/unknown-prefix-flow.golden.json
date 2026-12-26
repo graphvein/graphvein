@@ -216,6 +216,7 @@
           "hop": "mount:server/api.go#API%20r.Route%28base%29",
           "prefix": "unresolved",
           "prefix_reason": "route_prefix_unresolved",
+          "prefix_setting": "base",
           "resolution": "literal",
           "template": "/upb/orders/{id}"
         }
@@ -288,7 +289,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-70"
+      "version": "extractors-71"
     }
   },
   "may_also_use": [],
@@ -385,6 +386,7 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "prefix": "unresolved",
               "prefix_reason": "route_prefix_unresolved",
+              "prefix_setting": "base",
               "resolution": "literal",
               "template": "/upb/orders/{id}"
             }

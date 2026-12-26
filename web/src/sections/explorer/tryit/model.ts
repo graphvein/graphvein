@@ -277,7 +277,8 @@ export function opensslFingerprint(sha256: string): string {
 /** unavailableReason says why an operation cannot be tried (OX-23), or
  * null: no environment configured or selected. A route the server cannot
  * dial (TI-7) answers its own refusal when sent. */
-export function unavailableReason(envs: readonly Environment[] | null, selected: Environment | null): string | null {
+export function unavailableReason(envs: readonly Environment[] | null, selected: Environment | null, service: string | null = null): string | null {
+  if (service !== null && ((envs !== null && envs.length === 0) || selected?.addressMissing === true)) return `No address is set for ${service}: nothing can be sent to it yet.`;
   if (envs !== null && envs.length === 0) return "No environment is configured: add one in the environment bar above (a URL you type, or a suggestion you pick).";
   if (selected === null) return "No environment is selected: choose one in the environment bar above.";
   return null;

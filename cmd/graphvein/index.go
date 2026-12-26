@@ -29,6 +29,22 @@ func openStore(ctx context.Context, root string) (store.Store, error) {
 	return commandLine(root).openWriter(ctx)
 }
 
+// olderStore reports a store of an earlier version and says what to do.
+// Opening it for writing would upgrade it, which is an index run's work, under
+// the index lock.
+func olderStore(ctx context.Context, root string, stdout io.Writer) bool {
+	s, err := commandLine(root).openRead(ctx)
+	if err == nil {
+		s.Close()
+		return false
+	}
+	if !errors.Is(err, store.ErrOlderStore) {
+		return false
+	}
+	fmt.Fprintln(stdout, store.OlderStoreText)
+	return true
+}
+
 // sqlitePath is the SQLite store the resolver chooses for root (ADR
 // 0093); it is an error for Postgres, which has no file.
 func sqlitePath(root string) (string, error) {
@@ -152,6 +168,9 @@ func indexCommandWithEmitter(command string, args []string, stdout, stderr io.Wr
 	}
 	ctx := context.Background()
 	if command == "status" {
+		if olderStore(ctx, absolute, stdout) {
+			return 0
+		}
 		s, err := openStore(ctx, absolute)
 		if err != nil {
 			fmt.Fprintln(stderr, err)

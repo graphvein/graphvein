@@ -71,3 +71,8 @@ regenerated (TypeScript and TSX now ABI 15). Module SHA-256: JavaScript
 `454fe6226f8c2c2a6ef0813d49e5c9471a6b419450ddb7f1d47e8f7dc79b01be`
 (1,710,045 B). `javascript-LICENSES.txt`, `typescript-LICENSES.txt` and
 `tsx-LICENSES.txt` retain the MIT grants; the sources are modified MIT works.
+
+A grammar added or changed here needs its external scanner read again
+(`scannerAudits` in `internal/parse/scanner_audit_test.go`) and a run of
+`go test -tags graphveincorpus ./internal/parse -run TestMutatedInputsEnd`
+(ADR 0115).

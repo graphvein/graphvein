@@ -30,6 +30,8 @@ Ingress objects).
 | `orders` `ViaIngress` | SI-G5, SI-16 | linked to catalog's `GET /api/items/{id}`: Ingress `shop`'s Prefix path `/api`, Service `catalog`, its Deployment's image built by Compose from `catalog` |
 | `orders` `IngressImpl` | SI-G4 | unplaced: `pathType: ImplementationSpecific` |
 | `orders` `IngressRewrite` | SI-G4 | unplaced: a controller's `rewrite-target` annotation |
+| `orders` `BehindLogin`, `BehindCheck` | SI-G1 (NG-19), SI-V22 | linked, assuming the request passes the login check of the location |
+| `orders` `CheckChooses` | SI-G4 (NG-14) | unplaced: the login check's answer names the upstream |
 | `worker` `fetch_item` | SI-2, SI-G1 | the Python pass follows the same hop |
 
 The planted value of `GW_TOKEN` (`.env`, used in a header of the Envoy

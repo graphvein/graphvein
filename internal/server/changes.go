@@ -12,6 +12,7 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -19,11 +20,13 @@ import (
 
 	"github.com/graphvein/graphvein/internal/changes"
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/clients"
 	"github.com/graphvein/graphvein/internal/gitref"
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/indexrun"
 	"github.com/graphvein/graphvein/internal/parse"
 	"github.com/graphvein/graphvein/internal/query"
+	"github.com/graphvein/graphvein/internal/routeservice"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -49,13 +52,13 @@ var postPaths = map[string]bool{
 	projectManifestPath:   true,
 	tryItEnvironmentsPath: true, tryItSelectPath: true, tryItAuthPath: true, tryItPreparePath: true, tryItSendPath: true,
 	explorerValuesPath: true, configPath: true,
-	questionsPreviewPath: true, ignorePath: true,
+	questionsPreviewPath: true, ignorePath: true, serviceNamePath: true, serviceAddressPath: true,
 	workspaceCheckPath: true, workspaceAddPath: true, workspaceRemovePath: true,
 	storeCheckPath: true, storeMovePath: true, storeDefaultPath: true, storePortablePath: true,
 }
 
 // getAlso are POST paths that answer GET and HEAD too.
-var getAlso = map[string]bool{indexRunPath: true, changesRefsPath: true, projectManifestPath: true, tryItEnvironmentsPath: true, explorerValuesPath: true, configPath: true}
+var getAlso = map[string]bool{indexRunPath: true, changesRefsPath: true, projectManifestPath: true, tryItEnvironmentsPath: true, explorerValuesPath: true, configPath: true, serviceNamePath: true}
 
 // comparisonCache is how many computed comparisons the server keeps, keyed
 // by base and head, so paging does not recompute (ADR 0056).
@@ -407,6 +410,49 @@ type summaryResponse struct {
 	changesHeader
 	Base    string          `json:"base"`
 	Summary changes.Summary `json:"summary"`
+	// Service is the service= filter and TotalAll the comparison's total
+	// without it; both absent without the filter.
+	Service  string `json:"service,omitempty"`
+	TotalAll *int   `json:"total_all,omitempty"`
+	// Services counts the changes with a side in each service's or
+	// folder's files (a move between two counts for both), while the
+	// repository's routes are split by service; changes without a file are
+	// in WithoutFile and shown under every service.
+	Services    []changedService `json:"services,omitempty"`
+	WithoutFile int              `json:"without_file,omitempty"`
+}
+
+type changedService struct {
+	routeservice.Owner
+	Changes int `json:"changes"`
+}
+
+// changedServices counts cmp's items per owner (ADR 0116).
+func changedServices(m *routeservice.Map, cmp *changes.Comparison) ([]changedService, int) {
+	at, without := map[string]*changedService{}, 0
+	cmp.FilesOf(func(files []string) {
+		if len(files) == 0 {
+			without++
+		}
+		seen := ""
+		for _, f := range files {
+			o := m.Of(f)
+			if o.Key == seen {
+				continue
+			}
+			seen = o.Key
+			if at[o.Key] == nil {
+				at[o.Key] = &changedService{Owner: o}
+			}
+			at[o.Key].Changes++
+		}
+	})
+	out := make([]changedService, 0, len(at))
+	for _, s := range at {
+		out = append(out, *s)
+	}
+	sort.Slice(out, func(i, j int) bool { return routeservice.Less(out[i].Owner, out[j].Owner) })
+	return out, without
 }
 
 func (a *changesAPI) summary(w http.ResponseWriter, r *http.Request) {
@@ -415,7 +461,26 @@ func (a *changesAPI) summary(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return nil, err
 		}
-		return summaryResponse{changesHeader: a.header(ctx, runs), Base: cmp.Base.String(), Summary: cmp.Summary}, nil
+		out := summaryResponse{changesHeader: a.header(ctx, runs), Base: cmp.Base.String(), Summary: cmp.Summary}
+		services, err := readServices(ctx, a.opt)
+		if err != nil {
+			return nil, err
+		}
+		if services.several {
+			out.Services, out.WithoutFile = changedServices(services.m, cmp)
+		}
+		service, _, err := serviceParam(q)
+		if err != nil {
+			return nil, err
+		}
+		keep, err := fileFilter(ctx, a.opt, service)
+		if err != nil {
+			return nil, err
+		}
+		if keep != nil {
+			out.Service, out.TotalAll, out.Summary = service, newPtr(cmp.Summary.Total), cmp.SummaryOf(keep)
+		}
+		return out, nil
 	})
 }
 
@@ -469,6 +534,12 @@ func (a *changesAPI) items(w http.ResponseWriter, r *http.Request) {
 			return nil, err
 		}
 		if f.Raw, err = boolParam(q, "raw"); err != nil {
+			return nil, err
+		}
+		if f.Service, _, err = serviceParam(q); err != nil {
+			return nil, err
+		}
+		if f.File, err = fileFilter(ctx, a.opt, f.Service); err != nil {
 			return nil, err
 		}
 		cursor, _, err := param(q, "cursor")
@@ -534,8 +605,9 @@ type impactResponse struct {
 	Base string `json:"base"`
 	*changes.ImpactResult
 	// Total counts the paths; Paths holds one page of them.
-	Total int     `json:"total"`
-	Next  *string `json:"next_cursor"`
+	Total             int     `json:"total"`
+	Next              *string `json:"next_cursor"`
+	*assumptionPlaces         // of the paths' steps
 }
 
 func (a *changesAPI) impact(w http.ResponseWriter, r *http.Request) {
@@ -577,6 +649,10 @@ func (a *changesAPI) impactAt(w http.ResponseWriter, r *http.Request, project bo
 			limit = changes.DefaultLimit
 		}
 		cursor, _, err := param(q, "cursor")
+		if err != nil {
+			return nil, err
+		}
+		editor, err := editorParam(q)
 		if err != nil {
 			return nil, err
 		}
@@ -625,8 +701,54 @@ func (a *changesAPI) impactAt(w http.ResponseWriter, r *http.Request, project bo
 			next := base64.RawURLEncoding.EncodeToString([]byte(bound + strconv.Itoa(end)))
 			out.Next = &next
 		}
+		if cmp.ChangeSet().Head.Kind == store.SideCurrent {
+			if out.assumptionPlaces, err = a.stepPlaces(ctx, runs, editor, page.Paths, result.Paths); err != nil {
+				return nil, err
+			}
+		}
 		return out, nil
 	})
+}
+
+// stepPlaces builds the editor links of the places the steps' link
+// assumptions rest on. A step read from the base, or from another member
+// of the project, names lines of files this checkout does not show: a place
+// one of them names on any page gets no link.
+func (a *changesAPI) stepPlaces(ctx context.Context, runs []store.Run, editor *editorChoice, page, all []changes.Path) (*assumptionPlaces, error) {
+	var lists [][]clients.LinkAssumption
+	for _, p := range page {
+		for _, s := range p.Steps {
+			if s.FromHead && len(s.LinkAssumptions) > 0 {
+				lists = append(lists, s.LinkAssumptions)
+			}
+		}
+	}
+	if len(lists) == 0 {
+		return nil, nil
+	}
+	hashes, err := a.state.fileHashes(ctx, a.opt, runs)
+	if err != nil {
+		return nil, err
+	}
+	out := linkAssumptionPlaces((&apiHandler{opt: a.opt}).newPresenter(hashes, editor), lists)
+	if out != nil {
+		for _, p := range all {
+			for _, s := range p.Steps {
+				if s.FromHead {
+					continue
+				}
+				for _, x := range s.LinkAssumptions {
+					for _, at := range x.Places {
+						delete(out.PlaceLinks, at)
+					}
+				}
+			}
+		}
+		if len(out.PlaceLinks) == 0 {
+			return nil, nil
+		}
+	}
+	return out, nil
 }
 
 // POST rules shared by the change endpoints: JSON content type, a bounded

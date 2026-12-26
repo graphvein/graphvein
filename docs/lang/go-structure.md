@@ -158,6 +158,94 @@ wrong fact; both are listed in ADR 0068 "Known gaps".
 | GS-I4 | any other path (standard library, third-party module, another in-repo module reached through `replace` or go.work, `C`) | `imports` edge to `external:.#go:<path>` (`ecosystem: go`, `name`: the import path): the file imports a package with this path; nothing about where it lives | - | oracle (a `replace`d in-repo module stays external: under-resolution, not a wrong fact) |
 | GS-I5 | as GS-I1 but the package is refused (see Packages: a go/build error such as several packages, test files included, or cgo in a test file; a constraint that cannot be read; a matched file go/parser rejects or without a package clause; a lone-CR file), or the directory holds `package main` and the importer is in another directory (the go command: "is a program, not an importable package"), or the importer is in the directory and is not an external test file | none: the import goes to D, counted (`undecided_package_import`, or `self_import` for the importer in the directory); the import binds no package name for calls | - | oracle |
 
+## Calls
+
+The calls of a function or method body. These rows state what a stored
+`calls` edge means and when a call gets none; the edges keep the label Best
+effort (`code_calls`, row D of `docs/extract/precision.md`). Each edge goes
+from the enclosing declaration to one declared function or method of the same
+module, or of another module of the repository that every build of the caller
+takes from its folder (see Modules below), with `provenance: fact`, confidence 1 and the call expression as
+evidence. The rows are a closed list ([ADR 0126](../adr/0126-go-calls-on-declared-types.md)): a call, value or type that no
+row names claims nothing and counts among the file's unresolved calls, not in
+`go_structure_unread`. `docs/lang/go-calls-audit.md` lists every other meaning
+the same text can have, with a probe for each.
+
+**The caller** is the declared function or method the call is written in. A
+call in a function literal belongs to the declaration around it: the edge says
+where the call is written, not that it runs when the function runs. A literal
+outside every function (the value of a package variable) has no caller.
+
+**Scopes**: a name means the declaration that Go's lexical scopes give it
+where the call is written (Go specification, "Declarations and scope"), as
+go/parser resolves it. Four places where go/parser differs from Go are
+refused: a variable declared again directly in a clause of a type switch on it,
+the switch's variable named in a clause's list of types, the names a function
+declares after a generic type in one `type ( ... )` group, and the names that
+mean a type parameter of a method's receiver. A type
+declared in a function has no node, and nothing is read through it.
+
+**Packages**: a package-level name means its one declaration among the files
+of the package that can be built with the file the name is written in; two or
+more, or two kinds, are not decided. Test files see the test files of their
+package; for every other file a method that only a test file declares refuses
+the name on that type. An imported package is read as row GS-I1 reads it, a
+dot import when it is the file's only one. A `.go` file of the directory that is
+not read (left out by the scanner, over the size limit, not parsed) may declare
+anything: a method promoted past a type of the package, `new`, `make` and a
+name some build with the caller lacks are then not decided.
+
+**Modules**: a package of another module of the repository is read, for every
+row below, when each `main` package of the repository that holds the calling
+file is built with that module's folder: a `go.work` names both modules, or
+the main module's `go.mod` (or that `go.work`) replaces the module's path by
+the folder. A test file is built by its own module. A module that is only
+required at a version, a calling file no `main` package holds, a `vendor`
+folder beside the main module, and build files that turn the workspace off or
+name another `go.mod` claim nothing: the published version may be built.
+`docs/lang/go-calls-audit.md`, "Modules of one repository", lists the forms.
+The import itself stays an edge to the external package (GS-I3, GS-I4).
+
+**Builds**: every declaration used must be in some build with the file that
+names it (see Build configurations). Where some build holds the caller
+without the called method, no other method or field of the name may exist, and
+no type that is not read may be embedded there. Where some build lacks a
+package-level name, it must not be predeclared, and an import whose name is
+not known must not have it. A file no build selects (`//go:build ignore`) is
+read as one named to the go command, without its constraint.
+
+**The compiler decides the rest**: the rows read code whose build compiles.
+`x.M()` with `x` of type `**T`, say, has no meaning in Go and claims nothing;
+`(*x).M()` does. `*p` of a declared pointer type `type P *T` has the type `T`.
+
+### The type of a value
+
+| row | form | the type it gives | refusal | status |
+|---|---|---|---|---|
+| GS-T1 | a receiver, parameter, result, `var x T` or constant of a written type; `T{}`, `&T{}`, `new(T)`, `make(T)`, `T(x)`, `x.(T)`, the variable of a type switch in a clause with one type; `T` one of `N`, `*N`, `p.N`, `N[...]`, a list, map, channel, function or struct type of those, or an alias of one | that type | a type of another module or a predeclared type; a type parameter; a type declared in a function; `new` or `make` where the package declares the name | `TestGoCallsOracle` |
+| GS-T2 | `x := e`, `var x = e`, `a, b := e, f`, `a, b := f()`, in blocks, `if`, `for`, `switch` and `select` | the type of `e` by these rows; a later `=` changes nothing | the second value of `v, ok := ...`; `e` of a form no row names (an operator, an untyped constant, `append`) | `TestGoCallsOracle` |
+| GS-T3 | `e.f`, any number of levels | the declared type of the field `f`, at the smallest depth (GS-C4) | as GS-C4; a field whose type is a type parameter | `TestGoCallsOracle` |
+| GS-T4 | a package variable or constant, of the package, an import (`p.V`) or the dot import | its written type, or the type of its value | GS-T2's | `TestGoCallsOracle` |
+| GS-T5 | `f()`, `p.F()`, `e.M()`, `f[T]()`, a call of a value of function type or of a function literal | the declared type of the result | a result whose type is a type parameter | `TestGoCallsOracle` |
+| GS-T6 | `e[i]`, `<-e`, and the variables of `for k, v := range e`, for lists, pointers to arrays, maps and channels | the element or key type | `range` over an integer, a string or a function | `TestGoCallsOracle` |
+
+A generic type is read without its type arguments: every instance has the same
+methods. A field or result whose type is a type parameter gives nothing, also
+where the argument is written.
+
+### The call
+
+| row | form | claim | refusal | status |
+|---|---|---|---|---|
+| GS-C1 | `e.M(...)`, `M` declared on the type of `e` (also through an alias as the receiver) | the method `T.M` | `e` without a type by GS-T1 to GS-T6; `T.M` in several files built with the caller; a method expression `T.M(x)`; a variable holding a method or function | `TestGoCallsOracle` |
+| GS-C2 | `F(...)`, `F[T](...)` | the function `F` of the package, or of the dot import | a name the function declares; a variable of function type; a conversion | `TestGoCallsOracle` |
+| GS-C3 | `p.F(...)`, `p` the name of an import of the same module (GS-I1) or of one built from its folder (Modules), `F` exported | the function `F` of the imported package | as GS-C2; an import of a module that is not surely built from a folder of the repository | `TestGoCallsOracle` |
+| GS-C4 | `e.M(...)`, `M` promoted from an embedded type | the method at the smallest depth, when it is the only field or method there | an embedded type that is not read, or a type whose package has a Go file the scanner leaves out, at a smaller depth; a field or a method of an interface at the smallest depth | `TestGoCallsOracle` |
+
+A call through an interface claims nothing: which type stands behind it is
+not in the code that calls. The declared results of its methods are read
+(GS-T5).
+
 ## Default branch D
 
 Claims nothing. Counted per file when the form is in the scope, in one

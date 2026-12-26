@@ -80,6 +80,9 @@ type classRec struct {
 }
 
 type linker struct {
+	// strict makes a column with an unread argument unknown as a whole
+	// (ColumnReader), instead of SA-M10.
+	strict  bool
 	in      Input
 	steps   *models.Steps
 	classes map[classKey]*classRec
@@ -98,6 +101,10 @@ type linker struct {
 	scanning *group
 	// dirFiles lists the retained sources by directory, for the pins.
 	dirFiles map[string][]string
+	// queryAssigned is assignedQuery's index (loads.go), noColumnLibs
+	// what the lock files say of a library (locks.go).
+	queryAssigned map[string]string
+	noColumnLibs  map[string]bool
 	// lineStarts caches each source's line start offsets (forwardRef).
 	lineStarts map[string][]int
 	// conventionKeys are the MetaData bindings ("md:<file>#<name>") a
@@ -112,6 +119,19 @@ type linker struct {
 	eager        map[classKey]*eagerInfo
 	backrefs     map[classKey][]classKey
 	eagerOpenAll bool
+}
+
+// addClasses records the model classes of a file's payload.
+func (l *linker) addClasses(f string) {
+	p := l.in.Python[f].Python
+	if p == nil || p.Models == nil || !p.ModelsValid() {
+		return
+	}
+	for i := range p.Models.Classes {
+		c := &p.Models.Classes[i]
+		k := classKey{f, c.Scope, c.Name}
+		l.classes[k] = &classRec{key: k, file: f, rec: c}
+	}
 }
 
 // Link reads every SQLAlchemy model source of the repository. A failure in
@@ -130,12 +150,7 @@ func Link(in Input) Result {
 	}
 	sort.Strings(files)
 	for _, f := range files {
-		p := in.Python[f].Python
-		for i := range p.Models.Classes {
-			c := &p.Models.Classes[i]
-			k := classKey{f, c.Scope, c.Name}
-			l.classes[k] = &classRec{key: k, file: f, rec: c}
-		}
+		l.addClasses(f)
 	}
 	// Naming conventions set after MetaData() (naming.go), before any
 	// constraint name is read.
@@ -264,6 +279,9 @@ const (
 // group is one metadata: its tables, pins and the settings its owner
 // states.
 type group struct {
+	// queryClass is set when the SQLAlchemy() instance is given its own
+	// query class.
+	queryClass bool
 	key        string
 	file, name string
 	kind       groupKind
@@ -286,7 +304,12 @@ type group struct {
 	// namesUnknown is set when the metadata may generate or rewrite
 	// constraint names (a naming_convention, an unread MetaData).
 	namesUnknown bool
-	tables       []*table
+	// metadata is the MetaData binding the group's base uses ("" for the
+	// one its base makes), convention its naming_convention= text and the
+	// file that writes it (Conventions reads them).
+	metadata                   string
+	convention, conventionFile string
+	tables                     []*table
 }
 
 func (l *linker) newGroup(key, file, name string, kind groupKind) *group {

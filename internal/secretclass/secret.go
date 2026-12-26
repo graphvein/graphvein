@@ -309,52 +309,6 @@ func maskURL(v string) (masked, rule string, ok bool) {
 	return out, rule, true
 }
 
-// MaskURLText masks the secret parts of URL text written in code (a call's
-// URL expression, a literal URL, a path template): the user information
-// of every `scheme://user@` and every path piece after a `/` that is a
-// token (SEC-3) or high-entropy (SEC-4) become {redacted}. Matching never
-// uses a masked piece: a template holding {redacted} is not matched.
-func MaskURLText(text string) string {
-	var b strings.Builder
-	for i := 0; i < len(text); {
-		if strings.HasPrefix(text[i:], "://") {
-			b.WriteString("://")
-			i += 3
-			end := i
-			for end < len(text) && !strings.ContainsRune("/?#\"'` \t\n)", rune(text[end])) {
-				end++
-			}
-			if at := strings.LastIndex(text[i:end], "@"); at >= 0 {
-				b.WriteString(Redacted + "@")
-				i += at + 1
-			}
-			continue
-		}
-		if text[i] == '/' {
-			b.WriteByte('/')
-			i++
-			end := i
-			for end < len(text) && pieceChar(text[end]) {
-				end++
-			}
-			if _, secret := secretSegment(text[i:end]); secret && end > i {
-				b.WriteString(Redacted)
-			} else {
-				b.WriteString(text[i:end])
-			}
-			i = end
-			continue
-		}
-		b.WriteByte(text[i])
-		i++
-	}
-	return b.String()
-}
-
-func pieceChar(c byte) bool {
-	return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '+' || c == '=' || c == '_' || c == '-' || c == '%' || c == '.'
-}
-
 // HasRedacted reports a masked piece in a path or text.
 func HasRedacted(s string) bool { return strings.Contains(s, Redacted) }
 
@@ -643,4 +597,39 @@ func maskedShape(v string) Shape {
 	}
 	s.Path = strings.ReplaceAll(s.Path, redactedSentinel, Redacted)
 	return s
+}
+
+// AddressKey reports a key whose last word names an address (SEC-7's words)
+// and that holds no word of a secret.
+func AddressKey(key string) bool {
+	words := KeyWords(key)
+	return len(words) > 0 && addressWords[words[len(words)-1]] && !SecretLookingKey(key)
+}
+
+// LoopbackHost reports a loopback or unspecified host (`localhost`,
+// `*.localhost`, `127.0.0.0/8`, `0.0.0.0`, `::1`, `::`): the caller's own
+// container, never another service.
+func LoopbackHost(host string) bool {
+	h := strings.ToLower(strings.TrimSuffix(host, "."))
+	if strings.HasPrefix(h, "[") && strings.HasSuffix(h, "]") {
+		h = h[1 : len(h)-1]
+	}
+	if h == "localhost" || strings.HasSuffix(h, ".localhost") {
+		return true
+	}
+	if ip, err := netip.ParseAddr(h); err == nil {
+		ip = ip.Unmap()
+		return ip.IsLoopback() || ip.IsUnspecified()
+	}
+	return false
+}
+
+// machineHosts are the names a container engine gives the machine it runs
+// on: Docker Desktop's and Podman's.
+var machineHosts = map[string]bool{"host.docker.internal": true, "gateway.docker.internal": true, "kubernetes.docker.internal": true, "host.containers.internal": true}
+
+// MachineHost reports a name for the machine a container runs on. Unlike a
+// loopback host, it reaches that machine from inside a container too.
+func MachineHost(host string) bool {
+	return machineHosts[strings.ToLower(strings.TrimSuffix(host, "."))]
 }

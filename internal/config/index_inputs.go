@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"slices"
 	"sort"
+
+	"github.com/graphvein/graphvein/internal/secretclass"
 )
 
 // This file holds the index inputs of graphvein.yaml (ADR 0088, rows
@@ -45,6 +47,9 @@ const (
 // inputs either.
 type IndexInputs struct {
 	values map[string]any
+	// file is WithoutServicesHash of the text read, for the freshness of
+	// graphvein.yaml itself (row ST-51); it is no index input.
+	file string
 }
 
 // IndexInputKeys lists the index input keys in table order: the Settings
@@ -66,7 +71,7 @@ func IndexInputsOf(data []byte) (IndexInputs, error) {
 	if err != nil {
 		return IndexInputs{}, err
 	}
-	in := IndexInputs{values: map[string]any{}}
+	in := IndexInputs{values: map[string]any{}, file: WithoutServicesHash(data)}
 	for _, v := range values {
 		if v.Key.Applies != AppliesNextIndexRun {
 			continue
@@ -100,6 +105,9 @@ func IndexInputsOf(data []byte) (IndexInputs, error) {
 		}
 		if services := canonicalServiceBases(c.Clients.ServiceBases); len(services) > 0 {
 			in.values[ServiceBasesInputKey] = services
+		}
+		if folders := canonicalServiceFolders(c); len(folders) > 0 {
+			in.values[ServiceFoldersKey] = folders
 		}
 		if include := canonicalList(c.DocsInclude); len(include) > 0 {
 			in.values[DocsIncludeInputKey] = include
@@ -182,7 +190,7 @@ func LoadIndexInputs(root string) (Config, IndexInputs, error) {
 // WithShapeDepth records the shape depth a run used when a flag (graphvein
 // index --shape-depth) overrode the file's.
 func (in IndexInputs) WithShapeDepth(depth int) IndexInputs {
-	out := IndexInputs{values: map[string]any{}}
+	out := IndexInputs{values: map[string]any{}, file: in.file}
 	for k, v := range in.values {
 		out.values[k] = v
 	}
@@ -206,6 +214,15 @@ type indexInputsRecord struct {
 	Format int                        `json:"format"`
 	Hash   string                     `json:"hash"`
 	Values map[string]json.RawMessage `json:"values"`
+	File   string                     `json:"file_without_services,omitempty"`
+}
+
+// recordedValue is a setting's value as an index run records it: a
+// credential in a URL is not stored (ADR 0122). A change of nothing but the
+// credential still changes the hash.
+func recordedValue(v any) json.RawMessage {
+	data, _ := json.Marshal(v)
+	return json.RawMessage(secretclass.MaskURLText(string(data)))
 }
 
 // Record is the document an index run stores with its run: the format,
@@ -216,11 +233,26 @@ func (in IndexInputs) Record() string {
 	}
 	values := map[string]json.RawMessage{}
 	for k, v := range in.values {
-		data, _ := json.Marshal(v)
-		values[k] = data
+		values[k] = recordedValue(v)
 	}
-	data, _ := json.Marshal(indexInputsRecord{Format: indexInputsFormat, Hash: in.Hash(), Values: values})
+	data, _ := json.Marshal(indexInputsRecord{Format: indexInputsFormat, Hash: in.Hash(), Values: values, File: in.file})
 	return string(data)
+}
+
+// OnlyServicesChanged reports that root's graphvein.yaml differs from the
+// file the run of record read in nothing but its services section: what an
+// index depends on there is compared as a setting (rows ST-51, ST-52). False without proof: no record of
+// it, or a file that does not parse.
+func OnlyServicesChanged(record, root string) bool {
+	var r indexInputsRecord
+	if record == "" || json.Unmarshal([]byte(record), &r) != nil || r.Format != indexInputsFormat || r.File == "" {
+		return false
+	}
+	data, err := os.ReadFile(filepath.Join(root, File))
+	if os.IsNotExist(err) {
+		data, err = nil, nil
+	}
+	return err == nil && WithoutServicesHash(data) == r.File
 }
 
 // IndexSettings compares the settings an index run recorded with the
@@ -272,7 +304,7 @@ func CompareIndexInputs(record string, current IndexInputs) IndexSettings {
 			out.UnknownKeys = append(out.UnknownKeys, key)
 			continue
 		}
-		now, _ := json.Marshal(current.values[key])
+		now := recordedValue(current.values[key])
 		var compact bytes.Buffer
 		if err := json.Compact(&compact, stored); err != nil || !bytes.Equal(compact.Bytes(), now) {
 			out.ChangedKeys = append(out.ChangedKeys, key)
@@ -285,7 +317,7 @@ func CompareIndexInputs(record string, current IndexInputs) IndexSettings {
 		stored, recorded := r.Values[key]
 		now, declared := current.values[key]
 		if recorded || declared {
-			data, _ := json.Marshal(now)
+			data := recordedValue(now)
 			var compact bytes.Buffer
 			if !recorded || !declared || json.Compact(&compact, stored) != nil || !bytes.Equal(compact.Bytes(), data) {
 				out.ChangedKeys = append(out.ChangedKeys, key)

@@ -316,7 +316,8 @@ export function languageList(families: readonly string[]): string {
 /** EntryNone is how a CLI or MCP transport with no fact record reads
  * (row EF-126): "none found" when every language of the repository that
  * has a family is read, else "none in Go" with the code not read named
- * in the title; never a bare 0. */
+ * in the title; "found, not read" when the code registers some that no
+ * record holds (row EF-129); never a bare 0. */
 export interface EntryNone {
   text: string;
   title: string;
@@ -333,6 +334,13 @@ export function entryNone(s: EntrySummary): EntryNone | null {
   const inferred = empty
     ? ""
     : ` (${String(s.inferred_count)} inferred, holding only under named assumptions)`;
+  if (s.registrations_not_read !== null) {
+    return {
+      text: empty ? "found, not read" : "no fact",
+      title: `${s.registrations_not_read}${inferred}.`,
+      empty: false,
+    };
+  }
   if (s.partial === null) {
     return {
       text: empty ? "none found" : "no fact",

@@ -1,0 +1,11 @@
+const express = require('express');
+const rd = (req, res, next) => { if (req.query.s === 'no') return res.status(401).json({ m: 1 }); next(); };
+const app = express();
+const common = express.Router();
+common.use(rd);
+common.get('/c/other1', (req, res) => { res.json({ h: 1 }); });
+app.use('/', common);
+const r2 = express.Router();
+r2.get('/c/sibrd', (req, res) => { res.json({ h: 1 }); });
+app.use('/', r2);
+module.exports = app;

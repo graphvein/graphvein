@@ -19,11 +19,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "state": "fresh"
         },
@@ -111,15 +111,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -205,15 +205,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -228,8 +228,9 @@
         "repository": "entry",
         "request": {
           "cursor": "",
+          "detail": "compact",
           "file": "",
-          "limit": 50,
+          "limit": 1,
           "scope": "production",
           "status": "",
           "transport": "mcp"
@@ -292,7 +293,7 @@
         "listChanged": true
       }
     },
-    "instructions": "Graphvein answers questions about this codebase from a stored index: routes and their handlers, the callers of a route or function, what a change or a node reaches, tables and the code that reads or writes them, and unresolved calls. Every answer carries the index freshness, its labels, unknowns, assumptions and the caps that bound it (an empty result with a bound cap means unknown beyond the cap, not none). Absence of a result is never proof of absence. For such questions about this repository, search for and use Graphvein's tools before reading files. Answers come in layers, each with its own selector; a fact answer names in omitted what another layer holds.\n- Facts: the default; a step that is not a fact says \"may\" and names what it rests on.\n- Inferred CLI commands and MCP tools, and inferred details of fact ones: endpoints with tier=inferred or tier=all; each names its assumptions and evidence band. Verify one with source.",
+    "instructions": "Graphvein answers questions about this codebase from a stored index: routes and their handlers, callers, what a change reaches, tables and the code that uses them, unresolved calls. Search for and use its tools before reading files. Start with names and links; a target is a name, an identity, 'METHOD /path', a file or file:line. Use search_text for settings, topics, SQL and messages, and to check that a list is complete: its matches are text, not facts. Every answer states its freshness, unknowns, assumptions and caps. An empty result never proves absence. Answers come in layers, each with its own selector; a fact answer names in omitted what another layer holds.\n- Facts: the default; a step that is not a fact says \"may\" and names what it rests on.\n- Inferred CLI commands and MCP tools, and inferred details of fact ones: endpoints with tier=inferred or tier=all; each names its assumptions and evidence band. Verify one with source.",
     "protocolVersion": "2025-06-18",
     "serverInfo": {
       "name": "graphvein",
@@ -642,7 +643,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead'. CLI commands and MCP tools come in tiers: fact (default) holds by the code alone, inferred only under named assumptions, each naming what to verify (assumption texts, evidence band); a fact answer counts what it leaves out in omitted.",
+      "description": "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead': the row's uncalled verdict says whether calls that could not be followed may reach it (filter: uncalled). CLI commands and MCP tools come in tiers: fact (default) holds by the code alone, inferred only under named assumptions, each naming what to verify (assumption texts, evidence band); a fact answer counts what it leaves out in omitted.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -674,12 +675,20 @@
             "description": "production (default; documentation examples left out and counted), with_documentation (production with them), test, documentation (only them) or all",
             "type": "string"
           },
+          "service": {
+            "description": "keep the rows of one service of a repository of several (the summary's services lists the keys); folder:* keeps the rows whose service is not known",
+            "type": "string"
+          },
           "tier": {
             "description": "cli and mcp only: fact (default: records that hold by the audited forms alone), inferred (records that hold only under the named assumptions, each with its assumption texts) or all (both, each row marked)",
             "type": "string"
           },
           "transport": {
             "description": "http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
+            "type": "string"
+          },
+          "uncalled": {
+            "description": "http only: keep the routes without a linked caller: any, or one verdict: possible_callers (calls that could not be followed may reach it), clients_not_read, address_not_known, not_checked, no_caller (none among the client calls Graphvein reads; no verdict proves that nothing calls the route)",
             "type": "string"
           }
         },
@@ -721,7 +730,7 @@
             "type": "string"
           },
           "file": {
-            "description": "exact repository-relative file",
+            "description": "only nodes in this repository-relative file; a folder ending in / keeps everything below it",
             "type": "string"
           },
           "kind": {
@@ -896,8 +905,12 @@
             "description": "next_cursor of a previous page",
             "type": "string"
           },
+          "detail": {
+            "description": "compact (default: a short line per component and link) or full (every field of the architecture, schema and precision views)",
+            "type": "string"
+          },
           "limit": {
-            "description": "components per page (default 50, at most 500)",
+            "description": "components per page (default: as many as fit a short answer, at most 50; at most 500)",
             "type": "integer"
           },
           "repository": {
@@ -938,6 +951,79 @@
         "type": "object"
       },
       "title": "Repository overview"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Which lines hold this text? For what has no stored name (settings, topics, SQL, messages, comments) and to check that a list from another tool is complete. A text or regular expression in the indexed files, each match with file, line and the stored function or route around it, whose id the other tools take. A text match is not a fact about the code. Credentials are shown as * and never found.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "case_sensitive": {
+            "description": "tell upper and lower case apart (default: no)",
+            "type": "boolean"
+          },
+          "context": {
+            "description": "lines shown before and after each match (default 0, at most 5)",
+            "type": "integer"
+          },
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "matching lines per page (default 30, at most 500)",
+            "type": "integer"
+          },
+          "path": {
+            "description": "search only this file or folder, or the files a pattern matches: *.sql, web/**/*.ts",
+            "type": "string"
+          },
+          "regexp": {
+            "description": "read text as a regular expression (Go syntax, one line at a time; no look-around)",
+            "type": "boolean"
+          },
+          "repository": {
+            "description": "project mode: search only this member (default: every member)",
+            "type": "string"
+          },
+          "scope": {
+            "description": "production (default), test, documentation, generated (lock files, minified and generated code) or all; what a scope leaves out is counted",
+            "type": "string"
+          },
+          "text": {
+            "description": "the text to find on one line, for example a setting, a topic, an error message or a piece of SQL; an expression with regexp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "name": "search_text",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Search the text of the files"
     },
     {
       "annotations": {
@@ -1171,12 +1257,16 @@
             "description": "next_cursor of a previous page",
             "type": "string"
           },
+          "detail": {
+            "description": "compact (default: a short line per call and endpoint) or full (every stored fact)",
+            "type": "string"
+          },
           "file": {
             "description": "keep only the calls in this repository-relative file, and the endpoints without a stored caller declared in it; a folder ending in / keeps everything below it",
             "type": "string"
           },
           "limit": {
-            "description": "entries per page (default 50, at most 500)",
+            "description": "entries per page (default: as many as fit a short answer, at most 50; at most 500)",
             "type": "integer"
           },
           "repository": {

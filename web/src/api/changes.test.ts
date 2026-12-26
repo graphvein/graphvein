@@ -53,7 +53,11 @@ describe("change guards on the goldens", () => {
     const age = impactOf("previous-rev1-rev2", "column:models/app/models.py#Hero.age");
     const step = age?.paths.find((p) => p.node.endsWith("#hero_by_id"))?.steps[0];
     expect(step?.access).toMatchObject({ verification: "mapped", verification_wording: "mapped, not verified", assumes: ["TA-V3c"], column_use: "not_extracted" });
-    expect(age?.table_uses[0]?.may_also_be_used_by[0]?.owner).toBe("function:models/app/queries.py#largest_team");
+    // An entity a function argument names is read too (implicit FROM).
+    expect(age?.paths.find((p) => p.node.endsWith("#largest_team"))?.steps[0]?.kind).toBe("reads_table");
+    expect(age?.table_uses[0]?.may_also_be_used_by).toEqual([]);
+    const tag = impactOf("prisma-unbound", "column:prisma/schema.prisma#Tag.label");
+    expect(tag?.table_uses[0]?.may_also_be_used_by[0]).toMatchObject({ owner: "function:src/raw.ts#rawRefusals", provenance: "inferred" });
   });
 
   it("rejects a summary without its groups", () => {

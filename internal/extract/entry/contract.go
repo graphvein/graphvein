@@ -20,7 +20,7 @@ type Table struct {
 }
 
 // Foundation is the index side of docs/contract/claims/entry-points.md:
-// the rows the builders tag (EF-1..EF-11, the tier rows EF-13..EF-17) and
+// the rows the builders tag (EF-1..EF-11, the tier rows EF-13..EF-18, the command limit EF-20) and
 // the default EF-D. The
 // manifest targets (EF-12) are internal/extract/packages' and the server
 // and web rows are internal/server's and web/'s.
@@ -28,7 +28,7 @@ var Foundation = Table{
 	Name:    "foundation",
 	Doc:     "docs/contract/claims/entry-points.md",
 	Section: "### Index rows",
-	Rows:    []string{"EF-1", "EF-2", "EF-3", "EF-4", "EF-5", "EF-6", "EF-7", "EF-8", "EF-9", "EF-10", "EF-11", "EF-13", "EF-14", "EF-15", "EF-16", "EF-17", "EF-18", "EF-D"},
+	Rows:    []string{"EF-1", "EF-2", "EF-3", "EF-4", "EF-5", "EF-6", "EF-7", "EF-8", "EF-9", "EF-10", "EF-11", "EF-13", "EF-14", "EF-15", "EF-16", "EF-17", "EF-18", "EF-19", "EF-20", "EF-D"},
 }
 
 // Tables lists the foundation table and each family's table.

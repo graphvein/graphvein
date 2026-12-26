@@ -112,7 +112,7 @@ instance.
 
 ## Revision 2 (T127, 2026-12-20)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 The Known gaps left "registrations on parameter receivers" open, and a
 registration whose receiver no row reads was dropped without a trace
@@ -142,7 +142,7 @@ routes (T127)"):
 
 ## Note (T125, 2026-12-20)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 A helper that registers on its parameter and then rebinds it, and a
 module that rebinds a receiver name after registering on it, kept the

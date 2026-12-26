@@ -339,7 +339,7 @@ func TestReadRows(t *testing.T) {
 		}
 		cells := strings.Split(strings.Trim(line, "|"), "|")
 		id := strings.TrimSpace(cells[0])
-		if strings.HasPrefix(id, "CE-") || strings.HasPrefix(id, "KS-") || strings.HasPrefix(id, "SI-") || strings.HasPrefix(id, "LP-") {
+		if strings.HasPrefix(id, "CE-") || strings.HasPrefix(id, "KS-") || strings.HasPrefix(id, "SI-") || strings.HasPrefix(id, "LP-") || strings.HasPrefix(id, "NG-S") || strings.HasPrefix(id, "EP-") {
 			doc = append(doc, id)
 		}
 	}

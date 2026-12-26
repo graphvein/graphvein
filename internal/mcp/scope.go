@@ -134,9 +134,6 @@ func (w *walkScope) classifyNode(ctx context.Context, repository string, n contr
 	return nil
 }
 
-// docEvidenceKinds are the stored node kinds row DS-P reads.
-var docEvidenceKinds = []string{"compose_identity", "image_build", "service_listener", "route"}
-
 // docEvidence reads a repository's production evidence (row DS-P) once:
 // a node in a documentation folder that the index holds a production
 // service or server for is not a documentation example, the same rule
@@ -146,7 +143,7 @@ func (w *walkScope) docEvidence(ctx context.Context, repository string) (testsco
 		return *e, nil
 	}
 	var nodes []contract.Node
-	for _, kind := range docEvidenceKinds {
+	for _, kind := range server.DocEvidenceKinds {
 		got, err := w.s.opt.Store.Nodes(ctx, w.storeRepository(repository), store.Query{Kind: kind})
 		if err != nil {
 			return testscope.DocEvidence{}, fmt.Errorf("reading the %s nodes of %s for the documentation scope: %w", kind, w.storeRepository(repository), err)

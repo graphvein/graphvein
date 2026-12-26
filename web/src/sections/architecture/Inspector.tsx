@@ -11,7 +11,7 @@
 // "Open in Flow tab") renders in the `chain` slot above the evidence.
 
 import { LinkTierChip } from "@/components/precision/ProvChip";
-import { LinkAssumptions } from "@/components/LinkAssumptions";
+import { LinkAssumptionLine, LinkAssumptionMark, ProjectAssumptionLine } from "@/components/LinkAssumptions";
 import { ArrowLeftRight, ArrowRight, ChevronDown, ChevronRight, Maximize2, Minimize2, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -28,6 +28,7 @@ import { presentIde } from "@/lib/ide";
 import { shownRoutePath } from "@/lib/routePath";
 import { confidenceNumber, label } from "@/lib/labels";
 import { cn } from "@/lib/utils";
+import { counted } from "@/lib/words";
 import { wrapperTitle } from "@/sections/architecture/countWords";
 import { KindTextPlain, inferredOnly, mainKind } from "@/sections/architecture/kindText";
 import { CellLine, FAMILY_TEXT, Glyph, Strip } from "@/sections/architecture/Glyph";
@@ -166,8 +167,8 @@ function lookup(details: DetailState[], identity: string): PresentedNode | null 
 
 const MEMBERS_SHOWN = 40;
 
-/** fullPath is a route's first stored path template (the full path with
- * its prefixes), or null when the node stores none. */
+/** fullPath is the path the views show for a route (chosenPath: a
+ * production path before a test's), or null when the node stores none. */
 export function fullPath(n: PresentedNode): string | null {
   // A path whose prefix the code does not fix keeps its "…" (T033 UP-33).
   return shownRoutePath(n.attributes);
@@ -189,19 +190,22 @@ function Evidence({ link, details }: { link: Link; details: DetailState[] }) {
   }
   const loading = details.some((d) => d.kind === "loading");
   return (
+    <>
+    <LinkAssumptionLine lists={link.members.map((m) => m.assumptions)} className="mb-1" />
     <ul className="grid gap-1" data-testid="evidence">
       {link.members.slice(0, MEMBERS_SHOWN).map((m) => (
         <MemberRow key={`${m.source}>${m.target}`} m={m} source={lookup(details, m.source)} target={lookup(details, m.target)} loading={loading} />
       ))}
       {link.members.length > MEMBERS_SHOWN && <li className="text-xs text-muted-foreground">+ {link.members.length - MEMBERS_SHOWN} more · all in the Links tab</li>}
     </ul>
+    </>
   );
 }
 
 function MemberRow({ m, source, target, loading }: { m: LinkMember; source: PresentedNode | null; target: PresentedNode | null; loading: boolean }) {
   const where = source !== null ? `${source.file.split("/").pop() ?? source.file}${source.span !== null ? `:${String(source.span.start_line)}` : ""}` : identityFile(m.source).split("/").pop();
   return (
-    <li className="grid grid-cols-[1fr_auto] items-start gap-x-2 rounded-md bg-muted/50 px-2 py-1 text-[12.5px]">
+    <li className="group/mrow grid grid-cols-[1fr_auto] items-start gap-x-2 rounded-md bg-muted/50 px-2 py-1 text-[12.5px]">
       <span className="min-w-0">
         <span className="block truncate font-mono" title={shortName(m.source)}>
           {source?.qualified_name.replace(/\.(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) .*$/, "") ?? shortName(m.source)}
@@ -214,9 +218,11 @@ function MemberRow({ m, source, target, loading }: { m: LinkMember; source: Pres
           <LinkTierChip tier={m.tier} size="sm" />
           {m.auth !== null && <> · {m.auth}</>}
         </span>
-        <LinkAssumptions list={m.assumptions} className="block" />
       </span>
+      <span className="inline-flex items-center gap-0.5">
+      <LinkAssumptionMark list={m.assumptions} />
       {source !== null ? <IdeLinkButton ide={source.ide} place={source.identity} compact /> : loading ? <Skeleton className="h-5 w-6" /> : null}
+      </span>
     </li>
   );
 }
@@ -270,12 +276,7 @@ function LinkSummary({ data, edge, details, chain }: { data: ArchitectureRespons
           {l.repository !== null && (
             <Kv k="Across repositories">
               <span className="block">stored project links to {l.repository}, linked across repositories (never a fact of one repository)</span>
-              {l.assumptions.map((a) => (
-                <span key={a} className="block text-xs text-muted-foreground">
-                  assumption: {a}
-                </span>
-              ))}
-              {l.assumes.length > 0 && <span className="block text-xs text-muted-foreground">also assumes {l.assumes.join(", ")}</span>}
+              <ProjectAssumptionLine texts={l.assumptions} />
               {l.stale_reasons.length > 0 && <span className="block text-xs text-dynamic">stale: {l.stale_reasons.join("; ")}</span>}
             </Kv>
           )}
@@ -327,8 +328,8 @@ function ComponentView({ data, c, model, detail, expanded, onSelectEdge, onExpan
             {m.unread !== null && <span className="block text-xs text-dynamic">not read: {m.unread}</span>}
           </Kv>
         ))}
-        {c.state === "unassigned" && <p className="text-xs text-muted-foreground">Files under no manifest Graphvein reads (the root component).</p>}
-        {c.reason !== null && <p className="text-xs text-muted-foreground">{c.reason}</p>}
+        {c.state === "unassigned" && c.reason === null && <p className="text-xs text-muted-foreground">Files under no manifest Graphvein reads (the root component).</p>}
+        {c.reason !== null && <p className="text-xs text-muted-foreground first-letter:uppercase">{c.reason}</p>}
         <Kv k="Kinds">
           {c.kinds.map((kind) => (
             <KindTextPlain key={kind} c={c} kind={kind} />
@@ -492,6 +493,15 @@ function StubPackages({ text, detail }: { text: { text: string; title: string };
 /** NotProvenList lists Not proven entries in the applied label style:
  * compose services mapped to no component in one collapsed group, an
  * entry of a hidden component with where it comes from (notProven.ts). */
+/** uniqueName is a component's name, with its folder when another has the
+ * same name. */
+function uniqueName(data: ArchitectureResponse, id: string): string {
+  const c = data.components.find((x) => x.id === id);
+  if (c === undefined) return id;
+  const folder = c.directory === "." ? "./" : `${c.directory}/`;
+  return data.components.some((x) => x.id !== id && x.name === c.name) ? `${c.name} (${folder})` : c.name;
+}
+
 export function NotProvenList({ data, items, show }: { data: ArchitectureResponse; items: readonly NotProven[]; show?: ShowOptions | undefined }) {
   const style = useLabelStyle();
   const arranged = arrangeNotProven(data, items, show);
@@ -501,10 +511,12 @@ export function NotProvenList({ data, items, show }: { data: ArchitectureRespons
         if (it.type === "deploy") return <DeployGroup key={`deploy:${String(i)}`} item={it} />;
         const n = it.entry;
         const l = n.kind === "may_also_use" && it.card !== null && n.database !== null ? label(style, "mayAlsoUse", { database: n.database, card: it.card, component: n.component !== null ? (data.components.find((c) => c.id === n.component)?.name ?? n.component) : null, count: n.count ?? 0, row: n.row }) : label(style, "notProven", { text: n.text, row: n.row });
+        // Whose calls they are: without the name two entries read the same.
+        const unlinked = n.kind === "calls_not_linked" && n.component !== null && n.count !== null ? `${uniqueName(data, n.component)}: ${counted(n.count, n.row === "CE2" ? { one: "Tauri call", many: "Tauri calls" } : { one: "HTTP call", many: "HTTP calls" })} not linked to a ${n.row === "CE2" ? "command" : "route"}` : null;
         const src = it.hidden !== null ? label(style, "hiddenSource", it.hidden) : null;
         return (
           <li key={`${n.kind}:${n.component ?? ""}:${String(i)}`} className="rounded-md border border-dashed px-2.5 py-1.5 text-[12.5px]" title={l.title} data-kind={n.kind}>
-            {l.text}
+            {unlinked ?? l.text}
             {src !== null && (
               <span className="block text-xs text-muted-foreground" title={src.title} data-testid="hidden-source">
                 {src.text}
@@ -577,6 +589,27 @@ function DeployGroup({ item }: { item: Extract<NotProvenItem, { type: "deploy" }
   );
 }
 
+/** NotProvenSection is the list of what is not proven: closed at rest,
+ * its heading says how many there are. */
+export function NotProvenSection({ title, count, className, children }: { title: string; count: number; className?: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section className={cn("grid gap-1.5", className)} data-testid="not-proven-section">
+      <h3 className="text-[11.5px] font-semibold tracking-wide text-muted-foreground uppercase">
+        {count === 0 ? (
+          `${title} · 0`
+        ) : (
+          <button type="button" aria-expanded={open} className="flex w-full items-center gap-1.5 rounded-md text-left uppercase outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring" onClick={() => { setOpen((o) => !o); }}>
+            <ChevronRight aria-hidden="true" className={cn("size-3.5 flex-none transition-transform", open && "rotate-90")} />
+            {title} · {formatCount(count)}
+          </button>
+        )}
+      </h3>
+      {open && children}
+    </section>
+  );
+}
+
 function nodeTitle(data: ArchitectureResponse, n: MapNode): string {
   switch (n.type) {
     case "component":
@@ -591,6 +624,10 @@ function nodeTitle(data: ArchitectureResponse, n: MapNode): string {
       return databaseTitle(n.database);
     case "external":
       return n.system.host;
+    case "extblock":
+      return `External systems · ${String(n.members.length)}`;
+    case "loose":
+      return n.title;
     case "repository":
       return n.member.name;
     case "container":
@@ -641,12 +678,13 @@ function ItemView({ node, links }: { node: PresentedNode; links: readonly Link[]
       )}
       {targets.length > 0 && (
         <Section title="Linked to">
+          <LinkAssumptionLine lists={targets.map((m) => m.assumptions)} className="mb-1" />
           <ul className="grid gap-1">
             {targets.map((m) => (
-              <li key={m.target} className="truncate font-mono text-[12px]" title={m.target}>
+              <li key={m.target} className="group/mrow truncate font-mono text-[12px]" title={m.target}>
                 {m.method ?? ""} {m.full_path ?? m.prefix_path ?? m.path ?? shortName(m.target)} <LinkTierChip tier={m.tier} size="sm" className="font-sans" />
+                <LinkAssumptionMark list={m.assumptions} />
                 {m.auth !== null && <span className="block font-sans text-xs text-muted-foreground">{m.auth}</span>}
-                <LinkAssumptions list={m.assumptions} className="block font-sans" />
               </li>
             ))}
           </ul>
@@ -751,13 +789,11 @@ function NodeInspector(p: InspectorProps & { n: Extract<MapNode, { type: "compon
           ))}
           <p className="text-xs text-muted-foreground">Every link here is a stored project link of the last link pass ({data.project?.linkPass.state ?? "none"}). Its components are in that repository's own overview.</p>
         </Section>
-        <Section title="Assumption">
-          {n.assumptions.map((a) => (
-            <p key={a} className="text-[13px]">
-              {a}
-            </p>
-          ))}
-        </Section>
+        {n.assumptions.length > 0 && (
+          <Section title={n.assumptions.length === 1 ? "Assumption" : "Assumptions"}>
+            <ProjectAssumptionLine texts={n.assumptions} />
+          </Section>
+        )}
       </div>
     );
   }
@@ -973,10 +1009,11 @@ function ProjectOverview({ p }: { p: ArchProject }) {
         {out === 0 && ops === 0 && into.length === 0 && documentedBy.length === 0 && <p>No stored project link starts or ends in this repository.</p>}
       </div>
       <p className="text-xs text-muted-foreground">
-        Stored project links (link pass {p.linkPass.state}), each with its assumption: {p.assumptions.join("; ") || "none stated"}.
+        Stored project links (link pass {p.linkPass.state}).
         {out > 0 && ` This repository alone counts ${formatCount(alone)} calls of those components as not linked.`}
         {ops > 0 && ` Alone it lists ${formatCount(noRoute)} operations as documented, no route.`}
       </p>
+      <ProjectAssumptionLine texts={p.assumptions} />
     </Section>
   );
 }
@@ -1017,9 +1054,9 @@ function Overview({ data, model, show, onClose }: { data: ArchitectureResponse; 
           <p className="text-xs text-muted-foreground">Select a library or a card to mark its neighbours on their chips: ↑ uses the selection, ↓ used by it, with the stored counts.</p>
         </Section>
       )}
-      <Section title={`Not proven in this repository · ${String(count)}`}>
-        {data.not_proven.length > 0 ? <NotProvenList data={data} items={data.not_proven} show={show} /> : <p className="text-xs text-muted-foreground">The answer lists no entry.</p>}
-      </Section>
+      <NotProvenSection title="Not proven in this repository" count={count} className="border-t px-4 py-3">
+        <NotProvenList data={data} items={data.not_proven} show={show} />
+      </NotProvenSection>
       {notDrawn.length > 0 && (
         <Section title="Counted, not drawn">
           {notDrawn.map(([k, n]) => (

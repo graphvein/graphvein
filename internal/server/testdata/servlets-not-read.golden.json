@@ -1,0 +1,108 @@
+{
+  "all": {
+    "complete": true,
+    "frameworks": [
+      {
+        "area": "http_routes",
+        "evidence": "code",
+        "file_count": 2,
+        "files": [
+          "mapped/src/main/webapp/WEB-INF/views/list.jspx",
+          "mapped/src/main/webapp/index.jsp"
+        ],
+        "folders": [
+          "mapped/src/main/webapp",
+          "mapped/src/main/webapp/WEB-INF/views"
+        ],
+        "framework": "JSP pages",
+        "manifest_count": 0,
+        "manifests": [],
+        "packages": [
+          ".jsp",
+          ".jspx"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "evidence": "code",
+        "file_count": 5,
+        "files": [
+          "annotated/src/main/java/com/example/annotated/OrderServlet.java",
+          "annotated/src/main/java/com/example/annotated/ReportServlet.java",
+          "annotated/src/test/java/com/example/annotated/TestServlet.java",
+          "mapped/src/main/java/com/example/mapped/LegacyServlet.java",
+          "mapped/src/main/java/com/example/mapped/LibraryServlet.java"
+        ],
+        "folders": [
+          "annotated/src/main/java/com/example/annotated",
+          "annotated/src/test/java/com/example/annotated",
+          "mapped/src/main/java/com/example/mapped"
+        ],
+        "framework": "Servlets",
+        "manifest_count": 0,
+        "manifests": [],
+        "packages": [
+          "@jakarta.servlet.annotation.WebServlet",
+          "jakarta.servlet.http.HttpServlet",
+          "javax.servlet.http.HttpServlet",
+          "web.xml servlet-mapping"
+        ]
+      }
+    ],
+    "known": true,
+    "read_in_part": [],
+    "reason": null
+  },
+  "production": {
+    "complete": true,
+    "frameworks": [
+      {
+        "area": "http_routes",
+        "evidence": "code",
+        "file_count": 2,
+        "files": [
+          "mapped/src/main/webapp/WEB-INF/views/list.jspx",
+          "mapped/src/main/webapp/index.jsp"
+        ],
+        "folders": [
+          "mapped/src/main/webapp",
+          "mapped/src/main/webapp/WEB-INF/views"
+        ],
+        "framework": "JSP pages",
+        "manifest_count": 0,
+        "manifests": [],
+        "packages": [
+          ".jsp",
+          ".jspx"
+        ]
+      },
+      {
+        "area": "http_routes",
+        "evidence": "code",
+        "file_count": 4,
+        "files": [
+          "annotated/src/main/java/com/example/annotated/OrderServlet.java",
+          "annotated/src/main/java/com/example/annotated/ReportServlet.java",
+          "mapped/src/main/java/com/example/mapped/LegacyServlet.java",
+          "mapped/src/main/java/com/example/mapped/LibraryServlet.java"
+        ],
+        "folders": [
+          "annotated/src/main/java/com/example/annotated",
+          "mapped/src/main/java/com/example/mapped"
+        ],
+        "framework": "Servlets",
+        "manifest_count": 0,
+        "manifests": [],
+        "packages": [
+          "@jakarta.servlet.annotation.WebServlet",
+          "jakarta.servlet.http.HttpServlet",
+          "javax.servlet.http.HttpServlet",
+          "web.xml servlet-mapping"
+        ]
+      }
+    ],
+    "known": true,
+    "read_in_part": [],
+    "reason": null
+  }
+}

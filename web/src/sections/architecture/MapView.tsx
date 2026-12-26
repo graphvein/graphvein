@@ -11,26 +11,24 @@
 import "@xyflow/react/dist/style.css";
 import "@/sections/api/flow/flow.css";
 
-import { MiniMap, ReactFlow, ReactFlowProvider, useReactFlow, type Node } from "@xyflow/react";
-import type { ElkNode } from "elkjs/lib/elk-api";
+import { getViewportForBounds, MiniMap, ReactFlow, ReactFlowProvider, useReactFlow, useReactFlowStoreApi, useViewportStore, type Node } from "@xyflow/react";
 import { Maximize, Minus, Plus, TriangleAlert } from "lucide-react";
-import { useEffect, useEffectEvent, useMemo, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLabelStyle } from "@/hooks/useLabels";
 import { label } from "@/lib/labels";
 import { pageElk } from "@/sections/api/flow/elk";
 import { MapCard, type CardNode } from "@/sections/architecture/Cards";
+import { chooseLayout, mapBounds, type LayoutRunner, type View } from "@/sections/architecture/chooseLayout";
+import { MIN_TEXT_PX } from "@/sections/architecture/large";
 import { MapContext, type MapActions } from "@/sections/architecture/context";
 import { Legend } from "@/sections/architecture/Legend";
-import { elkGraph, readLayout, type Placed } from "@/sections/architecture/layout";
+import { elkGraph, type Placed } from "@/sections/architecture/layout";
 import { MapLine, RAISED_LINE_Z, chainLineText, type LineEdge } from "@/sections/architecture/Line";
 import { MINIMAP_CARDS, type MapEdge, type MapModel } from "@/sections/architecture/model";
 
-/** The part of the layout client the map uses; tests pass their own. */
-export interface LayoutRunner {
-  layout(graph: ElkNode): Promise<ElkNode>;
-}
+export type { LayoutRunner } from "@/sections/architecture/chooseLayout";
 
 export interface MapViewProps {
   model: MapModel;
@@ -40,26 +38,32 @@ export interface MapViewProps {
   elk?: LayoutRunner | undefined;
   /** Reports each layout's time in ms (the ELK timing gate). */
   onLayout?: ((ms: number) => void) | undefined;
+  /** The closed libraries band's line, beside the legend. */
+  libraries?: ReactNode;
 }
 
 const nodeTypes = { card: MapCard };
 const FIT_PADDING = { top: "52px", left: "24px", right: "24px", bottom: "56px" } as const;
+/** The room FIT_PADDING takes. */
+const PADDING = { width: 48, height: 108 };
 const edgeTypes = { line: MapLine };
 
 type LayoutState = { kind: "loading" } | { kind: "ok"; placed: Placed; key: string } | { kind: "failed"; error: string; key: string };
 
-function useMapLayout(model: MapModel, expandedRows: number | null, runner: LayoutRunner, onLayout: ((ms: number) => void) | undefined) {
+function useMapLayout(model: MapModel, expandedRows: number | null, runner: LayoutRunner, onLayout: ((ms: number) => void) | undefined, canvas: RefObject<HTMLDivElement | null>) {
   const style = useLabelStyle();
   const familyText = (f: string) => label(style, "linkFamily", { family: f, row: "" }).text;
   const chainText = (e: MapEdge) => chainLineText(style, e).text;
   const graph = elkGraph(model, expandedRows, familyText);
-  const key = JSON.stringify([graph, model.edges.filter((e) => e.type === "chain").map(chainText), model.nodes.filter((n) => n.type === "member" || n.type === "fold").map((n) => n.id)]);
+  const key = JSON.stringify([graph, model.edges.filter((e) => e.type === "chain").map(chainText), model.nodes.filter((n) => n.type === "member" || n.type === "fold" || n.type === "loose" || n.type === "band" || n.type === "library").map((n) => n.id)]);
   const [state, setState] = useState<LayoutState>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
   const run = useEffectEvent(async () => {
     const t0 = performance.now();
-    const out = await runner.layout(graph);
-    const placed = readLayout(model, out, chainText);
+    // Without a size (a test's document) the view of a 1440 x 900 window.
+    const box = canvas.current;
+    const view: View = box === null || box.clientWidth === 0 || box.clientHeight === 0 ? { width: 780, height: 687 } : { width: box.clientWidth - PADDING.width, height: box.clientHeight - PADDING.height };
+    const placed = await chooseLayout(model, runner, view, expandedRows, familyText, chainText);
     onLayout?.(performance.now() - t0);
     return placed;
   });
@@ -89,6 +93,8 @@ function useMapLayout(model: MapModel, expandedRows: number | null, runner: Layo
   };
 }
 
+const MIN_ZOOM = 0.2;
+
 function Canvas({ model, actions, placed }: { model: MapModel; actions: MapActions; placed: Placed }) {
   const rf = useReactFlow<CardNode, LineEdge>();
   const nodes = useMemo(
@@ -98,8 +104,8 @@ function Canvas({ model, actions, placed }: { model: MapModel; actions: MapActio
         if (b === undefined) return [];
         // An opened card lies under its chain lines, its members above them;
         // the band lies under its lines, its chips above them.
-        const zIndex = n.type === "member" || n.type === "fold" || n.type === "library" || n.type === "more" ? 2 : 0;
-        return [{ id: n.id, type: "card" as const, position: { x: b.x, y: b.y }, width: b.width, height: b.height, data: { node: n, width: b.width, height: b.height, bandRows: n.type === "band" ? placed.bandRows : null }, draggable: false, selectable: false, zIndex }];
+        const zIndex = n.type === "member" || n.type === "fold" || n.type === "library" || n.type === "more" || (n.type === "external" && n.block !== undefined) ? 2 : 0;
+        return [{ id: n.id, type: "card" as const, position: { x: b.x, y: b.y }, width: b.width, height: b.height, data: { node: n, width: b.width, height: b.height, bandRows: n.type === "band" ? placed.bandRows : null, text: placed.text }, draggable: false, selectable: false, zIndex }];
       }),
     [model, placed],
   );
@@ -108,15 +114,28 @@ function Canvas({ model, actions, placed }: { model: MapModel; actions: MapActio
       model.edges.flatMap((e) => {
         const r = placed.routes.get(e.id);
         if (r === undefined) return [];
-        return [{ id: e.id, source: e.source, target: e.target, type: "line" as const, data: { edge: e, points: r.points, chip: r.chip }, selectable: false, zIndex: e.type === "chain" || e.type === "fold" || e.band !== undefined ? RAISED_LINE_Z : 0 }];
+        return [{ id: e.id, source: e.source, target: e.target, type: "line" as const, data: { edge: e, points: r.points, chip: r.chip, text: placed.text }, selectable: false, zIndex: e.type === "chain" || e.type === "fold" || e.band !== undefined ? RAISED_LINE_Z : 0 }];
       }),
     [model, placed],
   );
   // The whole map fits between the Hidden note and the legend (T067: the
   // band's text sizes of the design record assume this room).
-  const fit = () => {
-    void rf.fitView({ padding: FIT_PADDING, maxZoom: 1, duration: 0 });
-  };
+  // fitView knows the cards only: a line and its chip beside the outermost
+  // card would be cut, so the box around all of them is fitted.
+  const { viewportStore } = useReactFlowStoreApi();
+  const fit = useCallback(() => {
+    const { width, height } = viewportStore.getState();
+    if (width === 0 || height === 0) void rf.fitView({ padding: FIT_PADDING, maxZoom: 1, duration: 0 });
+    else {
+      const b = mapBounds(placed);
+      const v = getViewportForBounds(b, width, height, MIN_ZOOM, 1, FIT_PADDING);
+      // A large map with its libraries open stays readable: the band stands
+      // at the bottom and the cards above it may reach outside.
+      const least = placed.text === null || placed.bandRows === null ? 0 : MIN_TEXT_PX / placed.text.small;
+      if (v.zoom < least) void rf.setViewport({ zoom: least, x: Math.max(24 - b.x * least, (width - b.width * least) / 2 - b.x * least), y: height - 56 - (b.y + b.height) * least });
+      else void rf.setViewport(v);
+    }
+  }, [rf, viewportStore, placed]);
   // Fit on every new layout (first view, expand, a toggle): the expanded
   // card when there is one (its rows stay readable), else the whole map.
   const expandedId = model.nodes.find((n) => n.type === "component" && n.expanded)?.id ?? null;
@@ -128,12 +147,18 @@ function Canvas({ model, actions, placed }: { model: MapModel; actions: MapActio
     const f = requestAnimationFrame(() => {
       if (chainIds !== "") void rf.fitView({ nodes: chainIds.split("\n").map((id) => ({ id })), padding: { top: "96px", left: "24px", right: "24px", bottom: "56px" }, maxZoom: 1, duration: 0 });
       else if (expandedId !== null) void rf.fitView({ nodes: [{ id: expandedId }], padding: "10%", maxZoom: 1, duration: 0 });
-      else void rf.fitView({ padding: FIT_PADDING, maxZoom: 1, duration: 0 });
+      else fit();
     });
     return () => {
       cancelAnimationFrame(f);
     };
-  }, [placed, rf, expandedId, chainIds]);
+  }, [placed, rf, fit, expandedId, chainIds]);
+  // A large map shows its overview only while a part of it is outside.
+  const bounds = useMemo(() => mapBounds(placed), [placed]);
+  const outside = useViewportStore((s) => {
+    const [x, y, zoom] = s.transform;
+    return bounds.x * zoom + x < -1 || bounds.y * zoom + y < -1 || (bounds.x + bounds.width) * zoom + x > s.width + 1 || (bounds.y + bounds.height) * zoom + y > s.height + 1;
+  });
   const btn = "grid size-8 place-items-center rounded-md border bg-card text-muted-foreground shadow-xs hover:bg-accent outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4";
   return (
     <>
@@ -142,7 +167,7 @@ function Canvas({ model, actions, placed }: { model: MapModel; actions: MapActio
         edges={edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
-        minZoom={0.2}
+        minZoom={MIN_ZOOM}
         maxZoom={2}
         nodesDraggable={false}
         nodesConnectable={false}
@@ -164,7 +189,7 @@ function Canvas({ model, actions, placed }: { model: MapModel; actions: MapActio
           if (e.type === "line" && e.data?.edge.type === "link") actions.selectEdge(e.id);
         }}
       >
-        {model.cards > MINIMAP_CARDS && (
+        {model.cards > MINIMAP_CARDS && (placed.text === null || outside) && (
           <MiniMap
             pannable
             zoomable
@@ -193,12 +218,13 @@ function Canvas({ model, actions, placed }: { model: MapModel; actions: MapActio
 }
 
 /** MapView is the lazy chunk's component: layout, then the canvas. */
-export default function MapView({ model, actions, expandedRows, elk, onLayout }: MapViewProps) {
+export default function MapView({ model, actions, expandedRows, elk, onLayout, libraries = null }: MapViewProps) {
+  const canvas = useRef<HTMLDivElement>(null);
   const runner = elk ?? pageElk();
-  const { state, stale, retry } = useMapLayout(model, expandedRows, runner, onLayout);
+  const { state, stale, retry } = useMapLayout(model, expandedRows, runner, onLayout, canvas);
   return (
     <MapContext.Provider value={actions}>
-      <div className="gv-flow gv-arch gv-flow-canvas relative h-full min-h-0 w-full" data-testid="arch-map" data-cards={model.cards} data-layout={state.kind}>
+      <div ref={canvas} className="gv-flow gv-arch gv-flow-canvas relative h-full min-h-0 w-full" data-testid="arch-map" data-cards={model.cards} data-layout={state.kind}>
         {state.kind === "loading" && (
           <div className="grid h-full place-items-center" aria-label="Laying out the map">
             <Skeleton className="h-40 w-72" />
@@ -223,7 +249,7 @@ export default function MapView({ model, actions, expandedRows, elk, onLayout }:
             <Canvas model={model} actions={actions} placed={state.placed} />
           </ReactFlowProvider>
         )}
-        <Legend />
+        <Legend>{libraries}</Legend>
       </div>
     </MapContext.Provider>
   );

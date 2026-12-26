@@ -68,7 +68,11 @@ import { LinkDifferences, hasDifferences } from "@/sections/api/LinkDifferences"
 import { FLOW_PEEK_CLOSED, apiHash, isEntryFilter, parseApiParams, type ApiParams, type DetailTab, type GapCategory } from "@/sections/api/params";
 import { MIN_SPLIT_WIDTH, SplitPane } from "@/sections/api/SplitPane";
 import { COVERAGE_PANEL_ID, SummaryStrip, useCoverageOpen } from "@/sections/api/SummaryStrip";
+import { selects } from "@/api/services";
+import { runOf } from "@/hooks/useSchemaSummary";
+import { entriesOfService, listedRows, listedServices, transportOfService } from "@/sections/api/serviceFilter";
 import { Toolbar, rootOptions } from "@/sections/api/Toolbar";
+import { ServiceAbsent, ServiceSelect, useServiceChoice, useServicesVersion } from "@/shell/service";
 
 // The Flow tab's chunk: imported on first use only (D5 gate: the entry
 // chunk contains neither React Flow nor ELK).
@@ -335,6 +339,15 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
   const endpoints = useEndpoints(client, scope, params.root, reload);
   const data = endpoints.state.kind === "ok" ? endpoints.state.data : null;
 
+  // The chosen service (ADR 0116): the tabs, the strip, the list and its
+  // header show its rows; the calls' own counts stay the repository's.
+  const split = (data?.services ?? []).length > 0;
+  const [service, setService] = useServiceChoice(split);
+  // The chosen service owns no route, or is gone: said instead of a list.
+  const noRoute = service !== null && !(data?.services ?? []).some((o) => selects(service, o.key));
+  const transportsOf = useMemo(() => data?.transports.map((t) => transportOfService(t, service)) ?? [], [data, service]);
+  const entriesOf = useMemo(() => data?.entry_transports.map((e) => entriesOfService(e, service)) ?? [], [data, service]);
+
   const detailClient = useMemo<ApiClient>(
     () => ({
       ...client,
@@ -362,7 +375,7 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
   const flow = useFlow(flowClient, flowOpen ? params.sel : null, scope, params.root, reload);
 
   const gap = params.gap;
-  const gapSummary = gap === null ? undefined : data?.transports.find((t) => t.transport === gap.transport);
+  const gapSummary = gap === null ? undefined : (gap.category === "never" ? transportsOf : data?.transports)?.find((t) => t.transport === gap.transport);
   // A status with a comma cannot be requested (requestableStatuses).
   const { requestable: statuses, unlistable } = requestableStatuses(
     gap === null || gap.category === "never" || gapSummary === undefined ? [] : gapStatuses(gap.transport, gap.category, gapSummary.calls.by_status),
@@ -411,6 +424,13 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
     setReloadedFor(target);
     setReload((r) => r + 1);
   }
+  // A service named in graphvein.yaml changes the rows' services.
+  const servicesVersion = useServicesVersion();
+  const [seenServices, setSeenServices] = useState(servicesVersion);
+  if (seenServices !== servicesVersion) {
+    setSeenServices(servicesVersion);
+    setReload((r) => r + 1);
+  }
   const reloadAll = () => {
     setReload((r) => r + 1);
   };
@@ -418,13 +438,13 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
   const callsMismatch = dataRun !== null && callsRun !== null && compareRuns(callsRun, dataRun) !== 0;
   const flowMismatch = dataRun !== null && flowRun !== null && compareRuns(flowRun, dataRun) !== 0;
 
-  const shown = data === null ? [] : data.transports.filter((t) => params.transport === "all" || t.transport === params.transport);
+  const shown = transportsOf.filter((t) => params.transport === "all" || t.transport === params.transport);
   // T084, T096 B: the frameworks the manifests declare and Graphvein does
   // not read, under the "none found" line when every shown transport has
   // none, else in one quiet line below the strips (memos: gRPC beside its
   // net/http routes). Asked once per index run.
   const indexed = data !== null && data.index !== null && shown.length > 0;
-  const allNone = indexed && shown.every(noneFound);
+  const allNone = indexed && service === null && shown.every(noneFound);
   const notReadRequest = useApiRequest(indexed ? JSON.stringify(["api-not-read", data.index?.finished_at ?? ""]) : null, (signal) => architectureClient.overview("production", { signal }));
   const notRead = notReadRequest.state.kind === "ok" ? notReadFrameworks(notReadRequest.state.data.frameworks_not_read, API_AREAS) : [];
   const actions: CoverageActions = {
@@ -748,7 +768,7 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
   }
 
   const entryTab = isEntryFilter(params.transport) ? params.transport : null;
-  const entrySummary = entryTab === null ? undefined : data?.entry_transports.find((t) => t.transport === entryTab);
+  const entrySummary = entryTab === null ? undefined : entriesOf.find((t) => t.transport === entryTab);
   let body: ReactNode;
   if (entryTab !== null && data !== null && data.index !== null) {
     body =
@@ -812,11 +832,11 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
         )}
         {!flowOpen && (
           <>
-            <SummaryStrip transports={shown} scope={data.scope} actions={actions} open={coverageOpen} onOpen={setCoverageOpen} />
-            {coverageOpen && (
+            <SummaryStrip transports={shown} scope={data.scope} actions={actions} open={coverageOpen} onOpen={setCoverageOpen} filtered={service !== null} />
+            {coverageOpen && service === null && (
               <CoverageCards transports={shown} repository={data.repository} scope={data.scope} actions={actions} collapsed={peekOpen} id={COVERAGE_PANEL_ID} />
             )}
-            {shown.length > 0 && shown.every(noneFound) && (
+            {service === null && shown.length > 0 && shown.every(noneFound) && (
               <div className="rounded-xl border border-dashed px-4 py-2.5 text-[13px] text-muted-foreground" data-testid="none-found">
                 {noneFoundSentence(
                   shown.map((t) => t.transport),
@@ -830,7 +850,16 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
             )}
           </>
         )}
-        <div ref={setSplitBox} className="flex min-h-[340px] flex-1">
+        {service !== null && noRoute && (
+          <ServiceAbsent
+            service={service}
+            run={status.kind === "ok" ? runOf(status.status.index.last_run) : null}
+            onAll={() => {
+              setService(null);
+            }}
+          />
+        )}
+        <div ref={setSplitBox} className={cn("flex min-h-[340px] flex-1", noRoute && "hidden")}>
           <ListLayout
             railed={flowOpen || narrow}
             rail={<ListRail transports={shown} selected={selectedRow} open={railOpen} onToggle={setRailOpen} />}
@@ -841,7 +870,9 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
             list={
               <EndpointList
                 transports={shown}
-                entries={params.transport === "all" ? data.entry_transports : []}
+                entries={params.transport === "all" ? entriesOf : []}
+                owners={split && service === null ? (data.services ?? null) : null}
+                totals={service === null ? null : new Map<string, number>([...data.transports.map((t) => [t.transport, t.endpoints.length] as const), ...data.entry_transports.map((e) => [e.transport, e.fact_count] as const)])}
                 repository={data.repository}
                 scope={data.scope}
                 query={query}
@@ -931,8 +962,20 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
   return (
     <section aria-labelledby="api-title" className="flex min-h-0 flex-1 flex-col gap-3">
       <Toolbar
-        transports={data?.transports ?? null}
-        entries={data?.entry_transports ?? null}
+        transports={data === null ? null : transportsOf}
+        unfiltered={data?.transports ?? null}
+        entries={data === null ? null : entriesOf}
+        unfilteredEntries={data?.entry_transports ?? null}
+        serviceSelect={
+          split && (
+            <ServiceSelect
+              options={listedServices(data, listedRows(data, params.transport))}
+              service={service}
+              onService={setService}
+              title="Show the routes and commands of one service"
+            />
+          )
+        }
         transport={params.transport}
         onTransport={(transport) => {
           update({ transport });

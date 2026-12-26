@@ -1,0 +1,106 @@
+# localhost is the machine for code no container runs, and the container for
+# the rest; a container engine's name is the machine for both.
+link shop/server.js:3 svc/user localhost:8080 is the address of user, as you declared in graphvein.yaml
+link shop/server.js:4 svc/user host.docker.internal:8080 is the address of user
+link shop/server.js:5 svc/user localhost:8080 is the address of user
+none shop/server.js:6
+none shop/server.test.js:3
+none pay/server.js:3
+link pay/server.js:4 svc/user host.docker.internal:8080 is the address of user
+none shared/a/server.js:3
+none shared/b/server.js:3
+link batch/server.js:3 svc/user localhost:8080 is the address of user
+none side/server.js:3
+none vol/server.js:3
+none tax/server.js:3
+none pod/server.js:3
+-- compose.yml --
+services:
+  pay: {build: ./pay}
+  a: {build: ./shared}
+  b: {build: {context: ./shared, dockerfile: b/Dockerfile}}
+  batch: {build: ./batch, network_mode: host}
+  side: {build: ./side, network_mode: "service:pay"}
+  vol: {image: "node:22", volumes: ["./vol:/app"]}
+  dev: {image: "node:22", volumes: [".:/work"]}
+  tax: {image: ex/tax}
+-- shared/b/Dockerfile --
+FROM node:22
+-- k8s.yaml --
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pod}
+spec:
+  template:
+    metadata: {labels: {app: pod}}
+    spec: {hostNetwork: true, containers: [{name: pod, image: ex/pod}]}
+-- build.sh --
+docker build -t ex/pod ./pod
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:8080/users");
+  await fetch("http://host.docker.internal:8080/users");
+  await fetch("http://127.0.0.1:8080/users");
+  await fetch("http://localhost:8081/users");
+});
+-- shop/server.test.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:8080/users");
+  await fetch("http://host.docker.internal:8080/users");
+});
+-- pay/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:8080/users");
+  await fetch("http://host.docker.internal:8080/users");
+});
+-- shared/a/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:8080/users");
+  await fetch("http://host.docker.internal:8080/users");
+});
+-- shared/b/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:8080/users");
+  await fetch("http://host.docker.internal:8080/users");
+});
+-- batch/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:8080/users");
+  await fetch("http://host.docker.internal:8080/users");
+});
+-- side/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:8080/users");
+  await fetch("http://host.docker.internal:8080/users");
+});
+-- vol/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:8080/users");
+  await fetch("http://host.docker.internal:8080/users");
+});
+-- tax/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:8080/users");
+  await fetch("http://host.docker.internal:8080/users");
+});
+-- pod/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:8080/users");
+  await fetch("http://host.docker.internal:8080/users");
+});
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: user, addresses: ["localhost:8080", "host.docker.internal:8080"]}
+    - {folder: tax, service: "compose:tax"}

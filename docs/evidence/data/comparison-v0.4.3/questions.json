@@ -1,0 +1,287 @@
+{
+ "set": 1,
+ "frozen": "2026-12-24",
+ "scope_note": "Count production code only: leave out tests, test helpers, examples, documentation and generated files. If there is nothing, say so. If you cannot tell, say what you could not establish.",
+ "questions": [
+  {
+   "id": "q01",
+   "repo": "crawl4ai",
+   "pin": "67b33bd827ca110c171d1e28100c26c03de0946f",
+   "kind": "CI",
+   "ask": "If I change `validate_url_scheme` in `deploy/docker/server.py`, which HTTP endpoints of the server are directly affected? Give method and path.",
+   "truth": "CI-1"
+  },
+  {
+   "id": "q02",
+   "repo": "lmnr",
+   "pin": "f8abaea510c4f1d92da214a708cabcee873efe16",
+   "kind": "RC",
+   "ask": "Which code in the frontend calls `PATCH /api/projects/{projectId}/debugger-sessions/{sessionId}`?",
+   "truth": "RC-4"
+  },
+  {
+   "id": "q03",
+   "repo": "crawl4ai",
+   "pin": "67b33bd827ca110c171d1e28100c26c03de0946f",
+   "kind": "CI",
+   "ask": "If I remove `efficient_normalize_url_for_deep_crawl` from `crawl4ai/utils.py`, which functions in the package stop working because they call it?",
+   "truth": "CI-5"
+  },
+  {
+   "id": "q04",
+   "repo": "mcp-memory-service",
+   "pin": "6adb242db7396a16e3c40f3b66b83bc3dd48506c",
+   "kind": "CI",
+   "ask": "I want to change the parameters of `push_to_peer`. Which functions call it, including any that receive it as an argument and then call it?",
+   "truth": "CI-4"
+  },
+  {
+   "id": "q05",
+   "repo": "lmnr",
+   "pin": "f8abaea510c4f1d92da214a708cabcee873efe16",
+   "kind": "DT",
+   "ask": "Which code reads or writes the `signal_notes` table? Leave out migrations and the schema definition.",
+   "truth": "DT-5"
+  },
+  {
+   "id": "q06",
+   "repo": "microcks",
+   "pin": "99cd0ca962f4cbf4da80b133a1bb950887738179",
+   "kind": "RC",
+   "ask": "Which code in the web UI calls `GET /api/jobs/{id}` to load a single import job?",
+   "truth": "RC-5"
+  },
+  {
+   "id": "q07",
+   "repo": "jitsu",
+   "pin": "8aa61dc21e2ca06172066ba5869dfdf45c9caaa5",
+   "kind": "QU",
+   "ask": "Which services publish events to the Kafka topic that is called `destination-messages` by default, and which service consumes it?",
+   "truth": "QU-2"
+  },
+  {
+   "id": "q08",
+   "repo": "lmnr",
+   "pin": "f8abaea510c4f1d92da214a708cabcee873efe16",
+   "kind": "CM",
+   "ask": "Which tools does the app server's MCP server define? Include the ones that exist only in some builds.",
+   "truth": "CM-2"
+  },
+  {
+   "id": "q09",
+   "repo": "microcks",
+   "pin": "99cd0ca962f4cbf4da80b133a1bb950887738179",
+   "kind": "QU",
+   "ask": "Which code publishes to the Kafka topic `microcks-services-updates`, and which code consumes it?",
+   "truth": "QU-1"
+  },
+  {
+   "id": "q10",
+   "repo": "jitsu",
+   "pin": "8aa61dc21e2ca06172066ba5869dfdf45c9caaa5",
+   "kind": "HS",
+   "ask": "Which files contain code that sends events to bulker's `POST /post/:destinationId` endpoint?",
+   "truth": "HS-2"
+  },
+  {
+   "id": "q11",
+   "repo": "microcks",
+   "pin": "99cd0ca962f4cbf4da80b133a1bb950887738179",
+   "kind": "RC",
+   "ask": "In the web UI, which function sends `PUT /api/jobs/{id}/activate`, and which page functions call it?",
+   "truth": "RC-2"
+  },
+  {
+   "id": "q12",
+   "repo": "crawl4ai",
+   "pin": "67b33bd827ca110c171d1e28100c26c03de0946f",
+   "kind": "CM",
+   "ask": "The Docker server (`deploy/docker`) offers tools over MCP. Which MCP resources and resource templates does it register besides them?",
+   "truth": "CM-5"
+  },
+  {
+   "id": "q13",
+   "repo": "jitsu",
+   "pin": "8aa61dc21e2ca06172066ba5869dfdf45c9caaa5",
+   "kind": "CM",
+   "ask": "When a user runs `jitsu-cli deploy`, which console API endpoints can it call? Give method and path.",
+   "truth": "CM-3"
+  },
+  {
+   "id": "q14",
+   "repo": "jitsu",
+   "pin": "8aa61dc21e2ca06172066ba5869dfdf45c9caaa5",
+   "kind": "HS",
+   "ask": "Which endpoints of the sync controller (`bulker/sync-controller`) does the console web app call? Give method and path.",
+   "truth": "HS-1"
+  },
+  {
+   "id": "q15",
+   "repo": "jitsu",
+   "pin": "8aa61dc21e2ca06172066ba5869dfdf45c9caaa5",
+   "kind": "QU",
+   "ask": "Which code publishes to or consumes from the Kafka topic that is called `destination-messages-mt` by default?",
+   "truth": "QU-5"
+  },
+  {
+   "id": "q16",
+   "repo": "jitsu",
+   "pin": "8aa61dc21e2ca06172066ba5869dfdf45c9caaa5",
+   "kind": "CI",
+   "ask": "If the Go function `HashString` in `bulker/jitsubase/utils` returned a different value, which functions would be directly affected?",
+   "truth": "CI-3"
+  },
+  {
+   "id": "q17",
+   "repo": "mcp-memory-service",
+   "pin": "6adb242db7396a16e3c40f3b66b83bc3dd48506c",
+   "kind": "DT",
+   "ask": "Which functions read the `push_cursor` table and which write it? Leave out migrations.",
+   "truth": "DT-2"
+  },
+  {
+   "id": "q18",
+   "repo": "lmnr",
+   "pin": "f8abaea510c4f1d92da214a708cabcee873efe16",
+   "kind": "QU",
+   "ask": "In the app server, which function publishes to the `notification_deliveries` queue, and which handler processes its messages?",
+   "truth": "QU-3"
+  },
+  {
+   "id": "q19",
+   "repo": "lmnr",
+   "pin": "f8abaea510c4f1d92da214a708cabcee873efe16",
+   "kind": "HS",
+   "ask": "When alerts are created, changed or deleted through the app server's API, which endpoints of the frontend service does the app server call? Give method and path.",
+   "truth": "HS-4"
+  },
+  {
+   "id": "q20",
+   "repo": "crawl4ai",
+   "pin": "67b33bd827ca110c171d1e28100c26c03de0946f",
+   "kind": "DT",
+   "ask": "Which functions insert, update or delete rows in the `crawled_data` table? Leave out the `crawl4ai/legacy` folder and code that only creates, alters or drops the table.",
+   "truth": "DT-1"
+  },
+  {
+   "id": "q21",
+   "repo": "lmnr",
+   "pin": "f8abaea510c4f1d92da214a708cabcee873efe16",
+   "kind": "QU",
+   "ask": "Which functions of the app server publish messages to the RabbitMQ queue `observations_queue`, and which handler consumes them?",
+   "truth": "QU-4"
+  },
+  {
+   "id": "q22",
+   "repo": "jitsu",
+   "pin": "8aa61dc21e2ca06172066ba5869dfdf45c9caaa5",
+   "kind": "RC",
+   "ask": "Which HTTP endpoints does the sync controller service (`bulker/sync-controller`) serve? Give method and path. Leave out the `/debug/pprof` ones.",
+   "truth": "RC-1"
+  },
+  {
+   "id": "q23",
+   "repo": "crawl4ai",
+   "pin": "67b33bd827ca110c171d1e28100c26c03de0946f",
+   "kind": "DC",
+   "ask": "Which code calls `ManagedBrowser.list_profiles`?",
+   "truth": "DC-5"
+  },
+  {
+   "id": "q24",
+   "repo": "mcp-memory-service",
+   "pin": "6adb242db7396a16e3c40f3b66b83bc3dd48506c",
+   "kind": "CM",
+   "ask": "Which function implements each of these commands of the `memory` command line tool: `ingest-document`, `ingest-directory`, `list-formats` and `oauth delete-client`? Give file and function.",
+   "truth": "CM-4"
+  },
+  {
+   "id": "q25",
+   "repo": "microcks",
+   "pin": "99cd0ca962f4cbf4da80b133a1bb950887738179",
+   "kind": "DC",
+   "ask": "Which concrete classes implement `MockRepositoryImporter`, directly or through a parent class?",
+   "truth": "DC-1"
+  },
+  {
+   "id": "q26",
+   "repo": "microcks",
+   "pin": "99cd0ca962f4cbf4da80b133a1bb950887738179",
+   "kind": "HS",
+   "ask": "Which HTTP endpoints of the main Microcks web application does the async minion (`minions/async`) call? Give method and path.",
+   "truth": "HS-3"
+  },
+  {
+   "id": "q27",
+   "repo": "jitsu",
+   "pin": "8aa61dc21e2ca06172066ba5869dfdf45c9caaa5",
+   "kind": "DT",
+   "ask": "Which functions insert into or update the `reprocessing_workers` table, in any service?",
+   "truth": "DT-3"
+  },
+  {
+   "id": "q28",
+   "repo": "microcks",
+   "pin": "99cd0ca962f4cbf4da80b133a1bb950887738179",
+   "kind": "DC",
+   "ask": "Which methods call `MockControllerCommons.waitForDelay`?",
+   "truth": "DC-4"
+  },
+  {
+   "id": "q29",
+   "repo": "lmnr",
+   "pin": "f8abaea510c4f1d92da214a708cabcee873efe16",
+   "kind": "DC",
+   "ask": "Which functions call `publish_span_messages` in the app server?",
+   "truth": "DC-3"
+  },
+  {
+   "id": "q30",
+   "repo": "mcp-memory-service",
+   "pin": "6adb242db7396a16e3c40f3b66b83bc3dd48506c",
+   "kind": "RC",
+   "ask": "Which functions of the web dashboard call `POST /api/manage/bulk-delete`?",
+   "truth": "RC-3"
+  },
+  {
+   "id": "q31",
+   "repo": "crawl4ai",
+   "pin": "67b33bd827ca110c171d1e28100c26c03de0946f",
+   "kind": "CM",
+   "ask": "Which subcommands do the top-level groups `browser`, `config` and `profiles` of the `crwl` command line tool have?",
+   "truth": "CM-1"
+  },
+  {
+   "id": "q32",
+   "repo": "jitsu",
+   "pin": "8aa61dc21e2ca06172066ba5869dfdf45c9caaa5",
+   "kind": "HS",
+   "ask": "Which other services or packages in this repository call bulker's `POST /bulk/:destinationId` endpoint?",
+   "truth": "HS-5"
+  },
+  {
+   "id": "q33",
+   "repo": "lmnr",
+   "pin": "f8abaea510c4f1d92da214a708cabcee873efe16",
+   "kind": "CI",
+   "ask": "I want to add a parameter to `push_to_notification_queue` in the app server. Which functions call it and would have to change?",
+   "truth": "CI-2"
+  },
+  {
+   "id": "q34",
+   "repo": "microcks",
+   "pin": "99cd0ca962f4cbf4da80b133a1bb950887738179",
+   "kind": "DT",
+   "ask": "Which methods save or delete webhook registrations in the database?",
+   "truth": "DT-4"
+  },
+  {
+   "id": "q35",
+   "repo": "mcp-memory-service",
+   "pin": "6adb242db7396a16e3c40f3b66b83bc3dd48506c",
+   "kind": "DC",
+   "ask": "Where is `forwarded_echoes` defined, and which functions call it?",
+   "truth": "DC-2"
+  }
+ ]
+}

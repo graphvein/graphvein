@@ -7,7 +7,9 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"sort"
@@ -528,7 +530,7 @@ func TestUnreadFixtureGolden(t *testing.T) {
 	backends(t, func(t *testing.T, w, s store.Store) {
 		got := map[string]any{}
 		raw := map[string]string{}
-		for _, fixture := range []string{"api-section", "unknown-prefix", "express-shape"} {
+		for _, fixture := range []string{"api-section", "unknown-prefix", "express-shape", "double-slash"} {
 			var root string
 			if fixture == "api-section" {
 				root = apiFixtureRoot(t)
@@ -837,7 +839,7 @@ func TestUnreadReader(t *testing.T) {
 	})
 }
 
-// TestUnreadGapDiagnostics: CR-40..CR-44 and CR-46, the stored
+// TestUnreadGapDiagnostics: CR-40..CR-44, CR-46 and CR-47, the stored
 // diagnostics of records dropped, Go route recognition failures, mounts
 // whose router is not known, TypeScript structure outside the contract,
 // withheld route paths and registrations not read, listed with their
@@ -868,6 +870,15 @@ func TestUnreadGapDiagnostics(t *testing.T) {
 		diagnostic("app/main.py", "info", "route_registration_unread", `@router.websocket("/ws") (a websocket route: routes are HTTP routes in contract v1) at 12:1-12:24`),
 		diagnostic("app/main.py", "info", "route_registration_unread", `@app.get("/never") (receiver app is a parameter of the enclosing function; no call binds it to a read app or router) at 3:5-3:22`),
 		diagnostic("tests/test_app.py", "info", "route_registration_unread", `@app.get("/t") (receiver app is not a read FastAPI app or router) at 2:1-2:14`),
+		// Row CR-47 (EF-19, EF-129): commands and tools found, not read.
+		diagnostic("src/odd.ts", "info", "entry_registrations_unread", "3 commands registered with commander in this file are not read: Graphvein could not read their names or the program they belong to"),
+		diagnostic("src/app.go", "info", "entry_registrations_unread", "An MCP server is made with the MCP Go SDK in this file: Graphvein could not read its tools"),
+		diagnostic("src/tools.ts", "info", "mcp_tools_unread", "the server's tools are read at run time from a list"),
+		// One file, once: its second handler and its server add nothing.
+		diagnostic("src/tools.ts", "info", "mcp_tools_unread", "the server's tools are read at run time from a list"),
+		diagnostic("src/tools.ts", "info", "entry_registrations_unread", "An MCP server is made with the MCP TypeScript SDK in this file: Graphvein could not read its tools"),
+		diagnostic("src/tools.ts", "info", "entry_registrations_unread", "2 commands registered with yargs in this file are not read: Graphvein could not read their names or the program they belong to"),
+		diagnostic("tests/helper.ts", "info", "entry_registrations_unread", "1 command registered with yargs in this file is not read: Graphvein could not read its name or the program it belongs to"),
 	}
 	backends(t, func(t *testing.T, w, s store.Store) {
 		ingestGraph(t, w, unreadGraphWith(t, "fixture", builtinIndexer, extra))
@@ -900,12 +911,31 @@ func TestUnreadGapDiagnostics(t *testing.T) {
 		if withheld.Total != 2 || *withheld.Items[0].Line != 17 || *withheld.Items[1].Line != 90 || *withheld.Items[1].Expression != `ANY "/*" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)` {
 			t.Errorf("routes withheld %+v", withheld)
 		}
+		// CR-47, and the endpoints view's EF-129.
+		if got := files(r.Files.Registrations); got != "src/app.go:entry_registrations_unread,src/odd.ts:entry_registrations_unread,src/tools.ts:mcp_tools_unread,src/tools.ts:entry_registrations_unread" {
+			t.Errorf("registrations not read %s", got)
+		}
+		for query, want := range map[string]string{
+			"transport=cli":           "Found, but not read: 3 commands registered with commander in src/odd.ts; 2 commands registered with yargs in src/tools.ts",
+			"transport=cli&scope=all": "Found, but not read: 3 commands registered with commander in src/odd.ts; 3 commands registered with yargs in 2 files",
+			"transport=mcp":           "Found, but not read: tools in src/tools.ts; the tools of an MCP server made with the MCP Go SDK in src/app.go",
+		} {
+			rec := get(t, opt, http.MethodGet, "/api/v0/api/endpoints?"+query, nil)
+			var body struct {
+				Transports []struct {
+					NotRead *registrationsNotRead `json:"registrations_not_read"`
+				} `json:"transports"`
+			}
+			if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || len(body.Transports) != 1 || body.Transports[0].NotRead == nil || body.Transports[0].NotRead.Text != want {
+				t.Errorf("%s: %v %s", query, err, rec.Body.String())
+			}
+		}
 		// CR-46: by line, apart from the dynamic patterns.
 		registrations := r.RoutePaths.RegistrationsNotStored
 		if registrations.Total != 2 || *registrations.Items[0].Line != 3 || *registrations.Items[1].Expression != `@router.websocket("/ws") (a websocket route: routes are HTTP routes in contract v1)` {
 			t.Errorf("registrations unread %+v", registrations)
 		}
-		for name, want := range map[string]int{countRecordsDropped: 2, countStructureOutside: 1, countRouteFailures: 2, countMountsUnresolved: 3, countRoutesWithheld: 2, countRegistrationsNotStored: 2} {
+		for name, want := range map[string]int{countRecordsDropped: 2, countStructureOutside: 1, countRouteFailures: 2, countMountsUnresolved: 3, countRoutesWithheld: 2, countRegistrationsNotStored: 2, countRegistrationsNotRead: 3} {
 			if v := r.Counts[name]; v == nil || *v != want {
 				t.Errorf("count %s = %v, want %d", name, v, want)
 			}
@@ -1084,11 +1114,76 @@ func TestRoutePatternOnlyLabel(t *testing.T) {
 	})
 }
 
+// TestUnreadMissedBySlash: row CR-45 names the route a leading `//` keeps
+// a call from reaching for the fixture's Express and FastAPI calls alone.
+func TestUnreadMissedBySlash(t *testing.T) {
+	backends(t, func(t *testing.T, w, s store.Store) {
+		root := t.TempDir()
+		if err := os.CopyFS(root, os.DirFS("../../testdata/fixtures/double-slash")); err != nil {
+			t.Fatal(err)
+		}
+		indexRepository(t, root, w, "double-slash")
+		opt := testOptions(root, s)
+		opt.Repository = "double-slash"
+		var page struct {
+			ClientCalls struct {
+				PathAsSent struct{ Items []unreadPathCall } `json:"path_as_sent"`
+			} `json:"client_calls"`
+		}
+		decodeInto(t, get(t, opt, http.MethodGet, "/api/v0/unread?scope=all", nil), &page)
+		got := map[string]string{}
+		for _, c := range page.ClientCalls.PathAsSent.Items {
+			got[c.Path] = ""
+			if c.Missed != nil {
+				got[c.Path] = c.Missed.Framework + " " + c.Missed.Label
+			}
+		}
+		want := map[string]string{"//charge": "Express POST /charge", "//users/7": "FastAPI GET /users/{user_id}",
+			"/api//refunds": "", "//acme/plans": "", "//nothing": "", "//stock": "", "//api/../charge": ""}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("missed routes %v, want %v", got, want)
+		}
+
+		// The slash of a configured base counts, whatever the language.
+		joins := t.TempDir()
+		if err := os.CopyFS(joins, os.DirFS("../../testdata/fixtures/base-joins")); err != nil {
+			t.Fatal(err)
+		}
+		indexRepository(t, joins, w, "base-joins")
+		opt = testOptions(joins, s)
+		opt.Repository = "base-joins"
+		page.ClientCalls.PathAsSent.Items = nil
+		decodeInto(t, get(t, opt, http.MethodGet, "/api/v0/unread?scope=all", nil), &page)
+		missed := map[string]int{}
+		for _, c := range page.ClientCalls.PathAsSent.Items {
+			if c.Missed != nil {
+				missed[path.Dir(c.File)+" "+c.Path+" "+c.Missed.Label]++
+			} else {
+				missed[path.Dir(c.File)+" "+c.Path]++
+			}
+		}
+		wantMissed := map[string]int{"pycaller //charge POST /charge": 2, "pycaller /api//refund": 1,
+			"gocaller //charge POST /charge": 1, "gocaller /api//refund": 1, "tscaller //charge POST /charge": 2, "tscaller /api//refund": 1, "page/src /../charge": 1,
+			"rscaller/src //charge POST /charge": 1}
+		if !reflect.DeepEqual(missed, wantMissed) {
+			t.Errorf("configured bases: %v, want %v", missed, wantMissed)
+		}
+	})
+}
+
 // TestUnreadPathAsSent: row CR-45 reads the reason and the path sent.
 func TestUnreadPathAsSent(t *testing.T) {
 	c := contract.Node{Attributes: map[string]any{"status": "unplaced", "paths": []any{map[string]any{"status": "unplaced", "unplaced_reason": "path_double_slash", "template": "//users"}}}}
 	if r, p, ok := pathAsSent(c); !ok || r != "path_double_slash" || p != "//users" {
 		t.Errorf("path as sent %v %v %v", r, p, ok)
+	}
+	// A configured base adds to the path written: the path sent is shown.
+	for want, attrs := range map[string]map[string]any{
+		"//charge": {"unplaced_reason": "path_double_slash", "paths": []any{map[string]any{"template": "/charge", "endpoint_path": "//charge"}}},
+	} {
+		if _, p, ok := pathAsSent(contract.Node{Attributes: attrs}); !ok || p != want {
+			t.Errorf("path sent %q, want %q", p, want)
+		}
 	}
 	if _, _, ok := pathAsSent(contract.Node{Attributes: map[string]any{"status": "unplaced", "unplaced_reason": "base_not_read"}}); ok {
 		t.Errorf("another reason is listed")

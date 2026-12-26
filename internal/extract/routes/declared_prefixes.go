@@ -170,7 +170,9 @@ func ApplyDeclaredPrefixes(nodes []contract.Node, prefixes []config.RoutePrefix)
 				} else {
 					delete(entry, "trailing_slash")
 				}
-				ids := storedStringList(entry["assumptions"])
+				// The declared value is a path (row HR-17): nothing is left
+				// to assume about the value in the code.
+				ids := slices.DeleteFunc(storedStringList(entry["assumptions"]), func(id string) bool { return id == goBaseAssumption })
 				ids = append(ids, AssumeDeclaredPrefix)
 				if shadowing {
 					ids = append(ids, AssumeDeclaredPrefixShadowing)

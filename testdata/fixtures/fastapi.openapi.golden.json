@@ -147,7 +147,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -275,7 +284,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -382,7 +400,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -530,7 +557,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -689,7 +725,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -825,7 +866,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -953,7 +1003,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1060,7 +1119,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1208,7 +1276,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1336,7 +1413,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1464,7 +1550,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1571,7 +1666,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1719,7 +1823,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1889,7 +2002,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2017,7 +2139,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2124,7 +2255,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2272,7 +2412,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2315,6 +2464,10 @@
           "framework": "fastapi",
           "handler": null,
           "handler_expression": null,
+          "handler_inline": {
+            "file": "app/main.py",
+            "line": 36
+          },
           "line": 36,
           "not_read": [
             "query",
@@ -2502,7 +2655,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -2649,7 +2807,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -2796,7 +2959,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/main.py:25)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/main.py",
+                        "function": "code",
+                        "line": 25
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -2943,7 +3122,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -3071,7 +3255,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3199,7 +3392,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3306,7 +3508,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3454,7 +3665,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on include_router may set default_response_class (app/main.py:83): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3601,7 +3821,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/main.py:25)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/main.py",
+                        "function": "code",
+                        "line": 25
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },

@@ -89,6 +89,47 @@ func bindingNames(n *parse.Node) []string {
 	return nil
 }
 
+// targetNames adds the names a target binds, at any depth: a name, a tuple,
+// a list or a starred name (an attribute or an element binds none).
+func targetNames(n *parse.Node, names map[string]bool) {
+	if n == nil {
+		return
+	}
+	switch n.Kind {
+	case "identifier":
+		names[identifier(n.Text)] = true
+	case "pattern_list", "tuple_pattern", "list_pattern", "tuple", "list", "list_splat", "list_splat_pattern", "dictionary_splat_pattern", "parenthesized_expression":
+		for _, c := range n.Children {
+			targetNames(c, names)
+		}
+	}
+}
+
+// captures adds the names a case pattern binds (Python reference, "Patterns"):
+// a bare name, the name after `as` and a starred name. The class of a class
+// pattern, a keyword's own name and a dotted name are read, not bound.
+func captures(n *parse.Node, names map[string]bool) {
+	switch n.Kind {
+	case "dotted_name":
+		if len(n.Children) == 1 {
+			names[identifier(n.Children[0].Text)] = true
+		}
+		return
+	case "as_pattern", "splat_pattern":
+		for _, c := range n.Children {
+			if c.Kind == "identifier" {
+				names[identifier(c.Text)] = true
+			}
+		}
+	}
+	for i, c := range n.Children {
+		if n.Kind == "class_pattern" && i == 0 {
+			continue
+		}
+		captures(c, names)
+	}
+}
+
 func decorator(n *parse.Node) string {
 	if n == nil {
 		return ""
@@ -112,6 +153,10 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 	classScopes := map[string]bool{}
 	unread := map[string]int{}
 	selfBindings := map[string]bool{}
+	// lambdas are the parameters of the lambdas around the node being
+	// visited: they hide a function, an import or self in the lambda's body
+	// only (its defaults are read outside).
+	var lambdas []map[string]bool
 	selfAssignments := map[string]bool{}
 	var visit func(*parse.Node, string, string, string, string, bool, *parse.Node, []string)
 	visit = func(n *parse.Node, scope, ownerID, caller, class string, inClass bool, prefix *parse.Node, decorators []string) {
@@ -295,12 +340,18 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 					shadows[scope][name] = true
 				}
 			}
+			for _, name := range starredNames(left) {
+				if shadows[scope] == nil {
+					shadows[scope] = map[string]bool{}
+				}
+				shadows[scope][name] = true
+			}
 		case "for_statement", "for_in_clause", "augmented_assignment", "named_expression":
 			left := n.Fields["left"]
 			if left == nil {
 				left = n.Fields["name"]
 			}
-			for _, name := range bindingNames(left) {
+			for _, name := range append(bindingNames(left), starredNames(left)...) {
 				if shadows[scope] == nil {
 					shadows[scope] = map[string]bool{}
 				}
@@ -309,6 +360,45 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 					selfAssignments[scope] = true
 				}
 			}
+		case "case_clause", "as_pattern_target":
+			// The captures of a case, and the names after `as` of a with
+			// item and an except clause, are local to the whole function.
+			names := map[string]bool{}
+			if n.Kind == "case_clause" {
+				for _, c := range n.Children {
+					if c.Kind == "case_pattern" {
+						captures(c, names)
+					}
+				}
+			} else {
+				for _, c := range n.Children {
+					targetNames(c, names)
+				}
+			}
+			if shadows[scope] == nil {
+				shadows[scope] = map[string]bool{}
+			}
+			for name := range names {
+				shadows[scope][name] = true
+				if name == "self" {
+					selfAssignments[scope] = true
+				}
+			}
+		case "lambda":
+			names := map[string]bool{}
+			if params := n.Fields["parameters"]; params != nil {
+				for _, c := range params.Children {
+					if name := c.Fields["name"]; name != nil {
+						c = name
+					}
+					targetNames(c, names)
+				}
+				visit(params, scope, ownerID, caller, class, inClass, nil, nil)
+			}
+			lambdas = append(lambdas, names)
+			visit(n.Fields["body"], scope, ownerID, caller, class, inClass, nil, nil)
+			lambdas = lambdas[:len(lambdas)-1]
+			return
 		case "call":
 			callee := n.Fields["function"]
 			name := ""
@@ -322,7 +412,15 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 			if class != "" && strings.HasPrefix(name, "self.") {
 				name = "@self:" + class + strings.TrimPrefix(name, "self")
 			}
-			out.Calls = append(out.Calls, facts.Call{StaticName: staticName, Source: caller, Scope: scope, Name: name, Span: facts.Span(n)})
+			hidden := false
+			first, _, _ := strings.Cut(strings.TrimPrefix(name, "@self:"), ".")
+			if strings.HasPrefix(name, "@self:") {
+				first = "self"
+			}
+			for _, names := range lambdas {
+				hidden = hidden || names[first]
+			}
+			out.Calls = append(out.Calls, facts.Call{StaticName: staticName, Source: caller, Scope: scope, Name: name, Span: facts.Span(n), Shadowed: hidden})
 		}
 		for _, c := range n.Children {
 			visit(c, scope, ownerID, caller, class, inClass, nil, nil)
@@ -352,7 +450,7 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 					s = ""
 				}
 			}
-			call.Shadowed = !bound
+			call.Shadowed = call.Shadowed || !bound
 		}
 		for {
 			if !classScopes[scope] {

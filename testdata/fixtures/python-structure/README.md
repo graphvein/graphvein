@@ -60,3 +60,8 @@ not read it, so `import latin1` is refused as `shadowed_module`),
 `fastext.cpython-314-x86_64-linux-gnu.so` (an extension module beside
 `fastext.py`: `import fastext` is refused) and `onlypyc.pyc` (bytecode
 without source: `import onlypyc` is refused, not external).
+
+`callscope.py` holds the names a lambda's parameters, a case pattern or a
+starred target bind: `run()` and `A.go()` return 1, everything else 2, and
+only the functions named `right_*` keep a calls edge to them (CPython 3.13:
+they return 1, every other function 2).

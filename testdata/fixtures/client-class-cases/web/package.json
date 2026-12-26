@@ -1,0 +1,6 @@
+{
+  "name": "web",
+  "private": true,
+  "type": "module",
+  "dependencies": { "axios": "1.21.0", "react": "19.2.0", "swr": "2.5.1" }
+}

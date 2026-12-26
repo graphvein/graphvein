@@ -1,0 +1,21 @@
+plugins {
+    id 'org.springframework.boot'
+    id 'java'
+}
+
+ext {
+    guavaVersion = '33.0.0-jre'
+}
+
+dependencies {
+    implementation platform('org.springframework.boot:spring-boot-dependencies:2.7.18')
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation libs.bundles.json
+    implementation "com.google.guava:guava:$guavaVersion"
+    compileOnly group: 'javax.inject', name: 'javax.inject', version: '1'
+    implementation project(':lib:inner')
+    implementation('org.apache.commons:commons-lang3:3.14.0') {
+        exclude group: 'junit'
+    }
+    /* implementation 'not:read:1' */
+}

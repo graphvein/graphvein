@@ -70,17 +70,32 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "a dependencies= list is not read: dependency declared on some mount chains only",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependency declared on some mount chains only"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a dependencies= list is not read: dependency declared on some mount chains only",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependency declared on some mount chains only"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a dependencies= list is not read: dependency declared on some mount chains only",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependency declared on some mount chains only"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -97,17 +112,47 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a dependencies= list is not read: dependency declared on some mount chains only",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependency declared on some mount chains only"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/shared.py:9)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/shared.py",
+                        "function": "code",
+                        "line": 9
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: dependency declared on some mount chains only; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: dependency declared on some mount chains only"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -302,17 +347,53 @@
             ],
             "sections": {
               "body": {
-                "reason": "a call was not followed (unresolved: repository subclass CookieBearer of OAuth2PasswordBearer is not read) at app/deps.py:36",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/deps.py",
+                        "function": "code",
+                        "line": 36
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a call was not followed (unresolved: repository subclass CookieBearer of OAuth2PasswordBearer is not read) at app/deps.py:36",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/deps.py",
+                        "function": "code",
+                        "line": 36
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a call was not followed (unresolved: repository subclass CookieBearer of OAuth2PasswordBearer is not read) at app/deps.py:36",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/deps.py",
+                        "function": "code",
+                        "line": 36
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -329,17 +410,58 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a call was not followed (unresolved: repository subclass CookieBearer of OAuth2PasswordBearer is not read) at app/deps.py:36",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/deps.py",
+                        "function": "code",
+                        "line": 36
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/admin.py:17); a returned value is not read (app/routers/admin.py:17): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/admin.py",
+                        "function": "code",
+                        "line": 17
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/routers/admin.py:17): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "CookieBearer: a repository subclass of OAuth2PasswordBearer is not read; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "CookieBearer: a repository subclass of OAuth2PasswordBearer is not read"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -564,17 +686,53 @@
             ],
             "sections": {
               "body": {
-                "reason": "a call was not followed (unresolved: repository subclass FixedOAuth of OAuth2 is not read) at app/deps.py:40",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/deps.py",
+                        "function": "code",
+                        "line": 40
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a call was not followed (unresolved: repository subclass FixedOAuth of OAuth2 is not read) at app/deps.py:40",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/deps.py",
+                        "function": "code",
+                        "line": 40
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a call was not followed (unresolved: repository subclass FixedOAuth of OAuth2 is not read) at app/deps.py:40",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/deps.py",
+                        "function": "code",
+                        "line": 40
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -591,17 +749,54 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a call was not followed (unresolved: repository subclass FixedOAuth of OAuth2 is not read) at app/deps.py:40",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/deps.py",
+                        "function": "code",
+                        "line": 40
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/admin.py:22)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/admin.py",
+                        "function": "code",
+                        "line": 22
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "OAuth2: scheme name not read; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "OAuth2: scheme name not read"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -832,12 +1027,33 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/admin.py:12)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/admin.py",
+                        "function": "code",
+                        "line": 12
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -926,17 +1142,32 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "a dependencies= list is not read: dependency declared on some mount chains only",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependency declared on some mount chains only"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a dependencies= list is not read: dependency declared on some mount chains only",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependency declared on some mount chains only"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a dependencies= list is not read: dependency declared on some mount chains only",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependency declared on some mount chains only"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -953,17 +1184,47 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a dependencies= list is not read: dependency declared on some mount chains only",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependency declared on some mount chains only"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/shared.py:9)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/shared.py",
+                        "function": "code",
+                        "line": 9
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: dependency declared on some mount chains only; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: dependency declared on some mount chains only"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -1141,12 +1402,41 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/unread.py:24); a returned value is not read (app/unread.py:24): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/unread.py",
+                        "function": "code",
+                        "line": 24
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/unread.py:24): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: dependency cycle; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: dependency cycle"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -1236,17 +1526,32 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "a dependencies= item is not a Depends call",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= item is not a Depends call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a dependencies= item is not a Depends call",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= item is not a Depends call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a dependencies= item is not a Depends call",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= item is not a Depends call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1263,17 +1568,47 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a dependencies= item is not a Depends call",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= item is not a Depends call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/unread.py:19)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/unread.py",
+                        "function": "code",
+                        "line": 19
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: dependency item is not a Depends or Security call; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: dependency item is not a Depends or Security call"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -1469,12 +1804,33 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:15)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 15
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -1682,12 +2038,33 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; the returned value user is not read (app/routers/items.py:20)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 20
+                      }
+                    ],
+                    "text": "The returned value user is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -1771,17 +2148,53 @@
             ],
             "sections": {
               "body": {
-                "reason": "a call was not followed (unresolved: dependency value not_a_scheme is not read) at app/routers/items.py:69",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 69
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a call was not followed (unresolved: dependency value not_a_scheme is not read) at app/routers/items.py:69",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 69
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a call was not followed (unresolved: dependency value not_a_scheme is not read) at app/routers/items.py:69",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 69
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1798,17 +2211,62 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a call was not followed (unresolved: dependency value not_a_scheme is not read) at app/routers/items.py:69",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 69
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:70); a returned value is not read (app/routers/items.py:70): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 70
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/routers/items.py:70): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: instance of a class that does not reach a fastapi.security scheme; its __call__ is not read; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: instance of a class that does not reach a fastapi.security scheme"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Its __call__ is not read"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -2042,17 +2500,53 @@
             ],
             "sections": {
               "body": {
-                "reason": "a call was not followed (depth_cap: depth cap reached (6)) at app/deps.py:89",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/deps.py",
+                        "function": "code",
+                        "line": 89
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a call was not followed (depth_cap: depth cap reached (6)) at app/deps.py:89",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/deps.py",
+                        "function": "code",
+                        "line": 89
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a call was not followed (depth_cap: depth cap reached (6)) at app/deps.py:89",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/deps.py",
+                        "function": "code",
+                        "line": 89
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2069,17 +2563,58 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a call was not followed (depth_cap: depth cap reached (6)) at app/deps.py:89",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/deps.py",
+                        "function": "code",
+                        "line": 89
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:75); a returned value is not read (app/routers/items.py:75): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 75
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/routers/items.py:75): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: truncated: dependency depth above 8; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: truncated: dependency depth above 8"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -2164,17 +2699,53 @@
             ],
             "sections": {
               "body": {
-                "reason": "a call was not followed (unresolved: dependency expression HTTPBasic() is not read) at app/routers/items.py:59",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 59
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a call was not followed (unresolved: dependency expression HTTPBasic() is not read) at app/routers/items.py:59",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 59
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a call was not followed (unresolved: dependency expression HTTPBasic() is not read) at app/routers/items.py:59",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 59
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2191,17 +2762,58 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a call was not followed (unresolved: dependency expression HTTPBasic() is not read) at app/routers/items.py:59",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 59
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:60); a returned value is not read (app/routers/items.py:60): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 60
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/routers/items.py:60): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: inline dependency value is not read (DA-F3 reads module-level instances); middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: inline dependency value is not read (DA-F3 reads module-level instances)"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -2286,17 +2898,53 @@
             ],
             "sections": {
               "body": {
-                "reason": "a call was not followed (unresolved: dependency expression lambda: 1 is not read) at app/routers/items.py:89",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 89
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a call was not followed (unresolved: dependency expression lambda: 1 is not read) at app/routers/items.py:89",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 89
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a call was not followed (unresolved: dependency expression lambda: 1 is not read) at app/routers/items.py:89",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 89
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2313,17 +2961,58 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a call was not followed (unresolved: dependency expression lambda: 1 is not read) at app/routers/items.py:89",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 89
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:90); a returned value is not read (app/routers/items.py:90): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 90
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/routers/items.py:90): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: dependency expression is not read; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: dependency expression is not read"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -2431,17 +3120,32 @@
             ],
             "sections": {
               "body": {
-                "reason": "parameter value (app/deps.py:56): an Annotated item is not read: marker()",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter value (app/deps.py:56): an Annotated item is not read: marker()"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "parameter value (app/deps.py:56): an Annotated item is not read: marker()",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter value (app/deps.py:56): an Annotated item is not read: marker()"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "parameter value (app/deps.py:56): an Annotated item is not read: marker()",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter value (app/deps.py:56): an Annotated item is not read: marker()"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2458,17 +3162,51 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "parameter value (app/deps.py:56): an Annotated item is not read: marker()",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter value (app/deps.py:56): an Annotated item is not read: marker()"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:85); a returned value is not read (app/routers/items.py:85): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 85
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/routers/items.py:85): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: a later Annotated item is not read; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: a later Annotated item is not read"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -2653,12 +3391,33 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:35)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 35
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -2968,12 +3727,45 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; the returned value form is not read (app/routers/items.py:45); the value of fastapi.security.OAuth2PasswordRequestForm is returned (app/routers/items.py:45): it may be a Response; keyword unpacking on FastAPI may pass exception_handlers (app/unread.py:39) can replace the 422 response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 45
+                      }
+                    ],
+                    "text": "The returned value form is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "The value of fastapi.security.OAuth2PasswordRequestForm is returned (app/routers/items.py:45): it may be a Response"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on FastAPI may pass exception_handlers (app/unread.py:39) can replace the 422 response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: external callable fastapi.security.OAuth2PasswordRequestForm is not read; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: external callable fastapi.security.OAuth2PasswordRequestForm is not read"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -3057,17 +3849,53 @@
             ],
             "sections": {
               "body": {
-                "reason": "a call was not followed (unresolved: helper.check) at app/routers/items.py:54",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 54
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a call was not followed (unresolved: helper.check) at app/routers/items.py:54",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 54
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a call was not followed (unresolved: helper.check) at app/routers/items.py:54",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 54
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3084,17 +3912,58 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a call was not followed (unresolved: helper.check) at app/routers/items.py:54",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 54
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:55); a returned value is not read (app/routers/items.py:55): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 55
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/routers/items.py:55): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: unresolved dependency; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: unresolved dependency"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -3367,7 +4236,27 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:95); keyword unpacking on FastAPI may pass exception_handlers (app/unread.py:39) can replace the 422 response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 95
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on FastAPI may pass exception_handlers (app/unread.py:39) can replace the 422 response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -3561,12 +4450,41 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; the returned value credentials is not read (app/routers/items.py:25); a returned value is not read (app/deps.py:29): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 25
+                      }
+                    ],
+                    "text": "The returned value credentials is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/deps.py:29): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "HTTPBearer: auto_error is not True, so requests without credentials can reach the handler; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "HTTPBearer: auto_error is not True, so requests without credentials can reach the handler"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -3838,7 +4756,35 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:80); a returned value is not read (app/routers/items.py:80): it may be a Response; 422: no declared parameter or body can fail validation (FastAPI documents it, no request reaches it); keyword unpacking on FastAPI may pass exception_handlers (app/unread.py:39) can replace the 422 response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 80
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/routers/items.py:80): it may be a Response"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "422: no declared parameter or body can fail validation (FastAPI documents it, no request reaches it)"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on FastAPI may pass exception_handlers (app/unread.py:39) can replace the 422 response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -4120,12 +5066,45 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; the returned value pager is not read (app/routers/items.py:50); an instance of Pager is returned (app/routers/items.py:50): it may be a Response; keyword unpacking on FastAPI may pass exception_handlers (app/unread.py:39) can replace the 422 response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 50
+                      }
+                    ],
+                    "text": "The returned value pager is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "An instance of Pager is returned (app/routers/items.py:50): it may be a Response"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on FastAPI may pass exception_handlers (app/unread.py:39) can replace the 422 response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: class dependency: its __init__ parameters are not read; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: class dependency: its __init__ parameters are not read"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -4221,17 +5200,32 @@
             ],
             "sections": {
               "body": {
-                "reason": "a call was not followed (resolver_error: the body of plain_dependency is not read: its file imports none of fastapi, starlette, pydantic and sqlmodel); a call was not followed (resolver_error: the body of no_parameters is not read: its file imports none of fastapi, starlette, pydantic and sqlmodel)",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "text": "Graphvein couldn't follow no calls"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a call was not followed (resolver_error: the body of plain_dependency is not read: its file imports none of fastapi, starlette, pydantic and sqlmodel); a call was not followed (resolver_error: the body of no_parameters is not read: its file imports none of fastapi, starlette, pydantic and sqlmodel)",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "text": "Graphvein couldn't follow no calls"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a call was not followed (resolver_error: the body of plain_dependency is not read: its file imports none of fastapi, starlette, pydantic and sqlmodel); a call was not followed (resolver_error: the body of no_parameters is not read: its file imports none of fastapi, starlette, pydantic and sqlmodel)",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "text": "Graphvein couldn't follow no calls"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -4248,17 +5242,51 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a call was not followed (resolver_error: the body of plain_dependency is not read: its file imports none of fastapi, starlette, pydantic and sqlmodel); a call was not followed (resolver_error: the body of no_parameters is not read: its file imports none of fastapi, starlette, pydantic and sqlmodel)",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "text": "Graphvein couldn't follow no calls"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:65); a returned value is not read (app/routers/items.py:65): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 65
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/routers/items.py:65): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: parameters not read: the file does not import fastapi; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: parameters not read: the file does not import fastapi"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -4422,12 +5450,37 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:40)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 40
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "OAuth2PasswordBearer: scheme name not read; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "OAuth2PasswordBearer: scheme name not read"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -4617,12 +5670,41 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:30); a returned value is not read (app/routers/items.py:30): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 30
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/routers/items.py:30): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "APIKeyQuery: auto_error is not True, so requests without credentials can reach the handler; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "APIKeyQuery: auto_error is not True, so requests without credentials can reach the handler"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -4711,17 +5793,32 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "a dependencies= list is not read: dependencies is not a literal list",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies is not a literal list"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a dependencies= list is not read: dependencies is not a literal list",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies is not a literal list"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a dependencies= list is not read: dependencies is not a literal list",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies is not a literal list"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -4738,17 +5835,47 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a dependencies= list is not read: dependencies is not a literal list",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies is not a literal list"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/unread.py:14)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/unread.py",
+                        "function": "code",
+                        "line": 14
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: dependencies is not a literal list; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: dependencies is not a literal list"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -4933,12 +6060,33 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/partner.py:14)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/partner.py",
+                        "function": "code",
+                        "line": 14
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -5081,7 +6229,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/partner.py:19)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/partner.py",
+                        "function": "code",
+                        "line": 19
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -5147,17 +6311,32 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "a dependencies= list is not read: dependencies may come from keyword unpacking",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies may come from keyword unpacking"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a dependencies= list is not read: dependencies may come from keyword unpacking",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies may come from keyword unpacking"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a dependencies= list is not read: dependencies may come from keyword unpacking",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies may come from keyword unpacking"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -5174,17 +6353,51 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a dependencies= list is not read: dependencies may come from keyword unpacking",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies may come from keyword unpacking"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/unread.py:44); keyword unpacking on FastAPI may set default_response_class (app/unread.py:39): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/unread.py",
+                        "function": "code",
+                        "line": 44
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on FastAPI may set default_response_class (app/unread.py:39): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: dependencies may come from keyword unpacking; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: dependencies may come from keyword unpacking"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -5268,17 +6481,32 @@
             ],
             "sections": {
               "body": {
-                "reason": "parameter value (app/unread.py:48): Depends() without a callable or an annotation",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter value (app/unread.py:48): Depends() without a callable or an annotation"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "parameter value (app/unread.py:48): Depends() without a callable or an annotation",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter value (app/unread.py:48): Depends() without a callable or an annotation"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "parameter value (app/unread.py:48): Depends() without a callable or an annotation",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter value (app/unread.py:48): Depends() without a callable or an annotation"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -5295,17 +6523,51 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "parameter value (app/unread.py:48): Depends() without a callable or an annotation",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter value (app/unread.py:48): Depends() without a callable or an annotation"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/unread.py:50); a returned value is not read (app/unread.py:50): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/unread.py",
+                        "function": "code",
+                        "line": 50
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/unread.py:50): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: Depends() without a callable: the annotation type is not read; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: Depends() without a callable: the annotation type is not read"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }

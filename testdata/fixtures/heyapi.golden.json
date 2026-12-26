@@ -1833,12 +1833,15 @@
         "method": "GET",
         "paths": [
           {
+            "base": "unresolved",
+            "base_expression": "hey-api config mutations",
+            "base_not_dropped": true,
             "candidate_count": 2,
             "candidates": [
               "route:backend.py#GET%20%2Ft012c%2Fper-call%2Ft012c%2Fhey-items",
               "route:backend.py#GET%20%2Ft012c%2Fpreserved%2Ft012c%2Fhey-items"
             ],
-            "conditional": false,
+            "conditional": true,
             "match": null,
             "origin": null,
             "resolution": "literal",
@@ -1873,12 +1876,15 @@
         "method": "GET",
         "paths": [
           {
+            "base": "unresolved",
+            "base_expression": "hey-api config mutations",
+            "base_not_dropped": true,
             "candidate_count": 2,
             "candidates": [
               "route:backend.py#GET%20%2Ft012c%2Fper-call%2Ft012c%2Fhey-items",
               "route:backend.py#GET%20%2Ft012c%2Fpreserved%2Ft012c%2Fhey-items"
             ],
-            "conditional": false,
+            "conditional": true,
             "match": null,
             "origin": null,
             "resolution": "literal",

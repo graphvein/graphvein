@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { parseArchitecture, unknownCell, type Cell } from "@/api/architecture";
-import { BAND_ID, DEFAULT_SHOW, MINIMAP_CARDS, buildMap, focusOf, mergeCells, placement } from "@/sections/architecture/model";
+import { BAND_ID, DEFAULT_SHOW, MINIMAP_CARDS, buildMap, declaredLine, focusOf, mergeCells, placement } from "@/sections/architecture/model";
 import { ARCH_GOLDENS, archGolden } from "@/test/architectureFixtures";
 
-const cell = (value: string, state: string, counts: Record<string, number> | null = null): Cell => ({ value, state, source: `${state}: x`, rows: ["R"], counts });
+const cell = (value: string, state: string, counts: Record<string, number> | null = null): Cell => ({ value, state, source: `${state}: x`, rows: ["R"], counts, middleware: null });
 
 describe("architecture answer guard", () => {
   it("reads every server golden", () => {
@@ -41,7 +41,7 @@ describe("buildMap", () => {
     const r = archGolden("components");
     const m = buildMap(r, { ...DEFAULT_SHOW, libraries: false }, null);
     expect(m.nodes.some((n) => n.type === "band" || n.type === "library")).toBe(false);
-    expect(m.hidden).toMatchObject({ libraries: 4 });
+    expect(m.hidden).toMatchObject({ libraries: 7 });
     // A link to a hidden library is not drawn.
     expect(m.edges.filter((e) => e.type === "link").flatMap((e) => e.links.map((l) => l.id))).not.toContain("in_process:web->shared");
   });
@@ -159,5 +159,24 @@ describe("external systems (CE9)", () => {
       expect(inferredOnly.length).toBe(x.callers.filter((c) => c.facts === 0 && c.inferred > 0 && lines.some((e) => e.external === c)).length);
     }
     expect(m.cards).toBeGreaterThanOrEqual(systems.length);
+  });
+});
+
+describe("declaredLine (ADR 0121)", () => {
+  it("is all only when every call behind the line rests on an address you gave", () => {
+    const e = buildMap(archGolden("synthetic"), DEFAULT_SHOW, null).edges.find((x) => x.links.some((l) => l.members.length > 0));
+    const members = e?.links.flatMap((l) => l.members) ?? [];
+    const [first] = members;
+    if (e === undefined || first === undefined) throw new Error("fixture changed");
+    expect(declaredLine(e)).toBe("none");
+    const given = [{ id: "user_declared_service_address", text: "x:1 is the address of x, as you declared in graphvein.yaml" }];
+    for (const m of members) m.assumptions = given;
+    for (const l of e.links) l.count = l.members.length;
+    expect(declaredLine(e)).toBe("all");
+    // More calls than the answer lists: the rest are not known.
+    for (const l of e.links) l.count = l.members.length + 1;
+    expect(declaredLine(e)).toBe("some");
+    first.assumptions = [];
+    expect(declaredLine(e)).toBe(members.length === 1 ? "none" : "some");
   });
 });

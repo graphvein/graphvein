@@ -5,8 +5,9 @@
 // and writes only on one explicit confirmation with the preview's hash.
 
 import { KeyRound, ShieldAlert, TriangleAlert } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
+import type { ServiceOwner } from "@/api/services";
 import type { EditAnswer, EnvLimits, Environment, Environments, Pin, TryItClient } from "@/api/tryit";
 import { Button } from "@/components/ui/button";
 import { useApiRequest } from "@/hooks/useApiRequest";
@@ -72,6 +73,7 @@ export function LabelChip({ env, className }: { env: Pick<Environment, "label" |
  * warning is shown again. */
 export function ProductionDialog({ env, client, reason, onCancel, onConfirm }: { env: Environment; client: TryItClient; reason?: string | null; onCancel: () => void; onConfirm: (listed: Record<string, string> | null) => void }) {
   const project = useProject();
+  const addresses = env.addresses ?? [];
   const names = project !== null && env.source === "project" ? project.project.members.map((m) => m.repository) : [];
   const members = useApiRequest(names.length > 0 ? JSON.stringify(["prod-members", env.id, names]) : null, async (signal) => {
     const out: { repository: string; url: string }[] = [];
@@ -97,7 +99,7 @@ export function ProductionDialog({ env, client, reason, onCancel, onConfirm }: {
         <ShieldAlert aria-hidden="true" className="mt-0.5 size-5 flex-none text-unmatched" />
         <div className="grid gap-1.5">
           <p>
-            You labelled <b className="font-semibold">{env.name}</b> ({env.baseUrl}) <b className="font-semibold">{env.label}</b>. Requests there act on real data:
+            You labelled <b className="font-semibold">{env.name}</b> {addresses.length === 0 ? `(${env.baseUrl}) ` : ""}<b className="font-semibold">{env.label}</b>. Requests there act on real data:
             even a GET can change data when the server does so on read.
           </p>
           <p className="text-muted-foreground">
@@ -105,6 +107,19 @@ export function ProductionDialog({ env, client, reason, onCancel, onConfirm }: {
           </p>
         </div>
       </div>
+      {addresses.length > 0 && (
+        <div className="grid gap-1 rounded-md border px-3 py-2" data-testid="production-services">
+          <span className="text-[12px] font-semibold">This environment sends to</span>
+          <ul className="grid gap-0.5 text-[12.5px]">
+            {addresses.map((a) => (
+              <li key={a.id}>
+                <b className="font-medium">{a.label}</b> <span className="font-mono text-[12px] text-muted-foreground">{a.baseUrl}</span>
+              </li>
+            ))}
+          </ul>
+          <span className="text-[11.5px] text-muted-foreground">One acknowledgement for these addresses: adding or changing one asks again.</span>
+        </div>
+      )}
       {names.length > 0 && (
         <div className="grid gap-1 rounded-md border px-3 py-2" data-testid="production-members">
           <span className="text-[12px] font-semibold">This project environment covers</span>
@@ -153,26 +168,57 @@ function hostOf(url: string): string {
   }
 }
 
+function LoginChoice({ checked, onChoose, text, hint }: { checked: boolean; onChoose: () => void; text: string; hint?: string }) {
+  const name = useId();
+  return (
+    <label className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2">
+      <input type="radio" name="login" checked={checked} onChange={onChoose} className="mt-[3px]" {...(hint !== undefined ? { "aria-describedby": name } : {})} />
+      <span>
+        {text}
+        {hint !== undefined && (
+          <span id={name} className="block text-[12px] text-muted-foreground">
+            {hint}
+          </span>
+        )}
+      </span>
+    </label>
+  );
+}
+
 /** AddEnvironmentDialog adds an environment from a URL the user typed or a
  * suggestion they picked (TI-30): preview with the diff, then one
  * explicit "Allow and save". Nothing is dialable before it is written. */
-export function AddEnvironmentDialog({ envs, client, prefill, onCancel, onApplied }: { envs: Environments; client: TryItClient; prefill: AddPrefill; onCancel: () => void; onApplied: (a: EditAnswer) => void }) {
-  const targets = envs.files.filter((f) => f.writable);
+export function AddEnvironmentDialog({ envs, client, prefill, service = null, shared = false, onCancel, onApplied }: { /** The service the address is for: it is written for that service only. */ service?: ServiceOwner | null; /** One address for all of several services. */ shared?: boolean; envs: Environments; client: TryItClient; prefill: AddPrefill; onCancel: () => void; onApplied: (a: EditAnswer) => void }) {
+  // The project manifest holds one address per member, so a service's
+  // address goes to the repository's file.
+  const targets = envs.files.filter((f) => f.writable && (service === null || f.target === "repository"));
   const [url, setUrl] = useState(prefill.url);
   const [name, setName] = useState(prefill.name ?? suggestedName(prefill.url));
   const [label, setLabel] = useState(prefill.label ?? "local");
   const [target, setTarget] = useState(targets[0]?.target ?? "repository");
-  const [authOn, setAuthOn] = useState(false);
+  const [login, setLogin] = useState<"none" | "keep" | "other">("none");
+  const authOn = login === "other";
   const [header, setHeader] = useState("Authorization");
   const [variable, setVariable] = useState("");
   const [prefix, setPrefix] = useState("Bearer ");
   const [step, setStep] = useState<EditStep>({ kind: "form" });
   const file = editFile(envs, target);
+  const from = prefill.from;
+  // The same name still exists, but its folders or its reference changed.
+  const gone = from !== undefined && from.label !== service?.label;
   const host = hostOf(url);
+  // One more address of an environment that has an address per service: it
+  // keeps its label.
+  const existing = service === null ? undefined : envs.environments.find((e) => e.source === "repository" && e.name === name && (e.addresses ?? []).length > 0);
+  // The auth header of the address this one replaces goes with it only when
+  // the user says so (TI-56).
+  const replaced = service === null ? undefined : existing?.addresses?.find((a) => a.service === service.key);
+  const oldAuth = from !== undefined ? from.auth : replaced !== undefined && replaced.baseUrl !== url.trim().replace(/\/+$/, "") ? replaced.auth : null;
+  const oldName = from !== undefined ? from.label : (service?.label ?? "");
   const body = (apply: boolean, resultHash: string) => ({
     target,
     base_hash: file?.hash ?? "absent",
-    environment: { name, ...(target === "repository" || !envs.environments.some((e) => e.source === "project" && e.name === name) ? { label } : {}), base_url: url.trim(), ...(authOn && variable !== "" ? { auth: { header, env: variable, prefix } } : {}) },
+    environment: { name, ...(existing !== undefined ? {} : target === "repository" || !envs.environments.some((e) => e.source === "project" && e.name === name) ? { label } : {}), base_url: url.trim(), ...(from !== undefined ? { from: from.id } : {}), ...(oldAuth !== null && login === "keep" ? { keep_auth: true } : {}), ...(authOn && variable !== "" ? { auth: { header, env: variable, prefix } } : {}) },
     apply,
     result_hash: resultHash,
   });
@@ -197,22 +243,29 @@ export function AddEnvironmentDialog({ envs, client, prefill, onCancel, onApplie
     });
   };
   return (
-    <Modal title={host !== "" ? `Allow requests to ${host}?` : "Add an environment"} tone="warn" wide onClose={onCancel} testId="add-environment">
+    <Modal title={from !== undefined && service !== null ? `Use ${host} for ${service.label}?` : host !== "" ? `Allow requests ${service !== null ? `for ${service.label} ` : ""}to ${host}?` : service !== null ? `Set the Try it address of ${service.label}` : "Add an environment"} tone="warn" wide onClose={onCancel} testId="add-environment">
       <p className="text-[12.5px]">
-        {prefill.source !== undefined && prefill.source !== null ? (
+        {from !== undefined ? (
+          <>
+            {gone
+              ? `You gave this address for ${from.label}, which no longer exists. Use it for ${service?.label ?? "this service"} only if ${service?.label ?? "this service"} runs there.`
+              : `The code behind ${from.label} has changed since you gave this address. Use it only if ${from.label} still runs there.`}
+          </>
+        ) : prefill.source !== undefined && prefill.source !== null ? (
           <>
             Suggested from {/:\d+$/.test(prefill.source) ? <span className="font-mono">{prefill.source}</span> : prefill.source}: nothing proves a server you mean to use answers there.
           </>
         ) : (
           <>Typed by you. </>
         )}{" "}
-        Requests go through Graphvein&apos;s proxy (egress purpose <span className="font-mono">try-it</span>), only to this origin, and only after it is written to {file?.file ?? "graphvein.yaml"}.
+        Graphvein sends requests only to this address, and only after you save it.
       </p>
       <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3 max-[700px]:grid-cols-1">
         <Field label="Base URL">
           <input
             className={cn(FIELD, "font-mono")}
             value={url}
+            readOnly={from !== undefined}
             onChange={(e) => {
               setUrl(e.target.value);
               if (name === "" || name === suggestedName(url)) setName(suggestedName(e.target.value));
@@ -227,6 +280,7 @@ export function AddEnvironmentDialog({ envs, client, prefill, onCancel, onApplie
           <input
             className={cn(FIELD, "font-mono")}
             value={name}
+            readOnly={from !== undefined}
             onChange={(e) => {
               setName(e.target.value);
               reset();
@@ -235,7 +289,17 @@ export function AddEnvironmentDialog({ envs, client, prefill, onCancel, onApplie
           />
         </Field>
       </div>
-      <div className="flex flex-wrap items-center gap-3 text-[12.5px]">
+      {shared && (
+        <p className="text-[12.5px]" data-testid="add-shared">
+          One address for all services: every request that can change data then asks each time. To give each service its own address, choose the service first.
+        </p>
+      )}
+      {existing !== undefined && (
+        <p className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground" data-testid="add-existing">
+          Added to the environment <LabelChip env={existing} /> <b className="font-medium text-foreground">{existing.name}</b>
+        </p>
+      )}
+      <div className={cn("flex flex-wrap items-center gap-3 text-[12.5px]", existing !== undefined && "hidden")}>
         <span className="text-muted-foreground">Label</span>
         <div
           role="radiogroup"
@@ -293,33 +357,66 @@ export function AddEnvironmentDialog({ envs, client, prefill, onCancel, onApplie
           </label>
         )}
       </div>
-      {label.toLowerCase() === "production" || label.toLowerCase() === "prod" ? (
+      {existing !== undefined ? null : label.toLowerCase() === "production" || label.toLowerCase() === "prod" ? (
         <p className="text-[12px] text-unmatched">A production label asks once when you switch to it and marks every operation while it is selected.</p>
       ) : null}
-      <label className="flex items-center gap-2 text-[12.5px]">
-        <input
-          type="checkbox"
-          checked={authOn}
-          onChange={(e) => {
-            setAuthOn(e.target.checked);
-            reset();
-          }}
-        />
-        Send an auth header from an environment variable of the server
-      </label>
+      {oldAuth !== null ? (
+        <fieldset className="m-0 grid gap-1.5 border-0 p-0 text-[12.5px]" data-testid="login-choice">
+          <legend className="mb-1 p-0 text-[12.5px] font-semibold">Login</legend>
+          <LoginChoice
+            checked={login === "none"}
+            onChoose={() => {
+              setLogin("none");
+              reset();
+            }}
+            text="Don't send a login"
+            hint={`The login saved for ${oldName} is removed from graphvein.yaml.`}
+          />
+          <LoginChoice
+            checked={login === "keep"}
+            onChoose={() => {
+              setLogin("keep");
+              reset();
+            }}
+            text={from !== undefined ? `Move the saved login from ${oldName} to ${service?.label ?? ""}` : "Keep the saved login for the new address"}
+            hint={`Header ${oldAuth.header}, value from the environment variable ${oldAuth.env}.`}
+          />
+          <LoginChoice
+            checked={login === "other"}
+            onChoose={() => {
+              setLogin("other");
+              reset();
+            }}
+            text="Use another login"
+          />
+        </fieldset>
+      ) : (
+        <label className="flex items-center gap-2 text-[12.5px]">
+          <input
+            type="checkbox"
+            checked={authOn}
+            onChange={(e) => {
+              setLogin(e.target.checked ? "other" : "none");
+              reset();
+            }}
+          />
+          Send a login from an environment variable of the server
+        </label>
+      )}
       {authOn && (
         <div className="grid grid-cols-3 gap-3 max-[700px]:grid-cols-1">
           <Field label="Header">
-            <input className={cn(FIELD, "font-mono")} value={header} onChange={(e) => { setHeader(e.target.value); reset(); }} aria-label="Auth header" />
+            <input className={cn(FIELD, "font-mono")} value={header} onChange={(e) => { setHeader(e.target.value); reset(); }} aria-label="Login header" />
           </Field>
           <Field label="Variable (a name, never a value)">
-            <input className={cn(FIELD, "font-mono")} value={variable} onChange={(e) => { setVariable(e.target.value); reset(); }} placeholder="API_TOKEN" aria-label="Auth variable" />
+            <input className={cn(FIELD, "font-mono")} value={variable} onChange={(e) => { setVariable(e.target.value); reset(); }} placeholder="API_TOKEN" aria-label="Login variable" />
           </Field>
           <Field label="Prefix">
-            <input className={cn(FIELD, "font-mono")} value={prefix} onChange={(e) => { setPrefix(e.target.value); reset(); }} aria-label="Auth prefix" />
+            <input className={cn(FIELD, "font-mono")} value={prefix} onChange={(e) => { setPrefix(e.target.value); reset(); }} aria-label="Login prefix" />
           </Field>
         </div>
       )}
+      {(oldAuth !== null || authOn) && <p className="text-[12px] text-muted-foreground">graphvein.yaml stores the variable&apos;s name, never the password.</p>}
       {step.kind === "preview" && <Preview edit={step.edit} />}
       {step.kind === "failed" && (
         <p role="alert" className="text-[12.5px] text-unmatched">
@@ -486,7 +583,7 @@ export function SettingsDialog({ env, envs, client, preset, onCancel, onApplied 
           />
           <span>
             Use the system proxy (HTTPS_PROXY, HTTP_PROXY, NO_PROXY of the server)
-            {proxy && env.baseUrl.startsWith("http://") && <span className="block text-[11.5px] text-dynamic">An http:// environment passes the proxy in clear, headers and the auth value included.</span>}
+            {proxy && env.baseUrl.startsWith("http://") && <span className="block text-[11.5px] text-dynamic">An http:// environment passes the proxy in clear, headers and the login included.</span>}
           </span>
         </label>
       </div>
@@ -527,7 +624,7 @@ export function SettingsDialog({ env, envs, client, preset, onCancel, onApplied 
 
 /** SessionAuthDialog takes a value for this server session (TI-12): kept
  * in server memory only, never shown again, cleared from the bar. */
-export function SessionAuthDialog({ env, client, token, onCancel, onSaved }: { env: Environment; client: TryItClient; token: string; onCancel: () => void; onSaved: () => void }) {
+export function SessionAuthDialog({ env, service, client, token, onCancel, onSaved }: { env: Environment; /** The service it is for: its requests only. */ service: string | null; client: TryItClient; token: string; onCancel: () => void; onSaved: () => void }) {
   const [header, setHeader] = useState(env.auth.header ?? "Authorization");
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -542,7 +639,7 @@ export function SessionAuthDialog({ env, client, token, onCancel, onSaved }: { e
     });
   };
   return (
-    <Modal title={`A value for ${env.name}, for this session`} onClose={onCancel} testId="session-auth">
+    <Modal title={`A login for ${service !== null ? `${service} in ` : ""}${env.name}, for this session`} onClose={onCancel} testId="session-auth">
       <div className="flex items-start gap-2 text-[12.5px]">
         <KeyRound aria-hidden="true" className="mt-0.5 size-4 flex-none text-muted-foreground" />
         <p>Kept in the server&apos;s memory only: never written, logged or shown again. It wins over the environment variable and ends when you clear it or the server stops.</p>

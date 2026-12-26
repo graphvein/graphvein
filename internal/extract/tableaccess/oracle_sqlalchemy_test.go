@@ -76,6 +76,10 @@ func sqlalchemyRequests(t testing.TB, in Input, a analysis) []sqlalchemyRequest 
 		if s.row != "CT-P1" && s.row != "CT-P2" || len(s.reads)+len(s.writes) == 0 {
 			continue
 		}
+		if s.file == "app/statements.py" {
+			// Its functions are run whole (oracle_legacy_test.go).
+			continue
+		}
 		text, ok := spanText(in.Sources[s.file], s.span.StartLine, s.span.StartColumn, s.span.EndLine, s.span.EndColumn)
 		if !ok {
 			t.Fatalf("%s: no source for the span", siteKey(s))

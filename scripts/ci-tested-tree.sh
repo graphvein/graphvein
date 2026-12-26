@@ -68,7 +68,9 @@ run_passed() {
   names=$(gh api "$api/actions/runs/$1/jobs?per_page=100" \
     --jq '.jobs[] | select(.conclusion == "success") | .name') || return 1
   while IFS= read -r job; do
-    printf '%s\n' "$names" | grep -qxF -- "$job" || return 1
+    # Not grep -q: it stops reading at the match, and under pipefail the
+    # printf it leaves behind can then fail the pipeline.
+    printf '%s\n' "$names" | grep -xF -- "$job" >/dev/null || return 1
   done <<EOF
 $REQUIRED_JOBS
 EOF
@@ -110,7 +112,7 @@ while read -r number head ref; do
     continue
   fi
   bases=$(gh api "$api/commits/$head/pulls" --jq ".[] | select(.head.sha == \"$head\") | .base.ref" || echo '?')
-  if [ -z "$bases" ] || printf '%s\n' "$bases" | grep -qvxF main; then
+  if [ -z "$bases" ] || printf '%s\n' "$bases" | grep -vxF main >/dev/null; then
     echo "ci-tested-tree: head $head is (or may be) the head of a pull request into another branch"
     continue
   fi

@@ -56,6 +56,8 @@ func TestClientReasons(t *testing.T) {
 		{"wrapper", map[string]any{"status": "wrapper", "paths": []any{entry("/{p}", "dynamic")}}, false, [][2]string{{"wrapper_inner", "-"}}},
 		{"unmatched", map[string]any{"status": "unmatched", "paths": []any{entry("/a", "unmatched")}}, false, [][2]string{{"no_matching_route", "GET /a"}}},
 		{"unmatched, method unknown", map[string]any{"status": "dynamic", "method": nil, "paths": []any{entry("/a", "unmatched")}}, false, [][2]string{{"no_matching_route", "/a"}, {"method_unknown", "-"}}},
+		{"page call unplaced", map[string]any{"status": "unplaced", "library": "angularjs", "unplaced_reason": "page_requests_changed", "page_note": "interceptors at a.js:1", "paths": []any{entry("/a", "unplaced")}}, false, [][2]string{{"page_call_unplaced", "interceptors at a.js:1"}}},
+		{"page call through an unread gateway", map[string]any{"status": "unplaced", "library": "angularjs", "unplaced_reason": "gateway_not_read", "service_identity": map[string]any{"gateway_form": "a rewrite"}, "paths": []any{entry("/a", "unplaced")}}, false, [][2]string{{"page_call_unplaced", "a rewrite"}}},
 		{"ambiguous", map[string]any{"status": "ambiguous", "paths": []any{entry("/a", "ambiguous", "candidates", []any{"r", "s"}, "candidate_count", json.Number("3"))}}, false, [][2]string{{"ambiguous", "/a"}}},
 		{"test only", map[string]any{"status": "test_only", "paths": []any{entry("/a", "test_only")}}, false, [][2]string{{"test_only_target", "/a"}}},
 		{"url unevaluated", map[string]any{"status": "dynamic", "paths": []any{entry(nil, "dynamic")}}, false, [][2]string{{"url_unevaluated", "u"}}},
@@ -66,6 +68,10 @@ func TestClientReasons(t *testing.T) {
 		{"generated", map[string]any{"status": "dynamic", "library": "orval", "operation": "listThings", "paths": []any{entry(nil, "dynamic", "resolution", "generated")}}, false, [][2]string{{"url_unevaluated", "u"}, {"generated_unproven", "listThings"}}},
 		{"alternative linked", map[string]any{"status": "ambiguous", "paths": []any{entry("/a", "linked"), entry("/b", "ambiguous")}}, true, [][2]string{{"ambiguous", "/b"}, {"alternative_linked", "-"}}},
 		{"fallback", map[string]any{"status": "dynamic", "paths": []any{entry("/a", "dynamic")}}, false, [][2]string{{"status", "dynamic"}}},
+		{"external", map[string]any{"status": "external", "external_host": "api.example.com", "base": "unresolved", "base_expression": "BASE", "paths": []any{entry("/a", "external")}}, false, [][2]string{{"external_host", "api.example.com"}}},
+		{"external on an alternative", map[string]any{"status": "external", "paths": []any{entry("/a", "external", "external_host", "api.example.com")}}, false, [][2]string{{"external_host", "api.example.com"}}},
+		{"unplaced", map[string]any{"status": "unplaced", "unplaced_reason": "base_not_read", "paths": []any{entry("/a", "unplaced")}}, false, [][2]string{{"service_not_known", "base_not_read"}}},
+		{"unplaced without a reason", map[string]any{"status": "unplaced", "paths": []any{entry("/a", "unplaced")}}, false, [][2]string{{"service_not_known", "-"}}},
 		{"unknown status", map[string]any{"status": "weird"}, true, [][2]string{{"status_unknown", "weird"}}},
 		{"case variant", map[string]any{"status": "LINKED"}, true, [][2]string{{"status_unknown", "LINKED"}}},
 		{"trailing space", map[string]any{"status": "linked "}, true, [][2]string{{"status_unknown", "linked "}}},
@@ -76,6 +82,9 @@ func TestClientReasons(t *testing.T) {
 		if !reflect.DeepEqual(got, tc.want) {
 			t.Errorf("%s: %v, want %v", tc.name, got, tc.want)
 		}
+	}
+	if r := callReasons(httpTransport, clientCall(map[string]any{"status": "unplaced", "unplaced_reason": "base_not_read"}), false); r[0].Text != "The service the call goes to is not known: the base is not read" {
+		t.Errorf("unplaced text %q", r[0].Text)
 	}
 	// The ambiguous text names the full tie size, never the capped list.
 	r := callReasons(httpTransport, clientCall(map[string]any{"status": "ambiguous", "paths": []any{entry("/a", "ambiguous", "candidates", []any{"r"}, "candidate_count", json.Number("12"))}}), false)

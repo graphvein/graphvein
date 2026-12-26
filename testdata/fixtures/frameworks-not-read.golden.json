@@ -10,21 +10,14 @@
     {
       "code": "framework_not_read",
       "file": "java/build.gradle",
-      "message": "java/build.gradle declares org.glassfish.jersey.core:jersey-server (Jersey, HTTP routes); Graphvein does not read this framework, so nothing from it is shown (this does not say it is used)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "manifest_read_in_part",
-      "file": "java/build.gradle",
-      "message": "java/build.gradle was read in part: 1 declaration not read (map notation group: ...: 1); frameworks they declare are not listed",
+      "message": "java/build.gradle declares io.javalin:javalin (Javalin, HTTP routes), org.glassfish.jersey.core:jersey-server (Jersey, HTTP routes); Graphvein does not read these frameworks, so nothing from them is shown (this does not say they are used)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "framework_not_read",
       "file": "java/pom.xml",
-      "message": "java/pom.xml declares org.springframework.boot:spring-boot-starter-data-jpa (Spring Data JPA, ORM), org.springframework.boot:spring-boot-starter-web (Spring Web MVC, HTTP routes); Graphvein does not read these frameworks, so nothing from them is shown (this does not say they are used)",
+      "message": "java/pom.xml declares org.springframework.boot:spring-boot-starter-data-jpa (Spring Data JPA, ORM); Graphvein does not read this framework, so nothing from it is shown (this does not say it is used)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -38,14 +31,14 @@
     {
       "code": "framework_not_read",
       "file": "kt/build.gradle.kts",
-      "message": "kt/build.gradle.kts declares org.hibernate.orm:hibernate-core (Hibernate, ORM), org.springframework.boot:spring-boot-starter-webflux (Spring WebFlux, HTTP routes); Graphvein does not read these frameworks, so nothing from them is shown (this does not say they are used)",
+      "message": "kt/build.gradle.kts declares org.hibernate.orm:hibernate-core (Hibernate, ORM), org.mybatis:mybatis (MyBatis, ORM), org.springframework.boot:spring-boot-starter-webflux (Spring WebFlux functional routes, HTTP routes); Graphvein does not read these frameworks, so nothing from them is shown (this does not say they are used)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "manifest_read_in_part",
       "file": "kt/build.gradle.kts",
-      "message": "kt/build.gradle.kts was read in part: 3 declarations not read (version catalog reference libs.x: 1, platform(...): 1, interpolated coordinate $: 1); frameworks they declare are not listed",
+      "message": "kt/build.gradle.kts was read in part: 1 declaration not read (version catalog reference libs.x: 1); frameworks they declare are not listed",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -129,17 +122,15 @@
         "frameworks_not_read": [
           {
             "area": "http_routes",
+            "framework": "Javalin",
+            "package": "io.javalin:javalin"
+          },
+          {
+            "area": "http_routes",
             "framework": "Jersey",
             "package": "org.glassfish.jersey.core:jersey-server"
           }
-        ],
-        "manifest_read_in_part": {
-          "declarations_not_read": 1,
-          "forms": [
-            "map_notation"
-          ],
-          "reason": "read in part: 1 declaration not read (map notation group: ...: 1); frameworks they declare are not listed"
-        }
+        ]
       },
       "content_hash": "",
       "file": "java/build.gradle",
@@ -157,11 +148,6 @@
             "area": "orm",
             "framework": "Spring Data JPA",
             "package": "org.springframework.boot:spring-boot-starter-data-jpa"
-          },
-          {
-            "area": "http_routes",
-            "framework": "Spring Web MVC",
-            "package": "org.springframework.boot:spring-boot-starter-web"
           }
         ],
         "manifest_read_in_part": {
@@ -190,19 +176,22 @@
             "package": "org.hibernate.orm:hibernate-core"
           },
           {
+            "area": "orm",
+            "framework": "MyBatis",
+            "package": "org.mybatis:mybatis"
+          },
+          {
             "area": "http_routes",
-            "framework": "Spring WebFlux",
+            "framework": "Spring WebFlux functional routes",
             "package": "org.springframework.boot:spring-boot-starter-webflux"
           }
         ],
         "manifest_read_in_part": {
-          "declarations_not_read": 3,
+          "declarations_not_read": 1,
           "forms": [
-            "version_catalog",
-            "platform",
-            "interpolation"
+            "version_catalog"
           ],
-          "reason": "read in part: 3 declarations not read (version catalog reference libs.x: 1, platform(...): 1, interpolated coordinate $: 1); frameworks they declare are not listed"
+          "reason": "read in part: 1 declaration not read (version catalog reference libs.x: 1); frameworks they declare are not listed"
         }
       },
       "content_hash": "",

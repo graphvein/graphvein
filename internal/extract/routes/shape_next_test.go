@@ -86,9 +86,9 @@ func nextShapeView(s store.Snapshot) nextShapeGolden {
 	for _, n := range s.Nodes {
 		switch n.Kind {
 		case "route":
-			out.Routes = append(out.Routes, expressShapeRoute{n.Identity, n.Attributes[routeshape.AttributeKey]})
+			out.Routes = append(out.Routes, expressShapeRoute{n.Identity, storedShape(n)})
 		case "server_action":
-			out.Actions = append(out.Actions, expressShapeRoute{n.Identity, n.Attributes[routeshape.AttributeKey]})
+			out.Actions = append(out.Actions, expressShapeRoute{n.Identity, storedShape(n)})
 		}
 	}
 	sort.Slice(out.Routes, func(i, j int) bool { return out.Routes[i].Identity < out.Routes[j].Identity })
@@ -134,6 +134,8 @@ func TestNextShapeContract(t *testing.T) {
 	snapshot, tags := nextIndexShapeFixture(t, routeshape.DefaultDepth)
 	view := nextShapeView(snapshot)
 	golden.Check(t, nextShapeFixture+".golden.json", view)
+	forms, _ := expressIndexShapeFixture(t, nextShapeFixture+"-forms", routeshape.DefaultDepth)
+	golden.Check(t, nextShapeFixture+"-forms.golden.json", shapeLines(t, forms))
 	for _, r := range append(append([]expressShapeRoute{}, view.Routes...), view.Actions...) {
 		if r.Shape == nil {
 			t.Errorf("%s: no shape", r.Identity)
@@ -171,7 +173,7 @@ func TestNextShapeDepth(t *testing.T) {
 			if n.Kind != "route" || n.QualifiedName != "GET /api/deep" {
 				continue
 			}
-			s, err := routeshape.FromAttribute(n.Attributes[routeshape.AttributeKey])
+			s, err := routeshape.FromAttribute(storedShape(n))
 			if err != nil {
 				t.Fatalf("%s: %v", n.Identity, err)
 			}

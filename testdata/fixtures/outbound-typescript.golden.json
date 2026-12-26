@@ -479,6 +479,7 @@
         "method": "GET",
         "paths": [
           {
+            "base_join": "axios.baseURL",
             "candidate_count": 0,
             "candidates": [],
             "conditional": false,
@@ -515,8 +516,8 @@
       "attributes": {
         "base": "unresolved",
         "base_env": "PARTNER_URL",
-        "base_env_default": "https://{redacted}@partner.example.org",
-        "base_expression": "process.env.PARTNER_URL||'https://{redacted}@partner.example.org'",
+        "base_env_default": "https://partner.example.org",
+        "base_expression": "process.env.PARTNER_URL||'https://partner.example.org'",
         "language": "typescript",
         "library": "fetch",
         "method": "GET",
@@ -545,11 +546,11 @@
         },
         "status": "unplaced",
         "unplaced_reason": "placeholder_host",
-        "url_expression": "`${process.env.PARTNER_URL||'https://{redacted}@partner.example.org'}/feed`",
+        "url_expression": "`${process.env.PARTNER_URL||'https://partner.example.org'}/feed`",
         "wrapper": null
       },
       "edges": null,
-      "identity": "client_call:orders/src/clients.ts#credentialed.GET%20%60%24%7Bprocess.env.PARTNER_URL%7C%7C%27https%3A%2F%2F%7Bredacted%7D%40partner.example.org%27%7D%2Ffeed%60",
+      "identity": "client_call:orders/src/clients.ts#credentialed.GET%20%60%24%7Bprocess.env.PARTNER_URL%7C%7C%27https%3A%2F%2Fpartner.example.org%27%7D%2Ffeed%60",
       "line": 107
     },
     {
@@ -1014,6 +1015,7 @@
               "SI-V1",
               "SI-V4"
             ],
+            "base_join": "axios.baseURL",
             "candidate_count": 0,
             "candidates": [
               "route:users/src/server.js#GET%20%2Fusers%2F%3Aid"

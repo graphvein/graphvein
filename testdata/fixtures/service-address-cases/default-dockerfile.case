@@ -1,0 +1,4 @@
+none shop/server.js:3 env_value_not_found
+-- shop/Dockerfile --
+FROM node:22
+ENV U=http://billing:9090

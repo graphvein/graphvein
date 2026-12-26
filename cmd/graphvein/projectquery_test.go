@@ -78,7 +78,7 @@ func TestProjectQueryGoldens(t *testing.T) {
 		jsonQuery("3-ambiguous-term", 1, "callers", "listUsers")
 
 		callers := outputs["1-callers-of-backend-route"]
-		if len(callers.Results) != 2 || callers.Results[0].Node.Repository != "frontend" || !callers.Results[0].Path[0].ProjectLink || callers.Results[0].Assumptions[0] != "matched across project repositories; base URL not proven" {
+		if len(callers.Results) != 2 || callers.Results[0].Node.Repository != "frontend" || !callers.Results[0].Path[0].ProjectLink || callers.Results[0].Assumptions[0] != "matched across project repositories; base URL not proven; VITE_API holds no path" {
 			t.Errorf("callers of the backend route = %+v", callers.Results)
 		}
 		reached := false

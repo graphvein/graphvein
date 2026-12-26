@@ -47,7 +47,7 @@ describe("label style (T025b)", () => {
     // Not a dialog: nothing is modal and the page stays usable.
     expect(banner.closest("[role=dialog]")).toBeNull();
     expect(screen.getByTestId("probe").textContent).toBe("Exact path match · 0.9");
-    expect(screen.getByTestId("probe").getAttribute("title")).toBe("Stored calls_route edge: inferred 0.9 exact. The number is a fixed rank per match rule, not a probability.");
+    expect(screen.getByTestId("probe").getAttribute("title")).toBe("Stored calls_route edge: inferred 0.9 exact. Higher numbers mean stronger evidence for a link. The number isn't a probability.");
     // Nothing is chosen in this browser yet.
     expect(screen.getByTestId("labels-unset").getAttribute("aria-checked")).toBe("true");
   });

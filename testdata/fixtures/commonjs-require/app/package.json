@@ -1,0 +1,6 @@
+{
+  "name": "app",
+  "main": "server.js",
+  "_moduleAliases": { "~": "." },
+  "dependencies": { "module-alias": "2.2.3", "pkg-a": "*", "pkg-b": "*", "pkg-dist": "*" }
+}

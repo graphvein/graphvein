@@ -2,6 +2,7 @@ package index_test
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -47,7 +48,15 @@ func TestOutboundGatewayGolden(t *testing.T) {
 			calls[n.Identity] = true
 		}
 	}
-	links := 0
+	links, checked := 0, 0
+	for _, n := range p.Nodes {
+		if text, _ := json.Marshal(n.Attributes); n.Kind == "client_call" && strings.Contains(string(text), "SI-V22") {
+			checked++
+		}
+	}
+	if checked != 2 {
+		t.Errorf("%d calls name the login check, want 2", checked)
+	}
 	for _, e := range snapshot.Edges {
 		if calls[e.Source] && e.Kind == "calls_route" {
 			p.Edges = append(p.Edges, e)

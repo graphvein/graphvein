@@ -29,6 +29,11 @@ type options struct {
 	// version bump must not fail every unrelated change, while the deploy
 	// build still refuses every unlisted stale screenshot.
 	AllowStaleMedia bool
+	// Preview builds a draft (the -preview flag): open places marked
+	// [[pending: ...]] are shown and reported as notes instead of failing
+	// the build, unlisted stale media too, every page says that it is a
+	// preview, and the site is served with noindex.
+	Preview bool
 }
 
 // page is one published Markdown document.
@@ -384,9 +389,18 @@ func (s *site) copyFiles() error {
 		if e.Name() == "star.js" && !s.c.Config.PublicRepository {
 			continue // no request to GitHub with the switch off
 		}
+		if strings.HasPrefix(e.Name(), "compare.") && !s.chartOn() {
+			continue // the comparison's charts are switched off
+		}
 		data, err := os.ReadFile(filepath.Join(static, e.Name()))
 		if err != nil {
 			return fmt.Errorf("reading %s: %w", e.Name(), err)
+		}
+		if e.Name() == "compare.css" {
+			data = append(data, chartCSS(s.c.Comparison.chart(false))...)
+		}
+		if e.Name() == "style.css" {
+			data = append(data, barCSS()...)
 		}
 		s.out["assets/"+e.Name()] = data
 	}

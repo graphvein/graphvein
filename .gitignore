@@ -6,6 +6,8 @@
 # was once committed by mistake).
 /web/**/node_modules/
 /web/coverage/
+# TypeScript build state (written by "tsc -b").
+*.tsbuildinfo
 spike/parsing/.corpus/
 .idea/
 .vscode/

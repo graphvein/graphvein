@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -217,7 +218,7 @@ func TestProjectTryIt(t *testing.T) {
 		opts EnvironmentOptions
 		msg  string
 	}{
-		{EnvironmentOptions{TLS: &TLSOptions{Pins: []Pin{{SHA256: fp}}}}, "each pin names its origin"},
+		{EnvironmentOptions{TLS: &TLSOptions{Pins: []Pin{{SHA256: fp}}}}, "say which one each trusted certificate is for"},
 		{EnvironmentOptions{TLS: &TLSOptions{Pins: []Pin{{Origin: "https://other.test", SHA256: fp}}}}, "not a base URL origin of this environment"},
 	} {
 		bad, err := SetTryItEnvironmentOptions(out, "local", tc.opts)
@@ -294,5 +295,114 @@ func TestTryItOptions(t *testing.T) {
 	pm, err := AddTryItEnvironment(nil, Environment{Name: "n", Label: "l", BaseURL: b, Options: EnvironmentOptions{UseSystemProxy: true}})
 	if err != nil || !strings.Contains(string(pm), "      use_system_proxy: true\n") {
 		t.Fatalf("%s %v", pm, err)
+	}
+}
+
+// TestTryItServiceAddresses reads base_urls and auths, refuses every form
+// that could send one service's credential to another, and checks the
+// writers of one service's address.
+func TestTryItServiceAddresses(t *testing.T) {
+	head := "version: 1\ntryit:\n  environments:\n    - name: a\n      label: local\n"
+	parse := func(body string) (Config, error) { return Parse("graphvein.yaml", []byte(head+body)) }
+	c, err := parse("      base_urls:\n        cart: http://h:1/\n        folder:tools: http://h:2\n      auths:\n        cart: {header: X-Key, env: K}\n      tls:\n        pinned_sha256:\n          - {origin: \"http://h:1\", sha256: " + strings.Repeat("a", 64) + "}\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := c.TryIt.Environments[0]
+	b, ok := e.ForService("cart")
+	if e.BaseURL.Text != "" || e.Auth != nil || !ok || b.BaseURL.Text != "http://h:1" || b.Auth == nil || b.Auth.Env != "K" {
+		t.Errorf("%+v", e)
+	}
+	if b, ok := e.ForService("folder:tools"); !ok || b.Auth != nil {
+		t.Errorf("tools %+v", b)
+	}
+	if _, ok := e.ForService("user"); ok {
+		t.Error("a service without an address has one")
+	}
+	for body, msg := range map[string]string{
+		"      base_url: http://h:1\n      base_urls: {cart: \"http://h:1\"}\n":               "not both",
+		"      base_urls: {cart: \"http://h:1\"}\n      auth: {header: X, env: K}\n":          "auth is given per service",
+		"      base_url: http://h:1\n      auths: {cart: {header: X, env: K}}\n":              "auths goes with base_urls",
+		"      base_urls: {cart: \"http://h:1\"}\n      auths: {user: {header: X, env: K}}\n": "has no address in base_urls",
+		"      base_urls: {}\n":                             "at least one",
+		"      base_urls: {\"folder:*\": \"http://h:1\"}\n": "must name one service",
+		"      base_urls: {cart: \"ftp://h\"}\n":            "http",
+		"      base_urls: {cart: \"http://h:1\"}\n      tls: {pinned_sha256: [" + strings.Repeat("a", 64) + "]}\n": "say which one each trusted certificate is for",
+	} {
+		if _, err := parse(body); err == nil || !strings.Contains(err.Error(), msg) {
+			t.Errorf("%s: %v, want %q", body, err, msg)
+		}
+	}
+	u, _ := ParseBaseURL("http://h:9")
+	next, err := AddTryItServiceEnvironment(nil, "x", "local", ServiceBaseURL{Service: "cart", BaseURL: u, Auth: &Auth{Header: "A", Env: "B"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if next, err = SetTryItServiceBaseURL(next, "x", ServiceBaseURL{Service: "user", BaseURL: u}, "", false); err != nil {
+		t.Fatal(err)
+	}
+	if c, err = Parse("graphvein.yaml", next); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := c.TryIt.Environments[0].ForService("user"); b.Auth != nil || b.BaseURL.Text != "http://h:9" {
+		t.Errorf("user %+v in\n%s", b, next)
+	}
+	if _, err := SetTryItServiceBaseURL([]byte("version: 1\ntryit:\n  environments:\n    - {name: x, label: l, base_url: \"http://h:1\"}\n"), "x", ServiceBaseURL{Service: "user", BaseURL: u}, "", false); err == nil {
+		t.Error("an address per service was added to an environment with one base_url")
+	}
+}
+
+// TestServiceAddressEdit keeps comments, and moves or drops the auth header
+// of an address only as asked.
+func TestServiceAddressEdit(t *testing.T) {
+	const file = `version: 1
+tryit:
+  environments:
+    - name: x
+      label: local
+      base_urls:
+        compose:cart@cart: http://h:1 # the laptop
+        compose:user@user: http://h:2
+      auths:
+        compose:cart@cart:
+          header: X-Key
+          env: CART_KEY
+`
+	u, _ := ParseBaseURL("http://h:9")
+	old, _ := ParseBaseURL("http://h:1")
+	auth := `      auths:
+        %s:
+          header: X-Key
+          env: CART_KEY
+`
+	for _, tc := range []struct {
+		name     string
+		b        ServiceBaseURL
+		from     string
+		keep     bool
+		url, sec string
+	}{
+		{"changed", ServiceBaseURL{Service: "compose:cart@cart", BaseURL: u}, "", false, "compose:cart@cart: http://h:9 # the laptop", ""},
+		{"changed, kept", ServiceBaseURL{Service: "compose:cart@cart", BaseURL: u}, "", true, "compose:cart@cart: http://h:9 # the laptop", "compose:cart@cart"},
+		{"the same", ServiceBaseURL{Service: "compose:cart@cart", BaseURL: old}, "", false, "compose:cart@cart: http://h:1 # the laptop", "compose:cart@cart"},
+		{"confirmed", ServiceBaseURL{Service: "compose:cart@cart,jobs", BaseURL: old}, "compose:cart@cart", false, "compose:cart@cart,jobs: http://h:1 # the laptop", ""},
+		{"confirmed, kept", ServiceBaseURL{Service: "compose:cart@cart,jobs", BaseURL: old}, "compose:cart@cart", true, "compose:cart@cart,jobs: http://h:1 # the laptop", "compose:cart@cart,jobs"},
+	} {
+		next, err := SetTryItServiceBaseURL([]byte(file), "x", tc.b, tc.from, tc.keep)
+		want := strings.Replace(file[:strings.Index(file, "      auths:")], "compose:cart@cart: http://h:1 # the laptop", tc.url, 1)
+		if tc.sec != "" {
+			want += fmt.Sprintf(auth, tc.sec)
+		}
+		if err != nil || string(next) != want {
+			t.Errorf("%s: %v\n%s", tc.name, err, next)
+		}
+		if _, err := Parse(File, next); err != nil {
+			t.Errorf("%s: %v", tc.name, err)
+		}
+	}
+	for _, from := range []string{"nope", "compose:cart@cart"} {
+		if _, err := SetTryItServiceBaseURL([]byte(file), "x", ServiceBaseURL{Service: "compose:user@user", BaseURL: u}, from, false); err == nil {
+			t.Errorf("from %s was accepted", from)
+		}
 	}
 }

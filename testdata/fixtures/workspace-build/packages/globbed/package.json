@@ -1,0 +1,11 @@
+{
+  "name": "@ws/globbed",
+  "version": "1.0.0",
+  "main": "dist/index.cjs",
+  "scripts": {
+    "build": "tsdown"
+  },
+  "devDependencies": {
+    "tsdown": "^0.22.2"
+  }
+}

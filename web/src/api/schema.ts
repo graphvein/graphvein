@@ -148,6 +148,9 @@ export interface UnreadTool {
   path: string | null;
   marker: string | null;
   files: number | null;
+  /** Why the schema pass refused the set (Alembic); absent when it gave no
+   * reason. */
+  reason?: string;
 }
 
 /** A stored claim (T018f 1.1): which contract row set a fact and where.
@@ -301,6 +304,9 @@ export interface SchemaGroup {
   /** T024c1: the platform a migration set relies on without creating its
    * objects (Supabase, assumption SB-V2); null when the server sends none. */
   platform: Platform | null;
+  /** T101: the assumptions an Alembic set's facts rest on (AL-V1..AL-V6,
+   * AL-A1); empty when the server sends none. */
+  set_assumptions: PlatformAssumption[];
 }
 
 /** Platform is a set's environment assumption about platform objects. */
@@ -318,6 +324,17 @@ export interface Platform {
 export interface PlatformAssumption {
   id: string;
   text: string;
+}
+
+function readAssumptions(value: unknown): PlatformAssumption[] {
+  const out: PlatformAssumption[] = [];
+  if (!Array.isArray(value)) return out;
+  for (const a of value as unknown[]) {
+    if (a === null || typeof a !== "object" || Array.isArray(a)) continue;
+    const r = a as Record<string, unknown>;
+    if (typeof r.id === "string" && typeof r.text === "string") out.push({ id: r.id, text: r.text });
+  }
+  return out;
 }
 
 function readPlatform(value: unknown): Platform | null {
@@ -669,7 +686,8 @@ export function readUnreadTools(v: unknown): UnreadTool[] | null {
   return listOf(v, (o) => {
     const tool = strLenient(o.tool);
     if (tool === null) return null;
-    return { tool, path: strLenient(o.path), marker: strLenient(o.marker), files: countLenient(o.files) };
+    const reason = strLenient(o.reason);
+    return { tool, path: strLenient(o.path), marker: strLenient(o.marker), files: countLenient(o.files), ...(reason !== null && { reason }) };
   });
 }
 
@@ -821,6 +839,7 @@ function parseGroup(value: unknown, path: string): SchemaGroup {
     files: readModelFiles(g.files),
     precision: parseScopeLabel(g.precision, `${path}.precision`),
     platform: readPlatform(g.platform),
+    set_assumptions: readAssumptions(g.set_assumptions),
   };
 }
 

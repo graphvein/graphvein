@@ -1,0 +1,420 @@
+== alter_keeps
+table gone: partial, primary key <nil>, unique keys unknown
+table gone: reason AL-O8: ALTER TABLE by literal SQL (op.execute) is not read
+table item: complete, primary key [id], unique keys []
+column item.id: position 1 nullable false unknown []
+column item.owner: position 2 nullable true -> owner[id] unknown []
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table owner: partial, primary key <nil>, unique keys unknown
+table owner: reason AL-O8: ALTER TABLE by literal SQL (op.execute) is not read
+table owner: reason AL-O8: ALTER TABLE by literal SQL (op.execute) is not read
+column owner.id: position 1 nullable <nil> unknown [nullable]
+column owner.n: position 2 nullable <nil> unknown [nullable]
+table part: partial, primary key [id], unique keys []
+table part: reason AL-C7: a foreign key whose target is unknown: the referenced column gone.id may have been renamed or dropped
+column part.gone: position 2 nullable <nil> unknown [references]
+column part.id: position 1 nullable false unknown []
+foreign key linked: item.owner -> owner.id
+== batch_key
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table s: complete, primary key [a], unique keys []
+column s.a: position 1 nullable false unknown []
+column s.b: position 2 nullable true unknown []
+table t: complete, primary key [a], unique keys []
+column t.a: position 1 nullable <nil> unknown [nullable]
+column t.b: position 2 nullable true unknown []
+== batch_never
+table c: complete, primary key [id], unique keys []
+column c.id: position 1 nullable false unknown []
+column c.pcode: position 2 nullable true -> p[kode] unknown []
+column c.pid: position 3 nullable true -> p[id] unknown []
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table p: complete, primary key [id], unique keys [<nil>[kode]]
+column p.id: position 1 nullable false unknown []
+column p.kode: position 2 nullable true unknown []
+foreign key linked: c.pcode -> p.kode
+foreign key linked: c.pid -> p.id
+== batch_order
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table only: complete, primary key [id], unique keys []
+column only.id: position 1 nullable false unknown []
+table t: complete, primary key [id], unique keys []
+column t.a: position <nil> nullable true unknown [position]
+column t.bb: position <nil> nullable true unknown [position]
+column t.id: position <nil> nullable false unknown [position]
+column only.y: position 2 nullable true unknown []
+column only.z: position 3 nullable true unknown []
+column t.e: position <nil> nullable true unknown [position]
+== batch_readded
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table p: complete, primary key [id], unique keys []
+column p.id: position 1 nullable false unknown []
+table t: partial, primary key [id], unique keys unknown
+table t: reason AL-O10: add_column b after the batch block dropped a column of that name: where the batch recreates the table (SQLite) its keys and indexes stay on the new column
+column t.id: position <nil> nullable false unknown [position]
+column t.b: position <nil> nullable <nil> unknown [position references]
+== batch_rename
+table c: partial, primary key [id], unique keys []
+table c: reason AL-O10: a foreign key whose target is unknown: a batch block renames the referenced column parent.code: where the batch recreates the table (SQLite) this foreign key keeps the old name
+column c.id: position 1 nullable false unknown []
+column c.pcode: position 2 nullable <nil> unknown [references]
+column c.pid: position 3 nullable <nil> -> parent[id] unknown []
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table parent: complete, primary key [id], unique keys [<nil>[kode]]
+column parent.id: position 1 nullable false unknown []
+column parent.kode: position 2 nullable true unknown []
+foreign key linked: c.pid -> parent.id
+== batch_renamed_add
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table t: partial, primary key <nil>, unique keys unknown
+table t: reason AL-O10: add_column names a column the batch block renamed before it: where the batch recreates the table (SQLite) it is lost or lands on another column
+column t.id: position <nil> nullable false unknown [position]
+== batch_renamed_index
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table t: partial, primary key <nil>, unique keys unknown
+table t: reason AL-O10: alter_column names a column the batch block renamed before it: where the batch recreates the table (SQLite) it is lost or lands on another column
+table t: reason AL-O10: create_index names a column the batch block renamed before it: where the batch recreates the table (SQLite) it is lost or lands on another column
+column t.id: position 1 nullable false unknown []
+== batch_renamed_key
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table p: complete, primary key [id], unique keys []
+column p.id: position 1 nullable false unknown []
+table t: partial, primary key [id], unique keys []
+table t: reason AL-O10: create_foreign_key names a column the batch block renamed before it: where the batch recreates the table (SQLite) it is lost or lands on another column
+column t.id: position 1 nullable false unknown []
+column t.p_id: position 2 nullable <nil> unknown [references]
+table u: partial, primary key [id], unique keys unknown
+table u: reason AL-O10: create_unique_constraint names a column the batch block renamed before it: where the batch recreates the table (SQLite) it is lost or lands on another column
+column u.bb: position 2 nullable <nil> unknown []
+column u.id: position 1 nullable false unknown []
+== batch_separate
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table p: complete, primary key [id], unique keys []
+column p.id: position 1 nullable false unknown []
+table t: complete, primary key [id], unique keys []
+column t.id: position 1 nullable false unknown []
+column t.q_id: position 2 nullable true -> p[id] unknown []
+index t.ix_t_q: name ix_t_q elements [q_id] unique false
+foreign key linked: t.q_id -> p.id
+== configure_alias
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table t: complete, primary key [id], unique keys []
+index t.(a): name <nil> elements [a] unique false
+column t.a: position 2 nullable true unknown []
+column t.id: position 1 nullable false unknown []
+== configure_partial
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table t: complete, primary key [id], unique keys []
+index t.(a): name <nil> elements [a] unique false
+column t.a: position 2 nullable true unknown []
+column t.id: position 1 nullable false unknown []
+== convention
+table item: complete, primary key [id], unique keys [uq_item_a[a] uq_item_b[b]]
+column item.a: position 3 nullable true unknown []
+column item.b: position 4 nullable true unknown []
+column item.id: position 1 nullable false unknown []
+index item.ix_item_b: name ix_item_b elements [b] unique false
+column item.owner: position 2 nullable true -> users[id] unknown []
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table users: complete, primary key [id], unique keys [<nil>[email] <nil>[nick]]
+column users.email: position 2 nullable true unknown []
+column users.id: position 1 nullable false unknown []
+column users.nick: position 3 nullable true unknown []
+foreign key linked: item.owner -> users.id
+== convention_assigned
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table users: complete, primary key [id], unique keys [<nil>[email]]
+index users.(email): name <nil> elements [email] unique false
+column users.email: position 2 nullable true unknown []
+column users.id: position 1 nullable false unknown []
+== convention_open
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table users: complete, primary key [id], unique keys [<nil>[email] n_key[n]]
+column users.email: position 2 nullable true unknown []
+column users.id: position 1 nullable false unknown []
+column users.n: position 3 nullable true unknown []
+== drop_absent
+table a: complete, primary key [id], unique keys []
+column a.id: position 1 nullable false unknown []
+set: assumptions AL-A1 AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+== drop_untyped
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table t: partial, primary key <nil>, unique keys unknown
+table t: reason AL-O7: drop_constraint uq_x: the set holds no constraint of that name on this table (it may be one the dialect named), so its constraints of that kind are unknown
+column t.a: position 2 nullable <nil> unknown []
+column t.b: position 3 nullable <nil> unknown []
+column t.id: position 1 nullable false unknown []
+== extension_function
+table item: complete, primary key [key], unique keys []
+column item.key: position 1 nullable false unknown []
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: [extension_function/migrations/versions/r0.py: CREATE EXTENSION may create tables the pass does not list]
+table other: complete, primary key [id], unique keys []
+column other.id: position 1 nullable false unknown []
+== fails_in_try
+table a: partial inferred, primary key <nil>, unique keys unknown
+table a: reason AL-P1: an operation fails inside a try statement that catches the error: create_table a: the set already holds a table of that name
+set: assumptions AL-A2 AL-V1 AL-V2 AL-V3 AL-V4; table list open: [fails_in_try/migrations/versions/r0.py: an operation fails inside a try statement that catches the error: create_table a: the set already holds a table of that name]
+schema_migration_failure: fails_in_try/migrations/versions/r0.py:19: bytes 331-408: create_table a: the set already holds a table of that name; the enclosing try statement catches the error, so every table of the set is partial from here
+== globals_argument
+table kept: partial, primary key [id], unique keys []
+table kept: reason AL-O3: add_column: a Column whose name is not a literal string
+column kept.id: position 1 nullable false unknown []
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+column kept.n: position 2 nullable <nil> unknown []
+== globals_call
+table kept: partial, primary key <nil>, unique keys unknown
+table kept: reason AL-C7: a call the pass does not read (flip); it may run an operation on a table the pass cannot name (a call the pass does not read (flip))
+table kept: reason AL-O1: create_table with a table name that is not a literal
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: [globals_call/migrations/versions/a1.py: a call the pass does not read (flip); it may run an operation on a table the pass cannot name (a call the pass does not read (flip)) globals_call/migrations/versions/a1.py: create_table with a table name that is not a literal]
+table y: partial, primary key [id], unique keys []
+table y: reason AL-C7: a call the pass does not read (flip); it may run an operation on a table the pass cannot name (a call the pass does not read (flip))
+table y: reason AL-O1: create_table with a table name that is not a literal
+column y.id: position 1 nullable false unknown []
+== globals_module
+schema_alembic_unread: globals_module/alembic.ini: Alembic set globals_module/migrations is not read: globals_module/migrations/versions/a1.py: line 12 uses globals, which may rebind the revision names [contract AL-K1]
+== globals_write
+table kept: partial, primary key <nil>, unique keys unknown
+table kept: reason AL-K2: line 15 uses globals, which may rebind the module's names; what upgrade() does is unknown
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: [globals_write/migrations/versions/a1.py: line 15 uses globals, which may rebind the module's names; what upgrade() does is unknown]
+== held_if_not_exists
+set: assumptions AL-A1 AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table t: partial, primary key [id], unique keys []
+table t: reason AL-O1: create_table t with if_not_exists of a held table: alembic still creates the indexes its columns ask for
+column t.a: position 2 nullable <nil> unknown []
+column t.id: position 1 nullable false unknown []
+== list_changed
+table k: partial, primary key [id], unique keys []
+table k: reason AL-C7: a call the pass does not read (names.append); it may run an operation on a table the pass cannot name (a call the pass does not read (names.append))
+column k.id: position 1 nullable false unknown []
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: [list_changed/migrations/versions/r0.py: a call the pass does not read (names.append); it may run an operation on a table the pass cannot name (a call the pass does not read (names.append)) list_changed/migrations/versions/r0.py: an if statement whose condition the pass does not decide ("t" not in names) may create table t]
+== maybe_dropped
+table m: partial, primary key <nil>, unique keys unknown
+table m: reason AL-C1: an if statement whose condition the pass does not decide (os.environ.get("EDGE_UNSET") is None); its operations on this table are not applied, so the table may have been dropped or renamed
+table m: reason AL-C1: an if statement whose condition the pass does not decide ("m" not in sa.inspect(op.get_bind()).get_table_names()); its operations on this table are not applied
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table n: complete, primary key [id], unique keys []
+column n.id: position 1 nullable false unknown []
+column n.x: position 2 nullable true unknown []
+== not_null_kept
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table t: complete, primary key [id], unique keys []
+column t.a: position 2 nullable <nil> unknown [nullable]
+column t.c: position 4 nullable false unknown []
+column t.e: position 3 nullable <nil> unknown [nullable]
+column t.f: position 5 nullable false unknown []
+column t.id: position 1 nullable false unknown []
+== outside_function
+table item: partial, primary key <nil>, unique keys unknown
+table item: reason AL-O8: a data statement (SELECT) calls create_hypertable, which the set does not define and which is not an audited function without DDL: it may change the schema
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: [outside_function/migrations/versions/r1.py: a data statement (SELECT) calls create_hypertable, which the set does not define and which is not an audited function without DDL: it may change the schema (a history or partition table, say)]
+table other: complete, primary key [id], unique keys []
+column other.id: position 1 nullable false unknown []
+== outside_function_open
+table item: partial, primary key <nil>, unique keys unknown
+table item: reason AL-O8: a data statement (values) calls edge_touch, which the set does not define and which is not an audited function without DDL: it may change the schema
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: [outside_function_open/migrations/versions/r1.py: a data statement (values) calls edge_touch, which the set does not define and which is not an audited function without DDL: it may change the schema]
+table other: partial, primary key <nil>, unique keys unknown
+table other: reason AL-O8: a data statement (values) calls edge_touch, which the set does not define and which is not an audited function without DDL: it may change the schema
+== outside_history
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: [outside_history/migrations/versions/r0.py: a data statement (SELECT) calls add_history, which the set does not define and which is not an audited function without DDL: it may change the schema (a history or partition table, say)]
+table t: partial, primary key <nil>, unique keys unknown
+table t: reason AL-O8: a data statement (SELECT) calls add_history, which the set does not define and which is not an audited function without DDL: it may change the schema
+== parallel
+table alone: complete, primary key [id], unique keys []
+column alone.id: position 1 nullable false unknown []
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: [parallel/migrations/versions/ra.py: create_table with if_not_exists may create or drop table u; parallel revisions touch this table and alembic may apply them in either order parallel/migrations/versions/rb.py: create_table with if_not_exists may create or drop table u; parallel revisions touch this table and alembic may apply them in either order]
+table t: partial, primary key [id], unique keys []
+table t: reason AL-K1: create_index ix_w with if_not_exists; parallel revisions touch this table and alembic may apply them in either order
+table t: reason AL-K1: create_index ix_w with if_not_exists; parallel revisions touch this table and alembic may apply them in either order
+table t: reason AL-K1: revisions ra and rb both change this table and alembic may apply them in either order
+column t.id: position <nil> nullable false unknown [position]
+column t.n: position <nil> nullable <nil> unknown [position]
+column alone.x: position 2 nullable true unknown []
+table after: complete, primary key [id], unique keys []
+column after.id: position 1 nullable false unknown []
+== parallel_apart
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table t: complete, primary key [id], unique keys []
+column t.a: position 2 nullable true unknown []
+column t.id: position 1 nullable false unknown []
+table u: complete, primary key [id], unique keys []
+column u.a: position 2 nullable true unknown []
+column u.id: position 1 nullable false unknown []
+index t.ix_t_left: name ix_t_left elements [left] unique false
+column t.left: position 3 nullable true unknown []
+column u.right: position 3 nullable true unknown []
+table y: complete, primary key [id], unique keys []
+column y.id: position 1 nullable false unknown []
+column y.u: position 2 nullable true -> u[id] unknown []
+foreign key linked: y.u -> u.id
+== parallel_column
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table t: partial, primary key [id], unique keys []
+table t: reason AL-K1: revisions ra and rb both change this table and alembic may apply them in either order
+column t.id: position <nil> nullable false unknown [position]
+column t.n: position <nil> nullable <nil> unknown [position]
+column t.left: position <nil> nullable <nil> unknown [position]
+column t.right: position <nil> nullable <nil> unknown [position]
+== parallel_drop
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: [parallel_drop/migrations/versions/rb.py: drop_table x may run before another revision creates the table; parallel revisions touch this table and alembic may apply them in either order]
+table t: complete, primary key [id], unique keys []
+column t.id: position 1 nullable false unknown []
+== parallel_guard
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: [parallel_guard/migrations/versions/ra.py: an if statement whose condition the pass does not decide ("g" not in names) may create table g parallel_guard/migrations/versions/rb.py: an if statement whose condition the pass does not decide ("g" not in names) may create table g]
+table t: complete, primary key [id], unique keys []
+column t.id: position 1 nullable false unknown []
+table after: complete, primary key [id], unique keys []
+column after.id: position 1 nullable false unknown []
+== parallel_index
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table p: partial, primary key [id], unique keys []
+table p: reason AL-K1: create_index ix_shared with if_not_exists; parallel revisions touch this table and alembic may apply them in either order
+table p: reason AL-K1: revisions ra and rb both change this table and alembic may apply them in either order
+column p.id: position <nil> nullable false unknown [position]
+table q: partial, primary key [id], unique keys []
+table q: reason AL-K1: create_index ix_shared with if_not_exists; parallel revisions touch this table and alembic may apply them in either order
+table q: reason AL-K1: revisions ra and rb both change this table and alembic may apply them in either order
+column q.id: position <nil> nullable false unknown [position]
+== parallel_key
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table t: partial, primary key <nil>, unique keys unknown
+table t: reason AL-K1: revisions ra and rb both change this table and alembic may apply them in either order
+column t.id: position <nil> nullable false unknown [position]
+== parallel_rename
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: [parallel_rename/migrations/versions/rb.py: an operation (drop_column names table t, which the set does not hold at this point) that succeeds only in another order may create or drop table t; parallel revisions touch this table and alembic may apply them in either order]
+table u: partial, primary key <nil>, unique keys unknown
+table u: reason AL-K1: an operation (drop_column names table t, which the set does not hold at this point) that succeeds only in another order; parallel revisions touch this table and alembic may apply them in either order
+table u: reason AL-K1: revisions ra and rb both change this table and alembic may apply them in either order
+== parallel_target
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table p2: complete, primary key [id], unique keys []
+column p2.id: position 1 nullable false unknown []
+table y: partial, primary key [id], unique keys []
+table y: reason AL-K1: a foreign key whose target is unknown: revision ra changes the referenced table p and alembic may apply it before or after the key's own
+column y.id: position 1 nullable false unknown []
+column y.p: position 2 nullable <nil> unknown [references]
+== pin_admits
+table item: complete, primary key [id], unique keys []
+column item.id: position 1 nullable false unknown []
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+== pin_below
+schema_alembic_unread: pin_below/alembic.ini: Alembic set pin_below/migrations is not read: the repository requires alembic <1.18, which admits none of the releases the rows were read at (1.18.x, 1.19.x and 1.20.x) [contract AL-K1]
+== pin_compatible
+schema_alembic_unread: pin_compatible/alembic.ini: Alembic set pin_compatible/migrations is not read: the repository requires alembic ~=1.12.1, which admits none of the releases the rows were read at (1.18.x, 1.19.x and 1.20.x) [contract AL-K1]
+== pin_directory
+schema_alembic_unread: pin_directory/alembic.ini: Alembic set pin_directory/migrations is not read: the repository pins alembic 1.12.1, outside the releases the rows were read at (1.18.x, 1.19.x and 1.20.x) [contract AL-K1]
+== pin_hash
+schema_alembic_unread: pin_hash/alembic.ini: Alembic set pin_hash/migrations is not read: the repository pins alembic 1.12.1, outside the releases the rows were read at (1.18.x, 1.19.x and 1.20.x) [contract AL-K1]
+== pin_old
+schema_alembic_unread: pin_old/alembic.ini: Alembic set pin_old/migrations is not read: the repository pins alembic 1.12.1, outside the releases the rows were read at (1.18.x, 1.19.x and 1.20.x) [contract AL-K1]
+== pin_pdm
+schema_alembic_unread: pin_pdm/alembic.ini: Alembic set pin_pdm/migrations is not read: the repository pins alembic 1.12.1, outside the releases the rows were read at (1.18.x, 1.19.x and 1.20.x) [contract AL-K1]
+== pin_pipfile
+schema_alembic_unread: pin_pipfile/alembic.ini: Alembic set pin_pipfile/migrations is not read: the repository pins alembic 1.12.1, outside the releases the rows were read at (1.18.x, 1.19.x and 1.20.x) [contract AL-K1]
+== pin_poetry
+schema_alembic_unread: pin_poetry/alembic.ini: Alembic set pin_poetry/migrations is not read: the repository pins alembic 1.12.1, outside the releases the rows were read at (1.18.x, 1.19.x and 1.20.x) [contract AL-K1]
+== pin_poetry_tilde
+schema_alembic_unread: pin_poetry_tilde/alembic.ini: Alembic set pin_poetry_tilde/migrations is not read: the repository requires alembic ~1.12, which admits none of the releases the rows were read at (1.18.x, 1.19.x and 1.20.x) [contract AL-K1]
+== pin_read
+table item: complete, primary key [id], unique keys []
+column item.id: position 1 nullable false unknown []
+set: assumptions AL-V2 AL-V3 AL-V4; table list open: []
+== pin_setup
+schema_alembic_unread: pin_setup/alembic.ini: Alembic set pin_setup/migrations is not read: the repository pins alembic 1.12.1, outside the releases the rows were read at (1.18.x, 1.19.x and 1.20.x) [contract AL-K1]
+== pin_wildcard
+schema_alembic_unread: pin_wildcard/alembic.ini: Alembic set pin_wildcard/migrations is not read: the repository requires alembic ==1.13.*, which admits none of the releases the rows were read at (1.18.x, 1.19.x and 1.20.x) [contract AL-K1]
+== rebound_literal
+table first: complete, primary key [id], unique keys []
+column first.id: position 1 nullable false unknown []
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table second: complete, primary key [id], unique keys []
+column second.id: position 1 nullable false unknown []
+== rebound_names
+table inner: partial, primary key <nil>, unique keys unknown
+table inner: reason AL-C1: an if statement whose condition the pass does not decide ((name := "w_two")); it may run an operation on a table the pass cannot name (an expression the payload does not reduce)
+table inner: reason AL-O1: create_table with a table name that is not a literal
+table inner: reason AL-C1: a with statement other than a batch block; it may run an operation on a table the pass cannot name (a call the pass does not read (contextlib.nullcontext))
+table inner: reason AL-O1: create_table with a table name that is not a literal
+table inner: reason AL-C1: a for statement whose body assigns its target; it may run an operation on a table the pass cannot name (op.create_table on a table name that is not a literal)
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: [rebound_names/migrations/versions/n2.py: an if statement whose condition the pass does not decide ((name := "w_two")); it may run an operation on a table the pass cannot name (an expression the payload does not reduce) rebound_names/migrations/versions/n2.py: create_table with a table name that is not a literal rebound_names/migrations/versions/n3.py: a with statement other than a batch block; it may run an operation on a table the pass cannot name (a call the pass does not read (contextlib.nullcontext)) rebound_names/migrations/versions/n3.py: create_table with a table name that is not a literal rebound_names/migrations/versions/n4.py: a for statement whose body assigns its target; it may run an operation on a table the pass cannot name (op.create_table on a table name that is not a literal)]
+table zzz: partial, primary key <nil>, unique keys unknown
+table zzz: reason AL-C1: an if statement whose condition the pass does not decide ((name := "w_two")); it may run an operation on a table the pass cannot name (an expression the payload does not reduce)
+table zzz: reason AL-O1: create_table with a table name that is not a literal
+table zzz: reason AL-C1: a with statement other than a batch block; it may run an operation on a table the pass cannot name (a call the pass does not read (contextlib.nullcontext))
+table zzz: reason AL-O1: create_table with a table name that is not a literal
+table zzz: reason AL-C1: a for statement whose body assigns its target; it may run an operation on a table the pass cannot name (op.create_table on a table name that is not a literal)
+table f_two: partial, primary key <nil>, unique keys unknown
+table f_two: reason AL-C1: an if statement whose condition the pass does not decide ((name := "w_two")); it may run an operation on a table the pass cannot name (an expression the payload does not reduce)
+table f_two: reason AL-O1: create_table with a table name that is not a literal
+table f_two: reason AL-C1: a with statement other than a batch block; it may run an operation on a table the pass cannot name (a call the pass does not read (contextlib.nullcontext))
+table f_two: reason AL-O1: create_table with a table name that is not a literal
+table f_two: reason AL-C1: a for statement whose body assigns its target; it may run an operation on a table the pass cannot name (op.create_table on a table name that is not a literal)
+== revision_rebound
+schema_alembic_unread: revision_rebound/alembic.ini: Alembic set revision_rebound/migrations is not read: revision_rebound/migrations/versions/r1.py: revision is also bound by a statement other than a plain assignment [contract AL-K1]
+== select_into
+table item: partial, primary key <nil>, unique keys unknown
+table item: reason AL-O8: literal SQL (op.execute) the pass does not apply while the dialect is unknown
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: [select_into/migrations/versions/r0.py: literal SQL (op.execute) the pass does not apply while the dialect is unknown]
+== target_lost
+table c: partial, primary key [id], unique keys []
+table c: reason AL-C7: a foreign key whose target is unknown: the referenced column p1.id may have been renamed or dropped
+table c: reason AL-C7: a foreign key whose target is unknown: the referenced column p2.id may have been renamed or dropped
+column c.id: position 1 nullable false unknown []
+column c.p1: position 2 nullable <nil> unknown [references]
+column c.p2: position 3 nullable <nil> unknown [references]
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: [target_lost/migrations/versions/r1.py: an if statement whose condition the pass does not decide (os.environ.get("EDGE_UNSET") is None) may create table px]
+table p1: partial, primary key <nil>, unique keys unknown
+table p1: reason AL-C1: an if statement whose condition the pass does not decide (os.environ.get("EDGE_UNSET") is None); its operations on this table are not applied, so the table may have been dropped or renamed
+table p2: partial, primary key <nil>, unique keys unknown
+table p2: reason AL-C1: an if statement whose condition the pass does not decide (os.environ.get("EDGE_UNSET") is None); its operations on this table are not applied
+== twin_keys
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table p: complete, primary key [id], unique keys []
+column p.id: position 1 nullable false unknown []
+table t: partial, primary key [id], unique keys []
+table t: reason AL-O10: a foreign key whose target is unknown: two foreign keys over the same columns have the same target, and SQLite's batch keeps one of them
+table t: reason AL-O10: a foreign key whose target is unknown: two foreign keys over the same columns have the same target, and SQLite's batch keeps one of them
+column t.id: position 1 nullable false unknown []
+column t.p: position 2 nullable <nil> unknown [references]
+index t.ix_t_p: name ix_t_p elements [p] unique false
+== unique_index
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table t: complete, primary key [id], unique keys [uq_t_b[b]]
+index t.(a): name <nil> elements [a] unique true
+column t.a: position 2 nullable true unknown []
+column t.b: position 3 nullable true unknown []
+column t.id: position 1 nullable false unknown []
+table u: complete, primary key [id], unique keys []
+column u.id: position 1 nullable false unknown []
+column u.t: position 2 nullable true -> t[id] unknown []
+foreign key linked: u.t -> t.id
+== upgrade_rebound
+table kept: partial, primary key <nil>, unique keys unknown
+table kept: reason AL-K2: upgrade is also bound by a statement other than its def; what upgrade() does is unknown
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: [upgrade_rebound/migrations/versions/r1.py: upgrade is also bound by a statement other than its def; what upgrade() does is unknown]
+== value_helper
+table k: complete, primary key [id], unique keys []
+column k.id: position 1 nullable false unknown []
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+== value_log
+table k: complete, primary key [id], unique keys []
+column k.id: position 1 nullable false unknown []
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table t: partial, primary key <nil>, unique keys unknown
+table t: reason AL-C7: an argument of logging.info holds a call the pass does not apply; its operations on this table are not applied, so the table may have been dropped or renamed
+== value_print
+table k: complete, primary key [id], unique keys []
+column k.id: position 1 nullable false unknown []
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table t: partial, primary key <nil>, unique keys unknown
+table t: reason AL-C7: an argument of print holds a call the pass does not apply; its operations on this table are not applied, so the table may have been dropped or renamed
+== value_return
+table k: complete, primary key [id], unique keys []
+column k.id: position 1 nullable false unknown []
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+== value_tuple
+table k: complete, primary key [id], unique keys []
+column k.id: position 1 nullable false unknown []
+set: assumptions AL-V1 AL-V2 AL-V3 AL-V4; table list open: []
+table t: partial, primary key <nil>, unique keys unknown
+table t: reason AL-C1: an assignment whose value the pass does not read; its operations on this table are not applied, so the table may have been dropped or renamed

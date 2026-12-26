@@ -22,6 +22,7 @@ import { httpConfigClient, type Config, type ConfigClient, type ClientWrapper, t
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { editorName, useEditor } from "@/hooks/useEditor";
+import { CodeText } from "@/components/CodeText";
 import { DepthSetting } from "@/components/DepthSetting";
 import { useStoredDepth } from "@/hooks/useDepth";
 import { useLabels } from "@/hooks/useLabels";
@@ -872,7 +873,7 @@ function PageIndex({ config, filter, draft, browser }: { config: Config; filter:
  * (measured: no layout shift between idle, unsaved and the preview). */
 function SaveBar({ count, words, onDiscard, onReview }: { count: number; words: string; onDiscard: () => void; onReview: () => void }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-5 mt-auto flex h-[52px] flex-none items-center gap-3 border-t bg-background px-5 text-[13px] max-[1400px]:-mx-4 max-[1400px]:px-4" data-testid="settings-savebar">
+    <div className="sticky -bottom-4 z-10 -mx-5 mt-auto -mb-4 flex h-[52px] flex-none items-center gap-3 border-t bg-background px-5 text-[13px] max-[1400px]:-bottom-3 max-[1400px]:-mx-4 max-[1400px]:-mb-3 max-[1400px]:px-4" data-testid="settings-savebar">
       {count === 0 ? (
         <span className="flex min-w-0 items-center gap-2 text-muted-foreground" data-testid="settings-savebar-idle">
           <Info aria-hidden="true" className="size-4 flex-none" />
@@ -921,7 +922,7 @@ function PreviewDialog({ config, readAt, state, onClose, onApply }: { config: Co
               <ul className="m-0 grid gap-0.5 pl-4" data-testid="settings-preview-changes">
                 {result.changes.map((c) => (
                   <li key={c}>
-                    <ChangeWords text={c} />
+                    <CodeText text={c} />
                   </li>
                 ))}
               </ul>
@@ -971,27 +972,6 @@ function PreviewDialog({ config, readAt, state, onClose, onApply }: { config: Co
         </Button>
       </div>
     </Modal>
-  );
-}
-
-/** ChangeWords shows a change line of the server with its `quoted`
- * values and items as code. */
-function ChangeWords({ text }: { text: string }) {
-  const parts = text.split("`");
-  // An odd number of backticks leaves the text as it is.
-  if (parts.length % 2 === 0) return <>{text}</>;
-  return (
-    <>
-      {parts.map((part, i) =>
-        i % 2 === 1 ? (
-          <code key={i} className="rounded-[4px] bg-code-bg px-1 font-mono text-[12px]">
-            {part}
-          </code>
-        ) : (
-          part
-        ),
-      )}
-    </>
   );
 }
 

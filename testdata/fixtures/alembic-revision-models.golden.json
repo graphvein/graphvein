@@ -1,0 +1,12 @@
+[
+  "table:app/models.py#Order",
+  "table:app/models.py#User",
+  "table:migrations/versions/helpers.py#Audit",
+  "table:split/other/s2.py#KeptOutside",
+  "reads_table: function:split/other/s2.py#upgrade -\u003e table:split/other/s2.py#KeptOutside",
+  "schema_model_in_revision: migrations/versions/a1.py: This Alembic revision defines models for its own use, which are not shown as part of today's schema: OldUser, old_links",
+  "schema_model_in_revision: packaged/src/shop/migrations/versions/p1.py: This Alembic revision defines models for its own use, which are not shown as part of today's schema: OldItem",
+  "schema_model_in_revision: settings/db/versions/t1.py: This Alembic revision defines models for its own use, which are not shown as part of today's schema: OldNote",
+  "schema_model_in_revision: settings/more/t2.py: This Alembic revision defines models for its own use, which are not shown as part of today's schema: OldTag",
+  "schema_model_in_revision: split/teams/a/s1.py: This Alembic revision defines models for its own use, which are not shown as part of today's schema: OldTeam"
+]

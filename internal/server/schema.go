@@ -170,6 +170,10 @@ type schemaSet struct {
 	// rely on platform objects they never create (T024c1: Supabase,
 	// assumption SB-V2, with the objects listed); omitted otherwise.
 	Platform any `json:"platform,omitempty"`
+	// SetAssumptions are the assumptions an Alembic set's facts rest on
+	// (T101, ADR 0111: AL-V1..AL-V6, AL-A1, each {id, text}); omitted for
+	// other sets.
+	SetAssumptions any `json:"set_assumptions,omitempty"`
 	// Precision is the group's scope label (T020, ADR 0066): a rule-table
 	// row for a migration set or model group it names, the default branch
 	// otherwise and for the set: null group.
@@ -1015,6 +1019,11 @@ func (rd *reader) unreadTools(hashes map[string]string, last *lastRun) ([]schema
 	if err != nil {
 		return nil, fmt.Errorf("reading GORM v1 markers: %w", err)
 	}
+	refused, err := rd.s.DiagnosticsWithCodes(rd.ctx, rd.repo, []string{codeAlembicUnread}, nil)
+	if err != nil {
+		return nil, fmt.Errorf("reading refused Alembic sets: %w", err)
+	}
+	alembicRead := namedMigrations(marks, hashes, alembicReadMarker)
 	drizzle := namedMigrations(marks, hashes, drizzleMigrationsMarker)
 	sequelize := namedMigrations(marks, hashes, sequelizeMigrationsMarker)
 	typeorm := namedMigrations(marks, hashes, typeormMigrationsMarker)
@@ -1030,7 +1039,7 @@ func (rd *reader) unreadTools(hashes map[string]string, last *lastRun) ([]schema
 		}
 	}
 	sort.Strings(files)
-	return withGormV1(withTypeORM(unreadTools(files, namedMigrations(marks, hashes, prismaMigrationsMarker), drizzle, sequelize, diesel), typeormFiles, typeorm), gormV1Files(v1, hashes)), nil
+	return withGormV1(withTypeORM(withoutReadAlembic(unreadTools(files, namedMigrations(marks, hashes, prismaMigrationsMarker), drizzle, sequelize, diesel), alembicRead, refusedAlembic(refused)), typeormFiles, typeorm), gormV1Files(v1, hashes)), nil
 }
 
 // hasModelTables reports a stored model table.

@@ -1,0 +1,22 @@
+[
+  "cli_command:py/shop/plain.py#CLI",
+  "cli_command:py/shop/plain.py#CLI%20one",
+  "cli_command:py/shop/plain.py#CLI%20two",
+  "cli_command:rsapp/src/main.rs#Action.CLI%20add",
+  "cli_command:rsapp/src/main.rs#Cli.CLI",
+  "cli_command:ts/bin/shop.js#CLI",
+  "cli_command:ts/bin/shop.js#CLI%20add",
+  "cli_command:ts/bin/shop.js#CLI%20rm",
+  "entry_registrations_unread: go/cmd/tool/main.go: 2 commands registered with cobra in this file are not read: Graphvein could not read their names or the program they belong to",
+  "entry_registrations_unread: py/shop/cli.py: 5 commands registered with click in this file are not read: a command group in it uses a class of its own (DefaultGroup), which Graphvein does not read",
+  "entry_registrations_unread: py/shop/injected.py: 1 tool registered with fastmcp in this file is not read: Graphvein found no program that loads this file",
+  "entry_registrations_unread: py/shop/lowlevel.py: Tools registered with the MCP Python SDK in this file are not read: the code that answers with the list of tools is written by hand",
+  "entry_registrations_unread: py/shop/tools.py: 2 tools registered with fastmcp in this file are not read: Graphvein found no program that loads this file",
+  "entry_registrations_unread: py/shop/web.py: 3 commands registered with Flask in this file are not read: Graphvein found no program that loads this file",
+  "entry_registrations_unread: rs/src/lib.rs: 9 commands registered with clap in this file are not read: Graphvein could not read their names or the program they belong to",
+  "entry_registrations_unread: ts/src/commands.ts: 3 commands registered with commander in this file are not read: Graphvein could not read their names or the program they belong to",
+  "entry_registrations_unread: ts/src/folder.cjs: Commands registered with yargs in this file are not read: Graphvein does not read the folder commandDir loads",
+  "entry_registrations_unread: ts/src/handler.ts: Tools registered with the MCP TypeScript SDK in this file are not read: the code that answers with the list of tools is written by hand",
+  "entry_registrations_unread: ts/src/required.cjs: 2 commands registered with commander in this file are not read: Graphvein could not read their names or the program they belong to",
+  "entry_registrations_unread: ts/src/typed.ts: 1 tool registered with the MCP TypeScript SDK in this file is not read: Graphvein could not read its name or the MCP server it belongs to"
+]

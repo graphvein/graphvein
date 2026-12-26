@@ -3,9 +3,11 @@ package routes
 import (
 	"path"
 	"strings"
+
+	"github.com/graphvein/graphvein/internal/lang/facts"
 )
 
-// CommonJS modules (T036, rows CJ-U1..CJ-U4 and CJ-E1..CJ-E4 of
+// CommonJS modules (T036, rows CJ-U1..CJ-U5 and CJ-E1..CJ-E5 of
 // docs/extract/routes.md). A `require` of a relative module resolves to the
 // file's CommonJS exports the way an ESM import resolves to its exports, so
 // a router a module exports with `module.exports = router` composes through
@@ -28,12 +30,35 @@ import (
 // time, never as an import. A TypeScript requirer runs as compiled output
 // whose layout the cached syntax does not show, and an ES module has no
 // `require`: both give no target.
-func (r *resolver) requiredFile(file, spec string) (target string, local bool) {
-	if !strings.HasPrefix(spec, "./") && !strings.HasPrefix(spec, "../") && spec != "." && spec != ".." {
-		return "", false
+//
+// A specifier a module-alias registration of the file's package maps
+// (row CJ-U5, rows MA-1..MA-4 of docs/lang/typescript-structure.md) is
+// local too: it resolves from the aliased path the same way, and an alias
+// the resolver refuses gives no target. The registering files are added to
+// r.aliased: a path composed through the module rests on row MA-3's
+// assumption.
+func (r *resolver) requiredFile(file, spec string, offset int) (target string, local bool) {
+	relative := strings.HasPrefix(spec, "./") || strings.HasPrefix(spec, "../") || spec == "." || spec == ".."
+	aliased, isAlias := "", false
+	if !relative {
+		var refused bool
+		aliased, isAlias, refused = r.modules.RouteAlias(file, spec, r.modules.LineAt(file, offset))
+		if !isAlias && !refused {
+			return "", false
+		}
+		if refused {
+			return "", true
+		}
 	}
 	if ext := path.Ext(file); ext != ".js" && ext != ".cjs" {
 		return "", true
+	}
+	if isAlias {
+		target := r.nodeRequireAt(aliased)
+		if target != "" {
+			r.aliased = goUnion(r.aliased, r.modules.AliasRegistrations(file))
+		}
+		return target, true
 	}
 	return r.nodeRequire(file, spec), true
 }
@@ -47,7 +72,11 @@ func (r *resolver) requiredFile(file, spec string) (target string, local bool) {
 // the unread entry is recorded in r.unscanned for the mount's
 // route_mount_unresolved diagnostic.
 func (r *resolver) nodeRequire(file, spec string) string {
-	base := path.Join(path.Dir(file), spec)
+	return r.nodeRequireAt(path.Join(path.Dir(file), spec))
+}
+
+// nodeRequireAt is nodeRequire for the joined path base.
+func (r *resolver) nodeRequireAt(base string) string {
 	if strings.HasPrefix(base, "../") || base == ".." {
 		return ""
 	}
@@ -89,6 +118,29 @@ func (r *resolver) nodeRequire(file, spec string) string {
 	return ""
 }
 
+// assumeModuleAlias is the path assumption of row CJ-U5.
+const assumeModuleAlias = "MA-3"
+
+// resolveAliased is resolve with the module-alias registrations the value
+// was read through.
+func (r *resolver) resolveAliased(file string, scope int, e facts.RouteExpr) (value, []string) {
+	r.aliased = nil
+	v := r.resolve(file, scope, e, 0, nil)
+	aliases := r.aliased
+	r.aliased = nil
+	return v, aliases
+}
+
+// aliasEntry puts row MA-3's assumption on an entry whose chain passes the
+// registrations.
+func aliasEntry(p pathEntry, aliases []string) pathEntry {
+	if len(aliases) > 0 {
+		p.Assumptions = goUnion(p.Assumptions, []string{assumeModuleAlias})
+		p.AliasRegistrations = goUnion(p.AliasRegistrations, aliases)
+	}
+	return p
+}
+
 // commonJSModule is the value `require` returns for target: the module
 // value of `module.exports = E` (CJ-E1), or the exports object whose
 // members CJ-E2 and CJ-E3 read. A file with unread exports, or without
@@ -99,17 +151,65 @@ func (r *resolver) commonJSModule(target string, depth int, seen map[string]bool
 		return value{}
 	}
 	exports := data.CommonJS
+	if exports.Mixed {
+		// Row CJ-E5: the module value is a router with members written
+		// onto it, none of which Express reads from a router.
+		v := r.resolve(target, 0, *exports.Module, depth, seen)
+		if v.kind != "router" {
+			return value{}
+		}
+		for name := range exports.Members {
+			if routerProperties[name] {
+				return value{}
+			}
+		}
+		return v
+	}
 	if exports.Module != nil && exports.Module.Kind != "object" {
 		return r.resolve(target, 0, *exports.Module, depth, seen)
 	}
 	return value{kind: "commonjs", file: target}
 }
 
+// routerProperties are the property names a member write onto a router
+// may replace, or that Express reads from a mounted function (row CJ-E5,
+// audited from Express 4.21.1 lib/router/index.js and lib/application.js,
+// router 2.2.0 index.js and Express 5.1.0 lib/application.js, and Node
+// 24's Function.prototype, Object.prototype and http.METHODS): the
+// router's own properties, its prototype's methods, one method per HTTP
+// verb and `all`, the sub-app test and mount writes of `app.use` (`handle`,
+// `set`, `mountpath`, `parent`, `emit`), and the inherited properties of
+// every function.
+var routerProperties = func() map[string]bool {
+	names := strings.Fields(`params _params caseSensitive mergeParams strict stack
+		param handle process_params use route all set mountpath parent emit
+		acl bind checkout connect copy delete get head link lock m-search merge
+		mkactivity mkcalendar mkcol move notify options patch post propfind
+		proppatch purge put query rebind report search source subscribe trace
+		unbind unlink unlock unsubscribe
+		length name arguments caller constructor apply call toString
+		__defineGetter__ __defineSetter__ hasOwnProperty __lookupGetter__
+		__lookupSetter__ isPrototypeOf propertyIsEnumerable valueOf __proto__
+		toLocaleString prototype`)
+	m := make(map[string]bool, len(names))
+	for _, n := range names {
+		m[n] = true
+	}
+	return m
+}()
+
 // commonJSMember is member name of target's exports object: a property of
 // the object literal `module.exports = { name, other: value }` without a
 // spread element (CJ-E2), or the value of `exports.name = E` (CJ-E3).
 func (r *resolver) commonJSMember(target, name string, depth int, seen map[string]bool) value {
 	exports := r.files[target].Routes.CommonJS
+	if exports.Mixed {
+		// Row CJ-E5: a member written onto the module value.
+		if member, ok := exports.Members[name]; ok {
+			return r.resolve(target, 0, member, depth, seen)
+		}
+		return value{}
+	}
 	if exports.Module != nil {
 		if exports.Module.Spread() {
 			return value{}

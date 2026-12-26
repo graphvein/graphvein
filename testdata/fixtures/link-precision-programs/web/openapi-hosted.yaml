@@ -1,0 +1,8 @@
+openapi: 3.0.3
+info: { title: A hosted shop, version: "1" }
+servers: [{ url: "https://shop.example.com" }]
+paths:
+  /gm-api/items:
+    get: { responses: { "200": { description: ok } } }
+  /gm-settings/theme:
+    get: { servers: [{ url: "/" }], responses: { "200": { description: ok } } }

@@ -222,6 +222,32 @@ func compareOracle(nodes []contract.Node, edges []contract.Edge, cat catalogFile
 	return n, problems
 }
 
+// TestSQLAlchemyAssumedNames keeps the names SA-M10 cannot prove in the
+// inferred tier: exactly the columns whose unread part may name them.
+func TestSQLAlchemyAssumedNames(t *testing.T) {
+	src := dirSources(t, fixtureDir)
+	src["requirements.txt"] = "SQLAlchemy==2.0.59\nFlask-SQLAlchemy==3.1.1\nFlask-Login==0.6.3\nSQLAlchemy-Utils==0.42.1\n"
+	r := linkSources(t, src)
+	var got []string
+	inferred := map[string]bool{}
+	for _, n := range r.Nodes {
+		if n.Kind == "column" && n.Attributes["tier"] == "inferred" {
+			got = append(got, strings.TrimSuffix(n.File, ".py")+"."+n.QualifiedName)
+			inferred[n.Identity] = true
+		}
+	}
+	sort.Strings(got)
+	want := "sa_m10_unread.Member.backup sa_m10_unread.Member.code sa_m10_unread.Member.lead_id sa_m10_unread.Member.slot sa_m10_unread.Team.id"
+	if strings.Join(got, " ") != want {
+		t.Errorf("inferred columns %v, want %s", got, want)
+	}
+	for _, e := range r.Edges {
+		if touches := inferred[e.Source] || inferred[e.Target]; touches != (e.Provenance == "inferred") || touches && e.Confidence != 0.3 {
+			t.Errorf("edge %s %s -> %s: %s %v", e.Kind, e.Source, e.Target, e.Provenance, e.Confidence)
+		}
+	}
+}
+
 func uniqueSets(ct catalogTable) map[string]bool {
 	out := map[string]bool{}
 	for _, u := range ct.Uniques {
@@ -272,6 +298,11 @@ func compareColumn(tn contract.Node, c contract.Node, ct catalogTable, d string,
 		return 0
 	}
 	cc, ok := ct.Columns[c.Name]
+	if !ok && a["tier"] == "inferred" {
+		// The name rests on SA-V7; the fixture sa_m10_unread holds a helper
+		// that breaks it (the column is legacy_backup).
+		return 0
+	}
 	if !ok {
 		bad("%s: %s: column missing", c.Identity, d)
 		return 1

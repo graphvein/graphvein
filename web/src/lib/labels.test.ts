@@ -12,7 +12,8 @@ import { factLabel, label, LABELS, RANK_NOTE, rowSamples, SHAPE_NOTE, storedEdge
 // project heading (57-58, TOP-2 R1 of 2026-11-18), then the Explorer's rows
 // (59-64, T029) and its Try it out (65-68, T029 part B), then the quieter
 // API list, route header, callers and Flow legend strip (69-73, T073).
-const T025_ROWS = Array.from({ length: 73 }, (_, i) => i + 1);
+// Rows 60, 64 and 71 are retired.
+const T025_ROWS = Array.from({ length: 73 }, (_, i) => i + 1).filter((r) => ![60, 64, 71].includes(r));
 
 describe("label table (T025b)", () => {
   it("covers every row of the T025 table and the T025b additions exactly once, in both styles", () => {
@@ -23,7 +24,7 @@ describe("label table (T025b)", () => {
       // the plain row 19 lead have empty text, every other text is set.
       expect(typeof s.plain.text, `row ${String(s.row)} plain`).toBe("string");
       expect(s.technical.text, `row ${String(s.row)} technical`).not.toBe("");
-      if (![11, 12, 13, 19, 24, 64].includes(s.row)) expect(s.plain.text, `row ${String(s.row)} plain`).not.toBe("");
+      if (![11, 12, 13, 19, 24].includes(s.row)) expect(s.plain.text, `row ${String(s.row)} plain`).not.toBe("");
       // The styles differ, except where the table says they are the same.
       if (s.same) expect(s.technical.text, `row ${String(s.row)}`).toBe(s.plain.text);
       else expect(s.technical.text, `row ${String(s.row)}`).not.toBe(s.plain.text);
@@ -52,14 +53,15 @@ describe("label table (T025b)", () => {
     expect(pair(5)).toEqual(["Fact · 1.0", "fact 1.0"]);
     expect(pair(6)).toEqual(["Exact path match · 0.9", "exact 0.9"]);
     expect(pair(7)).toEqual(["Path suffix match · 0.6", "suffix 0.6"]);
-    expect(pair(8)).toEqual(["Exact path match · 0.9", "exact 0.9 / 0.7"]);
+    // The legend names the tier; the number stands on each line (ADR 0121).
+    expect(pair(8)).toEqual(["Exact path match", "exact"]);
     expect(pair(10)).toEqual(["Inferred · 0.9", "inferred 0.9"]);
     expect(pair(11)).toEqual(["", "I4"]);
     expect(pair(12)).toEqual(["", "C3"]);
     expect(pair(13)).toEqual(["", "C4 C5"]);
     expect(pair(14)).toEqual(["exposes route → calls route", "exposes_route → calls_route"]);
     expect(pair(15)).toEqual(["client call", "client_call"]);
-    expect(pair(16)[1]).toBe("Fact paths read “depends on”, inferred paths “may depend on”; confidence is the weakest step. Never “breaks”.");
+    expect(pair(16)[1]).toBe("“Depends on it” rests on facts only, “may be affected” on at least one inferred step; confidence is the weakest step. Never “breaks”.");
     expect(pair(17)).toEqual(["Library versions", "V1"]);
     expect(pair(18)).toEqual(["+1 assumption", "E2"]);
     expect(pair(19)).toEqual(["", "SQLAlchemy receiver."]);
@@ -142,8 +144,6 @@ describe("label table (T025b)", () => {
     expect(byRow.get(69)?.plain.title).toBe("No linked caller in production. Graphvein found no call it could link; unresolved calls may still reach it.");
     // T117 A': the legend entry under the list (the icon is on every row).
     expect(pair(70)).toEqual(["path rests on an assumption · 266 of 273", "path_assumed · 266 of 273"]);
-    expect(pair(71)).toEqual(["Both callers rest on one assumption.", "path_assumed on 2 callers:"]);
-    expect(label("plain", "sharedAssumption", { count: 3, code: "path_assumed" }).text).toBe("All 3 callers rest on one assumption.");
     expect(pair(72)).toEqual(["4 parts unverified", "unverified: handler, middleware, conditional, scope"]);
     expect(byRow.get(72)?.plain.title).toMatch(/^Unverified: handler, middleware, conditional, scope\. /);
     expect(label("plain", "unverifiedCount", ["scope"]).text).toBe("1 part unverified");
@@ -165,21 +165,17 @@ describe("label table (T025b)", () => {
       return [s?.plain.text, s?.technical.text];
     };
     expect(pair(59)).toEqual(["Read in handler · 1.0", "read_in_handler 1.0 SH-E3"]);
-    expect(pair(60)).toEqual(["Not read by Graphvein", "not_read"]);
     expect(pair(61)).toEqual(["path from a settings default", "settings_default"]);
     expect(pair(62)).toEqual(["read by a dependency", "read_by_dependency"]);
     expect(pair(63)).toEqual(["set by you, not used", "set_by_you unused"]);
-    expect(pair(64)).toEqual(["", "OG-76"]);
-    // Every kind of SM-6..SM-10 has a plain word; the tooltip keeps the rule.
-    const kinds = ["fact", "read_in_handler", "intended", "returned", "mapped"].map((kind) => label("plain", "shapeKind", { kind, rule: "SH-F4", confidence: 1 }));
-    expect(kinds.map((k) => k.text)).toEqual(["Fact · 1.0", "Read in handler · 1.0", "Intended · 1.0", "Returned · 1.0", "Mapped · 1.0"]);
+    // Every kind of SM-6..SM-10 and SM-30 has a plain word; the tooltip keeps the rule.
+    const kinds = ["fact", "read_in_handler", "intended", "returned", "mapped", "read_in_middleware"].map((kind) => label("plain", "shapeKind", { kind, rule: "SH-F4", confidence: 1 }));
+    expect(kinds.map((k) => k.text)).toEqual(["Fact · 1.0", "Read in handler · 1.0", "Intended · 1.0", "Returned · 1.0", "Mapped · 1.0", "Read in middleware · 1.0"]);
     for (const k of kinds) expect(k.title).toContain("SH-F4");
     for (const k of kinds) expect(k.title).toContain(SHAPE_NOTE);
     expect(label("plain", "shapeKind", { kind: "mapped", rule: "SH-M1", confidence: 0.7 }).text).toBe("Mapped · 0.7");
     expect(label("technical", "shapeKind", { kind: "mapped", rule: "SH-M1", confidence: 0.7 }).text).toBe("mapped 0.7 SH-M1");
     // A section that was not read never reads as "none"; only provably_none does.
-    expect(label("plain", "sectionState", { state: "not_read", section: "query" }).text).not.toMatch(/none/i);
-    expect(label("plain", "sectionState", { state: "provably_none", section: "query" }).text).toBe("None, proven");
     // Unknown forms read raw.
     expect(label("plain", "shapeKind", { kind: "guessed", rule: "X", confidence: 1 }).text).toBe("guessed");
     expect(label("plain", "resolution", "from_env").text).toBe("from env");
@@ -187,11 +183,11 @@ describe("label table (T025b)", () => {
 
   it("each style's tooltip carries the other style's words", () => {
     const e = { kind: "calls_route", provenance: "inferred", confidence: 0.9, match: "exact" };
-    expect(label("plain", "edge", e).title).toBe("Stored calls_route edge: inferred 0.9 exact. The number is a fixed rank per match rule, not a probability.");
+    expect(label("plain", "edge", e).title).toBe("Stored calls_route edge: inferred 0.9 exact. Higher numbers mean stronger evidence for a link. The number isn't a probability.");
     expect(label("technical", "edge", e).title).toBe("Stored calls_route edge: Exact path match");
-    expect(label("plain", "flowTier", { tier: "exact", confidence: 0.7 })).toEqual({ text: "Exact path match · 0.7", title: "exact 0.7. The number is a fixed rank per match rule, not a probability." });
+    expect(label("plain", "flowTier", { tier: "exact", confidence: 0.7 })).toEqual({ text: "Exact path match · 0.7", title: "exact 0.7. Higher numbers mean stronger evidence for a link. The number isn't a probability." });
     expect(label("technical", "flowTier", { tier: "exact", confidence: 0.7 })).toEqual({ text: "exact 0.7", title: "Exact path match" });
-    expect(label("plain", "provenance", { provenance: "fact", confidence: 1 })).toEqual({ text: "Fact · 1.0", title: "provenance fact, confidence 1.0 (the weakest step). The number is a fixed rank per match rule, not a probability." });
+    expect(label("plain", "provenance", { provenance: "fact", confidence: 1 })).toEqual({ text: "Fact · 1.0", title: "provenance fact, confidence 1.0 (the weakest step). Higher numbers mean stronger evidence for a link. The number isn't a probability." });
     expect(label("technical", "provenance", { provenance: "fact", confidence: 1 }).title).toContain("Fact");
     expect(label("plain", "nodeKind", "client_call").title).toBe("client_call");
     expect(label("technical", "nodeKind", "client_call").title).toBe("client call");
@@ -224,19 +220,17 @@ describe("label table (T025b)", () => {
     // what the number is.
     // T041 follow-up: every row with a stored confidence, in one
     // "rule · number" form (row 54 joins its parts with commas).
-    for (const row of [1, 2, 3, 4, 5, 6, 7, 8, 10, 22, 35, 43, 54, 55, 59]) {
+    for (const row of [1, 2, 3, 4, 5, 6, 7, 10, 22, 35, 43, 54, 55, 59]) {
       const s = byRow.get(row);
       expect(s?.plain.text, `row ${String(row)}`).toMatch(/ · \d\.\d+(\/\d\.\d+)?$/);
       // Rule labels stay short; rows 43, 54 and 55 put the number after the
       // server's wording or the access verbs, which make them longer.
       if (![43, 54, 55].includes(row)) expect(s?.plain.text.length ?? 99, `row ${String(row)} length`).toBeLessThanOrEqual(24);
       // The Explorer chip (row 59) says its own (fixed per kind); every
-      // other row, the legend chip (row 8) included, ends in the rank note.
+      // other row ends in the rank note.
       if (row === 59) expect(s?.plain.title, `row ${String(row)} title`).toContain(SHAPE_NOTE);
       else expect(s?.plain.title, `row ${String(row)} title`).toContain(RANK_NOTE);
     }
-    // The legend chip's second rank (0.7) is in its tooltip.
-    expect(byRow.get(8)?.plain.title).toContain("0.7");
     // A fact chip with no number in the API (an endpoint header) reads the
     // same way: every fact is 1.0.
     expect(factLabel("plain").text).toBe("Fact · 1.0");

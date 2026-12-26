@@ -10,24 +10,45 @@ its evidence, so each verdict can be checked again.
 
 ## Headline
 
-Current state: extractor version `extractors-70` (v0.4.2), the same three
-corpora at the same pins (see "Re-measurement at extractors-70" below).
-Every link was adjudicated; no figure for this state is sampled.
+Current state: extractor version `extractors-71` (v0.4.3), the same three
+corpora at the same pins. Every link was read against the source; no figure
+for this state is sampled.
 
 | corpus | links | correct | wrong | precision [Wilson 95%] | false-link rate [Wilson 95%] |
 |---|---|---|---|---|---|
 | langflow | 939 | 939 | 0 | 100.0% [99.6%, 100.0%] | 0.0% [0.0%, 0.4%] |
-| owncast | 68 | 68 | 0 | 100.0% [94.7%, 100.0%] | 0.0% [0.0%, 5.3%] |
-| seerr | 174 | 174 | 0 | 100.0% [97.8%, 100.0%] | 0.0% [0.0%, 2.2%] |
-| all three, extractors-70 | 1,181 | 1,181 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |
+| owncast | 127 | 127 | 0 | 100.0% [97.1%, 100.0%] | 0.0% [0.0%, 2.9%] |
+| seerr | 346 | 346 | 0 | 100.0% [98.9%, 100.0%] | 0.0% [0.0%, 1.1%] |
+| all three, extractors-71 | 1,412 | 1,412 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |
 
-langflow's 939 links are those of extractors-69, unchanged apart from the
-scope label: 760 are links of documentation examples (388 TypeScript and
-372 Python), which the default answers now count apart from production
-code, 174 are production links and 5 test links. owncast's 68 are the 25
-links of extractors-69, unchanged, and 43 new links of its admin console.
-All 1,181 links are in the `exact-0.9` tier. The recall figures below
-count the TypeScript client calls of the extractors-68 state.
+One link is one pair of a call and the route that answers it. Of the 1,412
+links, 647 are in production code (seerr 346, langflow 174, owncast 127), 760
+in langflow's documentation examples and 5 in its tests.
+
+Being right is one half. How many calls get a link at all is counted
+separately. See [How many calls are linked](#how-many-calls-are-linked).
+
+**What changed since v0.4.2.** The 1,181 links of v0.4.2 are still there, with
+the same call and route. 231 are new: 134 of seerr's `useSWR` calls, and 97
+(seerr 38, owncast 59) of calls whose path is handed to a function, a hook or
+a component. Each was read against the call and the route. The 760 documentation examples of langflow have 0.8 (tier
+`exact-setting-0.8`), because their address starts with `LANGFLOW_URL` or
+`LANGFLOW_SERVER_URL`, settings the repository gives no single value. Every
+other link has 0.9. See
+[When the server's address is a setting](#when-the-servers-address-is-a-setting).
+
+The links are in the data files under [`data/`](data/):
+[seerr](data/link-precision-seerr-extractors-71.jsonl),
+[owncast](data/link-precision-owncast-extractors-71.jsonl), and for langflow
+the [TypeScript](data/link-precision-langflow-extractors-68.jsonl) (567) and the
+[Python](data/link-precision-langflow-python-docs.jsonl) links (372).
+
+The extractors-70 state (v0.4.2): langflow 939, owncast 68 and seerr 174
+links, all 1,181 correct (100.0% [99.7%, 100.0%]; see "Re-measurement at
+extractors-70"). 760 of langflow's links are documentation examples (388
+TypeScript and 372 Python), which the default answers count apart from
+production code, 174 are production links and 5 test links. owncast's 68 are
+the 25 links of extractors-69 and 43 new links of its admin console.
 
 The extractors-69 state: langflow 939, owncast 25 and seerr 174 links,
 all 1,138 correct (100.0% [99.7%, 100.0%]; see "Re-measurement at
@@ -71,45 +92,88 @@ then removed 2 of the new langflow links, both correct: their call
 (`src/frontend/src/utils/buildUtils.ts:431`) was `dynamic` and counted
 as a missed call at extractors-65 (see "Re-measurement at extractors-65").
 
-### Recall in application code
+### How many calls are linked
 
-Application code is the source each repository ships as its application,
-by top-level directory: langflow `src/` (its backend and frontend);
-owncast `web/` (the frontend source; `static/` holds the build output
-that `build/web/build.sh` writes from `web/`, plus service-worker
-libraries); seerr `src/` (frontend), `server/` (backend) and `public/`
-(its service worker `sw.js`). Left out are documentation (langflow
-`docs/`, seerr `gen-docs/`), tooling scripts (seerr `bin/`) and committed
-build output. Current state, from the `-extractors-68` data files, every
-call adjudicated (the same figures as at extractors-65 and extractors-67):
+For v0.4.3 every call was counted again, this time from the source code and
+before any output of v0.4.3 was read. The calls were searched by path, by
+library and by helper function. Then each call was compared with the links.
+
+Between 87% and 96% of the calls have a correct link:
+
+<!-- site:bars -->
+| project | v0.4.2 | v0.4.3 |
+|---|---|---|
+| langflow, browser code | 170 of 178 (96%) | 170 of 178 (96%) |
+| seerr | 172 of 349 (49%) | 331 of 349 (95%) |
+| owncast, `web/` | 68 of 146 (47%) | 127 of 146 (87%) |
+<!-- /site:bars -->
+
+The gain comes from `useSWR`, which is read now, and from paths handed to a
+function, a hook or a component. Not in the bars: langflow's Python clients.
+Most of them hand the path to a method of their own; with them, both versions
+link 170 of the 242 calls in langflow's `src/` (70%). Both versions were compared with
+the same list of calls.
+
+**What counts as one call.** One place in the source that names the path of a
+request to the repository's own server. When a helper, a hook or a component
+receives the path, each place that hands it a path counts, and the helper
+itself does not. Tests, requests to other services, images and page loads do
+not count. Two calls of langflow's browser code ask for a route that its
+source does not have; they are left out.
+
+**What is not linked**, by reason:
+
+| corpus | reason | calls |
+|---|---|---|
+| seerr | a variable part of the path decides which route is meant (`/api/v1/${type}/...`) | 11 |
+| seerr | the request is made while the server renders the page, and a function returns its host | 5 |
+| seerr | the path is looked up in a table (1), or a value is put into an address from a list (1) | 2 |
+| owncast | the route is registered in two places, and Graphvein does not choose | 14 |
+| owncast | one call each: a method that is not read, a constant object, a helper returned by a hook, a static class field, a `WebSocket` | 5 |
+| langflow, browser code | `EventSource` (3) and `WebSocket` (1) are not read | 4 |
+| langflow, browser code | an address put together under conditions, options that may get a body, a method that is not read, one value that holds two parts of the path | 4 |
+| langflow, Python | the SDK (30) and the MCP client (26) hand the path to a method of their own | 56 |
+| langflow, Python | the address is given at run time, or the client is a parameter | 8 |
+
+One reader made the count, by text search and small scripts. The figures are
+for these three projects.
+
+Data files: the calls found in the source
+([langflow](data/link-recall-langflow-census.jsonl),
+[owncast](data/link-recall-owncast-census.jsonl),
+[seerr](data/link-recall-seerr-census.jsonl)). Each call with its
+link or the reason it has none:
+[langflow](data/link-recall-langflow-extractors-71.jsonl),
+[owncast](data/link-recall-owncast-extractors-71.jsonl),
+[seerr](data/link-recall-seerr-extractors-71.jsonl).
+
+### Correction of the earlier recall figures
+
+Earlier versions of this page and the release notes of v0.3.0, v0.3.1 and
+v0.4.0 gave a higher recall for all three projects. **All three figures left
+out calls.** They were measured over the calls that Graphvein recognised as
+calls, so what it did not recognise was missing from both sides.
+
+| corpus | figure published before | what it left out |
+|---|---|---|
+| langflow `src/` | 98.8% (170 of 172) | 4 `EventSource` and `WebSocket` calls and 64 calls in Python code. 2 calls through `performStreamingRequest` were named, but not in the figure. |
+| owncast `web/` | 92.6% (25 of 27) | nearly the whole admin console. 61 calls through helpers were named, but not in the figure. The 26 calls of `postConfigUpdateToAPI` counted as one, and the 31 uses of two components around it and one `WebSocket` were not named. |
+| seerr | 93.5% (172 of 184) | 128 `useSWR` calls, and 38 calls through `useDiscover` and `<MediaSlider>`. None of them was named. |
+
+v0.4.3 reads the `useSWR` calls and most of the paths handed to a helper.
+
+### The earlier measurement (extractors-65 to extractors-68)
+
+The figures of this section are the corrected ones' predecessors, kept as a
+record. They cover only the calls Graphvein recognised at that time. By area:
+langflow `src/`, owncast `web/`, seerr `src/`, `server/` and `public/`; left
+out were documentation, tooling scripts and committed build output.
 
 | corpus | areas | production calls with a correct link | estimated missed calls | recall estimate [conservative 95%] |
 |---|---|---|---|---|
 | langflow | `src/` | 170 | 2 | 98.8% (all adjudicated) |
 | owncast | `web/` | 25 | 2 | 92.6% (all adjudicated) |
 | seerr | `src/`, `server/`, `public/` | 172 | 12 | 93.5% (all adjudicated) |
-
-Each figure is for its own repository; the page gives no pooled recall,
-because the three populations differ too much in what they hide (next
-paragraphs).
-
-Recall is measured over the calls Graphvein recognises as client calls
-(`fetch`, axios and the other clients of [client matching](../extract/clients.md)).
-A call through a helper Graphvein does not recognise is no client call and
-no recall figure counts it. These hidden calls were counted in the same
-stores, from the stored call graph (the `hidden_invocations` field of
-each data file's summary):
-
-| corpus | helper not recognised | production invocation sites | application-code recall if every hidden call were a miss |
-|---|---|---|---|
-| langflow | `performStreamingRequest` (`src/frontend/src/controllers/API/api.tsx`, a wrapper with a destructured object parameter) | 2 | 170 of 174 = 97.7% |
-| owncast | `fetchData` 57, `fetchText` 1, `getUnauthedData` 2 (`web/utils/apis.ts`); `removeServer` 1 (`web/hooks/useFederatedServers.tsx`, used only as a value) | 61 | 25 of 88 = 28.4% |
-| seerr | none found | 0 | 93.5% |
-
-Both langflow sites send requests a repository route serves (the flow
-build and its event stream). owncast's helpers carry essentially its whole
-admin console (`/api/admin/*`), so its 92.6% is an upper bound for its
-application code.
 
 **owncast with a user declaration (opt-in).** A repository can declare
 its own client wrappers in `graphvein.yaml` (`clients.wrappers`, see
@@ -177,6 +241,72 @@ script's Wilson function:
 The hidden-call bounds are 170 / (172 + 2), 25 / (27 + 61) and
 28 / (81 + 4).
 
+## When the server's address is a setting
+
+Many frontends write `${API_URL}/items`, and the repository does not say
+which value `API_URL` has where the application runs. Graphvein then links
+the call to the route `/items` and names what it assumes: "`API_URL` holds
+no path, so `/items` is the whole address". This section measures how often
+that holds in public projects. The number 0.8 comes from it.
+
+**Method.** The rule for choosing cases was written down before any case was
+judged. A case is one setting in one project: a request outside tests
+whose address is a setting and then a written path, where the same
+repository has a route at that path alone. All cases found were taken,
+whatever the outcome. 741 public repositories were searched on 2026-12-24:
+141 from earlier audits of axios clients and server gateways, and 600 from
+GitHub code search, the first 60 repositories of each of ten queries such as
+`"process.env.REACT_APP_API_URL}/"`. The 262 of the 600 whose manifests name
+no server framework were not indexed. A few cases come from projects
+measured before.
+
+For each case the project's own files were read (environment files, Compose
+files, Dockerfiles, workflows, documentation, defaults in the code): which
+value does the setting have, and does the request reach the linked route? No
+code of the projects was run. A setting used by hundreds of calls counts
+once, and a second setting for the same server does not count.
+
+**Result.** 73 independent settings:
+
+| Case | settings | assumption right | assumption wrong, link right | link wrong | no file gives a value |
+|---|---|---|---|---|---|
+| the setting names a separate server | 61 | 40 | 2 | 1 | 18 |
+| a Next.js application and one of its own routes | 8 | 3 | 0 | 3 | 2 |
+| the code writes a path in place of the setting (`API_URL \|\| '/api'`) | 4 | 3 | 1 | 0 | 0 |
+
+- **Separate server: 0.8.** Of the 43 settings whose value the files show, the
+  assumption held for 40: 93.0% [81.4%, 97.6%]. The number is the lower
+  bound, rounded down. In the two cases with a right link and a wrong
+  assumption the setting holds a path that a proxy removes again.
+- **The other two cases: 0.3**, the lowest number. In the second one three of
+  the six decidable links were wrong, and the third has only four settings.
+
+The rules were changed after this. Graphvein now reads the path a file
+gives a setting, and the path a proxy in the repository removes. The four
+links found wrong are no longer made. The figures above are those before
+the change.
+
+**Limits.** 20 of the 73 settings have no value in any file; for them
+nothing is known, and they are not counted as right. The values that were
+found are often for development or examples, so a deployment may use
+another. Most projects found by code search are small.
+
+Data file, one line for each of the 77 settings (four are not independent),
+with the call, the route, the value found, the verdict and the lines it rests
+on: [unread base addresses](data/unread-base-addresses.jsonl). The table can
+be counted from it:
+
+```bash
+python3 - <<'EOF'
+import collections, json
+rows = [json.loads(line) for line in open("docs/evidence/data/unread-base-addresses.jsonl")]
+print(collections.Counter((r["group"], r["verdict"]) for r in rows if r["independent"]))
+EOF
+```
+
+The interval comes from the Wilson function of `scripts/linkprecision/link_precision.py`:
+`python3 -c 'import sys; sys.path.insert(0, "scripts/linkprecision"); import link_precision as lp; print(lp.interval(40, 43))'`.
+
 ## Re-measurement at extractors-70
 
 Method. The three corpora were indexed at their pins as before (fresh
@@ -208,8 +338,9 @@ NE-V1). Client calls 213 to 274. An outside reviewer judged each new link
 against owncast's public source at the pin, with file:line evidence and a
 check that no production build sets the variable otherwise: 43 of 43
 correct (two of the 25 earlier links were judged again in the same batch,
-both correct). The per-claim verdicts are kept in the maintainer's
-records.
+both correct). Data file, with the verdict and its file:line evidence for
+each new link:
+[owncast, new links](data/link-precision-owncast-extractors-70-new.jsonl).
 
 **seerr.** The same 174 links, every exported field unchanged.
 
@@ -223,8 +354,19 @@ records.
 
 The intervals come from the same script's Wilson function:
 `python3 -c 'import sys; sys.path.insert(0, "scripts/linkprecision"); import link_precision as lp; print(lp.interval(1181, 1181), lp.interval(68, 68), lp.interval(43, 43))'`.
+The link counts can be printed from the five data files; take only the first
+table, because the unlinked calls in them are those of extractors-68:
+
+```bash
+python3 scripts/linkprecision/link_precision.py stats \
+  docs/evidence/data/link-precision-{langflow,owncast,seerr}-extractors-68.jsonl \
+  docs/evidence/data/link-precision-{langflow-python-docs,owncast-extractors-70-new}.jsonl
+```
+
+The two added files have the fields of the others, and `assumptions` and
+`evidence` (file:line) besides.
 Recall was not measured again: the owncast calls that are now read were
-hidden behind `fetchData` before (see "Recall in application code"), and
+hidden behind `fetchData` before (see "The earlier measurement"), and
 the unlinked calls the new reads make visible were not adjudicated, so
 the recall figures stay those of the extractors-68 state.
 
@@ -256,7 +398,10 @@ outside reviewer judged each link against the public source of langflow
 at the pin, reading the call (the URL it builds, the environment base it
 reads and the request it sends) and the route (its router prefix, mount,
 method and path), and recorded file:line evidence for every verdict.
-The per-claim verdicts are kept in the maintainer's records. 75 links are in the current documentation
+Data file, with the verdict, its evidence and the assumption of a versioned
+copy for each link:
+[langflow, Python documentation links](data/link-precision-langflow-python-docs.jsonl).
+75 links are in the current documentation
 (`docs/docs`) and 297 in the four versioned copies
 (`docs/versioned_docs/version-1.9.0` to `1.12.0`), to 47 distinct routes
 in 11 route files.
@@ -708,7 +853,7 @@ Pooled over the three corpora: `exact-0.9` 388 of 392 correct (99.0%
 ## Recall
 
 Recall counts only the calls Graphvein recognises as client calls; see
-"Recall in application code" above for owncast's helper calls, which are
+"The earlier measurement" above for owncast's helper calls, which are
 not counted.
 
 | corpus | stratum | unlinked calls | sampled | correctly unlinked | missed | missed share |

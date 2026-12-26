@@ -41,11 +41,16 @@ type pass struct {
 	nodes       []contract.Node
 	edges       []contract.Edge
 	diagnostics []contract.Diagnostic
+	// open are the operations of the current document that wait for
+	// placeOpen (row LF-4).
+	open []openOperation
 	// quiet suppresses diagnostics while the mapped shape reader resolves
 	// references the import already reported (SH-O).
 	quiet bool
 	// mapped holds the mapped shape of each linked operation, by identity.
 	mapped map[string]*specShape
+	// anyRoutes tells which routes answer every method (dropLoneAny).
+	anyRoutes map[string]bool
 	// shapeDiags holds the diagnostics the mapped shape reader recorded,
 	// so each is written once.
 	shapeDiags map[string]bool
@@ -153,8 +158,10 @@ func Link(sources map[string][]byte, rules, tests testscope.Rules, options ...Li
 		confirmed = append(confirmed, d)
 	}
 	for _, d := range confirmed {
-		start := len(p.nodes)
+		start, linked := len(p.nodes), len(p.edges)
 		p.emit(d, tests)
+		p.placeOpen(linked)
+		p.dropLoneAny(start, linked)
 		p.coverage(d.file, start)
 	}
 	p.applyShapes()
@@ -503,13 +510,21 @@ func (p *pass) operation(d *document, spec string, pe, oe entry, method string, 
 		attrs["scope"] = "test"
 	}
 	id := p.add(d, "api_operation", method+" "+pe.key, 4, start, end, attrs, spec)
-	edges := len(p.edges)
-	p.linkOperation(p.nodes[len(p.nodes)-1])
-	if p.options.ShapeDepth != 0 && len(p.edges) > edges {
-		if p.mapped == nil {
-			p.mapped = map[string]*specShape{}
+	n := p.nodes[len(p.nodes)-1]
+	take := func(edges []contract.Edge) {
+		p.edges = append(p.edges, edges...)
+		if p.options.ShapeDepth != 0 && len(edges) > 0 {
+			if p.mapped == nil {
+				p.mapped = map[string]*specShape{}
+			}
+			itemLoc := location{pathLoc.doc, item, strings.TrimSuffix(pathLoc.pointer, "/additionalOperations")}
+			p.mapped[id] = p.safeMap(d, itemLoc, opLoc)
 		}
-		itemLoc := location{pathLoc.doc, item, strings.TrimSuffix(pathLoc.pointer, "/additionalOperations")}
-		p.mapped[id] = p.safeMap(d, itemLoc, opLoc)
 	}
+	links := p.linkOperation(n, p.options.Matcher)
+	if p.unplaced(n) {
+		p.open = append(p.open, openOperation{n, take})
+		return
+	}
+	take(links)
 }

@@ -5,7 +5,7 @@ from fastapi import APIRouter, FastAPI, routing
 from starlette.routing import Mount
 from starlette.staticfiles import StaticFiles
 
-from . import local
+from . import local, spa
 
 app = FastAPI()
 
@@ -316,6 +316,128 @@ def served_by_test_route():
 
 
 app.mount("/sbt", served_by_test)
+
+# M22: routers included, then a helper of another file mounts the page at
+# "/" (the usual layout of an API that serves its built frontend): every
+# route is added before the mount and keeps its path.
+page_app = FastAPI()
+page_router = APIRouter(prefix="/page-api")
+
+
+@page_router.get("/about")
+def page_about():
+    return {}
+
+
+def add_page_routes():
+    page_app.include_router(page_router)
+    if os.environ.get("PAGE"):
+        spa.mount_page(page_app)
+
+
+add_page_routes()
+
+# M23: the helper is called before the include: the mount answers first.
+early_page_app = FastAPI()
+early_page_router = APIRouter(prefix="/early-page-api")
+
+
+@early_page_router.get("/about")
+def early_page_about():
+    return {}
+
+
+spa.mount_page(early_page_app)
+early_page_app.include_router(early_page_router)
+
+# M24: a helper registers a route, the mount follows its call.
+helper_page_app = FastAPI()
+spa.register(helper_page_app)
+helper_page_app.mount("/", StaticFiles(directory="static"))
+
+# M25: the mount is made in a function without the app as a parameter: the
+# order of the mount and the route is not read.
+unordered_app = FastAPI()
+
+
+@unordered_app.get("/unordered")
+def unordered():
+    return {}
+
+
+def mount_unordered():
+    unordered_app.mount("/", StaticFiles(directory="static"))
+
+
+mount_unordered()
+
+# M26: a helper that calls a helper mounts the page: a route added after the
+# outer call is taken, one added before it is not.
+deep_app = FastAPI()
+
+
+@deep_app.get("/deep-early")
+def deep_early():
+    return {}
+
+
+spa.nested(deep_app)
+
+
+@deep_app.get("/deep-late")
+def deep_late():
+    return {}
+
+
+# M27: one helper calls the mounting helper, then adds a route.
+both_app = FastAPI()
+spa.both(both_app)
+
+# M28: an earlier mount under a condition may not be made: the path is kept.
+maybe_app = FastAPI()
+if os.environ.get("PAGE"):
+    maybe_app.mount("/", StaticFiles(directory="static"))
+
+
+@maybe_app.get("/maybe")
+def maybe():
+    return {}
+
+
+# M29: the same through a helper called under a condition.
+maybe_helper_app = FastAPI()
+if os.environ.get("PAGE"):
+    spa.mount_page(maybe_helper_app)
+
+
+@maybe_helper_app.get("/maybe-helper")
+def maybe_helper():
+    return {}
+
+
+# M30: the mounting helper may return first; a route it adds after the mount is
+# taken, one added after the call is kept.
+early_exit_app = FastAPI()
+spa.mount_if_there(early_exit_app)
+
+
+@early_exit_app.get("/after-exit")
+def after_exit():
+    return {}
+
+
+# M31: a mount in a try body may fail (StaticFiles raises for a missing folder).
+tried_app = FastAPI()
+try:
+    tried_app.mount("/", StaticFiles(directory="missing"))
+except RuntimeError:
+    pass
+
+
+@tried_app.get("/after-try")
+def after_try():
+    return {}
+
 
 if __name__ == "__main__":
     uvicorn.run(served_sub, host="127.0.0.1", port=8000)

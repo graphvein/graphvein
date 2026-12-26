@@ -1,0 +1,2211 @@
+[
+  {
+    "call": {
+      "arguments": {},
+      "name": "endpoints"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "state": "fresh"
+      },
+      "labels": {
+        "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
+        "flag:handler_inline": "the handler is an inline function",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "uncalled:address_not_known": "no caller among the calls whose path is known; other calls have an address that is not known at all",
+        "uncalled:clients_not_read": "no linked caller, but HTTP client code that is not read may hold one: not known whether it is called",
+        "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route",
+        "uncalled:possible_callers": "no linked caller, but calls that could not be followed fit the route: it may be called, and is never reported as uncalled"
+      },
+      "omitted": [
+        {
+          "field": "rows.documented (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.name (when it equals method and path)",
+          "how": "it is method and path; endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.path_count (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.pattern (when it equals path)",
+          "how": "it is the path; endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.scope (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.shape",
+          "how": "per-route request and response section states: call endpoint with the route, or endpoints with detail full"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 9,
+        "total": 9
+      },
+      "repository": "shop",
+      "request": {
+        "cursor": "",
+        "detail": "compact",
+        "limit": 50,
+        "method": "",
+        "path_prefix": "",
+        "scope": "production",
+        "transport": "http"
+      },
+      "results": [
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#DELETE%20%2Fdevices%2F%3Aid",
+          "line": 13,
+          "method": "DELETE",
+          "name": "DELETE /devices/:id",
+          "path": "/devices/{id}",
+          "pattern": "/devices/:id",
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#GET%20%2Ffiles%2F%3Afolder%2F%3Aname",
+          "line": 12,
+          "method": "GET",
+          "name": "GET /files/:folder/:name",
+          "path": "/files/{folder}/{name}",
+          "pattern": "/files/:folder/:name",
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#GET%20%2Fhealth",
+          "line": 5,
+          "method": "GET",
+          "path": "/health",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#GET%20%2Fhistory%2F%3Aid",
+          "line": 7,
+          "method": "GET",
+          "name": "GET /history/:id",
+          "path": "/history/{id}",
+          "pattern": "/history/:id",
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#POST%20%2Flogin",
+          "line": 8,
+          "method": "POST",
+          "path": "/login",
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#PATCH%20%2Fprofile",
+          "line": 10,
+          "method": "PATCH",
+          "path": "/profile",
+          "uncalled": {
+            "verdict": "address_not_known"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#DELETE%20%2Fsessions%2F%3Aid",
+          "line": 11,
+          "method": "DELETE",
+          "name": "DELETE /sessions/:id",
+          "path": "/sessions/{id}",
+          "pattern": "/sessions/:id",
+          "uncalled": {
+            "verdict": "address_not_known"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#PUT%20%2Fsettings",
+          "line": 9,
+          "method": "PUT",
+          "path": "/settings",
+          "uncalled": {
+            "verdict": "clients_not_read"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#GET%20%2Funiqueid",
+          "line": 6,
+          "method": "GET",
+          "path": "/uniqueid",
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        }
+      ],
+      "summary": {
+        "callers_precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "calls": {
+          "by_status": {
+            "dynamic": 1,
+            "unmatched": 1,
+            "wrapper": 2
+          },
+          "edges_from_unlinked": 0,
+          "linked_without_edge": 0,
+          "total": 4,
+          "unknown_scope": 0
+        },
+        "endpoint_count": 9,
+        "frameworks": [
+          "express"
+        ],
+        "never_called": 9,
+        "openapi": {
+          "documented_endpoints": 0,
+          "specs": 0
+        },
+        "precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "roots": [
+          {
+            "by_status": {
+              "dynamic": 1,
+              "unmatched": 1,
+              "wrapper": 2
+            },
+            "manifest": null,
+            "root": "client",
+            "total": 4
+          }
+        ],
+        "transport": "http",
+        "uncalled": {
+          "helper_count": 1,
+          "unknown_address_count": 3,
+          "unread_clients": [
+            {
+              "client": "htmx",
+              "file_count": 1,
+              "files": [
+                "web/templates/settings.html"
+              ],
+              "label": "htmx attributes",
+              "sites": 1
+            }
+          ],
+          "verdicts": [
+            {
+              "count": 5,
+              "text": "No linked caller found. Some calls could not be followed and may reach it.",
+              "verdict": "possible_callers"
+            },
+            {
+              "count": 1,
+              "text": "No linked caller found. This repository also has HTTP clients, which Graphvein does not read; they may call it. Some helper functions that send requests could not be followed and may reach it.",
+              "verdict": "clients_not_read"
+            },
+            {
+              "count": 2,
+              "text": "No caller found among the calls whose path is known; the address of some other calls is not known. Some helper functions that send requests could not be followed and may reach it.",
+              "verdict": "address_not_known"
+            },
+            {
+              "count": 1,
+              "text": "No caller found among the client calls Graphvein reads.",
+              "verdict": "no_caller"
+            }
+          ]
+        }
+      },
+      "tool": "endpoints",
+      "unknowns": [
+        {
+          "kind": "callers_not_followed",
+          "row": "MC-49",
+          "text": "routes without a linked caller, by the row's uncalled verdict: possible_callers (5): No linked caller found. Some calls could not be followed and may reach it. clients_not_read (1): No linked caller found. This repository also has HTTP clients, which Graphvein does not read; they may call it. Some helper functions that send requests could not be followed and may reach it. address_not_known (2): No caller found among the calls whose path is known; the address of some other calls is not known. Some helper functions that send requests could not be followed and may reach it. no_caller (1): No caller found among the client calls Graphvein reads. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "uncalled": "possible_callers"
+      },
+      "name": "endpoints"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
+        "flag:handler_inline": "the handler is an inline function",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "uncalled:possible_callers": "no linked caller, but calls that could not be followed fit the route: it may be called, and is never reported as uncalled"
+      },
+      "omitted": [
+        {
+          "field": "rows.documented (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.name (when it equals method and path)",
+          "how": "it is method and path; endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.path_count (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.pattern (when it equals path)",
+          "how": "it is the path; endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.scope (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.shape",
+          "how": "per-route request and response section states: call endpoint with the route, or endpoints with detail full"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 5,
+        "total": 5
+      },
+      "repository": "shop",
+      "request": {
+        "cursor": "",
+        "detail": "compact",
+        "limit": 50,
+        "method": "",
+        "path_prefix": "",
+        "scope": "production",
+        "transport": "http",
+        "uncalled": "possible_callers"
+      },
+      "results": [
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#DELETE%20%2Fdevices%2F%3Aid",
+          "line": 13,
+          "method": "DELETE",
+          "name": "DELETE /devices/:id",
+          "path": "/devices/{id}",
+          "pattern": "/devices/:id",
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#GET%20%2Ffiles%2F%3Afolder%2F%3Aname",
+          "line": 12,
+          "method": "GET",
+          "name": "GET /files/:folder/:name",
+          "path": "/files/{folder}/{name}",
+          "pattern": "/files/:folder/:name",
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#GET%20%2Fhistory%2F%3Aid",
+          "line": 7,
+          "method": "GET",
+          "name": "GET /history/:id",
+          "path": "/history/{id}",
+          "pattern": "/history/:id",
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#POST%20%2Flogin",
+          "line": 8,
+          "method": "POST",
+          "path": "/login",
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#GET%20%2Funiqueid",
+          "line": 6,
+          "method": "GET",
+          "path": "/uniqueid",
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        }
+      ],
+      "summary": {
+        "callers_precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "calls": {
+          "by_status": {
+            "dynamic": 1,
+            "unmatched": 1,
+            "wrapper": 2
+          },
+          "edges_from_unlinked": 0,
+          "linked_without_edge": 0,
+          "total": 4,
+          "unknown_scope": 0
+        },
+        "endpoint_count": 9,
+        "frameworks": [
+          "express"
+        ],
+        "never_called": 9,
+        "openapi": {
+          "documented_endpoints": 0,
+          "specs": 0
+        },
+        "precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "roots": [
+          {
+            "by_status": {
+              "dynamic": 1,
+              "unmatched": 1,
+              "wrapper": 2
+            },
+            "manifest": null,
+            "root": "client",
+            "total": 4
+          }
+        ],
+        "transport": "http",
+        "uncalled": {
+          "helper_count": 1,
+          "unknown_address_count": 3,
+          "unread_clients": [
+            {
+              "client": "htmx",
+              "file_count": 1,
+              "files": [
+                "web/templates/settings.html"
+              ],
+              "label": "htmx attributes",
+              "sites": 1
+            }
+          ],
+          "verdicts": [
+            {
+              "count": 5,
+              "text": "No linked caller found. Some calls could not be followed and may reach it.",
+              "verdict": "possible_callers"
+            },
+            {
+              "count": 1,
+              "text": "No linked caller found. This repository also has HTTP clients, which Graphvein does not read; they may call it. Some helper functions that send requests could not be followed and may reach it.",
+              "verdict": "clients_not_read"
+            },
+            {
+              "count": 2,
+              "text": "No caller found among the calls whose path is known; the address of some other calls is not known. Some helper functions that send requests could not be followed and may reach it.",
+              "verdict": "address_not_known"
+            },
+            {
+              "count": 1,
+              "text": "No caller found among the client calls Graphvein reads.",
+              "verdict": "no_caller"
+            }
+          ]
+        }
+      },
+      "tool": "endpoints",
+      "unknowns": [
+        {
+          "kind": "callers_not_followed",
+          "row": "MC-49",
+          "text": "routes without a linked caller, by the row's uncalled verdict: possible_callers (5): No linked caller found. Some calls could not be followed and may reach it. clients_not_read (1): No linked caller found. This repository also has HTTP clients, which Graphvein does not read; they may call it. Some helper functions that send requests could not be followed and may reach it. address_not_known (2): No caller found among the calls whose path is known; the address of some other calls is not known. Some helper functions that send requests could not be followed and may reach it. no_caller (1): No caller found among the client calls Graphvein reads. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "method": "GET",
+        "uncalled": "any"
+      },
+      "name": "endpoints"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
+        "flag:handler_inline": "the handler is an inline function",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route",
+        "uncalled:possible_callers": "no linked caller, but calls that could not be followed fit the route: it may be called, and is never reported as uncalled"
+      },
+      "omitted": [
+        {
+          "field": "rows.documented (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.name (when it equals method and path)",
+          "how": "it is method and path; endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.path_count (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.pattern (when it equals path)",
+          "how": "it is the path; endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.scope (default value: false, 1 or null)",
+          "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.shape",
+          "how": "per-route request and response section states: call endpoint with the route, or endpoints with detail full"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 4,
+        "total": 4
+      },
+      "repository": "shop",
+      "request": {
+        "cursor": "",
+        "detail": "compact",
+        "limit": 50,
+        "method": "GET",
+        "path_prefix": "",
+        "scope": "production",
+        "transport": "http",
+        "uncalled": "any"
+      },
+      "results": [
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#GET%20%2Ffiles%2F%3Afolder%2F%3Aname",
+          "line": 12,
+          "method": "GET",
+          "name": "GET /files/:folder/:name",
+          "path": "/files/{folder}/{name}",
+          "pattern": "/files/:folder/:name",
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#GET%20%2Fhealth",
+          "line": 5,
+          "method": "GET",
+          "path": "/health",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#GET%20%2Fhistory%2F%3Aid",
+          "line": 7,
+          "method": "GET",
+          "name": "GET /history/:id",
+          "path": "/history/{id}",
+          "pattern": "/history/:id",
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        },
+        {
+          "caller_count": 0,
+          "file": "user/server.js",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "express",
+          "id": "route:user/server.js#GET%20%2Funiqueid",
+          "line": 6,
+          "method": "GET",
+          "path": "/uniqueid",
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
+          }
+        }
+      ],
+      "summary": {
+        "callers_precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "calls": {
+          "by_status": {
+            "dynamic": 1,
+            "unmatched": 1,
+            "wrapper": 2
+          },
+          "edges_from_unlinked": 0,
+          "linked_without_edge": 0,
+          "total": 4,
+          "unknown_scope": 0
+        },
+        "endpoint_count": 9,
+        "frameworks": [
+          "express"
+        ],
+        "never_called": 9,
+        "openapi": {
+          "documented_endpoints": 0,
+          "specs": 0
+        },
+        "precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "roots": [
+          {
+            "by_status": {
+              "dynamic": 1,
+              "unmatched": 1,
+              "wrapper": 2
+            },
+            "manifest": null,
+            "root": "client",
+            "total": 4
+          }
+        ],
+        "transport": "http",
+        "uncalled": {
+          "helper_count": 1,
+          "unknown_address_count": 3,
+          "unread_clients": [
+            {
+              "client": "htmx",
+              "file_count": 1,
+              "files": [
+                "web/templates/settings.html"
+              ],
+              "label": "htmx attributes",
+              "sites": 1
+            }
+          ],
+          "verdicts": [
+            {
+              "count": 5,
+              "text": "No linked caller found. Some calls could not be followed and may reach it.",
+              "verdict": "possible_callers"
+            },
+            {
+              "count": 1,
+              "text": "No linked caller found. This repository also has HTTP clients, which Graphvein does not read; they may call it. Some helper functions that send requests could not be followed and may reach it.",
+              "verdict": "clients_not_read"
+            },
+            {
+              "count": 2,
+              "text": "No caller found among the calls whose path is known; the address of some other calls is not known. Some helper functions that send requests could not be followed and may reach it.",
+              "verdict": "address_not_known"
+            },
+            {
+              "count": 1,
+              "text": "No caller found among the client calls Graphvein reads.",
+              "verdict": "no_caller"
+            }
+          ]
+        }
+      },
+      "tool": "endpoints",
+      "unknowns": [
+        {
+          "kind": "callers_not_followed",
+          "row": "MC-49",
+          "text": "routes without a linked caller, by the row's uncalled verdict: possible_callers (5): No linked caller found. Some calls could not be followed and may reach it. clients_not_read (1): No linked caller found. This repository also has HTTP clients, which Graphvein does not read; they may call it. Some helper functions that send requests could not be followed and may reach it. address_not_known (2): No caller found among the calls whose path is known; the address of some other calls is not known. Some helper functions that send requests could not be followed and may reach it. no_caller (1): No caller found among the client calls Graphvein reads. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "uncalled": "not_checked"
+      },
+      "name": "endpoints"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+      },
+      "omitted": [],
+      "page": {
+        "more": 0,
+        "returned": 0,
+        "total": 0
+      },
+      "repository": "shop",
+      "request": {
+        "cursor": "",
+        "detail": "compact",
+        "limit": 50,
+        "method": "",
+        "path_prefix": "",
+        "scope": "production",
+        "transport": "http",
+        "uncalled": "not_checked"
+      },
+      "results": [],
+      "summary": {
+        "callers_precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "calls": {
+          "by_status": {
+            "dynamic": 1,
+            "unmatched": 1,
+            "wrapper": 2
+          },
+          "edges_from_unlinked": 0,
+          "linked_without_edge": 0,
+          "total": 4,
+          "unknown_scope": 0
+        },
+        "endpoint_count": 9,
+        "frameworks": [
+          "express"
+        ],
+        "never_called": 9,
+        "openapi": {
+          "documented_endpoints": 0,
+          "specs": 0
+        },
+        "precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "roots": [
+          {
+            "by_status": {
+              "dynamic": 1,
+              "unmatched": 1,
+              "wrapper": 2
+            },
+            "manifest": null,
+            "root": "client",
+            "total": 4
+          }
+        ],
+        "transport": "http",
+        "uncalled": {
+          "helper_count": 1,
+          "unknown_address_count": 3,
+          "unread_clients": [
+            {
+              "client": "htmx",
+              "file_count": 1,
+              "files": [
+                "web/templates/settings.html"
+              ],
+              "label": "htmx attributes",
+              "sites": 1
+            }
+          ],
+          "verdicts": [
+            {
+              "count": 5,
+              "text": "No linked caller found. Some calls could not be followed and may reach it.",
+              "verdict": "possible_callers"
+            },
+            {
+              "count": 1,
+              "text": "No linked caller found. This repository also has HTTP clients, which Graphvein does not read; they may call it. Some helper functions that send requests could not be followed and may reach it.",
+              "verdict": "clients_not_read"
+            },
+            {
+              "count": 2,
+              "text": "No caller found among the calls whose path is known; the address of some other calls is not known. Some helper functions that send requests could not be followed and may reach it.",
+              "verdict": "address_not_known"
+            },
+            {
+              "count": 1,
+              "text": "No caller found among the client calls Graphvein reads.",
+              "verdict": "no_caller"
+            }
+          ]
+        }
+      },
+      "tool": "endpoints",
+      "unknowns": [
+        {
+          "kind": "callers_not_followed",
+          "row": "MC-49",
+          "text": "routes without a linked caller, by the row's uncalled verdict: possible_callers (5): No linked caller found. Some calls could not be followed and may reach it. clients_not_read (1): No linked caller found. This repository also has HTTP clients, which Graphvein does not read; they may call it. Some helper functions that send requests could not be followed and may reach it. address_not_known (2): No caller found among the calls whose path is known; the address of some other calls is not known. Some helper functions that send requests could not be followed and may reach it. no_caller (1): No caller found among the client calls Graphvein reads. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+        },
+        {
+          "kind": "no_row_matches_filter",
+          "row": "MC-11",
+          "text": "no endpoint row of this transport and scope matches the filter (every served path compared): not proof that no such endpoint exists"
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "uncalled": "dead"
+      },
+      "name": "endpoints"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "error": {
+        "code": "bad_request",
+        "message": "uncalled must be one of any, possible_callers, clients_not_read, address_not_known, not_checked, no_caller, not \"dead\""
+      },
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+      },
+      "omitted": [],
+      "page": null,
+      "repository": "shop",
+      "request": {},
+      "results": [],
+      "summary": null,
+      "tool": "endpoints",
+      "unknowns": []
+    },
+    "is_error": true
+  },
+  {
+    "call": {
+      "arguments": {
+        "transport": "cli",
+        "uncalled": "any"
+      },
+      "name": "endpoints"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "error": {
+        "code": "bad_request",
+        "message": "uncalled applies to the http transport only"
+      },
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+      },
+      "omitted": [],
+      "page": null,
+      "repository": "shop",
+      "request": {},
+      "results": [],
+      "summary": null,
+      "tool": "endpoints",
+      "unknowns": []
+    },
+    "is_error": true
+  },
+  {
+    "call": {
+      "arguments": {
+        "target": "GET /history/{id}"
+      },
+      "name": "endpoint"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "handler:inline": "the handler is an inline function",
+        "item_kind:fact": "a typed declaration the framework enforces at run time",
+        "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "shape:complete": "every item is known (declared by the framework or a committed spec)",
+        "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
+        "shape:not_read": "this part of the request or response was not read: no claim either way",
+        "shape:partial": "the items listed are facts; others may exist",
+        "uncalled:possible_callers": "no linked caller, but calls that could not be followed fit the route: it may be called, and is never reported as uncalled"
+      },
+      "omitted": [
+        {
+          "field": "ide",
+          "how": "editor links: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        },
+        {
+          "field": "shape items' provenance (rule, call chain, other places that send the same response)",
+          "how": "call endpoint with detail full"
+        },
+        {
+          "field": "shape.*.evidence",
+          "how": "the declaration that proves provably_none or complete: call endpoint with detail full"
+        },
+        {
+          "field": "shape.follow.chains",
+          "how": "each followed chain with its steps and stop site: call endpoint with detail full"
+        },
+        {
+          "field": "shape_links",
+          "how": "editor links of shape items: the source tool shows the lines"
+        }
+      ],
+      "page": {
+        "list": "results[0].callers",
+        "more": 0,
+        "returned": 0,
+        "total": 0
+      },
+      "repository": "shop",
+      "request": {
+        "cursor": "",
+        "depth": 6,
+        "detail": "compact",
+        "limit": 50,
+        "match": "served_path",
+        "resolved": "route:user/server.js#GET%20%2Fhistory%2F%3Aid",
+        "scope": "production",
+        "target": "GET /history/{id}"
+      },
+      "results": [
+        {
+          "callers": [],
+          "callers_precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "end_line": 7,
+          "file": "user/server.js",
+          "file_state": "unchanged",
+          "framework": "express",
+          "handler": {
+            "edge": null,
+            "expression": null,
+            "node": null,
+            "state": "inline"
+          },
+          "id": "route:user/server.js#GET%20%2Fhistory%2F%3Aid",
+          "kind": "route",
+          "line": 7,
+          "method": "GET",
+          "model_tables": [],
+          "name": "GET /history/:id",
+          "near_misses": [],
+          "near_misses_incomplete": 0,
+          "openapi": {
+            "operations": [],
+            "specs": 0
+          },
+          "pattern": "/history/:id",
+          "precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "qualified_name": "GET /history/:id",
+          "served_paths": [
+            {
+              "path": "/history/{id}",
+              "scope": "production"
+            }
+          ],
+          "shape": {
+            "body": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "cookie": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "follow": {
+              "chains": 5,
+              "depth_limit": 6,
+              "stops": {
+                "ended": 5
+              }
+            },
+            "header": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "models": [],
+            "path": {
+              "items": [
+                {
+                  "access": "declared",
+                  "at": "user/server.js:7",
+                  "kind": "fact",
+                  "name": "id",
+                  "presence": "required",
+                  "type": "string"
+                }
+              ],
+              "state": "complete"
+            },
+            "query": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "responses": {
+              "items": [
+                {
+                  "at": "user/server.js:7",
+                  "content_type": "application/json",
+                  "kind": "read_in_handler",
+                  "status": "200",
+                  "type": "not read"
+                }
+              ],
+              "reason": "Errors thrown by called functions and error handlers may add responses",
+              "state": "partial"
+            },
+            "security": {
+              "items": [],
+              "state": "not_read"
+            },
+            "security_schemes": []
+          },
+          "shares_code": {
+            "capped": false,
+            "depth": 6,
+            "entries": [],
+            "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+          },
+          "transport": "http",
+          "uncalled": {
+            "helper_count": 0,
+            "possible_caller_count": 1,
+            "possible_callers": [
+              {
+                "client": "jQuery ajax",
+                "file": "web/static/app.js",
+                "line": 9,
+                "method": "GET",
+                "path": "/api/user/history/{}",
+                "reason": "client_not_read",
+                "text": "fits this route's path, but its client is not read"
+              }
+            ],
+            "text": "No linked caller found. 1 call could not be followed and may reach it.",
+            "unknown_address_calls": [],
+            "unknown_address_count": 0,
+            "unread_clients": [],
+            "verdict": "possible_callers"
+          }
+        }
+      ],
+      "summary": null,
+      "tool": "endpoint",
+      "unknowns": [
+        {
+          "kind": "shape_partial",
+          "row": "MC-12",
+          "text": "responses: Errors thrown by called functions and error handlers may add responses"
+        },
+        {
+          "kind": "shares_code_lower_bound",
+          "row": "MC-40",
+          "text": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+        },
+        {
+          "kind": "no_stored_caller",
+          "row": "MC-12",
+          "text": "No linked caller found. 1 call could not be followed and may reach it."
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "target": "GET /health"
+      },
+      "name": "endpoint"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "handler:inline": "the handler is an inline function",
+        "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
+        "shape:not_read": "this part of the request or response was not read: no claim either way",
+        "shape:partial": "the items listed are facts; others may exist",
+        "shape:provably_none": "the code proves this part has no item",
+        "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
+      },
+      "omitted": [
+        {
+          "field": "ide",
+          "how": "editor links: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        },
+        {
+          "field": "shape items' provenance (rule, call chain, other places that send the same response)",
+          "how": "call endpoint with detail full"
+        },
+        {
+          "field": "shape.*.evidence",
+          "how": "the declaration that proves provably_none or complete: call endpoint with detail full"
+        },
+        {
+          "field": "shape.follow.chains",
+          "how": "each followed chain with its steps and stop site: call endpoint with detail full"
+        },
+        {
+          "field": "shape_links",
+          "how": "editor links of shape items: the source tool shows the lines"
+        }
+      ],
+      "page": {
+        "list": "results[0].callers",
+        "more": 0,
+        "returned": 0,
+        "total": 0
+      },
+      "repository": "shop",
+      "request": {
+        "cursor": "",
+        "depth": 6,
+        "detail": "compact",
+        "limit": 50,
+        "match": "served_path",
+        "resolved": "route:user/server.js#GET%20%2Fhealth",
+        "scope": "production",
+        "target": "GET /health"
+      },
+      "results": [
+        {
+          "callers": [],
+          "callers_precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "end_line": 5,
+          "file": "user/server.js",
+          "file_state": "unchanged",
+          "framework": "express",
+          "handler": {
+            "edge": null,
+            "expression": null,
+            "node": null,
+            "state": "inline"
+          },
+          "id": "route:user/server.js#GET%20%2Fhealth",
+          "kind": "route",
+          "line": 5,
+          "method": "GET",
+          "model_tables": [],
+          "name": "GET /health",
+          "near_misses": [],
+          "near_misses_incomplete": 0,
+          "openapi": {
+            "operations": [],
+            "specs": 0
+          },
+          "pattern": "/health",
+          "precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "qualified_name": "GET /health",
+          "served_paths": [
+            {
+              "path": "/health",
+              "scope": "production"
+            }
+          ],
+          "shape": {
+            "body": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "cookie": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "follow": {
+              "chains": 5,
+              "depth_limit": 6,
+              "stops": {
+                "ended": 5
+              }
+            },
+            "header": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "models": [],
+            "path": {
+              "items": [],
+              "state": "provably_none"
+            },
+            "query": {
+              "items": [],
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
+            },
+            "responses": {
+              "items": [
+                {
+                  "at": "user/server.js:5",
+                  "content_type": "text/html",
+                  "kind": "read_in_handler",
+                  "status": "200",
+                  "type": "string"
+                }
+              ],
+              "reason": "Errors thrown by called functions and error handlers may add responses",
+              "state": "partial"
+            },
+            "security": {
+              "items": [],
+              "state": "not_read"
+            },
+            "security_schemes": []
+          },
+          "shares_code": {
+            "capped": false,
+            "depth": 6,
+            "entries": [],
+            "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+          },
+          "transport": "http",
+          "uncalled": {
+            "helper_count": 0,
+            "possible_caller_count": 0,
+            "possible_callers": [],
+            "text": "No caller found among the client calls Graphvein reads.",
+            "unknown_address_calls": [],
+            "unknown_address_count": 0,
+            "unread_clients": [],
+            "verdict": "no_caller"
+          }
+        }
+      ],
+      "summary": null,
+      "tool": "endpoint",
+      "unknowns": [
+        {
+          "kind": "shape_partial",
+          "row": "MC-12",
+          "text": "responses: Errors thrown by called functions and error handlers may add responses"
+        },
+        {
+          "kind": "shares_code_lower_bound",
+          "row": "MC-40",
+          "text": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+        },
+        {
+          "kind": "no_stored_caller",
+          "row": "MC-12",
+          "text": "No caller found among the client calls Graphvein reads."
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "target": "DELETE /sessions/{id}"
+      },
+      "name": "callers"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "uncalled:address_not_known": "no caller among the calls whose path is known; other calls have an address that is not known at all"
+      },
+      "omitted": [
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 0,
+        "total": 0
+      },
+      "repository": "shop",
+      "request": {
+        "cursor": "",
+        "depth": 2,
+        "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+        "limit": 50,
+        "match": "served_path",
+        "resolved": "route:user/server.js#DELETE%20%2Fsessions%2F%3Aid",
+        "scope": "production",
+        "target": "DELETE /sessions/{id}",
+        "unknowns_cursor": "",
+        "unknowns_limit": 20
+      },
+      "results": [],
+      "summary": null,
+      "tool": "callers",
+      "unknowns": [
+        {
+          "data": {
+            "count": 1,
+            "routes": [
+              {
+                "helper_count": 1,
+                "possible_caller_count": 0,
+                "possible_callers": [],
+                "route": "route:user/server.js#DELETE%20%2Fsessions%2F%3Aid",
+                "text": "No linked caller found. 1 helper function that sends requests could not be followed and may reach it.",
+                "unknown_address_calls": [
+                  {
+                    "client": "fetch",
+                    "file": "client/request.ts",
+                    "id": "client_call:client/request.ts#_delete.DELETE%20url",
+                    "line": 2,
+                    "method": "DELETE",
+                    "path": null,
+                    "reason": "helper_call_sites",
+                    "text": "is a request helper that gets its address as an argument, and not all its call sites are followed"
+                  }
+                ],
+                "unknown_address_count": 1,
+                "unread_clients": [],
+                "verdict": "address_not_known"
+              }
+            ]
+          },
+          "kind": "routes_without_linked_caller",
+          "row": "MC-50",
+          "text": "1 of the routes reached (the target included) without a linked production caller (whatever scope the answer lists), each with what that means and the calls that may reach it"
+        },
+        {
+          "data": {
+            "unfiltered": [
+              "bounds",
+              "possibly_missing_callers",
+              "near_miss",
+              "possible_caller"
+            ]
+          },
+          "kind": "test_scope_unfiltered",
+          "row": "MC-31",
+          "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+        },
+        {
+          "kind": "no_result",
+          "row": "MC-14",
+          "text": "No linked caller found. 1 helper function that sends requests could not be followed and may reach it."
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "target": "PATCH /profile"
+      },
+      "name": "callers"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "uncalled:address_not_known": "no caller among the calls whose path is known; other calls have an address that is not known at all"
+      },
+      "omitted": [
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 0,
+        "total": 0
+      },
+      "repository": "shop",
+      "request": {
+        "cursor": "",
+        "depth": 2,
+        "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+        "limit": 50,
+        "match": "served_path",
+        "resolved": "route:user/server.js#PATCH%20%2Fprofile",
+        "scope": "production",
+        "target": "PATCH /profile",
+        "unknowns_cursor": "",
+        "unknowns_limit": 20
+      },
+      "results": [],
+      "summary": null,
+      "tool": "callers",
+      "unknowns": [
+        {
+          "data": {
+            "count": 1,
+            "routes": [
+              {
+                "helper_count": 0,
+                "possible_caller_count": 0,
+                "possible_callers": [],
+                "route": "route:user/server.js#PATCH%20%2Fprofile",
+                "text": "No caller found among the calls whose path is known; the address of 1 other call is not known.",
+                "unknown_address_calls": [
+                  {
+                    "client": "fetch",
+                    "file": "client/send.ts",
+                    "id": "client_call:client/send.ts#send.PATCH%20targetOf%28form%29",
+                    "line": 4,
+                    "method": "PATCH",
+                    "path": null
+                  }
+                ],
+                "unknown_address_count": 1,
+                "unread_clients": [],
+                "verdict": "address_not_known"
+              }
+            ]
+          },
+          "kind": "routes_without_linked_caller",
+          "row": "MC-50",
+          "text": "1 of the routes reached (the target included) without a linked production caller (whatever scope the answer lists), each with what that means and the calls that may reach it"
+        },
+        {
+          "data": {
+            "unfiltered": [
+              "bounds",
+              "possibly_missing_callers",
+              "near_miss",
+              "possible_caller"
+            ]
+          },
+          "kind": "test_scope_unfiltered",
+          "row": "MC-31",
+          "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+        },
+        {
+          "kind": "no_result",
+          "row": "MC-14",
+          "text": "No caller found among the calls whose path is known; the address of 1 other call is not known."
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {
+        "target": "PUT /settings"
+      },
+      "name": "impact"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "file_state:unchanged": "the file still has the indexed content",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "uncalled:clients_not_read": "no linked caller, but HTTP client code that is not read may hold one: not known whether it is called"
+      },
+      "omitted": [
+        {
+          "field": "node.attributes",
+          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+        },
+        {
+          "field": "node.content_hash",
+          "how": "the stored content hash: file_state says whether the file still has it"
+        },
+        {
+          "field": "node.ide",
+          "how": "editor link: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "node.level",
+          "how": "the presentation level of the node kind"
+        },
+        {
+          "field": "node.type",
+          "how": "the record type (always node)"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 0,
+        "total": 0
+      },
+      "repository": "shop",
+      "request": {
+        "cursor": "",
+        "depth": 3,
+        "limit": 50,
+        "match": "served_path",
+        "resolved": "route:user/server.js#PUT%20%2Fsettings",
+        "scope": "production",
+        "target": "PUT /settings",
+        "unknowns_cursor": "",
+        "unknowns_limit": 20
+      },
+      "results": [],
+      "summary": null,
+      "tool": "impact",
+      "unknowns": [
+        {
+          "data": {
+            "count": 1,
+            "routes": [
+              {
+                "helper_count": 0,
+                "possible_caller_count": 0,
+                "possible_callers": [],
+                "route": "route:user/server.js#PUT%20%2Fsettings",
+                "text": "No linked caller found. This repository also has htmx attributes, which Graphvein does not read; they may call it.",
+                "unknown_address_calls": [
+                  {
+                    "client": "jQuery ajax",
+                    "file": "web/static/app.js",
+                    "line": 19,
+                    "method": "PUT",
+                    "path": null
+                  }
+                ],
+                "unknown_address_count": 1,
+                "unread_clients": [
+                  {
+                    "client": "htmx",
+                    "file_count": 1,
+                    "files": [
+                      "web/templates/settings.html"
+                    ],
+                    "label": "htmx attributes",
+                    "sites": 1
+                  }
+                ],
+                "verdict": "clients_not_read"
+              }
+            ]
+          },
+          "kind": "routes_without_linked_caller",
+          "row": "MC-50",
+          "text": "1 of the routes reached (the target included) without a linked production caller (whatever scope the answer lists), each with what that means and the calls that may reach it"
+        },
+        {
+          "data": {
+            "call_sites": {
+              "items": [],
+              "total": 0
+            },
+            "count": 0
+          },
+          "kind": "possibly_missing_callers",
+          "row": "MC-16",
+          "text": "no unresolved call site names a reached function (name-matched blind spots; calls the indexer did not record are not covered)"
+        },
+        {
+          "data": {
+            "unfiltered": [
+              "bounds",
+              "possibly_missing_callers",
+              "near_miss",
+              "possible_caller"
+            ]
+          },
+          "kind": "test_scope_unfiltered",
+          "row": "MC-31",
+          "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+        },
+        {
+          "kind": "no_result",
+          "row": "MC-16",
+          "text": "no stored dependent within the depth. No linked caller found. This repository also has htmx attributes, which Graphvein does not read; they may call it."
+        }
+      ]
+    },
+    "is_error": false
+  },
+  {
+    "call": {
+      "arguments": {},
+      "name": "unresolved"
+    },
+    "envelope": {
+      "assumptions": [],
+      "bounds": [],
+      "envelope": 1,
+      "freshness": {
+        "changed_count": 0,
+        "changed_files": [],
+        "changed_more": 0,
+        "checked_at": "2026-11-23T09:00:00Z",
+        "index": {
+          "commit": null,
+          "contract_version": 1,
+          "extractor_current": "extractors-71",
+          "extractor_matches": true,
+          "finished_at": "\u003cfinished_at\u003e",
+          "indexer": "graphvein",
+          "indexer_version": "extractors-71"
+        },
+        "reused": true,
+        "state": "fresh",
+        "text": "checked less than 1h0m0s earlier, for another call"
+      },
+      "labels": {
+        "call_status:dynamic": "the call's URL is not evaluated: not linked",
+        "call_status:unmatched": "no endpoint matches the call's method and path: not linked",
+        "call_status:wrapper": "the call is inside a client wrapper whose callers make the real requests",
+        "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
+        "flag:handler_inline": "the handler is an inline function",
+        "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "uncalled:address_not_known": "no caller among the calls whose path is known; other calls have an address that is not known at all",
+        "uncalled:clients_not_read": "no linked caller, but HTTP client code that is not read may hold one: not known whether it is called",
+        "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route",
+        "uncalled:possible_callers": "no linked caller, but calls that could not be followed fit the route: it may be called, and is never reported as uncalled"
+      },
+      "omitted": [
+        {
+          "field": "ide",
+          "how": "editor links: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "other facts of a call (identity, library, expressions, candidates, every path)",
+          "how": "call this tool with detail full; at is a target every tool takes"
+        },
+        {
+          "field": "other facts of an endpoint (identity, other served paths, the calls that may reach it)",
+          "how": "call endpoint with it, or call this tool with detail full"
+        }
+      ],
+      "page": {
+        "more": 0,
+        "returned": 13,
+        "total": 13
+      },
+      "repository": "shop",
+      "request": {
+        "cursor": "",
+        "detail": "compact",
+        "file": "",
+        "limit": 13,
+        "scope": "production",
+        "status": "dynamic,unmatched,wrapper",
+        "transport": "http"
+      },
+      "results": [
+        {
+          "at": "client/request.ts:2",
+          "call": "DELETE url",
+          "entry": "unlinked_call",
+          "in": "_delete",
+          "status": "wrapper",
+          "why": "Inner request of a wrapper; the wrapper's call sites are listed as calls; URL is not evaluated statically"
+        },
+        {
+          "at": "client/send.ts:4",
+          "call": "PATCH targetOf(form)",
+          "entry": "unlinked_call",
+          "in": "send",
+          "status": "dynamic",
+          "why": "URL is not evaluated statically"
+        },
+        {
+          "at": "client/send.ts:10",
+          "call": "GET `/files/${selected.path}`",
+          "entry": "unlinked_call",
+          "in": "download",
+          "paths": [
+            "/files/{path}"
+          ],
+          "status": "unmatched",
+          "why": "No route with a known full path matches this method and path"
+        },
+        {
+          "at": "client/sessions.ts:10",
+          "call": "DELETE `/devices/${id}`",
+          "entry": "unlinked_call",
+          "in": "forget",
+          "paths": [
+            "/devices/{id}"
+          ],
+          "status": "wrapper",
+          "why": "Inner request of a wrapper; the wrapper's call sites are listed as calls"
+        },
+        {
+          "at": "user/server.js:13",
+          "claim": "no stored caller",
+          "endpoint": "DELETE /devices/{id}",
+          "entry": "endpoint_no_stored_caller",
+          "flags": [
+            "handler_inline"
+          ],
+          "uncalled": "possible_callers"
+        },
+        {
+          "at": "user/server.js:12",
+          "claim": "no stored caller",
+          "endpoint": "GET /files/{folder}/{name}",
+          "entry": "endpoint_no_stored_caller",
+          "flags": [
+            "handler_inline"
+          ],
+          "uncalled": "possible_callers"
+        },
+        {
+          "at": "user/server.js:5",
+          "claim": "no stored caller",
+          "endpoint": "GET /health",
+          "entry": "endpoint_no_stored_caller",
+          "flags": [
+            "handler_inline"
+          ],
+          "uncalled": "no_caller"
+        },
+        {
+          "at": "user/server.js:7",
+          "claim": "no stored caller",
+          "endpoint": "GET /history/{id}",
+          "entry": "endpoint_no_stored_caller",
+          "flags": [
+            "handler_inline"
+          ],
+          "uncalled": "possible_callers"
+        },
+        {
+          "at": "user/server.js:8",
+          "claim": "no stored caller",
+          "endpoint": "POST /login",
+          "entry": "endpoint_no_stored_caller",
+          "flags": [
+            "handler_inline"
+          ],
+          "uncalled": "possible_callers"
+        },
+        {
+          "at": "user/server.js:10",
+          "claim": "no stored caller",
+          "endpoint": "PATCH /profile",
+          "entry": "endpoint_no_stored_caller",
+          "flags": [
+            "handler_inline"
+          ],
+          "uncalled": "address_not_known"
+        },
+        {
+          "at": "user/server.js:11",
+          "claim": "no stored caller",
+          "endpoint": "DELETE /sessions/{id}",
+          "entry": "endpoint_no_stored_caller",
+          "flags": [
+            "handler_inline"
+          ],
+          "uncalled": "address_not_known"
+        },
+        {
+          "at": "user/server.js:9",
+          "claim": "no stored caller",
+          "endpoint": "PUT /settings",
+          "entry": "endpoint_no_stored_caller",
+          "flags": [
+            "handler_inline"
+          ],
+          "uncalled": "clients_not_read"
+        },
+        {
+          "at": "user/server.js:6",
+          "claim": "no stored caller",
+          "endpoint": "GET /uniqueid",
+          "entry": "endpoint_no_stored_caller",
+          "flags": [
+            "handler_inline"
+          ],
+          "uncalled": "possible_callers"
+        }
+      ],
+      "summary": {
+        "callers_precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "calls": {
+          "by_status": {
+            "dynamic": 1,
+            "unmatched": 1,
+            "wrapper": 2
+          },
+          "edges_from_unlinked": 0,
+          "linked_without_edge": 0,
+          "total": 4,
+          "unknown_scope": 0
+        },
+        "endpoint_count": 9,
+        "never_called": 9,
+        "precision": {
+          "label": "best_effort",
+          "reason": "default_branch",
+          "row": "D"
+        },
+        "transport": "http"
+      },
+      "tool": "unresolved",
+      "unknowns": [
+        {
+          "kind": "recognised_calls_only",
+          "row": "MC-26",
+          "text": "only calls the extractors recognise are listed or counted: a request made another way (an unknown client library, a computed method) is in no list"
+        },
+        {
+          "kind": "no_stored_caller_not_proof",
+          "row": "MC-27",
+          "text": "an endpoint with no stored caller may still be called: by unlinked calls above, from outside the repository, or in a way no extractor reads"
+        }
+      ]
+    },
+    "is_error": false
+  }
+]

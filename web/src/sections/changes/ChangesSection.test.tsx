@@ -11,6 +11,7 @@ import type { StatusFetcher } from "@/hooks/useStatus";
 import { AppShell } from "@/shell/AppShell";
 import { LABELS_KEY } from "@/lib/labelChoice";
 import { COMPARE_KEY } from "@/shell/compare";
+import { announceServices } from "@/shell/service";
 import { fakeClient } from "@/test/apiFixtures";
 import { fakeArchClient } from "@/test/architectureFixtures";
 import { apiError, basesFor, fakeChangesClient, summaryOf, type FakeChanges } from "@/test/changesFixtures";
@@ -47,8 +48,8 @@ describe("Changes: summary, groups and counts equal the API", () => {
     const s = summaryOf("previous-rev1-rev2").summary;
     expect(within(summary).getByTestId("summary-total").textContent).toBe(`${String(s.total)} changes`);
     const moves = s.groups.reduce((n, g) => n + g.moves, 0);
-    expect(summary.textContent).toContain(`${String(moves)} moves counted`);
-    expect(summary.textContent).toContain("Architecture: not extracted");
+    expect(summary.textContent).toContain(`${String(moves)} more only moved to other lines`);
+    expect(summary.textContent).toContain("Architecture: not compared");
     expect(within(summary).getByTestId("partial").textContent).toContain("web/broken.ts");
     // The chip and the sidebar badge show the same total.
     expect(screen.getByTestId("compare-count").textContent).toBe(String(s.total));
@@ -64,14 +65,14 @@ describe("Changes: summary, groups and counts equal the API", () => {
     expect(links.length).toBe(s.groups.length);
     for (const g of s.groups) {
       const link = links.find((a) => a.getAttribute("href") === `#/changes?group=${g.group}`);
-      expect(link?.textContent, g.group).toMatch(s.not_extracted.includes(g.group) ? /not extracted$/ : new RegExp(`${String(g.items)}$`));
+      expect(link?.textContent, g.group).toMatch(s.not_extracted.includes(g.group) ? /not compared$/ : new RegExp(`${String(g.items)}$`));
     }
     // T104 review (REVEF V2): a group that is not extracted never reads
     // "0" (CLI commands and MCP tools are read for the golden's
     // TypeScript code since the TypeScript family merged).
     for (const id of ["architecture"]) {
       expect(s.not_extracted, id).toContain(id);
-      expect(links.find((a) => a.getAttribute("href") === `#/changes?group=${id}`)?.textContent, id).toMatch(/not extracted$/);
+      expect(links.find((a) => a.getAttribute("href") === `#/changes?group=${id}`)?.textContent, id).toMatch(/not compared$/);
     }
     // The first group with items is current.
     expect(within(sub).getByRole("link", { current: true }).textContent).toContain("Routes");
@@ -125,7 +126,7 @@ describe("Changes: item pane", () => {
     const banner = await within(pane).findByTestId("unknown-now");
     expect(banner.textContent).toContain("It is not removed");
     expect(within(pane).getByTestId("loc-head").textContent).toContain("state unknown in the head");
-    expect(within(pane).getAllByTestId("change-chip")[0]?.textContent).toContain("unknown now");
+    expect(within(pane).getAllByTestId("change-chip")[0]?.textContent).toContain("can't be read any more");
   });
 
   it("a removed function shows its move hint as inferred and opens the other side", async () => {
@@ -147,7 +148,7 @@ describe("Changes: item pane", () => {
     const reason = await screen.findByTestId("reason");
     expect(reason.textContent).toContain("target removed");
     fireEvent.click(screen.getByRole("tab", { name: "Impact" }));
-    expect((await screen.findByTestId("not-seed")).textContent).toContain("An edge item starts no impact traversal");
+    expect((await screen.findByTestId("not-seed")).textContent).toContain("Select an item at either end of this link");
   });
 
   it("an edited migration is labelled", async () => {
@@ -194,32 +195,34 @@ describe("Changes: impact panel", () => {
     const body = await screen.findByTestId("impact-body");
     expect(body.textContent).toContain("may read this table");
     expect(body.textContent).toContain("reads this table");
-    expect(body.textContent).toContain("may depend on");
-    expect(within(body).getAllByTestId("verification").map((v) => v.textContent)).toEqual(expect.arrayContaining(["mapped, not verified", "verified by an oracle"]));
-    // R5-4: the documented tooltips; an oracle never checked a real database.
-    for (const v of within(body).getAllByTestId("verification")) {
-      expect(v.getAttribute("title")).toBe(v.textContent === "verified by an oracle" ? "compared by an oracle on fixtures" : "mapped, not verified");
-    }
-    expect(within(body).getByTestId("assumption").textContent).toContain("TA-V3c");
-    // T019b part 2: the id's text from the served catalogue, and the
-    // Schema view's popover on the id.
+    expect(body.textContent).toContain("may be affected");
+    // How each query was checked is one icon per row, two shapes.
+    const mark = (kind: string) => [...body.querySelectorAll(`[data-marker="${kind}"]`)];
+    expect(mark("query_checked").length).toBeGreaterThan(0);
+    expect(mark("query_read").length).toBeGreaterThan(0);
+    for (const m of [...mark("query_checked"), ...mark("query_read")]) expect(m.getAttribute("tabindex")).toBe("0");
+    expect(mark("query_checked")[0]?.getAttribute("aria-label")).toMatch(/^Checked: .*SQLModel.*\nselect with SQLModel, run here · CT-P1$/);
+    // T019b part 2: the assumption's text from the served catalogue, in the
+    // row's marker and in the line above.
     await waitFor(() => {
-      // T025: the chip says the title (the id is its tooltip), the text follows.
-      expect(within(body).getByTestId("assumption-chip").textContent).toBe("SQLAlchemy receiver");
-      expect(within(body).getByTestId("assumption-chip").getAttribute("data-id")).toBe("TA-V3c");
-      expect(within(body).getByTestId("assumption-text").textContent).toBe("A SQLAlchemy session or connection receiver is what its name says.");
+      expect(mark("assumption").map((m) => m.getAttribute("aria-label"))).toContain("Assumes: This object is a SQLAlchemy session or connection, as its name suggests.");
     });
-    fireEvent.click(within(body).getByTestId("assumption-chip"));
-    const pop = await screen.findByTestId("why-popover");
-    expect(within(pop).getByRole("heading").textContent).toBe("TA-V3c · SQLAlchemy receiver");
-    fireEvent.keyDown(document, { key: "Escape" });
-    await waitFor(() => {
-      expect(screen.queryByTestId("why-popover")).toBeNull();
-    });
-    expect(body.textContent).toContain("column use not extracted");
+    expect(within(body).getByTestId("assumption-line").textContent).toMatch(/^1 of \d+ paths rests on 1 assumption · Show$/);
+    expect(within(body).getByTestId("column-use").textContent).toMatch(/^(These|\d+) functions use the table\. Graphvein doesn't know whether they use the column age\.$/);
+    expect(body.textContent).not.toMatch(/column use not extracted|oracle|mapped/);
     expect(within(body).getByTestId("uses-found").textContent).toContain("uses found (a lower bound)");
-    expect(within(body).getByTestId("may-also").textContent).toContain("largest_team");
+    expect(body.textContent).toContain("largest_team");
+    expect(within(body).queryByTestId("may-also")).toBeNull();
     expect(body.textContent).not.toMatch(/(?<!\u201c)no users/);
+  });
+
+  it("I8 names the query sites that may also use the table, apart from the uses found", async () => {
+    const { client } = fake({ case: "prisma-unbound" });
+    show(`#/changes?group=model_tables&tab=impact&sel=${encodeURIComponent("column:prisma/schema.prisma#Tag.label")}`, client);
+    const body = await screen.findByTestId("impact-body");
+    const may = within(body).getAllByTestId("may-also")[0];
+    expect(may?.textContent).toContain("rawRefusals");
+    expect(may?.textContent).toContain("statement_not_traced");
   });
 
   it("blind spots, untraversed kinds and the depth cap of formatRow", async () => {
@@ -235,7 +238,7 @@ describe("Changes: impact panel", () => {
     // Untraversed edge kinds come from the label table (row 20).
     expect(unknowns.textContent).toContain("Edge kinds no relation follows: contains 4");
     expect(within(unknowns).getByText("contains").getAttribute("title")).toBe("contains");
-    expect(screen.getByTestId("impact-caps").textContent).toContain("Depth cap reached");
+    expect(screen.getByTestId("impact-caps").textContent).toContain("Places more than 3 steps away");
     fireEvent.click(screen.getByRole("radio", { name: "6" }));
     await waitFor(() => {
       expect(calls).toContain("impact:function:server/items.ts#formatRow:6");
@@ -511,8 +514,8 @@ describe("Changes: a route's full path (T025)", () => {
     // Plain words with the confidence beside them (T041); the rule id in
     // a tooltip.
     expect(within(route as HTMLElement).getByTestId("prov").textContent).toBe("Fact · 1.0");
-    expect(within(route as HTMLElement).getByTestId("prov").getAttribute("title")).toBe("provenance fact, confidence 1.0 (the weakest step). The number is a fixed rank per match rule, not a probability.");
-    expect(route?.querySelector("[data-relation]")?.getAttribute("title")).toBe("impact rule I4");
+    expect(within(route as HTMLElement).getByTestId("prov").getAttribute("title")).toBe("provenance fact, confidence 1.0 (the weakest step). Higher numbers mean stronger evidence for a link. The number isn't a probability.");
+    expect(route?.querySelector("[data-relation]")?.getAttribute("title")).toMatch(/^impact rule I4\n/);
     expect(route?.textContent).not.toMatch(/\bI4\b/);
   });
 });
@@ -551,16 +554,14 @@ describe("Changes: technical labels (T025b)", () => {
     expect(within(group).getByText("C3").getAttribute("title")).toBe("contract rows C3");
   });
 
-  it("the I8 assumes line shows the id, then the title and text", async () => {
+  it("the I8 assumption's marker names the id and the title before the text", async () => {
     window.localStorage.setItem(LABELS_KEY, "technical");
     const { client } = fake();
     show(`#/changes?group=model_tables&tab=impact&sel=${encodeURIComponent("column:models/app/models.py#Hero.age")}`, client);
     const body = await screen.findByTestId("impact-body");
     await waitFor(() => {
-      expect(within(body).getByTestId("assumption-chip").textContent).toBe("TA-V3c");
-      expect(within(body).getByTestId("assumption-text").textContent).toBe("SQLAlchemy receiver. A SQLAlchemy session or connection receiver is what its name says.");
+      expect([...body.querySelectorAll('[data-marker="assumption"]')].map((m) => m.getAttribute("aria-label"))).toContain("Assumes: TA-V3c: SQLAlchemy receiver. This object is a SQLAlchemy session or connection, as its name suggests.");
     });
-    expect(within(body).getByTestId("assumption-chip").getAttribute("title")).toBe("assumption TA-V3c: SQLAlchemy receiver");
   });
 });
 
@@ -593,5 +594,72 @@ describe("label style onboarding (T025b)", () => {
     fireEvent.click(within(banner).getByTestId("labels-banner-technical"));
     expect(screen.queryByTestId("labels-banner")).toBeNull();
     expect(window.localStorage.getItem(LABELS_KEY)).toBe("technical");
+  });
+});
+
+// ADR 0116: the service filter shared with the API list and the Explorer.
+describe("Changes: one service", () => {
+  const owner = (key: string, known: boolean, changes: number) => ({ key, label: known ? key : `${key.slice(7)}/`, known, folder: key.replace("folder:", ""), file: known ? "compose.yaml" : "", line: known ? 2 : 0, assumption: null, changes });
+  const services = [owner("cart", true, 3), owner("user", true, 1), owner("folder:legacy", false, 2)];
+  const whole = summaryOf("previous-rev1-rev2");
+  const split = (service: string | null) => {
+    if (service === null) return { ...whole, services };
+    const groups = whole.summary.groups.map((g) => ({ ...g, items: g.group === "routes" && service === "cart" ? 2 : 0 }));
+    return { ...whole, services, total_all: whole.summary.total, summary: { ...whole.summary, groups, total: service === "cart" ? 2 : 0 } };
+  };
+
+  beforeEach(() => {
+    window.sessionStorage.clear();
+  });
+
+  it("filters the counts and the list, keeps the chip whole, and clears", async () => {
+    const { client, calls } = fake({ summary: (_b, service) => split(service) });
+    show("#/changes?group=routes", client);
+    const select = await screen.findByRole("combobox", { name: /^Service/ });
+    expect([...select.querySelectorAll("option")].map((o) => o.textContent)).toEqual([`All services · ${String(whole.summary.total)}`, "cart · 3", "user · 1", "Service not known · 2"]);
+    fireEvent.change(select, { target: { value: "cart" } });
+    await waitFor(() => {
+      expect(screen.getByTestId("summary-total").textContent).toBe(`2 of ${String(whole.summary.total)} changes`);
+    });
+    expect(window.location.hash).toContain("service=cart");
+    expect(calls.some((c) => c.startsWith("items:") && c.includes('"service":"cart"'))).toBe(true);
+    expect(screen.getByTestId("compare-count").textContent).toBe(String(whole.summary.total));
+    fireEvent.click(screen.getByRole("button", { name: "Show all services" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("summary-total").textContent).toBe(`${String(whole.summary.total)} changes`);
+    });
+    expect(window.location.hash).not.toContain("service=");
+  });
+
+  it("a service without a change says so, with the others' count and the select", async () => {
+    const { client } = fake({ summary: (_b, service) => split(service) });
+    show("#/changes?service=user", client);
+    const card = await screen.findByTestId("changes-none-of-service");
+    expect(card.textContent).toContain("No change in user");
+    expect(card.textContent).toContain(`${String(whole.summary.total)} changes since`);
+    expect(within(card).getByRole("combobox", { name: /^Service/ })).toBeTruthy();
+  });
+
+  it("reads the services again after one was named", async () => {
+    const { client, calls } = fake({ summary: (_b, service) => split(service) });
+    show("#/changes?group=routes&service=cart", client);
+    await screen.findByTestId("changes-summary");
+    const asked = (what: string) => calls.filter((c) => c.startsWith(what)).length;
+    await waitFor(() => {
+      expect(asked("items:")).toBeGreaterThan(0);
+    });
+    const before = [asked("summary:previous:cart"), asked("summary:"), asked("items:")];
+    act(() => {
+      announceServices();
+    });
+    await waitFor(() => {
+      expect([asked("summary:previous:cart"), asked("summary:"), asked("items:")].every((n, i) => n > (before[i] ?? 0))).toBe(true);
+    });
+  });
+
+  it("has no select while the routes are not split", async () => {
+    show("#/changes", fake().client);
+    await screen.findByTestId("changes-summary");
+    expect(screen.queryByTestId("service-filter")).toBeNull();
   });
 });

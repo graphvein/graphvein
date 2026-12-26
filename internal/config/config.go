@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/graphvein/graphvein/internal/secretclass"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -50,6 +51,8 @@ type Config struct {
 	// (T029): they affect only the explorer, try-it and the generated
 	// OpenAPI document, never the index.
 	Explorer Explorer
+	// ServiceFolders are the services.folders declarations (ADR 0116).
+	ServiceFolders []ServiceFolder
 	// TryIt holds the "try it" environments (T029, ADR 0081).
 	TryIt      TryIt
 	Version    int
@@ -83,8 +86,27 @@ const File = "graphvein.yaml"
 // it. The server's guarded edits (the explorer's path values, try-it
 // environments) check an edited file with it before writing (T029).
 func Parse(path string, data []byte) (Config, error) {
-	return decode(path, bytes.NewReader(data))
+	c, err := decode(path, bytes.NewReader(data))
+	if err != nil {
+		// The message quotes the refused value; it reaches the log, the
+		// status and the terminal (ADR 0122).
+		if text := err.Error(); secretclass.MaskURLText(text) != text {
+			err = refusedConfig{text: secretclass.MaskURLText(text), err: err}
+		}
+	}
+	return c, err
 }
+
+// refusedConfig is a refusal whose text has its credentials masked.
+type refusedConfig struct {
+	text string
+	err  error
+}
+
+func (e refusedConfig) Error() string { return e.text }
+
+// Unwrap returns the refusal itself.
+func (e refusedConfig) Unwrap() error { return e.err }
 
 func decode(path string, f io.Reader) (Config, error) {
 	fail := func(line int, message string) (Config, error) {
@@ -187,6 +209,12 @@ func decode(path string, f io.Reader) (Config, error) {
 		case "explorer":
 			var err error
 			c.Explorer, err = decodeExplorer(value)
+			if err != nil {
+				return fail(value.Line, err.Error())
+			}
+		case "services":
+			var err error
+			c.ServiceFolders, err = decodeServices(value)
 			if err != nil {
 				return fail(value.Line, err.Error())
 			}

@@ -1,7 +1,7 @@
 {{define "feature"}}{{template "top" .}}{{with .Feature}}
 <main id="main" class="fpage wrap">
   <nav class="fside" aria-label="Features">
-    <p class="fside-t"><a href="/#answers">What Graphvein answers</a></p>
+    <p class="fside-t"><a href="/features/">What Graphvein answers</a></p>
     {{- range .Side}}
     <p class="fside-g">{{.Title}}</p>
     <ul>{{range .Cards}}<li><a href="{{.Href}}"{{if eq .Href $.URL}} aria-current="page"{{end}}><span class="fside-i">{{template "icon" .Icon}}</span>{{.Label}}</a></li>{{end}}</ul>
@@ -16,7 +16,7 @@
     {{- end}}
     {{- range .Sections}}
     <section class="fsec">
-      <h2>{{.Heading}}</h2>
+      <h2{{with .ID}} id="{{.}}"{{end}}>{{.Heading}}</h2>
       {{- range .Paras}}
       <p>{{.}}</p>
       {{- end}}

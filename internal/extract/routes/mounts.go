@@ -57,6 +57,23 @@ type mountHop struct {
 	// unknown-prefix entry comes from it (row UP-2's refusal).
 	form   string
 	syntax bool
+	// setting is the unread value in front of the routes, as the code
+	// writes it (cfg.BaseURL), "" when the hop names no one value; tail is
+	// the known path written behind it, a part of every path below the
+	// hop; assume are the path assumptions of the reading (T150).
+	setting, tail string
+	assume        []string
+	// hidden hops are not stored: nobody can answer for them (a value that
+	// may differ between routes, or a secret). above is the known path in
+	// front of a served hop, site its place. replaces is the key the hop
+	// had when its known part (known) was still asked for.
+	hidden          bool
+	above, site     string
+	replaces, known string
+	// on are the routers a value stands on, set when the value is the hop's
+	// own text: hops of one function for one value on the same routers are
+	// one hop (one key).
+	on string
 }
 
 // What a value for a hop states (stored as value_covers, row OG-95).
@@ -144,8 +161,18 @@ type mountEntry struct {
 	Registration string `json:"registration"`
 	Reason       string `json:"reason"`
 	Hop          string `json:"hop"`
-	File         string `json:"file"`
-	Line         int    `json:"line"`
+	// Setting is the value a declared prefix for the hop states, when the
+	// hop's paths hold the known part written behind it (T150).
+	Setting string `json:"setting,omitempty"`
+	// Replaces is the key of the older hop that stood for the value and
+	// KnownPart together: its answer without KnownPart answers this one.
+	Replaces  string `json:"replaces,omitempty"`
+	KnownPart string `json:"known_part,omitempty"`
+	hidden    bool
+	// from is the hop itself: hops of one key may differ in form.
+	from *mountHop
+	File string `json:"file"`
+	Line int    `json:"line"`
 	// Shadowing is "not_checked" when the linker's sibling and shadow
 	// checks above the hop cannot run without the prefix (Go routers):
 	// another pattern beside the hop may answer some of the paths.
@@ -167,7 +194,28 @@ func newMountEntry(h *mountHop, paths any, shadowing string) mountEntry {
 	if covers == "" {
 		covers = MountCoversRoot
 	}
-	return mountEntry{Key: h.key, Registration: h.registration(), Reason: h.reason, Hop: h.full, File: h.file, Line: h.span.StartLine, Shadowing: shadowing, Covers: covers, Paths: paths}
+	setting := ""
+	if len(h.assume) > 0 && h.wholeValue() {
+		setting = h.setting
+	}
+	return mountEntry{Setting: setting, Replaces: h.replaces, KnownPart: h.known, hidden: h.hidden, from: h, Key: h.key, Registration: h.registration(), Reason: h.reason, Hop: h.full, File: h.file, Line: h.span.StartLine, Shadowing: shadowing, Covers: covers, Paths: paths}
+}
+
+// wholeValue reports that a value for the hop is the value its text names:
+// nothing unread stands above it.
+func (h *mountHop) wholeValue() bool {
+	return h.covers == MountCoversHop || upServedForm(h.form)
+}
+
+// storedMounts are the mounts a route stores.
+func storedMounts(list []mountEntry) []mountEntry {
+	var out []mountEntry
+	for _, m := range list {
+		if !m.hidden {
+			out = append(out, m)
+		}
+	}
+	return out
 }
 
 // aboveChain is a hop's chain text from the known prefixes above it:

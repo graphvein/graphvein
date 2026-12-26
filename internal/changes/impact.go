@@ -185,6 +185,10 @@ type Step struct {
 	// nothing proves to be the server (LF-1) and the unknown-prefix ones
 	// (UP-V1, UP-V2; T033). Absent on other steps and when there is none.
 	LinkAssumptions []clients.LinkAssumption `json:"link_assumptions,omitempty"`
+	// FromHead reports that LinkAssumptions were read from the head's
+	// graph, so their places are lines of its files; not part of any
+	// answer.
+	FromHead bool `json:"-"`
 	// EntryAssumptions are the assumptions an I17..I19 step holds under
 	// when one of its ends is an inferred CLI command or MCP tool (T104
 	// design record D2): the step is inferred and its path says "may".
@@ -975,8 +979,8 @@ func (t *traversal) linkAssumptions(out *ImpactResult) error {
 				continue
 			}
 			if attrs, ok := calls[[2]string{graphOf(*s), s.Source}]; ok {
-				if list := clients.LinkAssumptions(attrs, s.Target); len(list) > 0 {
-					s.LinkAssumptions = list
+				if list := clients.PlacedLinkAssumptions(attrs, s.Target); len(list) > 0 {
+					s.LinkAssumptions, s.FromHead = list, graphOf(*s) == t.c.graph[head]
 				}
 			}
 		}

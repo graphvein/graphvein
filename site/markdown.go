@@ -202,7 +202,8 @@ func githubSlug(s string, seen map[string]int) string {
 }
 
 // rawHTMLAsText renders raw HTML in the docs as visible text and drops
-// HTML comments (the docs use comments only as markers for tests).
+// HTML comments, except the two that bars.go looks for (the docs use the
+// others only as markers for tests).
 type rawHTMLAsText struct{}
 
 func (rawHTMLAsText) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
@@ -235,6 +236,9 @@ func (rawHTMLAsText) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
 			b.Write(block.ClosureLine.Value(src))
 		}
 		if block.HTMLBlockType == ast.HTMLBlockType2 { // a comment
+			if m := strings.TrimSpace(b.String()); m == barsStart || m == barsEnd {
+				_, _ = w.WriteString(m + "\n")
+			}
 			return ast.WalkContinue, nil
 		}
 		_, _ = w.WriteString("<p>" + html.EscapeString(strings.TrimSpace(b.String())) + "</p>\n")

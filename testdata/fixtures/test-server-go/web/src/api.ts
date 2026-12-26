@@ -1,0 +1,11 @@
+export const invite = () => fetch("/api/invites");
+export const version = () => fetch("/api/version");
+export const unstarted = () => fetch("/unstarted");
+export const orders = () => fetch("/orders");
+export const health = () => fetch("/health");
+export const sales = () => fetch("/api/reports/weekly/sales");
+export const held = () => fetch("/held");
+export const configured = () => fetch("/configured");
+export const made = () => fetch("/made");
+export const shared = () => fetch("/shared");
+export const far = () => fetch("/far");

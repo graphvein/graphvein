@@ -1,0 +1,26 @@
+# The file Git ignores is the developer's own; it counts too.
+link shop/server.js:3 svc/user the value of `U` in your local `shop/.env` applies where `shop/server.js` runs
+none jobs/server.js:3
+-- .gitignore --
+.env
+-- shop/.env --
+U=http://user.lan:8080
+-- jobs/package.json --
+{"name": "jobs"}
+-- jobs/.env --
+U=http://billing.lan:9090
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.U || "http://user.lan:8080") + "/users");
+});
+-- jobs/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.U || "http://user.lan:8080") + "/users");
+});
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: user, addresses: ["user.lan:8080"]}

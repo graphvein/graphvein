@@ -1,0 +1,803 @@
+{
+  "publish": true,
+  "title": "How Graphvein compares",
+  "sub": "35 questions about five projects we never tuned Graphvein for.",
+  "evidence": "docs/evidence/comparison-v0.4.3.md",
+  "tools": [
+    {
+      "name": "Graphvein",
+      "url": "https://github.com/graphvein/graphvein",
+      "version": "v0.4.3",
+      "released": "26 December 2026",
+      "note": "The release this page announces, so usually younger than the other two.",
+      "items": {
+        "CI": {
+          "right": 36,
+          "missed": 0,
+          "wrong": 0,
+          "struck": 0
+        },
+        "RC": {
+          "right": 36,
+          "missed": 0,
+          "wrong": 0,
+          "struck": 0
+        },
+        "DT": {
+          "right": 42,
+          "missed": 0,
+          "wrong": 0,
+          "struck": 0
+        },
+        "QU": {
+          "right": 33,
+          "missed": 0,
+          "wrong": 0,
+          "struck": 0
+        },
+        "CM": {
+          "right": 111,
+          "missed": 0,
+          "wrong": 0,
+          "struck": 0
+        },
+        "HS": {
+          "right": 48,
+          "missed": 0,
+          "wrong": 0,
+          "struck": 0
+        },
+        "DC": {
+          "right": 72,
+          "missed": 0,
+          "wrong": 0,
+          "struck": 0
+        }
+      },
+      "cost": {
+        "answer": {
+          "tokens": 55105,
+          "usd": 0.071
+        },
+        "right": {
+          "tokens": 55105,
+          "usd": 0.071
+        },
+        "same": {
+          "tokens": 48371,
+          "usd": 0.062
+        }
+      }
+    },
+    {
+      "name": "codebase-memory-mcp",
+      "url": "https://github.com/DeusData/codebase-memory-mcp",
+      "version": "0.13.0",
+      "released": "9 December 2026",
+      "note": "",
+      "items": {
+        "CI": {
+          "right": 24,
+          "missed": 12,
+          "wrong": 0,
+          "struck": 0
+        },
+        "RC": {
+          "right": 36,
+          "missed": 0,
+          "wrong": 0,
+          "struck": 0
+        },
+        "DT": {
+          "right": 40,
+          "missed": 2,
+          "wrong": 0,
+          "struck": 0
+        },
+        "QU": {
+          "right": 28,
+          "missed": 5,
+          "wrong": 0,
+          "struck": 0
+        },
+        "CM": {
+          "right": 111,
+          "missed": 0,
+          "wrong": 0,
+          "struck": 0
+        },
+        "HS": {
+          "right": 42,
+          "missed": 6,
+          "wrong": 0,
+          "struck": 0
+        },
+        "DC": {
+          "right": 72,
+          "missed": 0,
+          "wrong": 0,
+          "struck": 0
+        }
+      },
+      "cost": {
+        "answer": {
+          "tokens": 89127,
+          "usd": 0.133
+        },
+        "right": {
+          "tokens": 106345,
+          "usd": 0.159
+        },
+        "same": {
+          "tokens": 94778,
+          "usd": 0.167
+        }
+      }
+    },
+    {
+      "name": "CodeGraph",
+      "url": "https://github.com/colbymchenry/codegraph",
+      "version": "1.6.7",
+      "released": "30 November 2026",
+      "note": "Lists one tool by default; more can be switched on.",
+      "items": {
+        "CI": {
+          "right": 36,
+          "missed": 0,
+          "wrong": 0,
+          "struck": 0
+        },
+        "RC": {
+          "right": 35,
+          "missed": 1,
+          "wrong": 0,
+          "struck": 0
+        },
+        "DT": {
+          "right": 39,
+          "missed": 3,
+          "wrong": 0,
+          "struck": 0
+        },
+        "QU": {
+          "right": 27,
+          "missed": 6,
+          "wrong": 0,
+          "struck": 0
+        },
+        "CM": {
+          "right": 111,
+          "missed": 0,
+          "wrong": 0,
+          "struck": 0
+        },
+        "HS": {
+          "right": 36,
+          "missed": 12,
+          "wrong": 0,
+          "struck": 0
+        },
+        "DC": {
+          "right": 72,
+          "missed": 0,
+          "wrong": 0,
+          "struck": 0
+        }
+      },
+      "cost": {
+        "answer": {
+          "tokens": 98566,
+          "usd": 0.152
+        },
+        "right": {
+          "tokens": 127770,
+          "usd": 0.197
+        },
+        "same": {
+          "tokens": 84557,
+          "usd": 0.136
+        }
+      }
+    },
+    {
+      "name": "Graphvein v0.4.2",
+      "url": "https://github.com/graphvein/graphvein/releases/tag/v0.4.2",
+      "version": "v0.4.2",
+      "released": "21 December 2026",
+      "note": "Our own release before this one, as a baseline.",
+      "baseline": true,
+      "items": {
+        "CI": {
+          "right": 24,
+          "missed": 12,
+          "wrong": 0,
+          "struck": 0
+        },
+        "RC": {
+          "right": 24,
+          "missed": 12,
+          "wrong": 0,
+          "struck": 0
+        },
+        "DT": {
+          "right": 17,
+          "missed": 25,
+          "wrong": 0,
+          "struck": 0
+        },
+        "QU": {
+          "right": 8,
+          "missed": 25,
+          "wrong": 0,
+          "struck": 0
+        },
+        "CM": {
+          "right": 52,
+          "missed": 59,
+          "wrong": 0,
+          "struck": 1
+        },
+        "HS": {
+          "right": 21,
+          "missed": 27,
+          "wrong": 0,
+          "struck": 0
+        },
+        "DC": {
+          "right": 55,
+          "missed": 17,
+          "wrong": 0,
+          "struck": 0
+        }
+      },
+      "cost": {
+        "answer": {
+          "tokens": 88085,
+          "usd": 0.122
+        },
+        "right": {
+          "tokens": 237153,
+          "usd": 0.329
+        },
+        "same": {
+          "tokens": 76358,
+          "usd": 0.108
+        }
+      }
+    }
+  ],
+  "projects": [
+    {
+      "name": "jitsucom/jitsu",
+      "commit": "8aa61dc21e2ca06172066ba5869dfdf45c9caaa5",
+      "languages": "TypeScript, Go",
+      "licence": "MIT"
+    },
+    {
+      "name": "microcks/microcks",
+      "commit": "99cd0ca962f4cbf4da80b133a1bb950887738179",
+      "languages": "Java, TypeScript",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "lmnr-ai/lmnr",
+      "commit": "f8abaea510c4f1d92da214a708cabcee873efe16",
+      "languages": "TypeScript, Rust, SQL",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "unclecode/crawl4ai",
+      "commit": "67b33bd827ca110c171d1e28100c26c03de0946f",
+      "languages": "Python",
+      "licence": "Apache-2.0 with an attribution requirement"
+    },
+    {
+      "name": "doobidoo/mcp-memory-service",
+      "commit": "6adb242db7396a16e3c40f3b66b83bc3dd48506c",
+      "languages": "Python, JavaScript",
+      "licence": "Apache-2.0"
+    }
+  ],
+  "kinds": [
+    {
+      "id": "RC",
+      "label": "Routes",
+      "asks": "Which routes a service has, and which code calls a route."
+    },
+    {
+      "id": "HS",
+      "label": "Services",
+      "asks": "Which service calls another one over HTTP, and where."
+    },
+    {
+      "id": "CM",
+      "label": "CLI and MCP",
+      "asks": "Which commands and MCP tools a program offers."
+    },
+    {
+      "id": "DT",
+      "label": "Data",
+      "asks": "Which code reads or writes a table or collection."
+    },
+    {
+      "id": "CI",
+      "label": "Change impact",
+      "asks": "What a change to a function or type may affect."
+    },
+    {
+      "id": "DC",
+      "label": "Definitions",
+      "asks": "Where something is defined, and which functions call it."
+    },
+    {
+      "id": "QU",
+      "label": "Queues",
+      "asks": "Which code sends messages to a queue or topic, and which code receives them."
+    }
+  ],
+  "facts": [
+    {
+      "id": "run-date",
+      "what": "date of the run",
+      "value": "26 December 2026"
+    },
+    {
+      "id": "agent-model",
+      "what": "agent and model that asked the questions",
+      "value": "Claude Code 2.1.358 with Sonnet 5.6"
+    },
+    {
+      "id": "split-questions",
+      "what": "how many questions had answers with different verdicts, and what counts when all three differ",
+      "value": "In 18 cases one of the three differed: 6 for codebase-memory-mcp, 4 for CodeGraph, 8 for Graphvein v0.4.2 and none for Graphvein v0.4.3."
+    },
+    {
+      "id": "machine",
+      "what": "machine and time limit for indexing",
+      "value": "Linux, 4 processors (Intel Xeon, 2.1 GHz), 16 GB of memory; at most 30 minutes to index a project."
+    },
+    {
+      "id": "index-failures",
+      "what": "indexing failures, or that there were none",
+      "value": "no failures. Every tool indexed each of the five projects in under 70 seconds."
+    },
+    {
+      "id": "second-judge",
+      "what": "share of answers judged a second time, and how often both judges agreed",
+      "value": "a random fifth of the answers was judged again, by the same model. 84 of 84 verdicts were the same."
+    },
+    {
+      "id": "corrections",
+      "what": "corrections to the expected answers, or that there were none",
+      "value": "none. The judge noted doubts about three expected answers; they are in the published verdicts."
+    },
+    {
+      "id": "method-checked",
+      "what": "date this page's method was checked against the record of the run",
+      "value": "26 December 2026"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01",
+      "kind": "CI",
+      "project": "unclecode/crawl4ai",
+      "text": "If I change `validate_url_scheme` in `deploy/docker/server.py`, which HTTP endpoints of the server are directly affected? Give method and path.",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "right",
+        "codebase-memory-mcp": "unknown",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q02",
+      "kind": "RC",
+      "project": "lmnr-ai/lmnr",
+      "text": "Which code in the frontend calls `PATCH /api/projects/{projectId}/debugger-sessions/{sessionId}`?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "right",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q03",
+      "kind": "CI",
+      "project": "unclecode/crawl4ai",
+      "text": "If I remove `efficient_normalize_url_for_deep_crawl` from `crawl4ai/utils.py`, which functions in the package stop working because they call it?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "right",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q04",
+      "kind": "CI",
+      "project": "doobidoo/mcp-memory-service",
+      "text": "I want to change the parameters of `push_to_peer`. Which functions call it, including any that receive it as an argument and then call it?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "partly",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q05",
+      "kind": "DT",
+      "project": "lmnr-ai/lmnr",
+      "text": "Which code reads or writes the `signal_notes` table? Leave out migrations and the schema definition.",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "unknown",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "unknown"
+      }
+    },
+    {
+      "id": "q06",
+      "kind": "RC",
+      "project": "microcks/microcks",
+      "text": "Which code in the web UI calls `GET /api/jobs/{id}` to load a single import job?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "right",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q07",
+      "kind": "QU",
+      "project": "jitsucom/jitsu",
+      "text": "Which services publish events to the Kafka topic that is called `destination-messages` by default, and which service consumes it?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "unknown",
+        "codebase-memory-mcp": "partly",
+        "CodeGraph": "partly"
+      }
+    },
+    {
+      "id": "q08",
+      "kind": "CM",
+      "project": "lmnr-ai/lmnr",
+      "text": "Which tools does the app server's MCP server define? Include the ones that exist only in some builds.",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "unknown",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q09",
+      "kind": "QU",
+      "project": "microcks/microcks",
+      "text": "Which code publishes to the Kafka topic `microcks-services-updates`, and which code consumes it?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "unknown",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q10",
+      "kind": "HS",
+      "project": "jitsucom/jitsu",
+      "text": "Which files contain code that sends events to bulker's `POST /post/:destinationId` endpoint?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "partly",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "partly"
+      }
+    },
+    {
+      "id": "q11",
+      "kind": "RC",
+      "project": "microcks/microcks",
+      "text": "In the web UI, which function sends `PUT /api/jobs/{id}/activate`, and which page functions call it?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "partly",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q12",
+      "kind": "CM",
+      "project": "unclecode/crawl4ai",
+      "text": "The Docker server (`deploy/docker`) offers tools over MCP. Which MCP resources and resource templates does it register besides them?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "unknown",
+        "codebase-memory-mcp": "unknown",
+        "CodeGraph": "unknown"
+      }
+    },
+    {
+      "id": "q13",
+      "kind": "CM",
+      "project": "jitsucom/jitsu",
+      "text": "When a user runs `jitsu-cli deploy`, which console API endpoints can it call? Give method and path.",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "right",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q14",
+      "kind": "HS",
+      "project": "jitsucom/jitsu",
+      "text": "Which endpoints of the sync controller (`bulker/sync-controller`) does the console web app call? Give method and path.",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "unknown",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "partly"
+      }
+    },
+    {
+      "id": "q15",
+      "kind": "QU",
+      "project": "jitsucom/jitsu",
+      "text": "Which code publishes to or consumes from the Kafka topic that is called `destination-messages-mt` by default?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "unknown",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "unknown"
+      }
+    },
+    {
+      "id": "q16",
+      "kind": "CI",
+      "project": "jitsucom/jitsu",
+      "text": "If the Go function `HashString` in `bulker/jitsubase/utils` returned a different value, which functions would be directly affected?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "unknown",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q17",
+      "kind": "DT",
+      "project": "doobidoo/mcp-memory-service",
+      "text": "Which functions read the `push_cursor` table and which write it? Leave out migrations.",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "partly",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "partly"
+      }
+    },
+    {
+      "id": "q18",
+      "kind": "QU",
+      "project": "lmnr-ai/lmnr",
+      "text": "In the app server, which function publishes to the `notification_deliveries` queue, and which handler processes its messages?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "right",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q19",
+      "kind": "HS",
+      "project": "lmnr-ai/lmnr",
+      "text": "When alerts are created, changed or deleted through the app server's API, which endpoints of the frontend service does the app server call? Give method and path.",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "unknown",
+        "codebase-memory-mcp": "unknown",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q20",
+      "kind": "DT",
+      "project": "unclecode/crawl4ai",
+      "text": "Which functions insert, update or delete rows in the `crawled_data` table? Leave out the `crawl4ai/legacy` folder and code that only creates, alters or drops the table.",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "right",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q21",
+      "kind": "QU",
+      "project": "lmnr-ai/lmnr",
+      "text": "Which functions of the app server publish messages to the RabbitMQ queue `observations_queue`, and which handler consumes them?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "unknown",
+        "codebase-memory-mcp": "partly",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q22",
+      "kind": "RC",
+      "project": "jitsucom/jitsu",
+      "text": "Which HTTP endpoints does the sync controller service (`bulker/sync-controller`) serve? Give method and path. Leave out the `/debug/pprof` ones.",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "right",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q23",
+      "kind": "DC",
+      "project": "unclecode/crawl4ai",
+      "text": "Which code calls `ManagedBrowser.list_profiles`?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "unknown",
+        "codebase-memory-mcp": "unknown",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q24",
+      "kind": "CM",
+      "project": "doobidoo/mcp-memory-service",
+      "text": "Which function implements each of these commands of the `memory` command line tool: `ingest-document`, `ingest-directory`, `list-formats` and `oauth delete-client`? Give file and function.",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "partly",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q25",
+      "kind": "DC",
+      "project": "microcks/microcks",
+      "text": "Which concrete classes implement `MockRepositoryImporter`, directly or through a parent class?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "right",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q26",
+      "kind": "HS",
+      "project": "microcks/microcks",
+      "text": "Which HTTP endpoints of the main Microcks web application does the async minion (`minions/async`) call? Give method and path.",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "right",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q27",
+      "kind": "DT",
+      "project": "jitsucom/jitsu",
+      "text": "Which functions insert into or update the `reprocessing_workers` table, in any service?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "unknown",
+        "codebase-memory-mcp": "partly",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q28",
+      "kind": "DC",
+      "project": "microcks/microcks",
+      "text": "Which methods call `MockControllerCommons.waitForDelay`?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "unknown",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q29",
+      "kind": "DC",
+      "project": "lmnr-ai/lmnr",
+      "text": "Which functions call `publish_span_messages` in the app server?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "right",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q30",
+      "kind": "RC",
+      "project": "doobidoo/mcp-memory-service",
+      "text": "Which functions of the web dashboard call `POST /api/manage/bulk-delete`?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "unknown",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q31",
+      "kind": "CM",
+      "project": "unclecode/crawl4ai",
+      "text": "Which subcommands do the top-level groups `browser`, `config` and `profiles` of the `crwl` command line tool have?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "partly",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q32",
+      "kind": "HS",
+      "project": "jitsucom/jitsu",
+      "text": "Which other services or packages in this repository call bulker's `POST /bulk/:destinationId` endpoint?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "unknown",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "unknown"
+      }
+    },
+    {
+      "id": "q33",
+      "kind": "CI",
+      "project": "lmnr-ai/lmnr",
+      "text": "I want to add a parameter to `push_to_notification_queue` in the app server. Which functions call it and would have to change?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "right",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q34",
+      "kind": "DT",
+      "project": "microcks/microcks",
+      "text": "Which methods save or delete webhook registrations in the database?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "unknown",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    },
+    {
+      "id": "q35",
+      "kind": "DC",
+      "project": "doobidoo/mcp-memory-service",
+      "text": "Where is `forwarded_echoes` defined, and which functions call it?",
+      "outcomes": {
+        "Graphvein": "right",
+        "Graphvein v0.4.2": "right",
+        "codebase-memory-mcp": "right",
+        "CodeGraph": "right"
+      }
+    }
+  ],
+  "same_right": 34
+}

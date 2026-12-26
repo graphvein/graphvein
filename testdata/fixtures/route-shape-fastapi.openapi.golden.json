@@ -732,12 +732,33 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/admin.py:23)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/admin.py",
+                        "function": "code",
+                        "line": 23
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
               "security": {
-                "reason": "middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -1125,12 +1146,33 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/admin.py:18)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/admin.py",
+                        "function": "code",
+                        "line": 18
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
               "security": {
-                "reason": "middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -1268,7 +1310,38 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; an HTTPException raised after yield in after_yield_dep runs after the response is sent (app/routers/review.py:175); the returned value v is not read (app/routers/review.py:180); the value after_yield_dep yields is returned (app/routers/review.py:180): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 175
+                      }
+                    ],
+                    "text": "An HTTPException raised after yield in after_yield_dep runs after the response is sent"
+                  },
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 180
+                      }
+                    ],
+                    "text": "The returned value v is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "The value after_yield_dep yields is returned (app/routers/review.py:180): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1410,7 +1483,27 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a call was not followed (ambiguous: twice is bound more than once) at app/routers/items.py:216; the value of twice is returned (app/routers/items.py:216): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 216
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "The value of twice is returned (app/routers/items.py:216): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1624,7 +1717,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -1901,7 +1999,23 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; the returned value q is not read (app/routers/review.py:150)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 150
+                      }
+                    ],
+                    "text": "The returned value q is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -1988,17 +2102,32 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "parameter q (app/routers/review.py:144): an Annotated item is not read: BeforeValidator(len)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter q (app/routers/review.py:144): an Annotated item is not read: BeforeValidator(len)"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "parameter q (app/routers/review.py:144): an Annotated item is not read: BeforeValidator(len)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter q (app/routers/review.py:144): an Annotated item is not read: BeforeValidator(len)"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "parameter q (app/routers/review.py:144): an Annotated item is not read: BeforeValidator(len)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter q (app/routers/review.py:144): an Annotated item is not read: BeforeValidator(len)"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2015,12 +2144,33 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "parameter q (app/routers/review.py:144): an Annotated item is not read: BeforeValidator(len)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter q (app/routers/review.py:144): an Annotated item is not read: BeforeValidator(len)"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; the returned value q is not read (app/routers/review.py:145)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 145
+                      }
+                    ],
+                    "text": "The returned value q is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -2192,7 +2342,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -2469,7 +2624,28 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:302); a returned value is not read (app/routers/items.py:303)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 302
+                      },
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 303
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -2832,7 +3008,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -2993,7 +3174,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -3157,7 +3343,12 @@
                 "state": "provably_none"
               },
               "cookie": {
-                "reason": "names read in code; their types and whether they must be sent are not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Their types and whether they must be sent are not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3198,12 +3389,41 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; the returned value token is not read (app/routers/review.py:196); the value of cookie_scheme is returned (app/routers/review.py:196): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 196
+                      }
+                    ],
+                    "text": "The returned value token is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "The value of cookie_scheme is returned (app/routers/review.py:196): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "CookieOAuth: a repository subclass of OAuth2PasswordBearer is not read; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "CookieOAuth: a repository subclass of OAuth2PasswordBearer is not read"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -3346,7 +3566,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/review.py:218)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 218
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -3575,32 +3811,66 @@
             ],
             "sections": {
               "body": {
-                "reason": "a custom route_class CatchAll (app/routers/review.py:234) can rewrite the request and the response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A custom route_class CatchAll (app/routers/review.py:234) can rewrite the request and the response"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a custom route_class CatchAll (app/routers/review.py:234) can rewrite the request and the response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A custom route_class CatchAll (app/routers/review.py:234) can rewrite the request and the response"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a custom route_class CatchAll (app/routers/review.py:234) can rewrite the request and the response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A custom route_class CatchAll (app/routers/review.py:234) can rewrite the request and the response"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "path": {
-                "reason": "a custom route_class CatchAll (app/routers/review.py:234) can rewrite the request and the response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A custom route_class CatchAll (app/routers/review.py:234) can rewrite the request and the response"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "query": {
-                "reason": "a custom route_class CatchAll (app/routers/review.py:234) can rewrite the request and the response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A custom route_class CatchAll (app/routers/review.py:234) can rewrite the request and the response"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a custom route_class CatchAll (app/routers/review.py:234) can rewrite the request and the response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A custom route_class CatchAll (app/routers/review.py:234) can rewrite the request and the response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3774,7 +4044,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -4224,12 +4499,37 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:107)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 107
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: class dependency: its __init__ parameters are not read; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: class dependency: its __init__ parameters are not read"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -4523,7 +4823,23 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a Response is returned directly (app/routers/items.py:281)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 281
+                      }
+                    ],
+                    "text": "A Response is returned directly"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -4761,7 +5077,19 @@
                 "state": "provably_none"
               },
               "header": {
-                "reason": "a name read is not a literal (app/routers/items.py:152)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 152
+                      }
+                    ],
+                    "text": "A name read is not a literal"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -4790,7 +5118,27 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:152); a returned value is not read (app/routers/items.py:152): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 152
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/routers/items.py:152): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -5166,7 +5514,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -5248,17 +5601,32 @@
             ],
             "sections": {
               "body": {
-                "reason": "parameter c (app/routers/review.py:164): the annotation is not read: enum Shade defines _missing_: other values may be accepted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter c (app/routers/review.py:164): the annotation is not read: enum Shade defines _missing_: other values may be accepted"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "parameter c (app/routers/review.py:164): the annotation is not read: enum Shade defines _missing_: other values may be accepted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter c (app/routers/review.py:164): the annotation is not read: enum Shade defines _missing_: other values may be accepted"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "parameter c (app/routers/review.py:164): the annotation is not read: enum Shade defines _missing_: other values may be accepted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter c (app/routers/review.py:164): the annotation is not read: enum Shade defines _missing_: other values may be accepted"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -5275,12 +5643,37 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "parameter c (app/routers/review.py:164): the annotation is not read: enum Shade defines _missing_: other values may be accepted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter c (app/routers/review.py:164): the annotation is not read: enum Shade defines _missing_: other values may be accepted"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; the returned value c is not read (app/routers/review.py:165); the returned parameter c is not read (app/routers/review.py:165): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 165
+                      }
+                    ],
+                    "text": "The returned value c is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "The returned parameter c is not read (app/routers/review.py:165): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -5394,17 +5787,53 @@
             ],
             "sections": {
               "body": {
-                "reason": "the request value is used where its reads are not followed (app/helpers.py:45)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/helpers.py",
+                        "function": "code",
+                        "line": 45
+                      }
+                    ],
+                    "text": "The request value is used where its reads are not followed"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "the request value is used where its reads are not followed (app/helpers.py:45)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/helpers.py",
+                        "function": "code",
+                        "line": 45
+                      }
+                    ],
+                    "text": "The request value is used where its reads are not followed"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "the request value is used where its reads are not followed (app/helpers.py:45)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/helpers.py",
+                        "function": "code",
+                        "line": 45
+                      }
+                    ],
+                    "text": "The request value is used where its reads are not followed"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -5421,12 +5850,29 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the request value is used where its reads are not followed (app/helpers.py:45)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/helpers.py",
+                        "function": "code",
+                        "line": 45
+                      }
+                    ],
+                    "text": "The request value is used where its reads are not followed"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -5606,7 +6052,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -5786,7 +6237,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -5933,7 +6389,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a call was not followed (external: fastapi.encoders.jsonable_encoder) at app/routers/items.py:221",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 221
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -6021,17 +6493,32 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "parameter n (app/routers/items.py:260): pydantic Field() in a parameter annotation is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter n (app/routers/items.py:260): pydantic Field() in a parameter annotation is not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "parameter n (app/routers/items.py:260): pydantic Field() in a parameter annotation is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter n (app/routers/items.py:260): pydantic Field() in a parameter annotation is not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "parameter n (app/routers/items.py:260): pydantic Field() in a parameter annotation is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter n (app/routers/items.py:260): pydantic Field() in a parameter annotation is not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -6048,12 +6535,33 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "parameter n (app/routers/items.py:260): pydantic Field() in a parameter annotation is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Parameter n (app/routers/items.py:260): pydantic Field() in a parameter annotation is not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:261)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 261
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -6346,7 +6854,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/review.py:201)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 201
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -6532,7 +7056,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:27)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 27
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -6825,7 +7365,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:52)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 52
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -7135,7 +7691,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/review.py:120)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 120
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -7426,7 +7998,27 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/review.py:155); a returned value is not read (app/routers/review.py:155): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 155
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/routers/review.py:155): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -7729,7 +8321,27 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/review.py:160); a returned value is not read (app/routers/review.py:160): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 160
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/routers/review.py:160): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -7871,7 +8483,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; the handler is a generator or returns an iterable: FastAPI streams it (JSON Lines in recent versions)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The handler is a generator or returns an iterable: FastAPI streams it (JSON Lines in recent versions)"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -8274,7 +8895,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; an HTTPException raised inside try may be caught (app/crud.py:27)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/crud.py",
+                        "function": "code",
+                        "line": 27
+                      }
+                    ],
+                    "text": "An HTTPException raised inside try may be caught"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -8551,7 +9188,23 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:157)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 157
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -8698,7 +9351,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:182)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 182
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -9045,7 +9714,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -9187,7 +9861,34 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a call was not followed (external: fastapi.responses.JSONResponse) at app/routers/review.py:66; a Response is returned directly (app/routers/review.py:66)",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 66
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  },
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 66
+                      }
+                    ],
+                    "text": "A Response is returned directly"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -9363,7 +10064,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a Response is returned directly (app/routers/review.py:66)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 66
+                      }
+                    ],
+                    "text": "A Response is returned directly"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -9839,7 +10556,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -10106,7 +10828,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -10490,7 +11217,12 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -10828,7 +11560,23 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:256)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 256
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -11064,12 +11812,33 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:72)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 72
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -11306,17 +12075,53 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "a call was not followed (unresolved: dependency expression lambda: 1 is not read) at app/deps.py:45",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/deps.py",
+                        "function": "code",
+                        "line": 45
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a call was not followed (unresolved: dependency expression lambda: 1 is not read) at app/deps.py:45",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/deps.py",
+                        "function": "code",
+                        "line": 45
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a call was not followed (unresolved: dependency expression lambda: 1 is not read) at app/deps.py:45",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/deps.py",
+                        "function": "code",
+                        "line": 45
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -11333,17 +12138,54 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a call was not followed (unresolved: dependency expression lambda: 1 is not read) at app/deps.py:45",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/deps.py",
+                        "function": "code",
+                        "line": 45
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:251)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 251
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: dependency expression is not read; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: dependency expression is not read"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -11725,7 +12567,23 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:246)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 246
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -11925,7 +12783,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -12246,12 +13109,37 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:62)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 62
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: external callable fastapi.security.OAuth2PasswordRequestForm is not read; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: external callable fastapi.security.OAuth2PasswordRequestForm is not read"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -12470,12 +13358,22 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -12911,7 +13809,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -13058,7 +13961,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -13205,7 +14113,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -13417,12 +14330,33 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:82)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 82
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -13697,7 +14631,27 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/review.py:170); 422: no declared parameter or body can fail validation (FastAPI documents it, no request reaches it)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 170
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "422: no declared parameter or body can fail validation (FastAPI documents it, no request reaches it)"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -13886,12 +14840,37 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:77)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 77
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "APIKeyQuery: auto_error is not True, so requests without credentials can reach the handler; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "APIKeyQuery: auto_error is not True, so requests without credentials can reach the handler"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -14311,7 +15290,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -14425,17 +15409,32 @@
             ],
             "sections": {
               "body": {
-                "reason": "a call was not followed (resolver_error: the body of untyped_reader is not read: its file imports none of fastapi, starlette, pydantic and sqlmodel)",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "text": "Graphvein couldn't follow no calls"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a call was not followed (resolver_error: the body of untyped_reader is not read: its file imports none of fastapi, starlette, pydantic and sqlmodel)",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "text": "Graphvein couldn't follow no calls"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a call was not followed (resolver_error: the body of untyped_reader is not read: its file imports none of fastapi, starlette, pydantic and sqlmodel)",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "text": "Graphvein couldn't follow no calls"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -14452,12 +15451,22 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a call was not followed (resolver_error: the body of untyped_reader is not read: its file imports none of fastapi, starlette, pydantic and sqlmodel)",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "text": "Graphvein couldn't follow no calls"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -14752,7 +15761,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/review.py:125)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 125
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -14930,7 +15955,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -15134,7 +16164,12 @@
                 "state": "provably_none"
               },
               "header": {
-                "reason": "names read in code; their types and whether they must be sent are not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Their types and whether they must be sent are not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -15151,12 +16186,33 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "names read in code; their types and whether they must be sent are not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Their types and whether they must be sent are not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:116)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 116
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -15350,12 +16406,22 @@
                 "state": "provably_none"
               },
               "cookie": {
-                "reason": "names read in code; their types and whether they must be sent are not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Their types and whether they must be sent are not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "names read in code; their types and whether they must be sent are not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Their types and whether they must be sent are not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -15384,7 +16450,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:121)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 121
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -15466,17 +16548,68 @@
             ],
             "sections": {
               "body": {
-                "reason": "the request value is used where its reads are not followed (app/routers/review.py:210); the request value is used where its reads are not followed (app/routers/review.py:205)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 205
+                      },
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 210
+                      }
+                    ],
+                    "text": "The request value is used where its reads are not followed"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "the request value is used where its reads are not followed (app/routers/review.py:210); the request value is used where its reads are not followed (app/routers/review.py:205)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 205
+                      },
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 210
+                      }
+                    ],
+                    "text": "The request value is used where its reads are not followed"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "the request value is used where its reads are not followed (app/routers/review.py:210); the request value is used where its reads are not followed (app/routers/review.py:205)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 205
+                      },
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 210
+                      }
+                    ],
+                    "text": "The request value is used where its reads are not followed"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -15493,12 +16626,49 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the request value is used where its reads are not followed (app/routers/review.py:210); the request value is used where its reads are not followed (app/routers/review.py:205)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 205
+                      },
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 210
+                      }
+                    ],
+                    "text": "The request value is used where its reads are not followed"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/review.py:211); a returned value is not read (app/routers/review.py:211): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 211
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "A returned value is not read (app/routers/review.py:211): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -15640,7 +16810,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/review.py:130)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 130
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -15990,7 +17176,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:241)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 241
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -16235,7 +17437,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -16628,7 +17835,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -16828,12 +18040,33 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:87)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 87
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -17271,7 +18504,23 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:102)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 102
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -17578,7 +18827,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -17693,17 +18947,53 @@
             ],
             "sections": {
               "body": {
-                "reason": "a call was not followed (transformed: the value is passed to *args or **kwargs) at app/routers/items.py:142",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 142
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a call was not followed (transformed: the value is passed to *args or **kwargs) at app/routers/items.py:142",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 142
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a call was not followed (transformed: the value is passed to *args or **kwargs) at app/routers/items.py:142",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 142
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -17720,12 +19010,29 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a call was not followed (transformed: the value is passed to *args or **kwargs) at app/routers/items.py:142",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 142
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -17813,17 +19120,53 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "the request value is used where its reads are not followed (app/routers/review.py:80)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 80
+                      }
+                    ],
+                    "text": "The request value is used where its reads are not followed"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "the request value is used where its reads are not followed (app/routers/review.py:80)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 80
+                      }
+                    ],
+                    "text": "The request value is used where its reads are not followed"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "the request value is used where its reads are not followed (app/routers/review.py:80)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 80
+                      }
+                    ],
+                    "text": "The request value is used where its reads are not followed"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -17840,12 +19183,40 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the request value is used where its reads are not followed (app/routers/review.py:80)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 80
+                      }
+                    ],
+                    "text": "The request value is used where its reads are not followed"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/review.py:80)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 80
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -18143,7 +19514,23 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; the Response parameter response is changed (app/routers/items.py:288)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 288
+                      }
+                    ],
+                    "text": "The Response parameter response is changed"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -18285,7 +19672,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a Response is returned directly (app/routers/items.py:167)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 167
+                      }
+                    ],
+                    "text": "A Response is returned directly"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -18427,7 +19830,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; the handler is a generator or returns an iterable: FastAPI streams it (JSON Lines in recent versions)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The handler is a generator or returns an iterable: FastAPI streams it (JSON Lines in recent versions)"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -18814,7 +20226,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; an HTTPException raised inside try may be caught (app/crud.py:8)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/crud.py",
+                        "function": "code",
+                        "line": 8
+                      }
+                    ],
+                    "text": "An HTTPException raised inside try may be caught"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -18956,7 +20384,27 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a call was not followed (unresolved: undefined_function) at app/routers/items.py:226; the value of undefined_function is returned (app/routers/items.py:226): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "call_not_followed",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 226
+                      }
+                    ],
+                    "text": "Graphvein couldn't follow a call"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "The value of undefined_function is returned (app/routers/items.py:226): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -19135,7 +20583,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -19432,7 +20885,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/items.py:57)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 57
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -19519,17 +20988,53 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "the request value is used where its reads are not followed (app/routers/review.py:75)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 75
+                      }
+                    ],
+                    "text": "The request value is used where its reads are not followed"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "the request value is used where its reads are not followed (app/routers/review.py:75)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 75
+                      }
+                    ],
+                    "text": "The request value is used where its reads are not followed"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "the request value is used where its reads are not followed (app/routers/review.py:75)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 75
+                      }
+                    ],
+                    "text": "The request value is used where its reads are not followed"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -19546,12 +21051,40 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the request value is used where its reads are not followed (app/routers/review.py:75)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 75
+                      }
+                    ],
+                    "text": "The request value is used where its reads are not followed"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/routers/review.py:75)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/review.py",
+                        "function": "code",
+                        "line": 75
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -19650,7 +21183,19 @@
             ],
             "sections": {
               "body": {
-                "reason": "the raw request body is read (app/routers/items.py:126)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 126
+                      }
+                    ],
+                    "text": "The raw request body is read"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -19703,7 +21248,27 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; the returned value payload is not read (app/routers/items.py:127); the returned value payload is not read (app/routers/items.py:127): it may be a Response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/routers/items.py",
+                        "function": "code",
+                        "line": 127
+                      }
+                    ],
+                    "text": "The returned value payload is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "The returned value payload is not read (app/routers/items.py:127): it may be a Response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },

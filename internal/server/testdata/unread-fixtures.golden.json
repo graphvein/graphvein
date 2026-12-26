@@ -305,6 +305,7 @@
       "files_not_counted": 0,
       "files_not_read": 0,
       "files_records_dropped": 0,
+      "files_registrations_not_read": 0,
       "files_structure_outside_contract": 0,
       "files_syntax_errors": 0,
       "files_without_facts": 3,
@@ -358,6 +359,11 @@
         "truncated": false
       },
       "records_dropped": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "registrations_not_read": {
         "items": [],
         "total": 0,
         "truncated": false
@@ -472,7 +478,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       }
     },
     "limit": 200,
@@ -554,11 +560,11 @@
     "shapes": {
       "routes": 10,
       "sections": {
-        "body": 10,
-        "cookie": 10,
-        "header": 10,
+        "body": 0,
+        "cookie": 0,
+        "header": 0,
         "path": 1,
-        "query": 10,
+        "query": 0,
         "responses": 8,
         "security": 10
       },
@@ -577,10 +583,6 @@
             "line": 13,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -597,10 +599,6 @@
             "line": 14,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "responses",
               "security"
             ]
@@ -618,10 +616,6 @@
             "line": 15,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "responses",
               "security"
             ]
@@ -639,10 +633,6 @@
             "line": 16,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "responses",
               "security"
             ]
@@ -660,10 +650,6 @@
             "line": 17,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "responses",
               "security"
             ]
@@ -681,10 +667,6 @@
             "line": 18,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "responses",
               "security"
             ]
@@ -702,10 +684,6 @@
             "line": 19,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "responses",
               "security"
             ]
@@ -723,10 +701,6 @@
             "line": 20,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -744,10 +718,6 @@
             "method": "GET",
             "sections": [
               "path",
-              "query",
-              "header",
-              "cookie",
-              "body",
               "responses",
               "security"
             ]
@@ -765,16 +735,588 @@
             "line": 7,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "responses",
               "security"
             ]
           }
         ],
         "total": 10,
+        "truncated": false
+      },
+      "shape_invalid": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "without_shape": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      }
+    }
+  },
+  "double-slash": {
+    "api_version": 0,
+    "builtin_run": true,
+    "client_calls": {
+      "dynamic": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "path_as_sent": {
+        "items": [
+          {
+            "file": "caller/main.py",
+            "id": "client_call:caller/main.py#charge.POST%20BILLING%20%2B%20%22%2Fcharge%22",
+            "ide": {
+              "column": 5,
+              "exact": true,
+              "line": 10,
+              "link": "vscode://file/{ROOT}/caller/main.py:10:5"
+            },
+            "line": 10,
+            "missed_route": {
+              "framework": "Express",
+              "id": "route:billing/server.js#POST%20%2Fcharge",
+              "label": "POST /charge"
+            },
+            "name": "POST BILLING + \"/charge\"",
+            "owner": {
+              "id": "function:caller/main.py#charge",
+              "kind": "function",
+              "qualified_name": "charge"
+            },
+            "path": "//charge",
+            "reason": "path_double_slash",
+            "status": "unplaced"
+          },
+          {
+            "file": "caller/main.py",
+            "id": "client_call:caller/main.py#user.GET%20f%22%7BUSERS%7D%2Fusers%2F7%22",
+            "ide": {
+              "column": 5,
+              "exact": true,
+              "line": 14,
+              "link": "vscode://file/{ROOT}/caller/main.py:14:5"
+            },
+            "line": 14,
+            "missed_route": {
+              "framework": "FastAPI",
+              "id": "route:users/main.py#GET%20%2Fusers%2F%7Buser_id%7D",
+              "label": "GET /users/{user_id}"
+            },
+            "name": "GET f\"{USERS}/users/7\"",
+            "owner": {
+              "id": "function:caller/main.py#user",
+              "kind": "function",
+              "qualified_name": "user"
+            },
+            "path": "//users/7",
+            "reason": "path_double_slash",
+            "status": "unplaced"
+          },
+          {
+            "file": "caller/main.py",
+            "id": "client_call:caller/main.py#refund.POST%20%22http%3A%2F%2Fbilling%3A8080%2Fapi%2F%2Frefunds%22",
+            "ide": {
+              "column": 5,
+              "exact": true,
+              "line": 18,
+              "link": "vscode://file/{ROOT}/caller/main.py:18:5"
+            },
+            "line": 18,
+            "missed_route": null,
+            "name": "POST \"http://billing:8080/api//refunds\"",
+            "owner": {
+              "id": "function:caller/main.py#refund",
+              "kind": "function",
+              "qualified_name": "refund"
+            },
+            "path": "/api//refunds",
+            "reason": "path_double_slash",
+            "status": "unplaced"
+          },
+          {
+            "file": "caller/main.py",
+            "id": "client_call:caller/main.py#plans.GET%20%22http%3A%2F%2Fbilling%3A8080%2F%2Facme%2Fplans%22",
+            "ide": {
+              "column": 5,
+              "exact": true,
+              "line": 22,
+              "link": "vscode://file/{ROOT}/caller/main.py:22:5"
+            },
+            "line": 22,
+            "missed_route": null,
+            "name": "GET \"http://billing:8080//acme/plans\"",
+            "owner": {
+              "id": "function:caller/main.py#plans",
+              "kind": "function",
+              "qualified_name": "plans"
+            },
+            "path": "//acme/plans",
+            "reason": "path_double_slash",
+            "status": "unplaced"
+          },
+          {
+            "file": "caller/main.py",
+            "id": "client_call:caller/main.py#nothing.GET%20%22http%3A%2F%2Fbilling%3A8080%2F%2Fnothing%22",
+            "ide": {
+              "column": 5,
+              "exact": true,
+              "line": 26,
+              "link": "vscode://file/{ROOT}/caller/main.py:26:5"
+            },
+            "line": 26,
+            "missed_route": null,
+            "name": "GET \"http://billing:8080//nothing\"",
+            "owner": {
+              "id": "function:caller/main.py#nothing",
+              "kind": "function",
+              "qualified_name": "nothing"
+            },
+            "path": "//nothing",
+            "reason": "path_double_slash",
+            "status": "unplaced"
+          },
+          {
+            "file": "caller/main.py",
+            "id": "client_call:caller/main.py#stock.GET%20%22http%3A%2F%2Fstock%3A8080%2F%2Fstock%22",
+            "ide": {
+              "column": 5,
+              "exact": true,
+              "line": 30,
+              "link": "vscode://file/{ROOT}/caller/main.py:30:5"
+            },
+            "line": 30,
+            "missed_route": null,
+            "name": "GET \"http://stock:8080//stock\"",
+            "owner": {
+              "id": "function:caller/main.py#stock",
+              "kind": "function",
+              "qualified_name": "stock"
+            },
+            "path": "//stock",
+            "reason": "path_double_slash",
+            "status": "unplaced"
+          },
+          {
+            "file": "caller/main.py",
+            "id": "client_call:caller/main.py#dots.POST%20%22http%3A%2F%2Fbilling%3A8080%2F%2Fapi%2F..%2Fcharge%22",
+            "ide": {
+              "column": 5,
+              "exact": true,
+              "line": 34,
+              "link": "vscode://file/{ROOT}/caller/main.py:34:5"
+            },
+            "line": 34,
+            "missed_route": null,
+            "name": "POST \"http://billing:8080//api/../charge\"",
+            "owner": {
+              "id": "function:caller/main.py#dots",
+              "kind": "function",
+              "qualified_name": "dots"
+            },
+            "path": "//api/../charge",
+            "reason": "path_double_slash",
+            "status": "unplaced"
+          }
+        ],
+        "total": 7,
+        "truncated": false
+      },
+      "wrapper": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      }
+    },
+    "code_calls": {
+      "available": true,
+      "external": 9,
+      "files": {
+        "items": [
+          {
+            "external": 7,
+            "file": "caller/main.py",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 1,
+              "link": "vscode://file/{ROOT}/caller/main.py:1:1"
+            },
+            "test": false,
+            "unknown": 0
+          },
+          {
+            "external": 1,
+            "file": "stock/main.go",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 1,
+              "link": "vscode://file/{ROOT}/stock/main.go:1:1"
+            },
+            "test": false,
+            "unknown": 2
+          },
+          {
+            "external": 1,
+            "file": "users/main.py",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 1,
+              "link": "vscode://file/{ROOT}/users/main.py:1:1"
+            },
+            "test": false,
+            "unknown": 0
+          }
+        ],
+        "total": 3,
+        "truncated": false
+      },
+      "files_counted": 4,
+      "files_not_counted": 0,
+      "languages": [
+        "go",
+        "javascript",
+        "python",
+        "rust",
+        "tsx",
+        "typescript"
+      ],
+      "reason": null,
+      "unknown": 2
+    },
+    "config": "repository",
+    "config_error": null,
+    "counts": {
+      "calls_path_as_sent": 7,
+      "dynamic_calls": 0,
+      "dynamic_patterns": 0,
+      "files_counted": 4,
+      "files_not_counted": 0,
+      "files_not_read": 0,
+      "files_records_dropped": 0,
+      "files_registrations_not_read": 0,
+      "files_structure_outside_contract": 0,
+      "files_syntax_errors": 0,
+      "files_without_facts": 3,
+      "mounts": 0,
+      "mounts_unresolved": 0,
+      "registrations_not_stored": 0,
+      "route_failures": 0,
+      "router_form_files": 0,
+      "router_form_files_not_counted": 0,
+      "router_forms": 0,
+      "routes_depth_cap": 0,
+      "routes_shape_invalid": 0,
+      "routes_with_sections_not_read": 5,
+      "routes_withheld": 0,
+      "routes_without_shape": 0,
+      "scanner_gaps": 0,
+      "unplaced_routes": 0,
+      "unresolved_calls_external": 9,
+      "unresolved_calls_unknown": 2,
+      "wrapper_calls": 0
+    },
+    "depth_caps": {
+      "routes": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      }
+    },
+    "files": {
+      "not_read": {
+        "by_category": [
+          {
+            "category": "code_with_reader",
+            "count": 0
+          },
+          {
+            "category": "code_no_reader",
+            "count": 0
+          },
+          {
+            "category": "not_code",
+            "count": 0
+          },
+          {
+            "category": "other",
+            "count": 0
+          }
+        ],
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "records_dropped": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "registrations_not_read": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "scanner_gaps": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "scope_applied": true,
+      "structure_outside_contract": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "syntax_errors": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "without_facts": {
+        "available": true,
+        "by_category": [
+          {
+            "category": "code_with_reader",
+            "count": 0
+          },
+          {
+            "category": "code_no_reader",
+            "count": 0
+          },
+          {
+            "category": "not_code",
+            "count": 3
+          },
+          {
+            "category": "other",
+            "count": 0
+          }
+        ],
+        "by_extension": [
+          {
+            "count": 2,
+            "extension": ".txt"
+          },
+          {
+            "count": 1,
+            "extension": ".md"
+          }
+        ],
+        "files": {
+          "items": [
+            {
+              "category": "not_code",
+              "extension": ".md",
+              "file": "README.md",
+              "ide": {
+                "column": 1,
+                "exact": true,
+                "line": 1,
+                "link": "vscode://file/{ROOT}/README.md:1:1"
+              },
+              "language": "markdown",
+              "test": false
+            },
+            {
+              "category": "not_code",
+              "extension": ".txt",
+              "file": "caller/requirements.txt",
+              "ide": {
+                "column": 1,
+                "exact": true,
+                "line": 1,
+                "link": "vscode://file/{ROOT}/caller/requirements.txt:1:1"
+              },
+              "language": "unknown",
+              "test": false
+            },
+            {
+              "category": "not_code",
+              "extension": ".txt",
+              "file": "users/requirements.txt",
+              "ide": {
+                "column": 1,
+                "exact": true,
+                "line": 1,
+                "link": "vscode://file/{ROOT}/users/requirements.txt:1:1"
+              },
+              "language": "unknown",
+              "test": false
+            }
+          ],
+          "total": 3,
+          "truncated": false
+        },
+        "reason": null
+      }
+    },
+    "ide": {
+      "available": true,
+      "editor": "vscode",
+      "error": null,
+      "label": "Open in VS Code",
+      "source": "builtin"
+    },
+    "index": {
+      "contract_version": 1,
+      "finished_at": "2026-11-03T14:32:05.123Z",
+      "indexer": {
+        "name": "graphvein",
+        "version": "extractors-71"
+      }
+    },
+    "limit": 200,
+    "repository": "double-slash",
+    "route_paths": {
+      "document": {
+        "available": true,
+        "reason": null
+      },
+      "dynamic": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "failed": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "form_files_not_counted": 0,
+      "forms": 0,
+      "mounts": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "mounts_unresolved": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "registrations_not_stored": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "router_forms": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "routes_withheld": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "unplaced": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      }
+    },
+    "scope": "all",
+    "shapes": {
+      "routes": 5,
+      "sections": {
+        "body": 0,
+        "cookie": 0,
+        "header": 0,
+        "path": 0,
+        "query": 0,
+        "responses": 0,
+        "security": 5
+      },
+      "sections_not_read": {
+        "items": [
+          {
+            "file": "billing/server.js",
+            "id": "route:billing/server.js#POST%20%2Frefunds",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 5,
+              "link": "vscode://file/{ROOT}/billing/server.js:5:1"
+            },
+            "label": "/api/refunds",
+            "line": 5,
+            "method": "POST",
+            "sections": [
+              "security"
+            ]
+          },
+          {
+            "file": "billing/server.js",
+            "id": "route:billing/server.js#POST%20%2Fcharge",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 7,
+              "link": "vscode://file/{ROOT}/billing/server.js:7:1"
+            },
+            "label": "/charge",
+            "line": 7,
+            "method": "POST",
+            "sections": [
+              "security"
+            ]
+          },
+          {
+            "file": "billing/server.js",
+            "id": "route:billing/server.js#GET%20%2F%3Atenant%2Fplans",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 8,
+              "link": "vscode://file/{ROOT}/billing/server.js:8:1"
+            },
+            "label": "/{tenant}/plans",
+            "line": 8,
+            "method": "GET",
+            "sections": [
+              "security"
+            ]
+          },
+          {
+            "file": "stock/main.go",
+            "id": "route:stock/main.go#GET%20%2Fstock",
+            "ide": {
+              "column": 2,
+              "exact": true,
+              "line": 13,
+              "link": "vscode://file/{ROOT}/stock/main.go:13:2"
+            },
+            "label": "/stock",
+            "line": 13,
+            "method": "GET",
+            "sections": [
+              "security"
+            ]
+          },
+          {
+            "file": "users/main.py",
+            "id": "route:users/main.py#GET%20%2Fusers%2F%7Buser_id%7D",
+            "ide": {
+              "column": 2,
+              "exact": true,
+              "line": 6,
+              "link": "vscode://file/{ROOT}/users/main.py:6:2"
+            },
+            "label": "/users/{user_id}",
+            "line": 6,
+            "method": "GET",
+            "sections": [
+              "security"
+            ]
+          }
+        ],
+        "total": 5,
         "truncated": false
       },
       "shape_invalid": {
@@ -937,7 +1479,8 @@
       "files_not_counted": 0,
       "files_not_read": 0,
       "files_records_dropped": 0,
-      "files_structure_outside_contract": 1,
+      "files_registrations_not_read": 0,
+      "files_structure_outside_contract": 0,
       "files_syntax_errors": 0,
       "files_without_facts": 3,
       "mounts": 0,
@@ -1010,6 +1553,11 @@
         "total": 0,
         "truncated": false
       },
+      "registrations_not_read": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
       "scanner_gaps": {
         "items": [],
         "total": 0,
@@ -1017,23 +1565,8 @@
       },
       "scope_applied": true,
       "structure_outside_contract": {
-        "items": [
-          {
-            "category": "code_with_reader",
-            "code": "ts_structure_unread",
-            "file": "src/legacy.js",
-            "ide": {
-              "column": 1,
-              "exact": true,
-              "line": 1,
-              "link": "vscode://file/{ROOT}/src/legacy.js:1:1"
-            },
-            "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
-            "stored": true,
-            "test": false
-          }
-        ],
-        "total": 1,
+        "items": [],
+        "total": 0,
         "truncated": false
       },
       "syntax_errors": {
@@ -1127,7 +1660,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       }
     },
     "limit": 200,
@@ -1327,11 +1860,11 @@
     "shapes": {
       "routes": 73,
       "sections": {
-        "body": 32,
-        "cookie": 71,
-        "header": 70,
+        "body": 7,
+        "cookie": 2,
+        "header": 1,
         "path": 1,
-        "query": 65,
+        "query": 3,
         "responses": 10,
         "security": 73
       },
@@ -1351,9 +1884,6 @@
             "method": "POST",
             "sections": [
               "path",
-              "query",
-              "header",
-              "cookie",
               "body",
               "responses",
               "security"
@@ -1372,9 +1902,6 @@
             "line": 6,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1391,10 +1918,7 @@
             "line": 11,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
               "cookie",
-              "body",
               "security"
             ]
           },
@@ -1411,9 +1935,6 @@
             "line": 17,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1430,8 +1951,6 @@
             "line": 15,
             "method": "POST",
             "sections": [
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1448,9 +1967,6 @@
             "line": 21,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1467,9 +1983,6 @@
             "line": 25,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1486,9 +1999,6 @@
             "line": 32,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1505,9 +2015,6 @@
             "line": 36,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1525,8 +2032,6 @@
             "method": "POST",
             "sections": [
               "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1543,8 +2048,6 @@
             "line": 46,
             "method": "POST",
             "sections": [
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1561,9 +2064,6 @@
             "line": 53,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1580,9 +2080,6 @@
             "line": 57,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1599,9 +2096,6 @@
             "line": 64,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "body",
               "security"
             ]
@@ -1619,9 +2113,6 @@
             "line": 71,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "body",
               "security"
             ]
@@ -1639,9 +2130,6 @@
             "line": 78,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "body",
               "security"
             ]
@@ -1659,9 +2147,6 @@
             "line": 87,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1678,9 +2163,6 @@
             "line": 96,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1697,9 +2179,6 @@
             "line": 106,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1716,9 +2195,6 @@
             "line": 113,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1735,9 +2211,6 @@
             "line": 120,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1754,9 +2227,6 @@
             "line": 129,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1773,9 +2243,6 @@
             "line": 136,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1792,9 +2259,6 @@
             "line": 143,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1811,9 +2275,6 @@
             "line": 153,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1830,9 +2291,6 @@
             "line": 156,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1849,10 +2307,6 @@
             "line": 165,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -1869,10 +2323,6 @@
             "line": 168,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -1889,10 +2339,6 @@
             "line": 171,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -1909,10 +2355,6 @@
             "line": 177,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "responses",
               "security"
             ]
@@ -1930,9 +2372,6 @@
             "line": 185,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1949,9 +2388,6 @@
             "line": 190,
             "method": "GET",
             "sections": [
-              "query",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -1968,8 +2404,6 @@
             "line": 198,
             "method": "POST",
             "sections": [
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -1986,8 +2420,6 @@
             "line": 208,
             "method": "POST",
             "sections": [
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -2004,10 +2436,6 @@
             "line": 223,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -2024,10 +2452,6 @@
             "line": 231,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "responses",
               "security"
             ]
@@ -2045,10 +2469,6 @@
             "line": 248,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -2065,10 +2485,6 @@
             "line": 256,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -2085,10 +2501,6 @@
             "line": 267,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -2105,7 +2517,6 @@
             "line": 13,
             "method": "GET",
             "sections": [
-              "body",
               "security"
             ]
           },
@@ -2122,10 +2533,6 @@
             "line": 26,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -2142,9 +2549,6 @@
             "line": 29,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -2161,9 +2565,6 @@
             "line": 35,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -2180,9 +2581,6 @@
             "line": 43,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "body",
               "security"
             ]
@@ -2200,9 +2598,6 @@
             "line": 49,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -2219,9 +2614,6 @@
             "line": 50,
             "method": "GET",
             "sections": [
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -2238,9 +2630,6 @@
             "line": 51,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -2257,9 +2646,6 @@
             "line": 52,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -2276,9 +2662,6 @@
             "line": 55,
             "method": "PUT",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -2295,9 +2678,6 @@
             "line": 64,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -2314,9 +2694,6 @@
             "line": 69,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -2333,9 +2710,6 @@
             "line": 72,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "responses",
               "security"
             ]
@@ -2353,9 +2727,6 @@
             "line": 75,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -2372,10 +2743,6 @@
             "line": 89,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "responses",
               "security"
             ]
@@ -2393,10 +2760,6 @@
             "line": 94,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -2413,10 +2776,6 @@
             "line": 95,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -2433,9 +2792,6 @@
             "line": 98,
             "method": "GET",
             "sections": [
-              "header",
-              "cookie",
-              "body",
               "responses",
               "security"
             ]
@@ -2453,10 +2809,6 @@
             "line": 102,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "responses",
               "security"
             ]
@@ -2475,9 +2827,6 @@
             "method": "GET",
             "sections": [
               "query",
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -2515,10 +2864,6 @@
             "line": 122,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "responses",
               "security"
             ]
@@ -2536,9 +2881,6 @@
             "line": 129,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -2555,9 +2897,6 @@
             "line": 142,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -2574,9 +2913,6 @@
             "line": 152,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "body",
               "security"
             ]
@@ -2594,10 +2930,6 @@
             "line": 158,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -2614,10 +2946,6 @@
             "line": 164,
             "method": "GET",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "responses",
               "security"
             ]
@@ -2635,9 +2963,6 @@
             "line": 9,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -2654,9 +2979,6 @@
             "line": 15,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -2673,9 +2995,6 @@
             "line": 24,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -2692,9 +3011,6 @@
             "line": 33,
             "method": "POST",
             "sections": [
-              "query",
-              "header",
-              "cookie",
               "security"
             ]
           },
@@ -2711,10 +3027,6 @@
             "line": 4,
             "method": "ANY",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -2731,10 +3043,6 @@
             "line": 4,
             "method": "ANY",
             "sections": [
-              "query",
-              "header",
-              "cookie",
-              "body",
               "security"
             ]
           },
@@ -2858,16 +3166,17 @@
       "files_not_counted": 0,
       "files_not_read": 0,
       "files_records_dropped": 0,
+      "files_registrations_not_read": 0,
       "files_structure_outside_contract": 0,
       "files_syntax_errors": 0,
       "files_without_facts": 1,
       "mounts": 5,
-      "mounts_unresolved": 1,
+      "mounts_unresolved": 0,
       "registrations_not_stored": 0,
       "route_failures": 0,
-      "router_form_files": 1,
+      "router_form_files": 0,
       "router_form_files_not_counted": 0,
-      "router_forms": 1,
+      "router_forms": 0,
       "routes_depth_cap": 0,
       "routes_shape_invalid": 0,
       "routes_with_sections_not_read": 16,
@@ -2911,6 +3220,11 @@
         "truncated": false
       },
       "records_dropped": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "registrations_not_read": {
         "items": [],
         "total": 0,
         "truncated": false
@@ -2991,7 +3305,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       }
     },
     "limit": 200,
@@ -3012,7 +3326,7 @@
         "truncated": false
       },
       "form_files_not_counted": 0,
-      "forms": 1,
+      "forms": 0,
       "mounts": {
         "items": [
           {
@@ -3175,22 +3489,8 @@
         "truncated": false
       },
       "mounts_unresolved": {
-        "items": [
-          {
-            "code": "route_mount_unresolved",
-            "expression": "r (router passed to httptest.NewServer, which no rule reads it through; no path is claimed through it)",
-            "file": "server/api_test.go",
-            "ide": {
-              "column": 21,
-              "exact": true,
-              "line": 17,
-              "link": "vscode://file/{ROOT}/server/api_test.go:17:21"
-            },
-            "line": 17,
-            "message": "r (router passed to httptest.NewServer, which no rule reads it through; no path is claimed through it) at 17:20-17:21"
-          }
-        ],
-        "total": 1,
+        "items": [],
+        "total": 0,
         "truncated": false
       },
       "registrations_not_stored": {
@@ -3199,23 +3499,8 @@
         "truncated": false
       },
       "router_forms": {
-        "items": [
-          {
-            "by_form": {
-              "escaped_router": 1
-            },
-            "file": "server/api_test.go",
-            "forms": 1,
-            "ide": {
-              "column": 1,
-              "exact": true,
-              "line": 1,
-              "link": "vscode://file/{ROOT}/server/api_test.go:1:1"
-            },
-            "message": "1 Go router forms are outside the route claim contract and claim nothing (escaped_router=1)"
-          }
-        ],
-        "total": 1,
+        "items": [],
+        "total": 0,
         "truncated": false
       },
       "routes_withheld": {
@@ -3245,13 +3530,13 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/{org}/upb/settings",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             },
             "reason": "no_path",
             "route": "route:server/api.go#GET%20%2F%7Borg%7D%2Fupb%2Fsettings",
             "unknown": {
               "part": "mount_or_prefix",
-              "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+              "text": "the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -3274,13 +3559,13 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/daily",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             },
             "reason": "no_path",
             "route": "route:server/api.go#GET%20%2Fdaily",
             "unknown": {
               "part": "mount_or_prefix",
-              "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+              "text": "the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -3303,13 +3588,13 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/upb/files/",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             },
             "reason": "no_path",
             "route": "route:server/api.go#GET%20%2Fupb%2Ffiles%2F",
             "unknown": {
               "part": "mount_or_prefix",
-              "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+              "text": "the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -3332,13 +3617,13 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29%402",
               "path": "/outer/…/upb/inner/{name}",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             },
             "reason": "no_path",
             "route": "route:server/api.go#GET%20%2Fupb%2Finner%2F%7Bname%7D",
             "unknown": {
               "part": "mount_or_prefix",
-              "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+              "text": "the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -3361,13 +3646,13 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/upb/known/items",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             },
             "reason": "no_path",
             "route": "route:server/api.go#GET%20%2Fupb%2Fknown%2Fitems",
             "unknown": {
               "part": "mount_or_prefix",
-              "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+              "text": "the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -3390,13 +3675,13 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/upb/orders/{id}",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             },
             "reason": "no_path",
             "route": "route:server/api.go#GET%20%2Fupb%2Forders%2F%7Bid%7D",
             "unknown": {
               "part": "mount_or_prefix",
-              "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+              "text": "the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -3419,13 +3704,13 @@
               "hop": "mount:server/api.go#Reports%20root.Handle%28prefix%2B%22%2F%22%29",
               "path": "…/upb/reports/{id}",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `prefix` in front of this path, and Graphvein can't read its value"
             },
             "reason": "no_path",
             "route": "route:server/api.go#GET%20%2Fupb%2Freports%2F%7Bid%7D",
             "unknown": {
               "part": "mount_or_prefix",
-              "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+              "text": "the code puts `prefix` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -3448,13 +3733,13 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/upb/shared/list",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             },
             "reason": "no_path",
             "route": "route:server/api.go#GET%20%2Fupb%2Fshared%2Flist",
             "unknown": {
               "part": "mount_or_prefix",
-              "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+              "text": "the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -3477,13 +3762,13 @@
               "hop": "mount:server/api.go#API%20r.Route%28other%29",
               "path": "…/upb/shared/list",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `other` in front of this path, and Graphvein can't read its value"
             },
             "reason": "no_path",
             "route": "route:server/api.go#GET%20%2Fupb%2Fshared%2Flist%402",
             "unknown": {
               "part": "mount_or_prefix",
-              "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+              "text": "the code puts `other` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -3506,13 +3791,13 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/upb/stats/daily",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             },
             "reason": "no_path",
             "route": "route:server/api.go#GET%20%2Fupb%2Fstats%2Fdaily",
             "unknown": {
               "part": "mount_or_prefix",
-              "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+              "text": "the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -3535,13 +3820,13 @@
               "hop": "mount:server/api.go#Widgets%20r.Route%28base%29",
               "path": "…/upb/widgets/list",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             },
             "reason": "no_path",
             "route": "route:server/api.go#GET%20%2Fupb%2Fwidgets%2Flist",
             "unknown": {
               "part": "mount_or_prefix",
-              "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+              "text": "the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -3564,13 +3849,13 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/upbping",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             },
             "reason": "no_path",
             "route": "route:server/api.go#GET%20%2Fupbping",
             "unknown": {
               "part": "mount_or_prefix",
-              "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+              "text": "the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -3593,13 +3878,13 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/upb/orders",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             },
             "reason": "no_path",
             "route": "route:server/api.go#POST%20%2Fupb%2Forders",
             "unknown": {
               "part": "mount_or_prefix",
-              "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+              "text": "the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           }
         ],

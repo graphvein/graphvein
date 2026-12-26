@@ -31,6 +31,7 @@ const (
 	callStatusUnplaced = "unplaced"
 	rowGatewayNotRead  = "SI-G4"
 	reasonBaseNotRead  = "base_not_read"
+	libraryAngularJS   = "angularjs"
 )
 
 // serverLanguages are the languages whose calls are all server-side.
@@ -51,6 +52,8 @@ type serverPath struct {
 	Identity       *serverIdentity `json:"service_identity"`
 	ExternalHost   string          `json:"external_host"`
 	UnplacedReason string          `json:"unplaced_reason"`
+	// EndpointPath is the path sent when a configured base adds to it.
+	EndpointPath string `json:"endpoint_path"`
 	// DeclaredBase is the base key a graphvein.yaml declaration names
 	// (rows SI-D, SI-D2 of the outbound contract).
 	DeclaredBase string `json:"declared_base"`
@@ -75,11 +78,14 @@ type serverAttributes struct {
 
 // serverSide reports whether n is a server-side call, and its attributes:
 // a Python, Go or Rust call, or a TypeScript or JavaScript call the
-// indexer proved server-side (attribute server_side, row OB-TS5).
+// indexer proved server-side (attribute server_side, row OB-TS5). A page's
+// AngularJS `$http` call (row SI-P1) is placed by the identity layer too,
+// never by its path, and takes the same rows.
 func serverSide(n contract.Node) (serverAttributes, bool) {
 	language, _ := n.Attributes["language"].(string)
 	side, _ := n.Attributes["server_side"].(string)
-	if !serverLanguages[language] && side == "" {
+	library, _ := n.Attributes["library"].(string)
+	if !serverLanguages[language] && side == "" && library != libraryAngularJS {
 		return serverAttributes{}, false
 	}
 	var a serverAttributes
@@ -186,8 +192,12 @@ func (p *pass) serverAlternative(m *Member, n contract.Node, a callAttributes, s
 		if reason == "" {
 			reason = path.UnplacedReason
 		}
+		sent := *path.Template
+		if path.EndpointPath != "" {
+			sent = path.EndpointPath
+		}
 		o := recorded(RowServerUnplaced)
-		o.Reason = "unplaced: the path " + *path.Template + " is sent as written and holds `//` or a dot segment (" + reason + ")"
+		o.Reason = "unplaced: the path " + sent + " is sent as written and holds `//` or a dot segment (" + reason + ")"
 		return
 	}
 	expression := ""

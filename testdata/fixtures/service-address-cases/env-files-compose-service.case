@@ -1,0 +1,26 @@
+# Another service has a build folder (row SI-3 without any address).
+none shop/server.js:3 env_value_not_found
+link pay/server.js:3 stock the value of `STOCK_URL` in `pay/.env.local` applies where `pay` runs
+diagnostic no call goes to it.
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.STOCK_URL || "http://stock:8080") + "/items");
+});
+-- pay/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.STOCK_URL || "http://stock:8080") + "/items");
+});
+-- stock/server.js --
+const express = require("express"); const app = express();
+app.get("/items", (req, res) => res.json([]));
+-- compose.yml --
+services:
+  shop: {build: ./shop}
+  pay: {build: ./pay}
+  stock: {build: ./stock}
+-- shop/.env --
+STOCK_URL=http://billing:9090
+-- pay/.env.local --
+STOCK_URL=http://stock:8080

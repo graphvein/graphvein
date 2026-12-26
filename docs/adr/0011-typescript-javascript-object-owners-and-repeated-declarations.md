@@ -420,3 +420,42 @@ Accepted with the six T046 revisions above after gate 1 (CI run 45612588023: cha
 - **Review.** One independent review and two focused re-checks (each fed the harness hand-made wrong edges, all flagged); every finding was fixed as a class rule (TSX-18..26), not a case patch, and the rounds converged (narrower findings each time, all pre-existing on main).
 - **Contract.** `docs/lang/typescript-resolution.md` rows TSX-1..26 are kept 1:1 with the code by `TestCallBindingContract`, which checks each fixture call's outcome per row.
 - **Known gaps (after v1).** Repeated qualified names stay unresolved (TSX-24; about 2,440 oracle-right sites, mostly minified bundles; needs per-declaration identity). Subclass overrides get no dispatch edges (`Base.run -> Base.render` holds for base instances). Writes from another file (cross-module monkey-patching) and a named-import call `m()` after `api.m = f` are not seen (developer decision 2026-11-25: recorded gaps, listed in `docs/known-gaps.md`). Writes through mixin arguments, `Object.setPrototypeOf` or `this` in plain functions are not seen. Files writing `target[key] = value` through an unknown receiver lose all member-call edges (recall cost of TSX-26). The harness is over-strict on overload signatures (safe direction).
+
+## Revision: CommonJS require bindings (T127 follow-up)
+
+**Status:** Proposed
+
+### Context
+
+A module-level `const x = require("s")` or `const { a } = require("s")`
+bound its names as plain declarators (TSX-1, TSX-2): calls through them
+stayed unresolved, although the module they load is fixed. ADR 0070
+Revision 1 makes such requires claim sites (rows RQ-1..RQ-5 of
+`docs/lang/typescript-structure.md`).
+
+### Decision
+
+Row TSX-27 of `docs/lang/typescript-resolution.md`: the names an RQ-1
+site's declarator binds (`x = require("s")`, `x = require("s").a`,
+`{ a, b: c } = require("s")`; defaults, nested, rest and computed
+elements bind nothing) are require bindings in the module scope. Like an
+import (TSX-11) they resolve through the module resolver only (TSX-23
+when a declaration of the file has the name), and a member call whose
+key the file writes through a receiver of unknown owner stays unresolved
+(TSX-26: a require binding remains such a receiver). Unlike an import, a
+`let` or `var` require binding can be reassigned: written after its
+declaration it is TSX-19. What a binding names is the target's CommonJS
+export (row RQ-5): an identifier the target's module scope binds to a
+never-written function declaration or function-valued declarator, or to
+the target's own require binding.
+
+### Consequences
+
+New `calls` edges from CommonJS code (one in the `ts-call-scopes`
+fixture: `lib.stop()` in `src/patch/required.cjs`).
+
+### Known gaps
+
+A module that writes onto another module's exports object
+(`require("x").m = f` in another file) is still not seen, as for
+imports.

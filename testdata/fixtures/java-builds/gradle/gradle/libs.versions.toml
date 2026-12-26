@@ -1,0 +1,14 @@
+[versions]
+jackson = "2.15.3"
+boot = "2.7.18"
+
+[libraries]
+jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
+commons_io = { group = "commons-io", name = "commons-io", version = "2.15.1" }
+slf4j = "org.slf4j:slf4j-api:2.0.9"
+
+[bundles]
+json = ["jackson-databind", "commons_io"]
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "boot" }

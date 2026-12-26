@@ -9,6 +9,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/extract/routeshape"
 )
 
@@ -58,8 +59,13 @@ type pathEntry struct {
 	optional      bool
 	test          bool
 	assumptions   []string
+	// texts are the entry's own texts of its assumptions, by id.
+	texts map[string]any
 	// above is the known prefix above an unresolved mount hop (OG-95).
 	above string
+	// answerFirst and through are the entry's may_answer_first and
+	// served_through.
+	answerFirst, through []string
 }
 
 // candidate is one (route, path key) pair before the conflict checks.
@@ -72,6 +78,8 @@ type candidate struct {
 	assumptions []Assumption
 	userKey     string
 	optional    bool
+	answerFirst []string
+	through     []string
 	// mount marks a candidate placed by a mount value (OG-95);
 	// shadowing is its hop's "not_checked" (OG-96).
 	mount     bool
@@ -116,10 +124,13 @@ func (g *generator) run() *Document {
 		Info:    Info{Title: in.Repository + " routes extracted by Graphvein", Version: "unversioned", Description: Description},
 		Servers: in.Servers,
 		Paths:   map[string]*PathItem{},
-		X: RootExt{Generator: "graphvein", ContractVersion: contract.Version, Repository: in.Repository, Group: "repository", Scope: "production",
+		X: RootExt{Generator: "graphvein", ContractVersion: contract.Version, Repository: in.Repository, Group: GroupRepository, Scope: "production",
 			Unresolved: []Unresolved{}, Unrepresentable: []Unrepresentable{}, Conflicts: []Conflict{}, ImportedSpecs: []ImportedSpec{}, UserValues: []UserValue{}},
 	}
 	g.doc = doc
+	if in.Part != nil {
+		doc.Info.Title, doc.X.Group, doc.X.Service = partTitle(in.Repository, *in.Part), partGroup(*in.Part), in.Part
+	}
 	if in.Run != nil {
 		doc.X.Index = &IndexInfo{Run: in.Run.ID, FinishedAt: in.Run.FinishedAt, Extractor: in.Run.Header.Indexer.Name + " " + in.Run.Header.Indexer.Version, Commit: in.Run.Header.Commit}
 	}
@@ -145,8 +156,16 @@ func (g *generator) run() *Document {
 		g.twins[n.File+"\x00"+n.ContentHash]++
 	}
 	sort.Slice(routes, func(i, j int) bool { return routes[i].Identity < routes[j].Identity })
-	var production []*routeInfo
+	var production, others []*routeInfo
 	for _, n := range routes {
+		if !in.owns(n.File) {
+			// Another part's route: only its mount hops are read, so a hop
+			// is ambiguous in a part exactly when it is in the repository.
+			if s, _ := n.Attributes["scope"].(string); s != "test" {
+				others = append(others, &routeInfo{id: n.Identity, mounts: readMounts(n.Attributes[mountAttribute])})
+			}
+			continue
+		}
 		doc.X.Counts.Routes++
 		if s, _ := n.Attributes["scope"].(string); s == "test" {
 			doc.X.ExcludedTest.Routes++
@@ -159,7 +178,10 @@ func (g *generator) run() *Document {
 		}
 		production = append(production, r)
 	}
-	g.collectMounts(production)
+	g.collectMounts(append(others, production...))
+	if in.Part != nil {
+		g.partMounts(production)
+	}
 	var cands []candidate
 	for _, r := range production {
 		cands = append(cands, g.candidates(r)...)
@@ -179,8 +201,11 @@ func (g *generator) run() *Document {
 	if !g.models.empty() || len(g.registeredSchemes()) > 0 {
 		doc.Components = &Components{Schemas: g.models.components(), SecuritySchemes: g.registeredSchemes()}
 	}
-	doc.X.ImportedSpecs = importedSpecs(in.Specs, in.SpecOperations)
+	doc.X.ImportedSpecs = importedSpecs(g.partSpecs(production), in.SpecOperations)
 	for _, pv := range in.PathValues {
+		if v := g.values[pv.Key]; in.Part != nil && v.Status == UserValueUnused && v.Why == WhyNoRoute {
+			continue // a value for another part's route
+		}
 		doc.X.UserValues = append(doc.X.UserValues, *g.values[pv.Key])
 	}
 	sort.Slice(g.unresolved, func(i, j int) bool { return g.unresolved[i].Route < g.unresolved[j].Route })
@@ -201,6 +226,9 @@ func (g *generator) run() *Document {
 		}
 		return a.Method < b.Method
 	})
+	if in.Part != nil {
+		g.conflictPlaces(production)
+	}
 	doc.X.Unresolved, doc.X.Unrepresentable, doc.X.Conflicts = g.unresolved, g.unrepresentable, g.conflicts
 	c := &doc.X.Counts
 	c.Unresolved, c.Unrepresentable, c.Conflicts, c.PathKeys = len(g.unresolved), len(g.unrepresentable), len(g.conflicts), len(doc.Paths)
@@ -258,7 +286,7 @@ func readRoute(n contract.Node) *routeInfo {
 	r.assumptions = stringList(n.Attributes["assumptions"])
 	r.equivalent = stringList(n.Attributes["equivalent_registrations"])
 	r.mounts = readMounts(n.Attributes[mountAttribute])
-	if value, ok := n.Attributes[routeshape.AttributeKey]; ok {
+	if value, ok := routeshape.Stored(n.Attributes); ok {
 		s, err := routeshape.FromAttribute(value)
 		if err != nil {
 			msg := err.Error()
@@ -284,10 +312,37 @@ func readEntries(v any) []pathEntry {
 		scope, _ := m["scope"].(string)
 		e.test = scope == "test"
 		e.assumptions = stringList(m["assumptions"])
+		e.texts, _ = m["assumption_texts"].(map[string]any)
 		e.above, _ = m["above"].(string)
+		e.answerFirst, e.through = stringList(m["may_answer_first"]), stringList(m["served_through"])
 		out = append(out, e)
 	}
 	return out
+}
+
+// stated are the path entry's assumptions, each with the entry's own text
+// where it has one (a Spring path names its file or profile).
+func (e pathEntry) stated() []Assumption {
+	out := []Assumption{}
+	for _, id := range e.assumptions {
+		text, _ := e.texts[id].(string)
+		out = append(out, Assumption{ID: id, From: "path_entry", Text: text})
+	}
+	return out
+}
+
+// lineOf is a stored line number, in memory or read from JSON.
+func lineOf(v any) (int, bool) {
+	switch n := v.(type) {
+	case int:
+		return n, true
+	case float64:
+		return int(n), true
+	case json.Number:
+		i, err := n.Int64()
+		return int(i), err == nil
+	}
+	return 0, false
 }
 
 // routeAssumptions are the route-level assumption ids.
@@ -329,15 +384,13 @@ func (g *generator) candidates(r *routeInfo) []candidate {
 		}
 		usable++
 		as := r.routeAssumptions()
-		for _, id := range e.assumptions {
-			as = append(as, Assumption{ID: id, From: "path_entry"})
-		}
+		as = append(as, e.stated()...)
 		template := *e.template
 		if r.framework == "fastapi" {
 			template = starlettePathForm(template)
 		}
 		out = append(out, candidate{route: r, key: withSlash(template, e.trailingSlash), template: template, resolution: e.resolution,
-			conditional: e.conditional, assumptions: as, optional: e.optional})
+			conditional: e.conditional, assumptions: as, optional: e.optional, answerFirst: e.answerFirst, through: e.through})
 	}
 	if usable == 0 && len(afterBase) == 0 && test > 0 {
 		// Every path of the route is reached only from tests (OG-48).
@@ -386,9 +439,7 @@ func (g *generator) candidates(r *routeInfo) []candidate {
 				template := joinBase(v.Value, *e.template)
 				as := append(r.routeAssumptions(), Assumption{ID: SetByYou, From: "graphvein.yaml explorer.path_values", Key: key, Value: v.Value,
 					Text: "the Next.js basePath is set by you; Graphvein read it as not literal"})
-				for _, id := range e.assumptions {
-					as = append(as, Assumption{ID: id, From: "path_entry"})
-				}
+				as = append(as, e.stated()...)
 				out = append(out, candidate{route: r, key: withSlash(template, e.trailingSlash), template: template, resolution: SetByYou,
 					conditional: e.conditional, assumptions: as, userKey: key, optional: e.optional})
 			}
@@ -406,6 +457,14 @@ func (g *generator) candidates(r *routeInfo) []candidate {
 		u.Unknown = Unknown{Part: PartMount, Text: "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"}
 		if d, ok := g.unknown[r.file+"\x00"+r.spanText]; ok {
 			u.Unknown.Diagnostic, u.Unknown.Expression, u.Unknown.Text = d.Diagnostic, d.Expression, d.Text
+		}
+		if shown := routes.PrefixUnknownPaths(r.attrs); len(shown) > 0 && shown[0].Text != "" {
+			// The value in front of the path (T150).
+			u.Unknown.Text = shown[0].Text
+		}
+		if reason, ok := r.attrs["prefix_unknown_reason"].(string); ok && reason != "" {
+			// A Spring MVC route stores its own reason (ADR 0118).
+			u.Unknown.Text = "the start of this path is not known: " + reason
 		}
 	}
 	g.unresolved = append(g.unresolved, u)
@@ -725,6 +784,8 @@ func ruleOf(framework string) string {
 		return "Go routes, GR rows (ADR 0076)"
 	case "nextjs", "nextjs_pages":
 		return "Next.js routes, NX rows (ADR 0077)"
+	case "spring":
+		return "Spring MVC routes, SM rows (ADR 0118)"
 	}
 	return framework + " routes (no Graphvein rule: external indexer)"
 }
@@ -740,8 +801,14 @@ func (g *generator) operation(c candidate, key string, collapsed []string) *Oper
 		Route: r.id, File: r.file, Line: r.line, Framework: r.framework, Handler: r.handler, HandlerExpression: r.handlerExpression,
 		Rule: ruleOf(r.framework), Confidence: 1, Template: c.template, Resolution: c.resolution, Conditional: c.conditional,
 		Assumptions: c.assumptions, EquivalentRegistrations: collapsed, DocumentedBy: g.documents[r.id], Auth: map[string]any{},
-		ShapeError: r.shapeError, Shadowing: c.shadowing,
+		ShapeError: r.shapeError, Shadowing: c.shadowing, MayAnswerFirst: c.answerFirst, ServedThrough: c.through,
 	}}
+	if inline, _ := r.attrs["handler_inline"].(bool); inline {
+		op.X.HandlerInline = &Place{File: r.file, Line: r.line}
+		if line, ok := lineOf(r.attrs["handler_line"]); ok {
+			op.X.HandlerInline.Line = line
+		}
+	}
 	if op.X.DocumentedBy == nil {
 		op.X.DocumentedBy = []DocumentedBy{}
 	}
@@ -750,6 +817,7 @@ func (g *generator) operation(c candidate, key string, collapsed []string) *Oper
 			op.X.Auth[k] = v
 		}
 	}
+	op.X.BeforeHandler = routeshape.BeforeHandler(contract.Node{File: r.file, Span: &contract.Span{StartLine: r.line}, Attributes: r.attrs})
 	// Path parameters (OG-26, OG-18, OG-72, OG-73).
 	convertors := patternConvertors(r)
 	for _, name := range paramNames(key) {
@@ -958,17 +1026,27 @@ var firstMatch = map[string]bool{"express": true, "fastapi": true}
 // stored, so every such route is listed as "may be shadowed", order not
 // checked.
 func (g *generator) shadowing() {
+	// Every operation is compared with every candidate: what the comparison
+	// reads of a candidate is worked out once.
+	forms := make([]string, len(g.placed))
+	convertors := make([]map[string]string, len(g.placed))
+	for i, c := range g.placed {
+		if firstMatch[c.route.framework] {
+			forms[i], convertors[i] = equivalentForm(c.key), patternConvertors(c.route)
+		}
+	}
 	g.eachOperation(func(key, method string, op *Operation) {
 		r := op.route
 		if !firstMatch[r.framework] {
 			return
 		}
-		for _, c := range g.placed {
+		form := equivalentForm(key)
+		for i, c := range g.placed {
 			o := c.route
 			if o.id == r.id || o.framework != r.framework || (o.method != method && o.method != "ANY") {
 				continue
 			}
-			if equivalentForm(c.key) == equivalentForm(key) || !covers(c.key, patternConvertors(o), key, r.framework) {
+			if forms[i] == form || !covers(c.key, convertors[i], key, r.framework) {
 				continue
 			}
 			op.X.MayBeShadowed = append(op.X.MayBeShadowed, Shadow{Route: o.id, Method: o.method, Key: c.key, Order: "not_checked"})
@@ -980,7 +1058,7 @@ func (g *generator) shadowing() {
 			if o.id == r.id || o.framework != r.framework || (o.method != method && o.method != "ANY") {
 				continue
 			}
-			if equivalentForm(c.key) != equivalentForm(key) && !covers(c.key, patternConvertors(o), key, r.framework) {
+			if equivalentForm(c.key) != form && !covers(c.key, patternConvertors(o), key, r.framework) {
 				continue
 			}
 			op.X.MayBeShadowed = append(op.X.MayBeShadowed, Shadow{Route: o.id, Method: o.method, Key: c.key, Order: "not_checked", SetByYou: c.userKey})

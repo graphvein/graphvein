@@ -3,11 +3,14 @@ package identity
 import (
 	"encoding/json"
 	"path"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/outbound"
+	"github.com/graphvein/graphvein/internal/testscope"
 )
 
 // Model is the identity facts of one repository as stored: the input of
@@ -31,12 +34,25 @@ type Model struct {
 	// service folders of the image join.
 	builds     []buildView
 	buildViews map[string]*composeView
+	// declared are the services the user named (services.folders) and
+	// addresses the service each of their usable addresses is one of (row
+	// SI-D5).
+	declared  []outbound.NamedService
+	addresses map[string]*outbound.NamedService
+	tests     testscope.Rules
+	// settings are the environments of application folders no Compose
+	// service is built from (settings.go).
+	settings []folderEnv
+	// apps are the application folders.
+	apps []string
 }
 
 // listenerView is one stored service_listener.
 type listenerView struct {
 	port, folder, source, file, detail string
 	line                               int
+	// env is the variable whose default the port is.
+	env string
 }
 
 type value struct {
@@ -78,6 +94,17 @@ type composeView struct {
 	dockerfileEnv        string
 	published            []string
 	networkMode          string
+	line                 int
+	// publishedUnread marks a published port that is not read; mounts are
+	// the repository folders its container mounts.
+	publishedUnread bool
+	mounts          []string
+	// worksIn is the mounted folder that is its working_dir; ignoredEnv the
+	// env files its build context leaves out.
+	worksIn        string
+	ignoredEnv     []string
+	containerName  string
+	envFilesUnread bool
 }
 
 type k8sServiceView struct {
@@ -85,6 +112,7 @@ type k8sServiceView struct {
 	selector              map[string]string
 	selectorGiven         bool
 	ports                 []string
+	line                  int
 }
 
 type containerView struct {
@@ -186,6 +214,9 @@ func readEnv(a map[string]any) *envView {
 	return e
 }
 
+// ModelKinds are the node kinds NewModel reads.
+var ModelKinds = []string{KindCompose, KindKubernetesService, KindKubernetesWorkload, KindHelmChart, KindListener, KindGateway, KindIngress, KindImageBuild, KindFolderEnv, KindAppFolders}
+
 // NewModel reads the identity nodes among nodes; other kinds are ignored.
 func NewModel(nodes []contract.Node) *Model {
 	m := &Model{groups: map[string][]*composeView{}, gateways: map[string]*gatewayView{}}
@@ -205,7 +236,8 @@ func NewModel(nodes []contract.Node) *Model {
 				context: attrString(a, "build_context"), dockerfile: attrString(a, "build_dockerfile"), dockerfileDotenv: attrString(a, "build_dockerfile_dotenv"),
 				ports: attrStrings(a, "ports"), portsUnread: attrBool(a, "ports_unread"), env: map[string]*envView{}, examples: map[string]*envView{},
 				blocked: attrStrings(a, "blocked_by"), dockerfileEnv: attrString(a, "dockerfile_env"),
-				published: attrStrings(a, "published_ports"), networkMode: attrString(a, "network_mode"),
+				published: attrStrings(a, "published_ports"), publishedUnread: attrBool(a, "published_ports_unread"), mounts: attrStrings(a, "mounts"), worksIn: attrString(a, "works_in"), ignoredEnv: attrStrings(a, "ignored_env_files"),
+				containerName: attrString(a, "container_name"), envFilesUnread: attrBool(a, "env_files_unread"), networkMode: attrString(a, "network_mode"),
 				portDotenv: map[string][]string{}, buildDotenvVars: attrStrings(a, "build_dotenv_vars"), imageDotenvVars: attrStrings(a, "image_dotenv_vars"), dotenvPath: attrString(attrMap(a, "dotenv"), "path")}
 			for _, pv := range attrMaps(a, "ports_dotenv") {
 				if attrString(pv, "dotenv") != "" {
@@ -214,6 +246,9 @@ func NewModel(nodes []contract.Node) *Model {
 			}
 			if len(files) > 0 {
 				c.group = files[0]
+			}
+			if n.Span != nil {
+				c.line = n.Span.StartLine
 			}
 			for _, e := range attrMaps(a, "env") {
 				c.env[attrString(e, "name")] = readEnv(e)
@@ -226,6 +261,9 @@ func NewModel(nodes []contract.Node) *Model {
 		case KindKubernetesService:
 			s := &k8sServiceView{name: attrString(a, "name"), namespace: attrString(a, "namespace"), file: n.File,
 				selector: stringMapAttr(a, "selector"), selectorGiven: attrBool(a, "selector_given")}
+			if n.Span != nil {
+				s.line = n.Span.StartLine
+			}
 			for _, p := range attrMaps(a, "ports") {
 				s.ports = append(s.ports, attrString(p, "port"))
 			}
@@ -245,9 +283,21 @@ func NewModel(nodes []contract.Node) *Model {
 				w.containers = append(w.containers, cv)
 			}
 			m.workloads = append(m.workloads, w)
+		case KindAppFolders:
+			m.apps = attrStrings(a, "folders")
+		case KindFolderEnv:
+			f := folderEnv{folder: attrString(a, "folder"), source: attrString(a, "source"), env: map[string][]*envView{}}
+			for _, e := range attrMaps(a, "env") {
+				f.env[attrString(e, "name")] = append(f.env[attrString(e, "name")], readEnv(e))
+			}
+			m.settings = append(m.settings, f)
 		case KindListener:
+			line := attrInt(a, "line")
+			if line == 0 && n.Span != nil {
+				line = n.Span.StartLine
+			}
 			m.listeners = append(m.listeners, listenerView{port: attrString(a, "port"), folder: attrString(a, "folder"), source: attrString(a, "source"),
-				file: n.File, detail: attrString(a, "detail"), line: attrInt(a, "line")})
+				file: n.File, detail: attrString(a, "detail"), line: line, env: attrString(a, "default_of")})
 		case KindImageBuild:
 			if attrString(a, "unread") == "" && attrString(a, "folder") != "" {
 				m.builds = append(m.builds, buildView{repository: attrString(a, "repository"), tag: attrString(a, "tag"), folder: attrString(a, "folder"),
@@ -268,6 +318,7 @@ func NewModel(nodes []contract.Node) *Model {
 			m.buildViews[b.folder] = &composeView{folder: b.folder, folderRule: "context", context: b.folder, group: buildGroup}
 		}
 	}
+	m.listeners = slices.DeleteFunc(m.listeners, func(l listenerView) bool { return l.env != "" && m.setsPort(l) })
 	sort.Slice(m.compose, func(i, j int) bool {
 		if m.compose[i].group != m.compose[j].group {
 			return m.compose[i].group < m.compose[j].group
@@ -277,9 +328,21 @@ func NewModel(nodes []contract.Node) *Model {
 	return m
 }
 
-// within reports whether file lies under folder ("." holds everything).
+// setsPort reports that something sets the variable whose default a listener
+// has: its port is then another entry's, or not known.
+func (m *Model) setsPort(l listenerView) bool {
+	for _, c := range m.compose {
+		if c.folder != "" && within(l.file, c.folder) && (c.env[l.env] != nil || len(m.envFileSettings(l.file, c, l.env)) > 0) {
+			return true
+		}
+	}
+	return len(m.dockerfileSettings(l.file, l.env)) > 0 || len(m.envFileSettings(l.file, nil, l.env)) > 0
+}
+
+// within reports whether file lies under folder ("." holds everything, as
+// "/" does for a container's paths).
 func within(file, folder string) bool {
-	return folder == "." || file == folder || strings.HasPrefix(file, folder+"/")
+	return folder == "." || file == folder || strings.HasPrefix(file, strings.TrimSuffix(folder, "/")+"/")
 }
 
 // callerGroups returns, per Compose group whose service folders hold the

@@ -114,8 +114,8 @@ func TestGoRoutesContract(t *testing.T) {
 	if !reflect.DeepEqual(ids, taskIDs) {
 		t.Errorf("code rows %v, task rows %v", ids, taskIDs)
 	}
-	if len(goContract) != 57 || goContract[len(goContract)-1].ID != "D" {
-		t.Errorf("the contract has %d rows, want 56 plus D last", len(goContract))
+	if len(goContract) != 59 || goContract[len(goContract)-1].ID != "D" {
+		t.Errorf("the contract has %d rows, want 58 plus D last", len(goContract))
 	}
 	var forms []string
 	for _, f := range goUnreadForms {
@@ -191,6 +191,8 @@ func TestGoRoutesContractTags(t *testing.T) {
 	goLink(t, goFixtureSources(t), tags)
 	// The echo v4 and gorilla/mux fixture (task T098).
 	goLink(t, goEchoMuxSources(t), tags)
+	// Constants of other modules (row GR-P3).
+	goLink(t, goSourcesOf(t, goModulesFixture), tags)
 	l := &goLinker{tag: func(row string) { tags[row]++ }}
 	for _, c := range goTemplateCases {
 		l.template(c.framework, c.raw)

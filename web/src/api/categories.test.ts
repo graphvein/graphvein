@@ -21,6 +21,8 @@ const HTTP: [string, Category][] = [
   ["dynamic", "dynamic"],
   ["test_only", "test_only"],
   ["wrapper", "wrapper"],
+  ["external", "external"],
+  ["unplaced", "unplaced"],
 ];
 const TAURI: [string, Category][] = [
   ["dynamic", "dynamic"],

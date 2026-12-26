@@ -1,0 +1,49 @@
+# shop runs from an image built elsewhere: either Service may be meant.
+none shop/server.js:3 identity_ambiguous
+link shop/server.js:4 svc/user user.b:8080 is the address of user
+diagnostic where the calls to it run, user is another service or has other ports.
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://user:8080/users");
+  await fetch("http://user.b:8080/users");
+});
+-- k8s.yaml --
+apiVersion: v1
+kind: Service
+metadata: {name: user, namespace: a}
+spec: {selector: {app: user}, ports: [{port: 8080}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: user, namespace: b}
+spec: {selector: {app: user}, ports: [{port: 8080}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: user, namespace: a}
+spec:
+  template:
+    metadata: {labels: {app: user}}
+    spec: {containers: [{name: user, image: ex/user-a}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: user, namespace: b}
+spec:
+  template:
+    metadata: {labels: {app: user}}
+    spec: {containers: [{name: user, image: ex/user-b}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: shop, namespace: a}
+spec:
+  template:
+    metadata: {labels: {app: shop}}
+    spec: {containers: [{name: shop, image: elsewhere/shop}]}
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "kubernetes:b/user", addresses: ["user:8080", "user.b:8080"]}

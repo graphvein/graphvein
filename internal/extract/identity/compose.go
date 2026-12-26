@@ -264,7 +264,12 @@ type mergedService struct {
 	portsInterpolated        []string
 	portsUnread              bool
 	published                []string
+	publishedUnread          bool
+	containerName            string
+	workingDir               string
 	networkMode              string
+	extends, extendsFile     string // the service `extends` names, and its file resolved ("" when it is this project's or does not resolve)
+	extendsUnread            bool   // `extends.file` does not resolve inside the repository
 	environment              []envSpec
 	envFiles                 []envFileSpec
 	envFileUnread            bool
@@ -314,8 +319,22 @@ func mergeGroup(g composeGroup, sources map[string][]byte) ([]*mergedService, bo
 			m.portsInterpolated = append(m.portsInterpolated, s.PortsInterpolated...)
 			m.portsUnread = m.portsUnread || s.PortsUnread
 			m.published = append(m.published, s.Published...)
+			m.publishedUnread = m.publishedUnread || s.PublishedUnread
+			if s.ContainerName != "" {
+				m.containerName = s.ContainerName
+			}
+			if s.WorkingDir != "" {
+				m.workingDir = s.WorkingDir
+			}
 			if s.NetworkMode != "" {
 				m.networkMode = s.NetworkMode
+			}
+			if s.Extends != "" {
+				m.extends, m.extendsFile, m.extendsUnread = s.Extends, "", false
+				if s.ExtendsFile != "" {
+					p, ok := deploy.ResolvePath(path.Dir(f), s.ExtendsFile)
+					m.extendsFile, m.extendsUnread = p, !ok
+				}
 			}
 			for _, e := range s.Environment {
 				replaced := false

@@ -19,11 +19,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "state": "fresh"
         },
@@ -35,9 +35,11 @@
           "path:prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
           "provenance:fact": "a stored fact: every edge of the path was read from the code",
+          "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
           "shape:not_read": "this part of the request or response was not read: no claim either way",
           "shape:partial": "the items listed are facts; others may exist",
-          "shape:provably_none": "the code proves this part has no item"
+          "shape:provably_none": "the code proves this part has no item",
+          "uncalled:address_not_known": "no caller among the calls whose path is known; other calls have an address that is not known at all"
         },
         "omitted": [
           {
@@ -65,7 +67,7 @@
             "how": "the record type (always node)"
           },
           {
-            "field": "shape items' provenance (rule, file, line, call chain)",
+            "field": "shape items' provenance (rule, call chain, other places that send the same response)",
             "how": "call endpoint with detail full"
           },
           {
@@ -165,12 +167,12 @@
             "shape": {
               "body": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
-                "state": "not_read"
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "state": "none_found"
               },
               "cookie": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler; a function it calls may read them with next/headers",
                 "state": "not_read"
               },
               "follow": {
@@ -182,7 +184,7 @@
               },
               "header": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler; a function it calls may read them with next/headers",
                 "state": "not_read"
               },
               "models": [],
@@ -192,24 +194,25 @@
               },
               "query": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
-                "state": "not_read"
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "state": "none_found"
               },
               "responses": {
                 "items": [
                   {
+                    "at": "docs/app/api/search/route.js:2",
                     "content_type": "application/json",
                     "kind": "read_in_handler",
                     "status": "200",
                     "type": "object{results(presence unknown): unknown (value not read)} (additional fields unknown)"
                   }
                 ],
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "reason": "Errors thrown by called functions and error handlers may add responses",
                 "state": "partial"
               },
               "security": {
                 "items": [],
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "reason": "Security is not read for Next.js route handlers and server actions",
                 "state": "not_read"
               },
               "security_schemes": []
@@ -220,7 +223,68 @@
               "entries": [],
               "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
             },
-            "transport": "http"
+            "transport": "http",
+            "uncalled": {
+              "helper_count": 5,
+              "possible_caller_count": 0,
+              "possible_callers": [],
+              "text": "No linked caller found. 5 helper functions that send requests could not be followed and may reach it.",
+              "unknown_address_calls": [
+                {
+                  "client": "fetch",
+                  "file": "web/components/client.tsx",
+                  "id": "client_call:web/components/client.tsx#fetcher.DYNAMIC%20url",
+                  "line": 5,
+                  "method": null,
+                  "path": null,
+                  "reason": "helper_call_sites",
+                  "text": "is a request helper that gets its address as an argument, and not all its call sites are followed"
+                },
+                {
+                  "client": "fetch",
+                  "file": "web/components/swr.tsx",
+                  "id": "client_call:web/components/swr.tsx#fetcher.DYNAMIC%20url",
+                  "line": 7,
+                  "method": null,
+                  "path": null,
+                  "reason": "helper_call_sites",
+                  "text": "is a request helper that gets its address as an argument, and not all its call sites are followed"
+                },
+                {
+                  "client": "fetch",
+                  "file": "web/components/swr.tsx",
+                  "id": "client_call:web/components/swr.tsx#Lists.DYNAMIC%20url",
+                  "line": 11,
+                  "method": null,
+                  "path": null,
+                  "reason": "helper_call_sites",
+                  "text": "is a request helper that gets its address as an argument, and not all its call sites are followed"
+                },
+                {
+                  "client": "axios",
+                  "file": "web/components/swr.tsx",
+                  "id": "client_call:web/components/swr.tsx#Lists.GET%20u",
+                  "line": 15,
+                  "method": "GET",
+                  "path": null,
+                  "reason": "helper_call_sites",
+                  "text": "is a request helper that gets its address as an argument, and not all its call sites are followed"
+                },
+                {
+                  "client": "fetch",
+                  "file": "web/components/swr.tsx",
+                  "id": "client_call:web/components/swr.tsx#Lists.DYNAMIC%20url%402",
+                  "line": 18,
+                  "method": null,
+                  "path": null,
+                  "reason": "helper_call_sites",
+                  "text": "is a request helper that gets its address as an argument, and not all its call sites are followed"
+                }
+              ],
+              "unknown_address_count": 5,
+              "unread_clients": [],
+              "verdict": "address_not_known"
+            }
           }
         ],
         "summary": null,
@@ -238,7 +302,7 @@
           {
             "kind": "shape_partial",
             "row": "MC-12",
-            "text": "responses: statuses read from returned responses; thrown errors, middleware and unread calls may add others"
+            "text": "responses: Errors thrown by called functions and error handlers may add responses"
           },
           {
             "kind": "shares_code_lower_bound",
@@ -248,7 +312,7 @@
           {
             "kind": "no_stored_caller",
             "row": "MC-12",
-            "text": "no stored caller in this scope: not proof that nothing calls it (dynamic, unmatched and ambiguous calls are listed by the near misses or not linked)"
+            "text": "No linked caller found. 5 helper functions that send requests could not be followed and may reach it."
           }
         ]
       },
@@ -285,15 +349,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "claim:calls this route": "a stored calls_route edge links this call to the route",
@@ -306,6 +370,7 @@
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
           "provenance:fact": "a stored fact: every edge of the path was read from the code",
           "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
+          "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
           "shape:not_read": "this part of the request or response was not read: no claim either way",
           "shape:partial": "the items listed are facts; others may exist",
           "shape:provably_none": "the code proves this part has no item"
@@ -336,7 +401,7 @@
             "how": "the record type (always node)"
           },
           {
-            "field": "shape items' provenance (rule, file, line, call chain)",
+            "field": "shape items' provenance (rule, call chain, other places that send the same response)",
             "how": "call endpoint with detail full"
           },
           {
@@ -474,12 +539,12 @@
             "shape": {
               "body": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
-                "state": "not_read"
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "state": "none_found"
               },
               "cookie": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler; a function it calls may read them with next/headers",
                 "state": "not_read"
               },
               "follow": {
@@ -491,7 +556,7 @@
               },
               "header": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler; a function it calls may read them with next/headers",
                 "state": "not_read"
               },
               "models": [],
@@ -501,24 +566,25 @@
               },
               "query": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
-                "state": "not_read"
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "state": "none_found"
               },
               "responses": {
                 "items": [
                   {
+                    "at": "docs/app/api/search/route.js:2",
                     "content_type": "application/json",
                     "kind": "read_in_handler",
                     "status": "200",
                     "type": "object{results(presence unknown): unknown (value not read)} (additional fields unknown)"
                   }
                 ],
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "reason": "Errors thrown by called functions and error handlers may add responses",
                 "state": "partial"
               },
               "security": {
                 "items": [],
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "reason": "Security is not read for Next.js route handlers and server actions",
                 "state": "not_read"
               },
               "security_schemes": []
@@ -538,7 +604,7 @@
           {
             "kind": "shape_partial",
             "row": "MC-12",
-            "text": "responses: statuses read from returned responses; thrown errors, middleware and unread calls may add others"
+            "text": "responses: Errors thrown by called functions and error handlers may add responses"
           },
           {
             "kind": "shares_code_lower_bound",
@@ -580,15 +646,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "claim:called by": "a stored call path leads from this node to the target",
@@ -596,7 +662,8 @@
           "documentation_scope:documentation": "the item is a documentation example (row DS-M1): a call labelled documentation, or code in a file the documentation rule classifies; it shows how the API is used, it is not a production caller",
           "file_state:unchanged": "the file still has the indexed content",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-          "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path"
+          "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
+          "uncalled:address_not_known": "no caller among the calls whose path is known; other calls have an address that is not known at all"
         },
         "omitted": [
           {
@@ -724,6 +791,78 @@
         "unknowns": [
           {
             "data": {
+              "count": 1,
+              "routes": [
+                {
+                  "helper_count": 5,
+                  "possible_caller_count": 0,
+                  "possible_callers": [],
+                  "route": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch",
+                  "text": "No linked caller found. 5 helper functions that send requests could not be followed and may reach it.",
+                  "unknown_address_calls": [
+                    {
+                      "client": "fetch",
+                      "file": "web/components/client.tsx",
+                      "id": "client_call:web/components/client.tsx#fetcher.DYNAMIC%20url",
+                      "line": 5,
+                      "method": null,
+                      "path": null,
+                      "reason": "helper_call_sites",
+                      "text": "is a request helper that gets its address as an argument, and not all its call sites are followed"
+                    },
+                    {
+                      "client": "fetch",
+                      "file": "web/components/swr.tsx",
+                      "id": "client_call:web/components/swr.tsx#fetcher.DYNAMIC%20url",
+                      "line": 7,
+                      "method": null,
+                      "path": null,
+                      "reason": "helper_call_sites",
+                      "text": "is a request helper that gets its address as an argument, and not all its call sites are followed"
+                    },
+                    {
+                      "client": "fetch",
+                      "file": "web/components/swr.tsx",
+                      "id": "client_call:web/components/swr.tsx#Lists.DYNAMIC%20url",
+                      "line": 11,
+                      "method": null,
+                      "path": null,
+                      "reason": "helper_call_sites",
+                      "text": "is a request helper that gets its address as an argument, and not all its call sites are followed"
+                    },
+                    {
+                      "client": "axios",
+                      "file": "web/components/swr.tsx",
+                      "id": "client_call:web/components/swr.tsx#Lists.GET%20u",
+                      "line": 15,
+                      "method": "GET",
+                      "path": null,
+                      "reason": "helper_call_sites",
+                      "text": "is a request helper that gets its address as an argument, and not all its call sites are followed"
+                    },
+                    {
+                      "client": "fetch",
+                      "file": "web/components/swr.tsx",
+                      "id": "client_call:web/components/swr.tsx#Lists.DYNAMIC%20url%402",
+                      "line": 18,
+                      "method": null,
+                      "path": null,
+                      "reason": "helper_call_sites",
+                      "text": "is a request helper that gets its address as an argument, and not all its call sites are followed"
+                    }
+                  ],
+                  "unknown_address_count": 5,
+                  "unread_clients": [],
+                  "verdict": "address_not_known"
+                }
+              ]
+            },
+            "kind": "routes_without_linked_caller",
+            "row": "MC-50",
+            "text": "1 of the routes reached (the target included) without a linked production caller (whatever scope the answer lists), each with what that means and the calls that may reach it"
+          },
+          {
+            "data": {
               "nodes": [
                 "function:docs/app/search.js#search"
               ],
@@ -758,11 +897,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "state": "fresh"
         },
@@ -770,9 +909,10 @@
           "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
           "flag:conditional": "a path is registered conditionally",
           "flag:handler_unresolved": "no handler resolved and not inline",
-          "flag:path_assumed": "a composed path rests on an assumption, named in path_assumptions on the endpoint (GR-V5 a wrapper; RO-V1 a mount at an unknown prefix may answer first; RO-V2 a mounted app's catch-all may answer first)",
+          "flag:path_assumed": "a composed path rests on an assumption, named in path_assumptions on the endpoint (GR-V5 a wrapper; RO-V1 a mount at an unknown prefix may answer first; RO-V2 a mounted app's catch-all may answer first; RO-V3 a mount that would take the path is added after it; RO-V4 one made only under a condition is not made)",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+          "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
         },
         "omitted": [
           {
@@ -828,7 +968,10 @@
             "method": "GET",
             "name": "GET /a@2",
             "path": "/z/a",
-            "pattern": "/a"
+            "pattern": "/a",
+            "uncalled": {
+              "verdict": "no_caller"
+            }
           },
           {
             "caller_count": 0,
@@ -842,7 +985,10 @@
             "id": "route:web/app.js#GET%20%2Fz%2Fb",
             "line": 110,
             "method": "GET",
-            "path": "/z/b"
+            "path": "/z/b",
+            "uncalled": {
+              "verdict": "no_caller"
+            }
           },
           {
             "caller_count": 0,
@@ -854,7 +1000,10 @@
             "id": "route:web/app.js#GET%20%2Fzz%2Fc",
             "line": 122,
             "method": "GET",
-            "path": "/zz/c"
+            "path": "/zz/c",
+            "uncalled": {
+              "verdict": "no_caller"
+            }
           },
           {
             "caller_count": 0,
@@ -868,7 +1017,10 @@
             "method": "GET",
             "name": "GET /zz/*",
             "path": "/zz/{*}",
-            "pattern": "/zz/*"
+            "pattern": "/zz/*",
+            "uncalled": {
+              "verdict": "no_caller"
+            }
           }
         ],
         "summary": {
@@ -899,10 +1051,28 @@
             "row": "D"
           },
           "roots": [],
-          "transport": "http"
+          "transport": "http",
+          "uncalled": {
+            "helper_count": 0,
+            "unknown_address_count": 0,
+            "unread_clients": [],
+            "verdicts": [
+              {
+                "count": 25,
+                "text": "No caller found among the client calls Graphvein reads.",
+                "verdict": "no_caller"
+              }
+            ]
+          }
         },
         "tool": "endpoints",
-        "unknowns": []
+        "unknowns": [
+          {
+            "kind": "callers_not_followed",
+            "row": "MC-49",
+            "text": "routes without a linked caller, by the row's uncalled verdict: no_caller (25): No caller found among the client calls Graphvein reads. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+          }
+        ]
       },
       "is_error": false
     },
@@ -931,23 +1101,25 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "file_state:unchanged": "the file still has the indexed content",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
           "handler:unresolved": "no handler was resolved",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+          "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
           "shape:not_read": "this part of the request or response was not read: no claim either way",
-          "shape:provably_none": "the code proves this part has no item"
+          "shape:provably_none": "the code proves this part has no item",
+          "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
         },
         "omitted": [
           {
@@ -975,12 +1147,16 @@
             "how": "the record type (always node)"
           },
           {
-            "field": "shape items' provenance (rule, file, line, call chain)",
+            "field": "shape items' provenance (rule, call chain, other places that send the same response)",
             "how": "call endpoint with detail full"
           },
           {
             "field": "shape.*.evidence",
             "how": "the declaration that proves provably_none or complete: call endpoint with detail full"
+          },
+          {
+            "field": "shape.follow.chains",
+            "how": "each followed chain with its steps and stop site: call endpoint with detail full"
           },
           {
             "field": "shape_links",
@@ -1006,6 +1182,23 @@
         },
         "results": [
           {
+            "before_handler": {
+              "may_run": [
+                {
+                  "middleware": [
+                    "process.env.SUB (web/app.js:18)"
+                  ],
+                  "why": "process.env.SUB may be a path instead of middleware"
+                },
+                {
+                  "middleware": [
+                    "catchSub (web/app.js:109)"
+                  ],
+                  "why": "The router catchSub is registered earlier and may answer first"
+                }
+              ],
+              "runs": []
+            },
             "callers": [],
             "callers_precision": {
               "label": "best_effort",
@@ -1062,23 +1255,25 @@
             "shape": {
               "body": {
                 "items": [],
-                "reason": "handler not read: handler reply(\"catch-parent-b\") is not a proven function",
-                "state": "not_read"
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "state": "none_found"
               },
               "cookie": {
                 "items": [],
-                "reason": "handler not read: handler reply(\"catch-parent-b\") is not a proven function",
-                "state": "not_read"
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "state": "none_found"
               },
               "follow": {
-                "chains": 0,
+                "chains": 5,
                 "depth_limit": 6,
-                "stops": {}
+                "stops": {
+                  "ended": 5
+                }
               },
               "header": {
                 "items": [],
-                "reason": "handler not read: handler reply(\"catch-parent-b\") is not a proven function",
-                "state": "not_read"
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "state": "none_found"
               },
               "models": [],
               "path": {
@@ -1087,12 +1282,12 @@
               },
               "query": {
                 "items": [],
-                "reason": "handler not read: handler reply(\"catch-parent-b\") is not a proven function",
-                "state": "not_read"
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "state": "none_found"
               },
               "responses": {
                 "items": [],
-                "reason": "handler not read: handler reply(\"catch-parent-b\") is not a proven function",
+                "reason": "process.env.SUB and catchSub may change what the handler sends, so its status, content type or body isn't shown",
                 "state": "not_read"
               },
               "security": {
@@ -1107,7 +1302,17 @@
               "entries": [],
               "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
             },
-            "transport": "http"
+            "transport": "http",
+            "uncalled": {
+              "helper_count": 0,
+              "possible_caller_count": 0,
+              "possible_callers": [],
+              "text": "No caller found among the client calls Graphvein reads.",
+              "unknown_address_calls": [],
+              "unknown_address_count": 0,
+              "unread_clients": [],
+              "verdict": "no_caller"
+            }
           }
         ],
         "summary": null,
@@ -1121,7 +1326,7 @@
           {
             "kind": "no_stored_caller",
             "row": "MC-12",
-            "text": "no stored caller in this scope: not proof that nothing calls it (dynamic, unmatched and ambiguous calls are listed by the near misses or not linked)"
+            "text": "No caller found among the client calls Graphvein reads."
           }
         ]
       },
@@ -1148,11 +1353,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "state": "fresh"
         },
@@ -1160,7 +1365,8 @@
           "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
           "flag:shadowed": "no composed path: an earlier mount whose prefix Graphvein read takes every path of the route (route_shadowed); the route is mounted, its paths are withheld",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+          "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
         },
         "omitted": [
           {
@@ -1217,7 +1423,10 @@
             "method": "GET",
             "name": "GET /a",
             "path": "/sh/a",
-            "pattern": "/a"
+            "pattern": "/a",
+            "uncalled": {
+              "verdict": "no_caller"
+            }
           },
           {
             "caller_count": 0,
@@ -1226,7 +1435,10 @@
             "id": "route:api/app/main.py#GET%20%2Fsh%2Fearly",
             "line": 206,
             "method": "GET",
-            "path": "/sh/early"
+            "path": "/sh/early",
+            "uncalled": {
+              "verdict": "no_caller"
+            }
           },
           {
             "caller_count": 0,
@@ -1235,7 +1447,10 @@
             "id": "route:api/app/main.py#GET%20%2Fsh%2Finc-before",
             "line": 214,
             "method": "GET",
-            "path": "/sh/inc-before"
+            "path": "/sh/inc-before",
+            "uncalled": {
+              "verdict": "no_caller"
+            }
           },
           {
             "caller_count": 0,
@@ -1250,7 +1465,10 @@
             "name": "GET /sh/",
             "path": null,
             "path_count": 0,
-            "pattern": "/sh/"
+            "pattern": "/sh/",
+            "uncalled": {
+              "verdict": "no_caller"
+            }
           },
           {
             "caller_count": 0,
@@ -1265,7 +1483,10 @@
             "name": "GET /sh/a",
             "path": null,
             "path_count": 0,
-            "pattern": "/sh/a"
+            "pattern": "/sh/a",
+            "uncalled": {
+              "verdict": "no_caller"
+            }
           },
           {
             "caller_count": 0,
@@ -1280,7 +1501,10 @@
             "name": "GET /sh/inc-after",
             "path": null,
             "path_count": 0,
-            "pattern": "/sh/inc-after"
+            "pattern": "/sh/inc-after",
+            "uncalled": {
+              "verdict": "no_caller"
+            }
           }
         ],
         "summary": {
@@ -1296,11 +1520,11 @@
             "total": 0,
             "unknown_scope": 0
           },
-          "endpoint_count": 33,
+          "endpoint_count": 45,
           "frameworks": [
             "fastapi"
           ],
-          "never_called": 33,
+          "never_called": 45,
           "openapi": {
             "documented_endpoints": 0,
             "specs": 0
@@ -1311,10 +1535,28 @@
             "row": "D"
           },
           "roots": [],
-          "transport": "http"
+          "transport": "http",
+          "uncalled": {
+            "helper_count": 0,
+            "unknown_address_count": 0,
+            "unread_clients": [],
+            "verdicts": [
+              {
+                "count": 45,
+                "text": "No caller found among the client calls Graphvein reads.",
+                "verdict": "no_caller"
+              }
+            ]
+          }
         },
         "tool": "endpoints",
-        "unknowns": []
+        "unknowns": [
+          {
+            "kind": "callers_not_followed",
+            "row": "MC-49",
+            "text": "routes without a linked caller, by the row's uncalled verdict: no_caller (45): No caller found among the client calls Graphvein reads. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+          }
+        ]
       },
       "is_error": false
     }
@@ -1339,11 +1581,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "state": "fresh"
         },
@@ -1353,7 +1595,9 @@
           "flag:test_paths": "some composed paths are in test scope",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
           "path:prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",
-          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+          "uncalled:address_not_known": "no caller among the calls whose path is known; other calls have an address that is not known at all",
+          "uncalled:possible_callers": "no linked caller, but calls that could not be followed fit the route: it may be called, and is never reported as uncalled"
         },
         "omitted": [
           {
@@ -1434,7 +1678,11 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/daily",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
+            },
+            "uncalled": {
+              "possible_caller_count": 2,
+              "verdict": "possible_callers"
             }
           },
           {
@@ -1456,7 +1704,7 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29%402",
               "path": "/outer/…/upb/inner/{name}",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -1478,7 +1726,7 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/upb/files/",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -1500,7 +1748,7 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/upb/known/items",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -1522,7 +1770,7 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/upb/orders",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -1544,7 +1792,7 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/upb/orders/{id}",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -1566,7 +1814,7 @@
               "hop": "mount:server/api.go#Reports%20root.Handle%28prefix%2B%22%2F%22%29",
               "path": "…/upb/reports/{id}",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `prefix` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -1588,7 +1836,11 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/upb/shared/list",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
+            },
+            "uncalled": {
+              "possible_caller_count": 1,
+              "verdict": "possible_callers"
             }
           },
           {
@@ -1610,7 +1862,11 @@
               "hop": "mount:server/api.go#API%20r.Route%28other%29",
               "path": "…/upb/shared/list",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `other` in front of this path, and Graphvein can't read its value"
+            },
+            "uncalled": {
+              "possible_caller_count": 1,
+              "verdict": "possible_callers"
             }
           },
           {
@@ -1632,7 +1888,11 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/upb/stats/daily",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
+            },
+            "uncalled": {
+              "possible_caller_count": 1,
+              "verdict": "possible_callers"
             }
           },
           {
@@ -1655,9 +1915,12 @@
               "hop": "mount:server/api_test.go#TestBase%20r.Route%28t.Name%28%29%29",
               "path": "…/upb/testonly/items",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `t.Name()` in front of this path, and Graphvein can't read its value"
             },
-            "scope": "test"
+            "scope": "test",
+            "uncalled": {
+              "verdict": "address_not_known"
+            }
           },
           {
             "caller_count": 0,
@@ -1678,7 +1941,11 @@
               "hop": "mount:server/api.go#Widgets%20r.Route%28base%29",
               "path": "…/upb/widgets/list",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
+            },
+            "uncalled": {
+              "possible_caller_count": 1,
+              "verdict": "possible_callers"
             }
           },
           {
@@ -1700,7 +1967,11 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/upbping",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
+            },
+            "uncalled": {
+              "possible_caller_count": 1,
+              "verdict": "possible_callers"
             }
           },
           {
@@ -1722,7 +1993,7 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/{org}/upb/settings",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           }
         ],
@@ -1772,10 +2043,33 @@
               "total": 24
             }
           ],
-          "transport": "http"
+          "transport": "http",
+          "uncalled": {
+            "helper_count": 0,
+            "unknown_address_count": 0,
+            "unread_clients": [],
+            "verdicts": [
+              {
+                "count": 6,
+                "text": "No linked caller found. Some calls could not be followed and may reach it.",
+                "verdict": "possible_callers"
+              },
+              {
+                "count": 1,
+                "text": "No linked caller found.",
+                "verdict": "address_not_known"
+              }
+            ]
+          }
         },
         "tool": "endpoints",
-        "unknowns": []
+        "unknowns": [
+          {
+            "kind": "callers_not_followed",
+            "row": "MC-49",
+            "text": "routes without a linked caller, by the row's uncalled verdict: possible_callers (6): No linked caller found. Some calls could not be followed and may reach it. address_not_known (1): No linked caller found. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+          }
+        ]
       },
       "is_error": false
     },
@@ -1814,15 +2108,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "claim:calls this route": "a stored calls_route edge links this call to the route",
@@ -1865,7 +2159,7 @@
             "how": "the record type (always node)"
           },
           {
-            "field": "shape items' provenance (rule, file, line, call chain)",
+            "field": "shape items' provenance (rule, call chain, other places that send the same response)",
             "how": "call endpoint with detail full"
           },
           {
@@ -2032,6 +2326,7 @@
                 "hop": "mount:server/api.go#API%20r.Route%28base%29",
                 "path": "…/upb/orders/{id}",
                 "reason": "route_prefix_unresolved",
+                "reason_text": "the code puts `base` in front of this path, and Graphvein can't read its value",
                 "scope": "production",
                 "template": "/upb/orders/{id}"
               }
@@ -2041,12 +2336,12 @@
             "shape": {
               "body": {
                 "items": [],
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "reason": "Code Graphvein didn't read may use other body fields",
                 "state": "partial"
               },
               "cookie": {
                 "items": [],
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "reason": "Code Graphvein didn't read may use other cookies",
                 "state": "partial"
               },
               "follow": {
@@ -2058,23 +2353,23 @@
               },
               "header": {
                 "items": [],
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "reason": "Code Graphvein didn't read may use other headers",
                 "state": "partial"
               },
               "models": [],
               "path": {
                 "items": [],
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "reason": "Code Graphvein didn't read may use other path parameters",
                 "state": "partial"
               },
               "query": {
                 "items": [],
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "reason": "Code Graphvein didn't read may use other query parameters",
                 "state": "partial"
               },
               "responses": {
                 "items": [],
-                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "reason": "Errors thrown by called functions and error handlers may add responses; Code Graphvein didn't read may use other responses",
                 "state": "partial"
               },
               "security": {
@@ -2365,32 +2660,32 @@
           {
             "kind": "shape_partial",
             "row": "MC-12",
-            "text": "body: read from the handler and the calls followed from it; middleware is not read; no body read"
+            "text": "body: Code Graphvein didn't read may use other body fields"
           },
           {
             "kind": "shape_partial",
             "row": "MC-12",
-            "text": "cookie: read from the handler and the calls followed from it; middleware is not read; no cookie parameter read"
+            "text": "cookie: Code Graphvein didn't read may use other cookies"
           },
           {
             "kind": "shape_partial",
             "row": "MC-12",
-            "text": "header: read from the handler and the calls followed from it; middleware is not read; no header parameter read"
+            "text": "header: Code Graphvein didn't read may use other headers"
           },
           {
             "kind": "shape_partial",
             "row": "MC-12",
-            "text": "path: read from the handler and the calls followed from it; middleware is not read; no path parameter read"
+            "text": "path: Code Graphvein didn't read may use other path parameters"
           },
           {
             "kind": "shape_partial",
             "row": "MC-12",
-            "text": "query: read from the handler and the calls followed from it; middleware is not read; no query parameter read"
+            "text": "query: Code Graphvein didn't read may use other query parameters"
           },
           {
             "kind": "shape_partial",
             "row": "MC-12",
-            "text": "responses: read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses"
+            "text": "responses: Errors thrown by called functions and error handlers may add responses; Code Graphvein didn't read may use other responses"
           },
           {
             "kind": "shares_code_lower_bound",
@@ -2431,15 +2726,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "claim:called by": "a stored call path leads from this node to the target",
@@ -2686,15 +2981,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "claim:depends on": "every edge of the path to the target is a stored fact",
@@ -2859,15 +3154,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "bound:depth": "the walk stopped at the depth cap: nodes lie beyond",
@@ -3021,89 +3316,37 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "call_status:unmatched": "no endpoint matches the call's method and path: not linked",
           "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
-          "file_state:unchanged": "the file still has the indexed content",
           "flag:prefix_unresolved": "no full path: the route is served below a prefix the code does not fix; prefix_unknown shows the known part with \"…\" for the unknown prefix, never a full path",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
           "path:prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",
-          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+          "uncalled:possible_callers": "no linked caller, but calls that could not be followed fit the route: it may be called, and is never reported as uncalled"
         },
         "omitted": [
-          {
-            "field": "calls end_line, source_root and an unchanged file_state",
-            "how": "the find tool with the call's identity"
-          },
-          {
-            "field": "calls.owner kind and qualified name",
-            "how": "both are in the owner's identity"
-          },
-          {
-            "field": "calls.qualified_name (owner name and call name)",
-            "how": "it is the owner's name and the call's name"
-          },
-          {
-            "field": "endpoints_no_caller.caller_count",
-            "how": "always 0 here (that is why the row is listed)"
-          },
-          {
-            "field": "endpoints_no_caller.documented",
-            "how": "the endpoints tool lists the row with detail full"
-          },
-          {
-            "field": "endpoints_no_caller.framework",
-            "how": "the endpoints tool lists the row with detail full"
-          },
-          {
-            "field": "endpoints_no_caller.path_count",
-            "how": "the endpoints tool lists the row with detail full"
-          },
-          {
-            "field": "endpoints_no_caller.pattern",
-            "how": "the endpoints tool lists the row with detail full"
-          },
-          {
-            "field": "endpoints_no_caller.scope",
-            "how": "the endpoints tool lists the row with detail full"
-          },
-          {
-            "field": "endpoints_no_caller.shape",
-            "how": "the endpoint tool shows the route's shape"
-          },
           {
             "field": "ide",
             "how": "editor links: open the file at file and line; the source tool shows the lines"
           },
           {
-            "field": "node.attributes",
-            "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+            "field": "other facts of a call (identity, library, expressions, candidates, every path)",
+            "how": "call this tool with detail full; at is a target every tool takes"
           },
           {
-            "field": "node.content_hash",
-            "how": "the stored content hash: file_state says whether the file still has it"
-          },
-          {
-            "field": "node.ide",
-            "how": "editor link: open the file at file and line; the source tool shows the lines"
-          },
-          {
-            "field": "node.level",
-            "how": "the presentation level of the node kind"
-          },
-          {
-            "field": "node.type",
-            "how": "the record type (always node)"
+            "field": "other facts of an endpoint (identity, other served paths, the calls that may reach it)",
+            "how": "call endpoint with it, or call this tool with detail full"
           }
         ],
         "page": {
@@ -3114,444 +3357,172 @@
         "repository": "up",
         "request": {
           "cursor": "",
+          "detail": "compact",
           "file": "",
-          "limit": 50,
+          "limit": 15,
           "scope": "production",
           "status": "unmatched",
           "transport": "http"
         },
         "results": [
           {
-            "base": "none",
+            "at": "web/calls.ts:4",
+            "call": "GET '/v1/upbping'",
             "entry": "unlinked_call",
-            "file": "web/calls.ts",
-            "id": "client_call:web/calls.ts#full.GET%20%27%2Fv1%2Fupbping%27",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 4,
-            "method": "GET",
-            "name": "GET '/v1/upbping'",
-            "owner": "function:web/calls.ts#full",
+            "in": "full",
             "paths": [
-              {
-                "candidate_count": 0,
-                "candidates": [],
-                "conditional": false,
-                "match": null,
-                "origin": null,
-                "resolution": "literal",
-                "status": "unmatched",
-                "template": "/v1/upbping"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "no_matching_route",
-                "detail": "GET /v1/upbping",
-                "text": "No route with a known full path matches this method and path"
-              }
+              "/v1/upbping"
             ],
             "status": "unmatched",
-            "targets": [],
-            "url_expression": "'/v1/upbping'"
+            "why": "No route with a known full path matches this method and path"
           },
           {
-            "base": "none",
+            "at": "web/calls.ts:7",
+            "call": "GET '/v1/acme/upb/settings'",
             "entry": "unlinked_call",
-            "file": "web/calls.ts",
-            "id": "client_call:web/calls.ts#full.GET%20%27%2Fv1%2Facme%2Fupb%2Fsettings%27",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 7,
-            "method": "GET",
-            "name": "GET '/v1/acme/upb/settings'",
-            "owner": "function:web/calls.ts#full",
+            "in": "full",
             "paths": [
-              {
-                "candidate_count": 0,
-                "candidates": [],
-                "conditional": false,
-                "match": null,
-                "origin": null,
-                "resolution": "literal",
-                "status": "unmatched",
-                "template": "/v1/acme/upb/settings"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "no_matching_route",
-                "detail": "GET /v1/acme/upb/settings",
-                "text": "No route with a known full path matches this method and path"
-              }
+              "/v1/acme/upb/settings"
             ],
             "status": "unmatched",
-            "targets": [],
-            "url_expression": "'/v1/acme/upb/settings'"
+            "why": "No route with a known full path matches this method and path"
           },
           {
-            "base": "none",
+            "at": "web/calls.ts:9",
+            "call": "GET `/${tenant}/upb/orders/${id}`",
             "entry": "unlinked_call",
-            "file": "web/calls.ts",
-            "id": "client_call:web/calls.ts#full.GET%20%60%2F%24%7Btenant%7D%2Fupb%2Forders%2F%24%7Bid%7D%60",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 9,
-            "method": "GET",
-            "name": "GET `/${tenant}/upb/orders/${id}`",
-            "owner": "function:web/calls.ts#full",
+            "in": "full",
             "paths": [
-              {
-                "candidate_count": 0,
-                "candidates": [],
-                "conditional": false,
-                "match": null,
-                "origin": null,
-                "resolution": "literal",
-                "status": "unmatched",
-                "template": "/{tenant}/upb/orders/{id}"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "no_matching_route",
-                "detail": "GET /{tenant}/upb/orders/{id}",
-                "text": "No route with a known full path matches this method and path"
-              }
+              "/{tenant}/upb/orders/{id}"
             ],
             "status": "unmatched",
-            "targets": [],
-            "url_expression": "`/${tenant}/upb/orders/${id}`"
+            "why": "No route with a known full path matches this method and path"
           },
           {
-            "base": "none",
+            "at": "web/calls.ts:10",
+            "call": "GET '/v1/upb/files'",
             "entry": "unlinked_call",
-            "file": "web/calls.ts",
-            "id": "client_call:web/calls.ts#full.GET%20%27%2Fv1%2Fupb%2Ffiles%27",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 10,
-            "method": "GET",
-            "name": "GET '/v1/upb/files'",
-            "owner": "function:web/calls.ts#full",
+            "in": "full",
             "paths": [
-              {
-                "candidate_count": 0,
-                "candidates": [],
-                "conditional": false,
-                "match": null,
-                "origin": null,
-                "resolution": "literal",
-                "status": "unmatched",
-                "template": "/v1/upb/files"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "no_matching_route",
-                "detail": "GET /v1/upb/files",
-                "text": "No route with a known full path matches this method and path"
-              }
+              "/v1/upb/files"
             ],
             "status": "unmatched",
-            "targets": [],
-            "url_expression": "'/v1/upb/files'"
+            "why": "No route with a known full path matches this method and path"
           },
           {
-            "base": "none",
+            "at": "web/calls.ts:15",
+            "call": "HEAD `/v1/upb/orders/${id}`",
             "entry": "unlinked_call",
-            "file": "web/calls.ts",
-            "id": "client_call:web/calls.ts#full.HEAD%20%60%2Fv1%2Fupb%2Forders%2F%24%7Bid%7D%60",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 15,
-            "method": "HEAD",
-            "name": "HEAD `/v1/upb/orders/${id}`",
-            "owner": "function:web/calls.ts#full",
+            "in": "full",
             "paths": [
-              {
-                "candidate_count": 0,
-                "candidates": [],
-                "conditional": false,
-                "match": null,
-                "origin": null,
-                "resolution": "literal",
-                "status": "unmatched",
-                "template": "/v1/upb/orders/{id}"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "no_matching_route",
-                "detail": "HEAD /v1/upb/orders/{id}",
-                "text": "No route with a known full path matches this method and path"
-              }
+              "/v1/upb/orders/{id}"
             ],
             "status": "unmatched",
-            "targets": [],
-            "url_expression": "`/v1/upb/orders/${id}`"
+            "why": "No route with a known full path matches this method and path"
           },
           {
-            "base": "none",
+            "at": "web/calls.ts:18",
+            "call": "DELETE `/v1/upb/orders/${id}`",
             "entry": "unlinked_call",
-            "file": "web/calls.ts",
-            "id": "client_call:web/calls.ts#full.DELETE%20%60%2Fv1%2Fupb%2Forders%2F%24%7Bid%7D%60",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 18,
-            "method": "DELETE",
-            "name": "DELETE `/v1/upb/orders/${id}`",
-            "owner": "function:web/calls.ts#full",
+            "in": "full",
             "paths": [
-              {
-                "candidate_count": 0,
-                "candidates": [],
-                "conditional": false,
-                "match": null,
-                "origin": null,
-                "resolution": "literal",
-                "status": "unmatched",
-                "template": "/v1/upb/orders/{id}"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "no_matching_route",
-                "detail": "DELETE /v1/upb/orders/{id}",
-                "text": "No route with a known full path matches this method and path"
-              }
+              "/v1/upb/orders/{id}"
             ],
             "status": "unmatched",
-            "targets": [],
-            "url_expression": "`/v1/upb/orders/${id}`"
+            "why": "No route with a known full path matches this method and path"
           },
           {
-            "base": "unresolved",
-            "base_expression": "import.meta.env.VITE_API",
+            "at": "web/calls.ts:22",
+            "call": "GET `${import.meta.env.VITE_API}/v1/upb/orders/${id}`",
             "entry": "unlinked_call",
-            "file": "web/calls.ts",
-            "id": "client_call:web/calls.ts#bases.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Fv1%2Fupb%2Forders%2F%24%7Bid%7D%60",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 22,
-            "method": "GET",
-            "name": "GET `${import.meta.env.VITE_API}/v1/upb/orders/${id}`",
-            "owner": "function:web/calls.ts#bases",
+            "in": "bases",
             "paths": [
-              {
-                "candidate_count": 0,
-                "candidates": [],
-                "conditional": false,
-                "match": null,
-                "origin": null,
-                "resolution": "literal",
-                "status": "unmatched",
-                "template": "/v1/upb/orders/{id}"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "no_matching_route",
-                "detail": "GET /v1/upb/orders/{id}",
-                "text": "No route with a known full path matches this method and path"
-              },
-              {
-                "code": "base_unresolved",
-                "detail": "import.meta.env.VITE_API",
-                "text": "Base URL is not resolved"
-              }
+              "/v1/upb/orders/{id}"
             ],
             "status": "unmatched",
-            "targets": [],
-            "url_expression": "`${import.meta.env.VITE_API}/v1/upb/orders/${id}`"
+            "why": "No route with a known full path matches this method and path; Base URL is not resolved"
           },
           {
-            "base": "unresolved",
-            "base_expression": "import.meta.env.VITE_API",
+            "at": "web/calls.ts:23",
+            "call": "GET `${import.meta.env.VITE_API}/outer/upb/inner/${id}`",
             "entry": "unlinked_call",
-            "file": "web/calls.ts",
-            "id": "client_call:web/calls.ts#bases.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Fouter%2Fupb%2Finner%2F%24%7Bid%7D%60",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 23,
-            "method": "GET",
-            "name": "GET `${import.meta.env.VITE_API}/outer/upb/inner/${id}`",
-            "owner": "function:web/calls.ts#bases",
+            "in": "bases",
             "paths": [
-              {
-                "candidate_count": 0,
-                "candidates": [],
-                "conditional": false,
-                "match": null,
-                "origin": null,
-                "resolution": "literal",
-                "status": "unmatched",
-                "template": "/outer/upb/inner/{id}"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "no_matching_route",
-                "detail": "GET /outer/upb/inner/{id}",
-                "text": "No route with a known full path matches this method and path"
-              },
-              {
-                "code": "base_unresolved",
-                "detail": "import.meta.env.VITE_API",
-                "text": "Base URL is not resolved"
-              }
+              "/outer/upb/inner/{id}"
             ],
             "status": "unmatched",
-            "targets": [],
-            "url_expression": "`${import.meta.env.VITE_API}/outer/upb/inner/${id}`"
+            "why": "No route with a known full path matches this method and path; Base URL is not resolved"
           },
           {
-            "base": "none",
+            "at": "web/calls.ts:24",
+            "call": "GET `https://api.example.com/v1/upb/orders/${id}`",
             "entry": "unlinked_call",
-            "file": "web/calls.ts",
-            "id": "client_call:web/calls.ts#bases.GET%20%60https%3A%2F%2Fapi.example.com%2Fv1%2Fupb%2Forders%2F%24%7Bid%7D%60",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 24,
-            "method": "GET",
-            "name": "GET `https://api.example.com/v1/upb/orders/${id}`",
-            "owner": "function:web/calls.ts#bases",
+            "in": "bases",
             "paths": [
-              {
-                "candidate_count": 0,
-                "candidates": [],
-                "conditional": false,
-                "match": null,
-                "origin": "https://api.example.com",
-                "resolution": "literal",
-                "status": "unmatched",
-                "template": "/v1/upb/orders/{id}"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "no_matching_route",
-                "detail": "GET /v1/upb/orders/{id}",
-                "text": "No route with a known full path matches this method and path"
-              }
+              "https://api.example.com/v1/upb/orders/{id}"
             ],
             "status": "unmatched",
-            "targets": [],
-            "url_expression": "`https://api.example.com/v1/upb/orders/${id}`"
+            "why": "No route with a known full path matches this method and path"
           },
           {
+            "at": "server/api.go:21",
             "claim": "no stored caller",
+            "endpoint": "GET map[count:1 hop:mount:server/api.go#API%20r.Route%28base%29 path:…/daily reason:route_prefix_unresolved reason_text:prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value]",
             "entry": "endpoint_no_stored_caller",
-            "file": "server/api.go",
             "flags": [
               "prefix_unresolved"
             ],
-            "id": "route:server/api.go#GET%20%2Fdaily",
-            "line": 21,
-            "method": "GET",
-            "name": "GET /daily",
-            "prefix_unknown": {
-              "count": 1,
-              "hop": "mount:server/api.go#API%20r.Route%28base%29",
-              "path": "…/daily",
-              "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
-            }
+            "uncalled": "possible_callers"
           },
           {
+            "at": "server/api.go:19",
             "claim": "no stored caller",
+            "endpoint": "GET map[count:1 hop:mount:server/api.go#API%20r.Route%28base%29 path:…/upb/shared/list reason:route_prefix_unresolved reason_text:prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value]",
             "entry": "endpoint_no_stored_caller",
-            "file": "server/api.go",
             "flags": [
               "prefix_unresolved"
             ],
-            "id": "route:server/api.go#GET%20%2Fupb%2Fshared%2Flist",
-            "line": 19,
-            "method": "GET",
-            "name": "GET /upb/shared/list",
-            "prefix_unknown": {
-              "count": 1,
-              "hop": "mount:server/api.go#API%20r.Route%28base%29",
-              "path": "…/upb/shared/list",
-              "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
-            }
+            "uncalled": "possible_callers"
           },
           {
+            "at": "server/api.go:27",
             "claim": "no stored caller",
+            "endpoint": "GET map[count:1 hop:mount:server/api.go#API%20r.Route%28other%29 path:…/upb/shared/list reason:route_prefix_unresolved reason_text:prefix unknown: the code puts `other` in front of this path, and Graphvein can't read its value]",
             "entry": "endpoint_no_stored_caller",
-            "file": "server/api.go",
             "flags": [
               "prefix_unresolved"
             ],
-            "id": "route:server/api.go#GET%20%2Fupb%2Fshared%2Flist%402",
-            "line": 27,
-            "method": "GET",
-            "name": "GET /upb/shared/list@2",
-            "prefix_unknown": {
-              "count": 1,
-              "hop": "mount:server/api.go#API%20r.Route%28other%29",
-              "path": "…/upb/shared/list",
-              "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
-            }
+            "uncalled": "possible_callers"
           },
           {
+            "at": "server/api.go:20",
             "claim": "no stored caller",
+            "endpoint": "GET map[count:1 hop:mount:server/api.go#API%20r.Route%28base%29 path:…/upb/stats/daily reason:route_prefix_unresolved reason_text:prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value]",
             "entry": "endpoint_no_stored_caller",
-            "file": "server/api.go",
             "flags": [
               "prefix_unresolved"
             ],
-            "id": "route:server/api.go#GET%20%2Fupb%2Fstats%2Fdaily",
-            "line": 20,
-            "method": "GET",
-            "name": "GET /upb/stats/daily",
-            "prefix_unknown": {
-              "count": 1,
-              "hop": "mount:server/api.go#API%20r.Route%28base%29",
-              "path": "…/upb/stats/daily",
-              "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
-            }
+            "uncalled": "possible_callers"
           },
           {
+            "at": "server/api.go:69",
             "claim": "no stored caller",
+            "endpoint": "GET map[count:1 hop:mount:server/api.go#Widgets%20r.Route%28base%29 path:…/upb/widgets/list reason:route_prefix_unresolved reason_text:prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value]",
             "entry": "endpoint_no_stored_caller",
-            "file": "server/api.go",
             "flags": [
               "prefix_unresolved"
             ],
-            "id": "route:server/api.go#GET%20%2Fupb%2Fwidgets%2Flist",
-            "line": 69,
-            "method": "GET",
-            "name": "GET /upb/widgets/list",
-            "prefix_unknown": {
-              "count": 1,
-              "hop": "mount:server/api.go#Widgets%20r.Route%28base%29",
-              "path": "…/upb/widgets/list",
-              "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
-            }
+            "uncalled": "possible_callers"
           },
           {
+            "at": "server/api.go:18",
             "claim": "no stored caller",
+            "endpoint": "GET map[count:1 hop:mount:server/api.go#API%20r.Route%28base%29 path:…/upbping reason:route_prefix_unresolved reason_text:prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value]",
             "entry": "endpoint_no_stored_caller",
-            "file": "server/api.go",
             "flags": [
               "prefix_unresolved"
             ],
-            "id": "route:server/api.go#GET%20%2Fupbping",
-            "line": 18,
-            "method": "GET",
-            "name": "GET /upbping",
-            "prefix_unknown": {
-              "count": 1,
-              "hop": "mount:server/api.go#API%20r.Route%28base%29",
-              "path": "…/upbping",
-              "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
-            }
+            "uncalled": "possible_callers"
           }
         ],
         "summary": {
@@ -3617,15 +3588,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "flag:prefix_unresolved": "no full path: the route is served below a prefix the code does not fix; prefix_unknown shows the known part with \"…\" for the unknown prefix, never a full path",
@@ -3682,7 +3653,7 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/upb/orders",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           },
           {
@@ -3704,7 +3675,7 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29",
               "path": "…/upb/orders/{id}",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           }
         ],
@@ -3754,10 +3725,33 @@
               "total": 24
             }
           ],
-          "transport": "http"
+          "transport": "http",
+          "uncalled": {
+            "helper_count": 0,
+            "unknown_address_count": 0,
+            "unread_clients": [],
+            "verdicts": [
+              {
+                "count": 6,
+                "text": "No linked caller found. Some calls could not be followed and may reach it.",
+                "verdict": "possible_callers"
+              },
+              {
+                "count": 1,
+                "text": "No linked caller found.",
+                "verdict": "address_not_known"
+              }
+            ]
+          }
         },
         "tool": "endpoints",
-        "unknowns": []
+        "unknowns": [
+          {
+            "kind": "callers_not_followed",
+            "row": "MC-49",
+            "text": "routes without a linked caller, by the row's uncalled verdict: possible_callers (6): No linked caller found. Some calls could not be followed and may reach it. address_not_known (1): No linked caller found. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+          }
+        ]
       },
       "is_error": false
     },
@@ -3781,15 +3775,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "flag:prefix_unresolved": "no full path: the route is served below a prefix the code does not fix; prefix_unknown shows the known part with \"…\" for the unknown prefix, never a full path",
@@ -3846,7 +3840,7 @@
               "hop": "mount:server/api.go#API%20r.Route%28base%29%402",
               "path": "/outer/…/upb/inner/{name}",
               "reason": "route_prefix_unresolved",
-              "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+              "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
             }
           }
         ],
@@ -3896,10 +3890,33 @@
               "total": 24
             }
           ],
-          "transport": "http"
+          "transport": "http",
+          "uncalled": {
+            "helper_count": 0,
+            "unknown_address_count": 0,
+            "unread_clients": [],
+            "verdicts": [
+              {
+                "count": 6,
+                "text": "No linked caller found. Some calls could not be followed and may reach it.",
+                "verdict": "possible_callers"
+              },
+              {
+                "count": 1,
+                "text": "No linked caller found.",
+                "verdict": "address_not_known"
+              }
+            ]
+          }
         },
         "tool": "endpoints",
-        "unknowns": []
+        "unknowns": [
+          {
+            "kind": "callers_not_followed",
+            "row": "MC-49",
+            "text": "routes without a linked caller, by the row's uncalled verdict: possible_callers (6): No linked caller found. Some calls could not be followed and may reach it. address_not_known (1): No linked caller found. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+          }
+        ]
       },
       "is_error": false
     }

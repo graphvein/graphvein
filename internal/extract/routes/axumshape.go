@@ -875,7 +875,12 @@ func (r *requestResolver) read(f *axumFn, value string, h handlerParam, frame ro
 			continue
 		}
 		if name, ok := strings.CutPrefix(u.Method, "macro:"); ok && b.s.formattingMacro(f.file, u.Scope, name) {
-			// Only formatted (Debug or Display): no part is read.
+			// Formatted (Debug or Display): the text holds every header,
+			// also that of a request or its parts. println! and its kin
+			// send it nowhere, but the names they show are not known.
+			if headers || h.role == roleRequest {
+				r.whole(valueHeaders, fmt.Sprintf("headers formatted as a whole at %s:%d", f.file, u.Line))
+			}
 			continue
 		}
 		if u.Method == "=" {
@@ -996,6 +1001,21 @@ func (s *axumShaper) target(f *axumFn, callee facts.RustValue) (string, routesha
 	return b.Identity, "", ""
 }
 
+// noneFound: every extractor of the handler and every function it passes a
+// request value to was read, and nothing uses the section (row SH-X29).
+func noneFound(sec *routeshape.Section) {
+	sec.State, sec.Reason = routeshape.NoneFound, routeshape.NoneInHandler
+}
+
+func readsCookieHeader(items []routeshape.Param) bool {
+	for _, it := range items {
+		if strings.EqualFold(it.Name, "cookie") {
+			return true
+		}
+	}
+	return false
+}
+
 // finish sets the section states (SH-X29).
 func (b *shapeBuild) finish(f *axumFn, params []handlerParam) {
 	sh := b.sh
@@ -1021,15 +1041,21 @@ func (b *shapeBuild) finish(f *axumFn, params []handlerParam) {
 			}
 			sec.State, sec.Reason = routeshape.Partial, strings.Join(reasons, "; ")
 		default:
-			sec.State = routeshape.NotRead
+			noneFound(&sec.Section)
 		}
 	}
 	setParams(&sh.Query, routeshape.SectionQuery, true)
 	// Headers are read by middleware (layers), which is not read: never
 	// complete or provably none.
 	setParams(&sh.Header, routeshape.SectionHeader, false)
-	if r := b.reasons[routeshape.SectionCookie]; len(r) > 0 {
+	r := b.reasons[routeshape.SectionCookie]
+	switch {
+	case len(r) > 0:
 		sh.Cookie.State, sh.Cookie.Reason = routeshape.NotRead, strings.Join(r, "; ")
+	case len(b.reasons[routeshape.SectionHeader]) > 0 || readsCookieHeader(sh.Header.Items):
+		sh.Cookie.Reason = "the handler reads headers, the Cookie header may be one of them"
+	default:
+		noneFound(&sh.Cookie.Section)
 	}
 	body := b.reasons[routeshape.SectionBody]
 	switch {

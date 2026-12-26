@@ -19,13 +19,13 @@ func (v Violation) String() string {
 	return fmt.Sprintf("%s: %s: %s", v.Row, v.Path, v.Message)
 }
 
-// Validate checks every model invariant of rows SM-1..SM-29 and returns
+// Validate checks every model invariant of rows SM-1..SM-35 and returns
 // the violations in a stable order (nil when the shape is valid). An
 // extractor calls it through ToAttribute before writing a shape, and the
 // server calls it through FromAttribute before serving one, so a broken
 // shape is never shown as knowledge.
 func Validate(s *Shape) []Violation {
-	v := &validator{s: s, models: map[string]Model{}}
+	v := &validator{s: s, models: map[string]Model{}, assumed: map[string]int{}}
 	v.run()
 	return v.out
 }
@@ -33,7 +33,9 @@ func Validate(s *Shape) []Violation {
 type validator struct {
 	s      *Shape
 	models map[string]Model
-	out    []Violation
+	// assumed counts the items that name each assumption.
+	assumed map[string]int
+	out     []Violation
 }
 
 func (v *validator) add(row, path, format string, args ...any) {
@@ -42,9 +44,10 @@ func (v *validator) add(row, path, format string, args ...any) {
 
 func (v *validator) run() {
 	s := v.s
-	if s.Version != ModelVersion {
+	if s.Version != ModelVersion && (s.Version != FirstVersion || s.extended()) {
 		v.add("SM-1", "version", "version %d, want %d", s.Version, ModelVersion)
 	}
+	v.assumptions()
 	if s.Follow.DepthLimit < MinDepth || s.Follow.DepthLimit > MaxDepthLimit {
 		v.add("SM-21", "follow.depth_limit", "%d is outside %d..%d", s.Follow.DepthLimit, MinDepth, MaxDepthLimit)
 	}
@@ -81,6 +84,67 @@ func (v *validator) run() {
 	v.responses()
 	v.security()
 	v.follow()
+	for i, a := range s.Assumptions {
+		if v.assumed[a.ID] == 1 {
+			v.add("SM-33", fmt.Sprintf("assumptions[%d]", i), "no item rests on it")
+		}
+	}
+}
+
+// assumptions checks row SM-33: every assumption has a unique id, its
+// rule, its text and the middleware it names. An item naming it is
+// checked in provenance.
+func (v *validator) assumptions() {
+	for i, a := range v.s.Assumptions {
+		p := fmt.Sprintf("assumptions[%d]", i)
+		if a.ID == "" || v.assumed[a.ID] > 0 {
+			v.add("SM-33", p, "id empty or duplicate (%q)", a.ID)
+		}
+		v.assumed[a.ID] = 1
+		switch a.Rule {
+		case AssumptionRuleMiddleware:
+			if len(a.Middleware) == 0 || a.Text != MiddlewareAssumption(a.Middleware) {
+				v.add("SM-33", p, "needs the middleware it names and its text")
+			}
+		case AssumptionRuleBuild:
+			if strings.TrimSpace(a.Text) == "" || len(a.Places) == 0 {
+				v.add("SM-33", p, "needs its text and the place it rests on")
+			}
+		default:
+			v.add("SM-33", p, "unknown rule %q", a.Rule)
+		}
+		for _, m := range a.Places {
+			if !validStep(m) {
+				v.add("SM-33", p, "a place needs file, line and name")
+			}
+		}
+		for _, m := range a.Middleware {
+			if !validStep(m) {
+				v.add("SM-33", p, "a middleware needs file, line and name")
+			}
+		}
+	}
+}
+
+// gaps checks row SM-32.
+func (v *validator) gaps(name string, sec Section) {
+	if len(sec.Gaps) > 0 && sec.State != Partial && sec.State != NotRead {
+		v.add("SM-32", name, "%s has no gaps", sec.State)
+	}
+	for i, g := range sec.Gaps {
+		p := fmt.Sprintf("%s.gaps[%d]", name, i)
+		if _, known := causeOrder[g.Cause]; !known {
+			v.add("SM-32", p, "unknown cause %q", g.Cause)
+		}
+		if strings.TrimSpace(g.Text) == "" {
+			v.add("SM-32", p, "no text")
+		}
+		for _, st := range g.Places {
+			if !validStep(st) {
+				v.add("SM-32", p, "a place needs file, line and function")
+			}
+		}
+	}
 }
 
 // section checks the state rules SM-2..SM-5.
@@ -88,6 +152,7 @@ func (v *validator) section(name string, sec Section, items int, kinds []Kind) {
 	if sec.Evidence != nil {
 		v.provenance(name+".evidence", *sec.Evidence)
 	}
+	v.gaps(name, sec)
 	proving := sec.Evidence != nil && (sec.Evidence.Kind == Fact || sec.Evidence.Kind == Mapped)
 	switch sec.State {
 	case NotRead:
@@ -102,8 +167,8 @@ func (v *validator) section(name string, sec Section, items int, kinds []Kind) {
 			v.add("SM-3", name, "provably_none needs evidence of kind fact or mapped")
 		}
 	case Partial:
-		if strings.TrimSpace(sec.Reason) == "" {
-			v.add("SM-4", name, "partial needs a reason saying what may be missing")
+		if strings.TrimSpace(sec.Reason) == "" && len(sec.Gaps) == 0 {
+			v.add("SM-4", name, "partial needs a reason or gaps saying what may be missing")
 		}
 		if sec.Evidence != nil {
 			v.add("SM-4", name, "partial has no evidence of completeness")
@@ -121,9 +186,33 @@ func (v *validator) section(name string, sec Section, items int, kinds []Kind) {
 				break
 			}
 		}
+	case NoneFound:
+		if items > 0 || sec.Evidence != nil {
+			v.add("SM-31", name, "none_found has no items and no evidence")
+		}
+		if sec.Reason != NoneInHandler && sec.Reason != NoneBeforeHandler {
+			v.add("SM-31", name, "none_found needs one of its two reasons, not %q", sec.Reason)
+		}
+		switch name {
+		case SectionQuery, SectionHeader, SectionCookie, SectionBody:
+		default:
+			v.add("SM-31", name, "none_found is for query, header, cookie and body only")
+		}
 	default:
 		v.add("SM-1", name+".state", "unknown state %q", sec.State)
 	}
+}
+
+// readKind reports the kinds of a name read in code (SM-12, SM-30).
+func readKind(k Kind) bool { return k == ReadInHandler || k == ReadInMiddleware }
+
+// middlewareKey tells the body variants and responses of different
+// middleware apart (SM-30): "" for every other kind.
+func middlewareKey(p Provenance) string {
+	if p.Kind != ReadInMiddleware || len(p.Chain) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("\x00%s\x00%d\x00%s", p.Chain[0].File, p.Chain[0].Line, p.Chain[0].Function)
 }
 
 func proven(k Kind) bool { return k == Fact || k == Mapped }
@@ -151,7 +240,7 @@ func (v *validator) param(path, section string, p Param, seen map[string]bool) {
 	}
 	switch p.Access {
 	case Declared:
-		if kind == ReadInHandler {
+		if readKind(kind) {
 			v.add("SM-12", path, "a name read in code is never a declared parameter")
 		}
 	case ReadByHandler, ReadByDependency:
@@ -162,8 +251,8 @@ func (v *validator) param(path, section string, p Param, seen map[string]bool) {
 				v.add(row, path, "read_by_dependency needs the chain to the dependency")
 			}
 		}
-		if kind != ReadInHandler {
-			v.add(row, path, "%s needs kind read_in_handler, not %s", p.Access, kind)
+		if !readKind(kind) || kind == ReadInMiddleware && p.Access != ReadByDependency {
+			v.add(row, path, "%s needs kind read_in_handler (or read_in_middleware by a dependency), not %s", p.Access, kind)
 		}
 		if p.Presence != PresenceUnknown {
 			v.add(row, path, "a name read in code is never required or optional (presence unknown)")
@@ -203,14 +292,14 @@ func (v *validator) body() {
 				v.add("SM-17", p, "empty content type: use null for not read")
 			}
 		}
-		key := ct + "\x00" + string(c.Provenance.Kind)
+		key := ct + "\x00" + string(c.Provenance.Kind) + middlewareKey(c.Provenance)
 		if seen[key] {
 			v.add("SM-17", p, "duplicate body variant")
 		}
 		seen[key] = true
 		if c.Schema != nil {
 			v.schema(p+".schema", c.Schema, c.Provenance.Kind, 0)
-			if c.Provenance.Kind == ReadInHandler {
+			if readKind(c.Provenance.Kind) {
 				v.readSchema(p+".schema", c.Schema)
 			}
 		}
@@ -259,7 +348,7 @@ func (v *validator) responses() {
 				v.add("SM-18", p, "empty content type: use null for not read")
 			}
 		}
-		key := r.Status + "\x00" + ct + "\x00" + string(r.Provenance.Kind)
+		key := r.Status + "\x00" + ct + "\x00" + string(r.Provenance.Kind) + middlewareKey(r.Provenance)
 		if seen[key] {
 			v.add("SM-18", p, "duplicate response")
 		}
@@ -408,7 +497,7 @@ func (v *validator) schema(path string, s *Schema, kind Kind, depth int) {
 // provenance checks row SM-11 (and the kind list SM-6..SM-10).
 func (v *validator) provenance(path string, p Provenance) {
 	switch p.Kind {
-	case Fact, ReadInHandler, Intended, Returned, Mapped:
+	case Fact, ReadInHandler, Intended, Returned, Mapped, ReadInMiddleware:
 	default:
 		v.add("SM-11", path, "unknown kind %q", p.Kind)
 	}
@@ -423,10 +512,36 @@ func (v *validator) provenance(path string, p Provenance) {
 			v.add("SM-11", fmt.Sprintf("%s.chain[%d]", path, i), "step needs file, line and function")
 		}
 	}
-	if len(p.Chain) > v.s.Follow.DepthLimit {
-		v.add("SM-21", path+".chain", "chain of %d calls is longer than the depth limit %d", len(p.Chain), v.s.Follow.DepthLimit)
+	calls := len(p.Chain)
+	if p.Kind == ReadInMiddleware {
+		// The first step is the middleware's registration, not a call.
+		if calls == 0 {
+			v.add("SM-30", path, "read_in_middleware needs the chain to its middleware")
+		} else {
+			calls--
+		}
+	} else if p.Condition != "" && !(strings.HasPrefix(path, "responses.items") && (p.Kind == ReadInHandler || p.Kind == Returned)) {
+		v.add("SM-30", path, "a condition on kind %s", p.Kind)
 	}
-	if p.Kind == Mapped {
+	if calls > v.s.Follow.DepthLimit {
+		v.add("SM-21", path+".chain", "chain of %d calls is longer than the depth limit %d", calls, v.s.Follow.DepthLimit)
+	}
+	for i, st := range p.Also {
+		if !validStep(st) {
+			v.add("SM-34", fmt.Sprintf("%s.also[%d]", path, i), "a place needs file, line and function")
+		}
+	}
+	for _, id := range p.Assumes {
+		if v.assumed[id] == 0 {
+			v.add("SM-33", path, "assumes %q, which the shape doesn't state", id)
+		}
+		v.assumed[id]++
+	}
+	if len(p.Assumes) > 0 {
+		if p.Kind == Fact || p.Kind == Mapped || !(p.Confidence > 0 && p.Confidence < 1) {
+			v.add("SM-33", path, "an item that rests on an assumption is never a fact and has a confidence below 1")
+		}
+	} else if p.Kind == Mapped {
 		if !(p.Confidence > 0 && p.Confidence <= 1) {
 			v.add("SM-11", path, "mapped confidence %v is outside (0, 1]", p.Confidence)
 		}

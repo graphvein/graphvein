@@ -36,3 +36,16 @@ func RawEnvironment(sources map[string][]byte, local func(string) ([]byte, bool)
 	}
 	return out
 }
+
+// ComposeExtends reads the extends attributes of each service's node, by
+// name.
+func ComposeExtends(sources map[string][]byte) map[string][3]any {
+	f := &files{sources: sources, local: func(string) ([]byte, bool) { return nil, false }, cache: map[string]*envFile{}, read: map[string]string{}}
+	out := map[string][3]any{}
+	for _, cs := range composeServices(sources, map[string]bool{}, f) {
+		if n, ok := composeNode(cs, f, sources, map[string]bool{}); ok {
+			out[cs.m.name] = [3]any{n.Attributes["extends"], n.Attributes["extends_file"], n.Attributes["extends_file_unread"]}
+		}
+	}
+	return out
+}

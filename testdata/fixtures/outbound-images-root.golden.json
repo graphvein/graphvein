@@ -20,6 +20,7 @@
             "origin_assumption": "origin http://orders-svc:3000 assumed to be this repository's server",
             "resolution": "literal",
             "service_identity": {
+              "address": "orders-svc:3000",
               "reason": "service_folder_unknown",
               "row": "SI-6"
             },
@@ -31,6 +32,7 @@
         ],
         "server_side": "route_file",
         "service_identity": {
+          "address": "orders-svc:3000",
           "reason": "service_folder_unknown",
           "row": "SI-6"
         },
@@ -182,6 +184,7 @@
             "origin": null,
             "resolution": "literal",
             "service_identity": {
+              "address": "orders-svc:3000",
               "reason": "service_folder_unknown",
               "row": "SI-6"
             },
@@ -192,6 +195,7 @@
         ],
         "server_side": "route_file",
         "service_identity": {
+          "address": "orders-svc:3000",
           "reason": "service_folder_unknown",
           "row": "SI-6"
         },

@@ -516,7 +516,7 @@ func containerAttrs(d k8sDoc, c *yaml.Node, maps map[string][]configMap, known m
 			if shown, rule, withheld := outbound.Redact(k, e.text); withheld {
 				v, w = map[string]any{"kind": outbound.ShapeOther}, rule
 			} else {
-				v, w = shapeValue(shown, known)
+				v, w = shapeValue(k, shown, known)
 			}
 			a["value"], a["withheld"] = v, w
 		}
@@ -556,8 +556,13 @@ func lookupConfigMap(maps map[string][]configMap, namespace, name string) (confi
 
 var helmEnvName = regexp.MustCompile(`(?m)^\s*-\s*name:\s*["']?([A-Z_][A-Z0-9_]*)["']?\s*$`)
 
+// helmKey is a key written as an environment variable is: in a values file, a
+// ConfigMap or an env mapping.
+var helmKey = regexp.MustCompile(`(?m)^\s*(?:-\s*)?["']?([A-Z_][A-Z0-9_]*)["']?:`)
+
 // chartNode records a Helm chart (row KS-16): its templates are not
-// rendered; the literal names its templates give container variables
+// rendered; the names its templates give container variables, and the keys
+// of its templates and values files written like one,
 // tell an unplaced call that its value would come from the chart
 // (`helm_not_evaluable`).
 func chartNode(dir string, sources map[string][]byte) contract.Node {
@@ -570,8 +575,16 @@ func chartNode(dir string, sources map[string][]byte) contract.Node {
 		prefix = "templates/"
 	}
 	for p, src := range sources {
+		if values := path.Base(p); path.Dir(p) == dir && strings.HasPrefix(values, "values") && (path.Ext(p) == ".yaml" || path.Ext(p) == ".yml") {
+			for _, m := range helmKey.FindAllSubmatch(src, -1) {
+				names[string(m[1])] = true
+			}
+		}
 		if !strings.HasPrefix(p, prefix) {
 			continue
+		}
+		for _, m := range helmKey.FindAllSubmatch(src, -1) {
+			names[string(m[1])] = true
 		}
 		templates++
 		for _, m := range helmEnvName.FindAllSubmatch(src, -1) {

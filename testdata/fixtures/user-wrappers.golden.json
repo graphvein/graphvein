@@ -88,6 +88,12 @@
             "match": null,
             "origin": null,
             "resolution": "literal",
+            "segment_starts": [
+              {
+                "from_end": 0,
+                "start": "t088-ud"
+              }
+            ],
             "status": "dynamic",
             "template": "/{path}"
           }
@@ -166,7 +172,7 @@
             "template": null
           }
         ],
-        "status": "dynamic",
+        "status": "wrapper",
         "url_expression": "url",
         "wrapper": null
       },
@@ -674,6 +680,61 @@
         }
       ],
       "identity": "client_call:web/calls.ts#load.GET%20%27%2Ft088-ud%2Fitems%27%404"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft088-ud%2Fitems"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/t088-ud/items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "'/t088-ud/items'",
+        "wrapper": "function:web/api.ts#shaped"
+      },
+      "edges": [
+        {
+          "confidence": 0.9,
+          "evidence": [
+            {
+              "file": "web/calls.ts",
+              "span": {
+                "end_column": 41,
+                "end_line": 30,
+                "start_column": 8,
+                "start_line": 30
+              }
+            },
+            {
+              "file": "web/api.ts",
+              "span": {
+                "end_column": 19,
+                "end_line": 34,
+                "start_column": 9,
+                "start_line": 34
+              }
+            }
+          ],
+          "kind": "calls_route",
+          "provenance": "inferred",
+          "source": "client_call:web/calls.ts#load.GET%20%27%2Ft088-ud%2Fitems%27%405",
+          "target": "route:backend.ts#GET%20%2Ft088-ud%2Fitems",
+          "type": "edge"
+        }
+      ],
+      "identity": "client_call:web/calls.ts#load.GET%20%27%2Ft088-ud%2Fitems%27%405"
     },
     {
       "attributes": {

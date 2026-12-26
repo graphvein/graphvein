@@ -647,9 +647,9 @@ func (p *tsPass) emitProgram(root *tsObj) {
 	st.cond = root.root.cond
 	st.ea5c = root.root.ea5c || g.decorated
 	st.argsBad = !root.root.argsOK || g.argvWritten
-	st.checkUnk = p.anyCheckUnknown(root, false)
+	st.checkUnk = p.anyCheckUnknown(root, false, map[*tsObj]bool{})
 	st.shape = root.root.shape
-	st.condFail = p.anyCheckUnknown(root, true)
+	st.condFail = p.anyCheckUnknown(root, true, map[*tsObj]bool{})
 	if root.kind == tsKCmd {
 		if root.nameKnown && root.name != "" {
 			st.program = root.name
@@ -664,18 +664,36 @@ func (p *tsPass) emitProgram(root *tsObj) {
 	if site.f == nil || site.hash == "" {
 		site = root.root.site
 	}
-	p.emitCommand(root, nil, site, st, root.root.time)
+	before := root.root.time
+	p.tree = newCommandTree(func(x *tsObj) []*tsObj {
+		var out []*tsObj
+		for _, k := range p.children(x, before) {
+			if c := k.reg.child; !c.opaque && c.nameKnown {
+				out = append(out, c)
+			}
+		}
+		return out
+	})
+	p.emitCommand(root, nil, site, st, before)
+	if text := p.tree.notice(st.program); text != "" && site.f != nil {
+		p.b.Diagnose(site.f.path, "warning", CodeChildUnproven, text)
+	}
 }
 
 // anyCheckUnknown reports a startup check of the program the pass could
 // not decide (EA-3), or with decided one it proved to throw on a path
 // some runs take (condFail).
-func (p *tsPass) anyCheckUnknown(o *tsObj, decided bool) bool {
+func (p *tsPass) anyCheckUnknown(o *tsObj, decided bool, seen map[*tsObj]bool) bool {
 	if !decided && o.checkUnknown || decided && o.condFail {
 		return true
 	}
+	if seen[o] {
+		return false
+	}
+	seen[o] = true
+	goStep()
 	for _, r := range o.regs {
-		if p.anyCheckUnknown(r.child, decided) {
+		if p.anyCheckUnknown(r.child, decided, seen) {
 			return true
 		}
 	}
@@ -683,7 +701,11 @@ func (p *tsPass) anyCheckUnknown(o *tsObj, decided bool) bool {
 }
 
 // emitCommand emits one command and its children.
-func (p *tsPass) emitCommand(o *tsObj, reg *tsReg, site tsSite, st tsCmdState, before int) string {
+func (p *tsPass) emitCommand(o *tsObj, reg *tsReg, site tsSite, st tsCmdState, before int) {
+	p.tree.visit(o, func() { p.listCommand(o, reg, site, st, before) })
+}
+
+func (p *tsPass) listCommand(o *tsObj, reg *tsReg, site tsSite, st tsCmdState, before int) {
 	family := tsFamily(o.lib)
 	commander := o.kind == tsKCmd
 	assumes := map[string]bool{}
@@ -698,7 +720,7 @@ func (p *tsPass) emitCommand(o *tsObj, reg *tsReg, site tsSite, st tsCmdState, b
 	}
 	if o.ea5 {
 		if !p.admits(family, assumes, "EA-5") {
-			return ""
+			return
 		}
 		assumes["EA-5"] = true
 	}
@@ -717,7 +739,7 @@ func (p *tsPass) emitCommand(o *tsObj, reg *tsReg, site tsSite, st tsCmdState, b
 		// not claimed).
 		p.b.Tag("TSS-U")
 		if !p.admits(family, assumes, "EA-3") {
-			return ""
+			return
 		}
 		assumes["EA-3"] = true
 	}
@@ -728,7 +750,7 @@ func (p *tsPass) emitCommand(o *tsObj, reg *tsReg, site tsSite, st tsCmdState, b
 		// not claimed), as an MCP server's tools do (review RT A10; Go
 		// precedent GF2; unit TF3).
 		if !p.admits(family, assumes, "EA-3") {
-			return ""
+			return
 		}
 		assumes["EA-3"] = true
 	}
@@ -773,7 +795,7 @@ func (p *tsPass) emitCommand(o *tsObj, reg *tsReg, site tsSite, st tsCmdState, b
 	p.tagCommand(o, reg, conditional, handler)
 	in, ok := p.inference(family, assumes, st.versionRead)
 	if !ok {
-		return ""
+		return
 	}
 	framework := "commander"
 	row := "ECM-K2"
@@ -784,11 +806,11 @@ func (p *tsPass) emitCommand(o *tsObj, reg *tsReg, site tsSite, st tsCmdState, b
 		row = reg.row
 	}
 	if site.f == nil {
-		return ""
+		return
 	}
 	dup := fmtKey(site.f.path, site.span, strings.Join(st.path, "\x00"))
 	if p.prog.emitted[dup] {
-		return ""
+		return
 	}
 	p.prog.emitted[dup] = true
 	owner, ownerName := site.f.owner(site.span)
@@ -807,8 +829,9 @@ func (p *tsPass) emitCommand(o *tsObj, reg *tsReg, site tsSite, st tsCmdState, b
 		VersionBasis: map[bool]string{true: BasisManifestRange, false: ""}[o.ver.Status != tsVerUnknown], Extra: extra,
 	})
 	if id == "" {
-		return ""
+		return
 	}
+	p.tree.add()
 	if runnable && (handler.Kind == HandlerFunction || handler.Kind == HandlerInline) && p.prog.serves && p.prog.dispatch == nil {
 		// Its handler may start an MCP server (EMT-K4): a later run
 		// evaluates it.
@@ -847,7 +870,6 @@ func (p *tsPass) emitCommand(o *tsObj, reg *tsReg, site tsSite, st tsCmdState, b
 		}
 		p.emitCommand(c, k.reg, csite, cst, before)
 	}
-	return id
 }
 
 // tagCommand reports the rows a command's claim ran through.

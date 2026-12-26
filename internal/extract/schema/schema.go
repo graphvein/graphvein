@@ -27,6 +27,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/lang/facts"
+	"github.com/graphvein/graphvein/internal/lang/python"
 	"github.com/graphvein/graphvein/internal/testscope"
 )
 
@@ -37,6 +39,17 @@ type Input struct {
 	Sources map[string][]byte
 	Root    string
 	Tests   testscope.Rules
+	// Python are the cached Python facts by path: the Alembic revision
+	// payloads (T101, ADR 0111), the module bindings of their files, and
+	// the class facts env.py's target_metadata is resolved through.
+	Python map[string]*facts.PythonFacts
+	// PyModules resolves the Python names a revision calls (the guard
+	// helpers of row AL-C2); nil reads only helpers the revision defines.
+	PyModules *python.ModuleResolver
+	// Dropped reports a file whose records the index refused (its facts
+	// are absent): an Alembic set that holds one is refused with that
+	// reason. nil: no file.
+	Dropped func(file string) bool
 }
 
 // migration is one file of a set that sqlx treats as a migration.
@@ -168,6 +181,8 @@ func Link(in Input) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 		}
 		e.merge(se)
 	}
+	// Alembic sets (T101, ADR 0111) feed the same records.
+	alembicLink(in, e, &diagnostics)
 	nodes := make([]contract.Node, 0, len(e.nodes))
 	for _, n := range e.nodes {
 		nodes = append(nodes, n)

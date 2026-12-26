@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/angularjs"
 	"github.com/graphvein/graphvein/internal/extract/clients"
 )
 
@@ -25,16 +26,36 @@ func newReason(code, text string, detail *string) reason {
 
 func strPtr(s string) *string { return &s }
 
+// pageCallReason explains an unplaced AngularJS call (row SI-P1 of the
+// outbound contract): the page's server is not proven, its code can change
+// the request, or the server's routing is not read.
+func pageCallReason(n contract.Node) (reason, bool) {
+	why := stringAttr(n, "unplaced_reason")
+	if why == nil || n.Attributes["library"] != angularjs.Library {
+		return reason{}, false
+	}
+	detail := stringAttr(n, "page_note")
+	if identity, _ := n.Attributes["service_identity"].(map[string]any); detail == nil {
+		if form, ok := identity["gateway_form"].(string); ok {
+			detail = &form
+		}
+	}
+	return newReason("page_call_unplaced", "The service this page call reaches is not proven: "+notPlaced(*why), detail), true
+}
+
 // callReasons derives the ordered reasons of one call node; the first is
 // the primary reason. hasEdges reports whether the call has a stored call
 // edge. A call whose status is exactly "linked" has no reasons.
 func callReasons(t transport, n contract.Node, hasEdges bool) []reason {
 	status := statusOf(n)
+	if r, ok := pageCallReason(n); ok {
+		return []reason{r}
+	}
 	if !t.Known[status] {
 		return []reason{newReason("status_unknown", fmt.Sprintf("Status %q is not known to this Graphvein version", status), strPtr(status))}
 	}
 	if status == "linked" {
-		return append(append(append(originAssumed(n), prefixAssumed(n)...), wrapperAssumed(n)...), versionedDocsAssumed(n)...)
+		return append(append(append(originAssumed(n), prefixAssumed(n)...), wrapperAssumed(n)...), append(versionedDocsAssumed(n), serviceAssumed(n)...)...)
 	}
 	var out []reason
 	if t.Name == httpTransport.Name {
@@ -51,7 +72,7 @@ func callReasons(t transport, n contract.Node, hasEdges bool) []reason {
 	}
 	out = append(out, wrapperAssumed(n)...)
 	if hasEdges {
-		out = append(out, versionedDocsAssumed(n)...)
+		out = append(out, append(versionedDocsAssumed(n), serviceAssumed(n)...)...)
 	}
 	return out
 }
@@ -66,6 +87,23 @@ func wrapperAssumed(n contract.Node) []reason {
 		return nil
 	}
 	return []reason{newReason("wrapper_assumed", "Assumption: "+text, strPtr(clients.AssumeUserDeclaredWrapper))}
+}
+
+// serviceAssumed are the reasons of a call linked by what graphvein.yaml
+// says about a service (services.folders, rows SI-D5 and SI-D3): its address
+// or the folder of its code.
+func serviceAssumed(n contract.Node) []reason {
+	var out []reason
+	seen := map[string]bool{}
+	for _, m := range append([]map[string]any{n.Attributes}, objects(n.Attributes["paths"])...) {
+		for _, a := range clients.DeclaredServiceTexts(m) {
+			if !seen[a.Text] {
+				seen[a.Text] = true
+				out = append(out, newReason("service_assumed", "Assumption: "+a.Text, strPtr(a.ID)))
+			}
+		}
+	}
+	return out
 }
 
 // versionedDocsAssumed is the reason of a linked call in a versioned
@@ -100,10 +138,10 @@ func originAssumed(n contract.Node) []reason {
 }
 
 // linkAssumptions is the assumptions a stored calls_route link from call
-// to route rests on (clients.LinkAssumptions), nil when there is none, so
+// to route rests on, with their places (clients.PlacedLinkAssumptions), nil when there is none, so
 // a view's omitempty field stays absent.
 func linkAssumptions(call contract.Node, route string) []clients.LinkAssumption {
-	list := clients.LinkAssumptions(call.Attributes, route)
+	list := clients.PlacedLinkAssumptions(call.Attributes, route)
 	if len(list) == 0 {
 		return nil
 	}
@@ -153,6 +191,24 @@ func clientReasons(n contract.Node, status string) []reason {
 		// Committed bundler output (ADR 0085): the stored marker row.
 		out = append(out, newReason("generated_output", "Committed bundler output; its calls are not linked (clients.link_generated_output in graphvein.yaml links them)", stringAttr(n, "generated_output")))
 	}
+	if status == "external" {
+		// Rows SI-E1, SI-E2 of outbound-http.md.
+		host := stringAttr(n, "external_host")
+		for _, p := range paths {
+			if h, ok := p["external_host"].(string); ok && host == nil {
+				host = &h
+			}
+		}
+		out = append(out, newReason("external_host", "The call goes to a host outside this repository: there is no endpoint here to link it to", host))
+	}
+	if status == "unplaced" {
+		text, why := "The service the call goes to is not known", unplacedOf(n).reason
+		if why == "" {
+			out = append(out, newReason("service_not_known", text, nil))
+		} else {
+			out = append(out, newReason("service_not_known", text+": "+notPlaced(why), &why))
+		}
+	}
 	if p := firstPathWithStatus(paths, "unmatched"); p != nil {
 		var detail *string
 		if tmpl, ok := p["template"].(string); ok {
@@ -190,7 +246,7 @@ func clientReasons(n contract.Node, status string) []reason {
 	if method == nil {
 		out = append(out, newReason("method_unknown", "Method is not known statically", stringAttr(n, "method_expression")))
 	}
-	if attrs["base"] == "unresolved" {
+	if attrs["base"] == "unresolved" && status != "external" {
 		if expr := stringAttr(n, "base_expression"); expr != nil && *expr != "" {
 			out = append(out, newReason("base_unresolved", "Base URL is not resolved", expr))
 		}

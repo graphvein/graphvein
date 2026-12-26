@@ -100,3 +100,13 @@ func TestSecretRows(t *testing.T) {
 		}
 	}
 }
+
+// TestDeclarationsNameStoredTexts: the declarations are keyed by the stored
+// text of a base expression, and the passes ask with the code's own.
+func TestDeclarationsNameStoredTexts(t *testing.T) {
+	const plain, code = "process.env.URL||'https://h.example'", "process.env.URL||'https://svc:planted@h.example'"
+	d := NewDeclarations([]string{plain}, nil, nil).WithValues([]DeclaredValue{{Expression: plain, Environment: "production", Value: "http://orders:8000"}})
+	if _, ok := d.Value(code); !ok || d.Declared(code) != IdentityDeclaredExternal {
+		t.Errorf("the declaration does not reach the expression it names: %v, %q", ok, d.Declared(code))
+	}
+}

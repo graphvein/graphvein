@@ -31,6 +31,8 @@ type urlForm struct {
 	// is joined to: "httpx" (the client's merge), "replace" (urljoin with
 	// a rooted reference), or "" (string concatenation).
 	joinPath string
+	// bare marks an environment base sent with no path of the call's own.
+	bare     bool
 	withheld bool
 }
 
@@ -90,9 +92,9 @@ func merge(segs []seg) []seg {
 // classify reads one value of a URL argument without a client base.
 func classify(segs []seg, joined bool) urlForm {
 	segs = merge(segs)
-	// The secret parts of literal URL text (a userinfo, a token or
-	// high-entropy path piece) are masked before anything is read or
-	// stored: the masked text is all the pass keeps.
+	// Literal URL text loses its user information and secret query values
+	// before anything is read: neither decides a link. A path piece that is
+	// a token does, and is masked in the records (package secretmask).
 	for i := range segs {
 		if segs[i].hole == nil {
 			segs[i].lit = outbound.MaskURLText(segs[i].lit)
@@ -116,6 +118,9 @@ func classify(segs []seg, joined bool) urlForm {
 			if len(segs) == 1 {
 				u.path, u.known = "/", true
 			}
+			// Nothing but a query or fragment after the base is no path
+			// either.
+			u.bare = len(segs) == 1 || segs[1].hole == nil && strings.IndexAny(segs[1].lit, "?#") == 0
 			return u
 		}
 		if len(segs) == 1 && h.parameter != "" {

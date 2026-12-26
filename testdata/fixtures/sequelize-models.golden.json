@@ -3,7 +3,7 @@
     {
       "code": "ts_structure_unread",
       "file": "cli/models/index.js",
-      "message": "4 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=4)",
+      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -15,37 +15,9 @@
       "type": "diagnostic"
     },
     {
-      "code": "ts_structure_unread",
-      "file": "cli/models/legacy.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "cliclass/src/db.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "cliclass/src/models/album.js",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=2)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
       "code": "unresolved_calls",
       "file": "cliclass/src/models/album.js",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "cliclass/src/models/genre.js",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -59,7 +31,7 @@
     {
       "code": "ts_structure_unread",
       "file": "cliclass/src/models/index.js",
-      "message": "5 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=5)",
+      "message": "3 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=3)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -85,13 +57,6 @@
       "type": "diagnostic"
     },
     {
-      "code": "ts_structure_unread",
-      "file": "legacy/src/db.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
       "code": "unresolved_calls",
       "file": "pg/src/models/DataTypes.ts",
       "message": "5 calls could not be resolved without a type checker (external=1, unknown=4)",
@@ -113,20 +78,6 @@
       "type": "diagnostic"
     },
     {
-      "code": "ts_structure_unread",
-      "file": "pgassoc/src/db.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "pgassoc/src/models.js",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=2)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
       "code": "schema_model_migrations",
       "file": "pgconfig/package.json",
       "message": "pgconfig/package.json: sequelize-cli or umzug migrations folder (not read): pgconfig/migrations",
@@ -134,58 +85,9 @@
       "type": "diagnostic"
     },
     {
-      "code": "ts_structure_unread",
-      "file": "pgcycle/src/db.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "pgcycle/src/models.js",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=2)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "pgdefine/src/db.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "pgdefine/src/reaction.js",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=2)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "pgfail/src/db.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "pgfail/src/index.js",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=2)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
       "code": "schema_model_not_claimed",
       "file": "pgfail/src/late.js",
       "message": "pgfail/src/late.js:8: SQ-P1: pgfail/src/models.js:29 throws while the models load, and this definition is not proven to run before it (another module, whose load order is not read); the model is not claimed; the table list of model group models/sequelize/pgfail/src/db.js may be incomplete",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "pgfail/src/late.js",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -232,23 +134,9 @@
       "type": "diagnostic"
     },
     {
-      "code": "ts_structure_unread",
-      "file": "pgfail/src/models.js",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=2)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
       "code": "schema_model_not_proven",
       "file": "pghooks/src/added.js",
       "message": "pghooks/src/added.js:4: the options of Sequelize instance sequelize are not read (pghooks/src/added.js:6: sequelize.addHook(...) registers a hook (instance hooks such as beforeDefine may change every model's attributes and options; row D)); every option-derived fact of its models is unknown",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "pghooks/src/added.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -260,23 +148,9 @@
       "type": "diagnostic"
     },
     {
-      "code": "ts_structure_unread",
-      "file": "pghooks/src/method.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
       "code": "schema_model_not_proven",
       "file": "pghooks/src/option.js",
       "message": "pghooks/src/option.js:6: the options of Sequelize instance sequelize are not read (the options hold a hooks key: instance hooks (beforeDefine, afterDefine, ...) may change every model's attributes and options (row D)); every option-derived fact of its models is unknown",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "pghooks/src/option.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -288,37 +162,9 @@
       "type": "diagnostic"
     },
     {
-      "code": "ts_structure_unread",
-      "file": "pgrefuse/plugin/extra.js",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=2)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "pgrefuse/src/db.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
       "code": "schema_model_not_claimed",
       "file": "pgrefuse/src/models.js",
       "message": "pgrefuse/src/models.js:23: SQ-R2: belongsToMany(...) over \"club_links\": a self-association (Sequelize names its keys from `as` and pairs the calls over one through; not read); the join table is not claimed; the table list of model group models/sequelize/pgrefuse/src/db.js may be incomplete",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "pgrefuse/src/models.js",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=2)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "sqlite/models/index.js",
-      "message": "5 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=5)",
       "severity": "info",
       "type": "diagnostic"
     }
@@ -7073,6 +6919,215 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "cli/models/index.js",
+          "span": {
+            "end_column": 39,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:cli/models/index.js#cli%2Fmodels%2Findex.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cli/models/index.js",
+          "span": {
+            "end_column": 64,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:cli/models/index.js#cli%2Fmodels%2Findex.js",
+      "target": "file:cli/models/author.js#cli%2Fmodels%2Fauthor.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cli/models/index.js",
+          "span": {
+            "end_column": 60,
+            "end_line": 16,
+            "start_column": 0,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:cli/models/index.js#cli%2Fmodels%2Findex.js",
+      "target": "file:cli/models/book.js#cli%2Fmodels%2Fbook.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cli/models/legacy.js",
+          "span": {
+            "end_column": 39,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:cli/models/legacy.js#cli%2Fmodels%2Flegacy.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cliclass/src/db.js",
+          "span": {
+            "end_column": 43,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:cliclass/src/db.js#cliclass%2Fsrc%2Fdb.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cliclass/src/models/album.js",
+          "span": {
+            "end_column": 50,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:cliclass/src/models/album.js#cliclass%2Fsrc%2Fmodels%2Falbum.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cliclass/src/models/album.js",
+          "span": {
+            "end_column": 39,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:cliclass/src/models/album.js#cliclass%2Fsrc%2Fmodels%2Falbum.js",
+      "target": "file:cliclass/src/db.js#cliclass%2Fsrc%2Fdb.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cliclass/src/models/genre.js",
+          "span": {
+            "end_column": 50,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:cliclass/src/models/genre.js#cliclass%2Fsrc%2Fmodels%2Fgenre.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cliclass/src/models/genre.js",
+          "span": {
+            "end_column": 39,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:cliclass/src/models/genre.js#cliclass%2Fsrc%2Fmodels%2Fgenre.js",
+      "target": "file:cliclass/src/db.js#cliclass%2Fsrc%2Fdb.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cliclass/src/models/index.js",
+          "span": {
+            "end_column": 43,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:cliclass/src/models/index.js#cliclass%2Fsrc%2Fmodels%2Findex.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cliclass/src/models/index.js",
+          "span": {
+            "end_column": 39,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:cliclass/src/models/index.js#cliclass%2Fsrc%2Fmodels%2Findex.js",
+      "target": "file:cliclass/src/db.js#cliclass%2Fsrc%2Fdb.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "decorators/src/Tagged.ts",
           "span": {
             "end_column": 45,
@@ -7142,6 +7197,25 @@
       "kind": "imports",
       "provenance": "fact",
       "source": "file:decorators/src/db.ts#decorators%2Fsrc%2Fdb.ts",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "legacy/src/db.js",
+          "span": {
+            "end_column": 39,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:legacy/src/db.js#legacy%2Fsrc%2Fdb.js",
       "target": "external:.#npm%3Asequelize",
       "type": "edge"
     },
@@ -7814,6 +7888,63 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "pgassoc/src/db.js",
+          "span": {
+            "end_column": 43,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgassoc/src/db.js#pgassoc%2Fsrc%2Fdb.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgassoc/src/models.js",
+          "span": {
+            "end_column": 43,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgassoc/src/models.js#pgassoc%2Fsrc%2Fmodels.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgassoc/src/models.js",
+          "span": {
+            "end_column": 38,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgassoc/src/models.js#pgassoc%2Fsrc%2Fmodels.js",
+      "target": "file:pgassoc/src/db.js#pgassoc%2Fsrc%2Fdb.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "pgconfig/src/lib/sequelize.ts",
           "span": {
             "end_column": 28,
@@ -7998,6 +8129,500 @@
       "provenance": "fact",
       "source": "file:pgconfig/src/models/index.ts#pgconfig%2Fsrc%2Fmodels%2Findex.ts",
       "target": "file:pgconfig/src/models/Session.ts#pgconfig%2Fsrc%2Fmodels%2FSession.ts",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgcycle/src/db.js",
+          "span": {
+            "end_column": 43,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgcycle/src/db.js#pgcycle%2Fsrc%2Fdb.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgcycle/src/models.js",
+          "span": {
+            "end_column": 43,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgcycle/src/models.js#pgcycle%2Fsrc%2Fmodels.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgcycle/src/models.js",
+          "span": {
+            "end_column": 38,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgcycle/src/models.js#pgcycle%2Fsrc%2Fmodels.js",
+      "target": "file:pgcycle/src/db.js#pgcycle%2Fsrc%2Fdb.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgdefine/src/db.js",
+          "span": {
+            "end_column": 54,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgdefine/src/db.js#pgdefine%2Fsrc%2Fdb.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgdefine/src/reaction.js",
+          "span": {
+            "end_column": 43,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgdefine/src/reaction.js#pgdefine%2Fsrc%2Freaction.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgdefine/src/reaction.js",
+          "span": {
+            "end_column": 38,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgdefine/src/reaction.js#pgdefine%2Fsrc%2Freaction.js",
+      "target": "file:pgdefine/src/db.js#pgdefine%2Fsrc%2Fdb.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgfail/src/db.js",
+          "span": {
+            "end_column": 43,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgfail/src/db.js#pgfail%2Fsrc%2Fdb.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgfail/src/index.js",
+          "span": {
+            "end_column": 31,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgfail/src/index.js#pgfail%2Fsrc%2Findex.js",
+      "target": "file:pgfail/src/late.js#pgfail%2Fsrc%2Flate.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgfail/src/index.js",
+          "span": {
+            "end_column": 35,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgfail/src/index.js#pgfail%2Fsrc%2Findex.js",
+      "target": "file:pgfail/src/models.js#pgfail%2Fsrc%2Fmodels.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgfail/src/late.js",
+          "span": {
+            "end_column": 43,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgfail/src/late.js#pgfail%2Fsrc%2Flate.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgfail/src/late.js",
+          "span": {
+            "end_column": 38,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgfail/src/late.js#pgfail%2Fsrc%2Flate.js",
+      "target": "file:pgfail/src/db.js#pgfail%2Fsrc%2Fdb.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgfail/src/models.js",
+          "span": {
+            "end_column": 43,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgfail/src/models.js#pgfail%2Fsrc%2Fmodels.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgfail/src/models.js",
+          "span": {
+            "end_column": 38,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgfail/src/models.js#pgfail%2Fsrc%2Fmodels.js",
+      "target": "file:pgfail/src/db.js#pgfail%2Fsrc%2Fdb.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pghooks/src/added.js",
+          "span": {
+            "end_column": 54,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pghooks/src/added.js#pghooks%2Fsrc%2Fadded.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pghooks/src/method.js",
+          "span": {
+            "end_column": 54,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pghooks/src/method.js#pghooks%2Fsrc%2Fmethod.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pghooks/src/option.js",
+          "span": {
+            "end_column": 54,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pghooks/src/option.js#pghooks%2Fsrc%2Foption.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgrefuse/plugin/extra.js",
+          "span": {
+            "end_column": 43,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgrefuse/plugin/extra.js#pgrefuse%2Fplugin%2Fextra.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgrefuse/plugin/extra.js",
+          "span": {
+            "end_column": 43,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgrefuse/plugin/extra.js#pgrefuse%2Fplugin%2Fextra.js",
+      "target": "file:pgrefuse/src/db.js#pgrefuse%2Fsrc%2Fdb.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgrefuse/src/db.js",
+          "span": {
+            "end_column": 43,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgrefuse/src/db.js#pgrefuse%2Fsrc%2Fdb.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgrefuse/src/models.js",
+          "span": {
+            "end_column": 43,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgrefuse/src/models.js#pgrefuse%2Fsrc%2Fmodels.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pgrefuse/src/models.js",
+          "span": {
+            "end_column": 38,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:pgrefuse/src/models.js#pgrefuse%2Fsrc%2Fmodels.js",
+      "target": "file:pgrefuse/src/db.js#pgrefuse%2Fsrc%2Fdb.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "sqlite/models/index.js",
+          "span": {
+            "end_column": 39,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:sqlite/models/index.js#sqlite%2Fmodels%2Findex.js",
+      "target": "external:.#npm%3Asequelize",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "sqlite/models/index.js",
+          "span": {
+            "end_column": 36,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:sqlite/models/index.js#sqlite%2Fmodels%2Findex.js",
+      "target": "file:sqlite/models/area.js#sqlite%2Fmodels%2Farea.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "sqlite/models/index.js",
+          "span": {
+            "end_column": 42,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:sqlite/models/index.js#sqlite%2Fmodels%2Findex.js",
+      "target": "file:sqlite/models/counter.js#sqlite%2Fmodels%2Fcounter.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "sqlite/models/index.js",
+          "span": {
+            "end_column": 36,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:sqlite/models/index.js#sqlite%2Fmodels%2Findex.js",
+      "target": "file:sqlite/models/pair.js#sqlite%2Fmodels%2Fpair.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "sqlite/models/index.js",
+          "span": {
+            "end_column": 38,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:sqlite/models/index.js#sqlite%2Fmodels%2Findex.js",
+      "target": "file:sqlite/models/point.js#sqlite%2Fmodels%2Fpoint.js",
       "type": "edge"
     }
   ],

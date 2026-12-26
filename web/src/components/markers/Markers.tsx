@@ -51,13 +51,33 @@ function Tip({ content, children }: { content: ReactNode; children: ReactNode })
 }
 
 /** MarkerIcon is one row marker: the kind's icon with the hit's full text
- * as accessible name and tooltip. */
-export function MarkerIcon({ hit, active = false }: { hit: MarkerHit; active?: boolean }) {
+ * as accessible name and tooltip. focusable: the tooltip also opens from
+ * the keyboard, for a row that isn't itself a control (a list option or a
+ * button may not hold another focus stop). */
+export function MarkerIcon({ hit, active = false, focusable = false }: { hit: MarkerHit; active?: boolean; focusable?: boolean | undefined }) {
   const d = MARKERS[hit.kind];
   const text = hitText(hit);
+  const note = hit.note !== undefined && hit.note !== "" ? hit.note : null;
   return (
-    <Tip content={text}>
-      <span role="img" aria-label={text} className={cn(SLOT, active ? ACTIVE[d.tone] : cn(REST, HOT[d.tone]))} data-marker={hit.kind}>
+    <Tip
+      content={
+        note === null ? (
+          text
+        ) : (
+          <>
+            {text}
+            <span className="block opacity-70">{note}</span>
+          </>
+        )
+      }
+    >
+      <span
+        role="img"
+        aria-label={note === null ? text : `${text}\n${note}`}
+        tabIndex={focusable ? 0 : undefined}
+        className={cn(SLOT, active ? ACTIVE[d.tone] : cn(REST, HOT[d.tone]), focusable && "rounded-[4px] outline-none focus-visible:ring-2 focus-visible:ring-ring")}
+        data-marker={hit.kind}
+      >
         <d.Icon aria-hidden="true" className="size-3.5" strokeWidth={2} />
       </span>
     </Tip>

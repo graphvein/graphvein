@@ -59,6 +59,6 @@ func loadFixture(t *testing.T, dir string) (map[string]facts.Facts, map[string][
 // fixtureRoutes runs the Go route linker on a fixture's facts.
 func fixtureRoutes(t *testing.T, files map[string]facts.Facts, sources map[string][]byte) []contract.Node {
 	t.Helper()
-	nodes, _, _, _ := routes.LinkGoCounted(files, sources, 0)
+	nodes, _, _, _ := routes.LinkGoCounted(files, sources, nil, 0)
 	return nodes
 }

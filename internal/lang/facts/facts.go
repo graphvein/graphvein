@@ -62,19 +62,28 @@ type Call struct {
 	// unknown owner (row TSX-26): link time does not resolve it through the
 	// static member resolver of ADR 0026 either.
 	MemberWritten bool `json:",omitempty"`
+	// Callee is the number of a Go call's callee in GoFacts.Calls.Nodes, 0
+	// when it is not read.
+	Callee int `json:",omitempty"`
 }
 
 // Facts caches declarations and candidates rather than potentially stale links.
 type Facts struct {
-	Rust   *RustFacts   `json:",omitempty"`
-	Tauri  *TauriSyntax `json:",omitempty"`
-	Python *PythonFacts `json:",omitempty"`
+	Rust  *RustFacts   `json:",omitempty"`
+	Tauri *TauriSyntax `json:",omitempty"`
+	// AngularJS is the AngularJS 1.x payload (ADR 0113); absent when the
+	// file neither creates a module nor calls `$http`.
+	AngularJS *AngularJSSyntax `json:",omitempty"`
+	Python    *PythonFacts     `json:",omitempty"`
 	// Go is the Go model payload (ADR 0063): type shapes of every Go file and
 	// the GORM sites of gated files; absent for every other language.
 	Go *GoFacts `json:",omitempty"`
 	// BestEffort is the Java, C# and Dart payload (T021, ADR 0067);
 	// absent for every other language.
 	BestEffort *BestEffortFacts `json:",omitempty"`
+	// Java is the Spring MVC route payload (ADR 0118): annotated types and
+	// methods; present for every extracted Java file.
+	Java *JavaFacts `json:",omitempty"`
 	// TypeScript is the TypeScript/JavaScript structural payload (ADR
 	// 0070); absent when the file has nothing to report.
 	TypeScript    *TypeScriptFacts `json:",omitempty"`
@@ -95,10 +104,13 @@ type Facts struct {
 	// different body merely because declarations now have unique identities.
 	Repeated     map[string][]string
 	UnknownSites []UnknownSite
-	Nodes        []contract.Node
-	Edges        []contract.Edge
-	Imports      []Import
-	Calls        []Call
+	// EdgeAssumptions are what the file's inferred imports and calls edges
+	// rest on (link time; the file node's attribute of the same name).
+	EdgeAssumptions []EdgeAssumption `json:"-"`
+	Nodes           []contract.Node
+	Edges           []contract.Edge
+	Imports         []Import
+	Calls           []Call
 	// MemberWrittenNames are the property names a TypeScript/JavaScript
 	// file writes through receivers whose owner the call binding model
 	// does not know (row TSX-26), "*" when such a key is not static. Link
@@ -134,6 +146,107 @@ type TypeScriptFacts struct {
 	// Entry is the entry point syntax of T104 (TSEntry); absent when the
 	// file has none to keep.
 	Entry *TSEntry `json:",omitempty"`
+	// Requires are the CommonJS require sites of a JavaScript file (rows
+	// RQ-1..RQ-4 of docs/lang/typescript-structure.md): module-level
+	// `require("s")` calls whose evaluation the statement always reaches.
+	// Bindings maps a local name to "*" (the module value), or to the
+	// member of the module value it reads; a site that binds nothing has
+	// none. Link time resolves them as Node's CommonJS loader does
+	// (ModuleResolver.ResolveRequire), never as imports.
+	Requires []Import `json:",omitempty"`
+	// CommonJS is what the file's CommonJS exports name for the call
+	// binding (row RQ-5): absent when the exports are unread or name no
+	// function or require binding.
+	CommonJS *CJSBindings `json:",omitempty"`
+	// Aliases are the module-alias registrations of the file (rows
+	// MA-1..MA-3).
+	Aliases []AliasRegistration `json:",omitempty"`
+	// ExportWrites are the file's member writes on the exports object of a
+	// module it loads (row RQ-5).
+	ExportWrites []ExportWrite `json:",omitempty"`
+	// ExportLoads are the values of loaded modules the file's exports
+	// hold: Member is the exported member path ("" for the module value or
+	// the default export).
+	ExportLoads []ExportWrite `json:",omitempty"`
+}
+
+// EdgeAssumptionsAttribute is the file node attribute that holds
+// Facts.EdgeAssumptions.
+const EdgeAssumptionsAttribute = "edge_assumptions"
+
+// EdgeAssumption is one assumption of a file's inferred imports and calls
+// edges: its id, its text with the names filled in, and the start lines of
+// the sites that hold under it. Edges have no attributes of their own, so
+// the file node carries them (attribute edge_assumptions) and a reader
+// joins an edge to them by the lines of its evidence.
+type EdgeAssumption struct {
+	ID    string `json:"id"`
+	Text  string `json:"text"`
+	Lines []int  `json:"lines"`
+}
+
+// ExportWrite is one write, from another file, of a member of a module's
+// CommonJS exports: Module is the specifier, Object the member path of the
+// written object ("" for the module value), Member the written member
+// ("*": not known, any of them). A specifier ending in "*" stands for every
+// module whose path starts with the text before it, "?" for a load whose
+// specifier is not read.
+type ExportWrite struct {
+	Module string
+	Object string `json:",omitempty"`
+	Member string
+	Line   int
+}
+
+// CJSBindings maps the CommonJS exports of a file to what they hold, when
+// that is a function the file declares or a name a require site binds
+// (row RQ-5 of docs/lang/typescript-structure.md).
+type CJSBindings struct {
+	// Value is what `module.exports = x` holds (empty: no such binding;
+	// Object: the exports object, whose members are Members).
+	Value CJSRef `json:",omitempty"`
+	// Object marks a module value that is the exports object (members
+	// only).
+	Object bool `json:",omitempty"`
+	// Members holds the members of the exports object, or the members
+	// written onto a function module value (row CJ-E5).
+	Members map[string]CJSRef `json:",omitempty"`
+}
+
+// CJSRef is one value the exports hold: a declaration of the file by
+// qualified name, or a require site's binding (Require is the index in
+// Requires plus one, Export the binding's "*" or member).
+type CJSRef struct {
+	Q       string `json:",omitempty"`
+	Require int    `json:",omitempty"`
+	Export  string `json:",omitempty"`
+}
+
+// Empty reports a reference to nothing.
+func (r CJSRef) Empty() bool { return r.Q == "" && r.Require == 0 }
+
+// AliasRegistration is one registration of the module-alias package
+// (rows MA-1..MA-3): Line is its statement's first line; Default marks the
+// form without a base (`require("module-alias/register")`,
+// `require("module-alias")()`); Base is the base directory relative to the
+// repository root; Entry marks a registration statement whose base is not
+// read; Unread marks any other use of the package, which leaves the
+// aliases of the file's package unread.
+type AliasRegistration struct {
+	Line    int    `json:",omitempty"`
+	Default bool   `json:",omitempty"`
+	Base    string `json:",omitempty"`
+	Unread  bool   `json:",omitempty"`
+	// Entry marks a registration statement whose base the syntax does
+	// not fix: the table of its process is unknown, but it adds nothing
+	// to the processes other registrations start.
+	Entry bool `json:",omitempty"`
+	// Adds is the alias key of an unread `addAlias("key", B)` whose
+	// arguments are read all the same: B is Base, or the folder of the
+	// package Package (`path.dirname(require.resolve("p/package.json"))`).
+	// It serves only to compare the registrations of two package scopes.
+	Adds    string `json:",omitempty"`
+	Package string `json:",omitempty"`
 }
 
 // BridgeSyntax keeps the per-file sites the bridge rows read. Nothing in it

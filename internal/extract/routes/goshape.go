@@ -195,6 +195,7 @@ func (l *goLinker) safeShape(reg *goRegistration, handler string) (out map[strin
 	if s == nil {
 		return nil, nil
 	}
+	l.addMiddleware(reg, s)
 	l.goSecurity(reg, s)
 	attr, err := routeshape.ToAttribute(s)
 	if err != nil {
@@ -226,24 +227,7 @@ func (l *goLinker) routeShape(reg *goRegistration, handler string) *routeshape.S
 	if ref == nil {
 		return nil
 	}
-	env := goEnv{Carriers: map[string]string{}}
-	for _, p := range ref.fn.Params {
-		if p.Carrier != "" && p.Name != "" && p.Name != "_" {
-			env.Carriers[p.Name] = p.Carrier
-		}
-	}
-	if len(env.Carriers) == 0 {
-		return nil
-	}
-	col := newGoShapeCollector(l, reg)
-	r := &goShapeResolver{l: l, col: col, refs: map[string]*goShapeRef{}}
-	start := routeshape.Step{File: ref.file, Line: ref.fn.Line, Function: ref.name}
-	r.refs[goStepKey(start)] = ref
-	res, err := routeshape.Follow(context.Background(), routeshape.Frame{Function: start, Value: env.encode()}, l.shapeDepth, r)
-	if err != nil {
-		return nil
-	}
-	return col.build(res)
+	return l.shapeOf(reg, ref)
 }
 
 func goStepKey(s routeshape.Step) string { return goShapeKey(s.File, s.Line, s.Function) }
@@ -1593,6 +1577,10 @@ func (c *goShapeCollector) patternParams() map[string]bool {
 
 // goBaseReason is the reason of every read section (row SH-G37).
 const goBaseReason = "read from the handler and the calls followed from it; middleware is not read"
+
+// goMiddlewareReason replaces it on a route some of whose middleware was
+// read (row SH-G39).
+const goMiddlewareReason = "read from the handler, the calls followed from it and the middleware named; other middleware is not read"
 
 // build assembles the shape (rows SH-G37, SH-G38).
 func (c *goShapeCollector) build(res routeshape.Result) *routeshape.Shape {

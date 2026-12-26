@@ -35,3 +35,12 @@ func GoRangeSwitchAudit() [][2]string {
 	}
 	return out
 }
+
+// UnreadRegistrations runs row EF-19 on one held and one unread
+// registration.
+func UnreadRegistrations(nodes []contract.Node, file string, held, unread contract.Span) []contract.Diagnostic {
+	return registrationSet{regs: []registration{{file: file, transport: regCommand, library: "cobra", span: held}, {file: file, transport: regCommand, library: "cobra", span: unread}}}.unread(nodes, nil)
+}
+
+// SetGoStepHook installs the Go pass's step hook (nil removes it).
+func SetGoStepHook(f func()) { goStepHook = f }

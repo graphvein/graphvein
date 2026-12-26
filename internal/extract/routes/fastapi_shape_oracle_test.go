@@ -66,10 +66,10 @@ func TestFastAPIShapeOracle(t *testing.T) {
 	compared := map[string]bool{}
 	paths, _ := oracle.OpenAPI["paths"].(map[string]any)
 	for _, n := range nodes {
-		if n.Kind != "route" || n.Attributes[routeshape.AttributeKey] == nil {
+		if n.Kind != "route" || storedShape(n) == nil {
 			continue
 		}
-		shape, err := routeshape.FromAttribute(n.Attributes[routeshape.AttributeKey])
+		shape, err := routeshape.FromAttribute(storedShape(n))
 		if err != nil {
 			t.Fatalf("%s: %v", n.Identity, err)
 		}

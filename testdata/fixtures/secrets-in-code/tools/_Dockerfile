@@ -1,0 +1,11 @@
+FROM node:22 AS build
+ENV STAGE_BASE=https://svc:{{P:tools-stage}}@api.example.net
+FROM build
+ARG LOOKUP_KEY={{P:tools-arg}}
+ENV SHOP_API=http://svc:{{P:tools-env}}@orders:8000/v1?token={{P:tools-env-query}} GREETING={{P:tools-env-word}}
+ENV HOOK_URL=https://hooks.example.net/in/{{R:tools-env-path}} LOOKUP_KEY=$LOOKUP_KEY
+ENV SHORT_URL=https://hooks.example.net/in/{{S:tools-env-short}}/run
+ENV SHOP_HOST={{P:tools-env-host}}
+ENV SHOP_PASSWORD {{P:tools-env-password}}
+COPY . .
+CMD ["node", "src/tool.ts"]

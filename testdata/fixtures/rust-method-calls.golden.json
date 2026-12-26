@@ -85,9 +85,23 @@
       "type": "diagnostic"
     },
     {
+      "code": "entry_registrations_unread",
+      "file": "app13/src/cli.rs",
+      "message": "3 commands registered with clap in this file are not read: Graphvein could not read their names or the program they belong to",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "app13/src/refused.rs",
       "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "entry_registrations_unread",
+      "file": "app14/src/lib.rs",
+      "message": "1 command registered with clap in this file is not read: Graphvein could not read its name or the program it belongs to",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -99,9 +113,30 @@
       "type": "diagnostic"
     },
     {
+      "code": "entry_registrations_unread",
+      "file": "app15/src/control.rs",
+      "message": "1 command registered with clap in this file is not read: Graphvein could not read its name or the program it belongs to",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "entry_registrations_unread",
+      "file": "app15/src/modattr.rs",
+      "message": "1 command registered with clap in this file is not read: Graphvein could not read its name or the program it belongs to",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "app15/src/user.rs",
       "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "entry_registrations_unread",
+      "file": "app16/src/f2_clap.rs",
+      "message": "1 command registered with clap in this file is not read: Graphvein could not read its name or the program it belongs to",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -116,6 +151,13 @@
       "code": "unresolved_calls",
       "file": "app16/src/f2_serde.rs",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "entry_registrations_unread",
+      "file": "app16/src/g1_direct.rs",
+      "message": "1 command registered with clap in this file is not read: Graphvein could not read its name or the program it belongs to",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -148,6 +190,20 @@
       "type": "diagnostic"
     },
     {
+      "code": "entry_registrations_unread",
+      "file": "app17/src/a.rs",
+      "message": "1 command registered with clap in this file is not read: Graphvein could not read its name or the program it belongs to",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "entry_registrations_unread",
+      "file": "app18/src/bare.rs",
+      "message": "1 command registered with clap in this file is not read: Graphvein could not read its name or the program it belongs to",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "app18/src/bare.rs",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
@@ -162,6 +218,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "entry_registrations_unread",
+      "file": "app19/src/c1.rs",
+      "message": "1 command registered with clap in this file is not read: Graphvein could not read its name or the program it belongs to",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "app19/src/c1.rs",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
@@ -172,6 +235,13 @@
       "code": "unresolved_calls",
       "file": "app19/src/c2.rs",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "entry_registrations_unread",
+      "file": "app19/src/c3.rs",
+      "message": "1 command registered with clap in this file is not read: Graphvein could not read its name or the program it belongs to",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -214,6 +284,13 @@
       "code": "unresolved_calls",
       "file": "app19/src/c8.rs",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "entry_registrations_unread",
+      "file": "app19/src/c9.rs",
+      "message": "1 command registered with clap in this file is not read: Graphvein could not read its name or the program it belongs to",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -550,6 +627,13 @@
       "code": "unresolved_calls",
       "file": "app23/src/np.rs",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "app24/src/lib.rs",
+      "message": "9 calls could not be resolved without a type checker (external=0, unknown=9)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -2304,6 +2388,82 @@
       "provenance": "fact",
       "source": "function:app22/src/p16.rs#kept",
       "target": "function:app22/src/p16.rs#f",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 13,
+            "end_line": 98,
+            "start_column": 8,
+            "start_line": 98
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:app24/src/lib.rs#right_else",
+      "target": "function:app24/src/lib.rs#run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 21,
+            "end_line": 108,
+            "start_column": 16,
+            "start_line": 108
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:app24/src/lib.rs#right_other_arm",
+      "target": "function:app24/src/lib.rs#run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 12,
+            "end_line": 113,
+            "start_column": 4,
+            "start_line": 113
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:app24/src/lib.rs#right_path",
+      "target": "method:app24/src/lib.rs#A.new",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 20,
+            "end_line": 86,
+            "start_column": 15,
+            "start_line": 86
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:app24/src/lib.rs#right_value",
+      "target": "function:app24/src/lib.rs#run",
       "type": "edge"
     },
     {
@@ -14527,6 +14687,386 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 58,
+            "start_column": 0,
+            "start_line": 53
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "function:app24/src/lib.rs#arm",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 64,
+            "start_column": 0,
+            "start_line": 60
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "function:app24/src/lib.rs#field",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 42,
+            "start_column": 0,
+            "start_line": 36
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "function:app24/src/lib.rs#if_let",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 71,
+            "start_column": 0,
+            "start_line": 66
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "function:app24/src/lib.rs#inner_parameter",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 100,
+            "start_column": 0,
+            "start_line": 93
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "function:app24/src/lib.rs#right_else",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 110,
+            "start_column": 0,
+            "start_line": 102
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "function:app24/src/lib.rs#right_other_arm",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 114,
+            "start_column": 0,
+            "start_line": 112
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "function:app24/src/lib.rs#right_path",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 91,
+            "start_column": 0,
+            "start_line": 85
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "function:app24/src/lib.rs#right_value",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "function:app24/src/lib.rs#run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "function:app24/src/lib.rs#two",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 75,
+            "start_column": 0,
+            "start_line": 73
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "function:app24/src/lib.rs#type_parameter",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 51,
+            "start_column": 0,
+            "start_line": 44
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "function:app24/src/lib.rs#while_let",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 5,
+            "end_line": 17,
+            "start_column": 4,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "method:app24/src/lib.rs#A.new",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 5,
+            "end_line": 82,
+            "start_column": 4,
+            "start_line": 80
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "method:app24/src/lib.rs#G.impl_parameter",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 5,
+            "end_line": 27,
+            "start_column": 4,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "method:app24/src/lib.rs#u8.new%40Make",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 13,
+            "end_line": 12,
+            "start_column": 0,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "struct:app24/src/lib.rs#A",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 23,
+            "end_line": 77,
+            "start_column": 0,
+            "start_line": 77
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "struct:app24/src/lib.rs#G",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 34,
+            "start_column": 0,
+            "start_line": 32
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "struct:app24/src/lib.rs#S",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 1,
+            "end_line": 22,
+            "start_column": 0,
+            "start_line": 20
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "trait:app24/src/lib.rs#Make",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 21,
+            "end_line": 30,
+            "start_column": 0,
+            "start_line": 30
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "target": "type_alias:app24/src/lib.rs#F",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "app3/src/lib.rs",
           "span": {
             "end_column": 1,
@@ -18080,6 +18620,25 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 5,
+            "end_line": 69,
+            "start_column": 4,
+            "start_line": 67
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:app24/src/lib.rs#inner_parameter",
+      "target": "function:app24/src/lib.rs#inner_parameter.inner",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "app/src/review.rs",
           "span": {
             "end_column": 22,
@@ -18815,6 +19374,25 @@
       "provenance": "fact",
       "source": "trait:app22/src/k3m.rs#TrK3m",
       "target": "method:app22/src/k3m.rs#TrK3m.k3x",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app24/src/lib.rs",
+          "span": {
+            "end_column": 20,
+            "end_line": 21,
+            "start_column": 4,
+            "start_line": 21
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "trait:app24/src/lib.rs#Make",
+      "target": "method:app24/src/lib.rs#Make.new",
       "type": "edge"
     },
     {
@@ -23754,7 +24332,7 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
-      "content_hash": "sha256:ff304b18e69fbd3b4cbef7dc14857480cf45b8230096efa4ede7d7f5bb950f42",
+      "content_hash": "sha256:f00557c9402fdbe93f3ca9884114f96fb3474603cc52b0db8c2eed14b8e2f3da",
       "file": "Cargo.toml",
       "identity": "file:Cargo.toml#Cargo.toml",
       "kind": "file",
@@ -23776,7 +24354,7 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
-      "content_hash": "sha256:9742d7be1f2d44106eaf5469e1e60a2abce8da585c7751ac8a243e976647fcef",
+      "content_hash": "sha256:dad49d97c2037dda06004ade0f6393ac444a8497921d136c197f21c8629d3b7a",
       "file": "README.md",
       "identity": "file:README.md#README.md",
       "kind": "file",
@@ -23785,7 +24363,7 @@
       "qualified_name": "README.md",
       "span": {
         "end_column": 0,
-        "end_line": 238,
+        "end_line": 244,
         "start_column": 0,
         "start_line": 1
       },
@@ -28313,6 +28891,141 @@
       "span": {
         "end_column": 0,
         "end_line": 17,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:7668c7674c43c64c2c9ba7445589c21c5d32da56653bfccc31fd56c83748fed3",
+      "file": "app24/Cargo.toml",
+      "identity": "file:app24/Cargo.toml#app24%2FCargo.toml",
+      "kind": "file",
+      "level": 3,
+      "name": "Cargo.toml",
+      "qualified_name": "app24/Cargo.toml",
+      "span": {
+        "end_column": 0,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 9,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:app24/src/lib.rs#if_let",
+            "name": "run",
+            "span": {
+              "end_column": 13,
+              "end_line": 38,
+              "start_column": 8,
+              "start_line": 38
+            }
+          },
+          {
+            "caller": "function:app24/src/lib.rs#while_let",
+            "name": "run",
+            "span": {
+              "end_column": 17,
+              "end_line": 47,
+              "start_column": 12,
+              "start_line": 47
+            }
+          },
+          {
+            "caller": "function:app24/src/lib.rs#arm",
+            "name": "run",
+            "span": {
+              "end_column": 26,
+              "end_line": 55,
+              "start_column": 21,
+              "start_line": 55
+            }
+          },
+          {
+            "caller": "function:app24/src/lib.rs#arm",
+            "name": "run",
+            "span": {
+              "end_column": 40,
+              "end_line": 55,
+              "start_column": 35,
+              "start_line": 55
+            }
+          },
+          {
+            "caller": "function:app24/src/lib.rs#field",
+            "name": "run",
+            "span": {
+              "end_column": 26,
+              "end_line": 62,
+              "start_column": 21,
+              "start_line": 62
+            }
+          },
+          {
+            "caller": "function:app24/src/lib.rs#inner_parameter",
+            "name": "run",
+            "span": {
+              "end_column": 13,
+              "end_line": 68,
+              "start_column": 8,
+              "start_line": 68
+            }
+          },
+          {
+            "caller": "function:app24/src/lib.rs#inner_parameter",
+            "name": "inner",
+            "span": {
+              "end_column": 14,
+              "end_line": 70,
+              "start_column": 4,
+              "start_line": 70
+            }
+          },
+          {
+            "caller": "function:app24/src/lib.rs#type_parameter",
+            "name": "new",
+            "span": {
+              "end_column": 12,
+              "end_line": 74,
+              "start_column": 4,
+              "start_line": 74
+            }
+          },
+          {
+            "caller": "method:app24/src/lib.rs#G.impl_parameter",
+            "name": "new",
+            "span": {
+              "end_column": 16,
+              "end_line": 81,
+              "start_column": 8,
+              "start_line": 81
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:336282c3ae95e2179de0c702327feefe66f2d9c239dc705e85dcd6d0460ba0d8",
+      "file": "app24/src/lib.rs",
+      "identity": "file:app24/src/lib.rs#app24%2Fsrc%2Flib.rs",
+      "kind": "file",
+      "level": 3,
+      "name": "lib.rs",
+      "qualified_name": "app24/src/lib.rs",
+      "span": {
+        "end_column": 0,
+        "end_line": 115,
         "start_column": 0,
         "start_line": 1
       },
@@ -36875,6 +37588,254 @@
       "attributes": {
         "module": ""
       },
+      "content_hash": "sha256:67b33d1439a73937c4bf98c6e955761fe4713bb0333b0e5ff809058d55d365db",
+      "file": "app24/src/lib.rs",
+      "identity": "function:app24/src/lib.rs#arm",
+      "kind": "function",
+      "level": 4,
+      "name": "arm",
+      "qualified_name": "arm",
+      "span": {
+        "end_column": 1,
+        "end_line": 58,
+        "start_column": 0,
+        "start_line": 53
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:aeabe111e88c98695d7f8602f34c51276d7ba255fe68b17655f9dfc0a971d9d8",
+      "file": "app24/src/lib.rs",
+      "identity": "function:app24/src/lib.rs#field",
+      "kind": "function",
+      "level": 4,
+      "name": "field",
+      "qualified_name": "field",
+      "span": {
+        "end_column": 1,
+        "end_line": 64,
+        "start_column": 0,
+        "start_line": 60
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:fc68ba6bf32b73e637db6555f7b4cfc6caeabca8fecc839e313c35e0d34a30b2",
+      "file": "app24/src/lib.rs",
+      "identity": "function:app24/src/lib.rs#if_let",
+      "kind": "function",
+      "level": 4,
+      "name": "if_let",
+      "qualified_name": "if_let",
+      "span": {
+        "end_column": 1,
+        "end_line": 42,
+        "start_column": 0,
+        "start_line": 36
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:df98606ff171e1e2408b5343e58a7bab67f40ef7ba623ea030dd14faee9e69c6",
+      "file": "app24/src/lib.rs",
+      "identity": "function:app24/src/lib.rs#inner_parameter",
+      "kind": "function",
+      "level": 4,
+      "name": "inner_parameter",
+      "qualified_name": "inner_parameter",
+      "span": {
+        "end_column": 1,
+        "end_line": 71,
+        "start_column": 0,
+        "start_line": 66
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "local": true,
+        "module": ""
+      },
+      "content_hash": "sha256:3cb5871df7ac383471ab21121dee3e37275b69e73564236c5963d30e20aa0e85",
+      "file": "app24/src/lib.rs",
+      "identity": "function:app24/src/lib.rs#inner_parameter.inner",
+      "kind": "function",
+      "level": 4,
+      "name": "inner",
+      "qualified_name": "inner_parameter.inner",
+      "span": {
+        "end_column": 5,
+        "end_line": 69,
+        "start_column": 4,
+        "start_line": 67
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:bbb460d0f54446410fd009238c55f10d9a8bec81c63552555f4d286849a86cc8",
+      "file": "app24/src/lib.rs",
+      "identity": "function:app24/src/lib.rs#right_else",
+      "kind": "function",
+      "level": 4,
+      "name": "right_else",
+      "qualified_name": "right_else",
+      "span": {
+        "end_column": 1,
+        "end_line": 100,
+        "start_column": 0,
+        "start_line": 93
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:9ff60472d84295b3f64d860cdf3b7e7fd4a240cb2c6626f3e5b5221e8388963b",
+      "file": "app24/src/lib.rs",
+      "identity": "function:app24/src/lib.rs#right_other_arm",
+      "kind": "function",
+      "level": 4,
+      "name": "right_other_arm",
+      "qualified_name": "right_other_arm",
+      "span": {
+        "end_column": 1,
+        "end_line": 110,
+        "start_column": 0,
+        "start_line": 102
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:4f97911c6d5a749af15f00565eb838c95e80a5524bbe78bcb231d43e692bb627",
+      "file": "app24/src/lib.rs",
+      "identity": "function:app24/src/lib.rs#right_path",
+      "kind": "function",
+      "level": 4,
+      "name": "right_path",
+      "qualified_name": "right_path",
+      "span": {
+        "end_column": 1,
+        "end_line": 114,
+        "start_column": 0,
+        "start_line": 112
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:a63ffd1155fd067b63cb2169a30615c72be03327fc6b8039c3f0c61bac636755",
+      "file": "app24/src/lib.rs",
+      "identity": "function:app24/src/lib.rs#right_value",
+      "kind": "function",
+      "level": 4,
+      "name": "right_value",
+      "qualified_name": "right_value",
+      "span": {
+        "end_column": 1,
+        "end_line": 91,
+        "start_column": 0,
+        "start_line": 85
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:0bf9381db638c64466e038757d5cbe30d6446eb9930253d493a64dcfad8bd31d",
+      "file": "app24/src/lib.rs",
+      "identity": "function:app24/src/lib.rs#run",
+      "kind": "function",
+      "level": 4,
+      "name": "run",
+      "qualified_name": "run",
+      "span": {
+        "end_column": 1,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:c549e7d38c57b2b68a2ad41697c279fdf41f4c1d7ca7f8edb2f53e195c682a2f",
+      "file": "app24/src/lib.rs",
+      "identity": "function:app24/src/lib.rs#two",
+      "kind": "function",
+      "level": 4,
+      "name": "two",
+      "qualified_name": "two",
+      "span": {
+        "end_column": 1,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:6b0d466d6cb2564766f01519bdea062528d5d7e3691757476dfc78cbcca0828b",
+      "file": "app24/src/lib.rs",
+      "identity": "function:app24/src/lib.rs#type_parameter",
+      "kind": "function",
+      "level": 4,
+      "name": "type_parameter",
+      "qualified_name": "type_parameter",
+      "span": {
+        "end_column": 1,
+        "end_line": 75,
+        "start_column": 0,
+        "start_line": 73
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:fca589a2e9d13df5583be8c5a4e0f4cda224ca4dbf20a33eab110d9f40f2810a",
+      "file": "app24/src/lib.rs",
+      "identity": "function:app24/src/lib.rs#while_let",
+      "kind": "function",
+      "level": 4,
+      "name": "while_let",
+      "qualified_name": "while_let",
+      "span": {
+        "end_column": 1,
+        "end_line": 51,
+        "start_column": 0,
+        "start_line": 44
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
       "content_hash": "sha256:384bb505555da94d8a0c57fd27d49a76cdc4ca986bbc9303a243296579b21fcb",
       "file": "app3/src/lib.rs",
       "identity": "function:app3/src/lib.rs#autoref",
@@ -43589,6 +44550,94 @@
     {
       "attributes": {
         "module": "",
+        "receiver": "A",
+        "receiver_path": "A",
+        "trait": ""
+      },
+      "content_hash": "sha256:e82ef55f7c27369670116c089a82b1c5944bfc01324373d45aa751d907644e21",
+      "file": "app24/src/lib.rs",
+      "identity": "method:app24/src/lib.rs#A.new",
+      "kind": "method",
+      "level": 4,
+      "name": "new",
+      "qualified_name": "A.new",
+      "span": {
+        "end_column": 5,
+        "end_line": 17,
+        "start_column": 4,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": "",
+        "receiver": "G",
+        "receiver_path": "G",
+        "trait": ""
+      },
+      "content_hash": "sha256:707be833237de3d8c41d2660cd4eff9dc7d79cc128b2af5985eb69f9d6d7cf9d",
+      "file": "app24/src/lib.rs",
+      "identity": "method:app24/src/lib.rs#G.impl_parameter",
+      "kind": "method",
+      "level": 4,
+      "name": "impl_parameter",
+      "qualified_name": "G.impl_parameter",
+      "span": {
+        "end_column": 5,
+        "end_line": 82,
+        "start_column": 4,
+        "start_line": 80
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": "",
+        "receiver": "Make",
+        "receiver_path": "Make",
+        "trait": ""
+      },
+      "content_hash": "sha256:de27fdddc7c4004953be5432953cc24bd8458b246b145fae3693f8706a7e2702",
+      "file": "app24/src/lib.rs",
+      "identity": "method:app24/src/lib.rs#Make.new",
+      "kind": "method",
+      "level": 4,
+      "name": "new",
+      "qualified_name": "Make.new",
+      "span": {
+        "end_column": 20,
+        "end_line": 21,
+        "start_column": 4,
+        "start_line": 21
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": "",
+        "receiver": "u8",
+        "receiver_path": "u8",
+        "trait": "Make"
+      },
+      "content_hash": "sha256:9d865b64c2f4220a5cd2974289e7a666a5f40374b74a8a5db635c3d2ccb0ba3c",
+      "file": "app24/src/lib.rs",
+      "identity": "method:app24/src/lib.rs#u8.new%40Make",
+      "kind": "method",
+      "level": 4,
+      "name": "new",
+      "qualified_name": "u8.new@Make",
+      "span": {
+        "end_column": 5,
+        "end_line": 27,
+        "start_column": 4,
+        "start_line": 25
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": "",
         "receiver": "L",
         "receiver_path": "L",
         "trait": ""
@@ -45118,6 +46167,31 @@
       "span": {
         "end_column": 0,
         "end_line": 8,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "autobins": true,
+        "bins": [],
+        "dependencies": [],
+        "directory": "app24",
+        "ecosystem": "cargo",
+        "lib": false,
+        "name": "app24"
+      },
+      "content_hash": "sha256:7668c7674c43c64c2c9ba7445589c21c5d32da56653bfccc31fd56c83748fed3",
+      "file": "app24/Cargo.toml",
+      "identity": "package:app24/Cargo.toml#app24",
+      "kind": "package",
+      "level": 2,
+      "name": "app24",
+      "qualified_name": "app24",
+      "span": {
+        "end_column": 0,
+        "end_line": 5,
         "start_column": 0,
         "start_line": 1
       },
@@ -49592,6 +50666,63 @@
       "attributes": {
         "module": ""
       },
+      "content_hash": "sha256:29124c31393737708604d695f0300b693d832bc25a2fe272ec8e6ac9c9cc24b4",
+      "file": "app24/src/lib.rs",
+      "identity": "struct:app24/src/lib.rs#A",
+      "kind": "struct",
+      "level": 4,
+      "name": "A",
+      "qualified_name": "A",
+      "span": {
+        "end_column": 13,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:19e43697b7109e314e3ce11df24e3c1005141d58d22c0c35d5d9e3ea7ca357a8",
+      "file": "app24/src/lib.rs",
+      "identity": "struct:app24/src/lib.rs#G",
+      "kind": "struct",
+      "level": 4,
+      "name": "G",
+      "qualified_name": "G",
+      "span": {
+        "end_column": 23,
+        "end_line": 77,
+        "start_column": 0,
+        "start_line": 77
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:db2435737e787a1098bc68ea61be1aaa67d52c66eaaf8cd8d7daccfaeeb56602",
+      "file": "app24/src/lib.rs",
+      "identity": "struct:app24/src/lib.rs#S",
+      "kind": "struct",
+      "level": 4,
+      "name": "S",
+      "qualified_name": "S",
+      "span": {
+        "end_column": 1,
+        "end_line": 34,
+        "start_column": 0,
+        "start_line": 32
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
       "content_hash": "sha256:a2e854eec2d9f44aca550cffcc10f0bd435d3430edad7312fe00bcf97e37c399",
       "file": "app3/src/lib.rs",
       "identity": "struct:app3/src/lib.rs#L",
@@ -51283,6 +52414,25 @@
       "attributes": {
         "module": ""
       },
+      "content_hash": "sha256:5eed722f71c0abb450d4e1eb2ddfa3dca693e538377bba74a4981196c3412d3d",
+      "file": "app24/src/lib.rs",
+      "identity": "trait:app24/src/lib.rs#Make",
+      "kind": "trait",
+      "level": 4,
+      "name": "Make",
+      "qualified_name": "Make",
+      "span": {
+        "end_column": 1,
+        "end_line": 22,
+        "start_column": 0,
+        "start_line": 20
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
       "content_hash": "sha256:7c8d978de61436c5c777e06e3eadf7529fd232e99def7cb0470ac582fe545cf0",
       "file": "app3/src/lib.rs",
       "identity": "trait:app3/src/lib.rs#Tk",
@@ -51377,6 +52527,25 @@
         "end_line": 16,
         "start_column": 4,
         "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "module": ""
+      },
+      "content_hash": "sha256:cbdee7a60487f1808916fc5b2d907e2fb0aceeced3b1db6001bf912f72942bc4",
+      "file": "app24/src/lib.rs",
+      "identity": "type_alias:app24/src/lib.rs#F",
+      "kind": "type_alias",
+      "level": 4,
+      "name": "F",
+      "qualified_name": "F",
+      "span": {
+        "end_column": 21,
+        "end_line": 30,
+        "start_column": 0,
+        "start_line": 30
       },
       "type": "node"
     }

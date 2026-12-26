@@ -87,7 +87,7 @@ group middleware, `Match` and `Any`.
 
 ## Revision 2 (T126, routers held in struct fields)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 Large Go applications keep their routers in struct fields: mattermost
 writes `api.BaseRoutes.Users = api.BaseRoutes.APIRoot.PathPrefix("/users").Subrouter()`
@@ -166,7 +166,7 @@ registered in another.
 
 ## Revision 3 (T126 review 2: field writes, `go` and `defer`)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 The second T126 review showed wrong paths through field routers and
 GM-C2's call order.
@@ -194,3 +194,87 @@ GM-C2's call order.
 - **Field values per run (finding V6).** A router GR-F1 reads leaves its
   writer's run; ADR 0076 Revision 4's one-router-per-run condition
   applies to it.
+
+## Revision 4 (T126: owners of field stores, empty paths, unread prefixes)
+
+**Status:** Proposed
+
+Revision 3 counted every store into a field *name* of the module, so a
+field called `Users` or `Channel` was read nowhere in a program with a
+model struct of the same field name. The count is now by owner.
+
+- **Owners (rows GR-F1, RN-owners; Go payload version 29).** The payload
+  records the owner type the file's own syntax states for a store: a
+  declared type, a composite literal (elided elements by their enclosing
+  type), a conversion, and the fields and elements read from it. The link
+  pass resolves that type through imports and struct declarations. A store
+  counts for a field unless its owner is proven to be another struct type
+  or a type outside the repository, the struct lacks a name selected on
+  the same variable, the store's package cannot name the struct (it
+  neither is nor imports its package), or the store is in a `_test.go`
+  file and the read is not. A store of a literal that cannot be a router
+  is not recorded.
+- **What still counts for every struct.** Promoted fields, aliases, type
+  parameters, type switch variables, local types, values of unstated type
+  without a contradicting name, `FieldByName`, and an owner type with the
+  same field names in the same order (its pointers convert to the
+  field's struct).
+- **Empty paths (row GM-R3).** `Handle("", h)` on a subrouter serves
+  exactly the joined prefix. On a root router, or below a prefix that is
+  empty or ends in `/`, it claims nothing: mux matches it only under
+  `StrictSlash`, with a redirect, and then it still comes before later
+  routes there. Checked against mux v1.7.3 and v1.8.1 with `StrictSlash`,
+  `UseEncodedPath` and `SkipClean`. GM-C2's order applies.
+- **Unread prefixes (row UP-1).** The routes below
+  `PathPrefix(p).Subrouter()` with `p` no constant get an unknown-prefix
+  entry whose hop names the `PathPrefix(p)` call. No full path is claimed.
+
+Refusals added by T126 review 3:
+
+- **Names a struct lacks.** The rule needs that no struct type of the
+  repository embeds the struct (a promoted store selects names of the
+  wrapper), and it counts the methods of its aliases, of types defined by it
+  and of structs with the same fields as its own. The payload lists each
+  file's embedded types (row RN-embeds).
+- **Whole-struct stores.** `*x = v` and a positional composite literal store
+  into every field of their type (row RN-stores, field name `*`). A store
+  through a field, `*y.f = v` with `y` of no resolved type, counts when some
+  struct type of the repository, a local or anonymous one included (row
+  RN-inner), has a field `f` of the struct's type. A store through a type
+  parameter counts for a struct when some package of the repository reaches
+  both the generic code and the struct's package.
+- **Files without imports.** A registration on a router field passes the
+  gate whatever the file imports (row RG-field).
+- **Not-found handlers.** They answer every path starting with the
+  subrouter's prefix as a string, whether or not the subrouter has routes.
+- **Order below an unread prefix.** GM-C2 applies there too, for each owner
+  of a router field.
+
+Stores that count, stated generally (T126 review 4; Go payload version 30):
+
+- **Where a type can be written.** A store whose owner has no stated type
+  counts for a struct when the store's package reaches a package that
+  writes a type the struct converts to, and some package reaches both.
+  Local and anonymous struct types with the same field names in the same
+  order are such types (row RN-twins). An import path stands for every
+  directory a module line or a `replace` gives it.
+- **Generic code.** Its types are written where it is used. A store to `*x`
+  counts there whenever `x` has no stated type and one package reaches
+  both packages.
+- **Fields of other modules' types.** A store to `*y.f` counts when no
+  struct type of the repository declares `f`, or when a file gives a type
+  of another module a type argument of the struct's kind (row RN-args), or
+  when `y` comes from a call of another module's function, whose type
+  arguments may be inferred.
+- **Owners of one statement.** `s, o := &T{}, &T{}` declares two owners
+  (row GR-F2); they were read as one.
+
+`scripts/oracle/go_field_stores` compares generated programs with the real
+routers.
+
+One claim added: in a repository that never names `StrictSlash`, `/items`
+and `/items/` are two routes, so `Handle("", h)` beside `Handle("/", h)`
+keeps both paths (checked on both mux versions).
+
+Not done: GR-F2's owner rules still refuse on any counted store; a
+variable whose type comes from a function's result is an unstated owner.

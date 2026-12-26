@@ -1,0 +1,5 @@
+[tool.poetry]
+name = "edge"
+
+[tool.poetry.dependencies]
+alembic = "1.12.1"

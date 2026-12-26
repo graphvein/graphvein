@@ -7,6 +7,8 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/secretclass"
+	"github.com/graphvein/graphvein/internal/testscope"
 )
 
 // Declarations are the answers of "Help Graphvein read more" for
@@ -44,6 +46,53 @@ type Declarations struct {
 	// server-side call by that host and port (row SI-D4); a path value
 	// places none (a path does not say which service is reached).
 	Values map[string]DeclaredValue
+	// Named are the services services.folders names, with the addresses
+	// listed for them (rows SI-D5 and SI-D3).
+	Named []NamedService
+	// Tests says which files are tests: a test starts its own server, so an
+	// address on localhost is not its calls' (row SI-D5).
+	Tests testscope.Rules
+}
+
+// NamedService is a service whose code the user said a folder holds
+// (services.folders), as the route service rows give its folders.
+type NamedService struct {
+	// Name is the service's name; Reference what the entry chose:
+	// compose:<service>, kubernetes:<namespace>/<name> or the free name.
+	Name, Reference string
+	// Folders hold the service's code; the folders in Exclude, inside
+	// them, are other services'.
+	Folders, Exclude []string
+	// Addresses are the host:port calls to the service go to.
+	Addresses []string
+}
+
+// WithTests adds the test-scope rules.
+func (d Declarations) WithTests(rules testscope.Rules) Declarations {
+	d.Tests = rules
+	return d
+}
+
+// WithNamed adds the services services.folders names.
+func (d Declarations) WithNamed(named []NamedService) Declarations {
+	d.Named = named
+	return d
+}
+
+// Answers reports that a declaration of SI-D to SI-D4 answers a call's
+// base: its key, or the value of its whole base expression when that names
+// a host. Such an answer is about this base, so it wins over an address
+// listed for a service (row SI-D5).
+func (d Declarations) Answers(key, expression string) bool {
+	if d.Declared(key) != "" {
+		return true
+	}
+	v, ok := d.Value(expression)
+	if !ok {
+		return false
+	}
+	_, _, _, _, host := v.Origin()
+	return host
 }
 
 // DeclaredValue is one clients.env_bases declaration as the outbound
@@ -85,7 +134,7 @@ func (d Declarations) Value(expression string) (DeclaredValue, bool) {
 	if expression == "" {
 		return DeclaredValue{}, false
 	}
-	v, ok := d.Values[expression]
+	v, ok := d.Values[secretclass.StoredText(expression)]
 	return v, ok
 }
 
@@ -124,7 +173,7 @@ func (d Declarations) WithServices(services map[string]string) Declarations {
 
 // Empty reports no declaration at all.
 func (d Declarations) Empty() bool {
-	return len(d.External) == 0 && len(d.Example) == 0 && len(d.Helpers) == 0 && len(d.Services) == 0 && len(d.Values) == 0
+	return len(d.External) == 0 && len(d.Example) == 0 && len(d.Helpers) == 0 && len(d.Services) == 0 && len(d.Values) == 0 && len(d.Named) == 0
 }
 
 // CacheKey is an order-free text of the declarations for a re-index
@@ -163,11 +212,19 @@ func (d Declarations) CacheKey() string {
 			b.WriteString("\x00" + k + "\x02" + v.Environment + "\x02" + v.Value)
 		}
 	}
+	if len(d.Named) > 0 {
+		b.WriteString("\x01named")
+		for _, n := range d.Named {
+			fmt.Fprintf(&b, "\x00%q", n)
+		}
+		fmt.Fprintf(&b, "\x01tests\x00%q", fmt.Sprintf("%+v", d.Tests))
+	}
 	return b.String()
 }
 
 // Declared answers of a base key, in table order: SI-D before SI-D2.
 func (d Declarations) Declared(key string) string {
+	key = secretclass.StoredText(key)
 	switch {
 	case key == "":
 		return ""
@@ -210,6 +267,11 @@ const (
 	AssumeDeclaredExample  = "user_declared_example_base"
 	AssumeDeclaredHelper   = "user_declared_request_helper"
 	AssumeDeclaredService  = "user_declared_service_base"
+	// AssumeDeclaredAddress is an address listed for a service (row
+	// SI-D5); AssumeDeclaredFolder the folder of a declared service that
+	// only services.folders gives (row SI-D3).
+	AssumeDeclaredAddress = "user_declared_service_address"
+	AssumeDeclaredFolder  = "user_declared_service_folder"
 )
 
 // DeclaredConfidence is the confidence of a calls_external edge a
@@ -286,6 +348,8 @@ func ServiceLabel(value string) string {
 		return "(Kubernetes Service " + strings.TrimPrefix(value, "kubernetes:") + ")"
 	case strings.HasPrefix(value, "member:"):
 		return "(project member " + strings.TrimPrefix(value, "member:") + ")"
+	case strings.HasPrefix(value, "named:"):
+		return strings.TrimPrefix(value, "named:")
 	}
 	return "(" + value + ")"
 }

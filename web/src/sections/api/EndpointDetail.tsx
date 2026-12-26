@@ -5,12 +5,17 @@
 // Flow tab and passed in as `flow`).
 
 import { ArrowUpRight, TriangleAlert } from "lucide-react";
-import { lazy, Suspense, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { lazy, Suspense, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { categoryCounts, CATEGORY_LABEL, neverCalledLabel, neverScoped, POSSIBLY_CALLED, TRANSPORT_LABEL } from "@/api/categories";
 import type { EndpointDetail as Detail, PresentedNode, TransportSummary } from "@/api/endpoints";
-import { NO_PATH_TITLE, NO_PATH_WORDS, declaredPath, isFullPathEntry, noPathKind, pathAssumptions, pathAssumptionTitle, prefixReasonText, prefixUnknownPaths, servedPath, shadowedPaths } from "@/lib/routePath";
+import { serviceTitle, type ServiceOwner } from "@/api/services";
+import { NamePanel, PendingLinks, ServiceContradiction, ServiceNaming, useNamedFocus, usePendingLinks, type NamingState } from "@/components/NameService";
+import { NO_PATH_TITLE, NO_PATH_WORDS, declaredPath, entryAssumptions, isFullPathEntry, chosenPath, noPathKind, pathAssumptions, pathAssumptionTitle, prefixReasonText, prefixUnknownPaths, servedPath, shadowedPaths } from "@/lib/routePath";
+import { AssumptionLine, AssumptionMark } from "@/components/Assumptions";
 import { cn } from "@/lib/utils";
+import { codeName } from "@/lib/words";
+import { ChipLinksProvider } from "@/sections/explorer/chipLinks";
 import { explorerRouteHash } from "@/sections/explorer/params";
 import { ProjectCallers } from "@/sections/api/ProjectCallers";
 import { CallersTable, PeekButton, shownNearMisses, splitCallers } from "@/sections/api/CallersTable";
@@ -117,11 +122,11 @@ const SECONDARY = cn(BADGE, "bg-muted font-medium");
 function EndpointMarker({ id }: { id: string }) {
   const m = useChangeMarkers(VIEW_GROUPS.api);
   if (m.kind !== "ok") return null;
-  return <ChangeMarker items={itemsFor(m.index, id)} baseText={m.baseText} className="mt-[3px]" />;
+  return <ChangeMarker items={itemsFor(m.index, id)} baseText={m.baseText} className="mt-[3px] max-w-full" />;
 }
 
-/** PathAssumptionChip names the assumptions a composed path rests on (unit
- * UP-F: GR-V5, RO-V1, RO-V2), with their texts in the tooltip. */
+/** PathAssumptionChip marks a composed path that rests on assumptions; the
+ * line below the paths says which. */
 function PathAssumptionChip({ entry }: { entry: Attrs }) {
   const a = pathAssumptions(entry);
   if (a === null) return null;
@@ -134,11 +139,7 @@ function PathAssumptionChip({ entry }: { entry: Attrs }) {
       </a>
     );
   }
-  return (
-    <span className={cn(BADGE, TONE_CLASS.dynamic)} title={pathAssumptionTitle(a)} data-testid="path-assumption">
-      assumes {a.ids.join(", ")}
-    </span>
-  );
+  return <AssumptionMark list={entryAssumptions(entry)} />;
 }
 
 /** PathMarks are a composed path's marks: how it was resolved, a
@@ -168,19 +169,25 @@ function HttpHeader({ d }: { d: Detail }) {
   // Full composed paths only: a path whose prefix the code does not fix
   // is shown with "…" for the prefix and its reason (T033 row UP-29).
   const paths = list(a, "paths").filter((p): p is Attrs => typeof p === "object" && p !== null && isFullPathEntry(p));
+  // A route each of whose full paths rests on an assumption is no plain
+  // fact (D4); the line below the facts says what they rest on.
+  const restsOn = paths.length > 0 && paths.every((p) => pathAssumptions(p) !== null);
   // Unknown-prefix entries are shown beside full paths only in test scope
   // (UP-9 per scope: a route whose full paths are all test scope keeps
   // its production entries).
   const prefixed = paths.every((p) => p.scope === "test") ? prefixUnknownPaths(a) : [];
+  const assumed = [...new Map(paths.flatMap(entryAssumptions).map((x) => [x.id, x])).values()];
   const shadowed = paths.length === 0 && prefixed.length === 0 ? shadowedPaths(a) : [];
   const method = s(a, "method");
   const first = paths[0];
-  const shownPath = first !== undefined ? servedPath(first) : null;
-  const firstPrefixed = prefixed[0];
+  // The title is the path the list shows for the route in this scope.
+  const shown = chosenPath(a, d.scope);
+  const shownPath = shown?.kind === "full" ? shown.path : null;
+  const firstPrefixed = shown?.kind === "prefix" ? shown.prefix : prefixed[0];
   // One composed path that is the title (T071 question 10, T073): it is
   // not printed again; its marks join the facts line as "1 composed path,
   // same as above". Several paths keep their list.
-  const folded = paths.length === 1 && first !== undefined && pathAssumptions(first) !== null ? first : null;
+  const folded = shown?.kind === "full" && paths.length === 1 && first !== undefined && pathAssumptions(first) !== null ? first : null;
   return (
     <>
       <div className="flex items-start gap-2.5">
@@ -210,8 +217,8 @@ function HttpHeader({ d }: { d: Detail }) {
             shadowed
           </span>
         )}
-        {paths.length === 0 && firstPrefixed !== undefined && (
-          <span className={cn(BADGE, TONE_CLASS.dynamic, "mt-0.5")} title={prefixReasonText(firstPrefixed.reason)} data-testid="prefix-unknown-badge">
+        {shown?.kind === "prefix" && firstPrefixed !== undefined && (
+          <span className={cn(BADGE, TONE_CLASS.dynamic, "mt-0.5")} title={prefixReasonText(firstPrefixed.reason, firstPrefixed.text)} data-testid="prefix-unknown-badge">
             prefix unknown
           </span>
         )}
@@ -229,7 +236,7 @@ function HttpHeader({ d }: { d: Detail }) {
               <span className="min-w-0 font-mono [overflow-wrap:anywhere]">
                 <PathText path={p.path} />
               </span>
-              <span className="text-muted-foreground">{prefixReasonText(p.reason)}</span>
+              <span className="text-muted-foreground">{prefixReasonText(p.reason, p.text)}</span>
               {p.hop !== null && (
                 <span className="min-w-0 rounded-md border px-[7px] font-mono text-xs leading-5 [overflow-wrap:anywhere] text-muted-foreground" title="the unresolved mount the path comes from">
                   {p.hop}
@@ -254,7 +261,7 @@ function HttpHeader({ d }: { d: Detail }) {
           ))}
         </div>
       )}
-      {folded === null && (paths.length > 1 || paths.some((p) => pathAssumptions(p) !== null)) && (
+      {folded === null && paths.length > 0 && (paths.length > 1 || shown?.kind === "prefix" || paths.some((p) => pathAssumptions(p) !== null)) && (
         <div className="grid gap-1" data-testid="composed-paths">
           <div className="text-xs text-muted-foreground">
             {paths.length} composed {paths.length === 1 ? "path" : "paths"}
@@ -288,9 +295,18 @@ function HttpHeader({ d }: { d: Detail }) {
           </span>
         )}
         <FamilyChip transport="http" which="endpoints" label={d.precision} testId="detail-precision" countUnverified />
-        <FactBadge />
-        <span className="text-muted-foreground">from the route registration</span>
+        {!restsOn ? (
+          <>
+            <FactBadge />
+            <span className="text-muted-foreground">from the route registration</span>
+          </>
+        ) : assumed.length > 0 && (
+          <span className={cn(BADGE, TONE_CLASS.dynamic)} title="Graphvein read this route from the code. Its full path also depends on what is listed below." data-testid="path-inferred">
+            Inferred path
+          </span>
+        )}
       </div>
+      <AssumptionLine place="paths" items={paths.map((p) => entryAssumptions(p).map((x) => x.id))} all={assumed} noun={{ one: "path", many: "paths" }} />
     </>
   );
 }
@@ -388,11 +404,48 @@ interface PeekProps {
   onPeek: ((id: string | null) => void) | undefined;
 }
 
+/** ServiceRow is the endpoint's service (ADR 0116), with "Name this
+ * service" where it is not known. */
+function ServiceRow({ owner }: { owner: ServiceOwner }) {
+  const [naming, setNaming] = useState<NamingState | null>(null);
+  const pending = usePendingLinks(owner);
+  const name = useRef<HTMLSpanElement>(null);
+  useNamedFocus(owner, name);
+  return (
+    <>
+      <K>Service</K>
+      <V>
+        <span ref={name} tabIndex={-1} title={serviceTitle(owner)} className={cn("outline-none", !owner.known && "font-mono text-xs")} data-testid="detail-service">
+          {owner.label}
+        </span>
+        {!owner.known && <span className="text-muted-foreground">service not known</span>}
+        <ServiceNaming owner={owner} open={naming} onOpen={setNaming} />
+      </V>
+      {((owner.conflict ?? []).length > 0 || naming !== null || pending !== null) && (
+        <div className="col-span-full grid gap-2">
+          <ServiceContradiction owner={owner} />
+          {pending !== null && naming === null && <PendingLinks links={pending} />}
+          {naming !== null && (
+            <NamePanel
+              key={`${naming.folder} ${String(naming.removing)}`}
+              folder={naming.folder}
+              removing={naming.removing}
+              onClose={() => {
+                setNaming(null);
+              }}
+            />
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
 function HandlerSection({ d, peek, onPeek }: { d: Detail } & PeekProps) {
   const h = d.handler;
   const http = d.transport === "http";
   const action = d.transport === "server_action";
-  const name = h.node?.qualified_name ?? (h.state === "inline" ? "inline" : null);
+  const name = h.node?.qualified_name ?? (h.state === "inline" ? "inline function" : null);
   const edge = h.edge;
   const middleware = list(d.endpoint.attributes, "middleware");
   return (
@@ -460,6 +513,7 @@ function HandlerSection({ d, peek, onPeek }: { d: Detail } & PeekProps) {
             </V>
           </>
         )}
+        {(d.service ?? d.nameableService) !== undefined && <ServiceRow owner={(d.service ?? d.nameableService) as ServiceOwner} />}
         {edge !== null && (
           <>
             <K>Link</K>
@@ -475,8 +529,8 @@ function HandlerSection({ d, peek, onPeek }: { d: Detail } & PeekProps) {
             <K>Middleware</K>
             <V>
               {middleware.map((m, i) => (
-                <span key={i} className={cn(OUTLINE, "font-mono")}>
-                  {text(m)}
+                <span key={i} title={text(m)} className={cn(OUTLINE, "h-auto max-w-full font-mono whitespace-normal [overflow-wrap:anywhere]")}>
+                  {codeName(text(m))}
                 </span>
               ))}
               <UnverifiedMark label={d.precision} fact="middleware" />
@@ -775,6 +829,7 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
             neverCount={summary !== undefined ? neverScoped(summary).count : 0}
             documentationCallers={d.documentation_callers?.count ?? 0}
             project={d.project !== null}
+            uncalled={d.uncalled}
             onReviewDynamic={() => {
               openGap("dynamic");
             }}
@@ -785,9 +840,11 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
         )}
         {(d.callers.length > 0 || near.length > 0 || d.near_misses_incomplete > 0) && (
           <div className={cn(d.callers.length === 0 && "mt-4")}>
+            <ChipLinksProvider value={{ status: d.ide, links: d.shape_links }}>
             <CallersTable
               transport={d.transport}
               callers={d.callers}
+              assumptions={d.caller_assumptions}
               nearMisses={d.near_misses}
               nearMissesIncomplete={d.near_misses_incomplete}
               ide={d.ide}
@@ -797,6 +854,7 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
               conflicts={conflicts}
               factOf={(c) => callerFact(d, c, null)}
             />
+            </ChipLinksProvider>
           </div>
         )}
         <ProjectCallers project={d.project} repository={d.repository} route={{ text: endpointText(d), repository: d.repository, where: whereOf(d.endpoint) }} />

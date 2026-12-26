@@ -161,8 +161,9 @@ function EmptyCard({ source, reasons }: { source: "migrations" | "models"; reaso
             source,
             lead: models ? (
               <>
-                The model pass ran on this index and claimed no model table. It reads SQLModel classes with <span className="font-mono">table=True</span> in the indexed Python files; other
-                ORMs, SQLAlchemy Core tables and classes it cannot read are not claimed, so the project may still define tables.
+                The model pass ran on this index and claimed no model table. In Python it reads SQLModel classes with <span className="font-mono">table=True</span> and SQLAlchemy models and
+                tables; it also reads Prisma, Drizzle, Sequelize, TypeORM, Diesel and GORM models. Django models are not read, and a class or table it cannot read is not claimed, so the
+                project may still define tables.
                 {reasonTexts.map((text) => (
                   <span key={text} className="mt-1 block" data-testid="empty-reason-text">
                     {text}
@@ -171,8 +172,8 @@ function EmptyCard({ source, reasons }: { source: "migrations" | "models"; reaso
               </>
             ) : (
               <>
-                The migration pass ran on this index and found no sqlx migration set: a <span className="font-mono">migrations/</span> directory in a Cargo package that depends on sqlx.
-                Other tools and layouts are not looked for, so the project may still have migrations.
+                The migration pass ran on this index and found no migration set: no sqlx <span className="font-mono">migrations/</span> directory in a Cargo package that depends on sqlx, no
+                Supabase migrations and no Alembic revisions. Other tools and layouts are not looked for, so the project may still have migrations.
               </>
             ),
             entry: null,
@@ -194,6 +195,7 @@ export { toolLabel };
  * raw id of a known tool). */
 export function unreadTitle(tool: UnreadTool): string {
   if (tool.tool === "alembic" && tool.path === null) return "Alembic configuration found; script directory not located";
+  if (tool.reason !== undefined) return `${toolLabel(tool.tool)} migrations found, not read`;
   if (MIGRATION_TOOLS.has(tool.tool)) return `${toolLabel(tool.tool)} migrations found, not read yet`;
   if (tool.tool === "gorm-v1") return "GORM v1 models found, not read yet";
   return `${tool.tool} found, not read yet`;
@@ -236,7 +238,7 @@ function UnreadLead({ tool }: { tool: UnreadTool }) {
           {tool.files !== null && <> with {alembic ? plural(tool.files, "revision file", "revision files") : v1 ? plural(tool.files, "file", "files") : plural(tool.files, "migration file", "migration files")}</>}
         </>
       )}
-      . Graphvein does not read {what} yet, so their tables are not in this view and nothing here is compared with them. This names what was found and nothing else: other
+      . {tool.reason !== undefined ? <>Graphvein did not read this set: {tool.reason}. So its tables</> : <>Graphvein does not read {what} yet, so their tables</>} are not in this view and nothing here is compared with them. This names what was found and nothing else: other
       tools and layouts are not looked for.
     </>
   );

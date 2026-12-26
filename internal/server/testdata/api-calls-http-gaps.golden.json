@@ -74,6 +74,12 @@
               "match": null,
               "origin": null,
               "resolution": "literal",
+              "segment_starts": [
+                {
+                  "from_end": 0,
+                  "start": "t016d-api"
+                }
+              ],
               "status": "dynamic",
               "template": "/{path}"
             }
@@ -312,6 +318,8 @@
           "method": "DELETE",
           "paths": [
             {
+              "base_join": "axios.baseURL",
+              "base_setting": "T016D_API",
               "candidate_count": 0,
               "candidates": [],
               "conditional": false,
@@ -583,7 +591,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-70"
+      "version": "extractors-71"
     }
   },
   "repository": "fixture",

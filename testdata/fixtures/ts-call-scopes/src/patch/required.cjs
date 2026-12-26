@@ -15,7 +15,7 @@ class Runner {
     this.start(); // TSX-26: start written through a require binding: no edge
     this.check(); // TSX-26: check written through a destructured require: no edge
     this.stop(); // TSX-13: edge
-    lib.stop(); // TSX-2: a require binding: no edge
+    lib.stop(); // TSX-27: a require binding: edge to lib.cjs stop
   }
 }
 module.exports = { Runner };

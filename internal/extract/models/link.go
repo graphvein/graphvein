@@ -100,6 +100,7 @@ func tableForeignKeys(t *Table, byName map[string][]*Table, in LinkInput) {
 			case len(cands) == 1 && knownColumns(cands[0], fk):
 				fk.Status = "resolved"
 				fk.Target = ColumnIdentity(cands[0], cands[0].ByName[fk.Column])
+				fk.target = cands[0].ByName[fk.Column]
 			default:
 				fk.Status = "unresolved"
 			}

@@ -38,7 +38,7 @@ export function refusalOf(err: Error | { code: string; message: string }, ctx: R
   const noGit = r.code === "git_unavailable" || (ctx.runs !== null && ctx.runs[0] !== undefined && ctx.runs[0].commit === null);
   const actions = r.actions.filter((a) => !(a === "previous" && firstRun) && !(a === "branch" && noGit));
   if (r.code === "first_run" && noGit) {
-    return { ...r, actions, body: "The change journal starts with the next index run: when Graphvein re-indexes, it keeps the old state of every fact that changed. This index has one run, so there is nothing to compare against yet. Re-index from the top bar." };
+    return { ...r, actions, body: "Changes appear after the next index run. This repository has been indexed once, so there is nothing to compare yet. Re-index from the top bar." };
   }
   return { ...r, actions };
 }
@@ -52,7 +52,7 @@ function refusalPage(err: Error | { code: string; message: string }, ctx: Refusa
         return {
           code: "first_run",
           title: "No comparison yet",
-          body: "The change journal starts with the next index run: when Graphvein re-indexes, it keeps the old state of every fact that changed. This index has one run, so there is nothing to compare against yet. Re-index from the top bar, or compare with a branch.",
+          body: "Changes appear after the next index run. This repository has been indexed once, so there is nothing to compare yet. Re-index from the top bar, or compare with a branch.",
           chip: "no base yet",
           actions: ["branch"],
         };

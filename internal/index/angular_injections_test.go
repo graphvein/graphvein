@@ -14,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/golden"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
+	"github.com/graphvein/graphvein/internal/secretmask"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -219,6 +220,14 @@ func TestAngularInjections(t *testing.T) {
 		key := index.Version + "/max=2097152"
 		payload, err := s.FactCache(context.Background(), "fixture", f.Path, f.ContentHash, key)
 		if err != nil {
+			t.Fatal(err)
+		}
+		// The store holds the file's suspect literals as positions.
+		source, err := os.ReadFile(filepath.Join(root, f.Path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if payload, err = secretmask.Restore(payload, bytes.ReplaceAll(source, []byte("\r\n"), []byte("\n"))); err != nil {
 			t.Fatal(err)
 		}
 		var cached typescript.CachedFacts

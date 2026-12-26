@@ -97,7 +97,8 @@ var goModulePaths = map[string]string{goChi: "github.com/go-chi/chi/v5", goGin: 
 type goObject struct {
 	id        string
 	framework string
-	// kind is ctor, zero, default, param, route, group, with or ginGroup.
+	// kind is ctor, zero, default, param, route, group, with, ginGroup or
+	// base (gohttp_base.go: the routes behind one unread value).
 	kind string
 	file string
 	span contract.Span
@@ -105,6 +106,8 @@ type goObject struct {
 	// made from; prefix is a route or gin group's prefix expression.
 	parent string
 	prefix *facts.GoExpr
+	// based is a base child's value as its first registration reads it.
+	based *goBased
 	// middleware are a with object's arguments (GR-O2), its parent's
 	// first when the parent is a with object too.
 	middleware []string
@@ -147,13 +150,16 @@ type goRegistration struct {
 	// host); name is the qualified name's pattern part.
 	pattern, name string
 	host          string
-	resolution    string
-	handler       *facts.GoExpr
-	static        string
-	middleware    []string
-	conditional   bool
-	noPath        string
-	order         int
+	// written is the source of a pattern behind an unread value (row
+	// UP-12), whose pattern and name are the known path; "" otherwise.
+	written     string
+	resolution  string
+	handler     *facts.GoExpr
+	static      string
+	middleware  []string
+	conditional bool
+	noPath      string
+	order       int
 	// oapi is the generated server of a GR-G1 registration.
 	oapi *goOapiServer
 	// identity is the route node's identity (set when emitted).
@@ -227,25 +233,67 @@ type goLinker struct {
 	served       map[string][]goServe
 	servedKeys   map[string]bool
 	serveBlocked map[string]bool
+	// testServed are the routers a httptest server serves in the function
+	// that makes them (row GR-C6).
+	testServed map[string]bool
+	// testFactories are the calls of each function that are a test
+	// server's whole handler.
+	testFactories map[*goRecord]map[string]bool
+	// testArgument is the record of the test server call whose argument the
+	// escape walk reads, nil outside one.
+	testArgument *goRecord
 	refused      map[int]bool
 	unread       map[string]map[string]int
 	counted      map[string]bool
 	// fieldWrites are the kept writes of each struct field, untypedWrites
-	// the field names with a write of unproven owner type, fieldParams
+	// the files with a write of unproven owner type of each field name, fieldParams
 	// the receiver field objects to bind and unkeptMemo the module's
 	// unkept field uses (gohttp_fields.go, T126).
 	fieldWrites   map[string][]goFieldWrite
-	untypedWrites map[string]bool
+	untypedWrites map[string]map[string]bool
 	fieldParams   []goFieldParam
 	unkeptMemo    map[string]int
-	typedMemo     map[string]bool
+	// storeSites are the stores of each field name, keptStores
+	// the kept ones on types of other modules of the repository and
+	// typeImports each file's package names (gohttp_owners.go).
+	// dirImports and dirReach are the repository packages each package
+	// directory imports, directly and through others.
+	storeSites  map[string][]goStoreSite
+	keptStores  map[string][]goStoreSite
+	typeImports map[string]map[string]goTypeImport
+	// copies says which copy of a module is built; copyRead allows a
+	// constant of a required module's copy while copyUsed records one
+	// (GR-P3, gohttp_modules.go).
+	copies *golang.ModuleCopies
+	// pointed caches pointsTo, same sameFields.
+	pointed, same map[string]bool
+	// replaced are the module paths a replace leads to a module directory of
+	// the repository (golang.ModuleReplaces).
+	replaced map[string][]string
+	// kin caches kinTypes, kinAt kinDirs.
+	kin, kinAt map[string]map[string]bool
+	// met caches meets.
+	met map[string]bool
+	// strict caches strictSlash.
+	strict               *bool
+	copyRead, copyUsed   bool
+	dirImports, dirReach map[string]map[string]bool
+	// structNames are the field and method names of a struct (lacksName).
+	structNames map[string]map[string]bool
+	typedMemo   map[string]bool
 	// createdIn is the record each router a constructor or a zero value
 	// makes is made in, exposed those leaving that record's run and
 	// callerMemo each record's one caller (T126
 	// review 2, V6: one creation site run twice makes two routers).
-	createdIn   map[string]*goRecord
-	exposed     map[string]bool
-	callerMemo  map[*goRecord]*goRecord
+	createdIn  map[string]*goRecord
+	exposed    map[string]bool
+	callerMemo map[*goRecord]*goRecord
+	// arguments are the arguments captured calls give the parameters of
+	// named functions (onlyArgument, T150).
+	arguments map[string]goArgument
+	// earlier are, by route, the routes of unread paths that may take its
+	// path (GR-V12).
+	earlier     map[string][]string
 	diagnostics []contract.Diagnostic
 	// safeRequests are the request helpers that keep a request's path
 	// (GR-O7, decided once per link); plainImports cache the module
@@ -306,6 +354,8 @@ type goLinker struct {
 	// shapeIndex and nodeIndex index the captured shape functions and the
 	// function nodes (T029 SH-G, goshape.go).
 	shapeDepth int
+	// mwShapes are the middleware functions read (row SH-G39).
+	mwShapes   map[string]*routeshape.Shape
 	shapeIndex map[string]*goShapeRef
 	nodeIndex  map[string]goNodeRef
 	// opaques are the echo and mux routes the contract claims nothing
@@ -335,7 +385,7 @@ func LinkGo(files map[string]facts.Facts, sources map[string][]byte, scopeRules 
 // (index.shape_depth, routeshape row SM-21): every route whose handler is
 // read gets the shape attribute of task T029 (goshape.go).
 func LinkGoShapes(files map[string]facts.Facts, sources map[string][]byte, shapeDepth int, scopeRules ...testscope.Rules) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
-	nodes, edges, diagnostics, _ := LinkGoCounted(files, sources, shapeDepth, scopeRules...)
+	nodes, edges, diagnostics, _ := LinkGoCounted(files, sources, nil, shapeDepth, scopeRules...)
 	return nodes, edges, diagnostics
 }
 
@@ -344,9 +394,11 @@ func LinkGoShapes(files map[string]facts.Facts, sources map[string][]byte, shape
 // counts the diagnostic's message writes. The indexer stores them on the
 // file node (attribute go_route_forms_outside_contract) so a consumer
 // never parses the message (row CR-38 of
-// docs/contract/claims/couldnt-read.md).
-func LinkGoCounted(files map[string]facts.Facts, sources map[string][]byte, shapeDepth int, scopeRules ...testscope.Rules) ([]contract.Node, []contract.Edge, []contract.Diagnostic, map[string]map[string]int) {
-	l := runGoDepth(files, sources, selectedRules(scopeRules), nil, shapeDepth)
+// docs/contract/claims/couldnt-read.md). vendor holds the
+// vendor/modules.txt of each module or workspace directory that has one
+// (row GR-P3).
+func LinkGoCounted(files map[string]facts.Facts, sources, vendor map[string][]byte, shapeDepth int, scopeRules ...testscope.Rules) ([]contract.Node, []contract.Edge, []contract.Diagnostic, map[string]map[string]int) {
+	l := runGoDepth(files, sources, vendor, selectedRules(scopeRules), nil, shapeDepth)
 	unread := map[string]map[string]int{}
 	for file, forms := range l.unread {
 		counts := map[string]int{}
@@ -370,10 +422,10 @@ func linkGo(files map[string]facts.Facts, sources map[string][]byte, rules tests
 // runGo links the Go route payload and keeps the linker, so tests can read
 // the composition graph (goRouteGraph).
 func runGo(files map[string]facts.Facts, sources map[string][]byte, rules testscope.Rules, tag func(string)) *goLinker {
-	return runGoDepth(files, sources, rules, tag, routeshape.DefaultDepth)
+	return runGoDepth(files, sources, nil, rules, tag, routeshape.DefaultDepth)
 }
 
-func runGoDepth(files map[string]facts.Facts, sources map[string][]byte, rules testscope.Rules, tag func(string), shapeDepth int) *goLinker {
+func runGoDepth(files map[string]facts.Facts, sources, vendor map[string][]byte, rules testscope.Rules, tag func(string), shapeDepth int) *goLinker {
 	if tag == nil {
 		tag = func(string) {}
 	}
@@ -390,6 +442,8 @@ func runGoDepth(files map[string]facts.Facts, sources map[string][]byte, rules t
 		served: map[string][]goServe{}, servedKeys: map[string]bool{}, serveBlocked: map[string]bool{}, muxOpaque: map[string]bool{}, muxExtra: map[string][]goMuxExtra{}, muxOpaqueAt: map[string][]goAt{}, gates: map[string]*goGate{}, gateRefused: map[string]bool{}, gatePassed: map[string]bool{}, refusedWhy: map[string]string{}, precedenceRefused: map[string]bool{}, opaqueSeen: map[string]bool{}, pathMW: map[string][]string{}, hops: map[string]*mountHop{}, handleHops: map[*mountHop]goHandleHop{}, trees: map[string]map[string]bool{}, direct: map[string]bool{},
 		plainImports: map[string]map[string]goImport{}, shapeDepth: shapeDepth,
 	}
+	l.copies = golang.NewModuleCopies(files, sources, vendor, l.modules)
+	l.replaced = l.copies.Replaced()
 	var recognized []string
 	for _, file := range facts.Paths(files) {
 		g := files[file].Go

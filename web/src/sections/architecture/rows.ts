@@ -48,9 +48,8 @@ export interface GroupRow {
 
 export type Row = FileRow | NodeRow | GroupRow;
 
-/** firstTemplate is the first stored path as served (servedPath keeps a
- * FastAPI trailing slash). */
-function firstTemplate(n: PresentedNode): string | null {
+/** shownPath is the path the views show for a route (chosenPath). */
+function shownPath(n: PresentedNode): string | null {
   // A path whose prefix the code does not fix keeps its "…" (T033 UP-33).
   return shownRoutePath(n.attributes);
 }
@@ -102,7 +101,7 @@ export function buildRows(d: ComponentResponse, links: readonly Link[]): Row[] {
           level: 4,
           node: n,
           method: attr(n, "method"),
-          text: g.key === "tables" ? n.name : (firstTemplate(n) ?? attr(n, "command") ?? n.name),
+          text: g.key === "tables" ? n.name : (shownPath(n) ?? attr(n, "command") ?? n.name),
           note,
         });
       }

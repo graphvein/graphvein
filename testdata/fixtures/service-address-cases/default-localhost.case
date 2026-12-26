@@ -1,0 +1,15 @@
+none shop/server.js:3 env_value_not_found
+link shop/server.js:4 svc/user localhost:8080 is the address of user, as you declared in graphvein.yaml
+-- shop/.env --
+U=http://localhost:9090
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.U || "http://localhost:8080") + "/users");
+  await fetch((process.env.V || "http://127.0.0.1:8080") + "/users");
+});
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: user, addresses: ["localhost:8080"]}

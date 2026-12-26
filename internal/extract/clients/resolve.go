@@ -10,6 +10,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
+	"github.com/graphvein/graphvein/internal/testscope"
 )
 
 type expr = facts.RouteExpr
@@ -56,6 +57,125 @@ type resolver struct {
 	// importerWrites. Built with it.
 	importerAliases map[[2]string][]facts.MemberPath
 	importerEscapes map[[2]string]bool
+	// importerBeyondCall marks the escapes of importerEscapes that are not
+	// member calls alone; importerMemberCalls lists the names importers
+	// call as `O.m(…)` (row UB-2). Built with importerWrites.
+	importerBeyondCall  map[[2]string]bool
+	importerMemberCalls map[[2]string][]string
+	// woRules, woWritten, woReached, woUnread, woFunctions and woLoaded serve the
+	// wrapper object rows (wrapper_objects.go): the test-scope rules, the
+	// places of production importers that write a module's default object
+	// or pass it on, the default objects each module hands out, the places
+	// a WO-1 call rests on by site, the modules whose default object passes
+	// the whole-object check, and the places of loads by import() or
+	// require(), "" for a module not known (built on first use).
+	woRules   testscope.Rules
+	woWritten map[string][]woPlace
+	woReached map[string]map[string]bool
+	woHanded  map[string]map[string]bool
+	// syntax and loadReadings are the readings of value_tree.go.
+	syntax *syntaxCache
+	// texts are the masked texts and import statements of the files read so
+	// far (source_texts.go).
+	texts *sourceTexts
+	// unparsed are the files whose text no reading of whole files looks at,
+	// since the indexer did not parse them; parsed keeps parsedSources.
+	unparsed map[string]bool
+	parsed   map[string][]byte
+	// doubleNames are the scripts' names without their extension that end in
+	// another one (module_kinds.go).
+	doubleNames  map[string]bool
+	loadReadings map[string]loadReading
+	woUnread     map[string]unreadPlaces
+	woFunctions  map[string]bool
+	woLoaded     map[string][]woPlace
+	// loadBuilds are the workspace build outputs the check of dynamic
+	// loads reads as their sources where it refuses without them (row
+	// AX-B1); loadBuilt the resolver state of that second check.
+	loadBuilds []typescript.BuildUse
+	loadBuilt  *resolver
+	// axios is the repository-wide axios audit (axios_audit.go), built on
+	// first use; defaultsWriteEnds holds, by file, the offsets just past
+	// the receiver of each recorded defaults.baseURL write on an axios
+	// object, which the audit admits.
+	axios              *axiosAudit
+	axiosBuilt         *axiosAudit
+	axiosReadings      map[string]axiosReading
+	defaultsWriteEnds  map[string]map[int]bool
+	collectingDefaults bool
+	// methodsWritten holds the axios objects (objectKey) whose request
+	// members a production statement writes (row AX-G2).
+	methodsWritten map[string]bool
+	// resolveProxy holds, by component file, the JS/TS file whose imports
+	// resolve as the component's (row AX-T1); scriptDirs a production
+	// JS/TS file of each directory. Built on first use.
+	resolveProxy map[string]string
+	scriptDirs   map[string]string
+	// packageDeps and packageNames are the dependencies and the names of
+	// the scanned package.json files (declaredPackage).
+	packageDeps, packageNames map[string]bool
+	// classIndex relates the class declarations (class_fields.go), built on
+	// first use.
+	classIndex *classIndex
+	// classArguments, handedClasses and components serve client_classes.go.
+	classArguments map[parameterKey][]classValue
+	// What constructor parameters and the fields that read them are.
+	parameterObjects map[parameterKey]object
+	parameterClasses map[parameterKey]classRef
+	optionParameters map[optionKey][]optionStep
+	fieldTexts       map[classMember]textValue
+	fieldBases       map[classMember]baseValues
+	parameterBases   map[parameterKey]baseValues
+	parameterTexts   map[parameterKey]textValue
+	// callOptions are the options of the calls read, by site and key;
+	// importedNames the names files give the exports of a module.
+	callOptions   map[string][]optionStep
+	importedNames map[[2]string][]importedName
+	// handedPaths are the arguments of method calls that hold a path.
+	handedPaths map[handedPath]bool
+	// classTargets are the functions and methods calls run, by site;
+	// targetWrites and handedOptions serve client_options.go.
+	classTargets  map[string]string
+	targetWrites  map[string][]keyWrite
+	handedOptions map[[2]string]bool
+	handedClasses map[classRef]bool
+	// writtenEntries, callsAt and objectBytes serve object_uses.go.
+	writtenEntries map[string]bool
+	callsAt        map[string]map[[2]int]int
+	objectBytes    int
+	// createExported serves axios_create.go, by package directory.
+	createExported map[string]bool
+	components     []string
+	escaped        map[string][]escapedImport
+	// swrApplications are the SWR providers by package directory,
+	// namesSWRConfig the files whose text names one (swr_provider.go).
+	swrApplications map[string]swrApplication
+	namesSWRConfig  map[string]bool
+	// constants are the values bundler configurations define
+	// (build_constants.go), pages the repository's HTML pages
+	// (page_base.go), both built on first use.
+	constants map[string][]constantDefinition
+	pages     *pageIndex
+	pageCache map[string]pageAnswer
+	workers   map[string]bool
+	// interceptors are the readings of interceptor_effects.go, by place.
+	interceptors map[string]interceptorReading
+	// treeBytes and matchSteps count the work of rows IW-1 to IW-U.
+	treeBytes, matchSteps int
+	functionNodes         map[[2]string]definedFunction
+	// importedBy, importers, entryFiles and removes serve module_reach.go.
+	importedBy map[string][]string
+	importers  map[string]map[string]bool
+	entryFiles []string
+	removes    *bool
+	// baseMemo, manifests and applications serve base_values.go.
+	baseMemo     map[string]baseValues
+	manifests    map[string]bool
+	applications *applications
+	// settingFiles and settingPaths serve base_names.go.
+	settingFiles []string
+	settings     map[[2]string]settingFacts
+	removedPaths map[string]string
 }
 
 // ambientConstant reports whether name is a build-time constant: a global
@@ -113,7 +233,11 @@ func (r *resolver) autoImport(file, name string) (string, string, bool) {
 	return declaration, module, count == 1
 }
 
-type baseAssignment struct{ value, kind, expression string }
+type baseAssignment struct {
+	value, kind, expression string
+	// source is the expression, when one is known.
+	source *baseSource
+}
 
 func (r *resolver) freeze(file string, scope int, e expr) expr {
 	if s, ok := r.literal(file, scope, e, nil); ok {
@@ -180,6 +304,13 @@ func (r *resolver) resolve(file string, scope int, e expr, depth int, seen map[s
 		if b.Value.Kind == "function" {
 			return object{kind: "function", file: file, scope: b.ReturnScope, returns: b.Returns}
 		}
+		if b.Value.Kind == "parameter" {
+			// Row KC-2: a constructor parameter.
+			if k, ok := r.parameterAt(file, at, e.Name); ok {
+				return r.parameterObject(k)
+			}
+			return object{}
+		}
 		return r.resolve(file, at, b.Value, depth, seen)
 	case "member_expression":
 		if e.Object == nil {
@@ -197,6 +328,15 @@ func (r *resolver) resolve(file string, scope int, e expr, depth int, seen map[s
 			}
 			return v
 		}
+		if v.kind == "" {
+			// Row KC-1: a field of a class.
+			if v, ok := r.memberValue(file, scope, e, 0); ok {
+				if out := r.resolve(v.file, v.scope, v.value, depth, seen); isAxios(out) {
+					classTag("KC-1")
+					return out
+				}
+			}
+		}
 	case "call_expression":
 		if e.Object == nil {
 			return object{}
@@ -210,22 +350,51 @@ func (r *resolver) resolve(file string, scope int, e expr, depth int, seen map[s
 		if v, ok := r.nodeInstance(file, scope, e, depth, seen); ok {
 			return v
 		}
+		created := object{}
 		if callee.Kind == "member_expression" && callee.Name == "create" && callee.Object != nil {
-			v := r.resolve(file, scope, *callee.Object, depth, seen)
+			created = r.resolve(file, scope, *callee.Object, depth, seen)
+		}
+		if r.importedCreate(file, scope, callee) {
+			// `import { create } from 'axios'` is axios.create (row KC-6).
+			created, callee = object{kind: "external", file: "axios", name: "default"}, expr{Kind: "member_expression", Name: "create", Object: &expr{Kind: "identifier", Name: "axios", Text: "axios"}}
+		}
+		if v := created; v.kind != "" {
 			if isAxios(v) {
+				parent := v
 				v = object{kind: "axios", key: fmt.Sprintf("%s:%d", file, e.Offset), file: file, scope: scope}
+				own := false
 				if len(e.Args) > 0 {
-					if b, ok := property(e.Args[0], "baseURL"); ok {
-						v.base = &b
+					// Row KC-6: the options in place, by a name or spread.
+					if e.Args[0].Kind != "object" || e.Args[0].Spread() {
+						classTag("KC-6")
 					}
-					if _, ok := property(e.Args[0], "allowAbsoluteUrls"); ok {
+					base, _, known := lastOption(filled(r.options(file, scope, e.Args[0], "baseURL", 0)))
+					if !known {
+						v.base, own = &expr{Kind: "dynamic", Text: "baseURL"}, true
+					} else if base != nil {
+						v.base, v.file, v.scope, own = &base.value, base.file, base.scope, true
+					}
+					if absolute, _, known := lastOption(r.options(file, scope, e.Args[0], "allowAbsoluteUrls", 0)); known && absolute != nil {
 						// An absolute URL may then be appended to the base
 						// (TA-08): absolute URLs of the instance are not read.
 						v.absoluteAppended = true
 					}
 				}
+				if parent.kind == "axios" && !own {
+					// An instance made from another takes its settings, a
+					// base written to its defaults included.
+					if _, written := r.defaults[parent.key]; written || r.collectingDefaults {
+						v.base = &expr{Kind: "dynamic", Text: compact(callee.Object.Text) + ".defaults.baseURL"}
+					} else if parent.base != nil {
+						v.base, v.file, v.scope = parent.base, parent.file, parent.scope
+					}
+					v.absoluteAppended = v.absoluteAppended || parent.absoluteAppended
+				}
 				return v
 			}
+		}
+		if v, ok := r.assignedInstance(file, scope, e, depth, seen); ok {
+			return v
 		}
 		v := r.resolve(file, scope, callee, depth, seen)
 		if v.kind == "function" && depth == 0 && len(v.returns) > 0 {
@@ -277,7 +446,14 @@ func (r *resolver) literal(file string, scope int, e expr, seen map[string]bool)
 	if e.Kind == "identifier" {
 		b, at, ok := r.binding(file, scope, e.Name)
 		if !ok {
+			// Row BV-1: a build-time constant the bundler defines.
+			if r.ambientConstant(e.Name) {
+				return r.buildConstant(file, e.Name)
+			}
 			return "", false
+		}
+		if at == 0 && b.ModuleConst && b.Value.Kind == "" && b.Module == "" && len(b.Returns) == 0 {
+			return r.buildConstant(file, e.Name)
 		}
 		if b.Module != "" {
 			return r.importLiteral(r.modules.ImportBinding(file, b.Module, b.Export, ""), seen)

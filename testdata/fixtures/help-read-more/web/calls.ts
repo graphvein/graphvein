@@ -16,8 +16,9 @@ export function viaSend(id: string) {
 }
 
 import { fetchData } from './api';
+import { itemPath, statusPath } from '@hrm/paths';
 
 export async function viaFetchData(id: string) {
-  await fetchData(`/api/hrm/items/${id}`);
-  await fetchData('/api/hrm/status', { method: 'GET' });
+  await fetchData(itemPath(id));
+  await fetchData(statusPath, { method: 'GET' });
 }

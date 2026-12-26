@@ -265,7 +265,7 @@ describe("code peek in the API detail pane", () => {
     await screen.findByTestId("code-peek");
     expect(screen.getByTestId("strip-http")).toBeTruthy();
     expect(screen.queryAllByTestId(/^strip-roots-/)).toHaveLength(0);
-    expect(screen.getByRole("combobox", { name: /^Source root/ })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: /^Calls from/ })).toBeTruthy();
   });
 
 });

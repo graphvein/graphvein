@@ -15,6 +15,8 @@ type gatewayView struct {
 	family   string
 	table    *gateway.Table
 	template *templateView
+	// static is the files side of an nginx service (rows NG-S).
+	static *PageServer
 }
 
 type templateView struct {
@@ -33,6 +35,7 @@ func readGateway(a map[string]any) *gatewayView {
 		return nil
 	}
 	g.table = &t
+	g.static = readPageServer(a)
 	if tm := attrMap(a, "template"); tm != nil {
 		tv := &templateView{file: attrString(tm, "file"), renderer: attrString(tm, "renderer")}
 		for _, v := range attrMaps(tm, "vars") {
@@ -57,7 +60,7 @@ const maxHops = 4
 // files), and the path the upstream receives. full is the path the
 // gateway receives (the base's path joined to the call's). Every hop of a
 // chain must be a read form; the link names the caller's sets, SI-V9 (and
-// SI-V20 for a rendered template) of every hop and the upstream's sets,
+// SI-V20 for a rendered template, SI-V22 for a login check) of every hop and the upstream's sets,
 // at the lowest of their bands. A form no audit reads, a route the
 // gateway answers itself and an upstream that is not placed keep SI-G4
 // with the form named (GatewayForm).
@@ -116,20 +119,40 @@ func (m *Model) hop(p Placement, full string, depth int) Placement {
 	}
 	var ups []Placement
 	for _, tg := range targets {
+		// An upstream no service answers for may be an address of a
+		// service the user named (row SI-D5); a refused hop names it.
+		upstream := addressBase{by: Requester{From: p.ComposeFile}, host: tg.host, port: tg.port, scheme: res.Upstream.Scheme}
+		refuse := func(f string, up Placement) Placement {
+			q := form(f)
+			if len(targets) == 1 && up.Address != "" {
+				q.Address, q.AddressPath, q.AddressFrom = up.Address, up.AddressPath, up.AddressFrom
+				if q.AddressPath == "" {
+					q.AddressPath = res.Path
+				}
+			}
+			return q
+		}
 		t := m.named(p.ComposeFile, tg.host)
 		if t == nil {
-			return form("upstream " + tg.host + " names no service of " + p.ComposeFile)
+			up := m.orAddress(notService(tg.host), upstream)
+			if up.Status != StatusPlaced {
+				return refuse("upstream "+tg.host+" names no service of "+p.ComposeFile, up)
+			}
+			ups = append(ups, up)
+			continue
 		}
 		up := m.toService(gw, t, tg.host, tg.port, res.Upstream.Scheme, placeLink{row: outbound.RowComposeHost, caller: gw, subject: "gateway `" + strings.ReplaceAll(p.Service, "`", "'") + "`'s request"})
 		if up.Row == outbound.RowGatewayNotRead {
 			up = m.hop(up, res.Path, depth+1)
+		} else {
+			up = m.orAddress(up, upstream)
 		}
 		if up.Status != StatusPlaced {
 			reason := up.Reason
 			if up.GatewayForm != "" {
 				reason += ": " + up.GatewayForm
 			}
-			return form("upstream " + tg.host + " not placed (" + reason + ")")
+			return refuse("upstream "+tg.host+" not placed ("+reason+")", up)
 		}
 		ups = append(ups, up)
 	}
@@ -168,6 +191,11 @@ func (m *Model) hop(p Placement, full string, depth int) Placement {
 		values, ok := templateValues(g.template, res.Vars)
 		if !ok || !add(row, "SI-V20", map[string]string{"template": g.template.file, "values": values, "g": p.Service}) {
 			return form("the template's values are not read")
+		}
+	}
+	for _, at := range res.Checks {
+		if !add(row, "SI-V22", map[string]string{"config file:line": at, "g": p.Service}) {
+			return form("no evidence entry for the login check at " + at)
 		}
 	}
 	if up.Confidence < conf {

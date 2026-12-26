@@ -3,6 +3,7 @@ package routes
 import (
 	"fmt"
 	"path"
+	"slices"
 	"sort"
 	"strings"
 
@@ -133,7 +134,15 @@ func (l *goLinker) escapeWalk(rec *goRecord) {
 				continue
 			}
 		}
+		test := l.testServerArgument(rec, x)
+		if test && goDirect(&x.Value) {
+			continue
+		}
+		if test {
+			l.testArgument = rec
+		}
 		l.walkEsc(at, x.Span, &x.Value, goEscCtx{kind: goEscAway, form: x.Form, detail: x.Detail}, fmt.Sprintf("%s/xe%d", rec.key, k))
+		l.testArgument = nil
 	}
 }
 
@@ -327,7 +336,12 @@ func (l *goLinker) walkCallEsc(at goAt, span contract.Span, e *facts.GoExpr, ctx
 				l.httpCallEsc(at, span, e, ctx, site)
 			case goTestServer(imp, c.Name):
 				// net/http/httptest serves a handler named directly at its
-				// own paths; anything else in that position escapes.
+				// own paths; anything else in that position escapes, unless
+				// something else may serve it (escapeObjects): a test
+				// server takes nothing from the program.
+				outer := l.testArgument
+				l.testArgument = at.rec
+				defer func() { l.testArgument = outer }()
 				for i := range e.Args {
 					s := fmt.Sprintf("%s/a%d", site, i)
 					if i == 0 && goDirect(&e.Args[0]) {
@@ -346,6 +360,12 @@ func (l *goLinker) walkCallEsc(at goAt, span contract.Span, e *facts.GoExpr, ctx
 						}
 						sort.Strings(wrapped)
 						l.escapeObjects(at, span, wrapped, goExprText(&e.Args[0]), away, s)
+						continue
+					}
+					if x := &e.Args[i]; i == 0 && x.Kind == facts.GoCall && x.Callee != nil && x.Callee.Kind == facts.GoIdentifier && l.calledRecord(at, x) != nil {
+						// The router a module function returns, served at
+						// its own paths.
+						l.walkEsc(at, span, x, goEscCtx{kind: goEscLocal}, s)
 						continue
 					}
 					l.walkEsc(at, span, &e.Args[i], away, s)
@@ -448,6 +468,20 @@ func (l *goLinker) httpCallEsc(at goAt, span contract.Span, e *facts.GoExpr, ctx
 // that is reassigned).
 func (l *goLinker) moduleCallEsc(at goAt, span contract.Span, e *facts.GoExpr, rec *goRecord, ctx goEscCtx, site string) {
 	away := goEscCtx{kind: goEscAway, form: facts.GoEscapeArgument, detail: goExprText(e.Callee)}
+	if prefix, handler, ok := l.stripperCall(at, e); ok && ctx.kind != goEscLocal && ctx.kind != goEscModelled {
+		// Row UP-23: the function only takes the prefix off, so the
+		// router's paths are known behind it.
+		if v := copied(l.eval(at, &e.Args[handler], fmt.Sprintf("%s/a%d", site, handler))); v.proven() {
+			if h := l.stripHop(at, site+"/strip", e, prefix, span, upFormOwnStrip, ""); h != nil {
+				h.replaces, h.known = h.oldKey(goExprText(&e.Args[handler])), h.tail
+				for _, id := range v.objects {
+					l.objects[id].escapes = append(l.objects[id].escapes, site+"/strip")
+				}
+				l.diagnostic(at.rec.file, "route_prefix_unresolved", goArgText(*prefix)+" (prefix is not a constant; no path is claimed through it)", span)
+				return
+			}
+		}
+	}
 	if rec == nil {
 		l.argsEsc(at, span, e, l.unknownArgCtx(ctx, away), site)
 		return
@@ -562,6 +596,12 @@ func (l *goLinker) escapeValue(at goAt, span contract.Span, e *facts.GoExpr, ctx
 
 // escapeObjects records that objects escape at site (escaped_router).
 func (l *goLinker) escapeObjects(at goAt, span contract.Span, ids []string, text string, ctx goEscCtx, site string) {
+	if l.testArgument != nil {
+		ids = slices.DeleteFunc(slices.Clone(ids), func(id string) bool {
+			made := l.createdIn[id]
+			return made == nil || goTop(made) != goTop(l.testArgument) || !goTestFile(made.file) && !l.onlyTests(id, true)
+		})
+	}
 	if len(ids) == 0 {
 		return
 	}
@@ -683,6 +723,13 @@ func (l *goLinker) escapeHeld(at goAt, e *facts.GoExpr, site string, seen, out m
 // handler, served at its own paths).
 func goTestServer(imp goImport, name string) bool {
 	return imp.path == "net/http/httptest" && (name == "NewServer" || name == "NewTLSServer" || name == "NewUnstartedServer")
+}
+
+// testServerArgument reports an escape record of the handler of one of those
+// constructors.
+func (l *goLinker) testServerArgument(rec *goRecord, x *facts.GoEscape) bool {
+	pkg, name, ok := strings.Cut(x.Detail, ".")
+	return ok && x.Form == facts.GoEscapeArgument && goTestServer(l.imports[rec.file][pkg], name)
 }
 
 // goDirect reports a value that is a router value itself: a name, & of

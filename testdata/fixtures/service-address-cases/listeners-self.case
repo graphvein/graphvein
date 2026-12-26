@@ -1,0 +1,45 @@
+# shop listens on the port itself, by a number, a const and a default.
+none shop/server.js:3
+none pay/server.js:3
+none web/server.js:3
+link jobs/server.js:3 svc/user localhost:3100 is the address of user
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:3100/users");
+});
+app.listen(3100);
+-- pay/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:3100/users");
+});
+const port = process.env.PORT || 3100;
+app.listen(port, () => {});
+-- pay/package.json --
+{}
+-- web/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:3100/users");
+});
+require("http").createServer(app).listen(process.env.PORT ?? 3100);
+-- web/package.json --
+{}
+-- svc/user/server.js --
+const express = require("express"); const app = express();
+app.get("/users", (req, res) => res.json([]));
+app.listen(3100);
+-- jobs/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:3100/users");
+});
+app.listen(3000);
+-- jobs/package.json --
+{}
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "user", addresses: ["localhost:3100"]}

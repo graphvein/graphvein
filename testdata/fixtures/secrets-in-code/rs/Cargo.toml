@@ -1,0 +1,12 @@
+[package]
+name = "shop"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+axum = "0.7"
+reqwest = "0.12"
+sqlx = { version = "0.8", features = ["postgres"] }
+clap = { version = "4", features = ["derive", "env"] }
+tokio = { version = "1", features = ["full"] }
+private = { git = "https://svc:{{P:cargo-git}}@git.example.net/private.git" }

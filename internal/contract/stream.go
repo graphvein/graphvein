@@ -133,13 +133,22 @@ type Writer struct {
 	started bool
 	closed  bool
 	failed  error
+	// Mask, when set, rewrites the encoded records after the header: the
+	// indexer removes the credentials of the source from them (ADR 0122).
+	Mask func(record []byte) []byte
 }
 
 // NewWriter keeps framing rules identical for builtin and external fixture producers.
 func NewWriter(w io.Writer) *Writer { return &Writer{out: w} }
 
 // Write rejects invalid records instead of emitting facts another consumer cannot use.
-func (w *Writer) Write(record any) (result error) {
+func (w *Writer) Write(record any) error { return w.write(record, Encode) }
+
+// WriteValidated writes a record the caller has passed to Validate and not
+// changed since. The reader of the stream validates every record again.
+func (w *Writer) WriteValidated(record any) error { return w.write(record, json.Marshal) }
+
+func (w *Writer) write(record any, encode func(any) ([]byte, error)) (result error) {
 	line := w.counts.Records + 1
 	if w.started {
 		line++
@@ -155,10 +164,7 @@ func (w *Writer) Write(record any) (result error) {
 	if w.closed {
 		return fmt.Errorf("stream is closed")
 	}
-	if err := Validate(record); err != nil {
-		return err
-	}
-	data, err := json.Marshal(record)
+	data, err := encode(record)
 	if err != nil {
 		return err
 	}
@@ -174,6 +180,9 @@ func (w *Writer) Write(record any) (result error) {
 	}
 	if envelope.Type == "footer" {
 		return fmt.Errorf("use Close to write footer")
+	}
+	if w.Mask != nil && w.started {
+		data = w.Mask(data)
 	}
 	if len(data) >= MaxRecordBytes {
 		return fmt.Errorf("record exceeds %d bytes", MaxRecordBytes)

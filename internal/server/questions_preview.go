@@ -750,7 +750,7 @@ func (d *helpData) serverPreview(c contract.Node, expression string, v *outbound
 		switch {
 		case !applies:
 		case id.Placed:
-			full := outboundlink.JoinBase(id.BasePath, template)
+			full := outbound.JoinPath(id.BasePath, template, outbound.JoinText)
 			if id.GatewayPath != "" {
 				full = id.GatewayPath
 			}
@@ -890,7 +890,7 @@ func callRequest(attrs, p map[string]any) (clients.CallRequest, bool) {
 	scope, _ := attrs["scope"].(string)
 	origin, _ := p["origin"].(string)
 	slash, _ := p["trailing_slash"].(bool)
-	return clients.CallRequest{Method: method, Template: template, Scope: scope, Base: base, Origin: origin, OriginUnresolved: p["origin_resolution"] == "unresolved", TrailingSlash: slash}, true
+	return clients.CallRequest{Method: method, Template: template, Scope: scope, Base: base, Origin: origin, OriginUnresolved: p["origin_resolution"] == "unresolved", TrailingSlash: slash, LeftOut: clients.StoredBase(p), BaseNotDropped: p["base_not_dropped"] == true}, true
 }
 
 // POST /api/v0/ignore: the guarded edit of the root .graphveinignore
@@ -979,7 +979,7 @@ func (h ignoreHandler) post(w http.ResponseWriter, r *http.Request) (any, error)
 	case out.Diff == "":
 		return nil, badRequest("the edit changes nothing")
 	}
-	if err := config.WriteFileAtomic(path, next); err != nil {
+	if err := saveConfig(path, next); err != nil {
 		return nil, err
 	}
 	out.Applied = true

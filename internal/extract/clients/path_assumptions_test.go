@@ -66,6 +66,7 @@ func TestPendingPathAssumptionBand(t *testing.T) {
 		route("route:wrapped", "/y", "GR-V5"),
 		route("route:factory", "/f", "GR-V8"),
 		route("route:field", "/g", "GR-V9"),
+		route("route:copy", "/h", "GR-V10"),
 	})
 	for _, c := range []struct {
 		template   string
@@ -75,6 +76,7 @@ func TestPendingPathAssumptionBand(t *testing.T) {
 		{"/y", 0.9},
 		{"/f", 0.3},
 		{"/g", 0.3},
+		{"/h", 0.3},
 	} {
 		got := m.Call(CallRequest{Method: "GET", Template: c.template, Scope: "production", Base: "none"})
 		if got.Status != "linked" || got.Confidence != c.confidence {

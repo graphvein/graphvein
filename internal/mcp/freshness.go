@@ -11,8 +11,9 @@ import (
 )
 
 // changedShown is how many changed files the envelope lists; the count is
-// always exact and the status tool pages the whole list (D6 default).
-const changedShown = DefaultLimit
+// always exact and the status tool pages the whole list (D6 default). The
+// list is in every answer, so it is short (MC-57).
+const changedShown = 10
 
 // statusView is the part of /api/v0/status (and of a project member in
 // /api/v0/project) the envelope reads.
@@ -220,7 +221,7 @@ func markReused(f *Freshness, reused bool, window time.Duration) {
 		return
 	}
 	f.Reused = true
-	note := "reused from a check started less than " + window.String() + " before this call with the same latest run (one check per call batch); checked_at is that check's time"
+	note := "checked less than " + window.String() + " earlier, for another call"
 	if f.Text != "" {
 		note = f.Text + "; " + note
 	}

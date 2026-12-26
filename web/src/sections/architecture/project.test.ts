@@ -25,7 +25,7 @@ describe("architecture in project mode", () => {
     expect(comp?.type === "component" ? comp.ghosts : []).toEqual([]);
     const line = m.edges.find((e) => e.type === "link" && e.target === "repository:backend");
     expect(line?.count).toBe(2);
-    expect(line?.links[0]).toMatchObject({ row: "CE8", repository: "backend", assumptions: ["matched across project repositories; base URL not proven"] });
+    expect(line?.links[0]).toMatchObject({ row: "CE8", repository: "backend", assumptions: ["matched across project repositories; base URL not proven; VITE_API holds no path"] });
     expect(endpointName(r, "repository:backend")).toBe("backend (other repository)");
     expect(r.not_proven.some((n) => n.kind === "calls_not_linked")).toBe(false);
   });

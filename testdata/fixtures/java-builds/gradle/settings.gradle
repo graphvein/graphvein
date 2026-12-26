@@ -1,0 +1,10 @@
+dependencyResolutionManagement {
+    versionCatalogs {
+        libs {
+            version('jackson', '2.16.1')
+        }
+    }
+}
+
+rootProject.name = 'gradle-root'
+include 'app', 'lib:inner', 'kotlin'

@@ -1,0 +1,12 @@
+[project]
+name = "shop"
+version = "1.0"
+dependencies = ["click==8.3.0", "fastmcp==3.1.0", "click-default-group==1.2.4"]
+
+[project.scripts]
+shop = "shop.cli:cli"
+plain = "shop.plain:main"
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"

@@ -6,6 +6,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/extract/models"
 	"github.com/graphvein/graphvein/internal/lang/facts"
+	"github.com/graphvein/graphvein/internal/lang/python"
 	"github.com/graphvein/graphvein/internal/testscope"
 )
 
@@ -102,28 +103,39 @@ func (l *linker) baseOf(cr *classRec, b facts.PythonModelExpr) baseRef {
 	}
 	switch callee {
 	case "sqlalchemy.orm.declarative_base", "sqlalchemy.ext.declarative.declarative_base":
-		key := "base:" + file + "#" + r.binding.Name
-		g := l.groups[key]
-		if g == nil {
-			g = l.newGroup(key, file, r.binding.Name, groupBase)
-			for _, k := range call.keywords {
-				if k == "metadata" {
-					l.useMetadata(g, file, 0, call.values[k], l.bindingLine(r.binding))
-					continue
-				}
-				g.refuse("SA-K1", file, l.bindingLine(r.binding), "declarative_base() keyword "+k+" is not read")
-			}
-			if call.positional > 0 || call.splat {
-				g.refuse("SA-K1", file, l.bindingLine(r.binding), "declarative_base() arguments the rows do not read")
-			}
-		}
-		return baseRef{kind: bkGroup, g: g}
+		return baseRef{kind: bkGroup, g: l.declarativeBase(r.binding, file, call)}
 	case "sqlalchemy.ext.automap.automap_base":
 		return baseRef{kind: bkU1, why: "automap_base()"}
 	case "sqlalchemy.orm.registry.generate_base":
 		return baseRef{kind: bkRefused, why: "registry().generate_base()"}
 	}
 	return baseRef{kind: bkUnresolved, why: "base " + b.Name + " is bound to a call the rows do not read"}
+}
+
+func declarativeBaseCallee(callee string) bool {
+	return callee == "sqlalchemy.orm.declarative_base" || callee == "sqlalchemy.ext.declarative.declarative_base"
+}
+
+// declarativeBase returns the group of a name bound to declarative_base()
+// in file, made on first use.
+func (l *linker) declarativeBase(b python.Binding, file string, call callText) *group {
+	key := "base:" + file + "#" + b.Name
+	g := l.groups[key]
+	if g != nil {
+		return g
+	}
+	g = l.newGroup(key, file, b.Name, groupBase)
+	for _, k := range call.keywords {
+		if k == "metadata" {
+			l.useMetadata(g, file, 0, call.values[k], l.bindingLine(b))
+			continue
+		}
+		g.refuse("SA-K1", file, l.bindingLine(b), "declarative_base() keyword "+k+" is not read")
+	}
+	if call.positional > 0 || call.splat {
+		g.refuse("SA-K1", file, l.bindingLine(b), "declarative_base() arguments the rows do not read")
+	}
+	return g
 }
 
 // classify places a class in a declarative mapping (SA-K1's discovery).
@@ -278,6 +290,7 @@ func (l *linker) useMetadataName(g *group, file string, scope int, name string, 
 		return
 	}
 	l.groups[key] = g
+	g.metadata = key
 	if l.conventionKeys[key] {
 		g.namesUnknown = true
 	}
@@ -305,6 +318,7 @@ func (l *linker) metadataSettings(g *group, file string, line int, call callText
 	for _, k := range call.keywords {
 		if k == "naming_convention" {
 			g.namesUnknown = true
+			g.convention, g.conventionFile = call.values[k], file
 			continue
 		}
 		g.refuse("SA-K1", file, line, "MetaData() keyword "+k+" is not read")
@@ -701,6 +715,7 @@ func (l *linker) newClassTable(cr *classRec, g *group, name string, s *scanResul
 	for _, r := range s.consPartial {
 		t.partialReason(r, false)
 	}
+	t.refuseSharedNames()
 	if s.tableArgs != nil {
 		l.tableArgs(t, s.tableArgsFile, s.tableArgsScope, s.tableArgs)
 	} else if s.tableArgsUnknown != "" {

@@ -7,7 +7,7 @@ unchanged: the edges are contract v1 `reads_table` / `writes_table` edges
 and everything else is an open node attribute.
 
 Implemented so far: rows CT-S1 and CT-S2 (sqlx), the SQL subset reader
-CT-Q1 with name resolution CT-Q2, and row D's execution records; rows CT-P1..P5 (SQLModel / SQLAlchemy) and row D's Python execution
+CT-Q1 with name resolution CT-Q2, and row D's execution records; rows CT-P1..P6 (SQLModel / SQLAlchemy) and row D's Python execution
 records; rows CT-R1..R3 (Prisma) and row D's Prisma execution
 records, and `site_partial` entries (Revision 3) for Prisma and Python
 ; rows CT-Z1..Z4 (Drizzle) and row D's Drizzle execution
@@ -77,29 +77,30 @@ cascades also touch tables, and no row claims them.
 
 ## Assumptions
 
-- **TA-V1** The SQL text a modelled carrier runs, runs against the database
-  the resolved schema source describes. sqlx `query!` checks this at
-  compile time; for the other carriers it is an assumption, so their SQL
-  edges are `inferred`.
-- **TA-V2** An ORM model class, delegate or table const names the table its
-  schema source emits; runtime table renames are not followed.
-- **TA-V3a** A Prisma client receiver is what its name says.
-- **TA-V3b** A Drizzle database or transaction receiver is what its name
-  says.
-- **TA-V3c** A SQLAlchemy session or connection receiver is what its name
-  says.
-- **TA-V4** Postgres semantics for SQL text: search_path `public`,
-  identifiers folded to lower case unless quoted.
+- **TA-V1** This SQL runs against the database that the project's schema
+  describes. sqlx `query!` checks this at compile time; for the other
+  carriers it is an assumption, so their SQL edges are `inferred`.
+- **TA-V2** The model uses the table name that the code or the library's
+  naming rule gives it, and the app doesn't change that name while it runs.
+- **TA-V3a** This object is a Prisma client, judging by the calls made on
+  it.
+- **TA-V3b** This object is a Drizzle database or transaction, judging by
+  the calls made on it.
+- **TA-V3c** This object is a SQLAlchemy session or connection, as its name
+  suggests.
+- **TA-V4** Names in this SQL follow PostgreSQL's defaults: the schema
+  public, and lower case unless quoted.
 
 ## Claim contract
 
 | id | form | claim | refusal / unknown | assumptions |
 |---|---|---|---|---|
-| CT-P1 | `select(E, ...)` resolved to `sqlmodel.select` or `sqlalchemy.select` (also `sqlalchemy.future`, `sqlmodel.sql.expression`), with entities a model class, a model column `M.c`, `col(M.c)`, or `aliased(M)`; chained `.select_from(M)`, `.join(M[, on])`, `.outerjoin(M)`, `.join_from(A, B)` on the same chain | `reads_table` to each model table (`operation: select`); `fact` (no receiver involved) | an entity or join target that is not a resolved model (`func.count()` without `select_from`, `t.c.x` of a Core `Table`, a CTE or subquery `.c`, a parameter): no claim for it, unknown record (`partial` when another entity is claimed); no claimed entity: unknown; a model referenced only in `.where()`/`.order_by()` (implicit FROM): not claimed (follow-up) | TA-V2 |
-| CT-P2 | `insert(M)`, `update(M)`, `delete(M)` resolved to `sqlmodel`/`sqlalchemy` (also `sqlalchemy.dialects.postgresql.insert`, `...sqlite.insert`), any chain (`.where`, `.values`, `.on_conflict_do_update`, `.returning`) | `writes_table` to `M` (`insert`/`update`/`delete`; `on_conflict_do_update`: `upsert`); `fact` | target not a resolved model (a Core `Table`, `sa.table("n", ...)`): unknown; `insert(M).from_select(cols, select(...))`: the inner select is its own CT-P1 site | TA-V2 |
+| CT-P1 | `select(E, ...)` resolved to `sqlmodel.select` or `sqlalchemy.select` (also `sqlalchemy.future`, `sqlmodel.sql.expression`), with entities a model class (a single-table subclass is its parent's table), a model column `M.c`, `col(M.c)`, `aliased(M)`, or a SQL function over columns, func(M.c), each with or without `.label(...)`; chained `.select_from(M)`, `.join(M[, on])`, `.outerjoin(M)`, `.join_from(A, B)`, a join along a relationship of a class of the statement, `.join(M.rel)`, `.with_only_columns(E, ...)`, `.add_columns(E, ...)`, `.options(...)` and the builder methods of "Completeness" | `reads_table` to each entity's and join's table, a relationship's `secondary=` table included (`operation: select`); `with_only_columns` replaces the entities (one of before stays only as the left side of a join made before it, without `.select_from`); `fact` (no receiver involved) | an entity or join target that is not a resolved model or column (`func.count()` without `select_from`, `t.c.x` of a Core `Table`, a CTE or subquery `.c`, a parameter, a class attribute that is no column read): no claim for it, `entity_unresolved` (`partial` when another entity is claimed); no claimed entity, or later code that replaces the entities of a held statement: unknown; everything not listed in "Completeness": `site_partial` | TA-V2 |
+| CT-P2 | `insert(M)`, `update(M)`, `delete(M)` resolved to `sqlmodel`/`sqlalchemy` (also `sqlalchemy.dialects.postgresql.insert`, `...sqlite.insert`), any chain (`.where`, `.values`, `.on_conflict_do_update`, `.returning`) | `writes_table` to `M` (`insert`/`update`/`delete`; `on_conflict_do_update`: `upsert`); `fact` | target not a resolved model (a Core `Table`, `sa.table("n", ...)`): unknown; `insert(M).from_select(cols, select(...))`: the inner select is its own CT-P1 site; everything not listed in "Completeness" (a condition on another model or a relationship, a held statement passed to a function): `site_partial` | TA-V2 |
 | CT-P3 | `<r>.get(M, ...)`, `<r>.get_one(M, ...)` with `M` a resolved model class | `reads_table` to `M` (`get`); `fact` when `<r>` is a parameter annotated with a name resolving to `sqlmodel.Session`, `sqlalchemy.orm.Session`, `sqlalchemy.ext.asyncio.AsyncSession` or `sqlmodel.ext.asyncio.session.AsyncSession`, else `inferred` (`assumes: TA-V3c`) | first argument not a resolved model: no site (not recognised; `dict.get` and the like) | TA-V2, TA-V3c |
 | CT-P4 | `<r>.add(o)`, `<r>.delete(o)`, `<r>.merge(o)`, `<r>.refresh(o)`, `<r>.add_all([o, ...])` (list literal), with the class of each `o` proven: an inline `M(...)`, `M.model_validate(...)`, `M.from_orm(...)` (deprecated alias), a local name with one unconditional assignment from one of those in the same function, or a parameter annotated `M`, `M \| None` or `Optional[M]` | `writes_table` to `M` (`add`, `delete`, `merge`), `reads_table` (`refresh`); fact/inferred as CT-P3 | the class of `o` not proven (a loop variable, a query result, another call, an outer variable, an unannotated parameter), `add_all` of anything but a list literal of proven objects: unknown (`object_class_unproven`) | TA-V2, TA-V3c |
 | CT-P5 | `text("<literal>")` resolved to `sqlalchemy.text`/`sqlmodel.text`, the literal a plain string (concatenation of literals allowed) | the SQL subset reader (CT-Q1, CT-Q2) over the literal, against the SQLModel group's tables (`__tablename__`, else the class name lower-cased, as T018c2 names them) and each SQLAlchemy group's tables (T101: one source per metadata, named as that front end claims them; a name two groups hold is `ambiguous_group`); every edge `inferred` (`assumes: TA-V1`), `tool: "sql"` | an f-string, `%`/`.format` or a non-literal argument: unknown (`sql_not_literal`); the reader's refusals | TA-V1, TA-V4 |
+| CT-P6 | the legacy query interface: `<r>.query(E, ...)`, and `M.query` of a class with a query attribute (a Flask-SQLAlchemy `db.Model` class; a class, or a declarative base of it, that is given `<scoped session>.query_property()` once, unconditionally; `cls.query` in a classmethod of a class no repository class derives from), with entities as in CT-P1: a model class, `M.c`, `aliased(M)`, a SQL function over columns, func(M.c), each with or without `.label(...)`; a chain of `.filter`, `.where`, `.filter_by`, `.order_by`, `.group_by`, `.having`, `.distinct`, `.limit`, `.offset` and the other builder methods of "Completeness", `.join(M[, on])`, `.outerjoin(M)`, `.join(M.rel)`, `.select_from(M)`, `.with_entities(E, ...)`, `.options(...)`; run by `.all`, `.first`, `.one`, `.one_or_none`, `.scalar`, `.count`, `.get`, `.get_or_404`, `.first_or_404`, `.one_or_404`, `.paginate`, `.update` or `.delete`, on the chain or through the local names it is assigned to | `reads_table` to each entity's and join's table (`select`, `get`, `count`), or for `.update` and `.delete` of a query on one class only `writes_table` to it; `with_entities` replaces the entities as `with_only_columns` does in CT-P1; `fact` when `<r>` is proven (a parameter annotated with a session class, `db.session` of a `flask_sqlalchemy.SQLAlchemy(...)`, a name bound once to `Session(...)`, `scoped_session(...)`, `sessionmaker(...)()` or a call of a name bound to one of the last two) and for `M.query`, else, for a receiver named as in CT-P3, `inferred` (`assumes: TA-V3c`) | an entity or join target that is no model class, column or relationship read, a query attribute set in a way that is not read: `entity_unresolved` (partial when another is claimed); `from_statement`, an unlisted method before `.update` or `.delete`, `.update` or `.delete` of a joined query or of several entities, later code that replaces the entities of a held query: `entity_unresolved`; everything not listed in "Completeness" (another model in a condition, a loader option that loads, a query class of the repository, a held query passed to a function): `site_partial`; a local name also bound to something else whose use updates or deletes: `statement_not_traced`; another receiver: no site | TA-V2, TA-V3c |
 | CT-R1 | `<r>.<delegate>.<op>(args)` in a package with exactly one Prisma group whose models include `Delegate` (delegate = model name with its first letter lower-cased); `op` read: `findUnique`, `findUniqueOrThrow`, `findFirst`, `findFirstOrThrow`, `findMany`, `count`, `aggregate`, `groupBy`; write: `create`, `createMany`, `createManyAndReturn`, `update`, `updateMany`, `updateManyAndReturn`, `upsert`, `delete`, `deleteMany` | `reads_table` or `writes_table` to the model table (`find`, `count`, `aggregate`, `insert`, `update`, `upsert`, `delete`); always `inferred` (`assumes: TA-V3a`; receivers are `this.prisma`, an imported module object, `tx`) | `<r>[expr].<op>` (dynamic delegate): unknown with the group's tables as `candidates`; an `op` outside the lists (`$extends` model methods): no site; a delegate that is not a model: no site | TA-V2, TA-V3a |
 | CT-R2 | in a CT-R1 site's argument object: relation fields of the model (from the Prisma group) under `include`, `select` or a relation filter (`some`, `every`, `none`, `is`, `isNot`) in `where`, nested at any depth; under `data`, a relation field with `create`, `createMany`, `connectOrCreate`, `upsert`, `update`, `updateMany`, `delete`, `deleteMany` | `reads_table` to each related model read; `writes_table` to each related model nested-written; same provenance as its CT-R1 site | an object with a spread (`Spread`, payload 1): `partial` unknown; `connect`, `disconnect`, `set` (the table holding the key depends on the relation side; implicit many-to-many writes the join table): unknown for that relation (`relation_write_side`); a key that is not a relation field: nothing | TA-V2, TA-V3a |
 | CT-R3 | `<r>.$queryRaw`...``, `<r>.$executeRaw`...`` (tagged; substitutions are bound parameters by Prisma's semantics), `<r>.$queryRawUnsafe("<literal>", ...)`, `<r>.$executeRawUnsafe("<literal>", ...)` | the SQL subset reader over the text (a substitution read as a parameter `$n`), against the package's Prisma group tables (`@@map` name, else the model name; `@@schema`, else `public`); `inferred` (`assumes: TA-V1, TA-V3a`), `tool: "sql"` | a non-literal argument, `Prisma.sql`/`Prisma.raw`/`Prisma.join` fragments (hoppscotch binds them to locals): unknown (`sql_not_literal`); the reader's refusals | TA-V1, TA-V3a, TA-V4 |
@@ -111,13 +112,13 @@ cascades also touch tables, and no row claims them.
 | CT-S2 | functions `sqlx::query("<lit>")`, `query_as::<_, T>("<lit>")`, `query_scalar("<lit>")`, `query_with`/`query_as_with` with a literal (fixture-only: 0 corpus sites) | as CT-S1, but `inferred` (`assumes: TA-V1`): unlike the macros, the text is not checked at compile time | a non-literal argument (`&format!(...)`, a variable): unknown (`sql_not_literal`) | TA-V1, TA-V4 |
 | CT-Q1 | SQL subset reader (no claim of its own; tagged with its carrier): one statement (an optional trailing `;`), comments ignored, kinds `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `WITH` (writable CTEs included); table references after `FROM`, `JOIN`, comma joins, `INSERT INTO t [(cols)]` (`VALUES` or `SELECT`), `UPDATE t ... [FROM ...]`, `DELETE FROM t [USING ...]`, in subqueries at any depth, `[ONLY] [schema.]name` with an optional alias; `ON CONFLICT ... DO NOTHING / DO UPDATE` (`EXCLUDED` is not a table), `RETURNING`, lock clauses `FOR UPDATE / NO KEY UPDATE / SHARE / KEY SHARE` | writes: the INSERT, UPDATE and DELETE targets; reads: every other reference; a lock clause reads; the UPDATE/DELETE target is not also read; function calls in `FROM` (`unnest(...)`, set-returning functions) are no tables | another statement kind (DDL, `COPY`, `CALL`, `SET`, `LOCK`, `DO`, `EXPLAIN`, `MERGE`), several statements, `LATERAL` function forms the reader cannot delimit, a parse failure: unknown (`sql_outside_subset`); a statement with no table reference (`select now()`): no claim, no unknown | TA-V4 |
 | CT-Q2 | name resolution for CT-Q1 references | an unqualified name: a CTE of the statement shadows it (no claim); else `public.<name>` folded to lower case unless quoted; a qualified name: that schema; claimed when exactly one table of the carrier's schema source has that schema and name (migration set: the tables it holds at its end; model groups: their tables) | a name found in no table of the source (a view, a table created outside the set, a typo): unknown (`sql_name_unresolved`, the name in the reason); a migration set whose opaque statements may create tables (`set_opaque_statements` > 0) and a name not found: unknown; a name two sources of the package hold: unknown (`ambiguous_group`) | TA-V4 |
-| D | anything else: legacy `session.query(M)` and Flask-SQLAlchemy `M.query` (0 corpus sites), SQLAlchemy Core `Table` objects, driver-level `cursor.execute("...")`/`conn.execute("...")` (sqlite3, asyncpg), app helpers that wrap SQL or models (umami `rawQuery`/`pagedQuery`), generic repository helpers whose table is a parameter, `query_file!`, Prisma `$extends` methods, Drizzle 1.x forms, Diesel, GORM, Sequelize, TypeORM | nothing; an SQL-shaped string literal (`^\s*(select\|insert\|update\|delete\|with)\b` with `from`, `into` or `set`) passed to any call in a captured file adds an unknown record (`sql_carrier_unmodelled`); every other D form is invisible | always | - |
+| D | anything else: SQLAlchemy Core `Table` objects, driver-level `cursor.execute("...")`/`conn.execute("...")` (sqlite3, asyncpg), app helpers that wrap SQL or models (umami `rawQuery`/`pagedQuery`), generic repository helpers whose table is a parameter, `query_file!`, Prisma `$extends` methods, Drizzle 1.x forms, Diesel, GORM, Sequelize, TypeORM | nothing; an SQL-shaped string literal (`^\s*(select\|insert\|update\|delete\|with)\b` with `from`, `into` or `set`) passed to any call in a captured file adds an unknown record (`sql_carrier_unmodelled`); every other D form is invisible | always | - |
 
 Rows CT-Q1 and CT-Q2 have no branch of their own; their refusals are
 reasons the carriers' unknown records name. Branches in the code
 (`contract.go` `Branch`): CT-P1 `claimPythonSelect`, CT-P2
 `claimPythonWrite`, CT-P3 `claimPythonGet`, CT-P4 `claimPythonObject`,
-CT-P5 `claimPythonText`, CT-R1 `claimPrismaDelegate`, CT-R2
+CT-P5 `claimPythonText`, CT-P6 `claimPythonQuery`, CT-R1 `claimPrismaDelegate`, CT-R2
 `claimPrismaRelations`, CT-R3 `claimPrismaRaw`, CT-Z1 `claimDrizzleSelect`,
 CT-Z2 `claimDrizzleWrite`, CT-Z3 `claimDrizzleQuery`, CT-Z4
 `claimDrizzleSQL`, CT-S1 `claimSqlxMacro`, CT-S2
@@ -131,7 +132,7 @@ tables equal, every listed form named in its row) and
 branch and each of its listed forms, no tag outside the contract, and
 every claim row and D has a branch).
 
-## Python rows (CT-P1..CT-P5)
+## Python rows (CT-P1..CT-P6)
 
 Sites are the payload's `Queries` (`docs/lang/python-models.md`, "Query
 sites"); names resolve through the shared Python resolver; a model is a
@@ -144,7 +145,8 @@ group is the repository (W7).
 - **SQLAlchemy tables (T101).** A site that claims tables of SQLAlchemy
   groups has `tool: "sqlalchemy"` (a site claiming tables of both front
   ends lists both). A single-table-inheritance subclass has no table of
-  its own: it is no model here (`entity_unresolved`). A joined-inheritance
+  its own: it stands for its parent's table, with its own loads and query
+  attribute (the parent's record lists it in `single_table`). A joined-inheritance
   class (its table record's `inherits` names its parent's table) claims its
   own table, and the site records `site_partial` (`partial: true`) with the
   ancestor tables as `candidates` (`null` when an ancestor's table is not
@@ -162,7 +164,12 @@ group is the repository (W7).
   CT-P3 `get` and a CT-P4 `refresh` record `site_partial` with the listed
   tables the site does not claim as `candidates` (`null` when not known).
   A statement's own loader options (`noload(...)`) are not read: the site
-  stays partial.
+  stays partial. A class every query joins to its subclasses' tables
+  (`polymorphic_loads`: `with_polymorphic`, a subclass with
+  `polymorphic_load: "inline"`) makes any select of it partial, one of a
+  column or a count too. A class whose load may evaluate an SQL expression
+  that is not read (`property_loads`: `column_property(select(...))`, a
+  member or a base that is not read) makes a load or a count of it partial.
 - **Tool of a site without a claimed table (T101 review fixes).** A CT-P1..
   CT-P4 site that claims no model table, and row D's Python execution
   record, carry the model front ends whose groups the repository has (the
@@ -181,32 +188,56 @@ group is the repository (W7).
 - **CT-P1.** Entities are the first link's positional arguments: a model
   class, `M.c`, `col(M.c)` (`sqlmodel.col`), `aliased(M)`
   (`sqlalchemy.orm.aliased`, written inline; a local bound to `aliased(M)`
-  is not followed: its argument is not cached). Join targets: the first
-  argument of `.select_from`, `.join`, `.outerjoin`, the first two of
-  `.join_from`. Any other entity or target is `entity_unresolved` (partial
-  when another is claimed); a call entity (`func.count()`) is not
-  unresolved when a `.select_from` on the chain names a model.
-- **Implicit FROM (Revision 3).** A call entity whose reduced arguments
-  name a model (`func.max(Item.id)`: `M` or `M.c` at any depth) adds that
-  model to SQLAlchemy's FROM list, a form the row does not claim. When the
-  site claims another table and nothing else is unresolved, the site keeps
-  its claims and records `site_partial` (`partial: true`) with the named
-  models it does not claim as `candidates` (`null` when an argument is a
-  form the payload does not keep). A call entity naming no model keeps the
-  rule above.
+  is not followed: its argument is not cached), or a listed SQLAlchemy
+  function over columns (`func.*`, `distinct`, `cast`, `case` and the like),
+  whose tables are those of its columns. `.label(...)` names an entity only.
+  An attribute that is no column of the class or its mapped ancestors (a
+  relationship, a `column_property`, a hybrid) is `entity_unresolved` and
+  does not claim the class. Join targets: the first argument of
+  `.select_from`, `.join`, `.outerjoin`, the first two of `.join_from`; a
+  relationship is a target when its class is in the statement and its target
+  table is known. `func.count()` with no column is not unresolved when a
+  `.select_from` on the chain names a model.
 - **CT-P2.** The first argument must be a model class (`entity_unresolved`
   otherwise); `.on_conflict_do_update` on the chain makes the operation
   `upsert`. `.from_select(cols, select(...))`'s select is its own site.
-- **Write predicates (R5-C3).** A `.where` or `.filter` argument of a
-  CT-P2 chain that names another model where the payload keeps it (`M`,
-  `M.c`, a column method `M.c.is_not(...)`, or such a name inside a call's
-  arguments, `and_(Item.active, ...)`) can make the statement read that
-  table (SQLAlchemy renders `UPDATE ... FROM`): the site keeps its claim
-  and records `site_partial` (`partial: true`) with those models as
-  `candidates`. A nested statement (`select(...)` in the predicate) is its
-  own site. A model named only inside a comparison (`User.id ==
-  Item.owner_id`) is not seen: the payload keeps a comparison as `other`
-  (known gap, as for `.where` in selects).
+- **Completeness (CT-P1, CT-P2, CT-P6).** One rule: a site is complete only
+  when every link of its chain, every argument and every later use of a name
+  that holds it is on this list; anything else makes the site
+  `site_partial`, with the other tables it names as `candidates`, or `null`
+  when they are not known.
+  - Links: `filter`, `where`, `filter_by`, `order_by`, `group_by`, `having`,
+    `distinct`, `returning`, `values`, `ordered_values`,
+    `on_conflict_do_update`, `on_conflict_do_nothing`, `from_select`, `limit`,
+    `offset`, `slice`, `fetch`, `with_for_update`, `populate_existing`,
+    `execution_options`, `params`, `yield_per`, `autoflush`,
+    `enable_eagerloads`, `tuples`, `set_label_style`, `inline`,
+    `return_defaults`, `correlate`, `correlate_except`; the joins and replacements of the rows; `options` with
+    `load_only`, `defer`, `undefer`, `lazyload`, `noload` or `raiseload`;
+    `union`, `union_all`, `intersect`, `intersect_all`, `except_` and
+    `except_all` of statements that are sites themselves; `subquery`, `cte`,
+    `scalar_subquery`, `exists`, `label`, `lateral`, which end the chain.
+  - Arguments: literals, columns of the statement's own tables, operators,
+    comparisons and column methods over them, the listed SQLAlchemy functions,
+    nested statements (sites of their own), and a local name bound once to one
+    of these. A many-to-one relationship over one foreign key of the class's
+    own table compared with `==` or `!=`, or given to `filter_by`, is on the
+    list: SQLAlchemy compares that key column and reads no other table. A
+    column of another table is a candidate; a relationship's `any()` or
+    `has()` makes its target (and secondary table) one.
+  - Later uses: a run (`session.execute(q)`, a run method of a legacy
+    query, `paginate`, `first_or_404` or `one_or_404` of a
+    `flask_sqlalchemy.SQLAlchemy(...)`), a loop, a return, a value of another statement, and a listed link
+    with listed arguments, its result assigned to the same or another local
+    name or not. A held statement passed to a function, stored on an object
+    or extended by an unlisted method is partial. When every later use
+    replaces the entities, the site claims nothing, unless the tables stay:
+    in a join, or by a column of theirs compared in `where` or `filter`.
+  - Not part of a site: the statement SQLAlchemy sends when code reads a
+    relationship of a loaded object (`item.owner`), and a query on a loaded
+    object's own dynamic relationship (`user.items.all()`).
+- **Lambda parameters.** A parameter of a lambda around a chain hides a
+  model of the same name.
 - **Session methods (CT-P3, CT-P4).** The outermost link `<r>.<method>`.
   The receiver is proven (fact) when it is a single name that is a
   parameter of the site's function, or of an enclosing one with no nearer
@@ -233,6 +264,18 @@ group is the repository (W7).
   value of a DDL keyword argument (`server_default=`, `server_onupdate=`,
   `postgresql_where=`, `sqlite_where=`, `default=`, `onupdate=`, read from
   the source before the call) is a DDL fragment, not a site.
+- **CT-P6 (ADR 0110 Revision 4).** The chain's first `query` link starts
+  the site; `M.query` needs the class's `query_attribute` (`default` for a
+  `db.Model` class whose order binds no `query` of its own and has no unread
+  external base, and for a class whose own, or whose base's, `query` is set
+  once by `<scoped session>.query_property()`; `custom` when the class, a
+  base, the `SQLAlchemy()` instance or `query_property(...)` sets a query
+  class; then every site is partial; `unread` for a `query` attribute set in
+  another way: `entity_unresolved`). `cls` is the class of the enclosing
+  classmethod only when no class of the repository derives from it. The
+  chain is read as a CT-P1 statement is ("Completeness"). The site executes
+  when a listed run ends its chain or a chain on a name that holds it
+  (`old = M.query.filter(...); old.delete()`), or a loop reads it.
 - **Role.** A session method executes. A statement site executes when a
   call of an execution method (`exec`, `execute`, `scalar`, `scalars`,
   `stream`, `stream_scalars`) of the same owner holds it (from the cached
@@ -616,7 +659,7 @@ steps H-B4 to H-B6 use the codes their rows name.
 - `sql_carrier_unmodelled` (D): an SQL-shaped literal passed to an
   unmodelled call. Not emitted yet: no cached Python or Rust call keeps
   its arguments with an owner (H-B4 open point).
-- `entity_unresolved` (CT-P1, CT-P2, CT-R1, CT-Z1, CT-Z2, CT-Z3): an
+- `entity_unresolved` (CT-P1, CT-P2, CT-P6, CT-R1, CT-Z1, CT-Z2, CT-Z3): an
   entity, join target,
   statement target or delegate that does not resolve to a model of the
   group (a Core `Table`, `sa.table(...)`, `func.count()` without
@@ -624,9 +667,9 @@ steps H-B4 to H-B6 use the codes their rows name.
   Prisma delegate `client[model]`, a Drizzle subquery, CTE, view or
   parameter in a table position, a relational query key no table const
   has).
-- `site_partial` (Revision 3; CT-P1, CT-P2, CT-R2, CT-Z2, CT-Z3): a site that keeps its claims
+- `site_partial` (Revision 3; CT-P1, CT-P2, CT-P6, CT-R2, CT-Z2, CT-Z3): a site that keeps its claims
   while other tables it may touch are not named by the row (SQLAlchemy's
-  implicit FROM, a model in a write's predicate (R5-C3), a Prisma fluent
+  implicit FROM, a form the Python rows' "Completeness" does not list, a Prisma fluent
   relation call (R5-C1), a Prisma join table, `orderBy` over a relation, a spread,
   an argument that is not an object literal, a join on a Drizzle update
   chain, a Drizzle `with` key outside `orm_relations`); `candidates` lists them when
@@ -659,6 +702,15 @@ SELECT-only entry of the `EXCLUDED` range table entry (relkind `c`, alias
 the analyzer's per site; for a site with a `partial` unknown, each
 relation the analyzer lists must be claimed or be no table of the set.
 
+The legacy query oracle (`scripts/oracle/sql_tables_legacy.sh`, never run by
+CI) runs every function of `testdata/fixtures/table-access-sqlalchemy/app/legacy.py`
+and the classmethods of `app/library.py` on in-memory sqlite and compares the
+tables of the SQL SQLAlchemy sends with what CT-P6 claims for the function
+(`table-access-sqlalchemy.legacy.golden.json`), and every function of
+`app/statements.py` with its CT-P1, CT-P2 and CT-P3 claims: 101 claimed functions under
+SQLAlchemy 2.0.59 and 2.1.10 with Flask-SQLAlchemy 3.1.1, zero disagreements
+(2026-12-23).
+
 The SQLAlchemy fixture oracle (`scripts/oracle/sql_tables_sqlalchemy.sh`
 with `TestSQLAlchemyOracle`, never run by CI) compares every claimed CT-P1
 and CT-P2 site of `testdata/fixtures/table-access-sqlmodel/`: the statement's
@@ -687,6 +739,13 @@ disagreements; with the eager sites' partial records removed, the oracle
 reports two disagreements (`select(Author)` reads `author`, `book`,
 `shelf`; `select(Vehicle)` reads `vehicle`, `truck`). The SQLModel fixture:
 25 sites, zero disagreements.
+
+The random comparison (`scripts/oracle/sqlalchemy_random.sh`, never run by
+CI) writes 1,500 legacy queries and 3,000 statements, most of them held by
+local names and extended later, and 700 classes with generated columns from
+fixed seeds, indexes them with `graphvein index`, runs them with SQLAlchemy
+on in-memory sqlite and compares. No table may be claimed that is not in the
+SQL, and no site may be complete with a table missing.
 
 For a Prisma group with a claimed CT-R3 site, `sql_tables.sh` builds the
 schema from the group's schema with the pinned Prisma CLI (the group's

@@ -388,7 +388,7 @@
     {
       "code": "unresolved_calls",
       "file": "rev2ddl/db.go",
-      "message": "16 calls could not be resolved without a type checker (external=2, unknown=14)",
+      "message": "15 calls could not be resolved without a type checker (external=2, unknown=13)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -526,6 +526,25 @@
       "provenance": "fact",
       "source": "function:rev2ddl/db.go#Open",
       "target": "function:rev2ddl/db.go#migrateScoped",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "rev2ddl/db.go",
+          "span": {
+            "end_column": 12,
+            "end_line": 67,
+            "start_column": 1,
+            "start_line": 67
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:rev2ddl/db.go#Open",
+      "target": "method:rev2ddl/db.go#Repo.migrate",
       "type": "edge"
     },
     {
@@ -68210,7 +68229,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 2,
-        "unresolved_calls_unknown": 14,
+        "unresolved_calls_unknown": 13,
         "unresolved_unknown_call_sites": [
           {
             "caller": "function:rev2ddl/db.go#Open",
@@ -68300,16 +68319,6 @@
               "end_line": 66,
               "start_column": 16,
               "start_line": 66
-            }
-          },
-          {
-            "caller": "function:rev2ddl/db.go#Open",
-            "name": "migrate",
-            "span": {
-              "end_column": 12,
-              "end_line": 67,
-              "start_column": 1,
-              "start_line": 67
             }
           },
           {

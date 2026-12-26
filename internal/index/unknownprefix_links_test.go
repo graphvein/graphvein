@@ -187,6 +187,10 @@ func TestUnknownPrefixLinks(t *testing.T) {
 	}
 	sort.Strings(got)
 	for _, row := range clients.UnknownPrefixMatcherRows {
+		if row == "UP-24" {
+			// TestBasePathSetting reaches it (T150).
+			continue
+		}
 		if row == "UP-21" {
 			// A row of the project link pass only (a declared literal
 			// origin): the projectlink fixture test

@@ -12,9 +12,18 @@ import (
 
 // linkPlaced matches one placed alternative against its endpoint's
 // routes, the base URL's path joined first.
-func (l *linker) linkPlaced(id outbound.Identity, method, template string, trailing, test bool) (outboundlink.Placed, string) {
-	full := outboundlink.EndpointPath(id, template)
-	return l.endpoints.Link(id, method, full, trailing, test), full
+func (l *linker) linkPlaced(id outbound.Identity, method string, u urlInfo, test bool) (outboundlink.Placed, string) {
+	full := outboundlink.EndpointPath(id, *u.Template, u.Join)
+	return l.endpoints.Link(id, method, full, u.Trailing, test), full
+}
+
+// joinedURL marks a URL url.JoinPath built from an unread base: the
+// library puts one slash between the two (row OB-A11).
+func joinedURL(u urlInfo, ev *evaluator) urlInfo {
+	if ev.joined {
+		u.Join = outbound.JoinNetURL
+	}
+	return u
 }
 
 // withBranch adds the branch assumption (SI-V19) of the branch b picks.

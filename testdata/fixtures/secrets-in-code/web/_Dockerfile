@@ -1,0 +1,6 @@
+FROM node:22
+ARG NPM_TOKEN={{P:docker-arg}}
+ENV API_BASE=https://svc:{{P:docker-env}}@api.example.net
+RUN curl https://svc:{{P:docker-run}}@h.example.net/x?token={{P:docker-run-query}}
+EXPOSE 3000
+CMD ["node", "src/server.ts", "--password={{P:docker-cmd}}", "--url", "https://svc:{{P:docker-cmd-url}}@h.example.net"]

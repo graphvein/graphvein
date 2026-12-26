@@ -8,6 +8,8 @@
 # finding is never dismissed by an old entry for another rule or file.
 #
 # Usage: bash scripts/codeql-triage.sh list|dismiss [LIST]
+# PULL_REQUEST, a number, takes the alerts of that pull request instead of
+# those of the default branch, so that reviewed ones do not block its merge.
 #
 # Run by .github/workflows/codeql-triage.yml with GH_TOKEN set to a token
 # with security-events: write; needs gh and jq. Tested offline with a mock
@@ -25,6 +27,8 @@ if [ -z "$repo" ]; then
   echo "codeql-triage: GITHUB_REPOSITORY is not set" >&2
   exit 2
 fi
+pull=${PULL_REQUEST:-}
+case "$pull" in *[!0-9]*) echo "codeql-triage: PULL_REQUEST must be a number: $pull" >&2; exit 2 ;; esac
 [ -f "$list" ] || { echo "codeql-triage: $list not found" >&2; exit 2; }
 
 tmp=$(mktemp -d)
@@ -44,7 +48,7 @@ fi
 jq -r '.[] | [.rule, .path, .reason, .comment] | @tsv' "$list" | tr -d '\r' > "$tmp/entries.tsv"
 
 # Open alerts, one per line: number TAB rule TAB path TAB line.
-gh api --paginate "repos/$repo/code-scanning/alerts?state=open&per_page=100" \
+gh api --paginate "repos/$repo/code-scanning/alerts?state=open&per_page=100${pull:+&pr=$pull}" \
   --jq '.[] | [.number, .rule.id, .most_recent_instance.location.path, .most_recent_instance.location.start_line] | @tsv' \
   | tr -d '\r' > "$tmp/alerts.tsv"
 

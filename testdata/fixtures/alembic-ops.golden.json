@@ -1,0 +1,2973 @@
+{
+  "diagnostics": [
+    {
+      "code": "schema_model_migrations",
+      "file": "alembic.ini",
+      "message": "alembic.ini: Alembic script directory (read): alembic",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "alembic/env.py",
+      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "alembic/versions/o1_base.py",
+      "message": "24 calls could not be resolved without a type checker (external=17, unknown=7)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "alembic/versions/o2_alter.py",
+      "message": "22 calls could not be resolved without a type checker (external=8, unknown=14)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "alembic/versions/o3_rename.py",
+      "message": "22 calls could not be resolved without a type checker (external=8, unknown=14)",
+      "severity": "info",
+      "type": "diagnostic"
+    }
+  ],
+  "edges": [
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "alembic/versions/o2_alter.py",
+          "span": {
+            "end_column": 74,
+            "end_line": 16,
+            "start_column": 0,
+            "start_line": 16
+          }
+        },
+        {
+          "file": "alembic/versions/o2_alter.py",
+          "span": {
+            "end_column": 78,
+            "end_line": 19,
+            "start_column": 0,
+            "start_line": 19
+          }
+        },
+        {
+          "file": "alembic/versions/o2_alter.py",
+          "span": {
+            "end_column": 69,
+            "end_line": 20,
+            "start_column": 0,
+            "start_line": 20
+          }
+        },
+        {
+          "file": "alembic/versions/o2_alter.py",
+          "span": {
+            "end_column": 59,
+            "end_line": 33,
+            "start_column": 0,
+            "start_line": 33
+          }
+        }
+      ],
+      "kind": "alters",
+      "provenance": "inferred",
+      "source": "migration:alembic/versions/o2_alter.py#migration",
+      "target": "table:alembic/versions/o1_base.py#article",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 38,
+            "end_line": 16,
+            "start_column": 0,
+            "start_line": 16
+          }
+        },
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 56,
+            "end_line": 17,
+            "start_column": 0,
+            "start_line": 17
+          }
+        },
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 56,
+            "end_line": 17,
+            "start_column": 0,
+            "start_line": 17
+          }
+        },
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 65,
+            "end_line": 19,
+            "start_column": 0,
+            "start_line": 19
+          }
+        },
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 68,
+            "end_line": 20,
+            "start_column": 0,
+            "start_line": 20
+          }
+        },
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 66,
+            "end_line": 26,
+            "start_column": 0,
+            "start_line": 26
+          }
+        }
+      ],
+      "kind": "alters",
+      "provenance": "inferred",
+      "source": "migration:alembic/versions/o3_rename.py#migration",
+      "target": "table:alembic/versions/o1_base.py#article",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 43,
+            "end_line": 22,
+            "start_column": 0,
+            "start_line": 22
+          }
+        },
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 43,
+            "end_line": 22,
+            "start_column": 0,
+            "start_line": 22
+          }
+        },
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 36,
+            "end_line": 23,
+            "start_column": 0,
+            "start_line": 23
+          }
+        }
+      ],
+      "kind": "alters",
+      "provenance": "fact",
+      "source": "migration:alembic/versions/o3_rename.py#migration",
+      "target": "table:alembic/versions/o1_base.py#user",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/env.py",
+          "span": {
+            "end_column": 23,
+            "end_line": 13,
+            "start_column": 0,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:alembic/env.py#alembic%2Fenv.py",
+      "target": "function:alembic/env.py#run_migrations_online",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/env.py",
+          "span": {
+            "end_column": 32,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:alembic/env.py#alembic%2Fenv.py",
+      "target": "function:alembic/env.py#run_migrations_online",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o1_base.py",
+          "span": {
+            "end_column": 25,
+            "end_line": 37,
+            "start_column": 0,
+            "start_line": 35
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:alembic/versions/o1_base.py#alembic%2Fversions%2Fo1_base.py",
+      "target": "function:alembic/versions/o1_base.py#downgrade",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o1_base.py",
+          "span": {
+            "end_column": 55,
+            "end_line": 32,
+            "start_column": 0,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:alembic/versions/o1_base.py#alembic%2Fversions%2Fo1_base.py",
+      "target": "function:alembic/versions/o1_base.py#upgrade",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o1_base.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 38,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:alembic/versions/o1_base.py#alembic%2Fversions%2Fo1_base.py",
+      "target": "migration:alembic/versions/o1_base.py#migration",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o2_alter.py",
+          "span": {
+            "end_column": 8,
+            "end_line": 39,
+            "start_column": 0,
+            "start_line": 38
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:alembic/versions/o2_alter.py#alembic%2Fversions%2Fo2_alter.py",
+      "target": "function:alembic/versions/o2_alter.py#downgrade",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o2_alter.py",
+          "span": {
+            "end_column": 68,
+            "end_line": 35,
+            "start_column": 0,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:alembic/versions/o2_alter.py#alembic%2Fversions%2Fo2_alter.py",
+      "target": "function:alembic/versions/o2_alter.py#upgrade",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o2_alter.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 40,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:alembic/versions/o2_alter.py#alembic%2Fversions%2Fo2_alter.py",
+      "target": "migration:alembic/versions/o2_alter.py#migration",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 8,
+            "end_line": 38,
+            "start_column": 0,
+            "start_line": 37
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:alembic/versions/o3_rename.py#alembic%2Fversions%2Fo3_rename.py",
+      "target": "function:alembic/versions/o3_rename.py#downgrade",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 84,
+            "end_line": 34,
+            "start_column": 0,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:alembic/versions/o3_rename.py#alembic%2Fversions%2Fo3_rename.py",
+      "target": "function:alembic/versions/o3_rename.py#upgrade",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 39,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:alembic/versions/o3_rename.py#alembic%2Fversions%2Fo3_rename.py",
+      "target": "migration:alembic/versions/o3_rename.py#migration",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "alembic/versions/o1_base.py",
+          "span": {
+            "end_column": 5,
+            "end_line": 31,
+            "start_column": 0,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "inferred",
+      "source": "migration:alembic/versions/o1_base.py#migration",
+      "target": "table:alembic/versions/o1_base.py#article",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o1_base.py",
+          "span": {
+            "end_column": 5,
+            "end_line": 22,
+            "start_column": 0,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:alembic/versions/o1_base.py#migration",
+      "target": "table:alembic/versions/o1_base.py#user",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "alembic/versions/o2_alter.py",
+          "span": {
+            "end_column": 9,
+            "end_line": 29,
+            "start_column": 0,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "inferred",
+      "source": "migration:alembic/versions/o2_alter.py#migration",
+      "target": "table:alembic/versions/o2_alter.py#tag",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 5,
+            "end_line": 32,
+            "start_column": 0,
+            "start_line": 27
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:alembic/versions/o3_rename.py#migration",
+      "target": "table:alembic/versions/o3_rename.py#article_tag",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "alembic/versions/o1_base.py",
+          "span": {
+            "end_column": 5,
+            "end_line": 31,
+            "start_column": 0,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "inferred",
+      "source": "table:alembic/versions/o1_base.py#article",
+      "target": "column:alembic/versions/o1_base.py#article.body",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "alembic/versions/o1_base.py",
+          "span": {
+            "end_column": 5,
+            "end_line": 31,
+            "start_column": 0,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "inferred",
+      "source": "table:alembic/versions/o1_base.py#article",
+      "target": "column:alembic/versions/o1_base.py#article.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "alembic/versions/o1_base.py",
+          "span": {
+            "end_column": 5,
+            "end_line": 31,
+            "start_column": 0,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "inferred",
+      "source": "table:alembic/versions/o1_base.py#article",
+      "target": "column:alembic/versions/o1_base.py#article.title",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "alembic/versions/o1_base.py",
+          "span": {
+            "end_column": 5,
+            "end_line": 31,
+            "start_column": 0,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "inferred",
+      "source": "table:alembic/versions/o1_base.py#article",
+      "target": "column:alembic/versions/o1_base.py#article.user_id",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "alembic/versions/o2_alter.py",
+          "span": {
+            "end_column": 74,
+            "end_line": 16,
+            "start_column": 0,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "inferred",
+      "source": "table:alembic/versions/o1_base.py#article",
+      "target": "column:alembic/versions/o2_alter.py#article.view_count",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 66,
+            "end_line": 26,
+            "start_column": 0,
+            "start_line": 26
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "inferred",
+      "source": "table:alembic/versions/o1_base.py#article",
+      "target": "column:alembic/versions/o3_rename.py#article.slug",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "alembic/versions/o2_alter.py",
+          "span": {
+            "end_column": 59,
+            "end_line": 33,
+            "start_column": 0,
+            "start_line": 33
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "inferred",
+      "source": "table:alembic/versions/o1_base.py#article",
+      "target": "db_index:alembic/versions/o2_alter.py#article.ix_post_views",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o1_base.py",
+          "span": {
+            "end_column": 5,
+            "end_line": 22,
+            "start_column": 0,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:alembic/versions/o1_base.py#user",
+      "target": "column:alembic/versions/o1_base.py#user.email",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o1_base.py",
+          "span": {
+            "end_column": 5,
+            "end_line": 22,
+            "start_column": 0,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:alembic/versions/o1_base.py#user",
+      "target": "column:alembic/versions/o1_base.py#user.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "alembic/versions/o2_alter.py",
+          "span": {
+            "end_column": 9,
+            "end_line": 29,
+            "start_column": 0,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "inferred",
+      "source": "table:alembic/versions/o2_alter.py#tag",
+      "target": "column:alembic/versions/o2_alter.py#tag.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "alembic/versions/o2_alter.py",
+          "span": {
+            "end_column": 9,
+            "end_line": 29,
+            "start_column": 0,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "inferred",
+      "source": "table:alembic/versions/o2_alter.py#tag",
+      "target": "column:alembic/versions/o2_alter.py#tag.name",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "alembic/versions/o2_alter.py",
+          "span": {
+            "end_column": 68,
+            "end_line": 35,
+            "start_column": 0,
+            "start_line": 35
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "inferred",
+      "source": "table:alembic/versions/o2_alter.py#tag",
+      "target": "db_index:alembic/versions/o2_alter.py#tag.ix_tag_name",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 5,
+            "end_line": 32,
+            "start_column": 0,
+            "start_line": 27
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:alembic/versions/o3_rename.py#article_tag",
+      "target": "column:alembic/versions/o3_rename.py#article_tag.article_id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 5,
+            "end_line": 32,
+            "start_column": 0,
+            "start_line": 27
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:alembic/versions/o3_rename.py#article_tag",
+      "target": "column:alembic/versions/o3_rename.py#article_tag.tag_id",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "alembic/versions/o1_base.py",
+          "span": {
+            "end_column": 5,
+            "end_line": 31,
+            "start_column": 0,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "foreign_key",
+      "provenance": "inferred",
+      "source": "column:alembic/versions/o1_base.py#article.user_id",
+      "target": "column:alembic/versions/o1_base.py#user.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 84,
+            "end_line": 34,
+            "start_column": 0,
+            "start_line": 34
+          }
+        }
+      ],
+      "kind": "foreign_key",
+      "provenance": "inferred",
+      "source": "column:alembic/versions/o3_rename.py#article_tag.tag_id",
+      "target": "column:alembic/versions/o2_alter.py#tag.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o1_base.py",
+          "span": {
+            "end_column": 23,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:alembic/versions/o1_base.py#alembic%2Fversions%2Fo1_base.py",
+      "target": "external:.#pypi%3Asqlalchemy",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o2_alter.py",
+          "span": {
+            "end_column": 23,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:alembic/versions/o2_alter.py#alembic%2Fversions%2Fo2_alter.py",
+      "target": "external:.#pypi%3Asqlalchemy",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "alembic/versions/o3_rename.py",
+          "span": {
+            "end_column": 23,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:alembic/versions/o3_rename.py#alembic%2Fversions%2Fo3_rename.py",
+      "target": "external:.#pypi%3Asqlalchemy",
+      "type": "edge"
+    }
+  ],
+  "files": null,
+  "nodes": [
+    {
+      "attributes": {
+        "adjudicated": 2,
+        "assumes": [
+          "AL-A1"
+        ],
+        "claims": [
+          {
+            "fact": "exists",
+            "migration": "migration:alembic/versions/o1_base.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 31,
+              "start_column": 0,
+              "start_line": 24
+            }
+          },
+          {
+            "fact": "nullable",
+            "migration": "migration:alembic/versions/o2_alter.py#migration",
+            "row": "AL-O4",
+            "span": {
+              "end_column": 78,
+              "end_line": 19,
+              "start_column": 0,
+              "start_line": 19
+            }
+          }
+        ],
+        "collation": null,
+        "default": null,
+        "evidence": "unchecked",
+        "generated": null,
+        "identity": null,
+        "name": "body",
+        "nullable": false,
+        "position": 4,
+        "previous_names": [],
+        "primary_key": false,
+        "references": null,
+        "tier": "inferred",
+        "type": null,
+        "type_written": "sa.Text()",
+        "unique": false,
+        "unknown_facts": [
+          "default",
+          "generated",
+          "identity",
+          "type"
+        ]
+      },
+      "content_hash": "sha256:100639ae9ce3e52e21c60618912621978f65a180258be605025ff972e67f59d5",
+      "file": "alembic/versions/o1_base.py",
+      "identity": "column:alembic/versions/o1_base.py#article.body",
+      "kind": "column",
+      "level": 4,
+      "name": "body",
+      "qualified_name": "article.body",
+      "span": {
+        "end_column": 5,
+        "end_line": 31,
+        "start_column": 0,
+        "start_line": 24
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "adjudicated": 2,
+        "assumes": [
+          "AL-A1"
+        ],
+        "claims": [
+          {
+            "fact": "exists",
+            "migration": "migration:alembic/versions/o1_base.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 31,
+              "start_column": 0,
+              "start_line": 24
+            }
+          },
+          {
+            "fact": "nullable",
+            "migration": "migration:alembic/versions/o1_base.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 31,
+              "start_column": 0,
+              "start_line": 24
+            }
+          },
+          {
+            "fact": "primary_key",
+            "migration": "migration:alembic/versions/o1_base.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 31,
+              "start_column": 0,
+              "start_line": 24
+            }
+          }
+        ],
+        "collation": null,
+        "default": null,
+        "evidence": "unchecked",
+        "generated": null,
+        "identity": null,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "previous_names": [],
+        "primary_key": true,
+        "references": null,
+        "tier": "inferred",
+        "type": null,
+        "type_written": "sa.Integer()",
+        "unique": true,
+        "unknown_facts": [
+          "default",
+          "generated",
+          "identity",
+          "type"
+        ]
+      },
+      "content_hash": "sha256:100639ae9ce3e52e21c60618912621978f65a180258be605025ff972e67f59d5",
+      "file": "alembic/versions/o1_base.py",
+      "identity": "column:alembic/versions/o1_base.py#article.id",
+      "kind": "column",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "article.id",
+      "span": {
+        "end_column": 5,
+        "end_line": 31,
+        "start_column": 0,
+        "start_line": 24
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "adjudicated": 2,
+        "assumes": [
+          "AL-A1"
+        ],
+        "claims": [
+          {
+            "fact": "exists",
+            "migration": "migration:alembic/versions/o1_base.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 31,
+              "start_column": 0,
+              "start_line": 24
+            }
+          },
+          {
+            "fact": "nullable",
+            "migration": "migration:alembic/versions/o1_base.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 31,
+              "start_column": 0,
+              "start_line": 24
+            }
+          }
+        ],
+        "collation": null,
+        "default": null,
+        "evidence": "unchecked",
+        "generated": null,
+        "identity": null,
+        "name": "title",
+        "nullable": false,
+        "position": 3,
+        "previous_names": [],
+        "primary_key": false,
+        "references": null,
+        "tier": "inferred",
+        "type": null,
+        "type_written": "sa.String(100)",
+        "unique": false,
+        "unknown_facts": [
+          "default",
+          "generated",
+          "identity",
+          "type"
+        ]
+      },
+      "content_hash": "sha256:100639ae9ce3e52e21c60618912621978f65a180258be605025ff972e67f59d5",
+      "file": "alembic/versions/o1_base.py",
+      "identity": "column:alembic/versions/o1_base.py#article.title",
+      "kind": "column",
+      "level": 4,
+      "name": "title",
+      "qualified_name": "article.title",
+      "span": {
+        "end_column": 5,
+        "end_line": 31,
+        "start_column": 0,
+        "start_line": 24
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "adjudicated": 2,
+        "assumes": [
+          "AL-A1"
+        ],
+        "claims": [
+          {
+            "fact": "exists",
+            "migration": "migration:alembic/versions/o1_base.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 31,
+              "start_column": 0,
+              "start_line": 24
+            }
+          },
+          {
+            "fact": "nullable",
+            "migration": "migration:alembic/versions/o1_base.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 31,
+              "start_column": 0,
+              "start_line": 24
+            }
+          },
+          {
+            "fact": "references",
+            "migration": "migration:alembic/versions/o1_base.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 31,
+              "start_column": 0,
+              "start_line": 24
+            }
+          }
+        ],
+        "collation": null,
+        "default": null,
+        "evidence": "unchecked",
+        "generated": null,
+        "identity": null,
+        "name": "user_id",
+        "nullable": false,
+        "position": 2,
+        "previous_names": [],
+        "primary_key": false,
+        "references": {
+          "columns": [
+            "id"
+          ],
+          "constraint": null,
+          "local_columns": [
+            "user_id"
+          ],
+          "on_delete": "CASCADE",
+          "on_update": null,
+          "status": "linked",
+          "table": "user"
+        },
+        "tier": "inferred",
+        "type": null,
+        "type_written": "sa.Integer()",
+        "unique": false,
+        "unknown_facts": [
+          "default",
+          "generated",
+          "identity",
+          "type"
+        ]
+      },
+      "content_hash": "sha256:100639ae9ce3e52e21c60618912621978f65a180258be605025ff972e67f59d5",
+      "file": "alembic/versions/o1_base.py",
+      "identity": "column:alembic/versions/o1_base.py#article.user_id",
+      "kind": "column",
+      "level": 4,
+      "name": "user_id",
+      "qualified_name": "article.user_id",
+      "span": {
+        "end_column": 5,
+        "end_line": 31,
+        "start_column": 0,
+        "start_line": 24
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "claims": [
+          {
+            "fact": "exists",
+            "migration": "migration:alembic/versions/o1_base.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 22,
+              "start_column": 0,
+              "start_line": 16
+            }
+          },
+          {
+            "fact": "nullable",
+            "migration": "migration:alembic/versions/o1_base.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 22,
+              "start_column": 0,
+              "start_line": 16
+            }
+          }
+        ],
+        "collation": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "name": "email",
+        "nullable": false,
+        "position": 2,
+        "previous_names": [],
+        "primary_key": false,
+        "references": null,
+        "type": null,
+        "type_written": "sa.String(length=255)",
+        "unique": true,
+        "unknown_facts": [
+          "default",
+          "generated",
+          "identity",
+          "type"
+        ]
+      },
+      "content_hash": "sha256:ae0da56085cd87e5b5a0db6ea49ba5e9e129bdc0f70eae63904d0bf5e3b80a6f",
+      "file": "alembic/versions/o1_base.py",
+      "identity": "column:alembic/versions/o1_base.py#user.email",
+      "kind": "column",
+      "level": 4,
+      "name": "email",
+      "qualified_name": "user.email",
+      "span": {
+        "end_column": 5,
+        "end_line": 22,
+        "start_column": 0,
+        "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "claims": [
+          {
+            "fact": "exists",
+            "migration": "migration:alembic/versions/o1_base.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 22,
+              "start_column": 0,
+              "start_line": 16
+            }
+          },
+          {
+            "fact": "nullable",
+            "migration": "migration:alembic/versions/o1_base.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 22,
+              "start_column": 0,
+              "start_line": 16
+            }
+          },
+          {
+            "fact": "primary_key",
+            "migration": "migration:alembic/versions/o1_base.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 22,
+              "start_column": 0,
+              "start_line": 16
+            }
+          }
+        ],
+        "collation": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "previous_names": [],
+        "primary_key": true,
+        "references": null,
+        "type": null,
+        "type_written": "sa.Integer()",
+        "unique": true,
+        "unknown_facts": [
+          "default",
+          "generated",
+          "identity",
+          "type"
+        ]
+      },
+      "content_hash": "sha256:ae0da56085cd87e5b5a0db6ea49ba5e9e129bdc0f70eae63904d0bf5e3b80a6f",
+      "file": "alembic/versions/o1_base.py",
+      "identity": "column:alembic/versions/o1_base.py#user.id",
+      "kind": "column",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "user.id",
+      "span": {
+        "end_column": 5,
+        "end_line": 22,
+        "start_column": 0,
+        "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "adjudicated": 2,
+        "assumes": [
+          "AL-A1"
+        ],
+        "claims": [
+          {
+            "fact": "exists",
+            "migration": "migration:alembic/versions/o2_alter.py#migration",
+            "row": "AL-O3",
+            "span": {
+              "end_column": 74,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            }
+          },
+          {
+            "fact": "name",
+            "migration": "migration:alembic/versions/o3_rename.py#migration",
+            "row": "AL-O4",
+            "span": {
+              "end_column": 68,
+              "end_line": 20,
+              "start_column": 0,
+              "start_line": 20
+            }
+          },
+          {
+            "fact": "nullable",
+            "migration": "migration:alembic/versions/o2_alter.py#migration",
+            "row": "AL-O3",
+            "span": {
+              "end_column": 74,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            }
+          }
+        ],
+        "collation": null,
+        "default": null,
+        "evidence": "unchecked",
+        "generated": null,
+        "identity": null,
+        "name": "view_count",
+        "nullable": true,
+        "position": 5,
+        "previous_names": [
+          "views"
+        ],
+        "primary_key": false,
+        "references": null,
+        "tier": "inferred",
+        "type": null,
+        "type_written": "sa.Integer()",
+        "unique": false,
+        "unknown_facts": [
+          "default",
+          "generated",
+          "identity",
+          "type"
+        ]
+      },
+      "content_hash": "sha256:40300a47bab237347cab09afb04f1c529162db3baabf7972610df13fc7a8881b",
+      "file": "alembic/versions/o2_alter.py",
+      "identity": "column:alembic/versions/o2_alter.py#article.view_count",
+      "kind": "column",
+      "level": 4,
+      "name": "view_count",
+      "qualified_name": "article.view_count",
+      "span": {
+        "end_column": 74,
+        "end_line": 16,
+        "start_column": 0,
+        "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "adjudicated": 2,
+        "assumes": [
+          "AL-A1"
+        ],
+        "claims": [
+          {
+            "fact": "exists",
+            "migration": "migration:alembic/versions/o2_alter.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 9,
+              "end_line": 29,
+              "start_column": 0,
+              "start_line": 25
+            }
+          },
+          {
+            "fact": "nullable",
+            "migration": "migration:alembic/versions/o2_alter.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 9,
+              "end_line": 29,
+              "start_column": 0,
+              "start_line": 25
+            }
+          },
+          {
+            "fact": "primary_key",
+            "migration": "migration:alembic/versions/o2_alter.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 9,
+              "end_line": 29,
+              "start_column": 0,
+              "start_line": 25
+            }
+          }
+        ],
+        "collation": null,
+        "default": null,
+        "evidence": "unchecked",
+        "generated": null,
+        "identity": null,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "previous_names": [],
+        "primary_key": true,
+        "references": null,
+        "tier": "inferred",
+        "type": null,
+        "type_written": "sa.Integer()",
+        "unique": true,
+        "unknown_facts": [
+          "default",
+          "generated",
+          "identity",
+          "type"
+        ]
+      },
+      "content_hash": "sha256:7890ad9bc0b325b32a6259283a448cbec6324db32bd71dc09308903961cf0f23",
+      "file": "alembic/versions/o2_alter.py",
+      "identity": "column:alembic/versions/o2_alter.py#tag.id",
+      "kind": "column",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "tag.id",
+      "span": {
+        "end_column": 9,
+        "end_line": 29,
+        "start_column": 0,
+        "start_line": 25
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "adjudicated": 2,
+        "assumes": [
+          "AL-A1"
+        ],
+        "claims": [
+          {
+            "fact": "exists",
+            "migration": "migration:alembic/versions/o2_alter.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 9,
+              "end_line": 29,
+              "start_column": 0,
+              "start_line": 25
+            }
+          },
+          {
+            "fact": "nullable",
+            "migration": "migration:alembic/versions/o2_alter.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 9,
+              "end_line": 29,
+              "start_column": 0,
+              "start_line": 25
+            }
+          }
+        ],
+        "collation": null,
+        "default": null,
+        "evidence": "unchecked",
+        "generated": null,
+        "identity": null,
+        "name": "name",
+        "nullable": false,
+        "position": 2,
+        "previous_names": [],
+        "primary_key": false,
+        "references": null,
+        "tier": "inferred",
+        "type": null,
+        "type_written": "sa.String(40)",
+        "unique": true,
+        "unknown_facts": [
+          "default",
+          "generated",
+          "identity",
+          "type"
+        ]
+      },
+      "content_hash": "sha256:7890ad9bc0b325b32a6259283a448cbec6324db32bd71dc09308903961cf0f23",
+      "file": "alembic/versions/o2_alter.py",
+      "identity": "column:alembic/versions/o2_alter.py#tag.name",
+      "kind": "column",
+      "level": 4,
+      "name": "name",
+      "qualified_name": "tag.name",
+      "span": {
+        "end_column": 9,
+        "end_line": 29,
+        "start_column": 0,
+        "start_line": 25
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "adjudicated": 2,
+        "assumes": [
+          "AL-A1"
+        ],
+        "claims": [
+          {
+            "fact": "exists",
+            "migration": "migration:alembic/versions/o3_rename.py#migration",
+            "row": "AL-O3",
+            "span": {
+              "end_column": 66,
+              "end_line": 26,
+              "start_column": 0,
+              "start_line": 26
+            }
+          },
+          {
+            "fact": "nullable",
+            "migration": "migration:alembic/versions/o3_rename.py#migration",
+            "row": "AL-O3",
+            "span": {
+              "end_column": 66,
+              "end_line": 26,
+              "start_column": 0,
+              "start_line": 26
+            }
+          }
+        ],
+        "collation": null,
+        "default": null,
+        "evidence": "unchecked",
+        "generated": null,
+        "identity": null,
+        "name": "slug",
+        "nullable": true,
+        "position": 6,
+        "previous_names": [],
+        "primary_key": false,
+        "references": null,
+        "tier": "inferred",
+        "type": null,
+        "type_written": "sa.String(80)",
+        "unique": false,
+        "unknown_facts": [
+          "default",
+          "generated",
+          "identity",
+          "type"
+        ]
+      },
+      "content_hash": "sha256:0335ad81b33e4ffe51c1c2ca4187c48d8b7853c91639c026d96b4e649edd0afc",
+      "file": "alembic/versions/o3_rename.py",
+      "identity": "column:alembic/versions/o3_rename.py#article.slug",
+      "kind": "column",
+      "level": 4,
+      "name": "slug",
+      "qualified_name": "article.slug",
+      "span": {
+        "end_column": 66,
+        "end_line": 26,
+        "start_column": 0,
+        "start_line": 26
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "claims": [
+          {
+            "fact": "exists",
+            "migration": "migration:alembic/versions/o3_rename.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 32,
+              "start_column": 0,
+              "start_line": 27
+            }
+          },
+          {
+            "fact": "nullable",
+            "migration": "migration:alembic/versions/o3_rename.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 32,
+              "start_column": 0,
+              "start_line": 27
+            }
+          },
+          {
+            "fact": "primary_key",
+            "migration": "migration:alembic/versions/o3_rename.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 32,
+              "start_column": 0,
+              "start_line": 27
+            }
+          }
+        ],
+        "collation": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "name": "article_id",
+        "nullable": false,
+        "position": 1,
+        "previous_names": [],
+        "primary_key": true,
+        "references": null,
+        "type": null,
+        "type_written": "sa.Integer()",
+        "unique": false,
+        "unknown_facts": [
+          "default",
+          "generated",
+          "identity",
+          "type"
+        ]
+      },
+      "content_hash": "sha256:cb214a5ebef31e350ea0b347996e89de7276629db9984a7635df69c09b3c9587",
+      "file": "alembic/versions/o3_rename.py",
+      "identity": "column:alembic/versions/o3_rename.py#article_tag.article_id",
+      "kind": "column",
+      "level": 4,
+      "name": "article_id",
+      "qualified_name": "article_tag.article_id",
+      "span": {
+        "end_column": 5,
+        "end_line": 32,
+        "start_column": 0,
+        "start_line": 27
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "claims": [
+          {
+            "fact": "exists",
+            "migration": "migration:alembic/versions/o3_rename.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 32,
+              "start_column": 0,
+              "start_line": 27
+            }
+          },
+          {
+            "fact": "nullable",
+            "migration": "migration:alembic/versions/o3_rename.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 32,
+              "start_column": 0,
+              "start_line": 27
+            }
+          },
+          {
+            "fact": "primary_key",
+            "migration": "migration:alembic/versions/o3_rename.py#migration",
+            "row": "AL-O1",
+            "span": {
+              "end_column": 5,
+              "end_line": 32,
+              "start_column": 0,
+              "start_line": 27
+            }
+          },
+          {
+            "fact": "references",
+            "migration": "migration:alembic/versions/o3_rename.py#migration",
+            "row": "AL-O6",
+            "span": {
+              "end_column": 84,
+              "end_line": 34,
+              "start_column": 0,
+              "start_line": 34
+            }
+          }
+        ],
+        "collation": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "name": "tag_id",
+        "nullable": false,
+        "position": 2,
+        "previous_names": [],
+        "primary_key": true,
+        "references": {
+          "columns": [
+            "id"
+          ],
+          "constraint": "fk_article_tag_tag",
+          "local_columns": [
+            "tag_id"
+          ],
+          "on_delete": null,
+          "on_update": null,
+          "status": "linked",
+          "table": "tag"
+        },
+        "type": null,
+        "type_written": "sa.Integer()",
+        "unique": false,
+        "unknown_facts": [
+          "default",
+          "generated",
+          "identity",
+          "type"
+        ]
+      },
+      "content_hash": "sha256:cb214a5ebef31e350ea0b347996e89de7276629db9984a7635df69c09b3c9587",
+      "file": "alembic/versions/o3_rename.py",
+      "identity": "column:alembic/versions/o3_rename.py#article_tag.tag_id",
+      "kind": "column",
+      "level": 4,
+      "name": "tag_id",
+      "qualified_name": "article_tag.tag_id",
+      "span": {
+        "end_column": 5,
+        "end_line": 32,
+        "start_column": 0,
+        "start_line": 27
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "adjudicated": 2,
+        "assumes": [
+          "AL-A1"
+        ],
+        "claims": [
+          {
+            "fact": "elements",
+            "migration": "migration:alembic/versions/o2_alter.py#migration",
+            "row": "AL-O5",
+            "span": {
+              "end_column": 59,
+              "end_line": 33,
+              "start_column": 0,
+              "start_line": 33
+            }
+          },
+          {
+            "fact": "exists",
+            "migration": "migration:alembic/versions/o2_alter.py#migration",
+            "row": "AL-O5",
+            "span": {
+              "end_column": 59,
+              "end_line": 33,
+              "start_column": 0,
+              "start_line": 33
+            }
+          },
+          {
+            "fact": "name",
+            "migration": "migration:alembic/versions/o2_alter.py#migration",
+            "row": "AL-O5",
+            "span": {
+              "end_column": 59,
+              "end_line": 33,
+              "start_column": 0,
+              "start_line": 33
+            }
+          },
+          {
+            "fact": "unique",
+            "migration": "migration:alembic/versions/o2_alter.py#migration",
+            "row": "AL-O5",
+            "span": {
+              "end_column": 59,
+              "end_line": 33,
+              "start_column": 0,
+              "start_line": 33
+            }
+          }
+        ],
+        "elements": [
+          "view_count"
+        ],
+        "evidence": "unchecked",
+        "include": [],
+        "name": "ix_post_views",
+        "tier": "inferred",
+        "unique": false,
+        "using": null,
+        "where": null
+      },
+      "content_hash": "sha256:58b77a1ec85785dffcf3f534921dcf106907568ded9fa5a14d63558f2f7c3b9f",
+      "file": "alembic/versions/o2_alter.py",
+      "identity": "db_index:alembic/versions/o2_alter.py#article.ix_post_views",
+      "kind": "db_index",
+      "level": 4,
+      "name": "ix_post_views",
+      "qualified_name": "article.ix_post_views",
+      "span": {
+        "end_column": 59,
+        "end_line": 33,
+        "start_column": 0,
+        "start_line": 33
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "adjudicated": 2,
+        "assumes": [
+          "AL-A1"
+        ],
+        "claims": [
+          {
+            "fact": "elements",
+            "migration": "migration:alembic/versions/o2_alter.py#migration",
+            "row": "AL-O5",
+            "span": {
+              "end_column": 68,
+              "end_line": 35,
+              "start_column": 0,
+              "start_line": 35
+            }
+          },
+          {
+            "fact": "exists",
+            "migration": "migration:alembic/versions/o2_alter.py#migration",
+            "row": "AL-O5",
+            "span": {
+              "end_column": 68,
+              "end_line": 35,
+              "start_column": 0,
+              "start_line": 35
+            }
+          },
+          {
+            "fact": "name",
+            "migration": "migration:alembic/versions/o2_alter.py#migration",
+            "row": "AL-O5",
+            "span": {
+              "end_column": 68,
+              "end_line": 35,
+              "start_column": 0,
+              "start_line": 35
+            }
+          },
+          {
+            "fact": "unique",
+            "migration": "migration:alembic/versions/o2_alter.py#migration",
+            "row": "AL-O5",
+            "span": {
+              "end_column": 68,
+              "end_line": 35,
+              "start_column": 0,
+              "start_line": 35
+            }
+          }
+        ],
+        "elements": [
+          "name"
+        ],
+        "evidence": "unchecked",
+        "include": [],
+        "name": "ix_tag_name",
+        "tier": "inferred",
+        "unique": true,
+        "using": null,
+        "where": null
+      },
+      "content_hash": "sha256:6af4c11f364920d0b29d6cec9841b8e4bd1a7a64781f452fc7de8a4ca6c476b3",
+      "file": "alembic/versions/o2_alter.py",
+      "identity": "db_index:alembic/versions/o2_alter.py#tag.ix_tag_name",
+      "kind": "db_index",
+      "level": 4,
+      "name": "ix_tag_name",
+      "qualified_name": "tag.ix_tag_name",
+      "span": {
+        "end_column": 68,
+        "end_line": 35,
+        "start_column": 0,
+        "start_line": 35
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "ecosystem": "pypi",
+        "name": "sqlalchemy"
+      },
+      "content_hash": "sha256:11264814e3f27d70f170a9cc2e19e69c210f4e980b3f33d731c693dd9e3fa6a2",
+      "file": ".",
+      "identity": "external:.#pypi%3Asqlalchemy",
+      "kind": "external",
+      "level": 1,
+      "name": "sqlalchemy",
+      "qualified_name": "pypi:sqlalchemy",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:b4fa5442e8d7ae155168cfc0b1a670bad098601619541a0d5daf3e28539948a2",
+      "file": "README.md",
+      "identity": "file:README.md#README.md",
+      "kind": "file",
+      "level": 3,
+      "name": "README.md",
+      "qualified_name": "README.md",
+      "span": {
+        "end_column": 0,
+        "end_line": 14,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:d3c29fb4aa42a497defb486d65c5252cc9b63852484d6fcd7f5f7ed4be521b1a",
+      "file": "alembic.ini",
+      "identity": "file:alembic.ini#alembic.ini",
+      "kind": "file",
+      "level": 3,
+      "name": "alembic.ini",
+      "qualified_name": "alembic.ini",
+      "span": {
+        "end_column": 0,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 3,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:alembic/env.py#run_migrations_online",
+            "name": "configure",
+            "span": {
+              "end_column": 67,
+              "end_line": 8,
+              "start_column": 4,
+              "start_line": 8
+            }
+          },
+          {
+            "caller": "function:alembic/env.py#run_migrations_online",
+            "name": "begin_transaction",
+            "span": {
+              "end_column": 36,
+              "end_line": 9,
+              "start_column": 9,
+              "start_line": 9
+            }
+          },
+          {
+            "caller": "function:alembic/env.py#run_migrations_online",
+            "name": "run_migrations",
+            "span": {
+              "end_column": 32,
+              "end_line": 10,
+              "start_column": 8,
+              "start_line": 10
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:4af28daf28434ea29c81d9cd4b1f19761350669bf06b4f89ef02514f76fd37bd",
+      "file": "alembic/env.py",
+      "identity": "file:alembic/env.py#alembic%2Fenv.py",
+      "kind": "file",
+      "level": 3,
+      "name": "env.py",
+      "qualified_name": "alembic/env.py",
+      "span": {
+        "end_column": 0,
+        "end_line": 14,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 17,
+        "unresolved_calls_unknown": 7,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:alembic/versions/o1_base.py#upgrade",
+            "name": "create_table",
+            "span": {
+              "end_column": 5,
+              "end_line": 22,
+              "start_column": 4,
+              "start_line": 16
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o1_base.py#upgrade",
+            "name": "create_index",
+            "span": {
+              "end_column": 73,
+              "end_line": 23,
+              "start_column": 4,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o1_base.py#upgrade",
+            "name": "f",
+            "span": {
+              "end_column": 40,
+              "end_line": 23,
+              "start_column": 20,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o1_base.py#upgrade",
+            "name": "create_table",
+            "span": {
+              "end_column": 5,
+              "end_line": 31,
+              "start_column": 4,
+              "start_line": 24
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o1_base.py#upgrade",
+            "name": "create_index",
+            "span": {
+              "end_column": 55,
+              "end_line": 32,
+              "start_column": 4,
+              "start_line": 32
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o1_base.py#downgrade",
+            "name": "drop_table",
+            "span": {
+              "end_column": 25,
+              "end_line": 36,
+              "start_column": 4,
+              "start_line": 36
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o1_base.py#downgrade",
+            "name": "drop_table",
+            "span": {
+              "end_column": 25,
+              "end_line": 37,
+              "start_column": 4,
+              "start_line": 37
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:4e9a9c8acc3a140775a12da97a89c442d6f44025850870aeadd7492218c6c269",
+      "file": "alembic/versions/o1_base.py",
+      "identity": "file:alembic/versions/o1_base.py#alembic%2Fversions%2Fo1_base.py",
+      "kind": "file",
+      "level": 3,
+      "name": "o1_base.py",
+      "qualified_name": "alembic/versions/o1_base.py",
+      "span": {
+        "end_column": 0,
+        "end_line": 38,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 8,
+        "unresolved_calls_unknown": 14,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:alembic/versions/o2_alter.py#upgrade",
+            "name": "add_column",
+            "span": {
+              "end_column": 74,
+              "end_line": 16,
+              "start_column": 4,
+              "start_line": 16
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o2_alter.py#upgrade",
+            "name": "execute",
+            "span": {
+              "end_column": 43,
+              "end_line": 17,
+              "start_column": 4,
+              "start_line": 17
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o2_alter.py#upgrade",
+            "name": "batch_alter_table",
+            "span": {
+              "end_column": 37,
+              "end_line": 18,
+              "start_column": 9,
+              "start_line": 18
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o2_alter.py#upgrade",
+            "name": "alter_column",
+            "span": {
+              "end_column": 78,
+              "end_line": 19,
+              "start_column": 8,
+              "start_line": 19
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o2_alter.py#upgrade",
+            "name": "create_unique_constraint",
+            "span": {
+              "end_column": 69,
+              "end_line": 20,
+              "start_column": 8,
+              "start_line": 20
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o2_alter.py#upgrade",
+            "name": "get_bind",
+            "span": {
+              "end_column": 24,
+              "end_line": 21,
+              "start_column": 11,
+              "start_line": 21
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o2_alter.py#upgrade",
+            "name": "get_table_names",
+            "span": {
+              "end_column": 35,
+              "end_line": 23,
+              "start_column": 13,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o2_alter.py#upgrade",
+            "name": "create_table",
+            "span": {
+              "end_column": 9,
+              "end_line": 29,
+              "start_column": 8,
+              "start_line": 25
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o2_alter.py#upgrade",
+            "name": "drop_table",
+            "span": {
+              "end_column": 29,
+              "end_line": 31,
+              "start_column": 8,
+              "start_line": 31
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o2_alter.py#upgrade",
+            "name": "get_context",
+            "span": {
+              "end_column": 27,
+              "end_line": 32,
+              "start_column": 11,
+              "start_line": 32
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o2_alter.py#upgrade",
+            "name": "create_index",
+            "span": {
+              "end_column": 59,
+              "end_line": 33,
+              "start_column": 8,
+              "start_line": 33
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o2_alter.py#upgrade",
+            "name": "autocommit_block",
+            "span": {
+              "end_column": 44,
+              "end_line": 34,
+              "start_column": 9,
+              "start_line": 34
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o2_alter.py#upgrade",
+            "name": "get_context",
+            "span": {
+              "end_column": 25,
+              "end_line": 34,
+              "start_column": 9,
+              "start_line": 34
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o2_alter.py#upgrade",
+            "name": "create_index",
+            "span": {
+              "end_column": 68,
+              "end_line": 35,
+              "start_column": 8,
+              "start_line": 35
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:48b526e9017810880d57c4174e1d34a3f95c36dfd6b09f07ca496a438dffe43a",
+      "file": "alembic/versions/o2_alter.py",
+      "identity": "file:alembic/versions/o2_alter.py#alembic%2Fversions%2Fo2_alter.py",
+      "kind": "file",
+      "level": 3,
+      "name": "o2_alter.py",
+      "qualified_name": "alembic/versions/o2_alter.py",
+      "span": {
+        "end_column": 0,
+        "end_line": 40,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 8,
+        "unresolved_calls_unknown": 14,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:alembic/versions/o3_rename.py#upgrade",
+            "name": "rename_table",
+            "span": {
+              "end_column": 38,
+              "end_line": 16,
+              "start_column": 4,
+              "start_line": 16
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o3_rename.py#upgrade",
+            "name": "drop_index",
+            "span": {
+              "end_column": 56,
+              "end_line": 17,
+              "start_column": 4,
+              "start_line": 17
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o3_rename.py#upgrade",
+            "name": "batch_alter_table",
+            "span": {
+              "end_column": 40,
+              "end_line": 18,
+              "start_column": 9,
+              "start_line": 18
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o3_rename.py#upgrade",
+            "name": "drop_constraint",
+            "span": {
+              "end_column": 65,
+              "end_line": 19,
+              "start_column": 8,
+              "start_line": 19
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o3_rename.py#upgrade",
+            "name": "alter_column",
+            "span": {
+              "end_column": 68,
+              "end_line": 20,
+              "start_column": 8,
+              "start_line": 20
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o3_rename.py#upgrade",
+            "name": "batch_alter_table",
+            "span": {
+              "end_column": 37,
+              "end_line": 21,
+              "start_column": 9,
+              "start_line": 21
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o3_rename.py#upgrade",
+            "name": "drop_index",
+            "span": {
+              "end_column": 43,
+              "end_line": 22,
+              "start_column": 8,
+              "start_line": 22
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o3_rename.py#upgrade",
+            "name": "drop_column",
+            "span": {
+              "end_column": 36,
+              "end_line": 23,
+              "start_column": 8,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o3_rename.py#upgrade",
+            "name": "get_bind",
+            "span": {
+              "end_column": 35,
+              "end_line": 24,
+              "start_column": 22,
+              "start_line": 24
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o3_rename.py#upgrade",
+            "name": "has_table",
+            "span": {
+              "end_column": 32,
+              "end_line": 25,
+              "start_column": 7,
+              "start_line": 25
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o3_rename.py#upgrade",
+            "name": "add_column",
+            "span": {
+              "end_column": 66,
+              "end_line": 26,
+              "start_column": 8,
+              "start_line": 26
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o3_rename.py#upgrade",
+            "name": "create_table",
+            "span": {
+              "end_column": 5,
+              "end_line": 32,
+              "start_column": 4,
+              "start_line": 27
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o3_rename.py#upgrade",
+            "name": "batch_alter_table",
+            "span": {
+              "end_column": 44,
+              "end_line": 33,
+              "start_column": 9,
+              "start_line": 33
+            }
+          },
+          {
+            "caller": "function:alembic/versions/o3_rename.py#upgrade",
+            "name": "create_foreign_key",
+            "span": {
+              "end_column": 84,
+              "end_line": 34,
+              "start_column": 8,
+              "start_line": 34
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:3963db03bd5ec0b0cd1d3fe19c735ddb9806e427def7fb384596988b3ae24995",
+      "file": "alembic/versions/o3_rename.py",
+      "identity": "file:alembic/versions/o3_rename.py#alembic%2Fversions%2Fo3_rename.py",
+      "kind": "file",
+      "level": 3,
+      "name": "o3_rename.py",
+      "qualified_name": "alembic/versions/o3_rename.py",
+      "span": {
+        "end_column": 0,
+        "end_line": 39,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:f42dfa33947a9e7c559e127d71fc53ac136984bf41f11bc36487622ea2543a86",
+      "file": "alembic/env.py",
+      "identity": "function:alembic/env.py#run_migrations_online",
+      "kind": "function",
+      "level": 4,
+      "name": "run_migrations_online",
+      "qualified_name": "run_migrations_online",
+      "span": {
+        "end_column": 32,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:2ab8d43aa36d3b4c391ab99ab80b72a52006ac0e028b76e87e09e7d35a2b42a2",
+      "file": "alembic/versions/o1_base.py",
+      "identity": "function:alembic/versions/o1_base.py#downgrade",
+      "kind": "function",
+      "level": 4,
+      "name": "downgrade",
+      "qualified_name": "downgrade",
+      "span": {
+        "end_column": 25,
+        "end_line": 37,
+        "start_column": 0,
+        "start_line": 35
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:e0650fbcf9eb4e14c6bfcd638c07b03e42371cc37c06ab64e3ce98804da29fd9",
+      "file": "alembic/versions/o1_base.py",
+      "identity": "function:alembic/versions/o1_base.py#upgrade",
+      "kind": "function",
+      "level": 4,
+      "name": "upgrade",
+      "qualified_name": "upgrade",
+      "span": {
+        "end_column": 55,
+        "end_line": 32,
+        "start_column": 0,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:c545e575811694de6c83fdb11142969a85c5e64eccdc0a7a013a01f3fcd9eb94",
+      "file": "alembic/versions/o2_alter.py",
+      "identity": "function:alembic/versions/o2_alter.py#downgrade",
+      "kind": "function",
+      "level": 4,
+      "name": "downgrade",
+      "qualified_name": "downgrade",
+      "span": {
+        "end_column": 8,
+        "end_line": 39,
+        "start_column": 0,
+        "start_line": 38
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 17,
+            "partial": false,
+            "reason": "statement_not_traced",
+            "row": "D",
+            "span": {
+              "end_column": 43,
+              "end_line": 17,
+              "start_column": 4,
+              "start_line": 17
+            },
+            "tool": "sqlalchemy"
+          }
+        ]
+      },
+      "content_hash": "sha256:78604a3b05d06998699c8ddc884d28ef112066032ee95b68a0f9b67fa7141240",
+      "file": "alembic/versions/o2_alter.py",
+      "identity": "function:alembic/versions/o2_alter.py#upgrade",
+      "kind": "function",
+      "level": 4,
+      "name": "upgrade",
+      "qualified_name": "upgrade",
+      "span": {
+        "end_column": 68,
+        "end_line": 35,
+        "start_column": 0,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:c545e575811694de6c83fdb11142969a85c5e64eccdc0a7a013a01f3fcd9eb94",
+      "file": "alembic/versions/o3_rename.py",
+      "identity": "function:alembic/versions/o3_rename.py#downgrade",
+      "kind": "function",
+      "level": 4,
+      "name": "downgrade",
+      "qualified_name": "downgrade",
+      "span": {
+        "end_column": 8,
+        "end_line": 38,
+        "start_column": 0,
+        "start_line": 37
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:abfc419c9317f4e22b3436c64b8e19166b449d3b2c15a6056d47b3ec331169cb",
+      "file": "alembic/versions/o3_rename.py",
+      "identity": "function:alembic/versions/o3_rename.py#upgrade",
+      "kind": "function",
+      "level": 4,
+      "name": "upgrade",
+      "qualified_name": "upgrade",
+      "span": {
+        "end_column": 84,
+        "end_line": 34,
+        "start_column": 0,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "applied": true,
+        "assumptions": [
+          {
+            "adjudicated": 2,
+            "evidence": "unchecked",
+            "id": "AL-A1",
+            "text": "the database holds the schema the earlier revisions of this set leave when this revision runs, so a guard that checks it takes the branch that schema implies"
+          },
+          {
+            "id": "AL-V1",
+            "text": "the Alembic version the project locks is 1.18.x, 1.19.x or 1.20.x"
+          },
+          {
+            "id": "AL-V2",
+            "text": "the database is at the set's heads after running every revision in Alembic's order from an empty database, and nothing outside the revisions (such as an extension's functions or event triggers) changes the schema"
+          },
+          {
+            "id": "AL-V3",
+            "text": "the dialect is unknown (the URL is set at run time); only dialect-independent facts are claimed"
+          },
+          {
+            "id": "AL-V4",
+            "text": "env.py is read only for the literal options of context.configure and does not change what the upgrade() bodies do"
+          },
+          {
+            "id": "AL-V5",
+            "text": "Alembic runs from the directory that holds alembic.ini, so the relative script_location alembic names alembic"
+          },
+          {
+            "id": "AL-V6",
+            "text": "migrations run online, not as an offline SQL script"
+          }
+        ],
+        "branch_labels": [],
+        "description": null,
+        "dialect": "unknown",
+        "direction": "up",
+        "down_revision": [],
+        "errors": 0,
+        "extensions": [],
+        "inferred_operations": 0,
+        "modeled": 4,
+        "no_effect": 0,
+        "opaque": 0,
+        "opaque_sites": [],
+        "order": 1,
+        "package": "alembic.ini",
+        "parallel": false,
+        "revision": "o1",
+        "set": "alembic",
+        "set_opaque_statements": {
+          "by_kind": {
+            "unread_operation": 0
+          },
+          "total": 0
+        },
+        "statements": 4,
+        "table_list_open": [],
+        "tool": "alembic",
+        "unsupported": 0,
+        "version": null,
+        "version_text": "o1"
+      },
+      "content_hash": "sha256:4e9a9c8acc3a140775a12da97a89c442d6f44025850870aeadd7492218c6c269",
+      "file": "alembic/versions/o1_base.py",
+      "identity": "migration:alembic/versions/o1_base.py#migration",
+      "kind": "migration",
+      "level": 3,
+      "name": "o1_base.py",
+      "qualified_name": "migration",
+      "span": {
+        "end_column": 0,
+        "end_line": 38,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "applied": true,
+        "assumptions": [
+          {
+            "adjudicated": 2,
+            "evidence": "unchecked",
+            "id": "AL-A1",
+            "text": "the database holds the schema the earlier revisions of this set leave when this revision runs, so a guard that checks it takes the branch that schema implies"
+          },
+          {
+            "id": "AL-V1",
+            "text": "the Alembic version the project locks is 1.18.x, 1.19.x or 1.20.x"
+          },
+          {
+            "id": "AL-V2",
+            "text": "the database is at the set's heads after running every revision in Alembic's order from an empty database, and nothing outside the revisions (such as an extension's functions or event triggers) changes the schema"
+          },
+          {
+            "id": "AL-V3",
+            "text": "the dialect is unknown (the URL is set at run time); only dialect-independent facts are claimed"
+          },
+          {
+            "id": "AL-V4",
+            "text": "env.py is read only for the literal options of context.configure and does not change what the upgrade() bodies do"
+          },
+          {
+            "id": "AL-V5",
+            "text": "Alembic runs from the directory that holds alembic.ini, so the relative script_location alembic names alembic"
+          },
+          {
+            "id": "AL-V6",
+            "text": "migrations run online, not as an offline SQL script"
+          }
+        ],
+        "branch_labels": [],
+        "description": null,
+        "dialect": "unknown",
+        "direction": "up",
+        "down_revision": [
+          "o1"
+        ],
+        "errors": 0,
+        "extensions": [],
+        "inferred_operations": 1,
+        "modeled": 7,
+        "no_effect": 0,
+        "opaque": 0,
+        "opaque_sites": [],
+        "order": 2,
+        "package": "alembic.ini",
+        "parallel": false,
+        "revision": "o2",
+        "set": "alembic",
+        "set_opaque_statements": {
+          "by_kind": {
+            "unread_operation": 0
+          },
+          "total": 0
+        },
+        "statements": 7,
+        "table_list_open": [],
+        "tool": "alembic",
+        "unsupported": 0,
+        "version": null,
+        "version_text": "o2"
+      },
+      "content_hash": "sha256:48b526e9017810880d57c4174e1d34a3f95c36dfd6b09f07ca496a438dffe43a",
+      "file": "alembic/versions/o2_alter.py",
+      "identity": "migration:alembic/versions/o2_alter.py#migration",
+      "kind": "migration",
+      "level": 3,
+      "name": "o2_alter.py",
+      "qualified_name": "migration",
+      "span": {
+        "end_column": 0,
+        "end_line": 40,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "applied": true,
+        "assumptions": [
+          {
+            "adjudicated": 2,
+            "evidence": "unchecked",
+            "id": "AL-A1",
+            "text": "the database holds the schema the earlier revisions of this set leave when this revision runs, so a guard that checks it takes the branch that schema implies"
+          },
+          {
+            "id": "AL-V1",
+            "text": "the Alembic version the project locks is 1.18.x, 1.19.x or 1.20.x"
+          },
+          {
+            "id": "AL-V2",
+            "text": "the database is at the set's heads after running every revision in Alembic's order from an empty database, and nothing outside the revisions (such as an extension's functions or event triggers) changes the schema"
+          },
+          {
+            "id": "AL-V3",
+            "text": "the dialect is unknown (the URL is set at run time); only dialect-independent facts are claimed"
+          },
+          {
+            "id": "AL-V4",
+            "text": "env.py is read only for the literal options of context.configure and does not change what the upgrade() bodies do"
+          },
+          {
+            "id": "AL-V5",
+            "text": "Alembic runs from the directory that holds alembic.ini, so the relative script_location alembic names alembic"
+          },
+          {
+            "id": "AL-V6",
+            "text": "migrations run online, not as an offline SQL script"
+          }
+        ],
+        "branch_labels": [],
+        "description": null,
+        "dialect": "unknown",
+        "direction": "up",
+        "down_revision": [
+          "o2"
+        ],
+        "errors": 0,
+        "extensions": [],
+        "inferred_operations": 1,
+        "modeled": 9,
+        "no_effect": 0,
+        "opaque": 0,
+        "opaque_sites": [],
+        "order": 3,
+        "package": "alembic.ini",
+        "parallel": false,
+        "revision": "o3",
+        "set": "alembic",
+        "set_opaque_statements": {
+          "by_kind": {
+            "unread_operation": 0
+          },
+          "total": 0
+        },
+        "statements": 9,
+        "table_list_open": [],
+        "tool": "alembic",
+        "unsupported": 0,
+        "version": null,
+        "version_text": "o3"
+      },
+      "content_hash": "sha256:3963db03bd5ec0b0cd1d3fe19c735ddb9806e427def7fb384596988b3ae24995",
+      "file": "alembic/versions/o3_rename.py",
+      "identity": "migration:alembic/versions/o3_rename.py#migration",
+      "kind": "migration",
+      "level": 3,
+      "name": "o3_rename.py",
+      "qualified_name": "migration",
+      "span": {
+        "end_column": 0,
+        "end_line": 39,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "adjudicated": 2,
+        "assumes": [
+          "AL-A1"
+        ],
+        "assumptions": [
+          "AL-A1",
+          "AL-V1",
+          "AL-V2",
+          "AL-V3",
+          "AL-V4",
+          "AL-V5",
+          "AL-V6"
+        ],
+        "dialect": "unknown",
+        "evidence": "unchecked",
+        "name": "article",
+        "opaque_after": 0,
+        "previous_names": [
+          "post"
+        ],
+        "primary_key": [
+          "id"
+        ],
+        "reasons": [],
+        "schema": null,
+        "set": "alembic",
+        "state": "complete",
+        "tier": "inferred",
+        "unique_keys": []
+      },
+      "content_hash": "sha256:100639ae9ce3e52e21c60618912621978f65a180258be605025ff972e67f59d5",
+      "file": "alembic/versions/o1_base.py",
+      "identity": "table:alembic/versions/o1_base.py#article",
+      "kind": "table",
+      "level": 4,
+      "name": "article",
+      "qualified_name": "article",
+      "span": {
+        "end_column": 5,
+        "end_line": 31,
+        "start_column": 0,
+        "start_line": 24
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumptions": [
+          "AL-V1",
+          "AL-V2",
+          "AL-V3",
+          "AL-V4",
+          "AL-V5",
+          "AL-V6"
+        ],
+        "dialect": "unknown",
+        "name": "user",
+        "opaque_after": 0,
+        "previous_names": [],
+        "primary_key": [
+          "id"
+        ],
+        "reasons": [],
+        "schema": null,
+        "set": "alembic",
+        "state": "complete",
+        "unique_keys": [
+          {
+            "columns": [
+              "email"
+            ],
+            "constraint": "uq_user_email"
+          }
+        ]
+      },
+      "content_hash": "sha256:ae0da56085cd87e5b5a0db6ea49ba5e9e129bdc0f70eae63904d0bf5e3b80a6f",
+      "file": "alembic/versions/o1_base.py",
+      "identity": "table:alembic/versions/o1_base.py#user",
+      "kind": "table",
+      "level": 4,
+      "name": "user",
+      "qualified_name": "user",
+      "span": {
+        "end_column": 5,
+        "end_line": 22,
+        "start_column": 0,
+        "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "adjudicated": 2,
+        "assumes": [
+          "AL-A1"
+        ],
+        "assumptions": [
+          "AL-A1",
+          "AL-V1",
+          "AL-V2",
+          "AL-V3",
+          "AL-V4",
+          "AL-V5",
+          "AL-V6"
+        ],
+        "dialect": "unknown",
+        "evidence": "unchecked",
+        "name": "tag",
+        "opaque_after": 0,
+        "previous_names": [],
+        "primary_key": [
+          "id"
+        ],
+        "reasons": [],
+        "schema": null,
+        "set": "alembic",
+        "state": "complete",
+        "tier": "inferred",
+        "unique_keys": []
+      },
+      "content_hash": "sha256:7890ad9bc0b325b32a6259283a448cbec6324db32bd71dc09308903961cf0f23",
+      "file": "alembic/versions/o2_alter.py",
+      "identity": "table:alembic/versions/o2_alter.py#tag",
+      "kind": "table",
+      "level": 4,
+      "name": "tag",
+      "qualified_name": "tag",
+      "span": {
+        "end_column": 9,
+        "end_line": 29,
+        "start_column": 0,
+        "start_line": 25
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumptions": [
+          "AL-V1",
+          "AL-V2",
+          "AL-V3",
+          "AL-V4",
+          "AL-V5",
+          "AL-V6"
+        ],
+        "dialect": "unknown",
+        "name": "article_tag",
+        "opaque_after": 0,
+        "previous_names": [],
+        "primary_key": [
+          "article_id",
+          "tag_id"
+        ],
+        "reasons": [],
+        "schema": null,
+        "set": "alembic",
+        "state": "complete",
+        "unique_keys": []
+      },
+      "content_hash": "sha256:cb214a5ebef31e350ea0b347996e89de7276629db9984a7635df69c09b3c9587",
+      "file": "alembic/versions/o3_rename.py",
+      "identity": "table:alembic/versions/o3_rename.py#article_tag",
+      "kind": "table",
+      "level": 4,
+      "name": "article_tag",
+      "qualified_name": "article_tag",
+      "span": {
+        "end_column": 5,
+        "end_line": 32,
+        "start_column": 0,
+        "start_line": 27
+      },
+      "type": "node"
+    }
+  ]
+}

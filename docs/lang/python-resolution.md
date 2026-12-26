@@ -93,6 +93,12 @@ name (T018h Revision 5, R5-B2). Import edges record scanned
 module dependencies; externally imported names retain full module/export names
 for exact framework recognition. Calls emit edges only to emitted callable
 declarations; instances do not establish callable targets through type inference.
+A call `f()` or `m.f()` claims nothing where the function binds its first name
+itself (Python reference, "Binding of names"): a parameter, an assignment
+(starred targets included), `for`, `:=`, `with ... as`, `except ... as` and a
+capture of a case pattern bind it for the whole function; a lambda's
+parameters bind it in the lambda's body only, not in its defaults.
+`self.f()` claims nothing where one of these binds `self` again.
 
 ## Prefixes and limitations
 

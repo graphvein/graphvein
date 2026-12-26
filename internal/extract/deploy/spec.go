@@ -38,13 +38,21 @@ type ServiceSpec struct {
 	PortsInterpolated []string
 	// Published are the literal published ports of `ports` entries, as
 	// "<host port>:<container port>" (short entries with both, long
-	// entries with `published` and `target`); ranges and interpolated
-	// entries are left out.
+	// entries with `published` and `target`), a range as written;
+	// interpolated entries are left out.
 	Published []string
+	// PublishedUnread is set when a published port is interpolated.
+	PublishedUnread bool
+	// ContainerName is `container_name`, WorkingDir `working_dir`, as
+	// written ("" when absent).
+	ContainerName, WorkingDir string
 	// NetworkMode is `network_mode` as written ("" when absent).
 	NetworkMode string
-	Environment []EnvSpec
-	EnvFiles    []EnvFileSpec
+	// Extends names the service `extends` inherits from and ExtendsFile its
+	// `file`, as written ("" for this file). Nothing it inherits is read.
+	Extends, ExtendsFile string
+	Environment          []EnvSpec
+	EnvFiles             []EnvFileSpec
 	// EnvFileUnread is set when `env_file` has a form the reader does not
 	// read.
 	EnvFileUnread bool
@@ -191,10 +199,41 @@ func serviceSpec(p pair) (ServiceSpec, error) {
 			s.Ports = append(s.Ports, targets...)
 			s.PortsInterpolated = append(s.PortsInterpolated, interp...)
 			s.PortsUnread = s.PortsUnread || unread
-			s.Published = append(s.Published, publishedPorts(f.value)...)
+			published, hidden := publishedPorts(f.value)
+			s.Published = append(s.Published, published...)
+			s.PublishedUnread = s.PublishedUnread || hidden
+		case "container_name":
+			if v, ok := scalar(f.value); ok {
+				s.ContainerName = v
+			}
+		case "working_dir":
+			if v, ok := scalar(f.value); ok {
+				s.WorkingDir = v
+			}
 		case "network_mode":
 			if v, ok := scalar(f.value); ok {
 				s.NetworkMode = v
+			}
+		case "extends":
+			if v, ok := scalar(f.value); ok {
+				s.Extends = v
+			} else if v := resolve(f.value); v != nil && v.Kind == yaml.MappingNode {
+				from, err := pairs(v)
+				if err != nil {
+					return s, fmt.Errorf("extends: %w", err)
+				}
+				for _, e := range from {
+					text, ok := scalar(e.value)
+					if !ok {
+						continue
+					}
+					switch e.key.Value {
+					case "service":
+						s.Extends = text
+					case "file":
+						s.ExtendsFile = text
+					}
+				}
 			}
 		case "expose":
 			v := resolve(f.value)
@@ -326,32 +365,48 @@ func PortTarget(text string) string {
 	return text
 }
 
-// publishedPorts reads the literal published ports of `ports`.
-func publishedPorts(value *yaml.Node) []string {
-	value = resolve(value)
-	if isNull(value) || value.Kind != yaml.SequenceNode {
-		return nil
-	}
-	digits := func(s string) bool {
-		if s == "" {
-			return false
-		}
-		for _, r := range s {
-			if r < '0' || r > '9' {
-				return false
+// portSides splits a short `ports` entry at its last colon outside `${...}`:
+// what stands before the container port, and the container port without its
+// protocol.
+func portSides(text string) (host, container string) {
+	depth, at := 0, -1
+	for i := 0; i < len(text); i++ {
+		switch text[i] {
+		case '{':
+			depth++
+		case '}':
+			depth--
+		case ':':
+			if depth == 0 {
+				at = i
 			}
 		}
-		return true
 	}
-	var out []string
+	return text[:max(at, 0)], strings.TrimSuffix(strings.TrimSuffix(text[at+1:], "/tcp"), "/udp")
+}
+
+// publishedPorts reads the literal published ports of `ports`; hidden is
+// set when one is interpolated.
+func publishedPorts(value *yaml.Node) (out []string, hidden bool) {
+	value = resolve(value)
+	if isNull(value) || value.Kind != yaml.SequenceNode {
+		return nil, false
+	}
+	port := func(s string) bool {
+		lo, hi, ranged := strings.Cut(s, "-")
+		_, e1 := strconv.Atoi(lo)
+		_, e2 := strconv.Atoi(hi)
+		return e1 == nil && lo[0] != '+' && (!ranged || e2 == nil)
+	}
 	for _, item := range value.Content {
 		item = resolve(item)
 		if text, ok := scalar(item); ok {
 			if interpolated(text) {
+				hidden = true
 				continue
 			}
 			parts := strings.Split(strings.TrimSuffix(text, "/tcp"), ":")
-			if len(parts) >= 2 && digits(parts[len(parts)-1]) && digits(parts[len(parts)-2]) {
+			if len(parts) >= 2 && port(parts[len(parts)-1]) && port(parts[len(parts)-2]) {
 				out = append(out, parts[len(parts)-2]+":"+parts[len(parts)-1])
 			}
 			continue
@@ -367,6 +422,7 @@ func publishedPorts(value *yaml.Node) []string {
 		for _, f := range fields {
 			text, ok := scalar(f.value)
 			if !ok || interpolated(text) {
+				hidden = hidden || f.key.Value == "published"
 				continue
 			}
 			switch f.key.Value {
@@ -376,11 +432,11 @@ func publishedPorts(value *yaml.Node) []string {
 				target = text
 			}
 		}
-		if digits(published) && digits(target) {
+		if port(published) && port(target) {
 			out = append(out, published+":"+target)
 		}
 	}
-	return out
+	return out, hidden
 }
 
 // portTargets reads the container side of `ports`: the short form
@@ -397,8 +453,14 @@ func portTargets(value *yaml.Node) ([]string, []string, bool) {
 	for _, item := range value.Content {
 		item = resolve(item)
 		if text, ok := scalar(item); ok {
-			if interpolated(text) {
-				interp = append(interp, text)
+			if host, target := portSides(text); interpolated(text) {
+				// A variable on the host's side leaves the container's
+				// port known.
+				if host != "" && !interpolated(target) {
+					out = append(out, target)
+				} else {
+					interp = append(interp, text)
+				}
 				continue
 			}
 			out = append(out, PortTarget(text))

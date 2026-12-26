@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { useLabel, useLabelStyle } from "@/hooks/useLabels";
 import { label as labelFor } from "@/lib/labels";
 import { ChangeGlyph, ChangeSign, LabelChip, LabelRowTag, NotExtractedChip, RouteName } from "@/sections/changes/chips";
+import { ChangesServiceSelect } from "@/sections/changes/view";
 import type { Paged } from "@/sections/changes/usePaged";
 import { changeLabel, fileLine, GROUP_ROWS, groupLabel, itemChangeLabel, itemRouteTitle, itemTitle, plural, type GroupEntry } from "@/sections/changes/words";
 import { OUTLINE_BUTTON } from "@/sections/schema/parts";
@@ -138,6 +139,9 @@ export function ItemList(p: ItemListProps) {
           </h2>
           {rows !== undefined && <LabelRowTag tag={rows} />}
           <span className="text-xs text-muted-foreground tabular-nums">{p.notExtracted ? "" : group === null ? "" : String(group.items)}</span>
+          <span className="ml-auto">
+            <ChangesServiceSelect />
+          </span>
         </div>
         {group !== null && !p.notExtracted && Object.keys(group.changes).length > 0 && (
           <div className="flex flex-wrap gap-1" role="group" aria-label="Filter by change">
@@ -247,14 +251,15 @@ export function ItemList(p: ItemListProps) {
         )}
         {paged.moreError !== null && <span className="text-unmatched">{paged.moreError.message}</span>}
         <span className="ml-auto">
-          {group !== null && !p.notExtracted
-            ? [group.moves > 0 ? plural(group.moves, "move") : null, group.other_changes > 0 ? `${String(group.other_changes)} other` : null, group.context > 0 ? `${String(group.context)} context` : null]
-                .filter((x) => x !== null)
-                .join(" · ") || "stable order"
-            : ""}
-          {group !== null && !p.notExtracted && (group.moves > 0 || group.other_changes > 0 || group.context > 0) ? " counted, not listed" : ""}
+          {group !== null && !p.notExtracted ? notListed(group) : ""}
         </span>
       </div>
     </>
   );
+}/** notListed says how many records of a group the list leaves out. */
+function notListed(g: { moves: number; other_changes: number; context: number }): string {
+  const parts = [g.moves > 0 ? `${g.moves.toLocaleString("en-US")} only moved` : null, g.other_changes > 0 ? `${g.other_changes.toLocaleString("en-US")} other` : null, g.context > 0 ? `${g.context.toLocaleString("en-US")} around a change` : null].filter((x) => x !== null);
+  return parts.length === 0 ? "" : `Not listed: ${parts.join(", ")}`;
 }
+
+

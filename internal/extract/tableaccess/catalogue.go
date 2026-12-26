@@ -14,10 +14,10 @@ type AssumptionText struct {
 // the impact panel and the Assumptions tab can show what an inferred edge's
 // `assumes` id means instead of a bare code (T019b part 2).
 var AssumptionTexts = []AssumptionText{
-	{ID: "TA-V1", Title: "SQL runs against the schema source", Text: "The SQL text a modelled carrier runs, runs against the database the resolved schema source describes. sqlx `query!` checks this at compile time; for the other carriers it is an assumption, so their SQL edges are `inferred`."},
-	{ID: "TA-V2", Title: "Model names its table", Text: "An ORM model class, delegate or table const names the table its schema source emits; runtime table renames are not followed."},
-	{ID: "TA-V3a", Title: "Prisma receiver", Text: "A Prisma client receiver is what its name says."},
-	{ID: "TA-V3b", Title: "Drizzle receiver", Text: "A Drizzle database or transaction receiver is what its name says."},
-	{ID: "TA-V3c", Title: "SQLAlchemy receiver", Text: "A SQLAlchemy session or connection receiver is what its name says."},
-	{ID: "TA-V4", Title: "Postgres SQL semantics", Text: "Postgres semantics for SQL text: search_path `public`, identifiers folded to lower case unless quoted."},
+	{ID: "TA-V1", Title: "SQL runs against the schema source", Text: "This SQL runs against the database that the project's schema describes."},
+	{ID: "TA-V2", Title: "Model names its table", Text: "The model uses the table name that the code or the library's naming rule gives it, and the app doesn't change that name while it runs."},
+	{ID: "TA-V3a", Title: "Prisma receiver", Text: "This object is a Prisma client, judging by the calls made on it."},
+	{ID: "TA-V3b", Title: "Drizzle receiver", Text: "This object is a Drizzle database or transaction, judging by the calls made on it."},
+	{ID: "TA-V3c", Title: "SQLAlchemy receiver", Text: "This object is a SQLAlchemy session or connection, as its name suggests."},
+	{ID: "TA-V4", Title: "Postgres SQL semantics", Text: "Names in this SQL follow PostgreSQL's defaults: the schema public, and lower case unless quoted."},
 }

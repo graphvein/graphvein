@@ -1,0 +1,23 @@
+const express = require('express');
+const passport = require('passport');
+const { rateLimit } = require('express-rate-limit');
+const onHeaders = require('on-headers');
+const app = express();
+app.use(express.json());
+app.use(passport.initialize());
+class Ok extends passport.Strategy { constructor() { super(); this.name = 'ok'; } authenticate(req) { if (req.query.s === 'no') return this.fail(401); this.success({ id: 1 }); } }
+passport.use(new Ok());
+const requireKey = (req, res, next) => { if (req.get('X-Api-Key') !== 'k') return res.status(401).json({ error: 'key' }); next(); };
+const audit = (req, res, next) => { if (req.query.trace) res.set('X-Trace', '1'); next(); };
+const h = (req, res) => { res.json({ h: 1 }); };
+app.get('/p/plain', passport.authenticate('ok', { session: false }), h);
+app.get('/p/success', passport.authenticate('ok', { session: false, successRedirect: '/x' }), h);
+app.get('/p/returnto', passport.authenticate('ok', { session: false, successReturnToOrRedirect: '/x' }), h);
+app.get('/p/fail', passport.authenticate('ok', { session: false, failureRedirect: '/login' }), h);
+app.get('/p/onheaders', (req, res, next) => { onHeaders(res, function () { this.statusCode = 207; }); next(); }, h);
+app.get('/p/limit', rateLimit({ max: 1, windowMs: 1000 }), h);
+app.get('/p/key', requireKey, audit, h);
+if (process.env.X) app.use('/p/cond', requireKey);
+app.get('/p/cond', h);
+app.post('/p/body', requireKey, (req, res) => { res.status(201).json({ id: req.body.name }); });
+module.exports = app;

@@ -1,0 +1,6 @@
+{
+  "name": "cjsfx",
+  "private": true,
+  "workspaces": ["packages/*", "app"],
+  "dependencies": { "lodash": "4.17.21" }
+}

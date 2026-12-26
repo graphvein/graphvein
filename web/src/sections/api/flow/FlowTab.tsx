@@ -26,6 +26,8 @@ import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, 
 
 import { endpointNoun, neverCalledLabel } from "@/api/categories";
 import type { FlowResponse } from "@/api/flow";
+import { LinkAssumptionLine } from "@/components/LinkAssumptions";
+import { ChipLinksProvider } from "@/sections/explorer/chipLinks";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -254,7 +256,7 @@ function Summary({ flow, graph, options, back }: { flow: FlowResponse; graph: Fl
           {" · stored edges only, a lower bound"}
         </span>
       )}
-      <span>Dashed edges are candidates, not links.</span>
+      <span>Dashed edges are candidates, not links{graph.edges.some((e) => e.declared === true) ? "; dash-dot edges are links declared by you" : ""}.</span>
       {flow.skipped_edges > 0 && (
         <span>
           {flow.skipped_edges} stored {flow.skipped_edges === 1 ? "edge points" : "edges point"} to a node that is not stored and{" "}
@@ -905,6 +907,7 @@ function FlowTabBody(props: FlowTabProps) {
   return (
     <div className="gv-flow flex flex-1 flex-col" data-testid="flow-tab">
       <Summary flow={flow} graph={graph} options={options} back={props.back ?? null} />
+      <FlowAssumptions flow={flow} />
       <ProjectStrip project={flow.project} onCallers={props.onCallers} />
       {truncated !== null && (
         <div role="note" className="flex items-start gap-2 border-b border-stale/60 bg-stale/12 px-5 py-1.5 text-[12.5px]" data-testid="flow-truncated">
@@ -933,8 +936,20 @@ function FlowTabBody(props: FlowTabProps) {
           <FlowSkeleton label="Laying out the graph" />
         )}
       </div>
-      <Legend transport={props.flow.transport} precision={props.flow.precision} callersPrecision={props.flow.callers_precision} codeCallsPrecision={props.flow.code_calls_precision} counts={graph.tierCounts} tiers={options.tiers} onToggle={toggle} onGap={props.onGap} />
+      <Legend transport={props.flow.transport} precision={props.flow.precision} callersPrecision={props.flow.callers_precision} codeCallsPrecision={props.flow.code_calls_precision} counts={graph.tierCounts} declared={graph.edges.filter((e) => e.declared === true).length} tiers={options.tiers} onToggle={toggle} onGap={props.onGap} />
     </div>
+  );
+}
+
+/** FlowAssumptions says once what the calls drawn here rest on; the line of
+ * a call says its own. */
+function FlowAssumptions({ flow }: { flow: FlowResponse }) {
+  const calls = flow.edges.filter((e) => e.kind === "calls_route");
+  if (calls.every((e) => e.assumptions.length === 0)) return null;
+  return (
+    <ChipLinksProvider value={flow.places ?? null}>
+      <LinkAssumptionLine lists={calls.map((e) => e.assumptions)} noun={{ one: "call", many: "calls" }} className="border-b px-5 py-1.5" />
+    </ChipLinksProvider>
   );
 }
 

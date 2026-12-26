@@ -1,0 +1,14 @@
+# The same rule for an outside system's address.
+none shop/server.js:3 caller_not_in_one_service
+external shop/server.js:4 api.partner.dev
+-- compose.yml --
+services:
+  shop:
+    image: ex/shop
+    environment: {PAY_URL: "https://sandbox.partner.dev"}
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.PAY_URL || "https://api.partner.dev") + "/users");
+  await fetch((process.env.TAX_URL || "https://api.partner.dev") + "/users");
+});

@@ -3,6 +3,7 @@ package routes
 import (
 	"sort"
 	"strconv"
+	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/lang/facts"
@@ -56,7 +57,9 @@ type inlineCandidate struct {
 // leaves them out.
 func (x *expressAuth) inlineCalls() map[inlineKey]bool {
 	var candidates []inlineCandidate
-	count := map[string]int{}
+	// count holds every call, inTest those of test files: the only other
+	// call than a served one may be a test's (DA-E7).
+	count, inTest := map[string]int{}, map[string]int{}
 	for _, file := range facts.Paths(x.r.files) {
 		data := x.r.files[file].Routes
 		if data == nil {
@@ -82,6 +85,9 @@ func (x *expressAuth) inlineCalls() map[inlineKey]bool {
 					param = params[i]
 				}
 				add := func(object, name string) {
+					if x.testSite(file) {
+						inTest[fn.file+"#"+strconv.Itoa(fn.scope)+"#"+object]++
+					}
 					count[fn.file+"#"+strconv.Itoa(fn.scope)+"#"+object]++
 					candidates = append(candidates, inlineCandidate{file: file, call: cc, fn: fn, object: object, param: name, callee: whitespace(e.Object.Text)})
 				}
@@ -117,15 +123,21 @@ func (x *expressAuth) inlineCalls() map[inlineKey]bool {
 	}
 	read := map[inlineKey]bool{}
 	for _, c := range candidates {
-		if count[c.fn.file+"#"+strconv.Itoa(c.fn.scope)+"#"+c.object] != 1 {
+		key := c.fn.file + "#" + strconv.Itoa(c.fn.scope) + "#" + c.object
+		others := count[key]
+		if !x.testSite(c.file) {
+			others -= inTest[key]
+		}
+		if others != 1 {
 			continue
 		}
-		events, ok := x.inlineEvents(c)
+		events, layers, ok := x.inlineEvents(c)
 		if !ok {
 			continue
 		}
 		tagAuth("DA-E3/call")
 		x.events[c.object] = append(x.events[c.object], events...)
+		x.routes[c.object] = append(x.routes[c.object], layers...)
 		read[inlineKey{c.file, c.call.Span, c.object}] = true
 	}
 	return read
@@ -141,24 +153,26 @@ func (r *resolver) scopeOf(fn value) *facts.RouteScope {
 }
 
 // inlineEvents checks DA-E3's conditions for one candidate and returns the
-// body's use events placed at the call, in body order.
-func (x *expressAuth) inlineEvents(c inlineCandidate) ([]*expressEvent, bool) {
+// body's use events placed at the call, in body order, and the routes the
+// body registers on the object: each may answer first a request of a route
+// registered after the call.
+func (x *expressAuth) inlineEvents(c inlineCandidate) ([]*expressEvent, []*routeLayer, bool) {
 	if c.param == "" || c.call.Guarded || x.functionScope(c.file, c.call.Scope) != -1 {
-		return nil, false
+		return nil, nil, false
 	}
 	fnScope := x.r.scopeOf(c.fn)
 	if fnScope == nil || fnScope.Async {
-		return nil, false
+		return nil, nil, false
 	}
 	g, s := c.fn.file, c.fn.scope
 	data := x.r.files[g].Routes
 	if b, ok := fnScope.Bindings[c.param]; !ok || b.Value.Kind != "parameter" {
 		// Reassigned (the extractor clears the binding) or not a parameter.
-		return nil, false
+		return nil, nil, false
 	}
 	for _, r := range c.fn.returns {
 		if mentions(r, c.param) {
-			return nil, false
+			return nil, nil, false
 		}
 	}
 	// No other binding in the body names the parameter (an alias).
@@ -171,7 +185,7 @@ func (x *expressAuth) inlineEvents(c inlineCandidate) ([]*expressEvent, bool) {
 				continue
 			}
 			if mentions(b.Value, c.param) && x.refersTo(g, i, c.param, s) {
-				return nil, false
+				return nil, nil, false
 			}
 		}
 	}
@@ -184,14 +198,29 @@ func (x *expressAuth) inlineEvents(c inlineCandidate) ([]*expressEvent, bool) {
 		if e.Kind != "call_expression" {
 			continue
 		}
+		if o := e.Object; o != nil && o.Kind == "subscript_expression" && strings.HasPrefix(o.Text, c.param+"[") && x.refersTo(g, cc.Scope, c.param, s) {
+			return nil, nil, false // app['use'](mw)
+		}
 		for _, a := range e.Args {
 			if (mentions(a, c.param) || objectMentions(a, c.param)) && x.refersTo(g, cc.Scope, c.param, s) {
-				return nil, false
+				return nil, nil, false
 			}
+		}
+	}
+	// Nothing in the body writes a member of the parameter but its locals
+	// (`app.response.json = ...`).
+	for _, cc := range data.Clients {
+		e := cc.Expression
+		if e.Kind != "config_mutation" || len(e.Parts()) != 1 || !x.within(g, cc.Scope, s) || !mentions(e.Parts()[0], c.param) || !x.refersTo(g, cc.Scope, c.param, s) {
+			continue
+		}
+		if m := firstMember(e.Parts()[0]); m != "locals" {
+			return nil, nil, false
 		}
 	}
 	place := &anchor{file: c.file, scope: c.call.Scope, span: c.call.Span}
 	var out []*expressEvent
+	var layers []*routeLayer
 	for _, rc := range data.Calls {
 		if !x.within(g, rc.Scope, s) || baseName(rc.Receiver) != c.param || !x.refersTo(g, rc.Scope, c.param, s) {
 			continue
@@ -200,14 +229,23 @@ func (x *expressAuth) inlineEvents(c inlineCandidate) ([]*expressEvent, bool) {
 			// A chained call, another method on it, or a use in a nested
 			// function: not read.
 			if rc.Method == "use" || rc.Receiver.Kind != "identifier" || x.functionScope(g, rc.Scope) != s {
-				return nil, false
+				return nil, nil, false
+			}
+			switch {
+			case rc.Method == "get" && rc.Pattern == nil && len(rc.Args) == 1, appSettings[rc.Method], rc.Method == "route":
+			case expressVerbs[rc.Method]:
+				l := x.routeLayer(g, rc, chainStep{})
+				l.file, l.scope, l.span = c.file, c.call.Scope, c.call.Span
+				layers = append(layers, l)
+			default:
+				return nil, nil, false
 			}
 			continue
 		}
 		ev := x.useEvent(g, rc, c.object)
 		for _, a := range ev.args {
 			if a.mount != "" {
-				return nil, false
+				return nil, nil, false
 			}
 		}
 		ev.place = place
@@ -219,7 +257,19 @@ func (x *expressAuth) inlineEvents(c inlineCandidate) ([]*expressEvent, bool) {
 		out = append(out, ev)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return before(out[i].span, out[j].span) })
-	return out, true
+	return out, layers, true
+}
+
+// firstMember is the first member of the name a chain starts from
+// (`app.response.json`: response), "" for the name itself.
+func firstMember(e facts.RouteExpr) string {
+	for e.Object != nil && e.Object.Kind != "identifier" {
+		e = *e.Object
+	}
+	if e.Kind != "member_expression" {
+		return ""
+	}
+	return e.Name
 }
 
 // within reports whether scope is s or nested inside it in file.
@@ -292,3 +342,7 @@ func objectMentions(e facts.RouteExpr, name string) bool {
 	}
 	return false
 }
+
+// expressVerbs are the methods of an app or router that register a route
+// (Node's http.METHODS in lower case, and all).
+var expressVerbs = wordSet("all acl bind checkout connect copy delete get head link lock m-search merge mkactivity mkcalendar mkcol move notify options patch post propfind proppatch purge put query rebind report search source subscribe trace unbind unlink unlock unsubscribe")

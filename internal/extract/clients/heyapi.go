@@ -34,7 +34,7 @@ func (r *resolver) heyBase(file string, scope int, e expr) baseAssignment {
 			kind = "constant"
 		}
 	}
-	return baseAssignment{text, kind, compact(e.Text)}
+	return baseAssignment{text, kind, compact(e.Text), &baseSource{file: file, scope: scope, value: e}}
 }
 
 // setupHeyAPI proves the configured transport before resolving any request.
@@ -152,6 +152,11 @@ func (r *resolver) setupHeyAPI(sources map[string][]byte, rules testscope.Rules,
 	}
 	for key, client := range r.heyClients {
 		count, unresolved := 0, false
+		// writes are the bases of all the writes that are read (row AB-1).
+		writes := &baseSource{value: expr{Kind: "dynamic", Text: "the client's baseURL"}}
+		if client.base.source != nil {
+			writes.union = append(writes.union, *client.base.source)
+		}
 		for _, file := range facts.Paths(r.files) {
 			d := r.files[file].Routes
 			if d == nil {
@@ -166,6 +171,9 @@ func (r *resolver) setupHeyAPI(sources map[string][]byte, rules testscope.Rules,
 					continue
 				}
 				config := arg(call.Args, 0)
+				if base, ok := property(config, "baseURL"); ok && testscope.Classify(file, rules) != testscope.Test {
+					writes.union = append(writes.union, baseSource{file: file, scope: call.Scope, value: base})
+				}
 				if call.Scope != 0 || call.Conditional || testscope.Classify(file, rules) == testscope.Test || len(call.Args) != 1 || config.Kind != "object" || config.Invalid() {
 					unresolved = true
 					continue
@@ -206,6 +214,9 @@ func (r *resolver) setupHeyAPI(sources map[string][]byte, rules testscope.Rules,
 		}
 		if unresolved || count > 1 {
 			client.base = baseAssignment{kind: "unresolved", expression: "hey-api config mutations"}
+			if len(writes.union) > 0 {
+				client.base.source = writes
+			}
 		}
 	}
 	for _, file := range facts.Paths(r.files) {

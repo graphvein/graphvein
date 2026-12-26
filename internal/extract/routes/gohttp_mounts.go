@@ -109,15 +109,18 @@ func (l *goLinker) assignHopKeys() {
 	}
 	sort.Strings(sites)
 	type hopID struct {
-		file, function, text, full, reason, form string
-		line, col                                int
+		file, function, text, full, reason, form, on string
+		line, col                                    int
 	}
 	first := map[hopID]*mountHop{}
 	var hops []*mountHop
 	var copies [][2]*mountHop
 	for _, site := range sites {
 		h := l.hops[site]
-		id := hopID{h.file, h.function, h.text, h.full, h.reason, h.form, h.span.StartLine, h.span.StartColumn}
+		id := hopID{h.file, h.function, h.text, h.full, h.reason, h.form, "", h.span.StartLine, h.span.StartColumn}
+		if h.on != "" {
+			id.form, id.on, id.line, id.col = "", h.on, 0, 0
+		}
 		if f := first[id]; f != nil && f != h {
 			copies = append(copies, [2]*mountHop{h, f})
 			continue
@@ -131,11 +134,61 @@ func (l *goLinker) assignHopKeys() {
 	}
 }
 
+// shareSettings gives the hops of one function that ask for the same value under
+// the same registration one key: one question, whose answer holds for all of
+// them (T150). Their value is one value of the function (goBased.several).
+func (l *goLinker) shareSettings(g *goGraph) {
+	if g == nil {
+		return
+	}
+	// A hop that cannot be composed is reported with its routes (mountEntries).
+	defer func() { _ = recover() }()
+	type group struct{ registration, setting string }
+	first := map[group]*mountHop{}
+	var hops []*mountHop
+	for _, h := range l.hops {
+		if h.setting != "" && !h.hidden && len(h.assume) > 0 {
+			hops = append(hops, h)
+		}
+	}
+	sort.Slice(hops, func(i, j int) bool {
+		a, b := hops[i], hops[j]
+		if a.file != b.file {
+			return a.file < b.file
+		}
+		if a.span.StartLine != b.span.StartLine {
+			return a.span.StartLine < b.span.StartLine
+		}
+		if a.span.StartColumn != b.span.StartColumn {
+			return a.span.StartColumn < b.span.StartColumn
+		}
+		return a.key < b.key
+	})
+	for _, h := range hops {
+		l.hopEdges(g, h)
+		if !h.wholeValue() {
+			continue
+		}
+		id := group{h.registration(), h.setting}
+		if f := first[id]; f != nil {
+			// Help names the first place.
+			h.key, h.span = f.key, f.span
+		} else {
+			first[id] = h
+		}
+	}
+}
+
 // goStop is one object where a pathless registration's composition stops,
 // with the hop that stops it.
 type goStop struct {
 	object string
 	hop    *mountHop
+	// wrappers, methods and conditional are a serving position's (row
+	// UP-23): the wrappers the router is served through, the methods they
+	// answer themselves, and its context.
+	wrappers, methods []string
+	conditional       bool
 }
 
 // mountStops walks up from a registration's objects through resolved edges
@@ -154,20 +207,24 @@ func (l *goLinker) mountStops(g *goGraph, objects []string) []goStop {
 		if o := l.objects[id]; o != nil {
 			for _, site := range o.escapes {
 				if h := l.hops[site]; h != nil {
-					out = append(out, goStop{id, h})
+					out = append(out, goStop{object: id, hop: h})
 					stopped = true
 				}
 			}
 		}
+		if l.serveBlocked[id] {
+			out = append(out, l.servedHops(id)...)
+			stopped = true
+		}
 		if site := l.wrappedAt[id]; site != "" {
 			if h := l.hops[site]; h != nil {
-				out = append(out, goStop{id, h})
+				out = append(out, goStop{object: id, hop: h})
 				stopped = true
 			}
 		}
 		for _, e := range g.in[id] {
 			if e.hop != nil {
-				out = append(out, goStop{id, e.hop})
+				out = append(out, goStop{object: id, hop: e.hop})
 			}
 		}
 		if stopped {
@@ -257,6 +314,14 @@ func (l *goLinker) hopEdges(g *goGraph, h *mountHop) []goEdge {
 		return edges
 	}
 	h.covers = MountCoversRoot
+	if upServedForm(h.form) {
+		// The router is served there: only a known path can be above.
+		l.hopStarts[h] = nil
+		if h.above != "" {
+			h.covers, h.chain = MountCoversHop, h.above
+		}
+		return nil
+	}
 	var texts []string
 	var starts []goChain
 	for _, e := range edges {
@@ -267,7 +332,13 @@ func (l *goLinker) hopEdges(g *goGraph, h *mountHop) []goEdge {
 		for _, c := range g.chains[e.parent] {
 			if next, ok := l.hopStep(g, c, e, ""); ok {
 				starts = append(starts, next)
-				texts = append(texts, goChainText(next))
+				text := goChainText(next)
+				if h.on != "" {
+					// The value alone: what stands behind it, and the form
+					// it is written in, belong to the routes.
+					text = goChainText(c)
+				}
+				texts = append(texts, text)
 			}
 		}
 	}
@@ -301,6 +372,9 @@ func (l *goLinker) hopStep(g *goGraph, c goChain, e goEdge, child string) (goCha
 	}
 	if e.unknownPrefix {
 		x.prefix = goMountMark
+		if e.hop != nil {
+			x.prefix += e.hop.tail
+		}
 	}
 	if e.unknownOuter {
 		x.outer = "/"
@@ -361,10 +435,17 @@ func (l *goLinker) mountEntries(g *goGraph, reg goRegistration) (out []mountEntr
 	}
 	byKey := map[string]int{}
 	for _, s := range l.mountStops(g, reg.objects) {
+		if len(s.methods) > 0 && (reg.method == "ANY" || goHas(s.methods, reg.method)) {
+			continue
+		}
 		edges := l.hopEdges(g, s.hop)
 		chains := map[string][]goChain{}
-		if s.hop.covers == MountCoversRoot {
-			chains = l.relativeChains(g, s.object)
+		covers := s.hop.covers
+		if upServedForm(s.hop.form) {
+			covers = MountCoversRoot
+		}
+		if covers == MountCoversRoot {
+			chains = l.relativeChains(g, s.object, s.hop.tail)
 		} else {
 			var starts []goChain
 			for _, e := range edges {
@@ -384,10 +465,22 @@ func (l *goLinker) mountEntries(g *goGraph, reg goRegistration) (out []mountEntr
 		// The relative pass must not leave its refusals on the route.
 		why, refused, passed := l.refusedWhy, l.gateRefused, l.gatePassed
 		l.refusedWhy, l.gateRefused, l.gatePassed = map[string]string{}, map[string]bool{}, map[string]bool{}
-		entries := goSplitMark(l.paths(&rel, reg), s.hop.covers)
+		entries := goSplitMark(l.paths(&rel, reg), covers)
 		l.refusedWhy, l.gateRefused, l.gatePassed = why, refused, passed
 		if len(entries) == 0 {
 			continue
+		}
+		for i := range entries {
+			e := &entries[i]
+			e.Assumptions = goUnion(e.Assumptions, s.hop.assume)
+			e.Conditional = e.Conditional || s.conditional
+			if s.hop.above != "" {
+				e.Above = s.hop.above
+			}
+			if len(s.wrappers) > 0 {
+				e.Assumptions = goUnion(e.Assumptions, []string{"GR-V5"})
+				e.ServedThrough = goUnion(e.ServedThrough, s.wrappers)
+			}
 		}
 		if i, ok := byKey[s.hop.key]; ok {
 			// Two objects under one hop: one entry, every path.
@@ -467,22 +560,25 @@ func goDistinctEntries(list []goPathEntry) []goPathEntry {
 // relativeChains composes the chains from a hop's object as from a root
 // (memoised per object), starting at goMountMark so that a path that is
 // the prefix itself stays distinct from the prefix with a trailing slash.
-func (l *goLinker) relativeChains(g *goGraph, object string) map[string][]goChain {
+func (l *goLinker) relativeChains(g *goGraph, object, tail string) map[string][]goChain {
 	if l.relChains == nil {
 		l.relChains = map[string]map[string][]goChain{}
 	}
-	if c, ok := l.relChains[object]; ok {
+	key := object + "\x00" + tail
+	if c, ok := l.relChains[key]; ok {
 		return c
 	}
 	chains := map[string][]goChain{}
-	l.relChains[object] = chains
+	l.relChains[key] = chains
 	o := l.objects[object]
 	if o == nil {
 		return chains
 	}
 	start := goChain{resolution: "literal", scope: l.scope(o.file), root: object, owner: object}
 	if o.framework == goGin || o.framework == goChi {
-		start.raw = goMountMark
+		start.raw = goMountMark + tail
+	} else {
+		start.strip = tail
 	}
 	l.walkChains(g, chains, object, []goChain{start})
 	return chains

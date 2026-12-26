@@ -1,0 +1,17 @@
+# Two containers on one mount, each its own localhost.
+none shop/server.js:3
+diagnostic the calls to it run in a container, where localhost is the container itself.
+-- compose.yml --
+services:
+  shop: {image: "node:22", volumes: [".:/w"], working_dir: /w/shop}
+  user: {image: "node:22", volumes: [".:/w"], working_dir: /w/svc/user}
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:3100/users");
+});
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "user", addresses: ["localhost:3100"]}

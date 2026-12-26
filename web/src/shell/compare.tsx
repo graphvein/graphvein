@@ -16,6 +16,7 @@ import { httpChangesClient, type ChangesBases, type ChangesClient, type ChangesH
 import { useApiRequest, type RequestResult, type RequestState } from "@/hooks/useApiRequest";
 import type { StatusView } from "@/hooks/useStatus";
 import { runOf } from "@/hooks/useSchemaSummary";
+import { useServicesVersion } from "@/shell/service";
 
 /** COMPARE_KEY stores {base, on} in localStorage. */
 export const COMPARE_KEY = "graphvein.compare.v1";
@@ -199,7 +200,9 @@ export function CompareProvider({ status, client = httpChangesClient, onStale, c
   // is requested once, with its identity.
   const needsBases = choice.base.startsWith("pin:") || choice.base.startsWith("ref:");
   const waiting = needsBases && basesData === null && basesReq.state.kind !== "failed";
-  const summary = useApiRequest(indexed && choice.on ? `summary#${choice.base}#${run}#${String(gen)}#${identity}` : null, (signal) => client.summary(choice.base, { signal }), waiting);
+  // A service named in graphvein.yaml changes the services of the counts.
+  const services = useServicesVersion();
+  const summary = useApiRequest(indexed && choice.on ? `summary#${choice.base}#${run}#${String(gen)}#${identity}#${String(services)}` : null, (signal) => client.summary(choice.base, { signal }), waiting);
   const summaryData = summary.state.kind === "ok" ? summary.state.data : null;
   const comparison = summaryData === null ? null : comparisonKey(summaryData, identity);
 

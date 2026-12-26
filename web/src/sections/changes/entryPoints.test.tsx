@@ -21,7 +21,10 @@ describe("entry points reached (row G9)", () => {
     for (const r of rows) expect(r.textContent).not.toMatch(/\b(CLI docs|TOOL )/);
     const find = rows.find((r) => r.textContent.includes("docs-tool docs find"));
     expect(find?.textContent).toContain("may depend on");
-    expect(find?.textContent).toContain("startup checks pass");
+    expect(find?.querySelector('[data-marker="assumption"]')?.getAttribute("aria-label")).toContain("its own startup code");
+    // The line above the groups says it: the list has the marker only.
+    expect(screen.getAllByTestId("assumption-line").map((l) => l.textContent)).toEqual([expect.stringMatching(/^1 of 9 paths rests on \d assumptions? · Show$/)]);
+    expect(within(screen.getByTestId("entry-points-reached")).queryByTestId("assumption-line")).toBeNull();
     // Only the inferred record's name is italic; the fact route's never.
     expect(rows.map((r) => r.querySelector("span.font-mono.italic")?.textContent ?? null)).toEqual([null, "docs-tool docs find", null, null, null]);
   });

@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/config"
+	"github.com/graphvein/graphvein/internal/routeservice"
 )
 
 // This file holds the guarded environment edit (T029 row TI-30): a URL
@@ -28,6 +29,23 @@ func editHash(data []byte) string {
 		return hashAbsent
 	}
 	return manifestHash(data)
+}
+
+// editable refuses to edit a configuration file that is a symbolic link or
+// read-only (row TI-30).
+func editable(path string) error { return editError(config.Editable(path)) }
+
+// saveConfig writes a configuration file; a refusal keeps its reason.
+func saveConfig(path string, data []byte) error {
+	return editError(config.WriteConfigFile(path, data))
+}
+
+func editError(err error) error {
+	var ne *config.NotEditableError
+	if errors.As(err, &ne) {
+		return &apiError{http.StatusConflict, ne.Code, ne.Message}
+	}
+	return err
 }
 
 // readEditFile reads a file an edit may write; nil when it does not exist.
@@ -90,6 +108,18 @@ type envEditDoc struct {
 	Name    string `json:"name"`
 	Label   string `json:"label"`
 	BaseURL string `json:"base_url"`
+	// Service, when set, writes the address (and the auth) for that
+	// service only (base_urls, auths): a new environment, or one more
+	// address of an existing one, which keeps its label. Target
+	// "repository" only.
+	Service string `json:"service"`
+	// From, with Service, is an entry of base_urls that is no service's
+	// now: the user confirms its address for Service, whose entry it
+	// becomes (row TI-55).
+	From string `json:"from"`
+	// KeepAuth, with Service, keeps the entry's auth header at a changed
+	// or confirmed address; without it the header is removed (row TI-56).
+	KeepAuth bool `json:"keep_auth"`
 	// Auth names a header and the variable holding its value; a value is
 	// never written to a file.
 	Auth *authEditDoc `json:"auth"`
@@ -200,7 +230,7 @@ func (t *tryItState) editEndpoint(w http.ResponseWriter, r *http.Request) error 
 	if req.Apply != (req.ResultHash != "") {
 		return badRequest("apply needs result_hash (the result_hash of the preview being confirmed), and only apply takes it")
 	}
-	s, err := t.scope(req.Repository)
+	s, err := t.scope(r.Context(), req.Repository)
 	if err != nil {
 		return err
 	}
@@ -229,6 +259,26 @@ func (t *tryItState) editEndpoint(w http.ResponseWriter, r *http.Request) error 
 	if e.Auth != nil {
 		auth = &config.Auth{Header: e.Auth.Header, Env: e.Auth.Env, Prefix: e.Auth.Prefix}
 	}
+	var owner routeservice.Owner
+	if e.Service == "" && (e.From != "" || e.KeepAuth) {
+		return badRequest("from and keep_auth need service")
+	}
+	if e.KeepAuth && e.Auth != nil {
+		return badRequest("give auth or keep_auth, not both")
+	}
+	if e.Service != "" {
+		if req.Target != sourceRepository {
+			return badRequest("a service's address is written to the repository's graphvein.yaml: the project manifest holds one address per member")
+		}
+		if owner, ok = s.services.owner(e.Service); !ok {
+			return s.services.unknownService(e.Service)
+		}
+		for _, o := range s.services.known() {
+			if e.From != "" && o.ID == e.From {
+				return &apiError{http.StatusConflict, "address_in_use", fmt.Sprintf("the address of %s belongs to %s; give %s an address of its own", e.From, o.Label, owner.Label)}
+			}
+		}
+	}
 
 	t.editMu.Lock()
 	defer t.editMu.Unlock()
@@ -237,6 +287,9 @@ func (t *tryItState) editEndpoint(w http.ResponseWriter, r *http.Request) error 
 		// edits, which hold explorerEditMu (ADR 0088).
 		explorerEditMu.Lock()
 		defer explorerEditMu.Unlock()
+	}
+	if err := editable(f.path); err != nil {
+		return err
 	}
 	data, err := readEditFile(f.path)
 	if err != nil {
@@ -251,6 +304,14 @@ func (t *tryItState) editEndpoint(w http.ResponseWriter, r *http.Request) error 
 	var verr error
 	switch req.Target {
 	case sourceRepository:
+		out.Environment = sourceRepository + ":" + e.Name
+		if e.Service != "" {
+			if next, out.Change, err = serviceAddressEdit(s, data, e, owner, base, auth); err != nil {
+				return err
+			}
+			_, verr = config.Parse(f.path, next)
+			break
+		}
 		if p := config.LabelProblem(e.Label); p != "" {
 			return badRequest("environment label %s", p)
 		}
@@ -258,7 +319,6 @@ func (t *tryItState) editEndpoint(w http.ResponseWriter, r *http.Request) error 
 		if err != nil {
 			return &apiError{http.StatusBadRequest, "edit_refused", err.Error()}
 		}
-		out.Environment = sourceRepository + ":" + e.Name
 		out.Change = fmt.Sprintf("adds environment %s (label %s, %s) to graphvein.yaml of %s", e.Name, e.Label, base.Text, s.opt.Repository)
 		_, verr = config.Parse(f.path, next)
 	case sourceProject:
@@ -295,6 +355,102 @@ func (t *tryItState) editEndpoint(w http.ResponseWriter, r *http.Request) error 
 	return t.finishEdit(w, s, f, req, data, next, verr, out)
 }
 
+// serviceAddressEdit adds the address of one service: a new environment
+// with base_urls, or one more address of an existing one (row TI-53).
+func serviceAddressEdit(s tryScope, data []byte, e envEditDoc, o routeservice.Owner, base config.BaseURL, auth *config.Auth) ([]byte, string, error) {
+	service := o.Label
+	b := config.ServiceBaseURL{Service: o.ID, BaseURL: base, Auth: auth}
+	var next []byte
+	var change string
+	var err error
+	existing := -1
+	for i := range s.envs {
+		if s.envs[i].ID == sourceRepository+":"+e.Name {
+			existing = i
+		}
+	}
+	switch {
+	case existing < 0 && e.From != "":
+		return nil, "", &apiError{http.StatusNotFound, "unknown_environment", fmt.Sprintf("no environment %s holds an address for %s", e.Name, e.From)}
+	case existing < 0:
+		if p := config.LabelProblem(e.Label); p != "" {
+			return nil, "", badRequest("environment label %s", p)
+		}
+		next, err = config.AddTryItServiceEnvironment(data, e.Name, e.Label, b)
+		change = fmt.Sprintf("adds environment %s (label %s) with the address of %s, %s, to graphvein.yaml of %s", e.Name, e.Label, service, base.Text, s.opt.Repository) + authChange(nil, "", base, auth, false, false, service)
+	case len(s.envs[existing].addresses) == 0:
+		return nil, "", &apiError{http.StatusConflict, "environment_exists", fmt.Sprintf("environment %s has one address for all services (%s); choose another name for an environment with an address per service, or change its base_url to base_urls in graphvein.yaml", e.Name, s.envs[existing].Base.Text)}
+	case e.Label != "" && e.Label != s.envs[existing].Label:
+		return nil, "", &apiError{http.StatusConflict, "environment_exists", fmt.Sprintf("environment %s exists with label %s; adding an address keeps its label", e.Name, s.envs[existing].Label)}
+	default:
+		next, err = config.SetTryItServiceBaseURL(data, e.Name, b, e.From, e.KeepAuth)
+		change = fmt.Sprintf("sets the address of %s in environment %s (label %s) to %s", service, e.Name, s.envs[existing].Label, base.Text)
+		entry := o.ID
+		if e.From != "" {
+			entry = e.From
+			for _, a := range s.envs[existing].addresses {
+				if a.Service == e.From && a.BaseURL.Text != base.Text {
+					return nil, "", badRequest("the address given for %s is %s; confirm that one, or give %s another without from", e.From, a.BaseURL.Text, service)
+				}
+			}
+			change = fmt.Sprintf("uses the address given for %s, %s, for %s in environment %s (label %s)", routeservice.IdentityName(e.From), base.Text, service, e.Name, s.envs[existing].Label)
+		}
+		change += authChange(s.envs[existing].addresses, entry, base, auth, e.From != "", e.KeepAuth, service)
+		change += pinChange(s.envs[existing], entry, base)
+	}
+	if err != nil {
+		return nil, "", &apiError{http.StatusBadRequest, "edit_refused", err.Error()}
+	}
+	return next, change, nil
+}
+
+// authChange says what an address edit does with the auth header of the
+// entry it changes (row TI-56), "" when there is none.
+func authChange(addresses []config.ServiceBaseURL, entry string, base config.BaseURL, auth *config.Auth, moved, keep bool, service string) string {
+	var old *config.ServiceBaseURL
+	for i := range addresses {
+		if addresses[i].Service == entry {
+			old = &addresses[i]
+		}
+	}
+	name := func(a *config.Auth) string { return fmt.Sprintf("(%s from %s)", a.Header, a.Env) }
+	switch {
+	case auth != nil && old != nil && old.Auth != nil && *old.Auth != *auth:
+		return ", with the login " + name(auth) + " instead of " + name(old.Auth)
+	case auth != nil:
+		return ", with the login " + name(auth)
+	case old == nil || old.Auth == nil:
+		return ""
+	case keep && moved:
+		return ", and moves its login " + name(old.Auth) + " to " + service
+	case keep || !moved && old.BaseURL.Text == base.Text:
+		return ", and keeps its login " + name(old.Auth)
+	}
+	return ", and removes its login " + name(old.Auth)
+}
+
+// pinChange names the origins whose pinned certificates an address edit
+// removes, because no address of e has them any more.
+func pinChange(e tryEnv, entry string, base config.BaseURL) string {
+	if e.Options.TLS == nil {
+		return ""
+	}
+	has := map[string]bool{base.Origin(): true}
+	for _, a := range e.addresses {
+		if a.Service != entry {
+			has[a.BaseURL.Origin()] = true
+		}
+	}
+	out, seen := "", map[string]bool{}
+	for _, p := range e.Options.TLS.Pins {
+		if p.Origin != "" && !has[p.Origin] && !seen[p.Origin] {
+			seen[p.Origin] = true
+			out += ", and removes the pinned certificate of " + p.Origin
+		}
+	}
+	return out
+}
+
 // finishEdit answers an edit with the diff and validation of next, and
 // with apply writes it atomically when it is the previewed, valid result.
 func (t *tryItState) finishEdit(w http.ResponseWriter, s tryScope, f editTarget, req envEditRequest, data, next []byte, verr error, out envEditResponse) error {
@@ -318,7 +474,7 @@ func (t *tryItState) finishEdit(w http.ResponseWriter, s tryScope, f editTarget,
 	case !out.Valid:
 		return &apiError{http.StatusUnprocessableEntity, "invalid_config", "the edited file does not validate, so nothing was written: " + out.Problems[0]}
 	}
-	if err := config.WriteFileAtomic(f.path, next); err != nil {
+	if err := saveConfig(f.path, next); err != nil {
 		return err
 	}
 	out.Applied = true
@@ -348,6 +504,9 @@ func (t *tryItState) optionsEdit(w http.ResponseWriter, s tryScope, f editTarget
 		// edits, which hold explorerEditMu (ADR 0088).
 		explorerEditMu.Lock()
 		defer explorerEditMu.Unlock()
+	}
+	if err := editable(f.path); err != nil {
+		return err
 	}
 	data, err := readEditFile(f.path)
 	if err != nil {

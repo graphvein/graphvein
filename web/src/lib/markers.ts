@@ -24,6 +24,7 @@
 import {
   Archive,
   Asterisk,
+  BadgeCheck,
   Binary,
   BookOpen,
   Braces,
@@ -31,6 +32,7 @@ import {
   CircleDashed,
   CircleOff,
   CircleQuestionMark,
+  CodeXml,
   createLucideIcon,
   EyeOff,
   FlaskConical,
@@ -301,6 +303,15 @@ export const MARKERS = {
     tone: "inferred",
     lists: "CLI and MCP Inferred, Shares code with, Callers in other repositories",
   },
+  wrapper: {
+    Icon: SquareFunction,
+    lucide: "square-function",
+    plain: "through a wrapper function",
+    term: "via wrapper",
+    full: "Through a wrapper function: the request is written in a function this caller calls.",
+    tone: "neutral",
+    lists: "Callers",
+  },
   shares: {
     Icon: GitMerge,
     lucide: "git-merge",
@@ -336,6 +347,24 @@ export const MARKERS = {
     full: "Built at run time: the code builds it from values Graphvein does not read.",
     tone: "neutral",
     lists: "Couldn't read",
+  },
+  query_checked: {
+    Icon: BadgeCheck,
+    lucide: "badge-check",
+    plain: "this form of query was compared with the library or PostgreSQL",
+    term: "verified",
+    full: "Checked: Graphvein compared this kind of query with what the library or PostgreSQL makes of it. The query itself wasn't run.",
+    tone: "neutral",
+    lists: "Changes, Impact tab",
+  },
+  query_read: {
+    Icon: CodeXml,
+    lucide: "code-xml",
+    plain: "read from the code, not fully compared",
+    term: "mapped",
+    full: "Read from the code. Graphvein hasn't compared every query of this kind with what the library or PostgreSQL makes of it.",
+    tone: "neutral",
+    lists: "Changes, Impact tab",
   },
   security_not_read: {
     Icon: ShieldQuestionMark,
@@ -525,6 +554,8 @@ export const NOT_STATED = "not stated for this row";
 export interface MarkerHit {
   kind: MarkerKind;
   text?: string;
+  /** A last, muted line of the tooltip, such as a query's form and rule. */
+  note?: string;
 }
 
 /** hitText is a hit's tooltip and accessible name. */

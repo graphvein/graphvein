@@ -20,13 +20,46 @@ import (
 // have a known order only in one function body of one file (domain is the
 // function scope, context a FastAPI helper context): there source order
 // is execution order. A FastAPI routes= list entry (first) is added
-// before every call on the object.
+// before every call on the object. A site in a helper also has the calls
+// that run the helper, innermost first (calls): the helper's entries are
+// added there, so their order against an entry of a calling body is that
+// call's.
 type entrySite struct {
 	file         string
 	domain       int
 	context      string
 	line, column int
 	first        bool
+	// offset is the byte offset of the site's expression in file.
+	offset int
+	calls  [helperDepth]entryCall
+}
+
+// helperDepth bounds how many helpers call one another on the way to a
+// mount.
+const helperDepth = 4
+
+// entryCall is the call of a FastAPI helper: the calling body (context:
+// the run of the helper it is, "" for none) and the call's byte offset in
+// its file. The zero value is no helper.
+type entryCall struct {
+	file    string
+	domain  int
+	context string
+	offset  int
+}
+
+// at returns the body a site is written in and, when it is in a helper,
+// the bodies that call the helper, innermost first, each with the offset
+// there.
+func (s entrySite) at() []entryCall {
+	out := []entryCall{{s.file, s.domain, s.context, s.offset}}
+	for _, c := range s.calls {
+		if c.file != "" {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 // entryOrder reports whether a is added before b, and whether their
@@ -39,6 +72,13 @@ func entryOrder(a, b entrySite) (before, known bool) {
 		return a.first, true
 	}
 	if a.file != b.file || a.domain != b.domain || a.context != b.context {
+		for _, x := range a.at() {
+			for _, y := range b.at() {
+				if x.file == y.file && x.domain == y.domain && x.context == y.context && x.offset != y.offset {
+					return x.offset < y.offset, true
+				}
+			}
+		}
 		return false, false
 	}
 	if a.line != b.line {

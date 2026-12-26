@@ -107,7 +107,9 @@ func fetchInitExpected() map[string]clientPrecisionWant {
 		"wrappers.ts:2": {row: "FI-4", status: "wrapper"},
 		"wrappers.ts:4": dynamic("FI-4"),
 		"wrappers.ts:5": linked("FI-4", "DELETE"),
-		"wrappers.ts:6": {row: "FI-2", method: "DELETE", status: "dynamic"},
+		// Its caller gives the path (row HP-1).
+		"wrappers.ts:6": {row: "FI-2", method: "DELETE", status: "wrapper"},
+		"wrappers.ts:7": linked("FI-2", "DELETE"),
 		// FI-5 (T096): an inline or wrapper init with GET or HEAD and a
 		// body not proven null or undefined.
 		"inline.ts:3":  {row: "FI-5", status: "wrapper"},

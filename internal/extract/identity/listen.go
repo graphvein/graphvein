@@ -43,6 +43,30 @@ func ListenerNode(file string, line int, port, folder, source, detail string) co
 		QualifiedName: qualified, File: file, Span: &span, ContentHash: contract.ContentHash(data), Attributes: attrs}
 }
 
+// CodeListener is ListenerNode for a listen call in code. env is the
+// variable whose literal default the port is ("" for a port written alone):
+// where something sets it, the default is not the port.
+func CodeListener(file string, line int, port, folder, env, detail string) contract.Node {
+	n := ListenerNode(file, line, port, folder, ListenCode, detail)
+	if env != "" {
+		n.Attributes["default_of"] = env
+		data, _ := json.Marshal(n.Attributes)
+		n.ContentHash = contract.ContentHash(data)
+	}
+	return n
+}
+
+// ProgramListener is CodeListener for JavaScript and Go: its identity is the
+// file and the port, so a listener that only moves in its file is the same.
+func ProgramListener(file string, line int, port, folder, env, detail string) contract.Node {
+	n := CodeListener(file, line, port, folder, env, detail)
+	delete(n.Attributes, "line")
+	data, _ := json.Marshal(n.Attributes)
+	n.QualifiedName = "listen " + port + " " + ListenCode
+	n.Identity, n.ContentHash = facts.ID(KindListener, file, n.QualifiedName), contract.ContentHash(data)
+	return n
+}
+
 // listenerNodes reads the listen ports of configuration (rows LP-2 to
 // LP-5): command lines in Procfiles, package.json scripts, systemd
 // units, pm2 JSON and YAML configurations and Dockerfile CMD and

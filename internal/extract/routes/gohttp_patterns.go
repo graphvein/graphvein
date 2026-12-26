@@ -2,6 +2,7 @@ package routes
 
 import (
 	"fmt"
+	"maps"
 	"regexp"
 	"regexp/syntax"
 	"strings"
@@ -51,28 +52,52 @@ func (l *goLinker) constantIn(at goAt, e *facts.GoExpr, seen map[string]bool) (s
 			v, _, ok := l.constantIn(goAt{n.rec, bd.Block, goStart(bd.Span)}, &bd.Values[i], seen)
 			return v, false, ok
 		case n.kind == "package" && n.pkgConst != nil:
-			return l.packageConst(n.file, n.pkgConst, seen)
+			return l.constantOf(at.rec.file, l.ownFiles(at.rec.file), e.Name, seen)
 		}
 	case facts.GoSelector:
 		if e.Object == nil {
 			return "", false, false
 		}
 		imp, ok := l.importOf(at, e.Object)
-		if !ok || imp.files == nil {
+		if !ok {
 			return "", false, false
 		}
-		var found *facts.GoConst
-		file := ""
-		for _, p := range imp.files {
-			if n := l.declared(p, e.Name); n.pkgConst != nil {
-				found, file = n.pkgConst, p
-			}
+		if imp.files == nil {
+			return l.moduleConstant(at, imp, e.Name, seen)
 		}
-		if found != nil {
-			return l.packageConst(file, found, seen)
-		}
+		return l.constantOf(at.rec.file, imp.files, e.Name, seen)
 	}
 	return "", false, false
+}
+
+// constantOf is the value of the package-level constant name declared in
+// files, read from file. A package may declare it once per build
+// constraint, and none is read here: every declaration must have the same
+// value, and none may be a variable or function (T126 review 3, W3).
+func (l *goLinker) constantOf(from string, files []string, name string, seen map[string]bool) (value string, literal, ok bool) {
+	found := false
+	for _, p := range files {
+		if goTestFile(p) && !goTestFile(from) {
+			continue
+		}
+		if g := l.files[p].Go; g != nil && hasName(g.Unvalued, name) >= 0 {
+			// A variant without a value read here (T126 review 4, Y1).
+			return "", false, false
+		}
+		n := l.declared(p, name)
+		if n.kind == "" {
+			continue
+		}
+		if n.pkgConst == nil {
+			return "", false, false
+		}
+		v, _, ok := l.packageConst(p, n.pkgConst, maps.Clone(seen))
+		if !ok || found && v != value {
+			return "", false, false
+		}
+		value, found = v, true
+	}
+	return value, false, found
 }
 
 // packageConst evaluates a package-level constant declared in file.

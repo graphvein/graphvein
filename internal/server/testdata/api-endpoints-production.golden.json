@@ -5,7 +5,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-70"
+      "version": "extractors-71"
     }
   },
   "premise": {
@@ -60,15 +60,15 @@
             "sections": {
               "body": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "items": 0,
@@ -76,7 +76,7 @@
               },
               "query": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
                 "items": 0,
@@ -111,15 +111,15 @@
             "sections": {
               "body": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "items": 0,
@@ -127,7 +127,7 @@
               },
               "query": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
                 "items": 1,
@@ -138,6 +138,9 @@
                 "state": "not_read"
               }
             }
+          },
+          "uncalled": {
+            "verdict": "address_not_known"
           }
         },
         {
@@ -160,15 +163,15 @@
             "sections": {
               "body": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "items": 0,
@@ -176,7 +179,7 @@
               },
               "query": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
                 "items": 1,
@@ -209,15 +212,15 @@
             "sections": {
               "body": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "items": 0,
@@ -225,7 +228,7 @@
               },
               "query": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
                 "items": 0,
@@ -258,15 +261,15 @@
             "sections": {
               "body": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "items": 1,
@@ -274,7 +277,7 @@
               },
               "query": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
                 "items": 0,
@@ -307,15 +310,15 @@
             "sections": {
               "body": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "items": 0,
@@ -323,7 +326,7 @@
               },
               "query": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
                 "items": 0,
@@ -334,6 +337,9 @@
                 "state": "not_read"
               }
             }
+          },
+          "uncalled": {
+            "verdict": "address_not_known"
           }
         },
         {
@@ -356,15 +362,15 @@
             "sections": {
               "body": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "items": 0,
@@ -372,7 +378,7 @@
               },
               "query": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
                 "items": 0,
@@ -383,6 +389,10 @@
                 "state": "not_read"
               }
             }
+          },
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
           }
         },
         {
@@ -405,15 +415,15 @@
             "sections": {
               "body": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "items": 0,
@@ -421,7 +431,7 @@
               },
               "query": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
                 "items": 0,
@@ -432,6 +442,10 @@
                 "state": "not_read"
               }
             }
+          },
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
           }
         },
         {
@@ -456,15 +470,15 @@
             "sections": {
               "body": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "items": 0,
@@ -472,7 +486,7 @@
               },
               "query": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
                 "items": 0,
@@ -483,6 +497,9 @@
                 "state": "not_read"
               }
             }
+          },
+          "uncalled": {
+            "verdict": "address_not_known"
           }
         }
       ],
@@ -546,7 +563,24 @@
           "total": 1
         }
       ],
-      "transport": "http"
+      "transport": "http",
+      "uncalled": {
+        "helper_count": 0,
+        "unknown_address_count": 3,
+        "unread_clients": [],
+        "verdicts": [
+          {
+            "count": 2,
+            "text": "No linked caller found. Some calls could not be followed and may reach it.",
+            "verdict": "possible_callers"
+          },
+          {
+            "count": 3,
+            "text": "No caller found among the calls whose path is known; the address of some other calls is not known.",
+            "verdict": "address_not_known"
+          }
+        ]
+      }
     },
     {
       "callers_precision": {

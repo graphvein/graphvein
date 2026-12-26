@@ -6,6 +6,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
+	"github.com/graphvein/graphvein/internal/secretclass"
 )
 
 // RouteMatcher shares client selection rules with declarations that have no
@@ -179,6 +180,15 @@ type CallRequest struct {
 	// takes the call instead of refusing its origin (row UP-20). It changes
 	// no other tier.
 	DeclaredOrigin bool
+	// UndeclaredServer marks, in the project link pass, a call matched
+	// against another member no consumes entry names (row LF-4): a route
+	// path without a literal segment is no candidate.
+	UndeclaredServer bool
+	// LeftOut says what the base before the address is taken to be (rows AB-1
+	// and AB-2); BaseNotDropped marks one that may not be left out (row
+	// AB-3).
+	LeftOut        LeftOutBase
+	BaseNotDropped bool
 }
 
 // CallResult is the matcher's outcome for one alternative: the same status,
@@ -201,7 +211,14 @@ type CallResult struct {
 	// rests on routes' unresolved_prefix_paths entries (T033, rows
 	// UP-13..UP-20). The project link pass never links on one (row UP-25).
 	UnknownPrefix bool
+	// WithoutBase are the routes the address matches when a base that is not
+	// dropped is left out (row AB-3).
+	WithoutBase []string
 }
+
+// maskedSegment stands for a masked secret in a stored template while it is
+// matched: a literal text no route path holds.
+const maskedSegment = "~redacted~"
 
 // Call runs the client selection rules (tiers, specificity, scope, slash
 // twins) for one stored alternative, exactly as the in-repository linker
@@ -212,7 +229,10 @@ func (m RouteMatcher) Call(request CallRequest) CallResult {
 		origin = request.Origin
 	}
 	attrs := map[string]any{
-		"method": request.Method, "path_template": request.Template,
+		// A stored path segment masked as a secret is a literal the call
+		// sends: it takes a route's parameter, as its value did, and equals
+		// no literal segment.
+		"method": request.Method, "path_template": strings.ReplaceAll(request.Template, secretclass.Redacted, maskedSegment),
 		"scope": request.Scope, "trailing_slash": request.TrailingSlash,
 		"base": request.Base, "origin": origin, "status": "unmatched",
 		"candidates": []string{}, "candidate_count": 0,
@@ -223,12 +243,20 @@ func (m RouteMatcher) Call(request CallRequest) CallResult {
 	if request.DeclaredOrigin && request.Origin != "" {
 		attrs["origin_declared"] = true
 	}
+	request.LeftOut.store(attrs)
+	if request.BaseNotDropped {
+		attrs[closedBase] = true
+	}
+	if request.UndeclaredServer {
+		attrs["undeclared_server"] = true
+	}
 	if m.project {
 		attrs["project_link"] = true
 	}
 	edges := m.routes.link("", "", contract.Span{}, attrs)
 	result := CallResult{Status: attrs["status"].(string), Candidates: attrs["candidates"].([]string), CandidateCount: attrs["candidate_count"].(int)}
 	result.UnknownPrefix = attrs[unknownPrefixTier] == true
+	result.WithoutBase, _ = attrs[routesWithoutBase].([]string)
 	if len(edges) > 0 {
 		result.Match, _ = attrs["match"].(string)
 		result.Candidates = []string{edges[0].Target}

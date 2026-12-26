@@ -15,9 +15,16 @@ import (
 func ToAttribute(s *Shape) (map[string]any, error) {
 	c := *s
 	c.normalize()
+	if c.Version == FirstVersion || c.Version == ModelVersion {
+		c.Version = FirstVersion
+		if c.extended() {
+			c.Version = ModelVersion
+		}
+	}
 	if err := Error(Validate(&c)); err != nil {
 		return nil, fmt.Errorf("invalid route shape: %w", err)
 	}
+	c.packed()
 	data, err := json.Marshal(&c)
 	if err != nil {
 		return nil, fmt.Errorf("encoding route shape: %w", err)
@@ -33,6 +40,11 @@ func ToAttribute(s *Shape) (map[string]any, error) {
 // field, another model version and any invariant violation (rows SM-1 and
 // D): a reader shows such a route as not read, never as a partial guess.
 func FromAttribute(value any) (*Shape, error) {
+	if m, ok := value.(map[string]any); ok {
+		if v := intOf(m["version"]); v != FirstVersion && v != ModelVersion {
+			return nil, fmt.Errorf("another Graphvein version stored it (format %d); index the repository again", v)
+		}
+	}
 	data, err := json.Marshal(value)
 	if err != nil {
 		return nil, fmt.Errorf("encoding route shape attribute: %w", err)
@@ -43,14 +55,56 @@ func FromAttribute(value any) (*Shape, error) {
 	if err := d.Decode(&s); err != nil {
 		return nil, fmt.Errorf("decoding route shape attribute: %w", err)
 	}
-	if s.Version != ModelVersion {
-		return nil, fmt.Errorf("route shape version %d is not %d", s.Version, ModelVersion)
-	}
+	s.unpack()
 	s.normalize()
 	if err := Error(Validate(&s)); err != nil {
 		return nil, fmt.Errorf("invalid route shape: %w", err)
 	}
 	return &s, nil
+}
+
+// extended reports a shape the first format has no form for (SM-1).
+func (s *Shape) extended() bool {
+	newer := len(s.Assumptions) > 0
+	for _, sec := range s.sections() {
+		newer = newer || sec.State == NoneFound || len(sec.Gaps) > 0
+	}
+	prov := func(p Provenance) {
+		newer = newer || p.Kind == ReadInMiddleware || len(p.Also) > 0 || len(p.Assumes) > 0
+	}
+	for _, sec := range []*ParamSection{&s.Path, &s.Query, &s.Header, &s.Cookie} {
+		for _, it := range sec.Items {
+			prov(it.Provenance)
+		}
+	}
+	for _, it := range s.Body.Items {
+		prov(it.Provenance)
+	}
+	for _, it := range s.Responses.Items {
+		prov(it.Provenance)
+	}
+	return newer
+}
+
+// Store sets the value of ToAttribute on a node's attributes (row SM-1).
+func Store(attrs map[string]any, value map[string]any) {
+	delete(attrs, FullKey)
+	if intOf(value["version"]) == FirstVersion {
+		attrs[AttributeKey] = value
+		return
+	}
+	attrs[AttributeKey] = map[string]any{"version": value["version"]}
+	attrs[FullKey] = value
+}
+
+// Stored returns the shape value a node's attributes hold, for
+// FromAttribute.
+func Stored(attrs map[string]any) (any, bool) {
+	if v, ok := attrs[FullKey]; ok {
+		return v, true
+	}
+	v, ok := attrs[AttributeKey]
+	return v, ok
 }
 
 // Summary is the compact form of a shape for route lists: each section's

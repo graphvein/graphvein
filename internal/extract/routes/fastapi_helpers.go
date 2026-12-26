@@ -2,6 +2,7 @@ package routes
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/python"
@@ -13,11 +14,187 @@ type helperInstance struct {
 	scope         int
 	// callFile and callScope are where the bound call is (row FP-1 reads
 	// whether it is a start position).
-	callFile    string
-	callScope   int
+	callFile   string
+	callScope  int
+	callOffset int
+	// outer are the calls that run the calling body, when it is a helper
+	// too (nestedInstances), innermost first.
+	outer [helperDepth - 1]entryCall
+	// callContext is the run of the calling body.
+	callContext string
+	// guarded marks a run called in a try body, and exits are the calling
+	// bodies that may have returned before the call (fastapiShadow).
+	guarded     bool
+	exits       []entryCall
 	bindings    map[string]pythonObject
 	conditional bool
 	scopeLabel  testscope.Scope
+}
+
+// helperSite is where the call syntax adds an entry, read in the helper
+// instance in (zero outside a helper).
+func helperSite(file string, syntax facts.PythonRoute, in helperInstance) entrySite {
+	c := syntax.Call
+	return entrySite{file: file, domain: c.Scope, context: in.context, line: c.Span.StartLine, column: c.Span.StartColumn, offset: syntax.Expression.Offset, calls: in.calls()}
+}
+
+// calls are the calls that run the instance, innermost first.
+func (in helperInstance) calls() [helperDepth]entryCall {
+	var out [helperDepth]entryCall
+	out[0] = entryCall{in.callFile, in.callScope, in.callContext, in.callOffset}
+	copy(out[1:], in.outer[:])
+	return out
+}
+
+// nestedInstances are the runs of functions two to helperDepth calls below
+// a call that passes a read app or router: each call names the function
+// directly and passes the parameter on. Only their mounts are read, for the
+// order of an app's entries (route_shadowed): a route or an include below
+// two helpers composes no path (ADR 0019).
+func (r *fastapiResolver) nestedInstances(files map[string]facts.Facts) map[string][]helperInstance {
+	mounts := map[string]bool{}
+	for file, f := range files {
+		if f.Python == nil {
+			continue
+		}
+		for _, syntax := range f.Python.Routes {
+			if syntax.Call.Method == "mount" && syntax.Call.Scope > 0 && parameterReceiver(f.Python, syntax.Call) != "" {
+				mounts[helperKey(file, syntax.Call.Scope)] = true
+			}
+		}
+	}
+	out := map[string][]helperInstance{}
+	if len(mounts) == 0 {
+		return out
+	}
+	// calls are the direct calls of module-level functions, by calling
+	// body; reaches tells whether a body leads to a mount.
+	type call struct {
+		file  string
+		scope int
+		at    facts.PythonHelperCall
+	}
+	calls := map[string][]call{}
+	for _, file := range facts.Paths(files) {
+		p := files[file].Python
+		if p == nil {
+			continue
+		}
+		for _, c := range p.HelperCalls {
+			if c.Expression.Object == nil {
+				continue
+			}
+			b := r.modules.Callable(file, c.Scope, facts.CompactPython(c.Expression.Object.Text))
+			at := b.Syntax.ClassScope
+			if b.External || b.Scope != 0 || b.Syntax.Count != 1 || files[b.File].Python == nil || at <= 0 || at >= len(files[b.File].Python.Scopes) || files[b.File].Python.Scopes[at].Class {
+				continue
+			}
+			key := helperKey(file, c.Scope)
+			calls[key] = append(calls[key], call{b.File, at, c})
+		}
+	}
+	var reaches func(key string, depth int) bool
+	reaches = func(key string, depth int) bool {
+		if mounts[key] {
+			return true
+		}
+		if depth >= helperDepth {
+			return false
+		}
+		for _, c := range calls[key] {
+			if reaches(helperKey(c.file, c.scope), depth+1) {
+				return true
+			}
+		}
+		return false
+	}
+	var visit func(from string, file string, scope int, in helperInstance, seen []string, depth int)
+	visit = func(from string, file string, scope int, in helperInstance, seen []string, depth int) {
+		for _, c := range calls[from] {
+			key := helperKey(c.file, c.scope)
+			if slices.Contains(seen, key) || !reaches(key, depth) {
+				continue
+			}
+			e := c.at.Expression
+			context := fmt.Sprintf("%s:%d", file, e.Offset)
+			if in.context != "" {
+				context = in.context + ">" + context
+			}
+			next := helperInstance{file: c.file, scope: c.scope, context: context, bindings: map[string]pythonObject{}, conditional: in.conditional || c.at.Conditional,
+				callFile: file, callScope: scope, callOffset: e.Offset, callContext: in.context,
+				scopeLabel: chainScope(chainScope(in.scopeLabel, testscope.Classify(file, r.rules)), testscope.Classify(c.file, r.rules))}
+			if in.callFile != "" {
+				outer := in.calls()
+				copy(next.outer[:], outer[:])
+			}
+			next.guarded, next.exits = in.guarded, in.exits
+			next.skip(c.at.Skip)
+			body := files[c.file].Python.Scopes[c.scope]
+			bind := func(name string, a facts.RouteExpr) {
+				if body.Bindings[name].Count > 1 || a.Kind != "identifier" {
+					return
+				}
+				if in.callFile != "" {
+					if o, ok := in.bindings[a.Name]; ok {
+						next.bindings[name] = o
+						return
+					}
+					if slices.Contains(files[file].Python.Scopes[scope].Parameters, a.Name) {
+						return
+					}
+				}
+				if o := r.object(file, scope, a, map[string]bool{}); o.kind != "" {
+					next.bindings[name] = o
+				}
+			}
+			for i, a := range e.Args {
+				if a.Kind == "list_splat" || body.KeywordOnlyAt > 0 && i >= body.KeywordOnlyAt-1 {
+					break
+				}
+				if i < len(body.Parameters) {
+					bind(body.Parameters[i], a)
+				}
+			}
+			for _, k := range e.Keywords() {
+				if slices.Contains(body.Parameters, k.Name) {
+					bind(k.Name, k.Value)
+				}
+			}
+			if len(next.bindings) == 0 {
+				continue
+			}
+			if depth > 1 && mounts[key] {
+				out[key] = append(out[key], next)
+			}
+			if depth < helperDepth {
+				visit(key, c.file, c.scope, next, append(slices.Clone(seen), key), depth+1)
+			}
+		}
+	}
+	r.bindings, r.helperFile, r.context = nil, "", ""
+	for _, file := range facts.Paths(files) {
+		if files[file].Python == nil {
+			continue
+		}
+		scopes := map[int]bool{}
+		for _, c := range files[file].Python.HelperCalls {
+			if !scopes[c.Scope] {
+				scopes[c.Scope] = true
+				visit(helperKey(file, c.Scope), file, c.Scope, helperInstance{}, nil, 1)
+			}
+		}
+	}
+	return out
+}
+
+// skip records why the call that runs the instance may not run.
+func (in *helperInstance) skip(why string) {
+	switch why {
+	case facts.PythonSkipTry:
+		in.guarded = true
+	case facts.PythonSkipExit:
+		in.exits = append(slices.Clone(in.exits), entryCall{in.callFile, in.callScope, in.callContext, 0})
+	}
 }
 
 func helperKey(file string, scope int) string { return fmt.Sprintf("%s:%d", file, scope) }
@@ -52,7 +229,8 @@ func (r *fastapiResolver) helperInstances(files map[string]facts.Facts) (instanc
 			if !valid {
 				continue
 			}
-			instance := helperInstance{file: b.File, scope: at, context: fmt.Sprintf("%s:%d", file, e.Offset), bindings: map[string]pythonObject{}, conditional: c.Conditional, callFile: file, callScope: c.Scope}
+			instance := helperInstance{file: b.File, scope: at, context: fmt.Sprintf("%s:%d", file, e.Offset), bindings: map[string]pythonObject{}, conditional: c.Conditional, callFile: file, callScope: c.Scope, callOffset: e.Offset}
+			instance.skip(c.Skip)
 			instance.scopeLabel = chainScope(testscope.Classify(file, r.rules), testscope.Classify(b.File, r.rules))
 			for _, param := range h.Parameters {
 				a, supplied := arguments[param.Name]

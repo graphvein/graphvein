@@ -41,6 +41,25 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "older/statements.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 18,
+            "start_column": 0,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "class:older/statements.py#Statement",
+      "target": "table:older/statements.py#Statement",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "refusals.py",
           "span": {
             "end_column": 0,
@@ -92,6 +111,63 @@
       "provenance": "fact",
       "source": "class:refusals.py#Overlap",
       "target": "table:refusals.py#Overlap",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "unread_columns.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 78,
+            "start_column": 0,
+            "start_line": 57
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "class:unread_columns.py#Unread",
+      "target": "table:unread_columns.py#Unread",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "older/statements.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 16,
+            "start_column": 0,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:older/statements.py#Statement",
+      "target": "column:older/statements.py#Statement.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "older/statements.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 17,
+            "start_column": 0,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:older/statements.py#Statement",
+      "target": "column:older/statements.py#Statement.word",
       "type": "edge"
     },
     {
@@ -207,9 +283,538 @@
       "source": "table:refusals.py#imperative_table",
       "target": "column:refusals.py#imperative_table.id",
       "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "unread_columns.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 61,
+            "start_column": 0,
+            "start_line": 61
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:unread_columns.py#Unread",
+      "target": "column:unread_columns.py#Unread.documented",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "unread_columns.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 67,
+            "start_column": 0,
+            "start_line": 67
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:unread_columns.py#Unread",
+      "target": "column:unread_columns.py#Unread.forward",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "unread_columns.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 60,
+            "start_column": 0,
+            "start_line": 60
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:unread_columns.py#Unread",
+      "target": "column:unread_columns.py#Unread.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "unread_columns.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 78,
+            "start_column": 0,
+            "start_line": 78
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "inferred",
+      "source": "table:unread_columns.py#Unread",
+      "target": "column:unread_columns.py#Unread.keyed",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "unread_columns.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 63,
+            "start_column": 0,
+            "start_line": 63
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:unread_columns.py#Unread",
+      "target": "column:unread_columns.py#Unread.marked",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "unread_columns.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 64,
+            "start_column": 0,
+            "start_line": 64
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:unread_columns.py#Unread",
+      "target": "column:unread_columns.py#Unread.nested_alias",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "unread_columns.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 68,
+            "start_column": 0,
+            "start_line": 68
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "inferred",
+      "source": "table:unread_columns.py#Unread",
+      "target": "column:unread_columns.py#Unread.own",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "unread_columns.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 73,
+            "start_column": 0,
+            "start_line": 73
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:unread_columns.py#Unread",
+      "target": "column:unread_columns.py#Unread.passed_name",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "unread_columns.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 71,
+            "start_column": 0,
+            "start_line": 71
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:unread_columns.py#Unread",
+      "target": "column:unread_columns.py#Unread.resized_name",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "unread_columns.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 72,
+            "start_column": 0,
+            "start_line": 72
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:unread_columns.py#Unread",
+      "target": "column:unread_columns.py#Unread.sized_name",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "unread_columns.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 66,
+            "start_column": 0,
+            "start_line": 66
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:unread_columns.py#Unread",
+      "target": "column:unread_columns.py#Unread.twice",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "unread_columns.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 65,
+            "start_column": 0,
+            "start_line": 65
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:unread_columns.py#Unread",
+      "target": "column:unread_columns.py#Unread.width",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "unread_columns.py",
+          "span": {
+            "end_column": 0,
+            "end_line": 82,
+            "start_column": 0,
+            "start_line": 82
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:unread_columns.py#unread_core",
+      "target": "column:unread_columns.py#unread_core.id",
+      "type": "edge"
     }
   ],
   "Nodes": [
+    {
+      "attributes": {
+        "attribute": "id",
+        "by_dialect": {
+          "postgresql": {
+            "server_default": null,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          },
+          "sqlite": {
+            "server_default": false,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          }
+        },
+        "claims": [
+          {
+            "fact": "name",
+            "file": "older/statements.py",
+            "row": "SA-M1",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "type",
+            "file": "older/statements.py",
+            "row": "SA-C1",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "type",
+            "file": "older/statements.py",
+            "row": "SA-C1",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "older/statements.py",
+            "row": "SA-C3",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "primary_key",
+            "file": "older/statements.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "older/statements.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "mapped"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "server_default",
+            "file": "older/statements.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "foreign_keys",
+            "file": "older/statements.py",
+            "row": "SA-C6",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "absent",
+        "defined_in": {
+          "file": "older/statements.py",
+          "line": 16
+        },
+        "foreign_keys": [],
+        "index": null,
+        "length": null,
+        "name": "id",
+        "nullable": false,
+        "precision": null,
+        "primary_key": true,
+        "reasons": [],
+        "scale": null,
+        "server_default": null,
+        "server_default_text": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "type_family": null,
+        "unique": null
+      },
+      "content_hash": "sha256:1ff6ff519956797e9b34b6d1d1479aa88594d68071eb34dda662930a7f5ea954",
+      "file": "older/statements.py",
+      "identity": "column:older/statements.py#Statement.id",
+      "kind": "column",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "Statement.id",
+      "span": {
+        "end_column": 0,
+        "end_line": 16,
+        "start_column": 0,
+        "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "word",
+        "by_dialect": {
+          "postgresql": {
+            "length": 5,
+            "type": "VARCHAR(5)",
+            "type_family": null
+          },
+          "sqlite": {
+            "length": 5,
+            "type": "VARCHAR(5)",
+            "type_family": null
+          }
+        },
+        "claims": [
+          {
+            "fact": "name",
+            "file": "older/statements.py",
+            "row": "SA-M1",
+            "span": {
+              "end_column": 0,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 17
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "type",
+            "file": "older/statements.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 17
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "type",
+            "file": "older/statements.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 17
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "length",
+            "file": "older/statements.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 17
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "length",
+            "file": "older/statements.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 17
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": null,
+        "defined_in": {
+          "file": "older/statements.py",
+          "line": 17
+        },
+        "foreign_keys": null,
+        "index": null,
+        "length": null,
+        "name": "word",
+        "nullable": null,
+        "precision": null,
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "nullable",
+            "file": "older/statements.py",
+            "line": 17,
+            "reason": "Graphvein couldn't read the annotation (a type statement alias, read only with SQLAlchemy pinned to 2.0.44 or later)",
+            "row": "SA-C3"
+          }
+        ],
+        "scale": null,
+        "server_default": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "type_family": null,
+        "unique": null
+      },
+      "content_hash": "sha256:efb1ecbc3cb206f3738b0bded2824a5f95ef6d59c198fbbb0950078b3fadaa1a",
+      "file": "older/statements.py",
+      "identity": "column:older/statements.py#Statement.word",
+      "kind": "column",
+      "level": 4,
+      "name": "word",
+      "qualified_name": "Statement.word",
+      "span": {
+        "end_column": 0,
+        "end_line": 17,
+        "start_column": 0,
+        "start_line": 17
+      },
+      "type": "node"
+    },
     {
       "attributes": {
         "attribute": "id",
@@ -1189,6 +1794,1446 @@
     },
     {
       "attributes": {
+        "attribute": "documented",
+        "claims": [
+          {
+            "fact": "name",
+            "file": "unread_columns.py",
+            "row": "SA-M1",
+            "span": {
+              "end_column": 0,
+              "end_line": 61,
+              "start_column": 0,
+              "start_line": 61
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": null,
+        "defined_in": {
+          "file": "unread_columns.py",
+          "line": 61
+        },
+        "foreign_keys": null,
+        "index": null,
+        "length": null,
+        "name": "documented",
+        "nullable": null,
+        "precision": null,
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "type",
+            "file": "unread_columns.py",
+            "line": 61,
+            "reason": "Graphvein couldn't read the annotation (a string in Annotated[...], which SQLAlchemy evaluates)",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "nullable",
+            "file": "unread_columns.py",
+            "line": 61,
+            "reason": "Graphvein couldn't read the annotation (a string in Annotated[...], which SQLAlchemy evaluates)",
+            "row": "SA-C3"
+          }
+        ],
+        "scale": null,
+        "server_default": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "unique": null
+      },
+      "content_hash": "sha256:99fa65ea0201561251f3e26bab38649848e5df5c86c37e4c256f2c4dd1a20ea4",
+      "file": "unread_columns.py",
+      "identity": "column:unread_columns.py#Unread.documented",
+      "kind": "column",
+      "level": 4,
+      "name": "documented",
+      "qualified_name": "Unread.documented",
+      "span": {
+        "end_column": 0,
+        "end_line": 61,
+        "start_column": 0,
+        "start_line": 61
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "forward",
+        "claims": [
+          {
+            "fact": "name",
+            "file": "unread_columns.py",
+            "row": "SA-M1",
+            "span": {
+              "end_column": 0,
+              "end_line": 67,
+              "start_column": 0,
+              "start_line": 67
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": null,
+        "defined_in": {
+          "file": "unread_columns.py",
+          "line": 67
+        },
+        "foreign_keys": null,
+        "index": null,
+        "length": null,
+        "name": "forward",
+        "nullable": null,
+        "precision": null,
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "type",
+            "file": "unread_columns.py",
+            "line": 67,
+            "reason": "Graphvein couldn't read the annotation (string annotation \"Inner\")",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "nullable",
+            "file": "unread_columns.py",
+            "line": 67,
+            "reason": "Graphvein couldn't read the annotation (string annotation \"Inner\")",
+            "row": "SA-C3"
+          }
+        ],
+        "scale": null,
+        "server_default": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "unique": null
+      },
+      "content_hash": "sha256:2d3bded062dfbc5bfeb01b4f996786a395f4c70c81c9ceb6f5adcf1f43911c96",
+      "file": "unread_columns.py",
+      "identity": "column:unread_columns.py#Unread.forward",
+      "kind": "column",
+      "level": 4,
+      "name": "forward",
+      "qualified_name": "Unread.forward",
+      "span": {
+        "end_column": 0,
+        "end_line": 67,
+        "start_column": 0,
+        "start_line": 67
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "id",
+        "by_dialect": {
+          "postgresql": {
+            "server_default": null,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          },
+          "sqlite": {
+            "server_default": false,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          }
+        },
+        "claims": [
+          {
+            "fact": "name",
+            "file": "unread_columns.py",
+            "row": "SA-M1",
+            "span": {
+              "end_column": 0,
+              "end_line": 60,
+              "start_column": 0,
+              "start_line": 60
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "type",
+            "file": "unread_columns.py",
+            "row": "SA-C1",
+            "span": {
+              "end_column": 0,
+              "end_line": 60,
+              "start_column": 0,
+              "start_line": 60
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "type",
+            "file": "unread_columns.py",
+            "row": "SA-C1",
+            "span": {
+              "end_column": 0,
+              "end_line": 60,
+              "start_column": 0,
+              "start_line": 60
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "unread_columns.py",
+            "row": "SA-C3",
+            "span": {
+              "end_column": 0,
+              "end_line": 60,
+              "start_column": 0,
+              "start_line": 60
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "primary_key",
+            "file": "unread_columns.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 60,
+              "start_column": 0,
+              "start_line": 60
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "unread_columns.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 60,
+              "start_column": 0,
+              "start_line": 60
+            },
+            "verification": "mapped"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "server_default",
+            "file": "unread_columns.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 60,
+              "start_column": 0,
+              "start_line": 60
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "foreign_keys",
+            "file": "unread_columns.py",
+            "row": "SA-C6",
+            "span": {
+              "end_column": 0,
+              "end_line": 60,
+              "start_column": 0,
+              "start_line": 60
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "absent",
+        "defined_in": {
+          "file": "unread_columns.py",
+          "line": 60
+        },
+        "foreign_keys": [],
+        "index": null,
+        "length": null,
+        "name": "id",
+        "nullable": false,
+        "precision": null,
+        "primary_key": true,
+        "reasons": [],
+        "scale": null,
+        "server_default": null,
+        "server_default_text": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "type_family": null,
+        "unique": null
+      },
+      "content_hash": "sha256:1ff6ff519956797e9b34b6d1d1479aa88594d68071eb34dda662930a7f5ea954",
+      "file": "unread_columns.py",
+      "identity": "column:unread_columns.py#Unread.id",
+      "kind": "column",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "Unread.id",
+      "span": {
+        "end_column": 0,
+        "end_line": 60,
+        "start_column": 0,
+        "start_line": 60
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "adjudicated": 0,
+        "assumes": [
+          "SA-V7"
+        ],
+        "assumption_texts": [
+          "the call at unread_columns.py:78, which Graphvein could not fully read, does not give the column another name"
+        ],
+        "attribute": "keyed",
+        "claims": [
+          {
+            "fact": "name",
+            "file": "unread_columns.py",
+            "row": "SA-M10",
+            "span": {
+              "end_column": 0,
+              "end_line": 78,
+              "start_column": 0,
+              "start_line": 78
+            },
+            "verification": "mapped"
+          },
+          {
+            "fact": "primary_key",
+            "file": "unread_columns.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 78,
+              "start_column": 0,
+              "start_line": 78
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": null,
+        "defined_in": {
+          "file": "unread_columns.py",
+          "line": 78
+        },
+        "evidence": "unchecked",
+        "foreign_keys": null,
+        "index": null,
+        "length": null,
+        "name": "keyed",
+        "nullable": null,
+        "precision": null,
+        "primary_key": false,
+        "reasons": [
+          {
+            "fact": "type",
+            "file": "unread_columns.py",
+            "line": 78,
+            "reason": "Graphvein couldn't read the argument os.environ",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "foreign_keys",
+            "file": "unread_columns.py",
+            "line": 78,
+            "reason": "ForeignKey target unread.id names no column key of a read table",
+            "row": "SA-C6"
+          },
+          {
+            "fact": "nullable",
+            "file": "unread_columns.py",
+            "line": 78,
+            "reason": "Graphvein couldn't read the argument os.environ",
+            "row": "SA-C3"
+          }
+        ],
+        "scale": null,
+        "server_default": null,
+        "source": "model",
+        "state": "read",
+        "tier": "inferred",
+        "timezone": null,
+        "type": null,
+        "unique": null
+      },
+      "content_hash": "sha256:77e3227e5c562eaf0e1fb0e14f18ad12e70a568f06334b2a2249616fe9892744",
+      "file": "unread_columns.py",
+      "identity": "column:unread_columns.py#Unread.keyed",
+      "kind": "column",
+      "level": 4,
+      "name": "keyed",
+      "qualified_name": "Unread.keyed",
+      "span": {
+        "end_column": 0,
+        "end_line": 78,
+        "start_column": 0,
+        "start_line": 78
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "marked",
+        "by_dialect": {
+          "postgresql": {
+            "length": 4,
+            "type": "VARCHAR(4)",
+            "type_family": null
+          },
+          "sqlite": {
+            "length": 4,
+            "type": "VARCHAR(4)",
+            "type_family": null
+          }
+        },
+        "claims": [
+          {
+            "fact": "name",
+            "file": "unread_columns.py",
+            "row": "SA-M1",
+            "span": {
+              "end_column": 0,
+              "end_line": 63,
+              "start_column": 0,
+              "start_line": 63
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "type",
+            "file": "unread_columns.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 63,
+              "start_column": 0,
+              "start_line": 63
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "type",
+            "file": "unread_columns.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 63,
+              "start_column": 0,
+              "start_line": 63
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "length",
+            "file": "unread_columns.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 63,
+              "start_column": 0,
+              "start_line": 63
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "length",
+            "file": "unread_columns.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 63,
+              "start_column": 0,
+              "start_line": 63
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "unread_columns.py",
+            "row": "SA-C3",
+            "span": {
+              "end_column": 0,
+              "end_line": 63,
+              "start_column": 0,
+              "start_line": 63
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": null,
+        "defined_in": {
+          "file": "unread_columns.py",
+          "line": 63
+        },
+        "foreign_keys": null,
+        "index": null,
+        "length": null,
+        "name": "marked",
+        "nullable": false,
+        "precision": null,
+        "primary_key": null,
+        "reasons": [],
+        "scale": null,
+        "server_default": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "type_family": null,
+        "unique": null
+      },
+      "content_hash": "sha256:72202bf96e20f8b4c79ccec587182df9ff24ea203af7de649b33fb63a898901a",
+      "file": "unread_columns.py",
+      "identity": "column:unread_columns.py#Unread.marked",
+      "kind": "column",
+      "level": 4,
+      "name": "marked",
+      "qualified_name": "Unread.marked",
+      "span": {
+        "end_column": 0,
+        "end_line": 63,
+        "start_column": 0,
+        "start_line": 63
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "nested_alias",
+        "claims": [
+          {
+            "fact": "name",
+            "file": "unread_columns.py",
+            "row": "SA-M1",
+            "span": {
+              "end_column": 0,
+              "end_line": 64,
+              "start_column": 0,
+              "start_line": 64
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": null,
+        "defined_in": {
+          "file": "unread_columns.py",
+          "line": 64
+        },
+        "foreign_keys": null,
+        "index": null,
+        "length": null,
+        "name": "nested_alias",
+        "nullable": null,
+        "precision": null,
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "type",
+            "file": "unread_columns.py",
+            "line": 64,
+            "reason": "Graphvein couldn't read the annotation (Annotated inside Annotated is not read)",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "nullable",
+            "file": "unread_columns.py",
+            "line": 64,
+            "reason": "Graphvein couldn't read the annotation (Annotated inside Annotated is not read)",
+            "row": "SA-C3"
+          }
+        ],
+        "scale": null,
+        "server_default": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "unique": null
+      },
+      "content_hash": "sha256:e5c11994f7de1afb9e1af02f839dc427a6050470add5a2592d0833ed718a7c93",
+      "file": "unread_columns.py",
+      "identity": "column:unread_columns.py#Unread.nested_alias",
+      "kind": "column",
+      "level": 4,
+      "name": "nested_alias",
+      "qualified_name": "Unread.nested_alias",
+      "span": {
+        "end_column": 0,
+        "end_line": 64,
+        "start_column": 0,
+        "start_line": 64
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "adjudicated": 0,
+        "assumes": [
+          "SA-V7"
+        ],
+        "assumption_texts": [
+          "the call at unread_columns.py:68, which Graphvein could not fully read, does not give the column another name"
+        ],
+        "attribute": "own",
+        "claims": [
+          {
+            "fact": "name",
+            "file": "unread_columns.py",
+            "row": "SA-M10",
+            "span": {
+              "end_column": 0,
+              "end_line": 68,
+              "start_column": 0,
+              "start_line": 68
+            },
+            "verification": "mapped"
+          },
+          {
+            "fact": "primary_key",
+            "file": "unread_columns.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 68,
+              "start_column": 0,
+              "start_line": 68
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": null,
+        "defined_in": {
+          "file": "unread_columns.py",
+          "line": 68
+        },
+        "evidence": "unchecked",
+        "foreign_keys": null,
+        "index": null,
+        "length": null,
+        "name": "own",
+        "nullable": null,
+        "precision": null,
+        "primary_key": false,
+        "reasons": [
+          {
+            "fact": "type",
+            "file": "unread_columns.py",
+            "line": 68,
+            "reason": "Graphvein couldn't read the argument Own.as_mutable",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "nullable",
+            "file": "unread_columns.py",
+            "line": 68,
+            "reason": "Graphvein couldn't read the argument Own.as_mutable",
+            "row": "SA-C3"
+          }
+        ],
+        "scale": null,
+        "server_default": null,
+        "source": "model",
+        "state": "read",
+        "tier": "inferred",
+        "timezone": null,
+        "type": null,
+        "unique": null
+      },
+      "content_hash": "sha256:b64905d24bbbe6abdd2786b89b3af8252bf3e4e852c08d7ff0ddfedd2ea1db66",
+      "file": "unread_columns.py",
+      "identity": "column:unread_columns.py#Unread.own",
+      "kind": "column",
+      "level": 4,
+      "name": "own",
+      "qualified_name": "Unread.own",
+      "span": {
+        "end_column": 0,
+        "end_line": 68,
+        "start_column": 0,
+        "start_line": 68
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "passed",
+        "by_dialect": {
+          "postgresql": {
+            "type": "INTEGER",
+            "type_family": null
+          },
+          "sqlite": {
+            "type": "INTEGER",
+            "type_family": null
+          }
+        },
+        "claims": [
+          {
+            "fact": "name",
+            "file": "unread_columns.py",
+            "row": "SA-M2",
+            "span": {
+              "end_column": 0,
+              "end_line": 73,
+              "start_column": 0,
+              "start_line": 73
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "type",
+            "file": "unread_columns.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 73,
+              "start_column": 0,
+              "start_line": 73
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "type",
+            "file": "unread_columns.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 73,
+              "start_column": 0,
+              "start_line": 73
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "foreign_keys",
+            "file": "unread_columns.py",
+            "row": "SA-C6",
+            "span": {
+              "end_column": 0,
+              "end_line": 73,
+              "start_column": 0,
+              "start_line": 73
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": null,
+        "defined_in": {
+          "file": "unread_columns.py",
+          "line": 73
+        },
+        "foreign_keys": [],
+        "index": null,
+        "length": null,
+        "name": "passed_name",
+        "nullable": null,
+        "precision": null,
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "nullable",
+            "file": "unread_columns.py",
+            "line": 73,
+            "reason": "Graphvein couldn't read the unpacked keywords (**)",
+            "row": "SA-C3"
+          }
+        ],
+        "scale": null,
+        "server_default": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "type_family": null,
+        "unique": null
+      },
+      "content_hash": "sha256:f206fbc618f87647212b5eca071675671efc0b1abd81d6a539ec7720b3347c13",
+      "file": "unread_columns.py",
+      "identity": "column:unread_columns.py#Unread.passed_name",
+      "kind": "column",
+      "level": 4,
+      "name": "passed_name",
+      "qualified_name": "Unread.passed_name",
+      "span": {
+        "end_column": 0,
+        "end_line": 73,
+        "start_column": 0,
+        "start_line": 73
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "resized",
+        "by_dialect": {
+          "postgresql": {
+            "server_default": false,
+            "server_default_text": null
+          },
+          "sqlite": {
+            "server_default": false,
+            "server_default_text": null
+          }
+        },
+        "claims": [
+          {
+            "fact": "name",
+            "file": "unread_columns.py",
+            "row": "SA-M2",
+            "span": {
+              "end_column": 0,
+              "end_line": 71,
+              "start_column": 0,
+              "start_line": 71
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "unread_columns.py",
+            "row": "SA-C3",
+            "span": {
+              "end_column": 0,
+              "end_line": 71,
+              "start_column": 0,
+              "start_line": 71
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "primary_key",
+            "file": "unread_columns.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 71,
+              "start_column": 0,
+              "start_line": 71
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "unread_columns.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 71,
+              "start_column": 0,
+              "start_line": 71
+            },
+            "verification": "mapped"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "server_default",
+            "file": "unread_columns.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 71,
+              "start_column": 0,
+              "start_line": 71
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "server_default",
+            "file": "unread_columns.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 71,
+              "start_column": 0,
+              "start_line": 71
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "foreign_keys",
+            "file": "unread_columns.py",
+            "row": "SA-C6",
+            "span": {
+              "end_column": 0,
+              "end_line": 71,
+              "start_column": 0,
+              "start_line": 71
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "absent",
+        "defined_in": {
+          "file": "unread_columns.py",
+          "line": 71
+        },
+        "foreign_keys": [],
+        "index": null,
+        "length": null,
+        "name": "resized_name",
+        "nullable": true,
+        "precision": null,
+        "primary_key": false,
+        "reasons": [
+          {
+            "fact": "type",
+            "file": "unread_columns.py",
+            "line": 71,
+            "reason": "String with arguments the T1 table does not list",
+            "row": "T1"
+          }
+        ],
+        "scale": null,
+        "server_default": null,
+        "server_default_text": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "unique": null
+      },
+      "content_hash": "sha256:acb74fdd0281d252de0f1adac454a7460e5537bccc694d56f33883314047cdfb",
+      "file": "unread_columns.py",
+      "identity": "column:unread_columns.py#Unread.resized_name",
+      "kind": "column",
+      "level": 4,
+      "name": "resized_name",
+      "qualified_name": "Unread.resized_name",
+      "span": {
+        "end_column": 0,
+        "end_line": 71,
+        "start_column": 0,
+        "start_line": 71
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "sized",
+        "by_dialect": {
+          "postgresql": {
+            "server_default": false,
+            "server_default_text": null
+          },
+          "sqlite": {
+            "server_default": false,
+            "server_default_text": null
+          }
+        },
+        "claims": [
+          {
+            "fact": "name",
+            "file": "unread_columns.py",
+            "row": "SA-M2",
+            "span": {
+              "end_column": 0,
+              "end_line": 72,
+              "start_column": 0,
+              "start_line": 72
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "unread_columns.py",
+            "row": "SA-C3",
+            "span": {
+              "end_column": 0,
+              "end_line": 72,
+              "start_column": 0,
+              "start_line": 72
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "primary_key",
+            "file": "unread_columns.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 72,
+              "start_column": 0,
+              "start_line": 72
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "unread_columns.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 72,
+              "start_column": 0,
+              "start_line": 72
+            },
+            "verification": "mapped"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "server_default",
+            "file": "unread_columns.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 72,
+              "start_column": 0,
+              "start_line": 72
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "server_default",
+            "file": "unread_columns.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 72,
+              "start_column": 0,
+              "start_line": 72
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "foreign_keys",
+            "file": "unread_columns.py",
+            "row": "SA-C6",
+            "span": {
+              "end_column": 0,
+              "end_line": 72,
+              "start_column": 0,
+              "start_line": 72
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "absent",
+        "defined_in": {
+          "file": "unread_columns.py",
+          "line": 72
+        },
+        "foreign_keys": [],
+        "index": null,
+        "length": null,
+        "name": "sized_name",
+        "nullable": true,
+        "precision": null,
+        "primary_key": false,
+        "reasons": [
+          {
+            "fact": "type",
+            "file": "unread_columns.py",
+            "line": 72,
+            "reason": "String with arguments the T1 table does not list",
+            "row": "T1"
+          }
+        ],
+        "scale": null,
+        "server_default": null,
+        "server_default_text": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "unique": null
+      },
+      "content_hash": "sha256:15a93f7e6da97ea4db1693cb02c864d6e520c990921f95672f2a8f65fbb6f178",
+      "file": "unread_columns.py",
+      "identity": "column:unread_columns.py#Unread.sized_name",
+      "kind": "column",
+      "level": 4,
+      "name": "sized_name",
+      "qualified_name": "Unread.sized_name",
+      "span": {
+        "end_column": 0,
+        "end_line": 72,
+        "start_column": 0,
+        "start_line": 72
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "twice",
+        "claims": [
+          {
+            "fact": "name",
+            "file": "unread_columns.py",
+            "row": "SA-M1",
+            "span": {
+              "end_column": 0,
+              "end_line": 66,
+              "start_column": 0,
+              "start_line": 66
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": null,
+        "defined_in": {
+          "file": "unread_columns.py",
+          "line": 66
+        },
+        "foreign_keys": null,
+        "index": null,
+        "length": null,
+        "name": "twice",
+        "nullable": null,
+        "precision": null,
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "type",
+            "file": "unread_columns.py",
+            "line": 66,
+            "reason": "Graphvein couldn't find what the type `Twice` stands for",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "nullable",
+            "file": "unread_columns.py",
+            "line": 66,
+            "reason": "Graphvein couldn't find what the type `Twice` stands for",
+            "row": "SA-C3"
+          }
+        ],
+        "scale": null,
+        "server_default": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "unique": null
+      },
+      "content_hash": "sha256:499906db045cf18d0ef5890a6589300be419441611bdb53b61c18955e2c05257",
+      "file": "unread_columns.py",
+      "identity": "column:unread_columns.py#Unread.twice",
+      "kind": "column",
+      "level": 4,
+      "name": "twice",
+      "qualified_name": "Unread.twice",
+      "span": {
+        "end_column": 0,
+        "end_line": 66,
+        "start_column": 0,
+        "start_line": 66
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "width",
+        "claims": [
+          {
+            "fact": "name",
+            "file": "unread_columns.py",
+            "row": "SA-M1",
+            "span": {
+              "end_column": 0,
+              "end_line": 65,
+              "start_column": 0,
+              "start_line": 65
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": null,
+        "defined_in": {
+          "file": "unread_columns.py",
+          "line": 65
+        },
+        "foreign_keys": null,
+        "index": null,
+        "length": null,
+        "name": "width",
+        "nullable": null,
+        "precision": null,
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "type",
+            "file": "unread_columns.py",
+            "line": 65,
+            "reason": "Graphvein couldn't find what the type `Width` stands for",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "nullable",
+            "file": "unread_columns.py",
+            "line": 65,
+            "reason": "Graphvein couldn't find what the type `Width` stands for",
+            "row": "SA-C3"
+          }
+        ],
+        "scale": null,
+        "server_default": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "unique": null
+      },
+      "content_hash": "sha256:eb09c64dfd1611116328c28fe844770ef54e1917611fa2577af5b1aaf502ca95",
+      "file": "unread_columns.py",
+      "identity": "column:unread_columns.py#Unread.width",
+      "kind": "column",
+      "level": 4,
+      "name": "width",
+      "qualified_name": "Unread.width",
+      "span": {
+        "end_column": 0,
+        "end_line": 65,
+        "start_column": 0,
+        "start_line": 65
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "id",
+        "by_dialect": {
+          "postgresql": {
+            "server_default": null,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          },
+          "sqlite": {
+            "server_default": false,
+            "server_default_text": null,
+            "type": "INTEGER",
+            "type_family": null
+          }
+        },
+        "claims": [
+          {
+            "fact": "name",
+            "file": "unread_columns.py",
+            "row": "SC-1",
+            "span": {
+              "end_column": 0,
+              "end_line": 82,
+              "start_column": 0,
+              "start_line": 82
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "postgresql",
+            "fact": "type",
+            "file": "unread_columns.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 82,
+              "start_column": 0,
+              "start_line": 82
+            },
+            "verification": "oracle"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "type",
+            "file": "unread_columns.py",
+            "row": "SA-C2",
+            "span": {
+              "end_column": 0,
+              "end_line": 82,
+              "start_column": 0,
+              "start_line": 82
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "unread_columns.py",
+            "row": "SA-C3",
+            "span": {
+              "end_column": 0,
+              "end_line": 82,
+              "start_column": 0,
+              "start_line": 82
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "primary_key",
+            "file": "unread_columns.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 82,
+              "start_column": 0,
+              "start_line": 82
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "unread_columns.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 82,
+              "start_column": 0,
+              "start_line": 82
+            },
+            "verification": "mapped"
+          },
+          {
+            "dialect": "sqlite",
+            "fact": "server_default",
+            "file": "unread_columns.py",
+            "row": "SA-C5",
+            "span": {
+              "end_column": 0,
+              "end_line": 82,
+              "start_column": 0,
+              "start_line": 82
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "foreign_keys",
+            "file": "unread_columns.py",
+            "row": "SA-C6",
+            "span": {
+              "end_column": 0,
+              "end_line": 82,
+              "start_column": 0,
+              "start_line": 82
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "absent",
+        "defined_in": {
+          "file": "unread_columns.py",
+          "line": 82
+        },
+        "foreign_keys": [],
+        "index": null,
+        "length": null,
+        "name": "id",
+        "nullable": false,
+        "precision": null,
+        "primary_key": true,
+        "reasons": [],
+        "scale": null,
+        "server_default": null,
+        "server_default_text": null,
+        "source": "model",
+        "state": "read",
+        "timezone": null,
+        "type": null,
+        "type_family": null,
+        "unique": null
+      },
+      "content_hash": "sha256:c6c6786195aa58e90ada4f667a4270880b10339b42fea2a8eaebda03a6dd7a23",
+      "file": "unread_columns.py",
+      "identity": "column:unread_columns.py#unread_core.id",
+      "kind": "column",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "unread_core.id",
+      "span": {
+        "end_column": 0,
+        "end_line": 82,
+        "start_column": 0,
+        "start_line": 82
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "check_constraints": [],
+        "class": "class:older/statements.py#Statement",
+        "column_set": "partial",
+        "constraint_set": "partial",
+        "ddl_hooks": false,
+        "dialects": [
+          "postgresql",
+          "sqlite"
+        ],
+        "form": "declarative",
+        "indexes": [],
+        "name": "statement",
+        "pins": {
+          "flask-sqlalchemy": "3.1.1",
+          "sqlalchemy": "2.0.36"
+        },
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "column_set",
+            "file": "older/statements.py",
+            "line": 18,
+            "reason": "bare: a type statement alias, read only with SQLAlchemy pinned to 2.0.44 or later",
+            "row": "SA-M1"
+          },
+          {
+            "fact": "constraint_set",
+            "file": "older/statements.py",
+            "line": 17,
+            "reason": "word: Graphvein couldn't read the annotation (a type statement alias, read only with SQLAlchemy pinned to 2.0.44 or later), which may add an index or a constraint",
+            "row": "SA-M10"
+          }
+        ],
+        "schema": null,
+        "schema_known": true,
+        "set": "models/sqlalchemy/older/statements.py",
+        "source": "model",
+        "state": "partial",
+        "tool": "sqlalchemy",
+        "unique_constraints": [],
+        "verification": "oracle",
+        "verification_counts": {
+          "mapped": 1,
+          "oracle": 12
+        }
+      },
+      "content_hash": "sha256:7850a06f0acc00f83c2fd5772d978164e69e8900a393273d02fde49fd9e56d3a",
+      "file": "older/statements.py",
+      "identity": "table:older/statements.py#Statement",
+      "kind": "table",
+      "level": 4,
+      "name": "statement",
+      "qualified_name": "Statement",
+      "span": {
+        "end_column": 0,
+        "end_line": 18,
+        "start_column": 0,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
         "assumptions": [
           "SA-V1",
           "SA-V2",
@@ -1435,6 +3480,246 @@
         "end_line": 58,
         "start_column": 0,
         "start_line": 58
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "check_constraints": [],
+        "class": "class:unread_columns.py#Unread",
+        "column_set": "partial",
+        "constraint_set": "partial",
+        "ddl_hooks": false,
+        "dialects": [
+          "postgresql",
+          "sqlite"
+        ],
+        "form": "declarative",
+        "indexes": [],
+        "name": "unread",
+        "pins": {
+          "flask-sqlalchemy": "3.1.1",
+          "sqlalchemy": "2.1.10"
+        },
+        "primary_key": null,
+        "property_loads": true,
+        "reasons": [
+          {
+            "fact": "column_set",
+            "file": "unread_columns.py",
+            "line": 74,
+            "reason": "Graphvein couldn't read the argument name, which may be the column's name",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "column_set",
+            "file": "unread_columns.py",
+            "line": 75,
+            "reason": "Graphvein couldn't read the argument other, which may be the column's name",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "column_set",
+            "file": "unread_columns.py",
+            "line": 76,
+            "reason": "Graphvein couldn't read the argument name, which may be the column's name",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "column_set",
+            "file": "unread_columns.py",
+            "line": 77,
+            "reason": "positional argument literal is not read",
+            "row": "D"
+          },
+          {
+            "fact": "column_set",
+            "file": "unread_columns.py",
+            "line": 62,
+            "reason": "documented_only: a string in Annotated[...], which SQLAlchemy evaluates",
+            "row": "SA-M1"
+          },
+          {
+            "fact": "column_set",
+            "file": "unread_columns.py",
+            "line": 69,
+            "reason": "flagged is a call that may return a column",
+            "row": "SA-M3"
+          },
+          {
+            "fact": "column_set",
+            "file": "unread_columns.py",
+            "line": 70,
+            "reason": "deep is a call that may return a column",
+            "row": "SA-M3"
+          },
+          {
+            "fact": "constraint_set",
+            "file": "unread_columns.py",
+            "line": 61,
+            "reason": "documented: Graphvein couldn't read the annotation (a string in Annotated[...], which SQLAlchemy evaluates), which may add an index or a constraint",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "constraint_set",
+            "file": "unread_columns.py",
+            "line": 63,
+            "reason": "marked: Graphvein couldn't read the annotation (Annotated metadata MARK is not read), which may add an index or a constraint",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "constraint_set",
+            "file": "unread_columns.py",
+            "line": 64,
+            "reason": "nested_alias: Graphvein couldn't read the annotation (Annotated inside Annotated is not read), which may add an index or a constraint",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "constraint_set",
+            "file": "unread_columns.py",
+            "line": 65,
+            "reason": "width: Graphvein couldn't find what the type `Width` stands for, which may add an index or a constraint",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "constraint_set",
+            "file": "unread_columns.py",
+            "line": 66,
+            "reason": "twice: Graphvein couldn't find what the type `Twice` stands for, which may add an index or a constraint",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "constraint_set",
+            "file": "unread_columns.py",
+            "line": 67,
+            "reason": "forward: Graphvein couldn't read the annotation (string annotation \"Inner\"), which may add an index or a constraint",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "column_set",
+            "file": "unread_columns.py",
+            "line": 68,
+            "reason": "own: Graphvein couldn't read the argument Own.as_mutable, which names the column if it is a string",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "constraint_set",
+            "file": "unread_columns.py",
+            "line": 73,
+            "reason": "passed: Graphvein couldn't read the unpacked keywords (**), which may add an index or a constraint",
+            "row": "SA-M10"
+          },
+          {
+            "fact": "column_set",
+            "file": "unread_columns.py",
+            "line": 78,
+            "reason": "keyed: Graphvein couldn't read the argument os.environ, which names the column if it is a string",
+            "row": "SA-M10"
+          }
+        ],
+        "schema": null,
+        "schema_known": true,
+        "set": "models/sqlalchemy/unread_columns.py#Base",
+        "source": "model",
+        "state": "partial",
+        "tool": "sqlalchemy",
+        "unique_constraints": [],
+        "verification": "oracle",
+        "verification_counts": {
+          "mapped": 5,
+          "oracle": 36
+        }
+      },
+      "content_hash": "sha256:8b9e84fcda2df99e85e90b678f1b19410e594cd4dd2114d4605ffb0cff9283fd",
+      "file": "unread_columns.py",
+      "identity": "table:unread_columns.py#Unread",
+      "kind": "table",
+      "level": 4,
+      "name": "unread",
+      "qualified_name": "Unread",
+      "span": {
+        "end_column": 0,
+        "end_line": 78,
+        "start_column": 0,
+        "start_line": 57
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "check_constraints": [],
+        "column_set": "partial",
+        "constraint_set": "partial",
+        "ddl_hooks": false,
+        "dialects": [
+          "postgresql",
+          "sqlite"
+        ],
+        "form": "core",
+        "indexes": [],
+        "name": "unread_core",
+        "pins": {
+          "flask-sqlalchemy": "3.1.1",
+          "sqlalchemy": "2.1.10"
+        },
+        "primary_key": null,
+        "reasons": [
+          {
+            "fact": "column_set",
+            "file": "unread_columns.py",
+            "line": 82,
+            "reason": "a Column without a literal name",
+            "row": "SC-1"
+          },
+          {
+            "fact": "column_set",
+            "file": "unread_columns.py",
+            "line": 82,
+            "reason": "Graphvein couldn't read `nested`, which may be a column",
+            "row": "SC-1"
+          }
+        ],
+        "schema": null,
+        "schema_known": true,
+        "set": "models/sqlalchemy/unread_columns.py#unread_metadata",
+        "source": "model",
+        "state": "partial",
+        "tool": "sqlalchemy",
+        "unique_constraints": [],
+        "verification": "oracle",
+        "verification_counts": {
+          "mapped": 1,
+          "oracle": 7
+        }
+      },
+      "content_hash": "sha256:c6c6786195aa58e90ada4f667a4270880b10339b42fea2a8eaebda03a6dd7a23",
+      "file": "unread_columns.py",
+      "identity": "table:unread_columns.py#unread_core",
+      "kind": "table",
+      "level": 4,
+      "name": "unread_core",
+      "qualified_name": "unread_core",
+      "span": {
+        "end_column": 0,
+        "end_line": 82,
+        "start_column": 0,
+        "start_line": 82
       },
       "type": "node"
     }

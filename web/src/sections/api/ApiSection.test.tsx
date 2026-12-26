@@ -411,7 +411,7 @@ describe("ApiSection strips (T065)", () => {
           screen.getByTestId(`strip-total-${t}`).textContent,
           ...[...screen.getByTestId(`strip-${t}`).querySelectorAll("[data-cell]")].map((c) => `${c.getAttribute("data-cell") ?? ""}:${c.querySelector("b")?.textContent ?? ""}`),
         ]),
-        roots: [...screen.getByRole("combobox", { name: "Source root" }).querySelectorAll("option")].map((o) => o.textContent),
+        roots: [...screen.getByRole("combobox", { name: "Calls from" }).querySelectorAll("option")].map((o) => o.textContent),
       };
     };
     const want = (data: typeof prod) => {

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { parseNotRead } from "@/api/architecture";
 import { API_AREAS, DATA_AREAS, NotReadLines, notReadFrameworks, notReadText, notReadTitle } from "@/components/NotReadLine";
+import servlets from "../../../internal/server/testdata/servlets-not-read.golden.json";
 import golden from "../../../internal/server/testdata/architecture-frameworks-not-read.golden.json";
 
 const production = parseNotRead(structuredClone(golden.production), "production");
@@ -24,16 +25,16 @@ describe("NotReadLine", () => {
       "Fiber",
       "Flask",
       "Hono",
+      "Javalin",
       "Jersey",
       "Sanic",
       "Slim",
-      "Spring Web MVC",
-      "Spring WebFlux",
+      "Spring WebFlux functional routes",
       "Symfony",
       "gRPC",
       "tonic",
     ]);
-    expect(notReadFrameworks(production, DATA_AREAS).map((f) => f.framework)).toEqual(["Doctrine ORM", "Hibernate", "Mongoose", "Peewee", "Spring Data JPA"]);
+    expect(notReadFrameworks(production, DATA_AREAS).map((f) => f.framework)).toEqual(["Doctrine ORM", "Hibernate", "Mongoose", "MyBatis", "Peewee", "Spring Data JPA"]);
   });
 
   it("writes plain words and the number, and the tooltip names the manifests", () => {
@@ -46,6 +47,17 @@ describe("NotReadLine", () => {
     expect(flask && notReadText(flask)).toBe("Flask found in 1 manifest, not read");
     const mongoose = production.frameworks.find((f) => f.framework === "Mongoose");
     expect(mongoose && notReadTitle(mongoose)).toContain("its models and tables are not shown");
+  });
+
+  it("counts servlets and JSP pages in files, and names the first of them", () => {
+    const [jsp, servlet] = notReadFrameworks(parseNotRead(structuredClone(servlets.production), "servlets"), API_AREAS);
+    if (jsp === undefined || servlet === undefined) throw new Error("fixture changed");
+    expect(notReadText(jsp)).toBe("JSP pages found in 2 files, not read");
+    expect(notReadTitle(jsp)).toBe("Found in mapped/src/main/webapp/WEB-INF/views/list.jspx, mapped/src/main/webapp/index.jsp. Graphvein doesn't read JSP pages, so their addresses aren't shown.");
+    expect(notReadText(servlet)).toBe("Servlets found in 4 files, not read");
+    expect(notReadTitle(servlet)).toMatch(/^Found in annotated\/.*\. Graphvein doesn't read servlets, so their routes aren't shown\.$/);
+    expect(notReadText({ ...servlet, file_count: 1 })).toBe("Servlets found in 1 file, not read");
+    expect(notReadTitle({ ...jsp, files: ["a", "b", "c", "d", "e", "f"], file_count: 40 })).toMatch(/^Found in a, b, c, d, e and 35 more\. /);
   });
 
   it("shows nothing when the list is not known, absent, or empty", () => {

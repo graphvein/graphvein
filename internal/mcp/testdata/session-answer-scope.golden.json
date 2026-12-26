@@ -16,18 +16,21 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "state": "fresh"
       },
       "labels": {
         "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "service:known": "the route's file is in the build folder of this Compose service",
+        "service:not_known": "no single service's folder holds the route's file: folder:\u003cdir\u003e names its application folder, never a service",
+        "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
       },
       "omitted": [
         {
@@ -84,7 +87,11 @@
           "method": "GET",
           "name": "GET /documents/:id",
           "path": "/documents/{id}",
-          "pattern": "/documents/:id"
+          "pattern": "/documents/:id",
+          "service": "docs",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
         },
         {
           "caller_count": 0,
@@ -94,7 +101,11 @@
           "id": "route:api/server.js#GET%20%2Fexport",
           "line": 20,
           "method": "GET",
-          "path": "/export"
+          "path": "/export",
+          "service": "api",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
         },
         {
           "caller_count": 3,
@@ -106,7 +117,8 @@
           "method": "GET",
           "name": "GET /flows/:id",
           "path": "/flows/{id}",
-          "pattern": "/flows/:id"
+          "pattern": "/flows/:id",
+          "service": "api"
         },
         {
           "caller_count": 1,
@@ -118,7 +130,8 @@
           "method": "DELETE",
           "name": "DELETE /flows/:id",
           "path": "/flows/{id}",
-          "pattern": "/flows/:id"
+          "pattern": "/flows/:id",
+          "service": "api"
         },
         {
           "caller_count": 0,
@@ -128,7 +141,11 @@
           "id": "route:api/server.js#GET%20%2Fhealth",
           "line": 19,
           "method": "GET",
-          "path": "/health"
+          "path": "/health",
+          "service": "api",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
         },
         {
           "caller_count": 0,
@@ -137,7 +154,11 @@
           "id": "route:doc/tools/preview.js#GET%20%2Fpreview",
           "line": 12,
           "method": "GET",
-          "path": "/preview"
+          "path": "/preview",
+          "service": "folder:doc/tools",
+          "uncalled": {
+            "verdict": "no_caller"
+          }
         }
       ],
       "summary": {
@@ -209,7 +230,54 @@
             "total": 2
           }
         ],
-        "transport": "http"
+        "services": [
+          {
+            "file": "docker-compose.yml",
+            "folder": "api",
+            "id": "compose:api@api",
+            "key": "api",
+            "known": true,
+            "label": "api",
+            "line": 2,
+            "name": "api",
+            "routes": 4,
+            "rule": "context",
+            "service": "compose:api"
+          },
+          {
+            "file": "docker-compose.yml",
+            "folder": "docs/server",
+            "id": "compose:docs@docs/server",
+            "key": "docs",
+            "known": true,
+            "label": "docs",
+            "line": 8,
+            "name": "docs",
+            "routes": 1,
+            "rule": "context",
+            "service": "compose:docs"
+          },
+          {
+            "folder": "doc/tools",
+            "key": "folder:doc/tools",
+            "known": false,
+            "label": "doc/tools/",
+            "routes": 1
+          }
+        ],
+        "transport": "http",
+        "uncalled": {
+          "helper_count": 0,
+          "unknown_address_count": 0,
+          "unread_clients": [],
+          "verdicts": [
+            {
+              "count": 4,
+              "text": "No caller found among the client calls Graphvein reads.",
+              "verdict": "no_caller"
+            }
+          ]
+        }
       },
       "tool": "endpoints",
       "unknowns": [
@@ -224,6 +292,11 @@
           "text": "6 calls in documentation examples not counted (production scope); 2 endpoints whose only stored callers are such examples count as without a stored caller: call again with scope with_documentation to include them"
         },
         {
+          "kind": "callers_not_followed",
+          "row": "MC-49",
+          "text": "routes without a linked caller, by the row's uncalled verdict: no_caller (4): No caller found among the client calls Graphvein reads. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+        },
+        {
           "data": [
             {
               "area": "http_routes",
@@ -233,16 +306,6 @@
               ],
               "packages": [
                 "io.javalin:javalin"
-              ]
-            },
-            {
-              "area": "http_routes",
-              "framework": "Spring Web MVC",
-              "manifests": [
-                "shipping/pom.xml"
-              ],
-              "packages": [
-                "org.springframework.boot:spring-boot-starter-web"
               ]
             },
             {
@@ -259,7 +322,7 @@
           ],
           "kind": "frameworks_not_read",
           "row": "MC-48",
-          "text": "declared and not read: Javalin (kt/build.gradle.kts); Spring Web MVC (shipping/pom.xml); Symfony (ratings/composer.json); their endpoints are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
+          "text": "declared and not read: Javalin (kt/build.gradle.kts); Symfony (ratings/composer.json); their endpoints are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
         },
         {
           "data": [
@@ -299,15 +362,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -475,16 +538,6 @@
             },
             {
               "area": "http_routes",
-              "framework": "Spring Web MVC",
-              "manifests": [
-                "shipping/pom.xml"
-              ],
-              "packages": [
-                "org.springframework.boot:spring-boot-starter-web"
-              ]
-            },
-            {
-              "area": "http_routes",
               "framework": "Symfony",
               "manifests": [
                 "ratings/composer.json"
@@ -497,7 +550,7 @@
           ],
           "kind": "frameworks_not_read",
           "row": "MC-48",
-          "text": "declared and not read: Javalin (kt/build.gradle.kts); Spring Web MVC (shipping/pom.xml); Symfony (ratings/composer.json); their endpoints are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
+          "text": "declared and not read: Javalin (kt/build.gradle.kts); Symfony (ratings/composer.json); their endpoints are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
         },
         {
           "data": [
@@ -537,15 +590,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "claim:calls this route": "a stored calls_route edge links this call to the route",
@@ -558,7 +611,9 @@
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "provenance:fact": "a stored fact: every edge of the path was read from the code",
         "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
+        "service:known": "the route's file is in the build folder of this Compose service",
         "shape:complete": "every item is known (declared by the framework or a committed spec)",
+        "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
         "shape:not_read": "this part of the request or response was not read: no claim either way",
         "shape:partial": "the items listed are facts; others may exist"
       },
@@ -588,7 +643,7 @@
           "how": "the record type (always node)"
         },
         {
-          "field": "shape items' provenance (rule, file, line, call chain)",
+          "field": "shape items' provenance (rule, call chain, other places that send the same response)",
           "how": "call endpoint with detail full"
         },
         {
@@ -708,16 +763,28 @@
               "scope": "production"
             }
           ],
+          "service": {
+            "file": "docker-compose.yml",
+            "folder": "api",
+            "id": "compose:api@api",
+            "key": "api",
+            "known": true,
+            "label": "api",
+            "line": 2,
+            "name": "api",
+            "rule": "context",
+            "service": "compose:api"
+          },
           "shape": {
             "body": {
               "items": [],
-              "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-              "state": "not_read"
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
             },
             "cookie": {
               "items": [],
-              "reason": "nothing read in the handler or the functions it passes the value to",
-              "state": "not_read"
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
             },
             "follow": {
               "chains": 5,
@@ -728,14 +795,15 @@
             },
             "header": {
               "items": [],
-              "reason": "nothing read in the handler or the functions it passes the value to",
-              "state": "not_read"
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
             },
             "models": [],
             "path": {
               "items": [
                 {
                   "access": "declared",
+                  "at": "api/server.js:18",
                   "kind": "fact",
                   "name": "id",
                   "presence": "required",
@@ -746,19 +814,20 @@
             },
             "query": {
               "items": [],
-              "reason": "nothing read in the handler or the functions it passes the value to",
-              "state": "not_read"
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
             },
             "responses": {
               "items": [
                 {
+                  "at": "api/server.js:10",
                   "content_type": null,
                   "kind": "read_in_handler",
                   "status": "204",
                   "type": "null"
                 }
               ],
-              "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
+              "reason": "Errors thrown by called functions and error handlers may add responses",
               "state": "partial"
             },
             "security": {
@@ -791,7 +860,7 @@
         {
           "kind": "shape_partial",
           "row": "MC-12",
-          "text": "responses: statuses read from code; errors thrown by called functions, error middleware and unread calls may add others"
+          "text": "responses: Errors thrown by called functions and error handlers may add responses"
         },
         {
           "kind": "shares_code_lower_bound",
@@ -828,15 +897,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "claim:calls this route": "a stored calls_route edge links this call to the route",
@@ -849,7 +918,9 @@
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "provenance:fact": "a stored fact: every edge of the path was read from the code",
         "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
+        "service:known": "the route's file is in the build folder of this Compose service",
         "shape:complete": "every item is known (declared by the framework or a committed spec)",
+        "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
         "shape:not_read": "this part of the request or response was not read: no claim either way",
         "shape:partial": "the items listed are facts; others may exist"
       },
@@ -879,7 +950,7 @@
           "how": "the record type (always node)"
         },
         {
-          "field": "shape items' provenance (rule, file, line, call chain)",
+          "field": "shape items' provenance (rule, call chain, other places that send the same response)",
           "how": "call endpoint with detail full"
         },
         {
@@ -1030,16 +1101,28 @@
               "scope": "production"
             }
           ],
+          "service": {
+            "file": "docker-compose.yml",
+            "folder": "api",
+            "id": "compose:api@api",
+            "key": "api",
+            "known": true,
+            "label": "api",
+            "line": 2,
+            "name": "api",
+            "rule": "context",
+            "service": "compose:api"
+          },
           "shape": {
             "body": {
               "items": [],
-              "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-              "state": "not_read"
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
             },
             "cookie": {
               "items": [],
-              "reason": "nothing read in the handler or the functions it passes the value to",
-              "state": "not_read"
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
             },
             "follow": {
               "chains": 5,
@@ -1050,14 +1133,15 @@
             },
             "header": {
               "items": [],
-              "reason": "nothing read in the handler or the functions it passes the value to",
-              "state": "not_read"
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
             },
             "models": [],
             "path": {
               "items": [
                 {
                   "access": "declared",
+                  "at": "api/server.js:18",
                   "kind": "fact",
                   "name": "id",
                   "presence": "required",
@@ -1068,19 +1152,20 @@
             },
             "query": {
               "items": [],
-              "reason": "nothing read in the handler or the functions it passes the value to",
-              "state": "not_read"
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
             },
             "responses": {
               "items": [
                 {
+                  "at": "api/server.js:10",
                   "content_type": null,
                   "kind": "read_in_handler",
                   "status": "204",
                   "type": "null"
                 }
               ],
-              "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
+              "reason": "Errors thrown by called functions and error handlers may add responses",
               "state": "partial"
             },
             "security": {
@@ -1104,7 +1189,7 @@
         {
           "kind": "shape_partial",
           "row": "MC-12",
-          "text": "responses: statuses read from code; errors thrown by called functions, error middleware and unread calls may add others"
+          "text": "responses: Errors thrown by called functions and error handlers may add responses"
         },
         {
           "kind": "shares_code_lower_bound",
@@ -1126,10 +1211,6 @@
       "assumptions": [],
       "bounds": [],
       "envelope": 1,
-      "error": {
-        "code": "not_found",
-        "message": "no endpoint matches \"GET /calc/{id}\" (an identity, a name or a qualified-name suffix at a name boundary, or 'METHOD /path' as served (any served path, scope production))"
-      },
       "freshness": {
         "changed_count": 0,
         "changed_files": [],
@@ -1138,15 +1219,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
@@ -1162,7 +1243,17 @@
         "target": "GET /calc/{id}"
       },
       "results": [],
-      "summary": null,
+      "summary": {
+        "nearest_names": [],
+        "text_matches": {
+          "files": 0,
+          "files_searched": 24,
+          "label": "text match, not a fact",
+          "matching_lines": 0,
+          "results": [],
+          "text": "/calc/"
+        }
+      },
       "tool": "endpoint",
       "unknowns": [
         {
@@ -1179,16 +1270,6 @@
             },
             {
               "area": "http_routes",
-              "framework": "Spring Web MVC",
-              "manifests": [
-                "shipping/pom.xml"
-              ],
-              "packages": [
-                "org.springframework.boot:spring-boot-starter-web"
-              ]
-            },
-            {
-              "area": "http_routes",
               "framework": "Symfony",
               "manifests": [
                 "ratings/composer.json"
@@ -1201,7 +1282,7 @@
           ],
           "kind": "frameworks_not_read",
           "row": "MC-48",
-          "text": "declared and not read: Javalin (kt/build.gradle.kts); Spring Web MVC (shipping/pom.xml); Symfony (ratings/composer.json); their endpoints are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
+          "text": "declared and not read: Javalin (kt/build.gradle.kts); Symfony (ratings/composer.json); their endpoints are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
         },
         {
           "data": [
@@ -1217,10 +1298,15 @@
           "kind": "manifest_read_in_part",
           "row": "MC-48",
           "text": "manifests read in part: kt/build.gradle.kts (read in part: 1 declaration not read (version catalog reference libs.x: 1); frameworks they declare are not listed); the frameworks their unread declarations name are not known, so this answer is not complete for their endpoints"
+        },
+        {
+          "kind": "no_match",
+          "row": "MC-54",
+          "text": "no endpoint in the index is named \"GET /calc/{id}\" in scope production. It may still exist: the summary lists the nearest names in the index and the lines that hold the text. Neither answers the question"
         }
       ]
     },
-    "is_error": true
+    "is_error": false
   },
   {
     "call": {
@@ -1241,15 +1327,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "claim:called by": "a stored call path leads from this node to the target",
@@ -1436,15 +1522,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "claim:called by": "a stored call path leads from this node to the target",
@@ -1686,15 +1772,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "claim:called by": "a stored call path leads from this node to the target",
@@ -1993,15 +2079,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "claim:called by": "a stored call path leads from this node to the target",
@@ -2313,15 +2399,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "claim:calls this route": "a stored calls_route edge links this call to the route",
@@ -2334,7 +2420,9 @@
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "provenance:fact": "a stored fact: every edge of the path was read from the code",
         "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
+        "service:known": "the route's file is in the build folder of this Compose service",
         "shape:complete": "every item is known (declared by the framework or a committed spec)",
+        "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
         "shape:not_read": "this part of the request or response was not read: no claim either way",
         "shape:partial": "the items listed are facts; others may exist"
       },
@@ -2364,7 +2452,7 @@
           "how": "the record type (always node)"
         },
         {
-          "field": "shape items' provenance (rule, file, line, call chain)",
+          "field": "shape items' provenance (rule, call chain, other places that send the same response)",
           "how": "call endpoint with detail full"
         },
         {
@@ -2541,16 +2629,28 @@
               "scope": "production"
             }
           ],
+          "service": {
+            "file": "docker-compose.yml",
+            "folder": "api",
+            "id": "compose:api@api",
+            "key": "api",
+            "known": true,
+            "label": "api",
+            "line": 2,
+            "name": "api",
+            "rule": "context",
+            "service": "compose:api"
+          },
           "shape": {
             "body": {
               "items": [],
-              "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-              "state": "not_read"
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
             },
             "cookie": {
               "items": [],
-              "reason": "nothing read in the handler or the functions it passes the value to",
-              "state": "not_read"
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
             },
             "follow": {
               "chains": 5,
@@ -2561,14 +2661,15 @@
             },
             "header": {
               "items": [],
-              "reason": "nothing read in the handler or the functions it passes the value to",
-              "state": "not_read"
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
             },
             "models": [],
             "path": {
               "items": [
                 {
                   "access": "declared",
+                  "at": "api/server.js:18",
                   "kind": "fact",
                   "name": "id",
                   "presence": "required",
@@ -2579,19 +2680,20 @@
             },
             "query": {
               "items": [],
-              "reason": "nothing read in the handler or the functions it passes the value to",
-              "state": "not_read"
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
             },
             "responses": {
               "items": [
                 {
+                  "at": "api/server.js:10",
                   "content_type": null,
                   "kind": "read_in_handler",
                   "status": "204",
                   "type": "null"
                 }
               ],
-              "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
+              "reason": "Errors thrown by called functions and error handlers may add responses",
               "state": "partial"
             },
             "security": {
@@ -2615,7 +2717,7 @@
         {
           "kind": "shape_partial",
           "row": "MC-12",
-          "text": "responses: statuses read from code; errors thrown by called functions, error middleware and unread calls may add others"
+          "text": "responses: Errors thrown by called functions and error handlers may add responses"
         },
         {
           "kind": "shares_code_lower_bound",
@@ -2650,15 +2752,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
@@ -2710,15 +2812,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "bound:depth": "the walk stopped at the depth cap: nodes lie beyond",
@@ -2910,15 +3012,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "claim:called by": "a stored call path leads from this node to the target",
@@ -3232,87 +3334,36 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
-        "call_status:unplaced": "not modelled by the MCP server (row MC-D): passed on as served, with no meaning claimed",
+        "call_status:unplaced": "the service the call goes to is not known: not linked",
         "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
-        "file_state:unchanged": "the file still has the indexed content",
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "service:key": "the key of the service the file belongs to, or folder:\u003cdir\u003e when it is not known; the endpoints tool's summary.services states its evidence",
+        "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
       },
       "omitted": [
-        {
-          "field": "calls end_line, source_root and an unchanged file_state",
-          "how": "the find tool with the call's identity"
-        },
-        {
-          "field": "calls.owner kind and qualified name",
-          "how": "both are in the owner's identity"
-        },
-        {
-          "field": "calls.qualified_name (owner name and call name)",
-          "how": "it is the owner's name and the call's name"
-        },
-        {
-          "field": "endpoints_no_caller.caller_count",
-          "how": "always 0 here (that is why the row is listed)"
-        },
-        {
-          "field": "endpoints_no_caller.documented",
-          "how": "the endpoints tool lists the row with detail full"
-        },
-        {
-          "field": "endpoints_no_caller.framework",
-          "how": "the endpoints tool lists the row with detail full"
-        },
-        {
-          "field": "endpoints_no_caller.path_count",
-          "how": "the endpoints tool lists the row with detail full"
-        },
-        {
-          "field": "endpoints_no_caller.pattern",
-          "how": "the endpoints tool lists the row with detail full"
-        },
-        {
-          "field": "endpoints_no_caller.scope",
-          "how": "the endpoints tool lists the row with detail full"
-        },
-        {
-          "field": "endpoints_no_caller.shape",
-          "how": "the endpoint tool shows the route's shape"
-        },
         {
           "field": "ide",
           "how": "editor links: open the file at file and line; the source tool shows the lines"
         },
         {
-          "field": "node.attributes",
-          "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+          "field": "other facts of a call (identity, library, expressions, candidates, every path)",
+          "how": "call this tool with detail full; at is a target every tool takes"
         },
         {
-          "field": "node.content_hash",
-          "how": "the stored content hash: file_state says whether the file still has it"
-        },
-        {
-          "field": "node.ide",
-          "how": "editor link: open the file at file and line; the source tool shows the lines"
-        },
-        {
-          "field": "node.level",
-          "how": "the presentation level of the node kind"
-        },
-        {
-          "field": "node.type",
-          "how": "the record type (always node)"
+          "field": "other facts of an endpoint (identity, other served paths, the calls that may reach it)",
+          "how": "call endpoint with it, or call this tool with detail full"
         }
       ],
       "page": {
@@ -3323,92 +3374,56 @@
       "repository": "scope",
       "request": {
         "cursor": "",
+        "detail": "compact",
         "file": "",
-        "limit": 50,
+        "limit": 5,
         "scope": "production",
         "status": "unplaced",
         "transport": "http"
       },
       "results": [
         {
-          "base": "none",
+          "at": "doc/tools/preview.js:8",
+          "call": "GET '/flows/7'",
           "entry": "unlinked_call",
-          "file": "doc/tools/preview.js",
-          "id": "client_call:doc/tools/preview.js#preview.GET%20%27%2Fflows%2F7%27",
-          "kind": "client_call",
-          "library": "fetch",
-          "line": 8,
-          "method": "GET",
-          "name": "GET '/flows/7'",
-          "owner": "function:doc/tools/preview.js#preview",
+          "in": "preview",
           "paths": [
-            {
-              "candidate_count": 0,
-              "candidates": [],
-              "conditional": false,
-              "match": null,
-              "origin": null,
-              "resolution": "literal",
-              "status": "unplaced",
-              "template": "/flows/7"
-            }
-          ],
-          "reasons": [
-            {
-              "code": "status_unknown",
-              "detail": "unplaced",
-              "text": "Status \"unplaced\" is not known to this Graphvein version"
-            }
+            "/flows/7"
           ],
           "status": "unplaced",
-          "targets": [],
-          "url_expression": "'/flows/7'"
+          "why": "a relative URL with no base reaches no server"
         },
         {
+          "at": "docs/server/index.js:12",
           "claim": "no stored caller",
+          "endpoint": "GET /documents/{id}",
           "entry": "endpoint_no_stored_caller",
-          "file": "docs/server/index.js",
-          "flags": [],
-          "id": "route:docs/server/index.js#GET%20%2Fdocuments%2F%3Aid",
-          "line": 12,
-          "method": "GET",
-          "name": "GET /documents/:id",
-          "path": "/documents/{id}"
+          "service": "docs",
+          "uncalled": "no_caller"
         },
         {
+          "at": "api/server.js:20",
           "claim": "no stored caller in this scope; called by 1 documentation examples (scope with_documentation includes them)",
-          "documentation_caller_count": 1,
+          "endpoint": "GET /export",
           "entry": "endpoint_no_stored_caller",
-          "file": "api/server.js",
-          "flags": [],
-          "id": "route:api/server.js#GET%20%2Fexport",
-          "line": 20,
-          "method": "GET",
-          "name": "GET /export",
-          "path": "/export"
+          "service": "api",
+          "uncalled": "no_caller"
         },
         {
+          "at": "api/server.js:19",
           "claim": "no stored caller in this scope; called by 1 documentation examples (scope with_documentation includes them)",
-          "documentation_caller_count": 1,
+          "endpoint": "GET /health",
           "entry": "endpoint_no_stored_caller",
-          "file": "api/server.js",
-          "flags": [],
-          "id": "route:api/server.js#GET%20%2Fhealth",
-          "line": 19,
-          "method": "GET",
-          "name": "GET /health",
-          "path": "/health"
+          "service": "api",
+          "uncalled": "no_caller"
         },
         {
+          "at": "doc/tools/preview.js:12",
           "claim": "no stored caller",
+          "endpoint": "GET /preview",
           "entry": "endpoint_no_stored_caller",
-          "file": "doc/tools/preview.js",
-          "flags": [],
-          "id": "route:doc/tools/preview.js#GET%20%2Fpreview",
-          "line": 12,
-          "method": "GET",
-          "name": "GET /preview",
-          "path": "/preview"
+          "service": "folder:doc/tools",
+          "uncalled": "no_caller"
         }
       ],
       "summary": {
@@ -3454,72 +3469,6 @@
           "text": "6 calls in documentation examples not counted (production scope); 2 endpoints whose only stored callers are such examples count as without a stored caller: call again with scope with_documentation to include them"
         },
         {
-          "data": "unplaced",
-          "kind": "not_modelled_by_mcp",
-          "row": "MC-D",
-          "text": "field label call_status:unplaced is not modelled by the MCP server; its value is passed on as served, with no claim"
-        },
-        {
-          "data": "javascript",
-          "kind": "not_modelled_by_mcp",
-          "row": "MC-D",
-          "text": "field calls.attributes.language is not modelled by the MCP server; its value is passed on as served, with no claim"
-        },
-        {
-          "data": "route_file",
-          "kind": "not_modelled_by_mcp",
-          "row": "MC-D",
-          "text": "field calls.attributes.server_side is not modelled by the MCP server; its value is passed on as served, with no claim"
-        },
-        {
-          "data": {
-            "reason": "relative_url_without_base",
-            "row": "SI-6"
-          },
-          "kind": "not_modelled_by_mcp",
-          "row": "MC-D",
-          "text": "field calls.attributes.service_identity is not modelled by the MCP server; its value is passed on as served, with no claim"
-        },
-        {
-          "data": "route:api/server.js#GET%20%2Fflows%2F%3Aid",
-          "kind": "not_modelled_by_mcp",
-          "row": "MC-D",
-          "text": "field calls.attributes.suggested_target is not modelled by the MCP server; its value is passed on as served, with no claim"
-        },
-        {
-          "data": "relative_url_without_base",
-          "kind": "not_modelled_by_mcp",
-          "row": "MC-D",
-          "text": "field calls.attributes.unplaced_reason is not modelled by the MCP server; its value is passed on as served, with no claim"
-        },
-        {
-          "data": "not_resolved",
-          "kind": "not_modelled_by_mcp",
-          "row": "MC-D",
-          "text": "field calls.paths.form is not modelled by the MCP server; its value is passed on as served, with no claim"
-        },
-        {
-          "data": {
-            "reason": "relative_url_without_base",
-            "row": "SI-6"
-          },
-          "kind": "not_modelled_by_mcp",
-          "row": "MC-D",
-          "text": "field calls.paths.service_identity is not modelled by the MCP server; its value is passed on as served, with no claim"
-        },
-        {
-          "data": "route:api/server.js#GET%20%2Fflows%2F%3Aid",
-          "kind": "not_modelled_by_mcp",
-          "row": "MC-D",
-          "text": "field calls.paths.suggested_target is not modelled by the MCP server; its value is passed on as served, with no claim"
-        },
-        {
-          "data": "relative_url_without_base",
-          "kind": "not_modelled_by_mcp",
-          "row": "MC-D",
-          "text": "field calls.paths.unplaced_reason is not modelled by the MCP server; its value is passed on as served, with no claim"
-        },
-        {
           "data": [
             {
               "area": "http_routes",
@@ -3529,16 +3478,6 @@
               ],
               "packages": [
                 "io.javalin:javalin"
-              ]
-            },
-            {
-              "area": "http_routes",
-              "framework": "Spring Web MVC",
-              "manifests": [
-                "shipping/pom.xml"
-              ],
-              "packages": [
-                "org.springframework.boot:spring-boot-starter-web"
               ]
             },
             {
@@ -3555,7 +3494,7 @@
           ],
           "kind": "frameworks_not_read",
           "row": "MC-48",
-          "text": "declared and not read: Javalin (kt/build.gradle.kts); Spring Web MVC (shipping/pom.xml); Symfony (ratings/composer.json); their endpoints and calls are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
+          "text": "declared and not read: Javalin (kt/build.gradle.kts); Symfony (ratings/composer.json); their endpoints and calls are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
         },
         {
           "data": [
@@ -3605,53 +3544,31 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "service:key": "the key of the service the file belongs to, or folder:\u003cdir\u003e when it is not known; the endpoints tool's summary.services states its evidence",
+        "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
       },
       "omitted": [
         {
-          "field": "endpoints_no_caller.caller_count",
-          "how": "always 0 here (that is why the row is listed)"
-        },
-        {
-          "field": "endpoints_no_caller.documented",
-          "how": "the endpoints tool lists the row with detail full"
-        },
-        {
-          "field": "endpoints_no_caller.framework",
-          "how": "the endpoints tool lists the row with detail full"
-        },
-        {
-          "field": "endpoints_no_caller.path_count",
-          "how": "the endpoints tool lists the row with detail full"
-        },
-        {
-          "field": "endpoints_no_caller.pattern",
-          "how": "the endpoints tool lists the row with detail full"
-        },
-        {
-          "field": "endpoints_no_caller.scope",
-          "how": "the endpoints tool lists the row with detail full"
-        },
-        {
-          "field": "endpoints_no_caller.shape",
-          "how": "the endpoint tool shows the route's shape"
-        },
-        {
           "field": "ide",
           "how": "editor links: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "other facts of an endpoint (identity, other served paths, the calls that may reach it)",
+          "how": "call endpoint with it, or call this tool with detail full"
         }
       ],
       "page": {
@@ -3662,23 +3579,21 @@
       "repository": "scope",
       "request": {
         "cursor": "",
+        "detail": "compact",
         "file": "docs/",
-        "limit": 50,
+        "limit": 1,
         "scope": "production",
         "status": "unplaced",
         "transport": "http"
       },
       "results": [
         {
+          "at": "docs/server/index.js:12",
           "claim": "no stored caller",
+          "endpoint": "GET /documents/{id}",
           "entry": "endpoint_no_stored_caller",
-          "file": "docs/server/index.js",
-          "flags": [],
-          "id": "route:docs/server/index.js#GET%20%2Fdocuments%2F%3Aid",
-          "line": 12,
-          "method": "GET",
-          "name": "GET /documents/:id",
-          "path": "/documents/{id}"
+          "service": "docs",
+          "uncalled": "no_caller"
         }
       ],
       "summary": {
@@ -3762,53 +3677,31 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+        "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+        "service:key": "the key of the service the file belongs to, or folder:\u003cdir\u003e when it is not known; the endpoints tool's summary.services states its evidence",
+        "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
       },
       "omitted": [
         {
-          "field": "endpoints_no_caller.caller_count",
-          "how": "always 0 here (that is why the row is listed)"
-        },
-        {
-          "field": "endpoints_no_caller.documented",
-          "how": "the endpoints tool lists the row with detail full"
-        },
-        {
-          "field": "endpoints_no_caller.framework",
-          "how": "the endpoints tool lists the row with detail full"
-        },
-        {
-          "field": "endpoints_no_caller.path_count",
-          "how": "the endpoints tool lists the row with detail full"
-        },
-        {
-          "field": "endpoints_no_caller.pattern",
-          "how": "the endpoints tool lists the row with detail full"
-        },
-        {
-          "field": "endpoints_no_caller.scope",
-          "how": "the endpoints tool lists the row with detail full"
-        },
-        {
-          "field": "endpoints_no_caller.shape",
-          "how": "the endpoint tool shows the route's shape"
-        },
-        {
           "field": "ide",
           "how": "editor links: open the file at file and line; the source tool shows the lines"
+        },
+        {
+          "field": "other facts of an endpoint (identity, other served paths, the calls that may reach it)",
+          "how": "call endpoint with it, or call this tool with detail full"
         }
       ],
       "page": {
@@ -3819,36 +3712,29 @@
       "repository": "scope",
       "request": {
         "cursor": "",
+        "detail": "compact",
         "file": "api/server.js",
-        "limit": 50,
+        "limit": 2,
         "scope": "production",
         "status": "unplaced",
         "transport": "http"
       },
       "results": [
         {
+          "at": "api/server.js:20",
           "claim": "no stored caller in this scope; called by 1 documentation examples (scope with_documentation includes them)",
-          "documentation_caller_count": 1,
+          "endpoint": "GET /export",
           "entry": "endpoint_no_stored_caller",
-          "file": "api/server.js",
-          "flags": [],
-          "id": "route:api/server.js#GET%20%2Fexport",
-          "line": 20,
-          "method": "GET",
-          "name": "GET /export",
-          "path": "/export"
+          "service": "api",
+          "uncalled": "no_caller"
         },
         {
+          "at": "api/server.js:19",
           "claim": "no stored caller in this scope; called by 1 documentation examples (scope with_documentation includes them)",
-          "documentation_caller_count": 1,
+          "endpoint": "GET /health",
           "entry": "endpoint_no_stored_caller",
-          "file": "api/server.js",
-          "flags": [],
-          "id": "route:api/server.js#GET%20%2Fhealth",
-          "line": 19,
-          "method": "GET",
-          "name": "GET /health",
-          "path": "/health"
+          "service": "api",
+          "uncalled": "no_caller"
         }
       ],
       "summary": {
@@ -3932,15 +3818,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -3960,8 +3846,9 @@
       "repository": "scope",
       "request": {
         "cursor": "",
+        "detail": "compact",
         "file": "web/src/none.js",
-        "limit": 50,
+        "limit": 1,
         "scope": "production",
         "status": "unplaced",
         "transport": "http"
@@ -4057,15 +3944,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
@@ -4075,6 +3962,7 @@
       "repository": "scope",
       "request": {
         "cursor": "",
+        "detail": "compact",
         "file": "/abs/path.js",
         "limit": 50,
         "scope": "production",
@@ -4107,15 +3995,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "file_state:unchanged": "the file still has the indexed content",
@@ -4170,25 +4058,7 @@
       ],
       "summary": null,
       "tool": "find",
-      "unknowns": [
-        {
-          "data": [
-            {
-              "area": "http_routes",
-              "framework": "Spring Web MVC",
-              "manifests": [
-                "shipping/pom.xml"
-              ],
-              "packages": [
-                "org.springframework.boot:spring-boot-starter-web"
-              ]
-            }
-          ],
-          "kind": "frameworks_not_read",
-          "row": "MC-48",
-          "text": "declared and not read: Spring Web MVC (shipping/pom.xml); their routes, procedures, tables, commands and tools are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
-        }
-      ]
+      "unknowns": []
     },
     "is_error": false
   },
@@ -4213,15 +4083,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
@@ -4269,23 +4139,6 @@
       "tool": "chain",
       "unknowns": [
         {
-          "data": [
-            {
-              "area": "http_routes",
-              "framework": "Spring Web MVC",
-              "manifests": [
-                "shipping/pom.xml"
-              ],
-              "packages": [
-                "org.springframework.boot:spring-boot-starter-web"
-              ]
-            }
-          ],
-          "kind": "frameworks_not_read",
-          "row": "MC-48",
-          "text": "declared and not read: Spring Web MVC (shipping/pom.xml); their routes, procedures, tables, commands and tools, and the calls their code makes are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
-        },
-        {
           "data": {
             "contains": 1
           },
@@ -4321,15 +4174,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "file_state:unchanged": "the file still has the indexed content",
@@ -4378,23 +4231,6 @@
       "summary": null,
       "tool": "callers",
       "unknowns": [
-        {
-          "data": [
-            {
-              "area": "http_routes",
-              "framework": "Spring Web MVC",
-              "manifests": [
-                "shipping/pom.xml"
-              ],
-              "packages": [
-                "org.springframework.boot:spring-boot-starter-web"
-              ]
-            }
-          ],
-          "kind": "frameworks_not_read",
-          "row": "MC-48",
-          "text": "declared and not read: Spring Web MVC (shipping/pom.xml); their routes, procedures, tables, commands and tools, and the calls their code makes are not in this answer, so it is not complete for them (declared only; this does not say they are used)"
-        },
         {
           "data": {
             "unfiltered": [

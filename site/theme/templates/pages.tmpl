@@ -69,6 +69,8 @@ gh attestation verify graphvein-*-linux-amd64.tar.gz --repo {{.RepoSlug}}</code>
 <main id="main" class="plainpage wide">
 <h1>Status</h1>
 <div class="lede">{{.StatusIntro}}</div>
+{{template "reads" .}}
+<h2 id="measured-evidence">What is read in detail, and the measured evidence</h2>
 <div class="status">{{.StatusTable}}</div>
 </main>
 {{end}}{{template "bottom" .}}{{end}}

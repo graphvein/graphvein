@@ -3,8 +3,9 @@
 Task: the T021 task record (internal); ADR 0067. Java,
 C# and Dart get bundled grammars and best-effort structure: files, types,
 callables with exact spans, and import directives resolved to a file only
-where a row below proves it. No calls, no cross-file symbol resolution, no
-build files, no framework extraction. Identities: `docs/lang/identity.md`.
+where a row below proves it. No calls and no cross-file symbol resolution.
+Of their frameworks, only annotated Spring MVC controllers are read
+([Spring MVC routes](../contract/claims/spring-mvc.md), ADR 0118). Identities: `docs/lang/identity.md`.
 
 **Governing rule.** A fact comes from exactly one row whose conditions
 hold; every other form is the default branch D and claims nothing. The Go
@@ -106,6 +107,11 @@ paths) and `Imports` (name without `static` and `.*`, `Static`, `Star`, directiv
 span). Linking reads only this payload and the files' nodes and edges, so a
 changed file re-resolves every importer without re-parsing it. Another
 payload version is a cache miss.
+
+`facts.JavaFacts` (version 3, ADR 0118) stands beside it on every Java
+file: the importable types with their annotations, supertypes, constant
+strings and annotated methods as written, which only the Spring MVC route
+pass reads. A refused file has an empty one.
 
 ### Oracle
 

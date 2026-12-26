@@ -34,7 +34,7 @@ type envBaseWant struct {
 func envBaseExpected() map[string]envBaseWant {
 	const get, jobs = "route:backend.ts#GET%20%2Fapi%2Feb", "route:backend.ts#POST%20%2Fapi%2Feb%2Fjobs"
 	linked := func(row, target, expression string, trims bool) envBaseWant {
-		return envBaseWant{row: row, status: "linked", target: target, expression: expression, confidence: 0.9, trims: trims}
+		return envBaseWant{row: row, status: "linked", target: target, expression: expression, confidence: clients.OpenBaseBand(), trims: trims}
 	}
 	dynamic := func(row string) envBaseWant { return envBaseWant{row: row, status: "dynamic"} }
 	return map[string]envBaseWant{

@@ -11,22 +11,29 @@
 // document from one function (the same bytes as `graphvein openapi`), so a
 // field missing here is a format error, never read as "none".
 
+import { fetchServices, parseOwner, parseServices, withService, type ServiceOwner, type ServicesFetcher } from "@/api/services";
 import { ApiError, fetchJSON, withRepository } from "@/api/client";
 import { ApiFormatError, array, getJSON, httpClient, object, str, strOrNull, type IdeLink, type IdeStatus, type JSONObject } from "@/api/endpoints";
 import {
   int,
   oneOf,
+  parseAssumptions,
+  parseBeforeHandler,
   parseChain,
   parseContent,
+  parseGaps,
   parseParam,
   parseProvenance,
   parseRequirement,
   parseResponse,
   parseSchema,
   STATES,
+  type BeforeHandler,
   type SectionState,
+  type ShapeAssumption,
   type ShapeChain,
   type ShapeContent,
+  type ShapeGap,
   type ShapeParam,
   type ShapeProvenance,
   type ShapeRequirement,
@@ -87,6 +94,8 @@ export interface DocResponse {
 export interface DocSection {
   state: SectionState;
   reason: string | null;
+  /** Why items may be missing, one entry per cause (SM-32). */
+  gaps: ShapeGap[];
   evidence: ShapeProvenance | null;
   /** How many of its items are written as standard fields. */
   standard: number;
@@ -106,6 +115,8 @@ export interface DocShape {
   sections: Partial<Record<string, DocSection>>;
   notStandard: NotStandardItem[];
   models: { name: string; schema: ShapeSchema; provenance: ShapeProvenance }[];
+  /** Each assumption once; items name them in provenance.assumes. */
+  assumptions: ShapeAssumption[];
   depthCap: ShapeChain[];
   stops: Record<string, number>;
 }
@@ -133,6 +144,13 @@ export interface DocOperation {
   framework: string;
   handler: string | null;
   handlerExpression: string | null;
+  /** Where a handler written in the registration itself starts: it has no
+   * name and no expression. */
+  handlerInline: { file: string; line: number } | null;
+  /** What may answer the path's requests first, and the wrappers it is
+   * served through (OG-43). */
+  mayAnswerFirst: string[];
+  servedThrough: string[];
   rule: string;
   template: string;
   resolution: Resolution;
@@ -143,6 +161,8 @@ export interface DocOperation {
   /** The route's auth attributes as stored (OG-42); an empty list is
    * "none read", never "unauthenticated". */
   auth: Record<string, unknown>;
+  /** The middleware registered before the handler (SM-35). */
+  beforeHandler: BeforeHandler | null;
   notRead: string[];
   shape: DocShape | null;
   shapeError: string | null;
@@ -195,6 +215,8 @@ export interface Conflict {
   keys: string[];
   method: string | null;
   routes: string[];
+  /** Each route's file and line, in a service's or folder's document. */
+  places?: { route: string; file: string; line: number }[];
 }
 
 export interface UserValue {
@@ -251,6 +273,9 @@ export interface OpenApiDocument {
   securitySchemes: Record<string, JSONObject>;
   schemas: Record<string, JSONObject>;
   repository: string;
+  /** The service, or the folder whose service is not known, a part's
+   * document describes (OG-53, OG-54); null for the repository's. */
+  service?: ServiceOwner | null;
   index: { run: string; finishedAt: string; extractor: string; commit: string | null } | null;
   counts: DocCounts;
   unresolved: Unresolved[];
@@ -329,6 +354,7 @@ function parseShape(value: unknown, path: string): DocShape {
     sections[name] = {
       state: oneOf(s.state, STATES, `${p}.state`),
       reason: optStr(s, "reason", p),
+      gaps: parseGaps(s.gaps, `${p}.gaps`),
       evidence: s.evidence === undefined || s.evidence === null ? null : parseProvenance(s.evidence, `${p}.evidence`),
       standard: int(s, "standard", p),
     };
@@ -348,6 +374,7 @@ function parseShape(value: unknown, path: string): DocShape {
       const m = object(v, p);
       return { name: str(m, "name", p), schema: parseSchema(m.schema, `${p}.schema`), provenance: parseProvenance(m.provenance, `${p}.provenance`) };
     }),
+    assumptions: parseAssumptions(o.assumptions, `${path}.assumptions`),
     depthCap: (o.depth_cap === undefined || o.depth_cap === null ? [] : array(o.depth_cap, `${path}.depth_cap`)).map((v, i) => parseChain(v, `${path}.depth_cap[${String(i)}]`)),
     stops,
   };
@@ -412,6 +439,9 @@ function parseOperation(key: string, method: OpenApiMethod, value: unknown, path
     framework: str(x, "framework", xp),
     handler: optStr(x, "handler", xp),
     handlerExpression: optStr(x, "handler_expression", xp),
+    handlerInline: x.handler_inline === undefined ? null : { file: str(object(x.handler_inline, `${xp}.handler_inline`), "file", xp), line: int(object(x.handler_inline, `${xp}.handler_inline`), "line", xp) },
+    mayAnswerFirst: strings(x.may_answer_first, `${xp}.may_answer_first`),
+    servedThrough: strings(x.served_through, `${xp}.served_through`),
     rule: str(x, "rule", xp),
     template: str(x, "template", xp),
     resolution: str(x, "resolution", xp),
@@ -424,6 +454,7 @@ function parseOperation(key: string, method: OpenApiMethod, value: unknown, path
       return { operation: str(d, "operation", p), file: str(d, "file", p), confidence: num(d, "confidence", p) };
     }),
     auth: x.auth === undefined ? {} : object(x.auth, `${xp}.auth`),
+    beforeHandler: parseBeforeHandler(x.before_handler, `${xp}.before_handler`),
     notRead: strings(x.not_read, `${xp}.not_read`),
     shape: x.shape === undefined || x.shape === null ? null : parseShape(x.shape, `${xp}.shape`),
     shapeError: optStr(x, "shape_error", xp),
@@ -503,6 +534,7 @@ export function parseOpenApi(value: unknown): OpenApiDocument {
     securitySchemes: records(components.securitySchemes, "components.securitySchemes"),
     schemas: records(components.schemas, "components.schemas"),
     repository: str(x, "repository", "x-graphvein"),
+    service: x.service === undefined || x.service === null ? null : parseOwner(x.service, "x-graphvein.service"),
     index:
       index === null
         ? null
@@ -532,7 +564,7 @@ export function parseOpenApi(value: unknown): OpenApiDocument {
     conflicts: array(x.conflicts, "x-graphvein.conflicts").map((v, i) => {
       const p = `x-graphvein.conflicts[${String(i)}]`;
       const c = object(v, p);
-      return { reason: str(c, "reason", p), keys: strings(c.keys, `${p}.keys`), method: optStr(c, "method", p), routes: strings(c.routes, `${p}.routes`) };
+      return { reason: str(c, "reason", p), keys: strings(c.keys, `${p}.keys`), method: optStr(c, "method", p), routes: strings(c.routes, `${p}.routes`), ...(c.places === undefined ? {} : { places: array(c.places, `${p}.places`).map((w, j) => { const q = `${p}.places[${String(j)}]`; const r = object(w, q); return { route: str(r, "route", q), file: str(r, "file", q), line: int(r, "line", q) }; }) }) };
     }),
     excludedTest: { routes: int(excluded, "routes", "x-graphvein.excluded_test"), pathEntries: int(excluded, "path_entries", "x-graphvein.excluded_test") },
     importedSpecs: array(x.imported_specs, "x-graphvein.imported_specs").map((v, i) => {
@@ -727,6 +759,19 @@ export interface ExplorerClient {
   text: (format: "json" | "yaml", options: Signal) => Promise<string>;
   pathValues: (options: Signal) => Promise<PathValues>;
   editPathValues: (body: { base_hash: string; operations: PathValueOp[]; apply?: boolean; result_hash?: string }, token: string) => Promise<PathValueEdit>;
+  /** The services the repository's routes belong to (ADR 0116). Absent:
+   * the routes are not split. */
+  services?: ServicesFetcher;
+  /** The client of one service's own document. */
+  forService?: (service: string) => ExplorerClient;
+  /** Every service's document (or the ones the selector names) in one
+   * answer, by service key. Absent: one request each (tests). */
+  documents?: (service: string | null, options: Signal) => Promise<Map<string, OpenApiDocument>>;
+  /** One .zip with one document per service (or per folder the selector
+   * names), built by the server. */
+  archive?: (format: "json" | "yaml", service: string | null) => Promise<Blob>;
+  /** The operations of a member over all its documents (project mode). */
+  memberOperations?: (repository: string, options: Signal) => Promise<number>;
   /** The tags of committed spec operations (api_operation identities), as
    * the import stored them; for grouping by OpenAPI tag. */
   operationTags: (ids: readonly string[], options: Signal) => Promise<Map<string, string[]>>;
@@ -768,15 +813,19 @@ async function readOperationTags(ids: readonly string[], options: Signal): Promi
 /** fetchText requests the document as text with the same error handling as
  * fetchJSON (the error envelope is JSON). */
 async function fetchText(path: string, options: Signal): Promise<string> {
+  return (await fetchDocument(path, options)).text();
+}
+
+async function fetchDocument(path: string, options: Signal): Promise<Response> {
   let response: Response;
   try {
-    response = await fetch(withRepository(path), { headers: { Accept: "application/json, application/yaml" }, cache: "no-store", ...(options.signal ? { signal: options.signal } : {}) });
+    response = await fetch(withRepository(path), { headers: { Accept: "application/json, application/yaml, application/zip" }, cache: "no-store", ...(options.signal ? { signal: options.signal } : {}) });
   } catch (err) {
     if (options.signal?.aborted === true) throw options.signal.reason;
     throw new ApiError("network", err instanceof Error ? err.message : String(err));
   }
-  const text = await response.text();
   if (!response.ok) {
+    const text = await response.text();
     let code: string | undefined;
     let message = `HTTP ${String(response.status)}`;
     try {
@@ -790,13 +839,13 @@ async function fetchText(path: string, options: Signal): Promise<string> {
     }
     throw new ApiError("http", message, response.status, code);
   }
-  return text;
+  return response;
 }
 
-export const httpExplorerClient: ExplorerClient = {
-  document: (options) => getJSON(OPENAPI_PATH, parseOpenApiAnswer, options),
+const explorerClient = (service: string | null): ExplorerClient => ({
+  document: (options) => getJSON(withService(OPENAPI_PATH, service), parseOpenApiAnswer, options),
   memberDocument: (repository, options) => getJSON(`${OPENAPI_PATH}?repository=${encodeURIComponent(repository)}`, parseOpenApi, options),
-  text: (format, options) => fetchText(`${OPENAPI_PATH}?format=${format}`, options),
+  text: (format, options) => fetchText(withService(`${OPENAPI_PATH}?format=${format}`, service), options),
   pathValues: (options) => getJSON(PATH_VALUES_PATH, parsePathValues, options),
   editPathValues: async (body, token) => parsePathValueEdit(await fetchJSON(PATH_VALUES_PATH, { method: "POST", body, headers: { "X-Graphvein-Token": token } })),
   operationTags: readOperationTags,
@@ -813,4 +862,27 @@ export const httpExplorerClient: ExplorerClient = {
     }
     return { status: d.ide, links: d.shape_links, callers };
   },
-};
+  ...(service !== null
+    ? {}
+    : {
+        services: fetchServices,
+        forService: (key: string) => explorerClient(key),
+        documents: async (only: string | null, options: Signal) => {
+          const o = object(await fetchJSON(withService(`${OPENAPI_PATH}?bundle=json`, only), options), "documents response");
+          return new Map(
+            array(o.documents, "documents").map((v, i) => {
+              const d = object(v, `documents[${String(i)}]`);
+              return [str(d, "service", `documents[${String(i)}]`), parseOpenApi(d.document)] as const;
+            }),
+          );
+        },
+        archive: async (format: "json" | "yaml", only: string | null) => (await fetchDocument(withService(`${OPENAPI_PATH}?bundle=zip&format=${format}`, only), {})).blob(),
+        memberOperations: async (repository: string, options: Signal) => {
+          const s = parseServices(await fetchJSON(`/api/v0/services?operations=true&repository=${encodeURIComponent(repository)}`, options));
+          if (s.several) return s.services.reduce((n, x) => n + (x.operations ?? 0), 0);
+          return (await getJSON(`${OPENAPI_PATH}?repository=${encodeURIComponent(repository)}`, parseOpenApi, options)).counts.operations;
+        },
+      }),
+});
+
+export const httpExplorerClient: ExplorerClient = explorerClient(null);

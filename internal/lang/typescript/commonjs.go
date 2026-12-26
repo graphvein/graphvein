@@ -8,13 +8,19 @@ import (
 )
 
 // cacheCommonJS records the CommonJS exports a file writes at its top level
-// (T036, rows CJ-E1..CJ-E4 of docs/extract/routes.md): `module.exports = E`
+// (T036, rows CJ-E1..CJ-E5 of docs/extract/routes.md): `module.exports = E`
 // and `exports.n = E` / `module.exports.n = E` as statements of the program
 // itself. Every other write of the exports object (inside a function or a
 // branch, a second write of one name, `exports = E`, a computed member,
-// `Object.assign(module.exports, ...)`, both a module value and members, or
-// an ESM export in the same file) leaves the exports unread: the value a
-// `require` returns then depends on what runs, so no row claims it.
+// `Object.assign(module.exports, ...)`, both a module value and members,
+// any use of the exports object, `module` or a module-level `this` outside
+// the closed list of exportsHandedOn, or an ESM export in the same file) leaves the exports unread: the value a
+// `require` returns then depends on what runs, so no row claims it. One
+// mix is read (row CJ-E5, Mixed): `module.exports = E`, E no object
+// literal, followed by `module.exports.n = E` writes only, each name once.
+// Node's require returns E with the members written onto it as
+// properties; each reader decides whether a member may replace a property
+// it reads.
 func cacheCommonJS(root *parse.Node, r *facts.RouteFacts) {
 	if root == nil {
 		return
@@ -22,6 +28,9 @@ func cacheCommonJS(root *parse.Node, r *facts.RouteFacts) {
 	out := &facts.CommonJSExports{}
 	written, esm := false, false
 	recorded := map[uint32]bool{}
+	// mixable stays true while every member write is
+	// `module.exports.n = E` after the one module write (row CJ-E5).
+	mixable := true
 	for _, statement := range root.Children {
 		if statement.Kind == "export_statement" {
 			esm = true
@@ -47,7 +56,11 @@ func cacheCommonJS(root *parse.Node, r *facts.RouteFacts) {
 					out.Unread = true
 				}
 				out.Module = &value
+				out.Settled = settledMembers(a.Fields["right"])
 			case member != "":
+				if target != "module" || out.Module == nil {
+					mixable = false
+				}
 				if out.Members == nil {
 					out.Members = map[string]facts.RouteExpr{}
 				}
@@ -91,12 +104,49 @@ func cacheCommonJS(root *parse.Node, r *facts.RouteFacts) {
 		}
 	}
 	walk(root)
-	if esm || out.Module != nil && len(out.Members) > 0 {
+	switch {
+	case esm:
+		out.Unread = true
+	case out.Module != nil && len(out.Members) > 0:
+		if !out.Unread && mixable && out.Module.Kind != "object" {
+			// Row CJ-E5: the module value with members written onto it.
+			out.Mixed = true
+		} else {
+			out.Unread = true
+		}
+	}
+	if written && !out.Unread && exportsHandedOn(root, out, recorded) {
 		out.Unread = true
 	}
 	if written {
 		r.CommonJS = out
 	}
+}
+
+// settledMembers are the names an object literal writes after its last
+// spread element, nil when it has none.
+func settledMembers(object *parse.Node) []string {
+	if object == nil || object.Kind != "object" {
+		return nil
+	}
+	var out []string
+	spread := false
+	for _, c := range object.Children {
+		switch c.Kind {
+		case "spread_element":
+			spread, out = true, nil
+		case "shorthand_property_identifier":
+			out = append(out, c.Text)
+		case "pair":
+			if key := c.Fields["key"]; key != nil && (key.Kind == "property_identifier" || key.Kind == "string") {
+				out = append(out, strings.Trim(key.Text, "\"'"))
+			}
+		}
+	}
+	if !spread {
+		return nil
+	}
+	return out
 }
 
 // exportsTarget reads the left side of a top-level assignment: `exports`

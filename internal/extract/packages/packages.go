@@ -1,5 +1,5 @@
 // Package packages states confirmed package manifests as level-2 `package`
-// nodes (T026, ADR 0079, rows CM-M1..CM-M5, CM-W1 and CM-U1 of the
+// nodes (T026, ADR 0079, rows CM-M1..CM-M7, CM-W1 and CM-U1 of the
 // components claim contract in docs/contract/claims/architecture-graph.md).
 //
 // The indexer only states what a manifest says: its ecosystem, its name,
@@ -18,6 +18,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/javabuild"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 )
 
@@ -38,6 +39,8 @@ var Contract = []Row{
 	{"CM-M3", "pyproject.toml"},
 	{"CM-M4", "go.mod"},
 	{"CM-M5", "setup.py"},
+	{"CM-M6", "pom.xml"},
+	{"CM-M7", "build.gradle"},
 	{"CM-W1", "workspace root"},
 	{"CM-U1", "unread"},
 }
@@ -94,6 +97,7 @@ func Link(in Input) ([]contract.Node, []contract.Diagnostic) {
 	// them.
 	enclosing := map[string]bool{}
 	var legacy []string
+	builds := javabuild.Read(in.Sources)
 	for _, file := range files {
 		source := string(in.Sources[file])
 		var m *manifest
@@ -107,6 +111,14 @@ func Link(in Input) ([]contract.Node, []contract.Diagnostic) {
 			m, reason = readPyproject(file, source)
 		case "go.mod":
 			m, reason = readGoMod(file, source, in.Go, files)
+		case "pom.xml", "build.gradle", "build.gradle.kts":
+			b := builds.Modules[file]
+			if b == nil || !b.Malformed && builds.InDir(b.Dir) != b {
+				// A directory with several build files is one module: its
+				// pom.xml, else its build.gradle.
+				continue
+			}
+			m, reason = readJavaBuild(b)
 		case "setup.py", "setup.cfg":
 			legacy = append(legacy, file)
 			continue

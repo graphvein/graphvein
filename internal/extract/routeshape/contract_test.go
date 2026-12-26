@@ -58,8 +58,8 @@ func TestContractTable(t *testing.T) {
 			t.Errorf("row %d: document %s %v, code %s %v", i, docs[i].id, docs[i].forms, r.ID, r.Forms)
 		}
 	}
-	if Rows[len(Rows)-1].ID != "D" || Rows[len(Rows)-2].ID != "SM-29" {
-		t.Error("rows must end with SM-29 and D")
+	if Rows[len(Rows)-1].ID != "D" || Rows[len(Rows)-2].ID != "SM-35" {
+		t.Error("rows must end with SM-35 and D")
 	}
 	owner := map[string]string{}
 	for _, r := range Rows {
@@ -76,10 +76,14 @@ func TestContractTable(t *testing.T) {
 			forms = append(forms, group+":"+v)
 		}
 	}
-	add("attribute", AttributeKey)
-	add("version", "1")
-	add("state", string(NotRead), string(ProvablyNone), string(Partial), string(Complete))
-	add("kind", string(Fact), string(ReadInHandler), string(Intended), string(Returned), string(Mapped))
+	add("attribute", AttributeKey, FullKey)
+	add("version", "1", "2")
+	for _, c := range Causes {
+		add("cause", string(c))
+	}
+	add("assumption", AssumptionRuleMiddleware, AssumptionRuleBuild)
+	add("state", string(NotRead), string(ProvablyNone), string(Partial), string(Complete), string(NoneFound))
+	add("kind", string(Fact), string(ReadInHandler), string(Intended), string(Returned), string(Mapped), string(ReadInMiddleware))
 	add("access", string(Declared), string(ReadByHandler), string(ReadByDependency))
 	add("presence", string(Required), string(Optional), string(PresenceUnknown))
 	add("section", SectionNames...)

@@ -1,0 +1,5 @@
+openapi: 3.0.3
+info: { title: A program of another repository, version: "1" }
+paths:
+  /gm-other/start:
+    get: { responses: { "200": { description: ok } } }

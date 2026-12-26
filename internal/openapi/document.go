@@ -18,7 +18,10 @@
 // bytes for one store state.
 package openapi
 
-import "github.com/graphvein/graphvein/internal/extract/routeshape"
+import (
+	"github.com/graphvein/graphvein/internal/extract/routeshape"
+	"github.com/graphvein/graphvein/internal/routeservice"
+)
 
 // Version is the OpenAPI version written (row OG-1): 3.1 makes responses
 // optional, so the document can say nothing rather than invent one.
@@ -39,15 +42,29 @@ type Document struct {
 	Mounts []Mount `json:"-"`
 }
 
+// MountReplaced is an older hop: its answer without KnownPart at the end
+// answers the hop that replaces it.
+type MountReplaced struct {
+	Key       string `json:"key"`
+	KnownPart string `json:"known_part,omitempty"`
+}
+
 // Mount is one unresolved mount hop and the production routes stored
 // below it (row OG-94).
 type Mount struct {
-	Key          string `json:"key"`
-	Hop          string `json:"hop"`
-	File         string `json:"file"`
-	Line         int    `json:"line"`
-	Reason       string `json:"reason"`
-	Registration string `json:"registration"`
+	Key string `json:"key"`
+	Hop string `json:"hop"`
+	// Setting is the value in the code that a value for the hop states (the
+	// routes below hold what is written behind it); empty when the hop's
+	// own text says it.
+	Setting string `json:"setting,omitempty"`
+	// Replaces are the older hops whose answers held a known path that is
+	// read now (T150), sorted by key.
+	Replaces     []MountReplaced `json:"replaces,omitempty"`
+	File         string          `json:"file"`
+	Line         int             `json:"line"`
+	Reason       string          `json:"reason"`
+	Registration string          `json:"registration"`
 	// ShadowingNotChecked reports that the linker could not run its
 	// sibling and shadow checks above the hop (OG-96).
 	ShadowingNotChecked bool `json:"shadowing_not_checked"`
@@ -221,6 +238,9 @@ type OperationExt struct {
 	Framework         string  `json:"framework"`
 	Handler           *string `json:"handler"`
 	HandlerExpression *string `json:"handler_expression"`
+	// HandlerInline is where a handler written in the registration itself
+	// starts: it has no name and no expression.
+	HandlerInline *Place `json:"handler_inline,omitempty"`
 	// Rule is the extraction rule set that produced the route (OG-40).
 	Rule string `json:"rule"`
 	// Confidence is 1: a route is a stored fact (ARCHITECTURE: facts are 1).
@@ -229,20 +249,34 @@ type OperationExt struct {
 	Resolution  string       `json:"resolution"`
 	Conditional bool         `json:"conditional"`
 	Assumptions []Assumption `json:"assumptions"`
+	// MayAnswerFirst names what may answer the path's requests before the
+	// route, and ServedThrough the wrappers it is served through, as the
+	// path entry has them (OG-43).
+	MayAnswerFirst []string `json:"may_answer_first,omitempty"`
+	ServedThrough  []string `json:"served_through,omitempty"`
 	// EquivalentRegistrations lists the Express registrations collapsed
 	// into this operation (OG-20).
 	EquivalentRegistrations []string       `json:"equivalent_registrations,omitempty"`
 	DocumentedBy            []DocumentedBy `json:"documented_by"`
 	Auth                    map[string]any `json:"auth"`
-	NotRead                 []string       `json:"not_read"`
-	Shape                   *ShapeExt      `json:"shape,omitempty"`
-	ShapeError              *string        `json:"shape_error,omitempty"`
+	// BeforeHandler lists the middleware registered before the handler
+	// (OG-42, SM-35).
+	BeforeHandler *routeshape.Before `json:"before_handler,omitempty"`
+	NotRead       []string           `json:"not_read"`
+	Shape         *ShapeExt          `json:"shape,omitempty"`
+	ShapeError    *string            `json:"shape_error,omitempty"`
 	// MayBeShadowed lists the routes that may answer this operation's
 	// requests first (OG-19).
 	MayBeShadowed []Shadow `json:"may_be_shadowed,omitempty"`
 	// Shadowing is "not_checked" for an operation placed by a mount value
 	// below a hop whose sibling and shadow checks need the prefix (OG-96).
 	Shadowing string `json:"shadowing,omitempty"`
+}
+
+// Place is a line of a file.
+type Place struct {
+	File string `json:"file"`
+	Line int    `json:"line"`
 }
 
 // Shadow is one route whose path matches every request of an operation in
@@ -285,20 +319,24 @@ type DocumentedBy struct {
 
 // RootExt is the root x-graphvein (row OG-9).
 type RootExt struct {
-	Generator       string            `json:"generator"`
-	ContractVersion int               `json:"contract_version"`
-	Index           *IndexInfo        `json:"index"`
-	Repository      string            `json:"repository"`
-	Group           string            `json:"group"`
-	Scope           string            `json:"scope"`
-	Counts          Counts            `json:"counts"`
-	Unresolved      []Unresolved      `json:"unresolved"`
-	Unrepresentable []Unrepresentable `json:"unrepresentable"`
-	Conflicts       []Conflict        `json:"conflicts"`
-	ExcludedTest    ExcludedTest      `json:"excluded_test"`
-	ImportedSpecs   []ImportedSpec    `json:"imported_specs"`
-	UserValues      []UserValue       `json:"user_values"`
-	ShapeErrors     int               `json:"shape_errors"`
+	Generator       string     `json:"generator"`
+	ContractVersion int        `json:"contract_version"`
+	Index           *IndexInfo `json:"index"`
+	Repository      string     `json:"repository"`
+	Group           string     `json:"group"`
+	// Service is the service, or the application folder whose service is
+	// not known, a part's document describes (rows OG-53, OG-54); absent
+	// in the repository's document.
+	Service         *routeservice.Owner `json:"service,omitempty"`
+	Scope           string              `json:"scope"`
+	Counts          Counts              `json:"counts"`
+	Unresolved      []Unresolved        `json:"unresolved"`
+	Unrepresentable []Unrepresentable   `json:"unrepresentable"`
+	Conflicts       []Conflict          `json:"conflicts"`
+	ExcludedTest    ExcludedTest        `json:"excluded_test"`
+	ImportedSpecs   []ImportedSpec      `json:"imported_specs"`
+	UserValues      []UserValue         `json:"user_values"`
+	ShapeErrors     int                 `json:"shape_errors"`
 }
 
 // IndexInfo names the index run the document was generated from.
@@ -375,6 +413,10 @@ type Conflict struct {
 	Keys   []string `json:"keys"`
 	Method string   `json:"method,omitempty"`
 	Routes []string `json:"routes"`
+	// Places are the routes with their files and lines, in a part's
+	// document only (OG-54): the reader sees each registration although
+	// none is an operation.
+	Places []RouteRef `json:"places,omitempty"`
 }
 
 // ExcludedTest counts test-scope routes and path entries left out (OG-48).

@@ -1,0 +1,22 @@
+services:
+  shop:
+    build: ./shop
+    image: example/shop
+    environment:
+      BILLING_URL: http://billing:8080
+      PARTNER_URL: https://pay.example-partner.dev
+  jobs:
+    build: ./jobs
+  gate:
+    build: ./gate
+  stock:
+    build: ./stock
+  cart:
+    build: ./cart
+    expose: ["8080"]
+  mail:
+    image: example/mail
+    expose: ["8025"]
+  web:
+    build: ./web
+    ports: ["80:80"]

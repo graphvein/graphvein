@@ -1,0 +1,22 @@
+# A route only the other project's code has.
+none shop/server.js:3
+-- a/compose.yml --
+services:
+  shop: {build: ../shop}
+  user: {image: ex/user}
+-- b/compose.yml --
+services:
+  user: {build: ../other/user}
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://user:8080/items");
+});
+-- other/user/server.js --
+const express = require("express"); const app = express();
+app.get("/items", (req, res) => res.json([]));
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "compose:user", addresses: ["user:8080"]}

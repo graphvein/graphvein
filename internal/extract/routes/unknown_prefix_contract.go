@@ -34,6 +34,9 @@ var unknownPrefixContract = []upRow{
 	{ID: "UP-8", Unit: "UP-A1"},
 	{ID: "UP-9", Unit: "UP-A1", Forms: []string{upFormTestPaths}},
 	{ID: "UP-10", Unit: "UP-A1", Forms: []string{"`route_unmounted`", "the path `\"\"` below a hop"}},
+	{ID: "UP-11", Unit: "SM"},
+	{ID: "UP-12", Unit: "UP-A1", Forms: []string{upFormPattern}},
+	{ID: "UP-23", Unit: "UP-A1", Forms: []string{upFormServed, upFormOwnStrip}},
 	{ID: "D", Unit: "UP-A1"},
 }
 
@@ -43,7 +46,7 @@ var unknownPrefixContract = []upRow{
 // public table.
 var upDefaultRefusals = map[string][]upRefusal{
 	"template_syntax":  {{"UP-2", "a prefix holding `{`, `}`, `*` or `:`: no entry"}},
-	"no_hop":           {{"UP-1", "no hop, no entry"}, {"UP-2", "a `StripPrefix` at a serving position (GR-C6: no hop is stored there): no entry"}},
+	"no_hop":           {{"UP-1", "no hop, no entry"}, {"UP-2", "a `StripPrefix` at a serving position whose prefix holds two unread values (GR-C6: no hop is stored there): no entry"}},
 	upDefaultUnread:    {{"UP-5", "a prefix piece no row reads (`route_pattern_unmodelled`): no entry"}},
 	upDefaultNotStored: {{"UP-6", "a pattern `\"\"` right at the hop (not stored below it): no entry"}, {"UP-7", "the nested `/` or a trailing-slash path on a crate whose axum version is not proven (not stored below the hop): no entry"}},
 	upDefaultSlash:     {{"UP-7", "a route whose every path is left out for an unproven trailing slash (`route_trailing_slash_unproven`): no entry"}},

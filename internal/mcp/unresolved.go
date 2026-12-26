@@ -16,8 +16,9 @@ type unresolvedArgs struct {
 	Status     string `json:"status,omitempty" jsonschema:"comma-separated call statuses (default: every status but linked that the transport's summary counts)"`
 	File       string `json:"file,omitempty" jsonschema:"keep only the calls in this repository-relative file, and the endpoints without a stored caller declared in it; a folder ending in / keeps everything below it"`
 	Scope      string `json:"scope,omitempty" jsonschema:"production (default; documentation examples left out and counted), with_documentation (production with them), test, documentation (only them) or all"`
+	Detail     string `json:"detail,omitempty" jsonschema:"compact (default: a short line per call and endpoint) or full (every stored fact)"`
 	Repository string `json:"repository,omitempty" jsonschema:"project mode: the member (required when the project has several)"`
-	Limit      int    `json:"limit,omitempty" jsonschema:"entries per page (default 50, at most 500)"`
+	Limit      int    `json:"limit,omitempty" jsonschema:"entries per page (default: as many as fit a short answer, at most 50; at most 500)"`
 	Cursor     string `json:"cursor,omitempty" jsonschema:"next_cursor of a previous page"`
 }
 
@@ -35,9 +36,14 @@ func unresolvedTool(ctx context.Context, s *Server, in unresolvedArgs, e *Envelo
 	if err != nil {
 		return err
 	}
+	detail, err := detailParam(in.Detail)
+	if err != nil {
+		return err
+	}
+	in.File = cleanPath("", in.File)
 	transport, scope := orDefault(in.Transport, "http"), orDefault(in.Scope, "production")
 	tagRow("MC-2")
-	e.Request["transport"], e.Request["scope"], e.Request["limit"], e.Request["cursor"] = transport, scope, n, in.Cursor
+	e.Request["transport"], e.Request["scope"], e.Request["detail"], e.Request["limit"], e.Request["cursor"] = transport, scope, detail, n, in.Cursor
 	e.Request["file"] = in.File
 	if strings.HasPrefix(in.File, "/") || strings.Contains(in.File, "\\") {
 		return badRequest("file must be a repository-relative path with forward slashes, not %q", in.File)
@@ -106,6 +112,11 @@ func unresolvedTool(ctx context.Context, s *Server, in unresolvedArgs, e *Envelo
 			summary["partial"] = reason
 			e.unknown("MC-36", "languages_not_read", reason, nil)
 		}
+		if m, ok := t["registrations_not_read"].(map[string]any); ok {
+			// API row EF-129: found in the code, not read.
+			summary["registrations_not_read"] = m
+			e.unknown("MC-36", "registrations_not_read", str(m["text"]), nil)
+		}
 	}
 	e.Summary = summary
 	var entries []any
@@ -126,7 +137,11 @@ func unresolvedTool(ctx context.Context, s *Server, in unresolvedArgs, e *Envelo
 			if node, _ := c.(map[string]any)["node"].(map[string]any); !fileMatches(in.File, str(node["file"])) {
 				continue
 			}
-			entries = append(entries, unlinkedCall(e, c))
+			if detail == detailCompact {
+				entries = append(entries, shortCall(e, c))
+			} else {
+				entries = append(entries, unlinkedCall(e, c))
+			}
 		}
 		for _, k := range sortedKeys(cv) {
 			switch k {
@@ -145,11 +160,21 @@ func unresolvedTool(ctx context.Context, s *Server, in unresolvedArgs, e *Envelo
 			continue
 		}
 		if entry := noCallerEndpoint(e, row); entry != nil {
+			if detail == detailCompact {
+				entry = shortEndpoint(e, row, entry)
+			}
 			entries = append(entries, entry)
 		}
 	}
 	if entries == nil {
 		entries = []any{}
+	}
+	if detail == detailCompact {
+		if in.Limit == 0 {
+			n = fitting(entries, offset, n, shortRows)
+			e.Request["limit"] = n
+		}
+		shortLabels(e, entries, offset, n)
 	}
 	e.Results = page(e, entries, offset, n)
 	if in.File != "" {
@@ -321,6 +346,10 @@ func noCallerEndpoint(e *Envelope, row map[string]any) map[string]any {
 	}
 	out := map[string]any{"entry": "endpoint_no_stored_caller"}
 	for k, val := range e.mapKeys("endpoints_no_caller", row, noCallerKeys, noCallerOmitted) {
+		if k == "service" {
+			// MC-52: the key only; its evidence is in the endpoints summary.
+			e.label("service", "key")
+		}
 		if val != nil {
 			out[k] = val
 		}
@@ -368,15 +397,22 @@ var (
 		"method_expression", "conditional", "alternatives", "candidates", "form", "framework", "transport", "scope", "plugin", "plugin_command",
 		"operation", "hook", "boundary", "paths", "helpers", "helper_count", "assumes", "origin", "origin_resolution", "path_template",
 		"trailing_slash", "match", "candidate_count", "security", "project_link", "nextjs_origin", "nextjs_rewrite", "nextjs_rewrite_destination",
-		"nextjs_rewrite_phase", "generated_output", "origin_assumptions")
+		"nextjs_rewrite_phase", "generated_output", "origin_assumptions", "helper_call_sites", "build_guards", "element",
+		// The calls of a server to a service or another host (outbound-http.md).
+		"language", "base_env", "base_env_default", "authority", "authority_host", "authority_host_env", "authority_port", "service_identity",
+		"unplaced_reason", "external_host", "suggested_target", "branch", "branch_assumes", "helper", "client_expression", "gateway_route", "declared_base",
+		"declared_env_base", "declared_service", "declared_request_helper", "server_side", "base_join", "may_call_one_of", "url_parameter")
 	// callAttributeOmitted are the call facts left out for size, with
 	// where they are served.
 	callAttributeOmitted = map[string]string{
 		"sends": "the keys and shape the call sends (T029, compared with a linked route's shape): GET /api/v0/api/calls (graphvein serve)",
 	}
 	callPathKeys = keySet("template", "resolution", "status", "candidates", "candidate_count", "conditional", "base", "match", "origin",
-		"trailing_slash", "origin_resolution", "nextjs_origin", "nextjs_rewrite", "nextjs_rewrite_destination", "nextjs_rewrite_phase", "origin_assumption", "assumes", "route_prefix")
-	noCallerKeys    = keySet("id", "name", "method", "path", "prefix_unknown", "served_paths", "command", "action", "file", "line", "flags", "project_possible_caller_count", "documentation_caller_count")
+		"trailing_slash", "origin_resolution", "nextjs_origin", "nextjs_rewrite", "nextjs_rewrite_destination", "nextjs_rewrite_phase", "origin_assumption", "assumes", "route_prefix",
+		"base_expression", "base_join", "page_base", "page_root", "base_setting", "base_path", "base_path_file", "base_path_removed", "base_form", "base_not_dropped", "routes_without_base",
+		"form", "branch", "branch_assumes", "service_identity", "unplaced_reason", "external_host", "suggested_target", "base_env", "base_env_default", "authority",
+		"authority_host", "authority_host_env", "authority_port", "helper", "url_parameter", "confidence", "segment_starts", "gateway_route")
+	noCallerKeys    = keySet("id", "name", "method", "path", "prefix_unknown", "served_paths", "command", "action", "file", "line", "flags", "project_possible_caller_count", "documentation_caller_count", "uncalled", "service")
 	noCallerOmitted = map[string]string{
 		"caller_count":         "always 0 here (that is why the row is listed)",
 		"project_caller_count": "always 0 here (that is why the row is listed)",
@@ -390,8 +426,8 @@ var (
 )
 
 // fileMatches is the unresolved tool's file filter (MC-47): no filter
-// keeps every file; a filter ending in / keeps the files below that
-// folder; any other filter keeps that one file.
+// keeps every file; any other keeps that file or the files below that
+// folder, with or without a final /.
 func fileMatches(filter, file string) bool {
 	if filter == "" {
 		return true
@@ -399,5 +435,5 @@ func fileMatches(filter, file string) bool {
 	if strings.HasSuffix(filter, "/") {
 		return strings.HasPrefix(file, filter)
 	}
-	return file == filter
+	return file == filter || strings.HasPrefix(file, filter+"/")
 }

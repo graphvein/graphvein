@@ -24,11 +24,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "state": "fresh"
       },
@@ -40,6 +40,7 @@
         "match:exact": "the call's composed URL path equals the route path",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
+        "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
         "shape:not_read": "this part of the request or response was not read: no claim either way",
         "shape:provably_none": "the code proves this part has no item"
       },
@@ -69,12 +70,16 @@
           "how": "the record type (always node)"
         },
         {
-          "field": "shape items' provenance (rule, file, line, call chain)",
+          "field": "shape items' provenance (rule, call chain, other places that send the same response)",
           "how": "call endpoint with detail full"
         },
         {
           "field": "shape.*.evidence",
           "how": "the declaration that proves provably_none or complete: call endpoint with detail full"
+        },
+        {
+          "field": "shape.follow.chains",
+          "how": "each followed chain with its steps and stop site: call endpoint with detail full"
         },
         {
           "field": "shape_links",
@@ -100,6 +105,17 @@
       },
       "results": [
         {
+          "before_handler": {
+            "may_run": [
+              {
+                "middleware": [
+                  "catchRouter (web/app.js:14)"
+                ],
+                "why": "The router catchRouter is registered earlier and may answer first"
+              }
+            ],
+            "runs": []
+          },
           "callers": [
             {
               "claim": "calls this route",
@@ -192,23 +208,25 @@
           "shape": {
             "body": {
               "items": [],
-              "reason": "handler not read: handler reply(\"parent-b\") is not a proven function",
-              "state": "not_read"
+              "reason": "None used in the handler. Code that runs before it may still read some.",
+              "state": "none_found"
             },
             "cookie": {
               "items": [],
-              "reason": "handler not read: handler reply(\"parent-b\") is not a proven function",
-              "state": "not_read"
+              "reason": "None used in the handler. Code that runs before it may still read some.",
+              "state": "none_found"
             },
             "follow": {
-              "chains": 0,
+              "chains": 5,
               "depth_limit": 6,
-              "stops": {}
+              "stops": {
+                "ended": 5
+              }
             },
             "header": {
               "items": [],
-              "reason": "handler not read: handler reply(\"parent-b\") is not a proven function",
-              "state": "not_read"
+              "reason": "None used in the handler. Code that runs before it may still read some.",
+              "state": "none_found"
             },
             "models": [],
             "path": {
@@ -217,12 +235,12 @@
             },
             "query": {
               "items": [],
-              "reason": "handler not read: handler reply(\"parent-b\") is not a proven function",
-              "state": "not_read"
+              "reason": "None used in the handler. Code that runs before it may still read some.",
+              "state": "none_found"
             },
             "responses": {
               "items": [],
-              "reason": "handler not read: handler reply(\"parent-b\") is not a proven function",
+              "reason": "catchRouter may change what the handler sends, so its status, content type or body isn't shown",
               "state": "not_read"
             },
             "security": {
@@ -277,15 +295,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "claim:called by": "a stored call path leads from this node to the target",
@@ -459,7 +477,7 @@
         {
           "id": "GR-V5",
           "row": "MC-14",
-          "text": "the path is served through a wrapper not proven to keep it: assumes the wrapper passes the request on unchanged"
+          "text": "the wrapper function around this route passes requests on with their path unchanged"
         }
       ],
       "bounds": [],
@@ -472,15 +490,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "claim:called by": "a stored call path leads from this node to the target",
@@ -655,7 +673,7 @@
         {
           "id": "GR-V5",
           "row": "MC-14",
-          "text": "the path is served through a wrapper not proven to keep it: assumes the wrapper passes the request on unchanged"
+          "text": "the wrapper function around this route passes requests on with their path unchanged"
         }
       ],
       "bounds": [],
@@ -668,15 +686,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "claim:called by": "a stored call path leads from this node to the target",
@@ -891,15 +909,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "bound:depth": "the walk stopped at the depth cap: nodes lie beyond",
@@ -1060,15 +1078,15 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-70",
+          "extractor_current": "extractors-71",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-70"
+          "indexer_version": "extractors-71"
         },
         "reused": true,
         "state": "fresh",
-        "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+        "text": "checked less than 1h0m0s earlier, for another call"
       },
       "labels": {
         "bound:depth": "the walk stopped at the depth cap: nodes lie beyond",

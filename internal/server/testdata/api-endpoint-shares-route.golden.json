@@ -164,7 +164,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-70"
+      "version": "extractors-71"
     }
   },
   "model_tables": [],
@@ -190,13 +190,23 @@
   "scope": "production",
   "shape": {
     "body": {
+      "gaps": [
+        {
+          "cause": "unread_code",
+          "text": "Code Graphvein didn't read may use other body fields"
+        }
+      ],
       "items": [],
-      "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
       "state": "partial"
     },
     "cookie": {
+      "gaps": [
+        {
+          "cause": "unread_code",
+          "text": "Code Graphvein didn't read may use other cookies"
+        }
+      ],
       "items": [],
-      "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
       "state": "partial"
     },
     "follow": {
@@ -217,17 +227,33 @@
       "depth_limit": 6
     },
     "header": {
+      "gaps": [
+        {
+          "cause": "unread_code",
+          "text": "Code Graphvein didn't read may use other headers"
+        }
+      ],
       "items": [],
-      "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
       "state": "partial"
     },
     "models": [],
     "path": {
+      "gaps": [
+        {
+          "cause": "unread_code",
+          "text": "Code Graphvein didn't read may use other path parameters"
+        }
+      ],
       "items": [],
-      "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
       "state": "partial"
     },
     "query": {
+      "gaps": [
+        {
+          "cause": "unread_code",
+          "text": "Code Graphvein didn't read may use other query parameters"
+        }
+      ],
       "items": [
         {
           "access": "read_by_handler",
@@ -244,12 +270,24 @@
           "schema": null
         }
       ],
-      "reason": "read from the handler and the calls followed from it; middleware is not read",
       "state": "partial"
     },
     "responses": {
+      "gaps": [
+        {
+          "cause": "other",
+          "text": "A body written with w.Write is not read"
+        },
+        {
+          "cause": "error_handling",
+          "text": "Errors thrown by called functions and error handlers may add responses"
+        },
+        {
+          "cause": "unread_code",
+          "text": "Code Graphvein didn't read may use other responses"
+        }
+      ],
       "items": [],
-      "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses; a body written with w.Write is not read",
       "state": "partial"
     },
     "security": {
@@ -257,7 +295,7 @@
       "state": "not_read"
     },
     "security_schemes": [],
-    "version": 1
+    "version": 2
   },
   "shape_links": {
     "main.go:12": {
@@ -343,5 +381,15 @@
     ],
     "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
   },
-  "transport": "http"
+  "transport": "http",
+  "uncalled": {
+    "helper_count": 0,
+    "possible_caller_count": 0,
+    "possible_callers": [],
+    "text": "No caller found among the client calls Graphvein reads.",
+    "unknown_address_calls": [],
+    "unknown_address_count": 0,
+    "unread_clients": [],
+    "verdict": "no_caller"
+  }
 }

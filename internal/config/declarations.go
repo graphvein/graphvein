@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/graphvein/graphvein/internal/secretclass"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -119,7 +120,8 @@ const (
 
 // declarationKeys are the index-input declarations outside the Settings
 // form, compared by DeclarationsChanged and CompareIndexInputs.
-var declarationKeys = []string{WrappersInputKey, RoutePrefixesInputKey, EnvBasesInputKey, ExternalBasesInputKey, ExampleBasesInputKey, RequestHelpersKey, ServiceBasesInputKey, DocsIncludeInputKey, DocsExcludeInputKey}
+// services.folders is one only through what links by it (row ST-52).
+var declarationKeys = []string{WrappersInputKey, RoutePrefixesInputKey, EnvBasesInputKey, ExternalBasesInputKey, ExampleBasesInputKey, RequestHelpersKey, ServiceBasesInputKey, ServiceFoldersKey, DocsIncludeInputKey, DocsExcludeInputKey}
 
 // decodeExternalBases reads clients.external_bases: the base keys (an
 // environment variable, a literal host or a base expression) the user
@@ -146,11 +148,14 @@ func decodeKeyList(n *yaml.Node, key string) ([]string, error) {
 		if item.Kind != yaml.ScalarNode || item.Tag != "!!str" || item.Value == "" || len(item.Value) > 500 || strings.ContainsAny(item.Value, "\x00\r\n") {
 			return nil, fmt.Errorf("line %d: a %s entry must be a nonempty one-line string", item.Line, key)
 		}
-		if seen[item.Value] {
-			return nil, fmt.Errorf("line %d: %s lists %s twice", item.Line, key, item.Value)
+		// A file an earlier version wrote may name the key with the
+		// credential the stored one no longer holds (ADR 0122).
+		value := secretclass.StoredText(item.Value)
+		if seen[value] {
+			return nil, fmt.Errorf("line %d: %s lists %s twice", item.Line, key, value)
 		}
-		seen[item.Value] = true
-		out = append(out, item.Value)
+		seen[value] = true
+		out = append(out, value)
 	}
 	return out, nil
 }
@@ -169,7 +174,7 @@ func SetListKey(data []byte, key, value string) ([]byte, error) {
 		if err != nil {
 			return err
 		}
-		replaceOrAppend(list, str(value), func(n *yaml.Node) bool { return n.Kind == yaml.ScalarNode && n.Value == value })
+		replaceOrAppend(list, str(value), func(n *yaml.Node) bool { return EntryField(n, "") == secretclass.StoredText(value) })
 		return nil
 	})
 }
@@ -216,11 +221,11 @@ func RemoveDeclaration(data []byte, key string, match func(entry *yaml.Node) boo
 func EntryField(n *yaml.Node, field string) string {
 	if field == "" {
 		if n.Kind == yaml.ScalarNode {
-			return n.Value
+			return secretclass.StoredText(n.Value)
 		}
 		return ""
 	}
-	return scalarField(n, field)
+	return secretclass.StoredText(scalarField(n, field))
 }
 
 func canonicalList(list []string) []string {
@@ -323,7 +328,7 @@ func decodeEnvBases(n *yaml.Node) ([]EnvBase, error) {
 		if err != nil {
 			return nil, err
 		}
-		b := EnvBase{Expression: fields["expression"], Use: fields["use"], Line: item.Line}
+		b := EnvBase{Expression: secretclass.StoredText(fields["expression"]), Use: fields["use"], Line: item.Line}
 		if len(b.Expression) > 500 || strings.ContainsAny(b.Expression, "\x00\r\n") {
 			return nil, fmt.Errorf("line %d: clients.env_bases expression must be one line of at most 500 bytes", item.Line)
 		}
@@ -440,7 +445,7 @@ func SetEnvBase(data []byte, b EnvBase) ([]byte, error) {
 			envs.Content = append(envs.Content, str(e.Name), str(e.Value))
 		}
 		item := mappingNode("expression", str(b.Expression), "environments", envs, "use", str(b.Use))
-		replaceOrAppend(list, item, func(n *yaml.Node) bool { return scalarField(n, "expression") == b.Expression })
+		replaceOrAppend(list, item, func(n *yaml.Node) bool { return EntryField(n, "expression") == secretclass.StoredText(b.Expression) })
 		return nil
 	})
 }
@@ -557,8 +562,9 @@ func canonicalEnvBases(list []EnvBase) []EnvBase {
 // clients.external_bases names it) the user declared to be one of the
 // project's own services. Service is `compose:<service>` (a Compose
 // service of this repository's files), `kubernetes:<namespace>/<name>` (a
-// Kubernetes Service of its plain manifests) or `member:<repository>` (a
-// project member, linked by the project pass).
+// Kubernetes Service of its plain manifests), `named:<name>` (a free name
+// of services.folders) or `member:<repository>` (a project member, linked
+// by the project pass).
 type ServiceBase struct {
 	Base    string `json:"base"`
 	Service string `json:"service"`
@@ -570,12 +576,17 @@ const (
 	ServiceCompose    = "compose:"
 	ServiceKubernetes = "kubernetes:"
 	ServiceMember     = "member:"
+	// ServiceNamed is a free name of services.folders (row HR-47).
+	ServiceNamed = "named:"
 )
 
 // ValidServiceValue reports a clients.service_bases service value.
 func ValidServiceValue(v string) bool {
 	if len(v) > 300 || strings.ContainsAny(v, "\x00\r\n \t") {
 		return false
+	}
+	if name, ok := strings.CutPrefix(v, ServiceNamed); ok {
+		return ServiceNameProblem(name) == ""
 	}
 	for _, p := range []string{ServiceCompose, ServiceKubernetes, ServiceMember} {
 		if rest, ok := strings.CutPrefix(v, p); ok && rest != "" {
@@ -603,12 +614,12 @@ func decodeServiceBases(n *yaml.Node) ([]ServiceBase, error) {
 		if err != nil {
 			return nil, err
 		}
-		b := ServiceBase{Base: fields["base"], Service: fields["service"], Line: item.Line}
+		b := ServiceBase{Base: secretclass.StoredText(fields["base"]), Service: fields["service"], Line: item.Line}
 		if b.Base == "" || len(b.Base) > 500 || strings.ContainsAny(b.Base, "\x00\r\n") {
 			return nil, fmt.Errorf("line %d: clients.service_bases base must be a nonempty line of at most 500 bytes", item.Line)
 		}
 		if !ValidServiceValue(b.Service) {
-			return nil, fmt.Errorf("line %d: clients.service_bases service must be compose:<service>, kubernetes:<namespace>/<name> or member:<repository>", item.Line)
+			return nil, fmt.Errorf("line %d: clients.service_bases service must be compose:<service>, kubernetes:<namespace>/<name>, named:<name> or member:<repository>", item.Line)
 		}
 		if at, dup := seen[b.Base]; dup {
 			return nil, fmt.Errorf("line %d: clients.service_bases declares %s again (first at line %d)", item.Line, b.Base, at)
@@ -628,7 +639,7 @@ func SetServiceBase(data []byte, b ServiceBase) ([]byte, error) {
 			return err
 		}
 		item := mappingNode("base", str(b.Base), "service", str(b.Service))
-		replaceOrAppend(list, item, func(n *yaml.Node) bool { return scalarField(n, "base") == b.Base })
+		replaceOrAppend(list, item, func(n *yaml.Node) bool { return EntryField(n, "base") == secretclass.StoredText(b.Base) })
 		return nil
 	})
 }

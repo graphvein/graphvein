@@ -8,32 +8,31 @@
 // - dynamic and unmatched calls record no candidates and never appear
 //   here unless the index stored an edge for them.
 
-import { ArrowDown, CodeXml } from "lucide-react";
+import { ArrowDown, CodeXml, Keyboard } from "lucide-react";
 import { Fragment, useRef, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from "react";
 
 import { CATEGORY_LABEL, categoryOf, endpointNoun, rawLabel } from "@/api/categories";
-import type { Caller, IdeStatus, NearMiss, PresentedNode, Reason, ScopeLabel, Transport } from "@/api/endpoints";
+import type { Caller, CallerAssumption, IdeStatus, NearMiss, PresentedNode, ScopeLabel, Transport } from "@/api/endpoints";
+import { AssumptionLine } from "@/components/Assumptions";
+import { MarkerLegend } from "@/components/markers/Markers";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { FLAG_WIDTH_PX, WrongFactFlag } from "@/components/WrongFactFlag";
-import { useLabelStyle } from "@/hooks/useLabels";
-import { label } from "@/lib/labels";
+import { DECLARED_ADDRESS } from "@/components/DeclaredLink";
+import { assumption, parsePlace, type Assumption } from "@/lib/assumptions";
+import { countWords, markerColumns, markerCounts } from "@/lib/markers";
 import { cn } from "@/lib/utils";
+import { CALLER_LEGEND, callerHits, CallerRow } from "@/sections/api/CallerRow";
+import { PARTLY_TITLE, partlyLinked } from "@/sections/api/partly";
 import { FamilyChip } from "@/sections/api/precision";
 import { useReport, type WrongFact } from "@/shell/report";
 import {
   BADGE,
   CategoryBadge,
-  FileStateChip,
   IdeButton,
   TONE_CLASS,
-  WrappedPath,
-  callExpression,
   callerName,
-  conditionalText,
   EdgeConfidence,
-  isDocumentationScope,
-  isTestScope,
   statusOf,
-  viaWrapper,
 } from "@/sections/api/parts";
 
 /** splitCallers separates linked callers from callers whose status is not
@@ -58,121 +57,37 @@ export function shownNearMisses(transport: Transport, nearMisses: NearMiss[]): N
   });
 }
 
-/** sameReason compares two reasons by code, text and detail. */
-function sameReason(a: Reason, b: Reason): boolean {
-  return a.code === b.code && a.text === b.text && (a.detail ?? "") === (b.detail ?? "");
-}
+const ASSUMED = /_assumed$/;
 
-/** sharedAssumptions are the assumption reasons (codes ending in
- * "_assumed": path_assumed, prefix_assumed, origin_assumed) that every
- * caller of the list carries with the identical text, when there are at
- * least two callers (T071 question 10, T073). They are said once above
- * the table and left out of the rows; a reason that differs on any caller
- * stays under each caller. Near misses keep their own reasons. */
-export function sharedAssumptions(callers: Caller[]): Reason[] {
-  const [first, ...rest] = callers;
-  if (first === undefined || rest.length === 0) return [];
-  const out: Reason[] = [];
-  for (const r of first.reasons) {
-    if (!r.code.endsWith("_assumed") || out.some((o) => sameReason(o, r))) continue;
-    if (rest.every((c) => c.reasons.some((x) => sameReason(x, r)))) out.push(r);
+/** callerAssumptions are the assumptions the callers' links rest on: the
+ * list of the answer, or, where it sends none, the callers' own assumption
+ * reasons (codes ending in "_assumed"), each text once. ids are the ones
+ * of each caller, in the callers' order. */
+export function callerAssumptions(callers: readonly Caller[], stated: readonly CallerAssumption[] = []): { all: Assumption[]; ids: Map<string, string[]> } {
+  const all = new Map(stated.map((a) => [a.id, assumption({ ...a, places: a.places.map(parsePlace) })]));
+  const ids = new Map<string, string[]>();
+  for (const c of callers) {
+    const named = (c.assumes ?? []).filter((id) => all.has(id));
+    const own =
+      named.length > 0
+        ? named
+        : c.reasons
+            .filter((r) => ASSUMED.test(r.code))
+            .map((r) => {
+              const text = r.text.replace(/^Assumption: /, "");
+              const id = `${r.detail ?? r.code}|${text}`;
+              if (!all.has(id)) all.set(id, assumption({ id, rule: r.detail ?? r.code.replace(ASSUMED, ""), text }));
+              return id;
+            });
+    ids.set(c.node.identity, own);
   }
-  return out;
-}
-
-/** ASSUMPTION_LEAD is how the server starts an assumption reason's text;
- * the shared note's lead replaces it. */
-const ASSUMPTION_LEAD = "Assumption: ";
-
-/** SharedAssumption says an assumption every caller carries once, above
- * the table: the lead (label row 71), then the reason's text and detail. */
-function SharedAssumption({ reason, count }: { reason: Reason; count: number }) {
-  const l = label(useLabelStyle(), "sharedAssumption", { count, code: reason.code });
-  const text = reason.text.startsWith(ASSUMPTION_LEAD) ? reason.text.slice(ASSUMPTION_LEAD.length) : reason.text;
-  return (
-    <p className="m-0 mb-1.5 rounded-md border border-dashed px-2 py-1.5 text-[12.5px] text-muted-foreground" data-testid="shared-assumption" data-reason={reason.code} title={l.title}>
-      <span className="font-medium text-foreground">{l.text}</span> {text}
-      {reason.detail !== null && reason.detail !== "" ? (
-        <>
-          {" "}
-          <span className="font-mono text-[11.5px] text-foreground/80 [overflow-wrap:anywhere]">{reason.detail}</span>
-        </>
-      ) : null}
-      {reason.detail !== null && DECLARED_DETAILS.has(reason.detail) && (
-        <>
-          {" "}
-          <a href="#/unread" className="text-brand-text underline decoration-brand-text/35 underline-offset-[3px]" data-testid="declared-change">
-            change or remove
-          </a>
-        </>
-      )}
-    </p>
-  );
-}
-
-/** DECLARED_DETAILS are the assumptions of answers given in "Help
- * Graphvein read more" (ADR 0108, row HR-36): the note links to the
- * question, where the answer is changed or removed. */
-const DECLARED_DETAILS = new Set(["user_declared_route_prefix", "user_declared_env_base", "user_declared_wrapper", "user_declared_external_base", "user_declared_example_base", "user_declared_request_helper", "user_declared_service_base"]);
-
-function Reasons({ reasons }: { reasons: Reason[] }) {
-  if (reasons.length === 0) return null;
-  return (
-    <ul className="mt-[3px] grid gap-0.5 text-[12.5px] text-muted-foreground">
-      {reasons.map((r, i) => (
-        <li key={`${r.code}-${String(i)}`} data-reason={r.code}>
-          {r.text}
-          {r.detail !== null && r.detail !== "" ? (
-            <>
-              {" "}
-              <span className="font-mono text-[11.5px] text-foreground/80 [overflow-wrap:anywhere]">{r.detail}</span>
-            </>
-          ) : null}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function CallerCell({ node, owner, reasons, peeking }: { node: PresentedNode; owner: Caller["owner"]; reasons: Reason[]; peeking: boolean }) {
-  const cond = conditionalText(node);
-  return (
-    <>
-      <div className="flex flex-wrap items-center gap-1.5 font-medium [overflow-wrap:anywhere]">
-        {callerName(owner, node)}
-        {peeking && (
-          <span className="rounded-[4px] border border-brand/35 bg-card px-[5px] text-[12px] leading-[17px] font-semibold text-brand-text">peeking</span>
-        )}
-        {viaWrapper(node) && <span className={cn(BADGE, TONE_CLASS.wrapper, "font-medium")}>via wrapper</span>}
-        {cond !== null && (
-          <span className={cn(BADGE, "border-border font-medium")} title={cond}>
-            conditional
-          </span>
-        )}
-        {isTestScope(node) && <span className={cn(BADGE, TONE_CLASS.other, "font-medium")}>test</span>}
-        {isDocumentationScope(node) && (
-          <span className={cn(BADGE, TONE_CLASS.other, "font-medium")} title="A documentation example: not a production caller">
-            docs
-          </span>
-        )}
-        <FileStateChip state={node.file_state} />
-      </div>
-      <div className="mt-0.5 text-foreground/82">
-        <WrappedPath file={node.file} line={node.span?.start_line ?? null} />
-      </div>
-      <div className="mt-[5px] rounded-[4px] border bg-background/70 px-[7px] py-[3px] font-mono text-[11.5px] [overflow-wrap:anywhere]">
-        {callExpression(node)}
-      </div>
-      {cond !== null && <div className="mt-[3px] text-[12px] text-muted-foreground">Conditional: {cond}</div>}
-      <Reasons reasons={reasons} />
-    </>
-  );
+  return { all: [...all.values()], ids };
 }
 
 function SepRow({ children, rowRef, tone }: { children: ReactNode; rowRef?: Ref<HTMLTableRowElement> | undefined; tone: "dynamic" | "muted" }) {
   return (
-    <tr ref={rowRef} className={cn("scroll-mt-2", STACK_SEP)}>
-      <td colSpan={4} className={cn(STACK_SEP, "border-b-0 pt-3.5 pb-1.5 text-left text-[12.5px] font-semibold", tone === "dynamic" ? "text-dynamic" : "text-muted-foreground")}>
+    <tr ref={rowRef} className="scroll-mt-2">
+      <td colSpan={2} className={cn("border-b-0 pt-3.5 pb-1.5 text-left text-[12.5px] font-semibold", tone === "dynamic" ? "text-dynamic" : "text-muted-foreground")}>
         {children}
       </td>
     </tr>
@@ -192,28 +107,7 @@ export function scrollToRow(row: HTMLElement): void {
   box.scrollTo({ top, behavior: "smooth" });
 }
 
-const TD = "border-b px-2 py-[9px] align-top first:pl-0 last:pr-0 last:text-right";
-
-// Below STACK_BELOW_PX of the table's own width (the API page's detail
-// pane at 900 px, T078) a caller row stacks: the caller cell spans the
-// row's width beside the open buttons, and Status and Confidence sit on a
-// second line under it, so the call expression and path keep a readable
-// column. The cells stay the same elements (one copy for tests and screen
-// readers); only their display changes. The thresholds below are
-// literal for Tailwind's scanner and must equal STACK_BELOW_PX.
-export const STACK_BELOW_PX = 600;
-const STACK_TABLE = "@max-[600px]/callers:block";
-const STACK_HEAD = "@max-[600px]/callers:sr-only";
-const STACK_ROW = "@max-[600px]/callers:grid @max-[600px]/callers:grid-cols-[auto_minmax(0,1fr)_auto] @max-[600px]/callers:border-b";
-const STACK_CALLER = "@max-[600px]/callers:col-span-2 @max-[600px]/callers:border-b-0 @max-[600px]/callers:pb-1";
-const STACK_STATUS = "@max-[600px]/callers:col-start-1 @max-[600px]/callers:row-start-2 @max-[600px]/callers:border-b-0 @max-[600px]/callers:pt-0 @max-[600px]/callers:pl-0";
-const STACK_CONFIDENCE = "@max-[600px]/callers:col-start-2 @max-[600px]/callers:row-start-2 @max-[600px]/callers:border-b-0 @max-[600px]/callers:pt-0";
-const STACK_OPEN = "@max-[600px]/callers:col-start-3 @max-[600px]/callers:row-span-2 @max-[600px]/callers:row-start-1 @max-[600px]/callers:border-b-0";
-const STACK_SEP = "@max-[600px]/callers:block";
-
-function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="rounded-[4px] border bg-muted px-1 font-mono text-[12px] leading-4 text-foreground/80">{children}</kbd>;
-}
+const TD = "border-b px-2 py-[7px] align-top first:pl-0 last:pr-0 last:text-right";
 
 /** PEEK_PANEL_ID is the element id of the API section's code peek, so
  * rows and peek buttons can name it with aria-controls. */
@@ -319,6 +213,8 @@ function peekRowProps(id: string, peek: string | null, onPeek: ((id: string | nu
 export interface CallersTableProps {
   transport: Transport;
   callers: Caller[];
+  /** The answer's caller_assumptions; the callers name them by id. */
+  assumptions?: readonly CallerAssumption[] | undefined;
   nearMisses: NearMiss[];
   nearMissesIncomplete: number;
   ide: IdeStatus;
@@ -338,14 +234,16 @@ export interface CallersTableProps {
 }
 
 /** CallersTable renders the Callers heading and table. */
-export function CallersTable({ transport, callers, nearMisses, nearMissesIncomplete, ide, peek = null, onPeek, precision = null, conflicts, factOf }: CallersTableProps) {
+export function CallersTable({ transport, callers, assumptions, nearMisses, nearMissesIncomplete, ide, peek = null, onPeek, precision = null, conflicts, factOf }: CallersTableProps) {
   // The flag's column width is reserved only while the switch is on, so
   // the table is unchanged without it.
   const flags = useReport().url !== null && factOf !== undefined;
   const { linked, others } = splitCallers(callers);
   const near = shownNearMisses(transport, nearMisses);
-  const shared = sharedAssumptions(callers);
-  const ownReasons = (c: Caller) => (shared.length === 0 ? c.reasons : c.reasons.filter((r) => !shared.some((x) => sameReason(x, r))));
+  const { all: assumed, ids: assumes } = callerAssumptions(callers, assumptions);
+  // The line above the table and the row's marker say the assumptions.
+  const ownReasons = (c: Caller) => c.reasons.filter((r) => !ASSUMED.test(r.code));
+  const restsOf = (c: Caller) => assumed.filter((a) => assumes.get(c.node.identity)?.includes(a.id) === true);
   const firstGap = useRef<HTMLTableRowElement>(null);
   const notFully = others.reduce((n, g) => n + g.callers.length, 0);
   const noun = endpointNoun(transport, 1);
@@ -370,38 +268,68 @@ export function CallersTable({ transport, callers, nearMisses, nearMissesIncompl
     </div>
   );
 
-  const callerRow = (c: Caller, highlight: boolean) => {
+  const declaredOf = (c: Caller) => c.reasons.find((r) => r.detail === DECLARED_ADDRESS) ?? null;
+
+  const hitsOf = new Map([
+    ...callers.map((c) => [c.node.identity, callerHits(c.node, restsOf(c), declaredOf(c)?.text ?? null)] as const),
+    ...near.map((n) => [n.node.identity, callerHits(n.node, [], null)] as const),
+  ]);
+  const lists = [...hitsOf.values()];
+  const columns = markerColumns(lists);
+  const counts = markerCounts(lists);
+  const total = callers.length + near.length;
+
+  const callerRow = (c: Caller, status: ReactNode) => {
     const id = c.node.identity;
     const row = peekRowProps(id, peek, onPeek, tabStop === id);
     return (
-    <tr key={id} data-caller={id} {...row} className={cn(STACK_ROW, flags && "group/fact", highlight && peek !== id && "[&>td]:bg-dynamic-soft/55", row.className)}>
-      <td className={cn(TD, STACK_CALLER)}>
-        <CallerCell node={c.node} owner={c.owner} reasons={ownReasons(c)} peeking={peek === id} />
-      </td>
-      <td className={cn(TD, STACK_STATUS)}>
-        <CategoryBadge transport={transport} raw={statusOf(c.node)} />
-        {conflicts?.has(id) === true && (
-          <span
-            className={cn(BADGE, TONE_CLASS.dynamic, "mt-1 block w-fit")}
-            title="Scopes never override an in-repository link: the call keeps it, although its consumer's declaration names another scope of this repository."
-            data-testid="declaration-conflict"
-          >
-            linked inside the repository; the declaration names another scope
-          </span>
-        )}
-      </td>
-      <td className={cn(TD, STACK_CONFIDENCE)}>
-        {c.edges.map((e, i) => (
-          <EdgeConfidence key={i} edge={e} block size="sm" />
-        ))}
-      </td>
-      <td className={cn(TD, STACK_OPEN)}>{peekCell(id, c.node, callerName(c.owner, c.node), factOf !== undefined ? () => factOf(c) : undefined)}</td>
-    </tr>
+      <tr key={id} data-caller={id} data-category={categoryOf(transport, statusOf(c.node))} {...row} className={cn("group/mrow", flags && "group/fact", row.className)}>
+        <td className={TD}>
+          <CallerRow
+            node={c.node}
+            owner={c.owner}
+            reasons={ownReasons(c)}
+            peeking={peek === id}
+            columns={columns}
+            hits={hitsOf.get(id) ?? []}
+            status={
+              conflicts?.has(id) === true ? (
+                <>
+                  {status}
+                  <span
+                    className={cn(BADGE, TONE_CLASS.dynamic)}
+                    title="This call is linked to a different part of its repository than your project file says. A link that Graphvein finds inside the repository stays."
+                    data-testid="declaration-conflict"
+                  >
+                    differs from your project file
+                  </span>
+                </>
+              ) : (
+                status
+              )
+            }
+            confidence={c.edges.map((e, i) => (
+              <EdgeConfidence key={i} edge={e} size="sm" />
+            ))}
+          />
+        </td>
+        <td className={TD}>{peekCell(id, c.node, callerName(c.owner, c.node), factOf !== undefined ? () => factOf(c) : undefined)}</td>
+      </tr>
+    );
+  };
+  const partlyChip = (c: Caller) => {
+    const p = partlyLinked(c.node);
+    return p === null ? (
+      <CategoryBadge transport={transport} raw={statusOf(c.node)} />
+    ) : (
+      <span className={cn(BADGE, TONE_CLASS.dynamic)} title={PARTLY_TITLE}>
+        {p.linked} of {p.total} addresses linked
+      </span>
     );
   };
 
   const parts: string[] = [`${String(linked.length)} linked`];
-  if (notFully > 0) parts.push(`${String(notFully)} not fully linked`);
+  if (notFully > 0) parts.push(`${String(notFully)} partly linked`);
   if (near.length > 0) parts.push(`${String(near.length)} ${near.length === 1 ? "near miss" : "near misses"}`);
 
   return (
@@ -413,10 +341,18 @@ export function CallersTable({ transport, callers, nearMisses, nearMissesIncompl
         </span>
         <FamilyChip transport={transport} which="calls" label={precision} testId="callers-precision" />
         {onPeek !== undefined && callers.length + near.length > 0 && (
-          <span className="ml-auto inline-flex items-center gap-1 text-[12px] font-normal whitespace-nowrap text-muted-foreground" aria-hidden="true">
-            <Kbd>↑</Kbd>
-            <Kbd>↓</Kbd> select · <Kbd>Enter</Kbd> peek · <Kbd>Esc</Kbd> close
-          </span>
+          <TooltipProvider delayDuration={200}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span tabIndex={0} role="img" aria-label="Keyboard: up and down select a caller, Enter opens the code, Escape closes it" className="ml-auto grid size-6 place-items-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring" data-testid="callers-keys">
+                  <Keyboard aria-hidden="true" className="size-4" />
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={6}>
+                ↑ ↓ select · Enter peek · Esc close
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         )}
         {callers.length > 0 && (notFully > 0 || near.length > 0) && (
           <button
@@ -428,43 +364,53 @@ export function CallersTable({ transport, callers, nearMisses, nearMissesIncompl
             }}
           >
             <ArrowDown aria-hidden="true" className="size-3.5" />
-            {notFully > 0 ? "Jump to not fully linked" : "Jump to near misses"}
+            {notFully > 0 ? "Jump to partly linked" : "Jump to near misses"}
           </button>
         )}
       </h4>
-      {shared.map((r) => (
-        <SharedAssumption key={`${r.code}-${r.text}`} reason={r} count={callers.length} />
-      ))}
-      {callers.length + near.length > 0 && (
-        <div className="@container/callers" data-testid="callers-table">
-          <table className={cn("w-full table-fixed border-collapse text-[13px]", STACK_TABLE)}>
+      <AssumptionLine place="callers" items={callers.map((c) => assumes.get(c.node.identity) ?? [])} all={assumed} noun={{ one: "caller", many: "callers" }} className="mb-1.5" />
+      {total > 0 && (
+        <div data-testid="callers-table">
+          <MarkerLegend
+            items={columns
+              .filter((kind) => kind !== "assumption")
+              .map((kind) => {
+                const count = countWords(counts.get(kind) ?? 0, total, counts.get(kind) === total);
+                const words = CALLER_LEGEND[kind];
+                return { kind, count, ...(words === undefined ? {} : { text: `${words} · ${count}`, title: words }) };
+              })}
+            className="mb-1"
+          />
+          <table className="w-full table-fixed border-collapse text-[13px]">
             <colgroup>
               <col />
-              <col className="w-[118px]" />
-              <col className={onPeek !== undefined ? "w-[148px]" : "w-[132px]"} />
               <col style={{ width: `${String((onPeek !== undefined ? 64 : 38) + (flags ? FLAG_WIDTH_PX : 0))}px` }} />
             </colgroup>
-            <thead className={STACK_HEAD}>
-              <tr className="text-left text-[12.5px] whitespace-nowrap text-muted-foreground">
-                <th className="h-[34px] border-b pr-2 font-medium">Caller</th>
-                <th className="h-[34px] border-b px-2 font-medium">Status</th>
-                <th className="h-[34px] border-b px-2 font-medium">Confidence</th>
-                <th className="h-[34px] border-b pl-2 font-medium">
-                  <span className="sr-only">Open</span>
-                </th>
+            <thead className="sr-only">
+              <tr>
+                <th>Caller</th>
+                <th>Open</th>
               </tr>
             </thead>
-            <tbody className={STACK_TABLE}>
-              {linked.map((c) => callerRow(c, false))}
+            <tbody>
+              {linked.map((c) => callerRow(c, null))}
               {others.map((g, i) => (
                 <Fragment key={g.status}>
                   <SepRow tone="dynamic" rowRef={i === 0 ? firstGap : undefined}>
-                    Linked alternative of {g.status === "" || categoryOf(transport, g.status) === "other" ? `a call with status ${rawLabel(g.status)}` : `a ${CATEGORY_LABEL[categoryOf(transport, g.status)].toLowerCase()} call`}{" "}
+                    {g.callers.every((c) => partlyLinked(c.node) !== null) ? (
+                      <>
+                        Some addresses not linked <span className="font-normal text-muted-foreground">· these calls build their address in several ways, and at least one leads to this {noun}</span>
+                      </>
+                    ) : (
+                      <>
+                    Linked alternative of {g.status === "" || categoryOf(transport, g.status) === "other" ? `a call with status ${rawLabel(g.status)}` : `${/^[aeiou]/i.test(CATEGORY_LABEL[categoryOf(transport, g.status)]) ? "an" : "a"} ${CATEGORY_LABEL[categoryOf(transport, g.status)].toLowerCase()} call`}{" "}
                     <span className="font-normal text-muted-foreground">
                       · one alternative has a stored link to this {noun}; the call is not counted as linked
                     </span>
+                      </>
+                    )}
                   </SepRow>
-                  {g.callers.map((c) => callerRow(c, true))}
+                  {g.callers.map((c) => callerRow(c, partlyChip(c)))}
                 </Fragment>
               ))}
               {near.length > 0 && (
@@ -477,24 +423,28 @@ export function CallersTable({ transport, callers, nearMisses, nearMissesIncompl
                 const id = n.node.identity;
                 const row = peekRowProps(id, peek, onPeek, tabStop === id);
                 return (
-                <tr key={id} data-near-miss={id} {...row} className={cn(STACK_ROW, row.className)}>
-                  <td className={cn(TD, STACK_CALLER)}>
-                    <CallerCell node={n.node} owner={n.owner} reasons={n.reasons} peeking={peek === id} />
+                <tr key={id} data-near-miss={id} {...row} className={cn("group/mrow", row.className)}>
+                  <td className={TD}>
+                    <CallerRow
+                      node={n.node}
+                      owner={n.owner}
+                      reasons={n.reasons}
+                      peeking={peek === id}
+                      columns={columns}
+                      hits={hitsOf.get(id) ?? []}
+                      status={<CategoryBadge transport={transport} raw={statusOf(n.node)} />}
+                      confidence={
+                        <span className="text-xs text-muted-foreground">
+                          {n.relation === "ambiguous_candidate"
+                            ? `1 of ${n.candidate_count_exact ? "" : "at least "}${String(n.candidate_count)} tied candidates`
+                            : n.relation === "test_only_candidate"
+                              ? "test-only candidate"
+                              : n.relation}
+                        </span>
+                      }
+                    />
                   </td>
-                  <td className={cn(TD, STACK_STATUS)}>
-                    <CategoryBadge transport={transport} raw={statusOf(n.node)} />
-                  </td>
-                  <td className={cn(TD, STACK_CONFIDENCE)}>
-                    <div className="font-mono text-xs text-muted-foreground">not linked</div>
-                    <div className="text-xs text-muted-foreground">
-                      {n.relation === "ambiguous_candidate"
-                        ? `1 of ${n.candidate_count_exact ? "" : "at least "}${String(n.candidate_count)} tied candidates`
-                        : n.relation === "test_only_candidate"
-                          ? "test-only candidate"
-                          : n.relation}
-                    </div>
-                  </td>
-                  <td className={cn(TD, STACK_OPEN)}>{peekCell(id, n.node, callerName(n.owner, n.node))}</td>
+                  <td className={TD}>{peekCell(id, n.node, callerName(n.owner, n.node))}</td>
                 </tr>
                 );
               })}

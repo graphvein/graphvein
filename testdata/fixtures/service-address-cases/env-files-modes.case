@@ -1,0 +1,31 @@
+# Two modes, two values; an example says nothing.
+none shop/server.js:3 env_value_not_found
+none pay/server.js:3 env_value_not_found
+link jobs/server.js:3 svc/user the environment variable `USER_URL` is unset
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});
+-- pay/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});
+-- jobs/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});
+-- pay/package.json --
+{}
+-- jobs/package.json --
+{}
+-- shop/.env.development --
+USER_URL=http://user:8080
+-- shop/.env.production --
+USER_URL=http://billing:9090
+-- pay/.env.production --
+USER_URL=http://billing:9090
+-- jobs/.env.example --
+USER_URL=http://billing:9090

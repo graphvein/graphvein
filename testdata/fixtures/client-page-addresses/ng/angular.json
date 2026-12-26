@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "projects": {
+    "ng": {
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "options": { "index": "src/index.html", "browser": "src/main.ts", "define": { "SERVER": "''" } },
+          "configurations": { "production": {} }
+        }
+      }
+    }
+  }
+}

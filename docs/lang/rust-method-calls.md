@@ -29,7 +29,25 @@ method (rows RM-1, RM-2).
 | id | form | claim |
 |---|---|---|
 | RM-E1 | `self.m(..)` in an impl or trait body | the path `Type::m` from the enclosing impl's self type, resolved by the path resolver (inherent method, else the single trait method); unchanged, except that a resolution step through configured code refuses (T113 Revision 5, section "Configured code"), and (T113 Revision 6, "Resolution by candidates") that the step `Type::m` refuses when an inherent candidate is not proven accessible from the call, and takes the single trait method only when its trait is proven in scope at the call and no scanned blanket impl (self type a type parameter of the impl) declares a method of the name; and (T113 Revision 7, "Candidates the Revision 6 readers missed") the step `Type::m` follows RM-E2's Revision 7 conditions, and RM-E1 claims only when the target's self parameter takes the receiver as the enclosing method's self parameter has it (`self`/`mut self`, `&self`, `&mut self`); any other `self.m()` is read by rows RM-T1, RM-1 and RM-2 alone, so that an owned `self` calling an inherent `&self`/`&mut self` method claims under RM-2's conditions (review finding K6) |
-| RM-E2 | path calls `Type::m(..)`, `Self::m(..)`, `module::f(..)`, `f(..)` | the path resolver (docs/lang/rust-resolution.md); unchanged, except that a resolution step through configured code refuses (T113 Revision 5, section "Configured code"), and (T113 Revision 6, "Resolution by candidates") that a first segment bound by an `extern crate .. as` item of the crate refuses, and `Type::m` follows RM-E1's accessibility, trait-in-scope and blanket-impl conditions; and (T113 Revision 7) a trait is in scope only through unconfigured items, `use`s and globs, never through the prelude in a `no_std` crate or under `no_implicit_prelude` (K1, K2); `Type::m` takes a trait method only when no derived standard or listed trait of the type declares the name, no impl is written on an alias of the type, no impl of the name has an unresolved self type, no module of the type's crate has an item macro, no block of the crate has a statement macro outside `stdMacros` that is no reviewed external macro, and no block of the crate holds an impl of the type's name (K1, K3); `Type::m` refuses when an inherent associated const named `m` exists, and `Enum::m` when the enum has a variant `m` (K4); a name only a glob supplies, in a module with an item macro, claims nothing, nor does a path with a lexical first segment in a block that holds, or is inside one that holds, a statement macro outside `stdMacros` that is no reviewed external macro (K5); a first segment through the extern prelude is the package's declared dependency as import edges read it, refusing where they refuse (K7) |
+| RM-E2 | path calls `Type::m(..)`, `Self::m(..)`, `module::f(..)`, `f(..)` | the path resolver (docs/lang/rust-resolution.md); unchanged, except that a resolution step through configured code refuses (T113 Revision 5, section "Configured code"), and (T113 Revision 6, "Resolution by candidates") that a first segment bound by an `extern crate .. as` item of the crate refuses, and `Type::m` follows RM-E1's accessibility, trait-in-scope and blanket-impl conditions; and (T113 Revision 7) a trait is in scope only through unconfigured items, `use`s and globs, never through the prelude in a `no_std` crate or under `no_implicit_prelude` (K1, K2); `Type::m` takes a trait method only when no derived standard or listed trait of the type declares the name, no impl is written on an alias of the type, no impl of the name has an unresolved self type, no module of the type's crate has an item macro, no block of the crate has a statement macro outside `stdMacros` that is no reviewed external macro, and no block of the crate holds an impl of the type's name (K1, K3); `Type::m` refuses when an inherent associated const named `m` exists, and `Enum::m` when the enum has a variant `m` (K4); a name only a glob supplies, in a module with an item macro, claims nothing, nor does a path with a lexical first segment in a block that holds, or is inside one that holds, a statement macro outside `stdMacros` that is no reviewed external macro (K5); a first segment through the extern prelude is the package's declared dependency as import edges read it, refusing where they refuse (K7); and a first name that is not the module's claims nothing ("Names bound around a path call") |
+
+### Names bound around a path call
+
+A call `f(..)` or `T::f(..)` claims nothing where its first name is bound
+nearer than the module (Rust reference, "Names", "Scopes"):
+
+- `f` is bound by a parameter, `let`, `for` or closure of the function (for
+  the whole function, before and after the binding);
+- `f` is bound by a match arm, in the arm; by a `let` condition of an `if` or
+  `while`, after that condition and in the block it guards, not in the `else`
+  branch nor in the condition's own value; shorthand field patterns bind, the
+  path of a pattern does not;
+- `f` is bound by a parameter, `let`, `for` or closure of a function declared
+  inside a function;
+- `T` is a type parameter of the function, or of the `impl`, trait or
+  function around it. Row RM-T6 types no receiver from such a call either.
+
+Fixture `app24`, checked with rustc 1.97.
 
 ## Receiver types
 

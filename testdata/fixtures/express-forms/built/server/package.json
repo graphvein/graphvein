@@ -1,0 +1,5 @@
+{
+  "name": "server",
+  "private": true,
+  "dependencies": { "@forms/kit": "*", "express": "^4.21.1", "express-unlisted": "1.0.0" }
+}

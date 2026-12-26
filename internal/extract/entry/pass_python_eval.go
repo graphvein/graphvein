@@ -233,6 +233,10 @@ type pyMod struct {
 
 // pyRun is the evaluation of one program.
 type pyRun struct {
+	// tree lists the commands of the program emitCLI emits up to
+	// commandLimit; merged answers typerChildren for it.
+	tree     *commandTree[*pyObj]
+	merged   *graphQuery[*pyObj, pyMerged]
 	p        *pyPass
 	prog     pyProgram
 	mods     map[string]*pyMod
@@ -376,6 +380,7 @@ func (r *pyRun) importFile(file string, main, cond bool) *pyMod {
 	}
 	m := &pyMod{f: f, env: map[string]pyVal{}, running: true, main: main, key: key}
 	r.mods[key] = m
+	r.p.loaded[file] = true
 	r.markRefusals(f)
 	fr := &pyFrame{f: f, rec: 0, mod: m, cond: cond, results: map[int]pyVal{}}
 	r.exec(fr)

@@ -1,0 +1,43 @@
+// Row SH-E51: a wrapper around a handler or a middleware.
+const express = require('express');
+const packaged = require('express-async-handler');
+const w = require('./wrapper');
+const app = express();
+app.use(express.json());
+const own = (req, res) => { res.json({ own: 1 }); };
+const asks = async (req, res) => { if (req.query.s === 'no') return res.status(400).json({ no: 1 }); res.status(201).json({ v: req.query.s }); };
+const fails = async (req, res) => { if (req.query.s === 'no') throw new Error('no'); res.json({ own: 1 }); };
+const setsFails = async (req, res) => { if (req.query.s === 'no') { res.status(409); throw new Error('no'); } res.json({ own: 1 }); };
+const typed = async (req, res) => { res.type('text/x'); if (req.query.s === 'no') throw new Error('no'); res.status(201).json({ own: 1 }); };
+const mark = async (req, res, next) => { res.status(202); next(); };
+const check = async (req, res, next) => { if (req.query.s === 'no') return res.status(401).json({ no: 1 }); next(); };
+const breaks = async (req, res, next) => { if (req.query.s === 'no') throw new Error('no'); next(); };
+const stops = async (req, res) => { res.status(403).json({ no: 1 }); };
+const four = (req, res, next, extra) => { res.json({ four: 1 }); };
+app.get('/h/chain/own', w.chain(own)); app.get('/h/chain/asks', w.chain(asks)); app.get('/h/chain/inline', w.chain(async (req, res) => { res.status(201).json({ in: req.query.s }); }));
+app.get('/h/bare/own', w.bare(asks));
+app.get('/h/block/asks', w.block(asks)); app.get('/h/block/fails', w.block(fails));
+app.get('/h/caught/asks', w.caught(asks)); app.get('/h/caught/fails', w.caught(fails));
+app.get('/h/value/asks', w.value(asks));
+app.get('/h/rest/asks', w.rest(asks)); app.get('/h/rest/four', w.rest(four));
+app.get('/h/resolved/asks', w.resolved(asks));
+app.get('/h/literal/fails', w.literal(fails)); app.get('/h/literal/sets', w.literal(setsFails)); app.get('/h/literal/typed', w.literal(typed));
+app.get('/h/plain/fails', w.plain(fails)); app.get('/h/plain/sets', w.plain(setsFails));
+app.get('/h/status/fails', w.status(fails)); app.get('/h/error/fails', w.error(fails)); app.get('/h/thrown/fails', w.thrown(fails));
+app.get('/h/packaged/own', packaged(own)); app.get('/h/packaged/asks', packaged(asks)); app.get('/h/packaged/four', packaged(four));
+const bound = w.chain(asks);
+app.get('/h/bound', bound); app.get('/h/exported', w.exported);
+app.post('/h/body', w.chain(async (req, res) => { const { name } = req.body; res.status(201).json({ name }); }));
+app.get('/h/mark', w.chain(mark), own); app.get('/h/check', w.block(check), own); app.get('/h/checked', packaged(check), own);
+app.get('/h/stops', w.chain(stops), own); app.get('/h/markpackaged', packaged(mark), own); app.get('/h/literalmw', w.literal(breaks), own);
+app.get('/h/passing', (req, res, next) => { w.chain(check)(req, res, next); }, own);
+app.get('/h/calls', (req, res, next) => stopsAlways(req, res, next), own);
+function stopsAlways(req, res, next) { res.status(403).json({ no: 1 }); }
+// Refused forms.
+app.get('/h/no/sets', w.noSets(own)); app.get('/h/no/sends', w.noSends(async () => ({ v: 1 }))); app.get('/h/no/after', w.noAfter(own), own);
+app.get('/h/no/branch', w.noBranch(asks)); app.get('/h/no/twice', w.noTwice(asks)); app.get('/h/no/swapped', w.noSwapped((res, req) => { res.json({ s: 1 }); }));
+app.get('/h/no/late', w.noLate(asks)); app.get('/h/no/given', w.noGiven(asks)); app.get('/h/no/reassigned', w.noReassigned(own));
+app.get('/h/no/nested', w.chain(w.block(asks))); app.get('/h/no/own', w.noOwn(own)); app.get('/h/no/finally', w.noFinally(own));
+app.get('/h/no/uses', w.noUses(own)); app.get('/h/no/type', w.noType(own)); app.get('/h/no/cond', w.noCond(own)); app.get('/h/no/arg', w.noArg(own));
+app.get('/h/no/nextafter', w.noNextAfter(own)); app.get('/h/no/nextcaught', w.noNextCaught(fails), own); app.get('/h/no/then', w.noThen(own));
+module.exports = app;

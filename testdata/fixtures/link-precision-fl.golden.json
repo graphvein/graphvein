@@ -898,6 +898,7 @@
   {
     "attributes": {
       "base": "none",
+      "helper_call_sites": "used_as_value",
       "library": "fetch",
       "method": "DELETE",
       "paths": [
@@ -972,6 +973,7 @@
   {
     "attributes": {
       "base": "none",
+      "helper_call_sites": "used_as_value",
       "library": "fetch",
       "method": "DELETE",
       "paths": [
@@ -1120,6 +1122,7 @@
   {
     "attributes": {
       "base": "none",
+      "helper_call_sites": "used_as_value",
       "library": "fetch",
       "method": "DELETE",
       "paths": [

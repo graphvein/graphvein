@@ -136,6 +136,8 @@ def main():
         try:
             module = importlib.import_module(r["module"])
             stmt = eval(r["text"], dict(vars(module)))
+            # A .scalar_subquery() wraps its select.
+            stmt = getattr(stmt, "element", stmt)
             str(stmt.compile(dialect=postgresql.dialect()))
             reads, writes = statement_tables(stmt, known)
             entry["reads"], entry["writes"] = sorted(reads), sorted(writes)

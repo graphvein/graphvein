@@ -1,0 +1,130 @@
+{
+  "diagnostics": [
+    {
+      "code": "framework_not_read",
+      "file": "annotated/src/main/java/com/example/annotated/OrderServlet.java",
+      "message": "annotated/src/main/java/com/example/annotated/OrderServlet.java holds a servlet (@jakarta.servlet.annotation.WebServlet, jakarta.servlet.http.HttpServlet). Graphvein doesn't read servlets, so its routes aren't shown.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "annotated/src/main/java/com/example/annotated/ReportServlet.java",
+      "message": "annotated/src/main/java/com/example/annotated/ReportServlet.java holds a servlet (jakarta.servlet.http.HttpServlet). Graphvein doesn't read servlets, so its routes aren't shown.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "annotated/src/test/java/com/example/annotated/TestServlet.java",
+      "message": "annotated/src/test/java/com/example/annotated/TestServlet.java holds a servlet (jakarta.servlet.http.HttpServlet). Graphvein doesn't read servlets, so its routes aren't shown.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "mapped/src/main/java/com/example/mapped/LegacyServlet.java",
+      "message": "mapped/src/main/java/com/example/mapped/LegacyServlet.java holds a servlet (javax.servlet.http.HttpServlet, web.xml servlet-mapping). Graphvein doesn't read servlets, so its routes aren't shown.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "mapped/src/main/java/com/example/mapped/LibraryServlet.java",
+      "message": "mapped/src/main/java/com/example/mapped/LibraryServlet.java holds a servlet (web.xml servlet-mapping). Graphvein doesn't read servlets, so its routes aren't shown.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "mapped/src/main/webapp/WEB-INF/views/list.jspx",
+      "message": "mapped/src/main/webapp/WEB-INF/views/list.jspx is a JSP page. Graphvein doesn't read JSP pages, so its address isn't shown.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "client_not_read",
+      "file": "mapped/src/main/webapp/index.jsp",
+      "message": "HTTP client code found and not read: HTML forms",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "mapped/src/main/webapp/index.jsp",
+      "message": "mapped/src/main/webapp/index.jsp is a JSP page. Graphvein doesn't read JSP pages, so its address isn't shown.",
+      "severity": "info",
+      "type": "diagnostic"
+    }
+  ],
+  "files": {
+    "annotated/src/main/java/com/example/annotated/OrderServlet.java": [
+      {
+        "area": "http_routes",
+        "evidence": "code",
+        "framework": "Servlets",
+        "package": "@jakarta.servlet.annotation.WebServlet"
+      },
+      {
+        "area": "http_routes",
+        "evidence": "code",
+        "framework": "Servlets",
+        "package": "jakarta.servlet.http.HttpServlet"
+      }
+    ],
+    "annotated/src/main/java/com/example/annotated/ReportServlet.java": [
+      {
+        "area": "http_routes",
+        "evidence": "code",
+        "framework": "Servlets",
+        "package": "jakarta.servlet.http.HttpServlet"
+      }
+    ],
+    "annotated/src/test/java/com/example/annotated/TestServlet.java": [
+      {
+        "area": "http_routes",
+        "evidence": "code",
+        "framework": "Servlets",
+        "package": "jakarta.servlet.http.HttpServlet"
+      }
+    ],
+    "mapped/src/main/java/com/example/mapped/LegacyServlet.java": [
+      {
+        "area": "http_routes",
+        "evidence": "code",
+        "framework": "Servlets",
+        "package": "javax.servlet.http.HttpServlet"
+      },
+      {
+        "area": "http_routes",
+        "evidence": "code",
+        "framework": "Servlets",
+        "package": "web.xml servlet-mapping"
+      }
+    ],
+    "mapped/src/main/java/com/example/mapped/LibraryServlet.java": [
+      {
+        "area": "http_routes",
+        "evidence": "code",
+        "framework": "Servlets",
+        "package": "web.xml servlet-mapping"
+      }
+    ],
+    "mapped/src/main/webapp/WEB-INF/views/list.jspx": [
+      {
+        "area": "http_routes",
+        "evidence": "code",
+        "framework": "JSP pages",
+        "package": ".jspx"
+      }
+    ],
+    "mapped/src/main/webapp/index.jsp": [
+      {
+        "area": "http_routes",
+        "evidence": "code",
+        "framework": "JSP pages",
+        "package": ".jsp"
+      }
+    ]
+  }
+}

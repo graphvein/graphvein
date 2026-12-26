@@ -20,12 +20,12 @@
           "framework": "express",
           "handler": null,
           "handler_expression": null,
+          "handler_inline": {
+            "file": "kept.test.ts",
+            "line": 3
+          },
           "line": 3,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -41,7 +41,7 @@
             "not_standard": [
               {
                 "item": {
-                  "content_type": null,
+                  "content_type": "text/html",
                   "provenance": {
                     "chain": [],
                     "confidence": 1,
@@ -50,7 +50,9 @@
                     "line": 3,
                     "rule": "SH-E25"
                   },
-                  "schema": null,
+                  "schema": {
+                    "type": "string"
+                  },
                   "status": "200"
                 },
                 "row": "OG-76",
@@ -60,19 +62,19 @@
             ],
             "sections": {
               "body": {
-                "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -87,12 +89,17 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -104,7 +111,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/t011g/excluded"
         }
@@ -239,7 +246,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -386,7 +398,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -450,12 +467,12 @@
           "framework": "express",
           "handler": null,
           "handler_expression": null,
+          "handler_inline": {
+            "file": "express.ts",
+            "line": 4
+          },
           "line": 4,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -471,7 +488,7 @@
             "not_standard": [
               {
                 "item": {
-                  "content_type": null,
+                  "content_type": "text/html",
                   "provenance": {
                     "chain": [],
                     "confidence": 1,
@@ -480,7 +497,9 @@
                     "line": 4,
                     "rule": "SH-E25"
                   },
-                  "schema": null,
+                  "schema": {
+                    "type": "string"
+                  },
                   "status": "200"
                 },
                 "row": "OG-76",
@@ -490,19 +509,19 @@
             ],
             "sections": {
               "body": {
-                "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -517,12 +536,17 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -534,7 +558,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/t011g/prod-express/shared"
         }
@@ -669,7 +693,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },

@@ -3,6 +3,7 @@ package python
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/golden"
@@ -38,8 +39,12 @@ func TestSQLAlchemyPayloadFixture(t *testing.T) {
 		payload[file] = f.Python.Models
 		for _, c := range f.Python.Models.Classes {
 			// Every class of the fixture is a model class, a base, a mixin
-			// or (f2's enum.Enum subclasses) a header-only class.
-			if enum := len(c.Bases) == 1 && c.Bases[0].Name == "enum.Enum"; c.MembersCaptured == enum {
+			// or a header-only class (an enum, a mutable, a type).
+			header := false
+			for _, b := range c.Bases {
+				header = header || b.Name == "enum.Enum" || b.Name == "Mutable" || strings.HasSuffix(b.Name, "TypeDecorator")
+			}
+			if c.MembersCaptured == header {
 				t.Errorf("%s: class %s: members captured %v", file, c.Name, c.MembersCaptured)
 			}
 		}

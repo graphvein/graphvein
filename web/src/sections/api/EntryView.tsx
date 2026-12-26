@@ -392,6 +392,7 @@ export function EntryView(props: EntryViewProps) {
             {showFacts && (
               <FactGroups
                 t={t}
+                notRead={summary.registrations_not_read !== null}
                 rows={facts}
                 selected={props.selected}
                 onSelect={props.onSelect}
@@ -603,6 +604,12 @@ function EntryStrip({ summary, premise }: { summary: EntrySummary; premise: Entr
     inferredRoots.length === 0
       ? ""
       : `, ${String(inferredRoots.length)} inferred ${inferredRoots.length === 1 ? "program" : "programs"}`;
+  // Row EF-129: with nothing listed, the sentence on what was found and not
+  // read says it all.
+  const onlyNotRead =
+    summary.registrations_not_read !== null &&
+    summary.fact_count === 0 &&
+    summary.inferred_count === 0;
   return (
     <div
       className="relative flex flex-none items-start rounded-xl border bg-card shadow-[0_1px_2px_rgba(0,0,0,.04)]"
@@ -617,7 +624,7 @@ function EntryStrip({ summary, premise }: { summary: EntrySummary; premise: Entr
       />
       <div className="flex min-h-10 min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 py-[5px] pr-2.5 pl-3 text-[12.5px]">
         <EntryBadge transport={t} />
-        {none !== null ? (
+        {onlyNotRead ? null : none !== null ? (
           <span data-testid={`strip-count-${t}`} title={none.title}>
             {t === "cli" ? "Command-line commands" : "MCP tools"}:{" "}
             <b className="text-[13px] font-semibold">{none.text}</b>
@@ -679,6 +686,20 @@ function EntryStrip({ summary, premise }: { summary: EntrySummary; premise: Entr
             data-testid={`strip-partial-${t}`}
           >
             {summary.partial}.
+          </span>
+        )}
+        {summary.registrations_not_read !== null && (
+          <span
+            className={cn(
+              "text-muted-foreground",
+              !onlyNotRead && "basis-full text-[12px]",
+            )}
+            data-testid={`strip-not-read-${t}`}
+          >
+            {summary.registrations_not_read}.{" "}
+            <a href="#/unread" className="text-primary hover:underline">
+              Show the files
+            </a>
           </span>
         )}
         {premise !== null && (
@@ -745,8 +766,11 @@ function FactGroups({
   texts,
   columns,
   onSeeInferred,
+  notRead,
 }: {
   t: "cli" | "mcp";
+  /** Commands or tools were found and not read (row EF-129). */
+  notRead: boolean;
   rows: Row[];
   selected: string | null;
   onSelect: (id: string) => void;
@@ -765,6 +789,8 @@ function FactGroups({
     groups.set(key, [...(groups.get(key) ?? []), r]);
   }
   if (rows.length === 0) {
+    // The strip above says what was found and not read.
+    if (notRead && !filtered) return null;
     return (
       <p
         className="m-0 px-3 py-4 text-[13px] text-muted-foreground"

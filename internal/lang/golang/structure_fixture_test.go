@@ -16,7 +16,11 @@ import (
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
 
-const structureFixture = "../../../testdata/fixtures/go-structure"
+const (
+	structureFixture = "../../../testdata/fixtures/go-structure"
+	callsFixture     = "../../../testdata/fixtures/go-calls"
+	modulesFixture   = "../../../testdata/fixtures/go-modules"
+)
 
 // TestGoStructureFixture indexes the Go structure fixture, with the cases
 // the repository cannot store written into the copy, through the indexer and checks the stored graph against
@@ -24,12 +28,26 @@ const structureFixture = "../../../testdata/fixtures/go-structure"
 // parses nothing and emits the same stream (the payload's Build, Rejected
 // and Unread fields survive the fact cache).
 func TestGoStructureFixture(t *testing.T) {
+	checkFixture(t, structureFixture, func(root string) { golang.WriteStructureExtraFiles(t, root) })
+}
+
+// TestGoCallsFixture is the same for the call rows' fixture.
+func TestGoCallsFixture(t *testing.T) {
+	checkFixture(t, callsFixture, func(string) {})
+}
+
+// TestGoModulesFixture is the same for calls between modules.
+func TestGoModulesFixture(t *testing.T) {
+	checkFixture(t, modulesFixture, func(string) {})
+}
+
+func checkFixture(t *testing.T, fixture string, extra func(root string)) {
 	ctx := context.Background()
 	root := t.TempDir()
-	if err := os.CopyFS(root, os.DirFS(structureFixture)); err != nil {
+	if err := os.CopyFS(root, os.DirFS(fixture)); err != nil {
 		t.Fatal(err)
 	}
-	golang.WriteStructureExtraFiles(t, root)
+	extra(root)
 	s, err := sqlite.Open(ctx, filepath.Join(t.TempDir(), "index.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -56,7 +74,7 @@ func TestGoStructureFixture(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			golden.Check(t, structureFixture+".golden.json", store.Snapshot{Nodes: snapshot.Nodes, Edges: snapshot.Edges, Diagnostics: snapshot.Diagnostics})
+			golden.Check(t, fixture+".golden.json", store.Snapshot{Nodes: snapshot.Nodes, Edges: snapshot.Edges, Diagnostics: snapshot.Diagnostics})
 		}
 	}
 }

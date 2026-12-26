@@ -1,12 +1,16 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { ApiError } from "@/api/client";
 import { parseProject } from "@/api/project";
+import { parseServices } from "@/api/services";
 import type { UnreadFetcher, UnreadPage } from "@/api/unread";
 import { UnreadSection } from "@/sections/unread/UnreadSection";
 import { ProjectProvider } from "@/shell/project";
+import { goldenStatus } from "@/test/fixtures";
 import { projectBody } from "@/test/projectFixtures";
 import { craftedSummary } from "@/test/schemaFixtures";
+import golden from "../../../../internal/server/testdata/services.golden.json";
 
 function list<T>(items: T[]) {
   return { total: items.length, truncated: false, items };
@@ -45,6 +49,7 @@ function page(gap: "none" | "failed" | "mount" | "withheld"): UnreadPage {
       syntax_errors: list([]),
       records_dropped: list([]),
       structure_outside_contract: list([]),
+      registrations_not_read: list([]),
       scanner_gaps: list([]),
       without_facts: { available: true, reason: null, error: null, by_extension: [], by_category: [], files: list([]) },
     },
@@ -86,7 +91,7 @@ describe("UnreadSection route paths", () => {
   it("says every production route has a full path when no gap is listed", async () => {
     render(<UnreadSection status={{ kind: "loading" }} fetcher={fetcher(page("none"))} />);
     expect((await screen.findByTestId("unread-paths-complete")).textContent).toContain("Every production route has a full path");
-    expect(screen.getByTestId("unread-document-scope").textContent).toContain("Production code");
+    expect(screen.getByTestId("unread-document-scope").textContent).toContain("in production code");
   });
 
   // T066 (baseline defect 12, pdfcraft): with no route in scope the card
@@ -233,5 +238,47 @@ describe("UnreadSection project-wide parse_failed notice (T078)", () => {
     show({ react: 3 }, "#/unread?m=express");
     await screen.findByTestId("unread-page");
     expect(screen.queryByTestId("parse-failed-notice")).toBeNull();
+  });
+});
+
+// ADR 0116: the service filter shared with the API list and the Explorer.
+describe("UnreadSection by service", () => {
+  it("asks for one service's files, and hides the schema part, which has no service", async () => {
+    window.sessionStorage.clear();
+    window.history.replaceState(null, "", "#/unread");
+    const asked: (string | undefined)[] = [];
+    const get: UnreadFetcher = (p) => {
+      asked.push(p.service);
+      return Promise.resolve({ kind: "page", page: page("mount") });
+    };
+    render(<UnreadSection status={{ kind: "ok", status: goldenStatus("fresh")}} fetcher={get} schema={craftedSummary({})} services={() => Promise.resolve(parseServices(golden))} />);
+    const select = await screen.findByRole("combobox", { name: /^Service/ });
+    expect([...select.querySelectorAll("option")].map((o) => o.textContent)).toEqual(["All services", "cart", "jobs", "pay", "user", "Service not known"]);
+    fireEvent.change(select, { target: { value: "cart" } });
+    await vi.waitFor(() => {
+      expect(asked.at(-1)).toBe("cart");
+    });
+    expect(window.location.hash).toContain("service=cart");
+    window.sessionStorage.clear();
+    window.history.replaceState(null, "", "#/unread");
+  });
+
+  it("says that a service is gone instead of failing", async () => {
+    window.sessionStorage.clear();
+    window.history.replaceState(null, "", "#/unread?service=gone");
+    const get: UnreadFetcher = (p) => (p.service === undefined ? Promise.resolve({ kind: "page", page: page("mount") }) : Promise.reject(new ApiError("http", "unknown_service: no", 400, "unknown_service")));
+    render(<UnreadSection status={{ kind: "ok", status: goldenStatus("fresh") }} fetcher={get} services={() => Promise.resolve(parseServices(golden))} />);
+    expect((await screen.findByTestId("service-gone")).textContent).toContain("There is no service gone any more.");
+    expect(screen.queryByText(/could not be loaded/)).toBeNull();
+    fireEvent.click(within(screen.getByTestId("service-gone")).getByRole("button"));
+    await screen.findAllByText(/app\.js/);
+    expect(window.location.hash).not.toContain("service=");
+    window.sessionStorage.clear();
+  });
+
+  it("has no select where the routes are not split", async () => {
+    render(<UnreadSection status={{ kind: "loading" }} fetcher={fetcher(page("mount"))} />);
+    await screen.findAllByText(/app\.js/);
+    expect(screen.queryByTestId("service-filter")).toBeNull();
   });
 });

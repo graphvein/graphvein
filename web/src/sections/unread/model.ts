@@ -5,7 +5,7 @@
 // CR-32), and a file without facts is "no fact stored from this file",
 // never skipped or failed (row CR-22).
 
-import type { FileCategory, FileWithoutFacts, UnplacedRoute, UnreadCounts, UnreadPage, UnreadProject } from "@/api/unread";
+import type { FileCategory, FileWithoutFacts, UnplacedRoute, UnreadCounts, UnreadPage, UnreadPathCall, UnreadProject } from "@/api/unread";
 import type { RefusedSource } from "@/api/schema";
 import { formatCount } from "@/lib/count";
 import { parseHashQuery } from "@/router";
@@ -93,6 +93,8 @@ export function cards(c: UnreadCounts, notAvailable: Record<string, string[]> = 
   if (gaps !== null && gaps > 0) files.push(`${plural(gaps, "path", "paths")} the scanner did not index`);
   const dropped = n(c.files_records_dropped);
   if (dropped !== null && dropped > 0) files.push(`${plural(dropped, "record", "records")} dropped as invalid`);
+  const unreadRegistrations = n(c.files_registrations_not_read);
+  if (unreadRegistrations !== null && unreadRegistrations > 0) files.push(`${plural(unreadRegistrations, "file", "files")} with commands or MCP tools that are not read`);
   const structure = n(c.files_structure_outside_contract);
   if (structure !== null && structure > 0) files.push(`${plural(structure, "file", "files")} with TypeScript structure outside the contract`);
 
@@ -270,7 +272,7 @@ export function pageText(p: UnreadPage): string[] {
   const cc = p.client_calls;
   out.push(...listLines("Client calls with a URL or method not known statically", cc.dynamic.total, cc.dynamic.truncated, cc.dynamic.items.map((c) => `${c.name} at ${where(c.file, c.line)}`)));
   out.push(...listLines("Client calls through a wrapper", cc.wrapper.total, cc.wrapper.truncated, cc.wrapper.items.map((c) => `${c.name} at ${where(c.file, c.line)}`)));
-  out.push(...listLines(PATH_AS_SENT_TITLE, cc.path_as_sent.total, cc.path_as_sent.truncated, cc.path_as_sent.items.map((c) => `${c.name} at ${where(c.file, c.line)}: sends ${c.path} (${pathReasonText(c.reason)})`)));
+  out.push(...listLines(PATH_AS_SENT_TITLE, cc.path_as_sent.total, cc.path_as_sent.truncated, cc.path_as_sent.items.map((c) => `${c.name} at ${where(c.file, c.line)}: ${pathSentText(c)}`)));
   const sh = p.shapes;
   out.push(...listLines("Routes without a stored shape", sh.without_shape.total, sh.without_shape.truncated, sh.without_shape.items.map((r) => `${r.method ?? "?"} ${r.label} at ${where(r.file, r.line)}`)));
   out.push(...listLines("Routes with shape sections not read", sh.sections_not_read.total, sh.sections_not_read.truncated, sh.sections_not_read.items.map((r) => `${r.method ?? "?"} ${r.label} (${r.sections.join(", ")}) at ${where(r.file, r.line)}`)));
@@ -279,6 +281,7 @@ export function pageText(p: UnreadPage): string[] {
   out.push(...listLines("Files not read", fi.not_read.total, fi.not_read.truncated, fi.not_read.items.map((f) => `${f.file}: ${f.code}`)));
   out.push(...listLines("Files read with syntax errors", fi.syntax_errors.total, fi.syntax_errors.truncated, fi.syntax_errors.items.map((f) => f.file)));
   out.push(...listLines("Records dropped as invalid", fi.records_dropped.total, fi.records_dropped.truncated, fi.records_dropped.items.map((f) => (f.file === "" ? f.message : `${f.file}: ${f.message}`))));
+  if (fi.registrations_not_read.total > 0) out.push(...listLines("Commands and MCP tools found, but not read", fi.registrations_not_read.total, fi.registrations_not_read.truncated, fi.registrations_not_read.items.map((f) => `${f.file}: ${f.message}`)));
   out.push(...listLines("TypeScript structure outside the contract", fi.structure_outside_contract.total, fi.structure_outside_contract.truncated, fi.structure_outside_contract.items.map((f) => `${f.file}: ${f.message}`)));
   out.push(...listLines("Paths the scanner did not index", fi.scanner_gaps.total, fi.scanner_gaps.truncated, fi.scanner_gaps.items.map((g) => `${g.path}: ${g.code}`)));
   const wf = fi.without_facts;
@@ -391,6 +394,14 @@ export const COPY_HEADER = "What Graphvein couldn't read. Facts behind these ite
 
 /** PATH_AS_SENT_TITLE titles row CR-45's list. */
 export const PATH_AS_SENT_TITLE = "Calls whose path is sent as written with // or a dot segment (the server decides the route; not linked)";
+
+/** pathSentText words a row CR-45 call: the path sent, and the route the
+ * extra slash keeps it from reaching when that is established. */
+export function pathSentText(c: Pick<UnreadPathCall, "path" | "reason" | "missed_route">): string {
+  const m = c.missed_route;
+  if (m === null) return `sends ${c.path} (${pathReasonText(c.reason)})`;
+  return `sends ${c.path}, which does not reach ${m.label}: ${m.framework} treats // as part of the path. This changes only if a proxy or middleware removes the extra slash.`;
+}
 
 /** pathReasonText words a row CR-45 reason. */
 export function pathReasonText(reason: string): string {

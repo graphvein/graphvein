@@ -1,0 +1,26 @@
+// Calls to the controllers, for the slash and method rows.
+declare const current: { id: string };
+export const orders = () => fetch("/orders");
+export const ordersSlash = () => fetch("/orders/");
+export const order = () => fetch(`/orders/${current.id}`);
+export const headOrder = () => fetch(`/orders/${current.id}`, { method: "HEAD" });
+export const state = () => fetch(`/orders/${current.id}/state`, { method: "PATCH" });
+export const stateSlash = () => fetch(`/orders/${current.id}/state/`, { method: "PATCH" });
+export const removeOrder = () => fetch(`/orders/${current.id}`, { method: "DELETE" });
+export const cart = () => fetch(`/api/carts/${current.id}/items`);
+export const files = () => fetch("/orders/files/a/b");
+export const filesRoot = () => fetch("/orders/files");
+export const invoices = () => fetch("/billing/invoices");
+export const invoicesSlash = () => fetch("/billing/invoices/");
+export const invoiceSlash = () => fetch(`/billing/invoices/${current.id}/`);
+export const invoicesWithoutContext = () => fetch("/invoices");
+export const stock = () => fetch("/stock");
+export const stockSlash = () => fetch("/stock/");
+export const below = () => fetch(`/configured/below/${current.id}`);
+export const redirect = () => fetch("/dev-api/rest/redirect");
+export const number = () => fetch("/dev-api/rest/r/42");
+export const notNumber = () => fetch("/dev-api/rest/r/abc");
+export const anyNumber = () => fetch(`/dev-api/rest/r/${current.id}`);
+export const pair = () => fetch("/dev-api/rest/pair/1/x");
+export const withoutPrefix = () => fetch("/answers/sse");
+export const page = () => fetch("/home");

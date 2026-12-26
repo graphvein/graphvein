@@ -6,12 +6,21 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "Middleware edge/proxy.ts may run before the route (matcher not read): it may rewrite the request or change the headers the handler reads"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "middleware edge/proxy.ts may run before the route (matcher not read): it may rewrite the request or change the headers the handler reads",
           "state": "not_read"
         },
         "follow": {
@@ -80,6 +89,15 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "Middleware edge/proxy.ts may run before the route (matcher not read): it may rewrite the request or change the headers the handler reads"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -96,7 +114,6 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist; middleware edge/proxy.ts may run before the route (matcher not read): it may rewrite the request or change the headers the handler reads",
           "state": "partial"
         },
         "models": [],
@@ -114,10 +131,23 @@
         },
         "query": {
           "items": [],
-          "reason": "middleware edge/proxy.ts may run before the route (matcher not read): it may rewrite the request or change the headers the handler reads",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "Status of the response at edge/app/api/ping/route.ts:7 not claimed: middleware edge/proxy.ts may run before the route (matcher not read)"
+            },
+            {
+              "cause": "other",
+              "text": "Content types and bodies not claimed: middleware edge/proxy.ts may run before the route (matcher not read) and may set response headers"
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -133,7 +163,6 @@
               "status": "500"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others; status of the response at edge/app/api/ping/route.ts:7 not claimed: middleware edge/proxy.ts may run before the route (matcher not read); content types and bodies not claimed: middleware edge/proxy.ts may run before the route (matcher not read) and may set response headers",
           "state": "partial"
         },
         "security": {
@@ -142,7 +171,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -150,12 +179,21 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "Middleware web/middleware.ts may run before the route (matcher /admin/:path*): it may rewrite the request or change the headers the handler reads"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "middleware web/middleware.ts may run before the route (matcher /admin/:path*): it may rewrite the request or change the headers the handler reads",
           "state": "not_read"
         },
         "follow": {
@@ -224,6 +262,15 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "Middleware web/middleware.ts may run before the route (matcher /admin/:path*): it may rewrite the request or change the headers the handler reads"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -240,7 +287,6 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist; middleware web/middleware.ts may run before the route (matcher /admin/:path*): it may rewrite the request or change the headers the handler reads",
           "state": "partial"
         },
         "models": [],
@@ -258,10 +304,23 @@
         },
         "query": {
           "items": [],
-          "reason": "middleware web/middleware.ts may run before the route (matcher /admin/:path*): it may rewrite the request or change the headers the handler reads",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "Status of the response at web/app/admin/stats/route.ts:8 not claimed: middleware web/middleware.ts may run before the route (matcher /admin/:path*)"
+            },
+            {
+              "cause": "other",
+              "text": "Content types and bodies not claimed: middleware web/middleware.ts may run before the route (matcher /admin/:path*) and may set response headers"
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -277,7 +336,6 @@
               "status": "403"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others; status of the response at web/app/admin/stats/route.ts:8 not claimed: middleware web/middleware.ts may run before the route (matcher /admin/:path*); content types and bodies not claimed: middleware web/middleware.ts may run before the route (matcher /admin/:path*) and may set response headers",
           "state": "partial"
         },
         "security": {
@@ -286,20 +344,42 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:web/app/api/deep/route.ts#GET%20%2Fapi%2Fdeep",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "depth_limit",
+              "places": [
+                {
+                  "file": "web/lib/chain.ts",
+                  "function": "c7",
+                  "line": 7
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "depth cap reached (6) at web/lib/chain.ts:7: raise index.shape_depth to read further",
           "state": "not_read"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "depth_limit",
+              "places": [
+                {
+                  "file": "web/lib/chain.ts",
+                  "function": "c7",
+                  "line": 7
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "depth cap reached (6) at web/lib/chain.ts:7: raise index.shape_depth to read further",
           "state": "not_read"
         },
         "follow": {
@@ -546,6 +626,21 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "depth_limit",
+              "places": [
+                {
+                  "file": "web/lib/chain.ts",
+                  "function": "c7",
+                  "line": 7
+                }
+              ]
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -562,7 +657,6 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist; depth cap reached (6) at web/lib/chain.ts:7: raise index.shape_depth to read further",
           "state": "partial"
         },
         "models": [],
@@ -579,11 +673,31 @@
           "state": "provably_none"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "depth_limit",
+              "places": [
+                {
+                  "file": "web/lib/chain.ts",
+                  "function": "c7",
+                  "line": 7
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "depth cap reached (6) at web/lib/chain.ts:7: raise index.shape_depth to read further",
           "state": "not_read"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The returns of bare (web/lib/chain.ts:19) are not read"
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -628,7 +742,6 @@
               "status": "203"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others; the returns of bare (web/lib/chain.ts:19) are not read",
           "state": "partial"
         },
         "security": {
@@ -637,7 +750,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -645,12 +758,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -719,12 +837,23 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
         "path": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "A part of the path is optional, so some parameters may be missing"
+            }
+          ],
           "items": [
             {
               "access": "declared",
@@ -746,15 +875,19 @@
               }
             }
           ],
-          "reason": "an optional segment: some parameters are absent on some paths",
           "state": "partial"
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -783,7 +916,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -792,20 +924,42 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:web/app/api/files/%5B...path%5D/route.ts#GET%20%2Fapi%2Ffiles%2F%7B%2Apath%7D",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/files/[...path]/route.ts",
+                  "function": "GET",
+                  "line": 3
+                },
+                {
+                  "file": "web/app/api/files/[...path]/route.ts",
+                  "function": "GET",
+                  "line": 4
+                }
+              ],
+              "text": "The body is read as text, bytes or a stream: its fields are not read"
+            }
+          ],
           "items": [],
-          "reason": "the body is read as text, bytes or a stream (web/app/api/files/[...path]/route.ts:3): its fields are not read; the body is read as text, bytes or a stream (web/app/api/files/[...path]/route.ts:4): its fields are not read",
           "state": "not_read"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -874,8 +1028,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -913,10 +1072,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -953,7 +1117,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -962,13 +1125,18 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:web/app/api/forms/route.ts#POST%20%2Fapi%2Fforms",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -1004,12 +1172,16 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist",
           "state": "partial"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -1078,8 +1250,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -1097,10 +1274,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -1116,7 +1298,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -1125,7 +1306,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -1133,10 +1314,15 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -1153,7 +1339,6 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "follow": {
@@ -1222,6 +1407,11 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -1238,7 +1428,6 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "models": [
@@ -1321,6 +1510,11 @@
           "state": "complete"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -1351,10 +1545,14 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -1443,7 +1641,6 @@
               "status": "404"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -1452,13 +1649,18 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:web/app/api/items/%5Bid%5D/route.ts#PUT%20%2Fapi%2Fitems%2F%7Bid%7D",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -1502,12 +1704,16 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist",
           "state": "partial"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -1576,8 +1782,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -1612,10 +1823,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -1652,7 +1868,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -1661,13 +1876,29 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:web/app/api/loose/route.ts#POST%20%2Fapi%2Floose",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/loose/route.ts",
+                  "function": "POST",
+                  "line": 5
+                }
+              ],
+              "text": "The JSON body is read as a whole"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -1695,12 +1926,16 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; the JSON body is read as a whole (web/app/api/loose/route.ts:5)",
           "state": "partial"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -1774,8 +2009,20 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/loose/route.ts",
+                  "function": "POST",
+                  "line": 7
+                }
+              ],
+              "text": "The request headers are read as a whole (forEach)"
+            }
+          ],
           "items": [],
-          "reason": "the request headers are read as a whole (forEach) (web/app/api/loose/route.ts:7)",
           "state": "not_read"
         },
         "models": [],
@@ -1792,11 +2039,42 @@
           "state": "provably_none"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "call_not_followed",
+              "places": [
+                {
+                  "file": "web/app/api/loose/route.ts",
+                  "function": "Object.fromEntries",
+                  "line": 6
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "a call was not followed (unresolved at web/app/api/loose/route.ts:6)",
           "state": "not_read"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/loose/route.ts",
+                  "function": "POST",
+                  "line": 9
+                }
+              ],
+              "text": "The status of a JSON response is not read or not one a JSON response can have"
+            },
+            {
+              "cause": "other",
+              "text": "The response returned at web/app/api/loose/route.ts:13 is a const whose headers may be changed: content type not claimed"
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -1825,7 +2103,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others; the status of a JSON response is not read or not one a JSON response can have (web/app/api/loose/route.ts:9); the response returned at web/app/api/loose/route.ts:13 is a const whose headers may be changed: content type not claimed",
           "state": "partial"
         },
         "security": {
@@ -1834,7 +2111,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -1842,12 +2119,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -1916,8 +2198,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -1935,12 +2222,28 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/orders/route.ts",
+                  "function": "DELETE",
+                  "line": 31
+                }
+              ],
+              "text": "An error is thrown: Next.js answers 500 unless it is a framework error; not read"
+            },
+            {
+              "cause": "other",
+              "text": "DELETE returns no response read (web/app/api/orders/route.ts:30)"
+            }
+          ],
           "items": [],
-          "reason": "an error is thrown (web/app/api/orders/route.ts:31): Next.js answers 500 unless it is a framework error; not read; DELETE returns no response read (web/app/api/orders/route.ts:30)",
           "state": "not_read"
         },
         "security": {
@@ -1949,13 +2252,18 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:web/app/api/orders/route.ts#PATCH%20%2Fapi%2Forders",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -1998,12 +2306,16 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist",
           "state": "partial"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -2078,8 +2390,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [
@@ -2130,12 +2447,24 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/orders/route.ts",
+                  "function": "PATCH",
+                  "line": 27
+                }
+              ],
+              "text": "The status of a JSON response is not read or not one a JSON response can have"
+            }
+          ],
           "items": [],
-          "reason": "the status of a JSON response is not read or not one a JSON response can have (web/app/api/orders/route.ts:27)",
           "state": "not_read"
         },
         "security": {
@@ -2144,13 +2473,39 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:web/app/api/orders/route.ts#POST%20%2Fapi%2Forders",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "call_not_followed",
+              "places": [
+                {
+                  "file": "web/app/api/orders/route.ts",
+                  "function": "saveOrder",
+                  "line": 19
+                }
+              ]
+            },
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/orders/route.ts",
+                  "function": "POST",
+                  "line": 19
+                }
+              ],
+              "text": "The JSON body is read as a whole"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -2191,12 +2546,16 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; the JSON body is read as a whole (web/app/api/orders/route.ts:19); a call was not followed (transformed at web/app/api/orders/route.ts:19)",
           "state": "partial"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -2330,6 +2689,11 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -2352,7 +2716,6 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "models": [],
@@ -2370,10 +2733,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -2445,7 +2813,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -2454,20 +2821,42 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:web/app/api/orders/route.ts#PUT%20%2Fapi%2Forders",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/orders/route.ts",
+                  "function": "PUT",
+                  "line": 35
+                },
+                {
+                  "file": "web/app/api/orders/route.ts",
+                  "function": "PUT",
+                  "line": 36
+                }
+              ],
+              "text": "The body is read as text, bytes or a stream: its fields are not read"
+            }
+          ],
           "items": [],
-          "reason": "the body is read as text, bytes or a stream (web/app/api/orders/route.ts:35): its fields are not read; the body is read as text, bytes or a stream (web/app/api/orders/route.ts:36): its fields are not read",
           "state": "not_read"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -2542,8 +2931,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -2561,12 +2955,24 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/lib/responses.ts",
+                  "function": "reply",
+                  "line": 11
+                }
+              ],
+              "text": "The status of a JSON response is not read or not one a JSON response can have"
+            }
+          ],
           "items": [],
-          "reason": "the status of a JSON response is not read or not one a JSON response can have (web/lib/responses.ts:11)",
           "state": "not_read"
         },
         "security": {
@@ -2575,7 +2981,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -2583,12 +2989,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -2657,8 +3068,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -2676,10 +3092,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "text/plain;charset=UTF-8",
@@ -2697,7 +3118,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -2706,7 +3126,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -2714,12 +3134,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -2788,8 +3213,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -2807,12 +3237,17 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The file also exports GET: a HEAD request may be answered from GET's prerendered output, so no response is claimed"
+            }
+          ],
           "items": [],
-          "reason": "the file also exports GET: a HEAD request may be answered from GET's prerendered output, so no response is claimed",
           "state": "not_read"
         },
         "security": {
@@ -2821,7 +3256,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -2829,12 +3264,21 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The rewrite rule /api/review/bf of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "the rewrite rule /api/review/bf of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
           "state": "not_read"
         },
         "follow": {
@@ -2903,8 +3347,17 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The rewrite rule /api/review/bf of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "the rewrite rule /api/review/bf of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
           "state": "not_read"
         },
         "models": [],
@@ -2922,12 +3375,17 @@
         },
         "query": {
           "items": [],
-          "reason": "the rewrite rule /api/review/bf of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "No response is claimed: the rewrite rule /api/review/bf of web/next.config.js has no has or missing condition and matches every request to the route: Next.js answers before the handler"
+            }
+          ],
           "items": [],
-          "reason": "no response is claimed: the rewrite rule /api/review/bf of web/next.config.js has no has or missing condition and matches every request to the route: Next.js answers before the handler",
           "state": "not_read"
         },
         "security": {
@@ -2936,7 +3394,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -2944,12 +3402,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -3024,8 +3487,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -3043,10 +3511,30 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/lib/nav.ts",
+                  "function": "gone",
+                  "line": 6
+                }
+              ],
+              "text": "notFound() is reached through a call inside a try block or a promise chain, which may catch it: not claimed"
+            },
+            {
+              "cause": "other",
+              "text": "Gone returns no response read (web/lib/nav.ts:5)"
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -3075,7 +3563,6 @@
               "status": "500"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others; notFound() (web/lib/nav.ts:6) is reached through a call inside a try block or a promise chain, which may catch it: not claimed; gone returns no response read (web/lib/nav.ts:5)",
           "state": "partial"
         },
         "security": {
@@ -3084,7 +3571,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -3092,12 +3579,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -3171,8 +3663,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -3190,12 +3687,23 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "call_not_followed",
+              "places": [
+                {
+                  "file": "web/app/api/review/caught/route.ts",
+                  "function": "gone(...).catch",
+                  "line": 21
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "a call was not followed (unresolved at web/app/api/review/caught/route.ts:21)",
           "state": "not_read"
         },
         "security": {
@@ -3204,7 +3712,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -3212,12 +3720,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -3292,8 +3805,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -3311,10 +3829,19 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "Gone returns no response read (web/lib/nav.ts:5)"
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -3338,7 +3865,6 @@
               "status": "404"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others; gone returns no response read (web/lib/nav.ts:5)",
           "state": "partial"
         },
         "security": {
@@ -3347,7 +3873,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -3355,12 +3881,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -3464,6 +3995,11 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -3486,7 +4022,6 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "models": [],
@@ -3504,10 +4039,30 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/lib/nav.ts",
+                  "function": "gone",
+                  "line": 6
+                }
+              ],
+              "text": "notFound() is reached through a call inside a try block or a promise chain, which may catch it: not claimed"
+            },
+            {
+              "cause": "other",
+              "text": "Gone returns no response read (web/lib/nav.ts:5)"
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -3550,7 +4105,6 @@
               "status": "502"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others; notFound() (web/lib/nav.ts:6) is reached through a call inside a try block or a promise chain, which may catch it: not claimed; gone returns no response read (web/lib/nav.ts:5)",
           "state": "partial"
         },
         "security": {
@@ -3559,7 +4113,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -3567,12 +4121,21 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The header rule /api/review/cfcl of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "the header rule /api/review/cfcl of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
           "state": "not_read"
         },
         "follow": {
@@ -3641,8 +4204,17 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The header rule /api/review/cfcl of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "the header rule /api/review/cfcl of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
           "state": "not_read"
         },
         "models": [],
@@ -3660,12 +4232,21 @@
         },
         "query": {
           "items": [],
-          "reason": "the header rule /api/review/cfcl of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "Status of the response at web/app/api/review/cfcl/route.ts:4 not claimed: the header rule /api/review/cfcl of web/next.config.js may apply to the route"
+            },
+            {
+              "cause": "other",
+              "text": "Content types and bodies not claimed: the header rule /api/review/cfcl of web/next.config.js may apply to the route and may set response headers"
+            }
+          ],
           "items": [],
-          "reason": "status of the response at web/app/api/review/cfcl/route.ts:4 not claimed: the header rule /api/review/cfcl of web/next.config.js may apply to the route; content types and bodies not claimed: the header rule /api/review/cfcl of web/next.config.js may apply to the route and may set response headers",
           "state": "not_read"
         },
         "security": {
@@ -3674,7 +4255,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -3682,12 +4263,21 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The header rule /api/review/cfct of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "the header rule /api/review/cfct of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
           "state": "not_read"
         },
         "follow": {
@@ -3756,8 +4346,17 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The header rule /api/review/cfct of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "the header rule /api/review/cfct of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
           "state": "not_read"
         },
         "models": [],
@@ -3775,12 +4374,21 @@
         },
         "query": {
           "items": [],
-          "reason": "the header rule /api/review/cfct of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "Status of the response at web/app/api/review/cfct/route.ts:4 not claimed: the header rule /api/review/cfct of web/next.config.js may apply to the route"
+            },
+            {
+              "cause": "other",
+              "text": "Content types and bodies not claimed: the header rule /api/review/cfct of web/next.config.js may apply to the route and may set response headers"
+            }
+          ],
           "items": [],
-          "reason": "status of the response at web/app/api/review/cfct/route.ts:4 not claimed: the header rule /api/review/cfct of web/next.config.js may apply to the route; content types and bodies not claimed: the header rule /api/review/cfct of web/next.config.js may apply to the route and may set response headers",
           "state": "not_read"
         },
         "security": {
@@ -3789,7 +4397,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -3797,12 +4405,21 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The header rule /api/review/cfct of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "the header rule /api/review/cfct of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
           "state": "not_read"
         },
         "follow": {
@@ -3871,8 +4488,17 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The header rule /api/review/cfct of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "the header rule /api/review/cfct of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
           "state": "not_read"
         },
         "models": [],
@@ -3890,10 +4516,19 @@
         },
         "query": {
           "items": [],
-          "reason": "the header rule /api/review/cfct of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "Content types and bodies not claimed: the header rule /api/review/cfct of web/next.config.js may apply to the route and may set response headers"
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -3909,7 +4544,6 @@
               "status": "202"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others; content types and bodies not claimed: the header rule /api/review/cfct of web/next.config.js may apply to the route and may set response headers",
           "state": "partial"
         },
         "security": {
@@ -3918,7 +4552,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -3926,12 +4560,21 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The redirect rule /api/review/cfg of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "the redirect rule /api/review/cfg of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
           "state": "not_read"
         },
         "follow": {
@@ -4000,8 +4643,17 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The redirect rule /api/review/cfg of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "the redirect rule /api/review/cfg of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
           "state": "not_read"
         },
         "models": [],
@@ -4019,10 +4671,19 @@
         },
         "query": {
           "items": [],
-          "reason": "the redirect rule /api/review/cfg of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "Content types and bodies not claimed: the redirect rule /api/review/cfg of web/next.config.js may apply to the route and may set response headers"
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -4038,7 +4699,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others; content types and bodies not claimed: the redirect rule /api/review/cfg of web/next.config.js may apply to the route and may set response headers",
           "state": "partial"
         },
         "security": {
@@ -4047,7 +4707,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -4055,12 +4715,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -4129,8 +4794,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -4148,10 +4818,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -4180,7 +4855,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -4189,7 +4863,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -4197,12 +4871,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -4271,8 +4950,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -4290,10 +4974,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -4322,7 +5011,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -4331,7 +5019,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -4339,12 +5027,21 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The header rule /api/review/cfk of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "the header rule /api/review/cfk of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
           "state": "not_read"
         },
         "follow": {
@@ -4413,8 +5110,17 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The header rule /api/review/cfk of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "the header rule /api/review/cfk of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
           "state": "not_read"
         },
         "models": [],
@@ -4432,12 +5138,21 @@
         },
         "query": {
           "items": [],
-          "reason": "the header rule /api/review/cfk of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "Status of the response at web/app/api/review/cfk/route.ts:4 not claimed: the header rule /api/review/cfk of web/next.config.js may apply to the route"
+            },
+            {
+              "cause": "other",
+              "text": "Content types and bodies not claimed: the header rule /api/review/cfk of web/next.config.js may apply to the route and may set response headers"
+            }
+          ],
           "items": [],
-          "reason": "status of the response at web/app/api/review/cfk/route.ts:4 not claimed: the header rule /api/review/cfk of web/next.config.js may apply to the route; content types and bodies not claimed: the header rule /api/review/cfk of web/next.config.js may apply to the route and may set response headers",
           "state": "not_read"
         },
         "security": {
@@ -4446,7 +5161,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -4454,12 +5169,21 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "web/app/api/review/dyerror/route.ts exports dynamic = 'error': on Next.js 14.1.0 reading the request's URL, query, headers, cookies or body throws (500), while 15.5.4 and 16.2.10 pass the request as sent: names read are not parameters",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "web/app/api/review/dyerror/route.ts exports dynamic = 'error': on Next.js 14.1.0 reading the request's URL, query, headers, cookies or body throws (500), while 15.5.4 and 16.2.10 pass the request as sent: names read are not parameters"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "web/app/api/review/dyerror/route.ts exports dynamic = 'error': on Next.js 14.1.0 reading the request's URL, query, headers, cookies or body throws (500), while 15.5.4 and 16.2.10 pass the request as sent: names read are not parameters",
           "state": "not_read"
         },
         "follow": {
@@ -4528,8 +5252,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "web/app/api/review/dyerror/route.ts exports dynamic = 'error': on Next.js 14.1.0 reading the request's URL, query, headers, cookies or body throws (500), while 15.5.4 and 16.2.10 pass the request as sent: names read are not parameters"
+            }
+          ],
           "items": [],
-          "reason": "web/app/api/review/dyerror/route.ts exports dynamic = 'error': on Next.js 14.1.0 reading the request's URL, query, headers, cookies or body throws (500), while 15.5.4 and 16.2.10 pass the request as sent: names read are not parameters",
           "state": "not_read"
         },
         "models": [],
@@ -4547,12 +5276,17 @@
         },
         "query": {
           "items": [],
-          "reason": "web/app/api/review/dyerror/route.ts exports dynamic = 'error': on Next.js 14.1.0 reading the request's URL, query, headers, cookies or body throws (500), while 15.5.4 and 16.2.10 pass the request as sent: names read are not parameters",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "No response is claimed: the handler reads the query, headers or cookies, and web/app/api/review/dyerror/route.ts exports dynamic = 'error': on Next.js 14.1.0 reading the request's URL, query, headers, cookies or body throws (500), while 15.5.4 and 16.2.10 pass the request as sent"
+            }
+          ],
           "items": [],
-          "reason": "no response is claimed: the handler reads the query, headers or cookies, and web/app/api/review/dyerror/route.ts exports dynamic = 'error': on Next.js 14.1.0 reading the request's URL, query, headers, cookies or body throws (500), while 15.5.4 and 16.2.10 pass the request as sent",
           "state": "not_read"
         },
         "security": {
@@ -4561,7 +5295,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -4569,12 +5303,21 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The rewrite rule /api/review/dyn/:id of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "the rewrite rule /api/review/dyn/:id of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
           "state": "not_read"
         },
         "follow": {
@@ -4643,8 +5386,17 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The rewrite rule /api/review/dyn/:id of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "the rewrite rule /api/review/dyn/:id of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
           "state": "not_read"
         },
         "models": [],
@@ -4679,12 +5431,17 @@
         },
         "query": {
           "items": [],
-          "reason": "the rewrite rule /api/review/dyn/:id of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "No response is claimed: the rewrite rule /api/review/dyn/:id of web/next.config.js has no has or missing condition and matches every request to the route: Next.js answers before the handler"
+            }
+          ],
           "items": [],
-          "reason": "no response is claimed: the rewrite rule /api/review/dyn/:id of web/next.config.js has no has or missing condition and matches every request to the route: Next.js answers before the handler",
           "state": "not_read"
         },
         "security": {
@@ -4693,7 +5450,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -4701,12 +5458,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -4775,8 +5537,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -4794,12 +5561,24 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/review/empty/route.ts",
+                  "function": "GET",
+                  "line": 5
+                }
+              ],
+              "text": "A JSON response of undefined or a function: Response.json throws (Next.js answers 500)"
+            }
+          ],
           "items": [],
-          "reason": "a JSON response of undefined or a function: Response.json throws (Next.js answers 500) (web/app/api/review/empty/route.ts:5)",
           "state": "not_read"
         },
         "security": {
@@ -4808,7 +5587,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -4816,12 +5595,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -4890,8 +5674,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -4909,12 +5698,24 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/review/empty/route.ts",
+                  "function": "POST",
+                  "line": 10
+                }
+              ],
+              "text": "A JSON response of undefined or a function: Response.json throws (Next.js answers 500)"
+            }
+          ],
           "items": [],
-          "reason": "a JSON response of undefined or a function: Response.json throws (Next.js answers 500) (web/app/api/review/empty/route.ts:10)",
           "state": "not_read"
         },
         "security": {
@@ -4923,7 +5724,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -4931,12 +5732,21 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The redirect rule /api/review/gone of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "the redirect rule /api/review/gone of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
           "state": "not_read"
         },
         "follow": {
@@ -5005,8 +5815,17 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The redirect rule /api/review/gone of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "the redirect rule /api/review/gone of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
           "state": "not_read"
         },
         "models": [],
@@ -5024,12 +5843,17 @@
         },
         "query": {
           "items": [],
-          "reason": "the redirect rule /api/review/gone of web/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "No response is claimed: the redirect rule /api/review/gone of web/next.config.js has no has or missing condition and matches every request to the route: Next.js answers before the handler"
+            }
+          ],
           "items": [],
-          "reason": "no response is claimed: the redirect rule /api/review/gone of web/next.config.js has no has or missing condition and matches every request to the route: Next.js answers before the handler",
           "state": "not_read"
         },
         "security": {
@@ -5038,7 +5862,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -5046,12 +5870,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -5120,8 +5949,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -5139,10 +5973,37 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/review/nested/route.ts",
+                  "function": "GET",
+                  "line": 7
+                }
+              ],
+              "text": "notFound() in a nested function or callback is not read"
+            },
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/review/nested/route.ts",
+                  "function": "GET",
+                  "line": 9
+                }
+              ],
+              "text": "redirect() in a nested function or callback is not read"
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -5179,7 +6040,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others; notFound() in a nested function or callback (web/app/api/review/nested/route.ts:7) is not read; redirect() in a nested function or callback (web/app/api/review/nested/route.ts:9) is not read",
           "state": "partial"
         },
         "security": {
@@ -5188,7 +6048,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -5196,12 +6056,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -5270,8 +6135,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -5288,11 +6158,28 @@
           "state": "provably_none"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/review/redirects/route.ts",
+                  "function": "DELETE",
+                  "line": 24
+                }
+              ],
+              "text": "The request URL is read as a whole"
+            }
+          ],
           "items": [],
-          "reason": "the request URL is read as a whole (web/app/api/review/redirects/route.ts:24)",
           "state": "not_read"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -5310,7 +6197,6 @@
               "status": "303"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -5319,7 +6205,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -5327,12 +6213,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -5401,8 +6292,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -5420,12 +6316,24 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/review/redirects/route.ts",
+                  "function": "GET",
+                  "line": 6
+                }
+              ],
+              "text": "NextResponse.redirect with a URL not proven absolute (a relative URL throws: Next.js answers 500)"
+            }
+          ],
           "items": [],
-          "reason": "NextResponse.redirect with a URL not proven absolute (a relative URL throws: Next.js answers 500) (web/app/api/review/redirects/route.ts:6)",
           "state": "not_read"
         },
         "security": {
@@ -5434,7 +6342,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -5442,12 +6350,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -5516,8 +6429,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -5535,10 +6453,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -5556,7 +6479,6 @@
               "status": "308"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -5565,7 +6487,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -5573,12 +6495,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -5647,8 +6574,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -5666,12 +6598,24 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/review/redirects/route.ts",
+                  "function": "POST",
+                  "line": 10
+                }
+              ],
+              "text": "Response.redirect with a URL not proven absolute (a relative URL throws: Next.js answers 500)"
+            }
+          ],
           "items": [],
-          "reason": "Response.redirect with a URL not proven absolute (a relative URL throws: Next.js answers 500) (web/app/api/review/redirects/route.ts:10)",
           "state": "not_read"
         },
         "security": {
@@ -5680,7 +6624,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -5688,12 +6632,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -5762,8 +6711,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -5780,11 +6734,28 @@
           "state": "provably_none"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/review/redirects/route.ts",
+                  "function": "PUT",
+                  "line": 16
+                }
+              ],
+              "text": "The request URL is read as a whole"
+            }
+          ],
           "items": [],
-          "reason": "the request URL is read as a whole (web/app/api/review/redirects/route.ts:16)",
           "state": "not_read"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -5802,7 +6773,6 @@
               "status": "307"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -5811,7 +6781,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -5819,12 +6789,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -5893,8 +6868,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -5911,6 +6891,11 @@
           "state": "provably_none"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -5927,10 +6912,14 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -5985,7 +6974,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -5994,7 +6982,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -6002,12 +6990,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -6076,8 +7069,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -6095,10 +7093,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -6127,7 +7130,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -6136,7 +7138,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -6144,12 +7146,21 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "web/app/api/review/static/route.ts exports dynamic = 'force-static': Next.js empties the request's query, headers and cookies and may answer from a build-time render: names read are not parameters"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "web/app/api/review/static/route.ts exports dynamic = 'force-static': Next.js empties the request's query, headers and cookies and may answer from a build-time render: names read are not parameters",
           "state": "not_read"
         },
         "follow": {
@@ -6218,8 +7229,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "web/app/api/review/static/route.ts exports dynamic = 'force-static': Next.js empties the request's query, headers and cookies and may answer from a build-time render: names read are not parameters"
+            }
+          ],
           "items": [],
-          "reason": "web/app/api/review/static/route.ts exports dynamic = 'force-static': Next.js empties the request's query, headers and cookies and may answer from a build-time render: names read are not parameters",
           "state": "not_read"
         },
         "models": [],
@@ -6236,13 +7252,23 @@
           "state": "provably_none"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "web/app/api/review/static/route.ts exports dynamic = 'force-static': Next.js empties the request's query, headers and cookies and may answer from a build-time render: names read are not parameters"
+            }
+          ],
           "items": [],
-          "reason": "web/app/api/review/static/route.ts exports dynamic = 'force-static': Next.js empties the request's query, headers and cookies and may answer from a build-time render: names read are not parameters",
           "state": "not_read"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "No response is claimed: the handler reads the query, headers or cookies, and web/app/api/review/static/route.ts exports dynamic = 'force-static': Next.js empties the request's query, headers and cookies and may answer from a build-time render"
+            }
+          ],
           "items": [],
-          "reason": "no response is claimed: the handler reads the query, headers or cookies, and web/app/api/review/static/route.ts exports dynamic = 'force-static': Next.js empties the request's query, headers and cookies and may answer from a build-time render",
           "state": "not_read"
         },
         "security": {
@@ -6251,13 +7277,18 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:web/app/api/review/static/route.ts#POST%20%2Fapi%2Freview%2Fstatic",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -6285,12 +7316,16 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist",
           "state": "partial"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "web/app/api/review/static/route.ts exports dynamic = 'force-static': Next.js empties the request's query, headers and cookies and may answer from a build-time render: names read are not parameters"
+            }
+          ],
           "items": [],
-          "reason": "web/app/api/review/static/route.ts exports dynamic = 'force-static': Next.js empties the request's query, headers and cookies and may answer from a build-time render: names read are not parameters",
           "state": "not_read"
         },
         "follow": {
@@ -6359,8 +7394,17 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "web/app/api/review/static/route.ts exports dynamic = 'force-static': Next.js empties the request's query, headers and cookies and may answer from a build-time render: names read are not parameters"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "web/app/api/review/static/route.ts exports dynamic = 'force-static': Next.js empties the request's query, headers and cookies and may answer from a build-time render: names read are not parameters",
           "state": "not_read"
         },
         "models": [],
@@ -6378,12 +7422,17 @@
         },
         "query": {
           "items": [],
-          "reason": "web/app/api/review/static/route.ts exports dynamic = 'force-static': Next.js empties the request's query, headers and cookies and may answer from a build-time render: names read are not parameters",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "No response is claimed: the handler reads the query, headers or cookies, and web/app/api/review/static/route.ts exports dynamic = 'force-static': Next.js empties the request's query, headers and cookies and may answer from a build-time render"
+            }
+          ],
           "items": [],
-          "reason": "no response is claimed: the handler reads the query, headers or cookies, and web/app/api/review/static/route.ts exports dynamic = 'force-static': Next.js empties the request's query, headers and cookies and may answer from a build-time render",
           "state": "not_read"
         },
         "security": {
@@ -6392,7 +7441,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -6400,12 +7449,17 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -6474,8 +7528,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "headers() is used without await (web/app/api/review/sync/route.ts:6): Next.js 16 throws there, so no name read through it is claimed"
+            }
+          ],
           "items": [],
-          "reason": "headers() is used without await (web/app/api/review/sync/route.ts:6): Next.js 16 throws there, so no name read through it is claimed",
           "state": "not_read"
         },
         "models": [],
@@ -6493,12 +7552,17 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "No response is claimed: headers() is used without await at web/app/api/review/sync/route.ts:6, which throws on Next.js 16"
+            }
+          ],
           "items": [],
-          "reason": "no response is claimed: headers() is used without await at web/app/api/review/sync/route.ts:6, which throws on Next.js 16",
           "state": "not_read"
         },
         "security": {
@@ -6507,7 +7571,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -6515,10 +7579,15 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -6535,7 +7604,6 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "follow": {
@@ -6604,6 +7672,11 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -6620,7 +7693,6 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "models": [],
@@ -6637,6 +7709,22 @@
           "state": "provably_none"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/search/route.ts",
+                  "function": "GET",
+                  "line": 15
+                }
+              ],
+              "text": "The request URL is read as a whole"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -6667,10 +7755,25 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist; the request URL is read as a whole (web/app/api/search/route.ts:15)",
           "state": "partial"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/search/route.ts",
+                  "function": "GET",
+                  "line": 24
+                }
+              ],
+              "text": "A response built with NextResponse.next is not read"
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -6767,7 +7870,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others; a response built with NextResponse.next is not read (web/app/api/search/route.ts:24)",
           "state": "partial"
         },
         "security": {
@@ -6776,13 +7878,29 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:web/app/api/webhook/route.ts#POST%20%2Fapi%2Fwebhook",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/webhook/route.ts",
+                  "function": "POST",
+                  "line": 11
+                }
+              ],
+              "text": "A failed zod parse may not stop the request, so its schema is shown as intended"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -6809,12 +7927,16 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; a zod parse at web/app/api/webhook/route.ts:11 may not stop the request (not a top-level statement before every send, not awaited, inside a try block, reached through such a call, or tested in a called function): its schema is intended",
           "state": "partial"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -6883,8 +8005,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -6902,10 +8029,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -6960,7 +8092,6 @@
               "status": "422"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -6969,20 +8100,37 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:web/app/api/webhook/route.ts#PUT%20%2Fapi%2Fwebhook",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/api/webhook/route.ts",
+                  "function": "PUT",
+                  "line": 20
+                }
+              ],
+              "text": "Graphvein doesn't read a joi schema for Next.js"
+            }
+          ],
           "items": [],
-          "reason": "a joi validate (web/app/api/webhook/route.ts:20) is not read for Next.js",
           "state": "not_read"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "follow": {
@@ -7051,8 +8199,13 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
           "state": "not_read"
         },
         "models": [],
@@ -7070,10 +8223,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -7117,7 +8275,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -7126,20 +8283,42 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:web/app/api/wrapped/route.ts#GET%20%2Fapi%2Fwrapped",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "handler_not_read",
+              "places": [
+                {
+                  "file": "web/app/api/wrapped/route.ts",
+                  "function": "withAuth(async(req)=\u003eNextResponse.json({user:req.headers.get('x-user')}))",
+                  "line": 7
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "handler not read: export withAuth(async(req)=\u003eNextResponse.json({user:req.headers.get('x-user')})) is not a proven function",
           "state": "not_read"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "handler_not_read",
+              "places": [
+                {
+                  "file": "web/app/api/wrapped/route.ts",
+                  "function": "withAuth(async(req)=\u003eNextResponse.json({user:req.headers.get('x-user')}))",
+                  "line": 7
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "handler not read: export withAuth(async(req)=\u003eNextResponse.json({user:req.headers.get('x-user')})) is not a proven function",
           "state": "not_read"
         },
         "follow": {
@@ -7147,8 +8326,19 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "handler_not_read",
+              "places": [
+                {
+                  "file": "web/app/api/wrapped/route.ts",
+                  "function": "withAuth(async(req)=\u003eNextResponse.json({user:req.headers.get('x-user')}))",
+                  "line": 7
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "handler not read: export withAuth(async(req)=\u003eNextResponse.json({user:req.headers.get('x-user')})) is not a proven function",
           "state": "not_read"
         },
         "models": [],
@@ -7165,13 +8355,35 @@
           "state": "provably_none"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "handler_not_read",
+              "places": [
+                {
+                  "file": "web/app/api/wrapped/route.ts",
+                  "function": "withAuth(async(req)=\u003eNextResponse.json({user:req.headers.get('x-user')}))",
+                  "line": 7
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "handler not read: export withAuth(async(req)=\u003eNextResponse.json({user:req.headers.get('x-user')})) is not a proven function",
           "state": "not_read"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "handler_not_read",
+              "places": [
+                {
+                  "file": "web/app/api/wrapped/route.ts",
+                  "function": "withAuth(async(req)=\u003eNextResponse.json({user:req.headers.get('x-user')}))",
+                  "line": 7
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "handler not read: export withAuth(async(req)=\u003eNextResponse.json({user:req.headers.get('x-user')})) is not a proven function",
           "state": "not_read"
         },
         "security": {
@@ -7179,7 +8391,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     }
   ],
@@ -7188,13 +8400,18 @@
       "identity": "server_action:web/app/actions.ts#ACTION%20move",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "Several typed arguments: their types are not listed"
+            }
+          ],
           "items": [],
-          "reason": "several typed arguments: their types are not listed",
           "state": "not_read"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
+          "reason": "Graphvein found nothing here in the handler or the functions it calls",
           "state": "not_read"
         },
         "follow": {
@@ -7252,7 +8469,7 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
+          "reason": "Graphvein found nothing here in the handler or the functions it calls",
           "state": "not_read"
         },
         "models": [],
@@ -7267,8 +8484,20 @@
           "state": "not_read"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/actions.ts",
+                  "function": "move",
+                  "line": 41
+                }
+              ],
+              "text": "A returned value is not read"
+            }
+          ],
           "items": [],
-          "reason": "a returned value is not read (web/app/actions.ts:41)",
           "state": "not_read"
         },
         "security": {
@@ -7277,13 +8506,22 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "server_action:web/app/actions.ts#ACTION%20rename",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The action's arguments are sent as a list: a schema here describes argument 1 only; further arguments are not checked and may be anything"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -7301,12 +8539,11 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; the action's arguments are sent as a list: a schema here describes argument 1 only; further arguments are not checked and may be anything",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
+          "reason": "Graphvein found nothing here in the handler or the functions it calls",
           "state": "not_read"
         },
         "follow": {
@@ -7364,7 +8601,7 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
+          "reason": "Graphvein found nothing here in the handler or the functions it calls",
           "state": "not_read"
         },
         "models": [
@@ -7449,6 +8686,11 @@
           "state": "not_read"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -7509,7 +8751,6 @@
               "status": "default"
             }
           ],
-          "reason": "results read from returned values; thrown errors and redirects end the action otherwise",
           "state": "partial"
         },
         "security": {
@@ -7518,13 +8759,22 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "server_action:web/app/actions.ts#ACTION%20signup",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The action's arguments are sent as a list: a schema here describes argument 1 only; further arguments are not checked and may be anything"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -7558,12 +8808,11 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; the action's arguments are sent as a list: a schema here describes argument 1 only; further arguments are not checked and may be anything",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
+          "reason": "Graphvein found nothing here in the handler or the functions it calls",
           "state": "not_read"
         },
         "follow": {
@@ -7621,7 +8870,7 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
+          "reason": "Graphvein found nothing here in the handler or the functions it calls",
           "state": "not_read"
         },
         "models": [],
@@ -7636,8 +8885,20 @@
           "state": "not_read"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "web/app/actions.ts",
+                  "function": "signup",
+                  "line": 37
+                }
+              ],
+              "text": "redirect() ends the action: not modelled"
+            }
+          ],
           "items": [],
-          "reason": "redirect() ends the action (web/app/actions.ts:37): not modelled",
           "state": "not_read"
         },
         "security": {
@@ -7646,13 +8907,18 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "server_action:web/app/actions.ts#ACTION%20subscribe",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -7688,10 +8954,14 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist",
           "state": "partial"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -7708,7 +8978,6 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "follow": {
@@ -7766,7 +9035,7 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
+          "reason": "Graphvein found nothing here in the handler or the functions it calls",
           "state": "not_read"
         },
         "models": [],
@@ -7781,6 +9050,11 @@
           "state": "not_read"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -7799,7 +9073,6 @@
               "status": "default"
             }
           ],
-          "reason": "results read from returned values; thrown errors and redirects end the action otherwise",
           "state": "partial"
         },
         "security": {
@@ -7808,20 +9081,42 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "server_action:web/app/actions.ts#ACTION%20wrapped",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "handler_not_read",
+              "places": [
+                {
+                  "file": "web/app/actions.ts",
+                  "function": "ACTIONwrapped",
+                  "line": 48
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "action not read: action syntax not found",
           "state": "not_read"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "handler_not_read",
+              "places": [
+                {
+                  "file": "web/app/actions.ts",
+                  "function": "ACTIONwrapped",
+                  "line": 48
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "action not read: action syntax not found",
           "state": "not_read"
         },
         "follow": {
@@ -7829,8 +9124,19 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "handler_not_read",
+              "places": [
+                {
+                  "file": "web/app/actions.ts",
+                  "function": "ACTIONwrapped",
+                  "line": 48
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "action not read: action syntax not found",
           "state": "not_read"
         },
         "models": [],
@@ -7845,8 +9151,19 @@
           "state": "not_read"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "handler_not_read",
+              "places": [
+                {
+                  "file": "web/app/actions.ts",
+                  "function": "ACTIONwrapped",
+                  "line": 48
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "action not read: action syntax not found",
           "state": "not_read"
         },
         "security": {
@@ -7854,7 +9171,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     }
   ]

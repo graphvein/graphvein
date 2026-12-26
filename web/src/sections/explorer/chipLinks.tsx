@@ -77,6 +77,32 @@ export function ChipIdeButton({ file, line }: { file: string; line: number }) {
   );
 }
 
+/** PlaceLink is ":line" after a file or a name (without the colon for a
+ * further line of the same file): a link to the editor when
+ * the route's links have one for the place, else plain text. */
+export function PlaceLink({ file, line, colon = true }: { file: string; line: number; colon?: boolean }) {
+  const ctx = useContext(ChipLinksContext);
+  const editor = useEditor();
+  const link = ctx?.links[chipLinkKey(file, line)];
+  const text = `${colon ? ":" : ""}${String(line)}`;
+  const view = ctx === null || link === undefined ? null : presentIde(ctx.status, link, editor);
+  if (view === null || view.href === null) return <span className="font-mono text-[11.5px] text-muted-foreground">{text}</span>;
+  const name = `${chipAction(file, line, view.text)}${view.name.slice(view.text.length)}`;
+  return (
+    <EditorLink
+      href={view.href}
+      place={chipLinkKey(file, line)}
+      label={view.text}
+      detail={name}
+      aria-label={name}
+      data-testid="place-link"
+      className="rounded-[3px] font-mono text-[11.5px] text-muted-foreground underline decoration-foreground/25 underline-offset-2 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {text}
+    </EditorLink>
+  );
+}
+
 /** RouteLinksSource loads a route's chip links (the Explorer: the
  * document itself carries no editor link). */
 export type RouteLinksSource = (route: string, editor: string | null, signal: AbortSignal) => Promise<ChipLinks>;

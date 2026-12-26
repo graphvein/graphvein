@@ -29,7 +29,7 @@ filter cannot depend on the repository):
 | `dependency-review.yml` | pull request to `main` |
 | `release.yml` (Release) | push of a `v*` tag, manual dispatch on a `v*` tag (release) or on a branch (dry run) |
 | `tag.yml` (Tag release) | manual dispatch only: creates a `v*` tag on a commit of `main` and dispatches `release.yml` on it |
-| `codeql-triage.yml` (Code scanning triage) | manual dispatch only: lists the open code scanning alerts, or dismisses those matching the reviewed list `.github/codeql-dismissals.json` (rule, exact path, reason, comment); alerts without an entry stay open |
+| `codeql-triage.yml` (Code scanning triage) | manual dispatch only: lists the open code scanning alerts (of the default branch, or of one pull request), or dismisses those matching the reviewed list `.github/codeql-dismissals.json` (rule, exact path, reason, comment); alerts without an entry stay open |
 | `dependabot-triage.yml` (Dependabot triage) | daily schedule (close mode) and manual dispatch (list mode by default): closes, with one comment of reviewed reasons, the Dependabot pull requests that change only the pinned directories of `.github/dependabot-pinned.json`; every other pull request stays open |
 
 No workflow but the release starts on a tag (Tag release only creates one), and none starts on a push to
@@ -57,10 +57,15 @@ already tested is not re-run. Implemented:
    public repository the `main` job's matrix is always
    `["windows-2025", "macos-15"]` and `scripts/ci-changes.sh` sets
    `windows=true` for every event, so both legs run on every run that is
-   not skipped, with no marker. There is no site-only skip of the Windows
-   leg, and the only skip is that of a push to `main` whose exact tree
-   already passed the full matrix on its pull request (the merge skip
-   below).
+   not skipped, with no marker. There are two exceptions. A push to `main`
+   whose exact tree already passed the full matrix on its pull request is
+   not tested again (the merge skip below). And when a pull request passed
+   the full matrix and later pushes change only the website (`site/`, a Go
+   module of its own that the program does not import), the required jobs
+   run without the steps that test the program: the Linux job tests and
+   builds the website and checks the public tree. `scripts/ci-site-only.sh`
+   decides; a file outside `site/`, a newer `main` or a failed lookup
+   brings back the full matrix.
 2. **Postgres job unchanged.** `postgres` stays the only Linux test job: the
    full suite with `GRAPHVEIN_TEST_POSTGRES_URL` and
    `GRAPHVEIN_REQUIRE_POSTGRES=1`, the Python structure oracle, the web

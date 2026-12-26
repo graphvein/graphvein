@@ -6,6 +6,8 @@
 // operation the document writes for it, then writes op instead) and edit
 // (an editor a link from Settings opens: path-values scrolls to the path
 // value editors, environments opens the try it environment picker).
+// named (ADR 0121) is an address calls are linked by, whose service's panel
+// "Change or remove" beside a link opens (components/NameService.tsx).
 // prefix (T040) is the key of a missing prefix a link from "What
 // Graphvein couldn't read" points at: the Explorer opens that hop's value
 // editor.
@@ -26,6 +28,7 @@ export interface ExplorerParams {
   route: string | null;
   edit: ExplorerEdit | null;
   prefix: string | null;
+  named?: string;
 }
 
 export function parseExplorerParams(hash: string): ExplorerParams {
@@ -38,6 +41,7 @@ export function parseExplorerParams(hash: string): ExplorerParams {
     route: q.get("route") || null,
     edit: q.get("edit") === "path-values" ? "path-values" : q.get("edit") === "environments" ? "environments" : null,
     prefix: q.get("prefix") || null,
+    ...(q.get("named") ? { named: q.get("named") ?? "" } : {}),
   };
 }
 
@@ -51,6 +55,7 @@ export function explorerHash(p: ExplorerParams): string {
   if (p.route !== null) parts.push(`route=${encodeURIComponent(p.route)}`);
   if (p.edit !== null) parts.push(`edit=${p.edit}`);
   if (p.prefix !== null) parts.push(`prefix=${encodeURIComponent(p.prefix)}`);
+  if (p.named !== undefined) parts.push(`named=${encodeURIComponent(p.named)}`);
   return `#/explorer${parts.length > 0 ? `?${parts.join("&")}` : ""}`;
 }
 
@@ -72,4 +77,10 @@ export function explorerEditHash(edit: ExplorerEdit): string {
  * /api/v0/explorer/path-values lists it). */
 export function explorerPrefixHash(key: string): string {
   return explorerHash({ view: "operations", group: "file", op: null, q: "", route: null, edit: null, prefix: key });
+}
+
+/** explorerNamedHash is the Explorer link that opens the panel of the
+ * service an address is listed for ("Change or remove" beside a link). */
+export function explorerNamedHash(address: string): string {
+  return explorerHash({ view: "operations", group: "file", op: null, q: "", route: null, edit: null, prefix: null, named: address });
 }

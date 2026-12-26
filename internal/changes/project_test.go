@@ -173,7 +173,7 @@ func TestProjectImpactGolden(t *testing.T) {
 		reachesUI := func(im *changes.ImpactResult) bool {
 			for _, p := range im.Paths {
 				if p.Repository == "frontend" && p.Node == "function:src/page.ts#UsersPage" {
-					return p.Provenance == "inferred" && p.Claim == "may depend on" && len(p.Assumptions) == 1 && p.Assumptions[0] == projectlink.DefaultAssumption && !p.Stale
+					return p.Provenance == "inferred" && p.Claim == "may depend on" && len(p.Assumptions) == 1 && p.Assumptions[0] == projectlink.DefaultAssumption+"; VITE_API holds no path" && !p.Stale
 				}
 			}
 			return false

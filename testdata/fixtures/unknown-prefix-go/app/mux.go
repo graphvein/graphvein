@@ -62,8 +62,8 @@ func BracesMux() http.Handler {
 }
 
 // ServeStripped serves a mux through a StripPrefix of a configured
-// prefix at the serving position: no hop is stored there, so no entry
-// (row D).
+// prefix at the serving position: its paths are known behind the
+// prefix (row UP-23).
 func ServeStripped(prefix string) {
 	api := http.NewServeMux()
 	api.HandleFunc("GET /v4/served/status", h)

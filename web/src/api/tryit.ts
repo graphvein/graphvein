@@ -7,6 +7,7 @@
 // confirmations, the production acknowledgement and missing auth are all
 // enforced by the server, so a UI bug can never skip one.
 
+import { withService } from "@/api/services";
 import { ApiError, fetchJSON, requestRepository } from "@/api/client";
 import { ApiFormatError, array, getJSON, object, str, strOrNull, type JSONObject } from "@/api/endpoints";
 
@@ -59,6 +60,48 @@ export interface Environment {
   remembered: boolean;
   options: EnvOptions;
   effectiveLimits: Limits;
+  /** The addresses per service of an environment with base_urls (ADR
+   * 0116); empty otherwise. baseUrl is then the address of the client's
+   * service, "" when it has none (addressMissing) or no service is named. */
+  addresses?: EnvAddress[];
+  addressMissing?: boolean;
+  /** One address for all of several services: every request that can
+   * change data asks each time. */
+  shared?: boolean;
+  /** What prepare and send carry back; null without an address. */
+  destination?: Destination | null;
+}
+
+/** Destination is where a request goes and what the server adds to it, as
+ * a listing states it: prepare and send carry back the one the page shows,
+ * and the server refuses when it would do anything else (TI-57). */
+export interface Destination {
+  environment: string;
+  label: string;
+  service: string;
+  base_url: string;
+  auth_header: string;
+  auth_source: string;
+  auth_prefix: string;
+  /** The way there: the system proxy, the certificates accepted for the
+   * address and the CA file's hash. */
+  system_proxy: boolean;
+  pins: string;
+  ca_file: string;
+}
+
+/** EnvAddress is one entry of base_urls. */
+export interface EnvAddress {
+  /** The key of the service it is used for; "" while the entry (id) is no
+   * service's now: nothing is sent to it until the user confirms it for one
+   * of the services in mayBeFor. */
+  service: string;
+  id: string;
+  label: string;
+  baseUrl: string;
+  listed: boolean;
+  auth: { header: string; env: string } | null;
+  mayBeFor: string[];
 }
 
 export interface EditFile {
@@ -153,7 +196,21 @@ export interface TryRequest {
   send_without_auth?: boolean | undefined;
   confirmation?: string | undefined;
   remember?: boolean | undefined;
+  /** The destination the page shows (Environment.destination). */
+  shown?: Destination | undefined;
 }
+
+const MOVED = new Set(["destination_changed", "index_changed", "environment_not_selected", "production_acknowledgement_required", "no_service_address"]);
+
+/** isDestinationChange reports a refusal because the page no longer shows
+ * where the request would go: read again and wait for a new press. */
+export function isDestinationChange(err: unknown): boolean {
+  return err instanceof ApiError && err.code !== undefined && MOVED.has(err.code);
+}
+
+/** DESTINATION_CHANGED is what the page says when the server refused because
+ * something it shows is no longer so. */
+export const DESTINATION_CHANGED = "Not sent: the address or login for this request has changed. Check them, then press Send again.";
 
 /** The reasons prepare gives for a confirmation (TI-9, TI-26, TI-27). */
 /** method, method_override, body_on_get_or_head or free_form_path; another
@@ -184,6 +241,10 @@ export interface Prepared {
   expiresAt: string | null;
   acknowledgementRequired: boolean;
   selected: boolean;
+  /** The service the server derived from the route (its label), or null;
+   * shared: the address is one for all services. */
+  service?: string | null;
+  shared?: boolean;
 }
 
 export interface LimitHint {
@@ -275,6 +336,12 @@ function pairs(v: unknown, path: string): Pair[] {
   });
 }
 
+function destination(v: unknown, path: string): Destination {
+  const o = object(v, path);
+  const of = (k: string) => str(o, k, path);
+  return { environment: of("environment"), label: of("label"), service: of("service"), base_url: of("base_url"), auth_header: of("auth_header"), auth_source: of("auth_source"), auth_prefix: of("auth_prefix"), system_proxy: bool(o, "system_proxy", path), pins: of("pins"), ca_file: of("ca_file") };
+}
+
 function limits(v: unknown, path: string): Limits {
   const o = object(v, path);
   return { request_bytes: num(o, "request_bytes", path), response_bytes: num(o, "response_bytes", path), timeout_seconds: num(o, "timeout_seconds", path) };
@@ -328,6 +395,27 @@ export function parseEnvironments(value: unknown): Environments {
         remembered: bool(e, "remembered", p),
         options: options(e.options, `${p}.options`),
         effectiveLimits: limits(e.effective_limits, `${p}.effective_limits`),
+        destination: e.destination === undefined || e.destination === null ? null : destination(e.destination, `${p}.destination`),
+        ...(e.addresses === undefined || e.addresses === null
+          ? {}
+          : {
+              addresses: array(e.addresses, `${p}.addresses`).map((w, j) => {
+                const q = `${p}.addresses[${String(j)}]`;
+                const x = object(w, q);
+                const auth = x.auth === null || x.auth === undefined ? null : object(x.auth, `${q}.auth`);
+                return {
+                  service: str(x, "service", q),
+                  id: str(x, "id", q),
+                  label: str(x, "label", q),
+                  baseUrl: str(x, "base_url", q),
+                  listed: x.listed === true,
+                  auth: auth === null ? null : { header: str(auth, "header", `${q}.auth`), env: str(auth, "env", `${q}.auth`) },
+                  mayBeFor: x.for === undefined || x.for === null ? [] : array(x.for, `${q}.for`).filter((v) => typeof v === "string"),
+                };
+              }),
+            }),
+        ...(e.address_missing === true ? { addressMissing: true } : {}),
+        ...(e.shared_address === true ? { shared: true } : {}),
       };
     }),
     files: array(o.files, "environments.files").map((v, i) => {
@@ -399,6 +487,8 @@ export function parsePrepared(value: unknown): Prepared {
     environment: str(o, "environment", p),
     label: str(o, "label", p),
     production: bool(o, "production", p),
+    ...(o.service === undefined ? {} : { service: optStr(o, "service_label", p) }),
+    ...(o.shared_address === true ? { shared: true } : {}),
     method: str(o, "method", p),
     url: str(o, "url", p),
     headers: strings(o.headers, `${p}.headers`),
@@ -532,7 +622,7 @@ type Signal = { signal?: AbortSignal };
 export interface AddEnvironment {
   target: string;
   base_hash: string;
-  environment: { name: string; label?: string; base_url: string; auth?: { header: string; env: string; prefix: string } };
+  environment: { name: string; label?: string; base_url: string; service?: string; from?: string; keep_auth?: boolean; auth?: { header: string; env: string; prefix: string } };
   apply: boolean;
   result_hash: string;
 }
@@ -554,10 +644,14 @@ export interface TryItClient {
   memberEnvironments: (repository: string, options: Signal) => Promise<Environments>;
   suggestions: (options: Signal) => Promise<Suggestions>;
   edit: (body: AddEnvironment | EditOptions, token: string) => Promise<EditAnswer>;
-  select: (body: { environment: string; acknowledge_production: boolean }, token: string) => Promise<SelectAnswer>;
+  select: (body: { environment: string; acknowledge_production: boolean; listed?: { id: string; base_url: string }[] }, token: string) => Promise<SelectAnswer>;
   auth: (body: { environment: string; value?: string; header?: string; clear?: boolean }, token: string) => Promise<AuthAnswer>;
   prepare: (body: TryRequest, token: string) => Promise<Prepared>;
   send: (body: TryRequest, token: string) => Promise<Sent>;
+  /** The client of one service (ADR 0116): the listing, the suggestions,
+   * a typed auth value and an added address are that service's. Prepare
+   * and send never name one: the server derives it from the route. */
+  forService?: (service: string) => TryItClient;
 }
 
 /** withMember adds the selected member to a POST body in project mode
@@ -575,13 +669,16 @@ async function post<T>(path: string, body: object, token: string, parse: (v: unk
  * (600 s) plus the dial: the server cuts the exchange, not the browser. */
 export const SEND_TIMEOUT_MS = 615_000;
 
-export const httpTryItClient: TryItClient = {
-  environments: (options) => getJSON(TRYIT_ENVIRONMENTS_PATH, parseEnvironments, options),
+const tryItClient = (service: string | null): TryItClient => ({
+  environments: (options) => getJSON(withService(TRYIT_ENVIRONMENTS_PATH, service), parseEnvironments, options),
   memberEnvironments: (repository, options) => getJSON(`${TRYIT_ENVIRONMENTS_PATH}?repository=${encodeURIComponent(repository)}`, parseEnvironments, options),
-  suggestions: (options) => getJSON(TRYIT_SUGGESTIONS_PATH, parseSuggestions, options),
-  edit: (body, token) => post(TRYIT_ENVIRONMENTS_PATH, body, token, parseEdit),
+  suggestions: (options) => getJSON(withService(TRYIT_SUGGESTIONS_PATH, service), parseSuggestions, options),
+  edit: (body, token) => post(TRYIT_ENVIRONMENTS_PATH, service !== null && "environment" in body ? { ...body, environment: { ...body.environment, service } } : body, token, parseEdit),
   select: (body, token) => post(`${TRYIT}/select`, body, token, parseSelect),
-  auth: (body, token) => post(`${TRYIT}/auth`, body, token, parseAuth),
+  auth: (body, token) => post(`${TRYIT}/auth`, service !== null ? { ...body, service } : body, token, parseAuth),
   prepare: (body, token) => post(`${TRYIT}/prepare`, body, token, parsePrepared),
   send: (body, token) => post(`${TRYIT}/send`, body, token, parseSent, SEND_TIMEOUT_MS),
-};
+  ...(service !== null ? {} : { forService: (key: string) => tryItClient(key) }),
+});
+
+export const httpTryItClient: TryItClient = tryItClient(null);

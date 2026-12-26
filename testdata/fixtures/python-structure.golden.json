@@ -43,6 +43,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "callscope.py",
+      "message": "16 calls could not be resolved without a type checker (external=0, unknown=16)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "python_structure_unread",
       "file": "cond/user.py",
       "message": "5 Python declarations or imports are outside the structural claim contract and claim nothing (namespace_hides_concrete=1, shadowed_module=4)",
@@ -517,6 +524,177 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 18,
+            "end_line": 77,
+            "start_column": 13,
+            "start_line": 77
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callscope.py#right_after",
+      "target": "function:callscope.py#run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 85,
+            "start_column": 19,
+            "start_line": 85
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callscope.py#right_class_pattern",
+      "target": "function:callscope.py#run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 28,
+            "end_line": 72,
+            "start_column": 23,
+            "start_line": 72
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:callscope.py#right_default",
+      "target": "function:callscope.py#run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 35,
+            "end_line": 68,
+            "start_column": 26,
+            "start_line": 68
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "method:callscope.py#A.right_self",
+      "target": "method:callscope.py#A.go",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 16,
+            "end_line": 57,
+            "start_column": 4,
+            "start_line": 56
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "class:callscope.py#A",
+      "target": "method:callscope.py#A.go",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 39,
+            "end_line": 68,
+            "start_column": 4,
+            "start_line": 67
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "class:callscope.py#A",
+      "target": "method:callscope.py#A.right_self",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 32,
+            "end_line": 65,
+            "start_column": 4,
+            "start_line": 62
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "class:callscope.py#A",
+      "target": "method:callscope.py#A.self_capture",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 46,
+            "end_line": 60,
+            "start_column": 4,
+            "start_line": 59
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "class:callscope.py#A",
+      "target": "method:callscope.py#A.self_parameter",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 16,
+            "end_line": 15,
+            "start_column": 4,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "class:callscope.py#Two",
+      "target": "method:callscope.py#Two.go",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "decls.py",
           "span": {
             "end_column": 16,
@@ -910,6 +1088,272 @@
       "provenance": "fact",
       "source": "file:bom.py#bom.py",
       "target": "function:bom.py#bom",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 39,
+            "end_line": 68,
+            "start_column": 0,
+            "start_line": 55
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callscope.py#callscope.py",
+      "target": "class:callscope.py#A",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 16,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callscope.py#callscope.py",
+      "target": "class:callscope.py#Two",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 29,
+            "start_column": 0,
+            "start_line": 26
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callscope.py#callscope.py",
+      "target": "function:callscope.py#capture",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 35,
+            "start_column": 0,
+            "start_line": 32
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callscope.py#callscope.py",
+      "target": "function:callscope.py#capture_as",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 47,
+            "start_column": 0,
+            "start_line": 44
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callscope.py#callscope.py",
+      "target": "function:callscope.py#capture_mapping",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 42,
+            "end_line": 41,
+            "start_column": 0,
+            "start_line": 38
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callscope.py#callscope.py",
+      "target": "function:callscope.py#capture_rest",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 35,
+            "end_line": 19,
+            "start_column": 0,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callscope.py#callscope.py",
+      "target": "function:callscope.py#lambda_parameter",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 63,
+            "end_line": 23,
+            "start_column": 0,
+            "start_line": 22
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callscope.py#callscope.py",
+      "target": "function:callscope.py#lambda_starred",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 19,
+            "end_line": 77,
+            "start_column": 0,
+            "start_line": 75
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callscope.py#callscope.py",
+      "target": "function:callscope.py#right_after",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 85,
+            "start_column": 0,
+            "start_line": 80
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callscope.py#callscope.py",
+      "target": "function:callscope.py#right_class_pattern",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 36,
+            "end_line": 72,
+            "start_column": 0,
+            "start_line": 71
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callscope.py#callscope.py",
+      "target": "function:callscope.py#right_default",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 12,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callscope.py#callscope.py",
+      "target": "function:callscope.py#run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 30,
+            "end_line": 52,
+            "start_column": 0,
+            "start_line": 50
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callscope.py#callscope.py",
+      "target": "function:callscope.py#starred",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 12,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:callscope.py#callscope.py",
+      "target": "function:callscope.py#two",
       "type": "edge"
     },
     {
@@ -3677,6 +4121,40 @@
   "nodes": [
     {
       "attributes": {},
+      "content_hash": "sha256:948273d51433b897945c9bf060b7d2e04293bea83779d32e2b6d44024095e0b8",
+      "file": "callscope.py",
+      "identity": "class:callscope.py#A",
+      "kind": "class",
+      "level": 4,
+      "name": "A",
+      "qualified_name": "A",
+      "span": {
+        "end_column": 39,
+        "end_line": 68,
+        "start_column": 0,
+        "start_line": 55
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:7f65d9c8250a549054dd757c173b43c43a04e8165dfd1e4d0c06dff4cb083462",
+      "file": "callscope.py",
+      "identity": "class:callscope.py#Two",
+      "kind": "class",
+      "level": 4,
+      "name": "Two",
+      "qualified_name": "Two",
+      "span": {
+        "end_column": 16,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
       "content_hash": "sha256:2c63944336d2eb90661da7d6e0d35caf59c0937267ba8af1c1b8d4e3708af966",
       "file": "decls.py",
       "identity": "class:decls.py#GenericC",
@@ -4454,7 +4932,7 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
-      "content_hash": "sha256:703e3699679386b5f8f3166c749fae22d4fdfdfbf65de719c4ac152363cd4f9b",
+      "content_hash": "sha256:338a27020181377eebd3148104a0d5a4fb38c6bb059ddd3e2646b8507b7803b8",
       "file": "README.md",
       "identity": "file:README.md#README.md",
       "kind": "file",
@@ -4463,7 +4941,7 @@
       "qualified_name": "README.md",
       "span": {
         "end_column": 0,
-        "end_line": 63,
+        "end_line": 68,
         "start_column": 0,
         "start_line": 1
       },
@@ -4794,6 +5272,189 @@
       "span": {
         "end_column": 0,
         "end_line": 4,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 16,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:callscope.py#lambda_parameter",
+            "name": null,
+            "span": {
+              "end_column": 35,
+              "end_line": 19,
+              "start_column": 11,
+              "start_line": 19
+            }
+          },
+          {
+            "caller": "function:callscope.py#lambda_parameter",
+            "name": "run",
+            "span": {
+              "end_column": 29,
+              "end_line": 19,
+              "start_column": 24,
+              "start_line": 19
+            }
+          },
+          {
+            "caller": "function:callscope.py#lambda_starred",
+            "name": null,
+            "span": {
+              "end_column": 63,
+              "end_line": 23,
+              "start_column": 11,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": "function:callscope.py#lambda_starred",
+            "name": null,
+            "span": {
+              "end_column": 39,
+              "end_line": 23,
+              "start_column": 31,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": "function:callscope.py#lambda_starred",
+            "name": "run",
+            "span": {
+              "end_column": 57,
+              "end_line": 23,
+              "start_column": 52,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": "function:callscope.py#capture",
+            "name": "run",
+            "span": {
+              "end_column": 24,
+              "end_line": 29,
+              "start_column": 19,
+              "start_line": 29
+            }
+          },
+          {
+            "caller": "function:callscope.py#capture_as",
+            "name": "run",
+            "span": {
+              "end_column": 24,
+              "end_line": 35,
+              "start_column": 19,
+              "start_line": 35
+            }
+          },
+          {
+            "caller": "function:callscope.py#capture_rest",
+            "name": "run",
+            "span": {
+              "end_column": 42,
+              "end_line": 41,
+              "start_column": 37,
+              "start_line": 41
+            }
+          },
+          {
+            "caller": "function:callscope.py#capture_mapping",
+            "name": "run",
+            "span": {
+              "end_column": 24,
+              "end_line": 47,
+              "start_column": 19,
+              "start_line": 47
+            }
+          },
+          {
+            "caller": "function:callscope.py#starred",
+            "name": "run",
+            "span": {
+              "end_column": 30,
+              "end_line": 52,
+              "start_column": 25,
+              "start_line": 52
+            }
+          },
+          {
+            "caller": "method:callscope.py#A.self_parameter",
+            "name": null,
+            "span": {
+              "end_column": 46,
+              "end_line": 60,
+              "start_column": 15,
+              "start_line": 60
+            }
+          },
+          {
+            "caller": "method:callscope.py#A.self_parameter",
+            "name": "go",
+            "span": {
+              "end_column": 38,
+              "end_line": 60,
+              "start_column": 29,
+              "start_line": 60
+            }
+          },
+          {
+            "caller": "method:callscope.py#A.self_capture",
+            "name": "go",
+            "span": {
+              "end_column": 32,
+              "end_line": 65,
+              "start_column": 23,
+              "start_line": 65
+            }
+          },
+          {
+            "caller": "method:callscope.py#A.right_self",
+            "name": null,
+            "span": {
+              "end_column": 39,
+              "end_line": 68,
+              "start_column": 15,
+              "start_line": 68
+            }
+          },
+          {
+            "caller": "function:callscope.py#right_default",
+            "name": null,
+            "span": {
+              "end_column": 36,
+              "end_line": 72,
+              "start_column": 11,
+              "start_line": 72
+            }
+          },
+          {
+            "caller": "function:callscope.py#right_after",
+            "name": "f",
+            "span": {
+              "end_column": 19,
+              "end_line": 77,
+              "start_column": 11,
+              "start_line": 77
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:47e4a10c4f01aae1ea1a5ce48fa983002d06b0b497d83085dc18a6ccb5417636",
+      "file": "callscope.py",
+      "identity": "file:callscope.py#callscope.py",
+      "kind": "file",
+      "level": 3,
+      "name": "callscope.py",
+      "qualified_name": "callscope.py",
+      "span": {
+        "end_column": 0,
+        "end_line": 86,
         "start_column": 0,
         "start_line": 1
       },
@@ -6993,6 +7654,210 @@
     },
     {
       "attributes": {},
+      "content_hash": "sha256:328b5beff67f6176a40d35cfd7e00e059d847f715ff4d59be1dacfcc0384a6a7",
+      "file": "callscope.py",
+      "identity": "function:callscope.py#capture",
+      "kind": "function",
+      "level": 4,
+      "name": "capture",
+      "qualified_name": "capture",
+      "span": {
+        "end_column": 24,
+        "end_line": 29,
+        "start_column": 0,
+        "start_line": 26
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:26ed0d03bdc1817387572fac8db64bb83bb8c520ec7c873128d2dd4292bd2d57",
+      "file": "callscope.py",
+      "identity": "function:callscope.py#capture_as",
+      "kind": "function",
+      "level": 4,
+      "name": "capture_as",
+      "qualified_name": "capture_as",
+      "span": {
+        "end_column": 24,
+        "end_line": 35,
+        "start_column": 0,
+        "start_line": 32
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:7065913653d588b85d99e23f3ac5eb3d939fed847a9a8e646a6f518d21d0cc9a",
+      "file": "callscope.py",
+      "identity": "function:callscope.py#capture_mapping",
+      "kind": "function",
+      "level": 4,
+      "name": "capture_mapping",
+      "qualified_name": "capture_mapping",
+      "span": {
+        "end_column": 24,
+        "end_line": 47,
+        "start_column": 0,
+        "start_line": 44
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:adc4fedf6312d36f004b25a8b415ce15c9fa23da3670a2411c24aff60c8dcf1b",
+      "file": "callscope.py",
+      "identity": "function:callscope.py#capture_rest",
+      "kind": "function",
+      "level": 4,
+      "name": "capture_rest",
+      "qualified_name": "capture_rest",
+      "span": {
+        "end_column": 42,
+        "end_line": 41,
+        "start_column": 0,
+        "start_line": 38
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:4c99e2ee04a56ba7fae68fc79155342f33406903fbc32c2fbfd650d53e675f80",
+      "file": "callscope.py",
+      "identity": "function:callscope.py#lambda_parameter",
+      "kind": "function",
+      "level": 4,
+      "name": "lambda_parameter",
+      "qualified_name": "lambda_parameter",
+      "span": {
+        "end_column": 35,
+        "end_line": 19,
+        "start_column": 0,
+        "start_line": 18
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:0048fc5057721acbb32d789df3fe241b2ef60412c214d3e0eb815a27738e79e3",
+      "file": "callscope.py",
+      "identity": "function:callscope.py#lambda_starred",
+      "kind": "function",
+      "level": 4,
+      "name": "lambda_starred",
+      "qualified_name": "lambda_starred",
+      "span": {
+        "end_column": 63,
+        "end_line": 23,
+        "start_column": 0,
+        "start_line": 22
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:497a34281ea2c2086f7d0de630860796c7efd14e6fe6e07674d3809a2ce54089",
+      "file": "callscope.py",
+      "identity": "function:callscope.py#right_after",
+      "kind": "function",
+      "level": 4,
+      "name": "right_after",
+      "qualified_name": "right_after",
+      "span": {
+        "end_column": 19,
+        "end_line": 77,
+        "start_column": 0,
+        "start_line": 75
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:970f9b21e61c6540748a84f7b2c67e606f1fafa1418b2dd3a06aebc828d9ab5b",
+      "file": "callscope.py",
+      "identity": "function:callscope.py#right_class_pattern",
+      "kind": "function",
+      "level": 4,
+      "name": "right_class_pattern",
+      "qualified_name": "right_class_pattern",
+      "span": {
+        "end_column": 24,
+        "end_line": 85,
+        "start_column": 0,
+        "start_line": 80
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:71ad1034a8e18b757d93fcf1318675e6480ddca96a34631fda3df23f01a069d3",
+      "file": "callscope.py",
+      "identity": "function:callscope.py#right_default",
+      "kind": "function",
+      "level": 4,
+      "name": "right_default",
+      "qualified_name": "right_default",
+      "span": {
+        "end_column": 36,
+        "end_line": 72,
+        "start_column": 0,
+        "start_line": 71
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:da229bd145dab1cbaae857ce25443f54de24c41ec4c499ab73acc77ed8db74ce",
+      "file": "callscope.py",
+      "identity": "function:callscope.py#run",
+      "kind": "function",
+      "level": 4,
+      "name": "run",
+      "qualified_name": "run",
+      "span": {
+        "end_column": 12,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:fcdd72fe91a16191eb3b60a97bdd68e34e96cd3327eba0a3e63b6a305b956877",
+      "file": "callscope.py",
+      "identity": "function:callscope.py#starred",
+      "kind": "function",
+      "level": 4,
+      "name": "starred",
+      "qualified_name": "starred",
+      "span": {
+        "end_column": 30,
+        "end_line": 52,
+        "start_column": 0,
+        "start_line": 50
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:a70e66c30aefcd8d06a9ee4f1252e8ef15275375fa09a753ffcf093ee810b50e",
+      "file": "callscope.py",
+      "identity": "function:callscope.py#two",
+      "kind": "function",
+      "level": 4,
+      "name": "two",
+      "qualified_name": "two",
+      "span": {
+        "end_column": 12,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
       "content_hash": "sha256:046513d2a401a898b97f09bb067b17bdf2097ecf9d3d4e89c14ce5cad95dc5c5",
       "file": "compile_bad.py",
       "identity": "function:compile_bad.py#fine",
@@ -7863,6 +8728,91 @@
         "end_line": 2,
         "start_column": 0,
         "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:845962225b91639b050a5fc21492ff568cb5b7f165913a690230327782d649ef",
+      "file": "callscope.py",
+      "identity": "method:callscope.py#A.go",
+      "kind": "method",
+      "level": 4,
+      "name": "go",
+      "qualified_name": "A.go",
+      "span": {
+        "end_column": 16,
+        "end_line": 57,
+        "start_column": 4,
+        "start_line": 56
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:bee993fe090483fddfabd63ee7daac7615ceb57971e5672d25017a238ea4345b",
+      "file": "callscope.py",
+      "identity": "method:callscope.py#A.right_self",
+      "kind": "method",
+      "level": 4,
+      "name": "right_self",
+      "qualified_name": "A.right_self",
+      "span": {
+        "end_column": 39,
+        "end_line": 68,
+        "start_column": 4,
+        "start_line": 67
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:12995660c4b61e26f083d999cedca142caea35f5f685c290d03a19a48ee46bf0",
+      "file": "callscope.py",
+      "identity": "method:callscope.py#A.self_capture",
+      "kind": "method",
+      "level": 4,
+      "name": "self_capture",
+      "qualified_name": "A.self_capture",
+      "span": {
+        "end_column": 32,
+        "end_line": 65,
+        "start_column": 4,
+        "start_line": 62
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:9b6255de011c69b8298a9fa44d1b7573a67a3ebc61e2dd92469ef22fec5a4b56",
+      "file": "callscope.py",
+      "identity": "method:callscope.py#A.self_parameter",
+      "kind": "method",
+      "level": 4,
+      "name": "self_parameter",
+      "qualified_name": "A.self_parameter",
+      "span": {
+        "end_column": 46,
+        "end_line": 60,
+        "start_column": 4,
+        "start_line": 59
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:65a989ef54f73e37f6c4036c0f0560f7f80aaa87286a5bd48d0f42fb4ba4a660",
+      "file": "callscope.py",
+      "identity": "method:callscope.py#Two.go",
+      "kind": "method",
+      "level": 4,
+      "name": "go",
+      "qualified_name": "Two.go",
+      "span": {
+        "end_column": 16,
+        "end_line": 15,
+        "start_column": 4,
+        "start_line": 14
       },
       "type": "node"
     },

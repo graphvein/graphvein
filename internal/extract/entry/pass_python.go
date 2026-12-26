@@ -100,6 +100,8 @@ type pyPass struct {
 	// counts the programs started.
 	held []*pyFile
 	run  int
+	// loaded are the files some program ran (row EF-19).
+	loaded map[string]bool
 }
 
 // pyResidentBudget bounds the encoded bytes of the lazy payloads kept
@@ -123,7 +125,15 @@ func SetPythonResidentBudget(n int) (restore func()) {
 // (docs/contract/claims/entry-python.md).
 func passPython(in Input, b *Builder) error {
 	p := &pyPass{in: in, b: b, files: map[string]*pyFile{}, projects: map[string]*pyProject{}, locks: map[string]*pyLock{},
-		versions: map[string]pyVer{}, imported: map[string]bool{}}
+		versions: map[string]pyVer{}, imported: map[string]bool{}, loaded: map[string]bool{}}
+	found := &pyRegistrar{names: map[string]map[string]pyRegName{}, ownClass: map[string]string{}, external: func(file, module string) (bool, string) {
+		if in.PyModules == nil {
+			return true, ""
+		}
+		m := in.PyModules.Resolve(file, module)
+		return m.External, m.File
+	}}
+	defer func() { b.registrations = found.set(p.loaded) }()
 	paths := make([]string, 0, len(in.Python))
 	for file := range in.Python {
 		paths = append(paths, file)
@@ -163,6 +173,7 @@ func passPython(in Input, b *Builder) error {
 			}
 		}
 		gated = gated || e.Gate == facts.PyGateImport
+		found.read(file, e)
 		if lazy {
 			f.e = nil
 		}

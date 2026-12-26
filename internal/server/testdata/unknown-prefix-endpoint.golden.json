@@ -1,7 +1,22 @@
 {
   "api_version": 0,
+  "caller_assumptions": [
+    {
+      "id": "UP-V1",
+      "rule": "UP-V1",
+      "text": "The route is served below a prefix the code does not fix (configuration or an unproven hop); the call is taken to reach it because its path ends with the route's proven path below that prefix."
+    },
+    {
+      "id": "UP-V2",
+      "rule": "UP-V2",
+      "text": "The call's unknown base and the route's unknown prefix are the same value (for example both read from the same configuration)."
+    }
+  ],
   "callers": [
     {
+      "assumes": [
+        "UP-V1"
+      ],
       "edges": [
         {
           "confidence": 0.6,
@@ -77,6 +92,10 @@
       ]
     },
     {
+      "assumes": [
+        "UP-V1",
+        "UP-V2"
+      ],
       "edges": [
         {
           "confidence": 0.6,
@@ -256,6 +275,7 @@
           "hop": "mount:server/api.go#API%20r.Route%28base%29",
           "prefix": "unresolved",
           "prefix_reason": "route_prefix_unresolved",
+          "prefix_setting": "base",
           "resolution": "literal",
           "template": "/upb/orders/{id}"
         }
@@ -328,7 +348,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-70"
+      "version": "extractors-71"
     }
   },
   "model_tables": [],
@@ -355,13 +375,23 @@
   "scope": "all",
   "shape": {
     "body": {
+      "gaps": [
+        {
+          "cause": "unread_code",
+          "text": "Code Graphvein didn't read may use other body fields"
+        }
+      ],
       "items": [],
-      "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
       "state": "partial"
     },
     "cookie": {
+      "gaps": [
+        {
+          "cause": "unread_code",
+          "text": "Code Graphvein didn't read may use other cookies"
+        }
+      ],
       "items": [],
-      "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
       "state": "partial"
     },
     "follow": {
@@ -382,24 +412,48 @@
       "depth_limit": 6
     },
     "header": {
+      "gaps": [
+        {
+          "cause": "unread_code",
+          "text": "Code Graphvein didn't read may use other headers"
+        }
+      ],
       "items": [],
-      "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
       "state": "partial"
     },
     "models": [],
     "path": {
+      "gaps": [
+        {
+          "cause": "unread_code",
+          "text": "Code Graphvein didn't read may use other path parameters"
+        }
+      ],
       "items": [],
-      "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
       "state": "partial"
     },
     "query": {
+      "gaps": [
+        {
+          "cause": "unread_code",
+          "text": "Code Graphvein didn't read may use other query parameters"
+        }
+      ],
       "items": [],
-      "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
       "state": "partial"
     },
     "responses": {
+      "gaps": [
+        {
+          "cause": "error_handling",
+          "text": "Errors thrown by called functions and error handlers may add responses"
+        },
+        {
+          "cause": "unread_code",
+          "text": "Code Graphvein didn't read may use other responses"
+        }
+      ],
       "items": [],
-      "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
       "state": "partial"
     },
     "security": {
@@ -407,7 +461,7 @@
       "state": "not_read"
     },
     "security_schemes": [],
-    "version": 1
+    "version": 2
   },
   "shape_links": {
     "server/api.go:16": {

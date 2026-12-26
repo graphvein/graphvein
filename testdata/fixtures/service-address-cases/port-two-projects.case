@@ -1,0 +1,26 @@
+# The port is right in the project of `pay` only.
+none shop/server.js:3
+link pay/server.js:3 svc/user user:5002 is the address of user
+-- a/compose.yml --
+services:
+  shop: {build: ../shop}
+  user: {image: ex/user, expose: ["5001"]}
+-- b/compose.yml --
+services:
+  pay: {build: ../pay}
+  user: {image: ex/user, expose: ["5002"]}
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://user:5002/users");
+});
+-- pay/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://user:5002/users");
+});
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "compose:user", addresses: ["user:5002"]}

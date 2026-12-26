@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: orders, annotations: { note: "https://svc:{{P:k8s-annotation}}@h.example.net" } }
+spec:
+  selector: { matchLabels: { app: orders } }
+  template:
+    metadata: { labels: { app: orders } }
+    spec:
+      containers:
+        - name: orders
+          image: registry.example.net/orders:1
+          args: ["--token={{P:k8s-argument}}", "https://svc:{{P:k8s-argument-url}}@h.example.net"]
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: BILLING_URL, value: "http://svc:{{P:k8s-env-url}}@billing:8000" }
+            - { name: BILLING_HOOK, value: "https://hooks.example.net/in/{{S:k8s-short}}" }
+            - { name: BILLING_TOKEN, value: "{{P:k8s-env-token}}" }
+---
+apiVersion: v1
+kind: Secret
+metadata: { name: orders }
+stringData: { password: "{{P:k8s-secret}}" }

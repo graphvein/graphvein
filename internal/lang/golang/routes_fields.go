@@ -152,32 +152,43 @@ func (c *routeCapture) unkept(root *parse.Node, imports []facts.Import) map[stri
 	walk(root)
 	// Row RN-stores: the store-position uses no kept write holds, under
 	// "=.f".
-	for k, n := range fieldStores(root, func(n *parse.Node) bool { return c.keptSel[n] }) {
+	owned, unproven := readStores(root, func(n *parse.Node) bool { return c.keptSel[n] })
+	for k, n := range unproven {
 		out["="+k] += n
 	}
+	c.out.StoreOwners = owned
 	if len(out) == 0 {
 		return nil
 	}
 	return out
 }
 
-// fieldStores counts, per `.f` key, the uses of a field name in a position
-// that may change the field (row RN-stores, T126 review 2, V1): a selector
-// x.f as the target of an assignment, op-assignment, increment or
-// decrement, range clause or receive; the operand of `&` (&x.f: the field
-// may be written through the pointer); a keyed composite element f: v; and
-// a reflection lookup X.FieldByName("f") with a string literal. kept
-// reports the uses the route payload keeps as writes the link pass reads
-// (a one-to-one `x.f = v` whose target is kept, a kept keyed element);
-// nil keeps none (a file without route payload).
-func fieldStores(root *parse.Node, kept func(*parse.Node) bool) map[string]int {
-	out := map[string]int{}
+// storePositions visits the uses of a field name in a position that may
+// change the field (row RN-stores, T126 review 2, V1): a selector x.f as
+// the target of an assignment, op-assignment, increment or decrement,
+// range clause or receive (node: the selector); the operand of `&` (&x.f:
+// the field may be written through the pointer); a keyed composite element
+// f: v (node: the keyed element); and a reflection lookup
+// X.FieldByName("f") with a string literal (no node). Two forms name no
+// field and store into every field of their type (facts.GoWholeStore, T126
+// review 3): an assignment to *x (node: the dereference) and a composite
+// literal with a positional element (node: its body). kept reports the
+// uses the route payload keeps as writes the link pass reads (a one-to-one
+// `x.f = v` whose target is kept, a kept keyed element); nil keeps none (a
+// file without route payload).
+func storePositions(root *parse.Node, kept func(*parse.Node) bool, visit func(n *parse.Node, field string)) {
 	add := func(n *parse.Node) {
 		for n != nil && n.Kind == "parenthesized_expression" {
 			n = firstChild(n)
 		}
 		if n != nil && n.Kind == "selector_expression" {
-			out["."+facts.Text(n.Fields["field"])]++
+			visit(n, facts.Text(n.Fields["field"]))
+		}
+	}
+	// whole visits *x as a target: a store into every field of x's type.
+	whole := func(n *parse.Node) {
+		if n = dereference(n); n != nil {
+			visit(n, facts.GoWholeStore)
 		}
 	}
 	var walk func(n *parse.Node)
@@ -194,6 +205,9 @@ func fieldStores(root *parse.Node, kept func(*parse.Node) bool) map[string]int {
 					continue
 				}
 				add(x)
+				if isAssign(n) {
+					whole(x)
+				}
 			}
 		case "inc_statement", "dec_statement":
 			add(firstChild(n))
@@ -201,7 +215,12 @@ func fieldStores(root *parse.Node, kept func(*parse.Node) bool) map[string]int {
 			if left := n.Fields["left"]; left != nil {
 				for _, x := range kids(left) {
 					add(x)
+					whole(x)
 				}
+			}
+		case "literal_value":
+			if positional(n) {
+				visit(n, facts.GoWholeStore)
 			}
 		case "unary_expression":
 			if operator(n) == "&" {
@@ -213,14 +232,14 @@ func fieldStores(root *parse.Node, kept func(*parse.Node) bool) map[string]int {
 					k = firstChild(k)
 				}
 				if k != nil && (k.Kind == "identifier" || k.Kind == "field_identifier") {
-					out["."+k.Text]++
+					visit(n, k.Text)
 				}
 			}
 		case "call_expression":
 			if f := n.Fields["function"]; f != nil && f.Kind == "selector_expression" && facts.Text(f.Fields["field"]) == "FieldByName" {
 				if a := firstChild(n.Fields["arguments"]); a != nil && (a.Kind == "interpreted_string_literal" || a.Kind == "raw_string_literal") {
 					if v, err := strconv.Unquote(a.Text); err == nil {
-						out["."+v]++
+						visit(nil, v)
 					}
 				}
 			}
@@ -230,10 +249,28 @@ func fieldStores(root *parse.Node, kept func(*parse.Node) bool) map[string]int {
 		}
 	}
 	walk(root)
-	if len(out) == 0 {
-		return nil
+}
+
+// dereference is the node *x of a target in any parentheses; nil for any
+// other expression.
+func dereference(n *parse.Node) *parse.Node {
+	for n != nil && n.Kind == "parenthesized_expression" {
+		n = firstChild(n)
 	}
-	return out
+	if n != nil && n.Kind == "unary_expression" && operator(n) == "*" {
+		return n
+	}
+	return nil
+}
+
+// positional reports a composite literal body with a positional element.
+func positional(body *parse.Node) bool {
+	for _, el := range kids(body) {
+		if el.Kind != "keyed_element" && el.Kind != "comment" {
+			return true
+		}
+	}
+	return false
 }
 
 // guardedReturns lists the return statements of a file whose last value is

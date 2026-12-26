@@ -29,6 +29,7 @@ type middlewareRoute struct {
 	Mounted    any      `json:"mounted_middleware,omitempty"`
 	Unknown    any      `json:"mounted_middleware_unknown,omitempty"`
 	Errors     any      `json:"mounted_error_handlers,omitempty"`
+	Params     any      `json:"param_callbacks,omitempty"`
 	Layers     any      `json:"layers,omitempty"`
 	LayersUnk  any      `json:"layers_unknown,omitempty"`
 }
@@ -40,7 +41,7 @@ func middlewareRoutes(s store.Snapshot) []middlewareRoute {
 			continue
 		}
 		r := middlewareRoute{Identity: n.Identity, Paths: []string{}, Middleware: n.Attributes["middleware"], Declares: n.Attributes["middleware_declares"],
-			Mounted: n.Attributes["mounted_middleware"], Unknown: n.Attributes["mounted_middleware_unknown"], Errors: n.Attributes["mounted_error_handlers"],
+			Mounted: n.Attributes["mounted_middleware"], Unknown: n.Attributes["mounted_middleware_unknown"], Errors: n.Attributes["mounted_error_handlers"], Params: n.Attributes["param_callbacks"],
 			Layers: n.Attributes["layers"], LayersUnk: n.Attributes["layers_unknown"]}
 		paths, _ := n.Attributes["paths"].([]any)
 		for _, p := range paths {
@@ -91,7 +92,7 @@ func TestAuthExpressContract(t *testing.T) {
 		"DA-E1/first-argument", "DA-E1/order", "DA-E1/conditional", "DA-E1/spread", "DA-E1/chains", "DA-E1/unmounted",
 		"DA-E1/prefix-match", "DA-E2/passport", "DA-E2/express-jwt", "DA-E2/express-oauth2-jwt-bearer",
 		"DA-E2/express-openid-connect", "DA-E2/strategy-unknown", "DA-E2/option-unknown", "DAD/not-a-factory",
-		"DA-E3/call", "DA-E3/use", "DA-E1/earlier-route", "DA-E4/all", "DA-E5/error-handler"})
+		"DA-E3/call", "DA-E3/use", "DA-E1/earlier-route", "DA-E4/all", "DA-E5/error-handler", "DA-E1/chain", "DA-E6/param", "DA-E7/test"})
 }
 
 // TestExpressMiddlewareOracle compares the stored middleware of the

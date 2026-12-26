@@ -5,6 +5,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/gateway"
 	"github.com/graphvein/graphvein/internal/extract/outbound"
@@ -106,12 +107,20 @@ func (m *Model) ingressHop(p Placement, full string) Placement {
 	}
 	in := owners[i]
 	up, found := m.kubernetesTarget(in.namespace, res.Upstream.Service, res.Upstream.Port, "http", "", nil, nil, true)
+	backend := addressBase{by: Requester{From: config.ServiceKubernetes + in.namespace}, host: res.Upstream.Service, port: res.Upstream.Port, scheme: "http"}
+	if found {
+		up = m.orAddress(up, backend)
+	}
 	if !found || up.Status != StatusPlaced {
 		reason := "names no Service of namespace " + in.namespace
 		if found {
 			reason = up.Reason
 		}
-		return form("backend " + res.Upstream.Service + " not placed (" + reason + ")")
+		q := form("backend " + res.Upstream.Service + " not placed (" + reason + ")")
+		if found && up.Address != "" {
+			q.Address, q.AddressPath, q.AddressFrom = up.Address, full, up.AddressFrom
+		}
+		return q
 	}
 	text, ok := outbound.AssumptionText("SI-V9", map[string]string{"g": "Ingress " + ingressName(in), "path": full, "s": up.Service, "config": res.Config + " (" + res.Route + ")"})
 	c, band, ok2 := evidenceBand(outbound.RowGatewayIngress, "SI-V9")

@@ -721,17 +721,35 @@ a choice the window decides: the full sidebar from 1100 px, the rail
 below; there, expanding opens the sidebar over the content until
 navigation or Esc. Rail icons have their names (and tags) as tooltips.
 
+Where the routes belong to several services
+([ADR 0116](../adr/0116-services-of-routes.md)), the API list names the
+service of every row and a Service select filters the API list, the
+Explorer, Couldn't read and Changes together; the choice is kept for the
+browser tab and in the page's address (`service=`). The Architecture and
+Schema sections do not use it. The Explorer then shows one block per
+service, each with its own address, or the chosen service's document, and
+downloads one file per service. A folder whose service is not known is
+listed as a folder, and "Name this service" names it. In a repository with
+one service none of this appears.
+
 The Explorer section (`#/explorer`, T029, ADR 0081 "Explorer UI") is
 API documentation built from `GET /api/v0/openapi` only: operations grouped
 by router file or by the tag of the committed spec operation that
 documents them, collapsible, with method-coloured rows; an expanded
 operation shows the handler, path markers (settings default, set by you,
 conditional, may be shadowed, equivalent registrations, depth cap reached),
-parameters, request body, responses, security and auth as written, each
-item with a provenance chip (Fact, Read in handler, Intended, Returned,
-Mapped, with file:line) and each section with the state the document
-proves ("Not read by Graphvein", "None, proven" with its evidence,
-"Partial: more may exist" with the reason). A chip whose file:line has a
+parameters, request body, responses, security and the middleware before the
+handler, each item with a provenance chip (Fact, Read in handler, Intended,
+Returned, Mapped, Read in middleware, with file:line). The sections open
+and close, one by one or with "Expand all", and the browser keeps the
+choice: what the handler uses is open at first, what only middleware reads
+or answers is closed, and a closed header still shows its count and
+markers. Responses have one row per status. Sections without an item join
+into one line per state ("Query, headers, cookies: none used in the
+handler."; "not read by Graphvein" is never "none"). Under a list that may
+be incomplete, "Show reasons" gives one sentence per cause with its places.
+An assumption several responses rest on is said once above them, with a
+marker on each. A chip whose file:line has a
 link in the route's `shape_links` (the Explorer requests `GET
 /api/v0/api/endpoint` for the route of an operation when it is opened,
 once per route and editor; the document itself carries no editor link)
@@ -748,13 +766,12 @@ which edits `explorer.path_values` through `POST
 shows the document as YAML or JSON and downloads it. A header, query
 parameter or cookie a security scheme of the operation reads is shown in
 its section as "read by the security scheme (see Security)", and such a
-section never reads "None, proven" ("None besides the security scheme").
+section never reads "none".
 
 The API section's route detail shows the same sections for one route in
 its Overview tab, under "Request and response": the endpoint's `shape`
-(`GET /api/v0/api/endpoint`) with the Explorer's provenance chips and
-section states (each chip with its editor button from `shape_links`), the
-sections not read named in one "Not read by Graphvein" line, and "Open in Explorer" (`#/explorer?route=<route identity>`), which
+(`GET /api/v0/api/endpoint`) in the Explorer's sections (each chip with its
+editor button from `shape_links`), and "Open in Explorer" (`#/explorer?route=<route identity>`), which
 opens the operation the document writes for that route or says why there
 is none. In project mode both are the selected member's. When a model of
 the shape is also a database table (`model_tables`), the block notes "The
@@ -784,10 +801,13 @@ The Schema section (T018f R2) shows one card per source group in its set
 strip (migration sets and model groups), a dashed card for a source the
 index proves was read and that holds nothing, and one per `unread_tools`
 entry ("Alembic migrations found, not read yet"; every tool by its plain
-name, "GORM v1 models found, not read yet" for `gorm-v1`, T070); a "Rests on" line on the
+name, "GORM v1 models found, not read yet" for `gorm-v1`, T070; "Alembic
+migrations found, not read" with the reason of a set the schema pass
+refused); a "Rests on" line on the
 group (`rests_on`, a union: "Facts in <group> rest on") and on the table
 (an intersection), row chips where a record's claims rest on more than its
-table, and per-fact "why" popovers (contract row, assumption texts, the
+table (an Alembic record's inferred facts included, with the evidence of
+their assumptions, "checked on 47 claims"), and per-fact "why" popovers (contract row, assumption texts, the
 source line as an IDE link under the editor choice) that open on click or
 Enter, close on Escape and are placed with `position: fixed`. A group
 card shows the group's precision chip; beside a Precise model group's chip
@@ -824,9 +844,26 @@ source, tiers, evidence members with IDE links from
 `/architecture/component`); "Expand in place" lists a component's routes,
 calls, commands and tables by file (a filterable, scrolling list above 12
 rows, one bundled line into its header) and a row opens the code peek. The
-breadcrumb shows level tags L1-L4; a minimap shows above 12 cards; the
-Links tab lists every link with per-cell sources, the SDK stubs, the
-documents counts and the Not proven list (compose services mapped to no
+breadcrumb shows level tags L1-L4; a minimap shows above 12 cards.
+A map of more than 14 cards (T145) is drawn to be read whole: each card
+shows its name, its kind and one count, each line chip its protocol and
+count, and no text is drawn below 10 px except names; the full cards and the
+three cells return from zoom 0.92 on, and a selected line shows its cells
+under its chip. External systems stand in blocks, one per set of components
+that call them, with one line per component and block. Cards without a line
+stand together under "Not linked to other parts", "Linked to libraries
+only" or "Called by hidden parts only". The libraries band is closed to one
+line beside the legend ("Libraries · 23 · 1 used by a part · Show");
+opening it moves no card, and the browser remembers the choice. The page
+tries up to seven layouts and keeps the one whose names read largest; the
+browser remembers it per graph and canvas size. The minimap shows only
+while part of such a map is outside the canvas.
+The Links tab lists every link: where a cell's value comes from is in the
+tooltip of its state word (written out in the technical label style), and
+the Middleware column lists what runs before the routes ("requireJwtAuth
+and 5 more · Show"; declared logins first, then what runs before the most
+calls). It also has the SDK stubs, the
+documents counts and the Not proven list, closed at rest with its count (compose services mapped to no
 component in one collapsed "Deploy services not tied to a component (n)"
 item with each reason inside; a service whose database image AE2 ties to a
 database card, and same-name services of its directory that write no
@@ -923,13 +960,14 @@ and repository as text, "1 composed path, same as above" with that path's
 marks when the route's one composed path is the title (several paths keep
 their list), the precision chip with the facts it does not cover counted
 ("4 parts unverified", the facts in the tooltip), the fact badge and its
-source. An assumption that every caller carries with the identical text
-is said once above the callers table ("Both callers rest on one
-assumption. ..."); a reason that differs stays under each caller. Where
-the callers table is narrower than 600 px (the detail pane at 900 px,
-T078), each row stacks: the caller spans the row beside its open buttons
-and Status and Confidence sit under it on a second line; the column
-headings are then for screen readers only. Default scope is
+source. What the callers' links assume is said once above the callers list
+("Both callers rest on 7 assumptions · Show"). A caller row is two lines
+(T145): the caller's name, its status when it isn't simply linked ("1 of 2
+addresses linked") and its confidence; then the file and line and one icon
+per condition, wrapper, assumption, declared address, test or documentation
+example, each with its sentence in the tooltip and its words in the legend.
+"Details" opens the call's code and the reasons. The keyboard hints are the
+tooltip of the keyboard icon. Default scope is
 production; "Include tests" switches to `all`; the source-root filter sets
 `root` on every request. Only the exact status `linked` is shown as linked;
 statuses the UI does not know are shown raw under "Other". Callers are only
@@ -986,11 +1024,11 @@ latest run (`POST pins`), unpins, and starts a branch comparison
 switches when it has committed). The Changes section (`#/changes?group=
 &change=&q=&tests=1&sel=&tab=change|impact|raw&depth=&pane=`) shows the
 summary of both sides with its banners, the groups in the sidebar under
-"Changes" (`not_extracted` groups read "not extracted", never 0), one
+"Changes" (`not_extracted` groups read "not compared", never 0), one
 group's items and one item with its Change, Impact and Raw tabs. Item
-links to the editor are the head side's `after.ide` only; the change
-endpoints take no `editor=` parameter, so a browser editor choice is not
-applied there (the link says so). Below 600 px a group select replaces the
+links to the editor are the head side's `after.ide` only; the items
+endpoint takes no `editor=` parameter, so a browser editor choice is not
+applied there (the link says so). The impact endpoint takes it. Below 600 px a group select replaces the
 sidebar list and one pane shows at a time, with a back step.
 
 "Changed since" markers (T019b part 2) follow the chip's base: on the API
@@ -1023,9 +1061,14 @@ footer's count of endpoints no longer in the index honours "Include tests".
 With comparing off, or a base the server refuses, no view shows a marker.
 Branch comparisons read "main..feature", or "main..current index" without a
 head ref, in every state; the menu and the summary name the merge base
-commit. The impact panel shows each
-`assumes` id of an I8 step with its catalogue title and text; the title
-chip opens the Schema view's popover.
+commit. A row of the impact panel that leads straight to code using a table
+(an I8 step) has an icon for how the query was checked: one when Graphvein
+compared that form of query with what the library or PostgreSQL makes of it,
+another when it did not, or not in every variant. The tooltip, on hover and
+on keyboard focus, names the library, the form of the query and the contract
+rows. The step's `assumes` ids are in the row's assumption marker, with the
+catalogue's texts. When a column changed, one line above the groups says for
+how many places Graphvein doesn't know whether they use that column.
 
 Routes in the Changes section (T025) are named by their full composed
 path with router prefixes, as the API section shows them: a route item
@@ -1041,12 +1084,17 @@ fix (T033 row UP-29) shows that path with `…` for the prefix followed by
 "prefix unknown", the reason in its tooltip (from the item side's
 `unresolved_prefix_paths`, or an impact path's `prefix_unknown_paths`);
 never as a full path. An impact path through a `calls_route` link with
-assumptions lists them ("assumes UP-V1 · UP-V2", each text in its
-tooltip). The API section's routes list, endpoint header, Flow cards and
+assumptions has a marker with their whole text, on hover and on keyboard
+focus; one line above the groups says them for all paths ("4 of 5 paths rest
+on 1 assumption · Show"). The assumptions of table accesses are part of that
+line, and the entry points reached have a
+line of their own only when it says something else. The API section's routes list, endpoint header, Flow cards and
 the Architecture chain, links and inspector show such a path the same way;
 the endpoint header lists every unknown-prefix path with its reason and
-hop, and Flow edges, chain steps and link members list their link
-assumptions.
+hop. Callers, Flow, chain steps, link members and the callers of other
+repositories say their links' assumptions the same way: one closed line
+above the list, or the sentence itself when there is one short assumption,
+and a marker on each link.
 A route without a composed path shows its path as written in its
 file followed by the API section's words: "shadowed" (`shadowed_paths`
 or `route_shadowed`), "path withheld" (the side's `path_withheld` or the
@@ -1061,8 +1109,8 @@ raw kinds are not the default text (T025): contract and impact row ids
 keeps its stored fields), provenance reads "Fact · 1.0" or
 "Inferred · 0.9" (just "Fact" or "Inferred" where the answer has no
 confidence), and an assumption chip reads its catalogue title with the id
-in its tooltip. A confidence is a fixed rank per match rule, not a
-probability, and is printed as stored (1 as 1.0, 0.85 as 0.85). This
+in its tooltip. Higher numbers mean stronger evidence for a link.
+The number isn't a probability. It is printed as stored (1 as 1.0, 0.85 as 0.85). This
 is the plain label style, the default; the technical style shows the ids,
 tiers with confidence numbers and raw kinds instead ([Labels](#labels)).
 
@@ -1294,11 +1342,9 @@ component's entry comes from) and two T025b rows,
 the impact panel's Unknowns line (untraversed edge kinds: "exposes route"
 or `exposes_route`; a relation not extracted: "Architecture components:
 ..." or "Architecture components (I11): ...", the rule id in the tooltip),
-and T073's rows 69-73 (a list row's "0 linked" or `never_called`, the
+and T073's rows 69, 70, 72 and 73 (a list row's "0 linked" or `never_called`, the
 list legend's "path rests on an assumption · 266 of 273" or `path_assumed
-· 266 of 273`, the shared
-assumption's lead "Both callers rest on one assumption." or `path_assumed
-on 2 callers:`, the route header's "4 parts unverified" or the facts
+· 266 of 273`, the route header's "4 parts unverified" or the facts
 listed, the legend strip's "+ 5 kinds with no line here" or `+5 at 0`);
 a test checks that every row has both variants. A route's full path (row
 9) and an edge form without a checked word (row 4) read the same in both.
@@ -1418,8 +1464,8 @@ the response's stored edges are drawn, each in its tier from its stored
 fields: fact 1.0 thick (labelled "Fact · 1.0"), exact 0.9/0.7 solid
 (labelled "Exact path match · 0.9" or "· 0.7"; the legend chip shows
 0.9, its tooltip the 0.7 rank), suffix 0.6 thin and muted
-(labelled "Path suffix match · 0.6"; the legend says once that the number
-is a fixed rank per match rule, not a probability),
+(labelled "Path suffix match · 0.6"; the legend says once "Higher
+numbers mean stronger evidence for a link. The number isn't a probability."),
 in-code calls plain, a conditional call's targets labelled
 "1 of K" with the other target as a muted dashed box; the stored `contains`
 step from an owner to its enclosing function is a thin grey "defined in"
@@ -1862,6 +1908,22 @@ Common parameters:
   `scope=with_documentation`; absent when there is none), a route row's
   `documentation_caller_count` (absent when 0) and an endpoint's
   `documentation_callers` (`count`, `how`; absent when there is none).
+- Routes without a linked caller (ADR 0114, rows UC-* of
+  [uncalled routes](../contract/claims/uncalled-routes.md)), in scope
+  `production`, `with_documentation` and `all`: a row and an endpoint
+  carry `uncalled`, absent when the route has a caller, a project caller or
+  a project possible caller. On a row it is `verdict` and
+  `possible_caller_count` (absent when 0). The http transport's `uncalled`
+  sums them up: `verdicts` (`verdict`, `count`, `text`), `unread_clients`
+  (`client`, `label`, `sites`, `file_count`, `files`) `unknown_address_count` with `helper_count`, the request helpers among
+  them. On an endpoint it is the whole result: `verdict`, `text`,
+  `possible_caller_count`, `possible_callers` (at most 20: `file`, `line`,
+  `client`, `method`, `path`, `reason`, `text`), `unread_clients`,
+  `unknown_address_count`, `helper_count` and `unknown_address_calls` (at
+  most 10, helpers first). Nothing in it is a caller, and no verdict says
+  that nothing calls the route. The evidence is the repository's whatever
+  `root` is; a route whose linked callers are all in other roots has the
+  verdict `linked_in_another_root`.
 - `root` (optional): an exact source root (below; `.` allowed). Calls of
   other roots are left out of every count, caller and list. An unknown root
   gives empty results, not an error.
@@ -1900,6 +1962,12 @@ of a family not yet merged gets the records read with `languages_not_read`, `lan
 the transport, e.g. `["go", "typescript"]`, so a view can say "none in
 Go" instead of "none") and `partial`, a sentence saying the list may be
 incomplete for that code.
+
+A CLI or MCP transport whose code registers commands or tools that no
+stored record holds (row EF-129) has `registrations_not_read`: `text`
+("Found, but not read: 59 commands registered with click in
+llm/cli.py"), `count`, `file_count` and `files` (at most 20). Its list is
+then never "none".
 
 **Tiers** (rows EF-31..EF-34). A CLI command or MCP tool is a **fact**
 (it holds by the audited forms alone) or **inferred** (it holds only under
@@ -2088,7 +2156,10 @@ have no tiers).
   diagnostic at the route's span, couldn't-read row CR-44; replaces
   `unmounted`; ADR 0089 Revision 5), `path_assumed` (a full path rests on an assumption stored on
   its entry: GR-V5, or RO-V1 "a mount at an unknown prefix may answer
-  first", RO-V2 "a mounted app's catch-all may answer first"; the
+  first", RO-V2 "a mounted app's catch-all may answer first", RO-V3
+  "this route is added before the mount at `/`, which would otherwise take
+  its path", RO-V4 "the app runs without the mount at `/`, which is made only
+  under a condition and would take this path"; the
   endpoint view names it beside the path), `conditional`,
   `test_paths`, `handler_inline`, `handler_unresolved` (no handler and not
   inline); tauri `cfg_gated`, `test_only`, `unreachable`, `unproven_registry`,
@@ -2194,15 +2265,32 @@ re-index removed it.
   ten candidates), so the endpoint may be an unlisted candidate.
 - `shape` (HTTP routes; absent when none is stored: every section not read)
   is the route's request/response shape as stored in its `shape` attribute,
-  decoded and checked against rows SM-1..SM-29 of the
+  decoded and checked against rows SM-1..SM-35 of the
   [route shape claims](../contract/claims/route-shape.md): seven sections
-  with a state (`not_read`, `provably_none`, `partial`, `complete`) and
+  with a state (`not_read`, `provably_none`, `none_found`, `partial`,
+  `complete`; `none_found`: the handler was read to its end and uses
+  nothing here, and `reason` says whether the middleware before it was read
+  too) and
   items with provenance, `security_schemes`, `models`, and `follow`
   (`depth_limit`, the call-following limit of the run, and the followed
   `chains` with their stop reasons, `depth_cap` among them). A stored shape
   that is invalid is not served: `shape_error` says why and `shape` is
-  absent. The raw attribute stays in `endpoint.attributes`. The route
+  absent. `gaps` say why a section may be incomplete, one entry per cause
+  (`cause`, `text`, `names`, `places`), for every framework (SM-32);
+  `reason` is then only a sentence of the section's own. `assumptions` state
+  once what items rest on that Graphvein couldn't check (`id`, `rule`,
+  `text`, `middleware`); an item names them in `provenance.assumes`
+  (SM-33). `provenance.also` lists the other places that send the same
+  response (SM-34). The raw attribute stays in `endpoint.attributes`. The route
   detail's "Request and response" block in the Web UI shows it.
+- `before_handler` (HTTP routes; absent when none is registered): the
+  middleware before the handler as the code registers it (SM-35). `runs` in
+  the order it runs, each `{file, line, function}`; `may_run` what runs for
+  some requests or registrations only, with `cause` and `text`.
+- `caller_assumptions` (HTTP routes) states once each assumption the
+  callers' links rest on: `id`, `rule` (the claim row, or `origin`), `text`,
+  `short` (for a list that shows the places beside it) and `places`. A
+  caller names them in `assumes`.
 - `shape_links` (HTTP routes, additive; T029) maps each `"file:line"` a
   shape chip shows to its editor link, an object of the same form as a
   presented node's `ide` (`link`, `line`, `column`, `exact`, `line_only`,
@@ -2210,8 +2298,11 @@ re-index removed it.
   `ide` status and `editor=`. The positions are the route's registration
   (its file and start line), the first chain step of each stored
   `security_dependencies` entry, and every provenance of the stored
-  `shape` (items, section evidence, `security_schemes`, `models`); chain
-  steps are not chips and have none. The field is absent when there is no
+  `shape` (items, section evidence, `security_schemes`, `models`), and where
+  the middleware of a `read_in_middleware` item is registered (its first
+  chain step), the other places that send a response, the places of the
+  gaps, the middleware of `before_handler`, and the `places` of
+  `caller_assumptions`; other chain steps are not chips and have none. The field is absent when there is no
   link, such as when editor links are unavailable. The Web UI's chips open
   only these links and show no editor button for a position without one.
 - `model_tables` (HTTP routes with a valid stored shape, additive; T029)
@@ -2348,6 +2439,10 @@ is its smallest):
   unknown-prefix tier, or a Next.js route whose `basePath` is not read),
   read from the call. An edge to a node that is not
   stored is left out and counted in `skipped_edges`.
+- `place_links` (additive; absent when there is none) maps each `"file:line"`
+  of these assumptions' `places` to its editor link, of the same form as
+  `/endpoint`'s `shape_links`. The architecture answers and the change impact
+  have the same field, with the `ide` status that built it.
 - `candidates`: one entry per near miss, a recorded candidate and not an
   edge; never mixed into `edges`.
 - Tables (T026 AG-C3, ADR 0045 revision): `reads_table` and
@@ -2396,7 +2491,8 @@ call whose status is exactly `linked` has none, except `origin_assumed`
 (below), one per stored origin assumption, `prefix_assumed` (below),
 one per assumption of an unknown-prefix link, and `path_assumed` (below),
 one per path assumption of the matched route path entry, and `wrapper_assumed` (below)
-for a call through a user-declared wrapper. A status this version does
+for a call through a user-declared wrapper, and `service_assumed` (below)
+for a call linked by what graphvein.yaml says about a service. A status this version does
 not document for the transport (including `""` and case variants) gets the
 single reason `status_unknown`: "Status "<raw>" is not known to this
 Graphvein version".
@@ -2407,21 +2503,25 @@ client_call, in this order:
 |---|---|---|---|
 | `origin_assumed` | status `linked` with `origin_assumptions` (a 0.7 link whose origin nothing proves, row LF-1 of docs/extract/clients.md) | Assumption: `<stored text>` ("origin https://api.example.com assumed to be this repository's server") | null |
 | `prefix_assumed` | status `linked`, or a stored link on a call of another status (after `alternative_linked`), with `UP-V1` or `UP-V2` in the call's `assumes` (a link of the unknown-prefix tier, rows UP-19, UP-V1, UP-V2 of docs/extract/clients.md) | Assumption: `<the assumption's text>` ("The route is served below a prefix the code does not fix ...") | the assumption id |
-| `path_assumed` | as `prefix_assumed`, with `GR-V5`, `RO-V1` or `RO-V2` in the call's `assumes` (the route path entry the link matched rests on that path assumption, docs/extract/routes.md), after the `prefix_assumed` reasons | Assumption: `<the assumption's text>` ("a mounted app's catch-all may answer first: ...") | the assumption id |
+| `path_assumed` | as `prefix_assumed`, with `GR-V5` or `RO-V1` to `RO-V4` in the call's `assumes` (the route path entry the link matched rests on that path assumption, docs/extract/routes.md), after the `prefix_assumed` reasons | Assumption: `<the assumption's text>` ("a mounted app's catch-all may answer first: ...") | the assumption id |
 | `wrapper_inner` | status `wrapper` | Inner request of a wrapper; the wrapper's call sites are listed as calls | null |
 | `generated_output` | status `generated` (committed bundler output, ADR 0085) | Committed bundler output; its calls are not linked (clients.link_generated_output in graphvein.yaml links them) | `generated_output` (the marker row, `GB-1` ...) |
+| `external_host` | status `external` | The call goes to a host outside this repository: there is no endpoint here to link it to | the host, else null |
+| `service_not_known` | status `unplaced` | The service the call goes to is not known: `<the reason in words>` ("the base is not read"); without a stored reason, the first part alone | the stored `unplaced_reason`, else null |
 | `no_matching_route` | a path entry is `unmatched` | No route with a known full path matches this method and path | `<method> <template>` |
 | `ambiguous` | a path entry is `ambiguous` | `<n>` routes match equally (`At least <n> ...` when no count is stored and ten are listed) | template |
+| `page_call_unplaced` | an AngularJS call has an `unplaced_reason` | The service this page call reaches is not proven: the reason in words | `page_note`, else the gateway form not read |
 | `test_only_target` | a path entry is `test_only` | Only test-scope routes match | template |
 | `url_unevaluated` | every template is null | URL is not evaluated statically | `url_expression` |
 | `some_alternatives_unevaluated` | some, not all, templates null | Some URL alternatives are not evaluated | `url_expression` |
 | `method_unknown` | `method` null | Method is not known statically | `method_expression` |
-| `base_unresolved` | `base` `unresolved` with a non-empty `base_expression` | Base URL is not resolved | `base_expression` |
+| `base_unresolved` | status other than `external`, `base` `unresolved` with a non-empty `base_expression` | Base URL is not resolved | `base_expression` |
 | `generated_unproven` | `library` `orval`, a `generated` entry with null template | Generated client; its transport is not proven | `operation` |
 | `alternative_linked` | the call has stored call edges | A stored link exists although the status is "<raw>" | null |
 | `status` | none of the above | Status is "<raw>" | raw status |
 | `wrapper_assumed` | the call has a `declared_wrapper` (a call through a function `graphvein.yaml` declares an HTTP client wrapper, ADR 0097, row UD-L1 of docs/extract/clients.md), whatever its status, after every other reason (on a `linked` call, after `path_assumed`) | Assumption: graphvein.yaml declares `<function>` (`<module>`) an HTTP client wrapper (clients.wrappers): the source does not prove it sends this request | `user_declared_wrapper` |
 | `versioned_docs_assumed` | the call has a `versioned_docs` attribute (a call in a Docusaurus versioned docs copy, T096 D, row VD-L1 of docs/extract/clients.md) and a stored link (status `linked`, or another status after `alternative_linked`), after every other reason | Assumption: this call is in the documentation copy `<folder>` for version `<version>` (Docusaurus versioned docs): it is matched against today's routes, which that version's server may not have had | `versioned_docs` |
+| `service_assumed` | the call has a stored link and its `service_identity` names `user_declared_service_address` or `user_declared_service_folder` (rows SI-D5 and SI-D3 of docs/contract/claims/outbound-http.md), after every other reason | Assumption: `<host:port>` is the address of `<service>`, as you declared in graphvein.yaml, or: Assumption: the code in `<folder>`/ runs as the service `<service>`, as you declared in graphvein.yaml | the assumption's id |
 
 ipc_call, in this order:
 
@@ -2831,10 +2931,14 @@ extractors-30 has no provenance attributes: `claims`, `opaque_sites` and
   (`{"production": n, "test": m}` by the tables' stored `scope`, so a
   client that hides test tables can say how many), `rests_on` (the union
   of the assumptions behind every claim, reason and opaque site of the
-  group, or of a model group's stored `assumptions`; sorted). Every table:
+  group, or of the stored `assumptions` of a model group's or an Alembic
+  set's tables, with those its inferred records name; sorted). An Alembic
+  group has `set_assumptions` (`[{id, text}]`; one of the inferred tier also
+  `evidence`, `adjudicated` and `evidence_label`, which its text ends with).
+  Every table:
   `rests_on` (the intersection over the rows of every claim of its columns
-  and indexes, or a model table's stored `assumptions`: every fact rests
-  on these; null when a record has no claims or the table states no
+  and indexes, or a model or Alembic table's stored `assumptions`: every
+  fact rests on these; null when a record has no claims or the table states no
   fact), `overlaps` (`[{table, set, source, columns_only_here,
   columns_only_there}]`: the tables of the other source with the same
   name, L5's rule, on both tables; the column lists only when the
@@ -2937,6 +3041,11 @@ extractors-30 has no provenance attributes: `claims`, `opaque_sites` and
   `dialects` beside `dialect` (omitted otherwise) and serves a
   per-dialect claim with its `dialect`, one per dialect, with `link` as
   any model claim.
+- Alembic records (ADR 0111) carry `tier: "inferred"`, `assumes`, `evidence`
+  and `adjudicated` when the whole record rests on an assumption of the
+  inferred tier, and `inferred_facts` (`{<fact>: {assumes, evidence,
+  adjudicated}}`) for single facts of a proven one; their edges have
+  `provenance: "inferred"` and the confidence of the evidence band.
 - `/table?id=` answers model tables too (`history: []`, `indexes: []`,
   model attributes verbatim). Each column and index carries `claims` (the
   stored list, each with `migration_ref` and `link`, the IDE link to the
@@ -2953,7 +3062,10 @@ extractors-30 has no provenance attributes: `claims`, `opaque_sites` and
   (`[{id, source, title, text, folded_into}]`: E1-E6 and E8, E7 folded
   into E8, V1, V2, V4, V6, V7, V3 folded into V7; titles and first
   sentences of `docs/extract/schema.md` and `docs/lang/python-models.md`;
-  the registered ORM tools' ids; and, with source `table_access`, the
+  the Alembic contract's AL- ids and rows
+  (`docs/extract/schema-alembic.md`; source `migrations`; an assumption of
+  the inferred tier ends with what it was checked on); the registered ORM
+  tools' ids; and, with source `table_access`, the
   code-to-table assumptions TA-V1, TA-V2, TA-V3a to TA-V3c and TA-V4 that
   `reads_table`/`writes_table` entries name in `assumes`, with the texts of
   `docs/extract/table-access.md` and short titles; no rows for that source)
@@ -2976,7 +3088,8 @@ extractors-30 has no provenance attributes: `claims`, `opaque_sites` and
   directory `D` with `D/env.py` and `D/script.py.mako` or a
   `D/versions/*.py` file gives `{"tool": "alembic", "path": D, "marker":
   <nearest alembic.ini in D or an ancestor, or null>, "files": <D/versions/*.py
-  without __init__.py>}`; an `alembic.ini` that marks no directory gives
+  without __init__.py>}`, and `"reason"` when the schema pass refused the
+  set (its `schema_alembic_unread` diagnostic); an `alembic.ini` that marks no directory gives
   `path` and `files` null. Prisma Migrate rule (T018g1 review): a
   directory `D/migrations` beside a Prisma schema (`D` holds a `.prisma`
   file) with `D/migrations/migration_lock.toml` or a
@@ -3172,6 +3285,14 @@ and clean). Groups are always listed, in the order `routes`,
 }
 ```
 
+Where the routes are split by service (ADR 0116), `services` counts the
+changes with a side in each service's or folder's files (a move between two
+counts for both) and `without_file` the changes without a file. `service=`
+(also on `items`) keeps one service's changes and the ones without a file:
+`total` and the groups' item counts are then its own, `total_all` is the
+whole comparison's, and `moves`, `other_changes` and `context` stay the
+whole comparison's.
+
 #### GET /api/v0/changes/items?base=&group=&change=&cause=&kind=&q=&tests=&raw=&cursor=&limit=
 
 Items in a stable order (group, change, identity); `limit` 1 to 500
@@ -3317,7 +3438,12 @@ each `{path, above, template, trailing_slash, scope, reason, hop}` with
 `link_assumptions` (absent when there is none): the assumptions its link
 rests on, read from the client call, each `{id, text}`: `origin` (an origin
 nothing proves to be the server, LF-1) or `UP-V1`, `UP-V2` (the
-unknown-prefix tier, or a Next.js route whose `basePath` is not read).
+unknown-prefix tier, or a Next.js route whose `basePath` is not read), among
+others. A text that rests on more than three places names three and "N
+more"; `places` then lists them all. `place_links` with `ide` (both absent
+when no place has a link) are their editor links, as in the flow answer, for
+the optional `editor`; a place read from the base, or from another member of
+the project, has none.
 `wording`
 is the last edge's I-table wording ("calls this route", "documents this
 route", "references this column", "alters this table", "renders this", ...),
@@ -3520,13 +3646,23 @@ family. The response:
   whose route has no full path has `prefix_path`, the `…` form of the
   routes list (T033 row UP-33), and an HTTP member whose link rests on
   assumptions has `assumptions`, each `{id, text}` as on a change impact
-  step's `link_assumptions`), `origins[]` (AT3: https
+  step's `link_assumptions`; the answer's `place_links` and `ide`, for the
+  optional `editor`, are the editor links of their places, as in the flow
+  answer), `origins[]` (AT3: https
   origins of client calls and spec servers, labelled documented, never the
   link's TLS) and `cells` (`protocol`, `auth`, `tls`). A cell has `value`,
   `state` (`proven`, `as_written`, `documented`, `as_configured`,
   `not_applicable`, `unknown`, `mixed`), `source` (the label the UI shows: `proven: ...`,
   `as written`, `documented`, `unknown: <reason>`), `rows[]` and, when
-  members differ, `counts` per value. `state` is `proven` exactly when the
+  members differ, `counts` per value. The `auth` cell of an HTTP link also has
+  `middleware` (T145): `items[]` (`name`, `at` the mount path unless it is
+  `/`, `login` true only when the code declares a security scheme or a
+  closed-list login library, `calls` it runs before, `times` when one route
+  lists it more than once; logins first, then by `calls`), `calls` in all,
+  `none` and `unknown` (calls whose route lists nothing, or stores
+  nothing), `unread` (distinct places not read), `earlier` (route layers
+  that may run first) and `documented` (schemes the OpenAPI file or the
+  generated client names). `state` is `proven` exactly when the
   source is proven. Auth today: Express route middleware as written (AA1),
   OpenAPI `security` as documented (AA2), FastAPI security dependencies
   "declares <class> (<scheme name>)" with ", optional (auto_error=False)"
@@ -3616,7 +3752,9 @@ family. The response:
   `external_indexer`, `version_unreadable` or `before_pass` and the list is
   empty, which never means "none declared". Each item: `framework`, `area`
   (`http_routes`, `rpc`, `orm`), `packages`, `manifests` (paths) and
-  `manifest_count`; under `scope=production` a manifest the test rules
+  `manifest_count`; an item for servlets or JSP pages, which the code shows,
+  has `evidence: "code"`, `files` (the first 20), `file_count` and `folders`
+  instead of manifests (row FN-S9); under `scope=production` a manifest the test rules
   classify is left out. Counts only: no item says the framework is used,
   and nothing else in the answer comes from it.
 
@@ -3713,7 +3851,8 @@ composed path, trailing slash restored), when it has one, else
 the prefix (T033 row UP-33), when it has one; `path` stays the pattern as
 written. A CH3 (`calls_route`) edge has `assumptions` when its link rests
 on any (absent otherwise), each `{id, text}`: `origin` (LF-1) or `UP-V1`,
-`UP-V2`, read from the client call.
+`UP-V2`, read from the client call; `place_links` and `ide`, for the optional
+`editor`, are the editor links of their places, as in the flow answer.
 
 `steps[0]` holds the start. Each member names the row of the edge that
 first reached it, its path `tier` (the weakest edge on that first path,
@@ -3994,6 +4133,10 @@ model at all, for any repository, is listed in
 [known gaps](../known-gaps.md). `scope` is `production`
 (default), `test` or `all`; `limit` bounds every list (1..2000, default
 200; counts are never capped); `editor` as above.
+`service=` keeps the items in one service's files (a key of
+[`GET /api/v0/services`](#get-apiv0services), or `folder:*`; per member in
+project mode), and records without a file; a key no service and no folder
+of a stored file has is 400 `unknown_service`.
 The page also shows a "Schema: model sources found, not read" part when
 the shell's `/api/v0/schema/summary` answer has `refused_sources` (T070):
 one item per refusal, the tool, the file and the stored message. It is
@@ -4018,7 +4161,7 @@ them in the project scope, the selected one otherwise (T078).
             "files_without_facts": 3, "unresolved_calls_external": 30,
             "unresolved_calls_unknown": 8, "files_counted": 17,
             "files_not_counted": 0, "route_failures": 0, "mounts_unresolved": 0,
-            "routes_withheld": 0, "registrations_not_stored": 0, "files_records_dropped": 0, "files_structure_outside_contract": 0},
+            "routes_withheld": 0, "registrations_not_stored": 0, "files_records_dropped": 0, "files_structure_outside_contract": 0, "files_registrations_not_read": 0},
  "route_paths": {"document": {"available": true, "reason": null},
                  "unplaced": {"total": 1, "truncated": false, "items": [...]},
                  "mounts": {...}, "dynamic": {...}, "router_forms": {...},
@@ -4031,7 +4174,7 @@ them in the project scope, the selected one otherwise (T078).
  "depth_caps": {"routes": {...}},
  "files": {"scope_applied": true, "not_read": {...}, "syntax_errors": {...},
            "scanner_gaps": {...}, "records_dropped": {...},
-           "structure_outside_contract": {...},
+           "structure_outside_contract": {...}, "registrations_not_read": {...},
            "without_facts": {"available": true, "reason": null,
                              "by_extension": [{"extension": ".vue", "count": 236}],
                              "by_category": [{"category": "code_with_reader", "count": 0},
@@ -4080,7 +4223,9 @@ them in the project scope, the selected one otherwise (T078).
   `registrations_not_stored`: stored `route_registration_unread` diagnostics
   (row CR-46), a route registration the linker found but stores no route
   for, with its reason in the expression (a FastAPI or Starlette
-  websocket route; a FastAPI registration whose receiver no row reads),
+  websocket route; a FastAPI registration whose receiver no row reads; a
+  Spring MVC mapping on an interface, on an abstract class, inherited, in a
+  composed annotation or on a page method, rows SM-R1 to SM-R5),
   and the line from the same message form as `dynamic`.
   A route with no path of any kind is otherwise labelled "(shadowed)"
   when its `shadowed_paths` are stored, else "(path not known)", in
@@ -4090,7 +4235,9 @@ them in the project scope, the selected one otherwise (T078).
   `path_as_sent`: calls whose path is sent as written with `//` or a dot
   segment (reason `path_double_slash` or `path_dot_segment`, with the
   `path`), so the server's handling decides the route and none is linked
-  (count `calls_path_as_sent`, claim row CR-45).
+  (count `calls_path_as_sent`, claim row CR-45). `missed_route` is the
+  route the extra slash keeps the call from reaching (`id`, `label`,
+  `framework`), or null when that is not established.
 - `shapes`: HTTP routes in scope with no stored shape (every section not
   read), with a stored shape that does not decode (`shape_invalid`), and
   per section the routes whose shape has it `not_read`; `depth_caps`:
@@ -4109,7 +4256,10 @@ them in the project scope, the selected one otherwise (T078).
   empty for a run-level record), `structure_outside_contract`
   (`ts_structure_unread`, one per file, message verbatim: TypeScript or
   JavaScript declarations or imports outside the structural claim
-  contract, which claim nothing) and `without_facts`: in a built-in run, files whose language has
+  contract, which claim nothing), `registrations_not_read`
+  (`entry_registrations_unread`, one per file and library, message
+  verbatim: commands or MCP tools a file registers and no stored record
+  holds) and `without_facts`: in a built-in run, files whose language has
   no built-in reader and from which no fact is stored (no node other than
   the file node, no edge evidence), grouped by extension. They are "no
   fact stored from this file", never "unread": Dockerfiles, `go.mod` and
@@ -4161,6 +4311,104 @@ try-it environments (project ones for the member first). The Explorer section
   lists them: `{"api_version": 0, "project": "users", "members":
   [{"repository": "backend", "document": "/api/v0/openapi?repository=backend",
   "checkout": true}]}`.
+
+- `service=<key>` answers the document of one service, `bundle=zip` a
+  `.zip` with one document per service and nothing else (rows OG-53..OG-55,
+  [one document per service](openapi.md#one-document-per-service)), with
+  `service=folder:*` only of the folders whose service is not known.
+  `bundle=json` answers the same documents at once: `{"api_version",
+  "repository", "documents": [{"service", "document"}]}` (row OG-56). A key
+  no production route belongs to, and either parameter in a repository
+  whose routes are not split by service, is 400 `unknown_service`;
+  `service=folder:*` without `bundle` is 400 when there are several such
+  folders, and so is an empty `service=`, here and everywhere.
+
+### GET /api/v0/services
+
+The services the production routes belong to (ADR 0116, rows RS-1..RS-20
+of [route services](../contract/claims/route-services.md)):
+
+```json
+{"api_version": 0, "repository": "shop", "index": {...}, "several": true,
+ "services": [
+   {"key": "cart", "id": "compose:cart@cart", "label": "cart", "name": "cart", "known": true, "folder": "cart",
+    "rule": "context", "file": "compose.yaml", "line": 2, "service": "compose:cart",
+    "routes": 8, "operations": 8},
+   {"key": "folder:legacy", "id": "folder:legacy@legacy,legacy/admin", "label": "legacy/", "known": false, "folder": "legacy", "routes": 4, "operations": 2}],
+ "without_routes": [{"key": "web", "label": "web", ...}]}
+```
+
+`several` is false, and both lists are empty, while fewer than two known
+services own a route: then no view names or filters services. `key` is what
+`service=` takes everywhere (`name@folder` for each service of a name
+several have) and `id` the identity an address in `base_urls` belongs to; `folder:<folder>` is an application folder
+whose service is not known, and `folder:*` every one of them. `rule` is
+`context` (the Compose build folder), `dockerfile` (services sharing a
+build context, told apart by their Dockerfiles: `assumption` states
+SI-V7) or `declared` (named in `graphvein.yaml`; `declared` lists the
+entries, and `conflict` the other names Compose gives the folder, when
+neither is picked). `operations` (only with `operations=true`) counts the
+operations of the service's own document. `without_routes` are the other
+known services: Couldn't read and Changes can be filtered by them.
+
+`GET /api/v0/api/endpoints` has the same list as `services` for its listed
+routes, and each row the key of its `service`;
+`GET /api/v0/api/endpoint` has the owner as `service`. All three are absent
+while the routes are not split; `api/endpoint` then has the owner as
+`nameable_service` when the production routes lie in two or more application
+folders, so that its service can be named there.
+
+### GET and POST /api/v0/services/name
+
+"Name this service" for a folder whose service is not known.
+`GET ?folder=<folder>` answers the names offered, none chosen: `presets`
+(`value`, `label`, `file`, `line`: the Compose names of the folder, the
+Compose and Kubernetes services without a known folder, the name in the
+folder's manifest, the folder's own name; a Compose service whose image is
+a database, a cache, a broker or another store is left out), `choices` (the other
+folders that can be named: the root, the folder above and the ones below
+that hold routes, each with its count), `routes`, the present `owner`
+and the folder's entry (`current`). `POST {"folder", "service"}` or
+`{"folder", "action": "remove"}` previews an entry of
+[`services.folders`](../config.md#services): `moves` (the routes whose
+service changes), `from`, `to` and `kept` (the routes a deeper folder's
+service keeps), `notices`, `refused`, and the edit (`base_hash`, `text`,
+`diff`). It writes nothing: the edit is saved with
+[`POST /api/v0/config`](#get-and-post-apiv0config), previewed and applied
+like every other. The name is used at once, without an index run.
+
+An entry can also list the `addresses` at which other code reaches the
+service (ADR 0121, rows RS-18 to RS-20): the next index run then links calls
+to them. `GET` answers:
+
+- `addresses`: the addresses calls go to that no known service has, each
+  with its `calls` (`name`, `file`, `line`), best match for the folder first,
+  and those the entry has (`listed`);
+- in each preset, `addresses`: those a Compose or Kubernetes file states for
+  the service, with that `file` and `line`;
+- `answered`: bases with an answer in "Help Graphvein read more" (`base`,
+  `address`, `calls`): these calls keep that answer;
+- `links`: what the next index run does with the file as it is.
+
+`POST` takes `addresses` with `folder` and `service`; without it the entry
+keeps those it has. The answer's `links` lists the calls that get a link
+(`added`), lose it (`removed`), go to an address of the service without a
+matching route there (`unlinked`), keep another answer (`answered`) and go to
+an address on `localhost` that is not the service where they run (`left_out`:
+`address`, `calls`, and the `reason`, `container` or `own_port`), with the
+`confidence` of the new links; null when nothing of this applies. A call that
+reaches one route in several ways counts once.
+
+### POST /api/v0/services/name/address
+
+Checks one typed address: `{"folder", "service", "address"}` (`service` may
+be empty). The answer has the `address` kept (`host:port`), `refused` with
+the reason when it can't stand for the service, a `note` naming the parts
+left out (a user name, a password, a path, a query, a fragment) without
+their content, that `localhost` covers a typed `127.0.0.1`, or that a public
+host is only the value of a variable, and the `calls` that go to it. Nothing typed besides the host
+and the port is stored, logged or sent back. No request is sent to the
+address, here or by "try it" (row TI-61).
 
 ### GET and POST /api/v0/explorer/path-values
 
@@ -4502,7 +4750,10 @@ endpoints.
   only, 0 to 50, default 8; anything else is 400.
 
 The request never carries a path. The only file read is the node's stored
-`file`, and only when that is a valid contract path and a stored file.
+`file`, and only when that is a valid contract path and a stored file. The
+characters of a password or token Graphvein recognises are shown as `*`, one
+for each, so every column stays right; in a configuration file that is the
+whole value of a secret name, and every line of a private key (ADR 0122).
 
 For `id=route:backend.ts#GET%20%2Ft015b-requests` and `context=1` on the
 `testdata/fixtures/env-wrappers` fixture:
@@ -5069,6 +5320,15 @@ checkout. `config_error` (project mode) says why a member's own
 `graphvein.yaml` was not read. An invalid file answers 409
 `invalid_config` / `invalid_manifest`.
 
+Where the routes are split by service (rows TI-49..TI-60), an environment
+with `base_urls` lists its `addresses` and has an empty `base_url`. Each
+address has the entry's `id`, the key of the `service` it is used for (`""`
+while the entry is no service's identity, with the services it may be
+`for`), `label`, `base_url`, `origin`, `auth` (header and variable) and
+`listed` (a route belongs to the service). An environment with an address has its `destination`, see `shown` below; with `service=<key>` the answer is that service's: its
+`base_url`, `auth` and `remembered`, or `address_missing`. An environment
+with one `base_url` has `shared_address: true`.
+
 **`POST /api/v0/tryit/environments`** adds an environment typed in the UI
 (row TI-30), as the manifest edit does: preview, then apply.
 
@@ -5146,7 +5406,9 @@ the edit above writes it:
 order.
 
 **`POST /api/v0/tryit/select`** records the UI's environment switch:
-`{"repository", "environment": "<id>", "acknowledge_production": false}`
+`{"repository", "environment": "<id>", "acknowledge_production": false,
+"listed": [{"id", "base_url"}]}` (`listed`, required with an acknowledgement:
+the addresses the warning showed; others now are 409 `destination_changed`)
 (an empty `environment` selects none).
 Selecting another environment (or `""`, none) revokes every production
 acknowledgement, every "don't ask again" grant and every pending
@@ -5163,6 +5425,18 @@ value is kept in memory only, wins over the environment variable, is
 never written, logged or returned: the answer is `{"api_version",
 "environment", "header", "session_value"}`.
 
+Any change of the Compose services, of `services.folders` or of the services
+and folders the routes belong to ends the selection, every "don't ask again"
+and every typed value (row TI-55).
+
+Where the routes are split by service, `service` is required: the value is
+sent only with requests for that service's routes. The environment edit
+takes `environment.service` to write one service's address (`base_urls`,
+`auths`), with `from` to confirm for it the address of an entry no service
+uses, and `keep_auth` to keep the entry's auth header at a changed or
+confirmed address (it is removed otherwise, and `change` says which), and the suggestions take `service=` to read that service's files
+only.
+
 **`POST /api/v0/tryit/prepare`** and **`POST /api/v0/tryit/send`** take
 the same request:
 
@@ -5174,6 +5448,17 @@ the same request:
  "body": "{\"name\": \"a\"}", "content_type": "application/json", "multipart": null,
  "send_without_auth": false, "confirmation": "", "remember": false}
 ```
+
+`shown` (left out above, required) is the environment's `destination` as the
+page read it from the listing: `{"environment", "label", "service",
+"base_url", "auth_header", "auth_source", "auth_prefix", "system_proxy",
+"pins", "ca_file"}`: `auth_source` is `env:<variable>`, `session` or empty,
+`pins` the certificate fingerprints accepted for the address and `ca_file`
+the hash of the CA file. The server sends exactly what the
+page showed, or nothing: when the destination worked out now differs in any
+part, the answer is 409 `destination_changed` with the present one as
+`details`; an index run that finishes meanwhile is 409 `index_changed`. Read
+the listing again before you repeat a request (rows TI-57, TI-58).
 
 `route` is the stored route identity and `path` one of its path keys
 (the template, with the served trailing slash), exactly as the API

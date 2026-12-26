@@ -185,6 +185,7 @@ var methodFixtureEdges = []string{
 	"prelude -> P6.default@Default @app20/src/j6.rs:0108",
 	"read_scripts -> S.s @w24/src/lib.rs:0014",
 	"restricted -> c.U7.j7o @app20/src/j7.rs:0056",
+	"right_path -> A.new @app24/src/lib.rs:0113",
 	"rm1.exact -> rm1.R.r @app2/src/derives.rs:0017",
 	"run -> Job.new @app/src/blanket.rs:0016",
 	"same_trait_blanket -> H6.j6h@TrH6 @app20/src/j6.rs:0156",

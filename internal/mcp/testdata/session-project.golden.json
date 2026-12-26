@@ -32,11 +32,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -49,11 +49,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -84,11 +84,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "kind": "member",
               "repository": "frontend",
@@ -105,11 +105,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "kind": "member",
               "repository": "backend",
@@ -161,11 +161,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -178,11 +178,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -190,7 +190,7 @@
             ],
             "reused": true,
             "state": "fresh",
-            "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "file_state:unchanged": "the file still has the indexed content",
@@ -285,11 +285,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -302,11 +302,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -314,7 +314,7 @@
             ],
             "reused": true,
             "state": "fresh",
-            "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
@@ -443,6 +443,11 @@
             {
               "id": "project_link",
               "row": "MC-18",
+              "text": "matched across project repositories; base URL not proven; VITE_API holds no path"
+            },
+            {
+              "id": "project_link",
+              "row": "MC-18",
               "text": "matched across project repositories; base URL not proven"
             }
           ],
@@ -470,11 +475,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -487,11 +492,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -499,7 +504,7 @@
             ],
             "reused": true,
             "state": "fresh",
-            "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "file_state:unchanged": "the file still has the indexed content",
@@ -510,6 +515,7 @@
             "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
             "provenance:fact": "a stored fact: every edge of the path was read from the code",
             "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
+            "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
             "shape:not_read": "this part of the request or response was not read: no claim either way",
             "shape:partial": "the items listed are facts; others may exist",
             "shape:provably_none": "the code proves this part has no item"
@@ -548,7 +554,7 @@
               "how": "which editor built the project link's editor link (editor links are left out): open the file at file and line"
             },
             {
-              "field": "shape items' provenance (rule, file, line, call chain)",
+              "field": "shape items' provenance (rule, call chain, other places that send the same response)",
               "how": "call endpoint with detail full"
             },
             {
@@ -634,8 +640,11 @@
               "project": {
                 "callers": [
                   {
-                    "assumption": "matched across project repositories; base URL not proven",
-                    "confidence": 0.9,
+                    "assumes": [
+                      "AB-V1"
+                    ],
+                    "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                    "confidence": 0.8,
                     "identity": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
                     "kind": "calls_route",
                     "node": {
@@ -712,13 +721,13 @@
               "shape": {
                 "body": {
                   "items": [],
-                  "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-                  "state": "not_read"
+                  "reason": "None used in the handler or the middleware before it.",
+                  "state": "none_found"
                 },
                 "cookie": {
                   "items": [],
-                  "reason": "nothing read in the handler or the functions it passes the value to",
-                  "state": "not_read"
+                  "reason": "None used in the handler or the middleware before it.",
+                  "state": "none_found"
                 },
                 "follow": {
                   "chains": 5,
@@ -729,8 +738,8 @@
                 },
                 "header": {
                   "items": [],
-                  "reason": "nothing read in the handler or the functions it passes the value to",
-                  "state": "not_read"
+                  "reason": "None used in the handler or the middleware before it.",
+                  "state": "none_found"
                 },
                 "models": [],
                 "path": {
@@ -739,19 +748,20 @@
                 },
                 "query": {
                   "items": [],
-                  "reason": "nothing read in the handler or the functions it passes the value to",
-                  "state": "not_read"
+                  "reason": "None used in the handler or the middleware before it.",
+                  "state": "none_found"
                 },
                 "responses": {
                   "items": [
                     {
+                      "at": "src/server.ts:6",
                       "content_type": "application/json",
                       "kind": "read_in_handler",
                       "status": "200",
                       "type": "not read"
                     }
                   ],
-                  "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
+                  "reason": "Errors thrown by called functions and error handlers may add responses",
                   "state": "partial"
                 },
                 "security": {
@@ -775,7 +785,7 @@
             {
               "kind": "shape_partial",
               "row": "MC-12",
-              "text": "responses: statuses read from code; errors thrown by called functions, error middleware and unread calls may add others"
+              "text": "responses: Errors thrown by called functions and error handlers may add responses"
             },
             {
               "kind": "shares_code_lower_bound",
@@ -799,7 +809,7 @@
             {
               "id": "project_link",
               "row": "MC-18",
-              "text": "matched across project repositories; base URL not proven"
+              "text": "matched across project repositories; base URL not proven; VITE_API holds no path"
             }
           ],
           "bounds": [
@@ -835,11 +845,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -852,11 +862,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -864,7 +874,7 @@
             ],
             "reused": true,
             "state": "fresh",
-            "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "bound:depth": "the walk stopped at the depth cap: nodes lie beyond",
@@ -927,10 +937,10 @@
           "results": [
             {
               "assumptions": [
-                "matched across project repositories; base URL not proven"
+                "matched across project repositories; base URL not proven; VITE_API holds no path"
               ],
               "claim": "called by",
-              "confidence": 0.9,
+              "confidence": 0.8,
               "confidence_rule": "weakest_edge",
               "distance": 1,
               "end_line": 4,
@@ -945,8 +955,8 @@
               "repository": "frontend",
               "via": [
                 {
-                  "assumption": "matched across project repositories; base URL not proven",
-                  "confidence": 0.9,
+                  "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                  "confidence": 0.8,
                   "edge": "calls_route",
                   "file": "src/api.ts",
                   "line": 4,
@@ -961,10 +971,10 @@
             },
             {
               "assumptions": [
-                "matched across project repositories; base URL not proven"
+                "matched across project repositories; base URL not proven; VITE_API holds no path"
               ],
               "claim": "called by",
-              "confidence": 0.9,
+              "confidence": 0.8,
               "confidence_rule": "weakest_edge",
               "distance": 2,
               "end_line": 5,
@@ -979,8 +989,8 @@
               "repository": "frontend",
               "via": [
                 {
-                  "assumption": "matched across project repositories; base URL not proven",
-                  "confidence": 0.9,
+                  "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                  "confidence": 0.8,
                   "edge": "calls_route",
                   "file": "src/api.ts",
                   "line": 4,
@@ -1036,20 +1046,6 @@
           "assumptions": [],
           "bounds": [],
           "envelope": 1,
-          "error": {
-            "candidates": [
-              {
-                "identity": "function:src/api.ts#listUsers",
-                "repository": "frontend"
-              },
-              {
-                "identity": "function:src/server.ts#listUsers",
-                "repository": "backend"
-              }
-            ],
-            "code": "ambiguous",
-            "message": "2 stored nodes match \"listUsers\"; call again with one identity"
-          },
           "freshness": {
             "changed_count": null,
             "changed_files": [],
@@ -1072,11 +1068,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -1089,11 +1085,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -1101,30 +1097,168 @@
             ],
             "reused": true,
             "state": "fresh",
-            "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
+            "claim:called by": "a stored call path leads from this node to the target",
+            "file_state:unchanged": "the file still has the indexed content",
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-            "link_pass:fresh": "the stored link pass matches the members' current indexes and declarations"
+            "link_pass:fresh": "the stored link pass matches the members' current indexes and declarations",
+            "provenance:fact": "a stored fact: every edge of the path was read from the code"
           },
-          "omitted": [],
+          "omitted": [
+            {
+              "field": "node.attributes",
+              "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+            },
+            {
+              "field": "node.content_hash",
+              "how": "the stored content hash: file_state says whether the file still has it"
+            },
+            {
+              "field": "node.ide",
+              "how": "editor link: open the file at file and line; the source tool shows the lines"
+            },
+            {
+              "field": "node.level",
+              "how": "the presentation level of the node kind"
+            },
+            {
+              "field": "node.type",
+              "how": "the record type (always node)"
+            },
+            {
+              "field": "via.evidence",
+              "how": "evidence spans past the first location: the source tool shows the lines"
+            },
+            {
+              "field": "via.type",
+              "how": "the record type (always edge)"
+            }
+          ],
           "page": null,
           "project": "users",
           "request": {
             "cursor": "",
             "depth": 1,
             "limit": 50,
+            "match": "several",
             "scope": "production",
             "target": "listUsers",
             "unknowns_cursor": "",
             "unknowns_limit": 20
           },
-          "results": [],
+          "results": [
+            {
+              "page": {
+                "more": 0,
+                "returned": 1,
+                "total": 1
+              },
+              "repository": "frontend",
+              "results": [
+                {
+                  "claim": "called by",
+                  "distance": 1,
+                  "end_line": 6,
+                  "file": "src/page.ts",
+                  "file_state": "unchanged",
+                  "id": "function:src/page.ts#UsersPage",
+                  "kind": "function",
+                  "line": 4,
+                  "name": "UsersPage",
+                  "provenance": "fact",
+                  "qualified_name": "UsersPage",
+                  "repository": "frontend",
+                  "via": [
+                    {
+                      "confidence": 1,
+                      "edge": "calls",
+                      "file": "src/page.ts",
+                      "line": 5,
+                      "provenance": "fact",
+                      "source": "function:src/page.ts#UsersPage",
+                      "source_repository": "frontend",
+                      "target": "function:src/api.ts#listUsers",
+                      "target_repository": "frontend"
+                    }
+                  ]
+                }
+              ],
+              "target": "function:src/api.ts#listUsers",
+              "unknowns": [
+                {
+                  "data": {
+                    "nodes": [
+                      {
+                        "node": "function:src/page.ts#UsersPage",
+                        "repository": "frontend"
+                      }
+                    ],
+                    "total": 1
+                  },
+                  "kind": "not_modelled_end",
+                  "row": "MC-17",
+                  "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+                }
+              ]
+            },
+            {
+              "page": {
+                "more": 0,
+                "returned": 0,
+                "total": 0
+              },
+              "repository": "backend",
+              "results": [],
+              "target": "function:src/server.ts#listUsers",
+              "unknowns": [
+                {
+                  "data": {
+                    "nodes": [
+                      {
+                        "node": "function:src/server.ts#listUsers",
+                        "repository": "backend"
+                      }
+                    ],
+                    "total": 1
+                  },
+                  "kind": "not_modelled_end",
+                  "row": "MC-17",
+                  "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+                },
+                {
+                  "kind": "no_result",
+                  "row": "MC-14",
+                  "text": "no stored caller within the depth: not proof that nothing calls it (see bounds, ends and near misses)"
+                }
+              ]
+            }
+          ],
           "summary": null,
           "tool": "callers",
-          "unknowns": []
+          "unknowns": [
+            {
+              "kind": "several_matches",
+              "row": "MC-55",
+              "text": "2 nodes have this name: each is answered apart, under its own identity"
+            },
+            {
+              "data": {
+                "unfiltered": [
+                  "bounds",
+                  "possibly_missing_callers",
+                  "near_miss",
+                  "possible_caller"
+                ]
+              },
+              "kind": "test_scope_unfiltered",
+              "row": "MC-31",
+              "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+            }
+          ]
         },
-        "is_error": true
+        "is_error": false
       },
       {
         "call": {
@@ -1140,7 +1274,7 @@
             {
               "id": "project_link",
               "row": "MC-18",
-              "text": "matched across project repositories; base URL not proven"
+              "text": "matched across project repositories; base URL not proven; VITE_API holds no path"
             }
           ],
           "bounds": [],
@@ -1167,11 +1301,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -1184,11 +1318,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -1196,7 +1330,7 @@
             ],
             "reused": true,
             "state": "fresh",
-            "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "claim:depends on": "every edge of the path to the target is a stored fact",
@@ -1286,10 +1420,10 @@
             },
             {
               "assumptions": [
-                "matched across project repositories; base URL not proven"
+                "matched across project repositories; base URL not proven; VITE_API holds no path"
               ],
               "claim": "may depend on",
-              "confidence": 0.9,
+              "confidence": 0.8,
               "confidence_rule": "weakest_edge",
               "distance": 2,
               "end_line": 4,
@@ -1315,8 +1449,8 @@
                   "target_repository": "backend"
                 },
                 {
-                  "assumption": "matched across project repositories; base URL not proven",
-                  "confidence": 0.9,
+                  "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                  "confidence": 0.8,
                   "edge": "calls_route",
                   "file": "src/api.ts",
                   "line": 4,
@@ -1331,10 +1465,10 @@
             },
             {
               "assumptions": [
-                "matched across project repositories; base URL not proven"
+                "matched across project repositories; base URL not proven; VITE_API holds no path"
               ],
               "claim": "may depend on",
-              "confidence": 0.9,
+              "confidence": 0.8,
               "confidence_rule": "weakest_edge",
               "distance": 3,
               "end_line": 5,
@@ -1360,8 +1494,8 @@
                   "target_repository": "backend"
                 },
                 {
-                  "assumption": "matched across project repositories; base URL not proven",
-                  "confidence": 0.9,
+                  "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                  "confidence": 0.8,
                   "edge": "calls_route",
                   "file": "src/api.ts",
                   "line": 4,
@@ -1387,10 +1521,10 @@
             },
             {
               "assumptions": [
-                "matched across project repositories; base URL not proven"
+                "matched across project repositories; base URL not proven; VITE_API holds no path"
               ],
               "claim": "may depend on",
-              "confidence": 0.9,
+              "confidence": 0.8,
               "confidence_rule": "weakest_edge",
               "distance": 4,
               "end_line": 6,
@@ -1416,8 +1550,8 @@
                   "target_repository": "backend"
                 },
                 {
-                  "assumption": "matched across project repositories; base URL not proven",
-                  "confidence": 0.9,
+                  "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                  "confidence": 0.8,
                   "edge": "calls_route",
                   "file": "src/api.ts",
                   "line": 4,
@@ -1541,11 +1675,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -1558,11 +1692,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -1570,7 +1704,7 @@
             ],
             "reused": true,
             "state": "fresh",
-            "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -1603,7 +1737,7 @@
             {
               "id": "TA-V3b",
               "row": "MC-23",
-              "text": "Drizzle receiver: A Drizzle database or transaction receiver is what its name says."
+              "text": "Drizzle receiver: This object is a Drizzle database or transaction, judging by the calls made on it."
             }
           ],
           "bounds": [],
@@ -1630,11 +1764,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -1647,11 +1781,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -1659,7 +1793,7 @@
             ],
             "reused": true,
             "state": "fresh",
-            "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -1785,7 +1919,7 @@
               "row": "CH13",
               "status": "unmatched",
               "step": 1,
-              "tier": "inferred 0.9",
+              "tier": "inferred 0.8",
               "tier_step": 1,
               "via": [
                 {
@@ -1795,7 +1929,7 @@
                   "kind": "calls_route",
                   "line": 4,
                   "row": "CH13",
-                  "tier": "inferred 0.9",
+                  "tier": "inferred 0.8",
                   "wording": "called by client call in frontend (project link)"
                 }
               ]
@@ -1842,7 +1976,7 @@
               },
               "kind": "continues_in_member",
               "row": "MC-18",
-              "text": "up: continues in frontend: the chain stops at the stored project link; frontend is not walked from here (matched across project repositories; base URL not proven)"
+              "text": "up: continues in frontend: the chain stops at the stored project link; frontend is not walked from here (matched across project repositories; base URL not proven; VITE_API holds no path)"
             },
             {
               "data": {
@@ -1893,11 +2027,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -1910,11 +2044,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -1922,7 +2056,7 @@
             ],
             "reused": true,
             "state": "fresh",
-            "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -1979,11 +2113,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -1996,11 +2130,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -2008,51 +2142,22 @@
             ],
             "reused": true,
             "state": "fresh",
-            "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "call_status:unmatched": "no endpoint matches the call's method and path: not linked",
-            "file_state:unchanged": "the file still has the indexed content",
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
             "link_pass:fresh": "the stored link pass matches the members' current indexes and declarations",
             "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
           },
           "omitted": [
             {
-              "field": "calls end_line, source_root and an unchanged file_state",
-              "how": "the find tool with the call's identity"
-            },
-            {
-              "field": "calls.owner kind and qualified name",
-              "how": "both are in the owner's identity"
-            },
-            {
-              "field": "calls.qualified_name (owner name and call name)",
-              "how": "it is the owner's name and the call's name"
-            },
-            {
               "field": "ide",
               "how": "editor links: open the file at file and line; the source tool shows the lines"
             },
             {
-              "field": "node.attributes",
-              "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
-            },
-            {
-              "field": "node.content_hash",
-              "how": "the stored content hash: file_state says whether the file still has it"
-            },
-            {
-              "field": "node.ide",
-              "how": "editor link: open the file at file and line; the source tool shows the lines"
-            },
-            {
-              "field": "node.level",
-              "how": "the presentation level of the node kind"
-            },
-            {
-              "field": "node.type",
-              "how": "the record type (always node)"
+              "field": "other facts of a call (identity, library, expressions, candidates, every path)",
+              "how": "call this tool with detail full; at is a target every tool takes"
             }
           ],
           "page": {
@@ -2063,8 +2168,9 @@
           "project": "users",
           "request": {
             "cursor": "",
+            "detail": "compact",
             "file": "",
-            "limit": 50,
+            "limit": 2,
             "repository": "frontend",
             "scope": "production",
             "status": "unmatched",
@@ -2072,198 +2178,26 @@
           },
           "results": [
             {
-              "base": "unresolved",
-              "base_expression": "import.meta.env.VITE_API",
+              "at": "src/api.ts:4",
+              "call": "GET `${import.meta.env.VITE_API}/t022b7/users`",
               "entry": "unlinked_call",
-              "file": "src/api.ts",
-              "id": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
-              "kind": "client_call",
-              "library": "fetch",
-              "line": 4,
-              "method": "GET",
-              "name": "GET `${import.meta.env.VITE_API}/t022b7/users`",
-              "owner": "function:src/api.ts#listUsers",
+              "in": "listUsers",
               "paths": [
-                {
-                  "candidate_count": 0,
-                  "candidates": [],
-                  "conditional": false,
-                  "match": null,
-                  "origin": null,
-                  "resolution": "literal",
-                  "status": "unmatched",
-                  "template": "/t022b7/users"
-                }
-              ],
-              "project": {
-                "declaration_conflict": null,
-                "link_pass": {
-                  "pass": 1,
-                  "stale_reasons": [],
-                  "state": "fresh"
-                },
-                "links": [
-                  {
-                    "assumption": "matched across project repositories; base URL not proven",
-                    "confidence": 0.9,
-                    "evidence": [
-                      {
-                        "file": "src/api.ts",
-                        "span": {
-                          "end_column": 58,
-                          "end_line": 4,
-                          "start_column": 9,
-                          "start_line": 4
-                        }
-                      }
-                    ],
-                    "kind": "calls_route",
-                    "provenance": "inferred",
-                    "stale": false,
-                    "stale_reasons": [],
-                    "target": {
-                      "file": "src/server.ts",
-                      "identity": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
-                      "kind": "route",
-                      "line": 13,
-                      "name": "GET /t022b7/users",
-                      "repository": "backend"
-                    }
-                  }
-                ],
-                "links_precision": {
-                  "label": "best_effort",
-                  "reason": "default_branch",
-                  "row": "D"
-                },
-                "outcomes": [
-                  {
-                    "candidate_count": 1,
-                    "candidates": [
-                      {
-                        "identity": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
-                        "repository": "backend"
-                      }
-                    ],
-                    "reason": "",
-                    "row": "PL-L1",
-                    "status": "linked",
-                    "template": "/t022b7/users"
-                  }
-                ]
-              },
-              "reasons": [
-                {
-                  "code": "no_matching_route",
-                  "detail": "GET /t022b7/users",
-                  "text": "No route with a known full path matches this method and path"
-                },
-                {
-                  "code": "base_unresolved",
-                  "detail": "import.meta.env.VITE_API",
-                  "text": "Base URL is not resolved"
-                }
+                "/t022b7/users"
               ],
               "status": "unmatched",
-              "targets": [],
-              "url_expression": "`${import.meta.env.VITE_API}/t022b7/users`"
+              "why": "No route with a known full path matches this method and path; Base URL is not resolved"
             },
             {
-              "base": "unresolved",
-              "base_expression": "import.meta.env.VITE_API",
+              "at": "src/api.ts:7",
+              "call": "POST `${import.meta.env.VITE_API}/t022b7/users`",
               "entry": "unlinked_call",
-              "file": "src/api.ts",
-              "id": "client_call:src/api.ts#createUser.POST%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
-              "kind": "client_call",
-              "library": "fetch",
-              "line": 7,
-              "method": "POST",
-              "name": "POST `${import.meta.env.VITE_API}/t022b7/users`",
-              "owner": "function:src/api.ts#createUser",
+              "in": "createUser",
               "paths": [
-                {
-                  "candidate_count": 0,
-                  "candidates": [],
-                  "conditional": false,
-                  "match": null,
-                  "origin": null,
-                  "resolution": "literal",
-                  "status": "unmatched",
-                  "template": "/t022b7/users"
-                }
-              ],
-              "project": {
-                "declaration_conflict": null,
-                "link_pass": {
-                  "pass": 1,
-                  "stale_reasons": [],
-                  "state": "fresh"
-                },
-                "links": [
-                  {
-                    "assumption": "matched across project repositories; base URL not proven",
-                    "confidence": 0.9,
-                    "evidence": [
-                      {
-                        "file": "src/api.ts",
-                        "span": {
-                          "end_column": 78,
-                          "end_line": 7,
-                          "start_column": 9,
-                          "start_line": 7
-                        }
-                      }
-                    ],
-                    "kind": "calls_route",
-                    "provenance": "inferred",
-                    "stale": false,
-                    "stale_reasons": [],
-                    "target": {
-                      "file": "src/server.ts",
-                      "identity": "route:src/server.ts#POST%20%2Ft022b7%2Fusers",
-                      "kind": "route",
-                      "line": 14,
-                      "name": "POST /t022b7/users",
-                      "repository": "backend"
-                    }
-                  }
-                ],
-                "links_precision": {
-                  "label": "best_effort",
-                  "reason": "default_branch",
-                  "row": "D"
-                },
-                "outcomes": [
-                  {
-                    "candidate_count": 1,
-                    "candidates": [
-                      {
-                        "identity": "route:src/server.ts#POST%20%2Ft022b7%2Fusers",
-                        "repository": "backend"
-                      }
-                    ],
-                    "reason": "",
-                    "row": "PL-L1",
-                    "status": "linked",
-                    "template": "/t022b7/users"
-                  }
-                ]
-              },
-              "reasons": [
-                {
-                  "code": "no_matching_route",
-                  "detail": "POST /t022b7/users",
-                  "text": "No route with a known full path matches this method and path"
-                },
-                {
-                  "code": "base_unresolved",
-                  "detail": "import.meta.env.VITE_API",
-                  "text": "Base URL is not resolved"
-                }
+                "/t022b7/users"
               ],
               "status": "unmatched",
-              "targets": [],
-              "url_expression": "`${import.meta.env.VITE_API}/t022b7/users`"
+              "why": "No route with a known full path matches this method and path; Base URL is not resolved"
             }
           ],
           "summary": {
@@ -2344,11 +2278,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -2361,11 +2295,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -2373,7 +2307,7 @@
             ],
             "reused": true,
             "state": "fresh",
-            "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -2389,8 +2323,9 @@
           "project": "users",
           "request": {
             "cursor": "",
+            "detail": "compact",
             "file": "",
-            "limit": 50,
+            "limit": 1,
             "repository": "backend",
             "scope": "production",
             "status": "",
@@ -2449,7 +2384,7 @@
             {
               "id": "project_link",
               "row": "MC-18",
-              "text": "matched across project repositories; base URL not proven"
+              "text": "matched across project repositories; base URL not proven; VITE_API holds no path"
             }
           ],
           "bounds": [],
@@ -2476,11 +2411,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -2493,11 +2428,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -2505,11 +2440,9 @@
             ],
             "reused": true,
             "state": "fresh",
-            "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
-            "cell:as_written": "the property is as written in the code (a literal), not proven at run time",
-            "cell:proven": "the link property is proven by stored facts",
             "cell:unknown": "the property is not proven either way",
             "component:read": "the component's manifest was read",
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -2520,60 +2453,8 @@
           },
           "omitted": [
             {
-              "field": "databases.evidence",
-              "how": "the facts behind each engine: GET /api/v0/architecture (graphvein serve)"
-            },
-            {
-              "field": "links.cells.rows",
-              "how": "the rows behind each cell state: GET /api/v0/architecture (graphvein serve)"
-            },
-            {
-              "field": "links.cells.source",
-              "how": "the fact behind each cell state: GET /api/v0/architecture (graphvein serve)"
-            },
-            {
-              "field": "links.members",
-              "how": "each link's members and evidence: call chain with a component, or GET /api/v0/architecture (graphvein serve)"
-            },
-            {
-              "field": "links.methods",
-              "how": "each link's HTTP methods: call chain with a component, or GET /api/v0/architecture (graphvein serve)"
-            },
-            {
-              "field": "links.origins",
-              "how": "each link's origins: call chain with a component, or GET /api/v0/architecture (graphvein serve)"
-            },
-            {
-              "field": "precision.binary_extractor",
-              "how": "this binary's extractor version: freshness.index.extractor_current"
-            },
-            {
-              "field": "precision.default.covers",
-              "how": "GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
-            },
-            {
-              "field": "precision.default.families.facts.by_language",
-              "how": "fact counts by language: GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
-            },
-            {
-              "field": "precision.rules.evidence",
-              "how": "GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
-            },
-            {
-              "field": "precision.rules.facts.by_language",
-              "how": "fact counts by language: GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
-            },
-            {
-              "field": "precision.rules.marker",
-              "how": "GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
-            },
-            {
-              "field": "precision.rules.match",
-              "how": "GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
-            },
-            {
-              "field": "precision.rules.refusal",
-              "how": "GET /api/v0/precision (graphvein serve) or docs/extract/precision.md"
+              "field": "components' manifests and markers, links' security and protocol cells, databases' users, edges not drawn, the precision rules and counts that are 0",
+              "how": "call this tool with detail full"
             }
           ],
           "page": {
@@ -2584,80 +2465,37 @@
           "project": "users",
           "request": {
             "cursor": "",
-            "limit": 50,
+            "detail": "compact",
+            "limit": 1,
             "repository": "backend",
             "scope": "production",
             "unknowns_cursor": "",
-            "unknowns_limit": 20
+            "unknowns_limit": 3
           },
           "results": [
             {
               "counts": {
-                "client_calls": 0,
-                "client_wrapper_calls": 0,
                 "files": 6,
-                "ipc_calls": 0,
-                "ipc_commands": 0,
-                "ipc_wrapper_calls": 0,
-                "manifests": 1,
                 "routes": 2,
-                "tables": 1,
-                "test_files": 0,
-                "wrapper_calls": 0
+                "tables": 1
               },
-              "directory": ".",
               "frameworks": [
                 "express"
               ],
-              "hidden_by": null,
               "id": ".",
               "kinds": [
                 "server",
                 "schema_source"
               ],
-              "manifests": [
-                {
-                  "ecosystem": "npm",
-                  "file": "package.json",
-                  "name": "projectimpact-backend",
-                  "package": "package:package.json#projectimpact-backend",
-                  "unread": null
-                }
-              ],
-              "markers": [],
-              "name": "projectimpact-backend",
-              "reason": null,
-              "rows": [
-                "CK1",
-                "CK4"
-              ],
-              "state": "read",
-              "visibility": "shown"
+              "name": "projectimpact-backend"
             }
           ],
           "summary": {
             "databases": [
               {
-                "accessors": [
-                  {
-                    "builds": 0,
-                    "component": ".",
-                    "link": "sql:.-\u003edatabase:models/drizzle/drizzle.config.ts",
-                    "may_also_use": 0,
-                    "reads": 1,
-                    "writes": 1
-                  }
-                ],
-                "engine": {
-                  "rows": [
-                    "AED"
-                  ],
-                  "source": "unknown: no stored fact names the engine",
-                  "state": "unknown",
-                  "value": "engine ?"
-                },
+                "engine": "engine ?",
+                "engine_state": "unknown",
                 "id": "database:models/drizzle/drizzle.config.ts",
-                "set": "models/drizzle/drizzle.config.ts",
                 "tables": 1,
                 "tool": "drizzle"
               }
@@ -2673,11 +2511,8 @@
               }
             ],
             "frameworks_not_read": {
-              "complete": true,
-              "frameworks": [],
-              "known": true,
-              "read_in_part": [],
-              "reason": null
+              "count": 0,
+              "known": true
             },
             "hidden": {
               "configured_components": 0,
@@ -2686,7 +2521,7 @@
               "test_edges": {}
             },
             "libraries": {
-              "components": [],
+              "components": 0,
               "links_in": 0,
               "links_out": 0
             },
@@ -2695,406 +2530,52 @@
                 "http": 1,
                 "sql": 1
               },
-              "cells_note": "a cell state unknown means the property is not proven either way",
               "count": 2,
               "links": [
                 {
-                  "assumptions": [
-                    "matched across project repositories; base URL not proven"
+                  "assumes": [
+                    "AB-V1"
                   ],
-                  "back_count": 0,
-                  "by_kind": {
-                    "calls_route": 2
-                  },
-                  "cells": {
-                    "auth": {
-                      "state": "as_written",
-                      "value": "no route middleware (as written)"
-                    },
-                    "protocol": {
-                      "state": "proven",
-                      "value": "HTTP"
-                    },
-                    "tls": {
-                      "state": "unknown",
-                      "value": "TLS ?"
-                    }
-                  },
+                  "assumptions": [
+                    "matched across project repositories; base URL not proven; VITE_API holds no path"
+                  ],
                   "count": 2,
                   "family": "http",
-                  "id": "http:repository:frontend-\u003e.",
+                  "from": "repository:frontend",
                   "repository": "frontend",
-                  "row": "CE8",
-                  "source": "repository:frontend",
-                  "target": ".",
-                  "tiers": {
-                    "inferred 0.9": 2
-                  },
-                  "weakest": "inferred 0.9"
+                  "to": ".",
+                  "weakest": "inferred 0.8"
                 },
                 {
-                  "back_count": 0,
-                  "by_kind": {
-                    "reads_table": 1,
-                    "writes_table": 1
-                  },
-                  "cells": {
-                    "auth": {
-                      "state": "unknown",
-                      "value": "auth ?"
-                    },
-                    "protocol": {
-                      "state": "proven",
-                      "value": "SQL via drizzle"
-                    },
-                    "tls": {
-                      "state": "unknown",
-                      "value": "TLS ?"
-                    }
-                  },
                   "count": 2,
                   "family": "sql",
-                  "id": "sql:.-\u003edatabase:models/drizzle/drizzle.config.ts",
-                  "row": "CE3",
-                  "source": ".",
-                  "target": "database:models/drizzle/drizzle.config.ts",
-                  "tiers": {
-                    "inferred 0.9": 2
-                  },
+                  "from": ".",
+                  "to": "database:models/drizzle/drizzle.config.ts",
                   "weakest": "inferred 0.9"
                 }
               ]
             },
             "manifests": "read",
-            "not_drawn": {
-              "imports": 3,
-              "passes_function": 2
-            },
-            "notice": null,
             "precision": {
-              "default": {
-                "families": [
-                  {
-                    "facts": {
-                      "total": 0,
-                      "unit": "tables"
-                    },
-                    "family": "schema_other",
-                    "label": "best_effort",
-                    "languages": []
-                  },
-                  {
-                    "facts": {
-                      "total": 0,
-                      "unit": "edges"
-                    },
-                    "family": "table_access_other",
-                    "label": "best_effort",
-                    "languages": []
-                  },
-                  {
-                    "facts": {
-                      "total": 2,
-                      "unit": "nodes"
-                    },
-                    "family": "routes",
-                    "label": "best_effort",
-                    "languages": [
-                      "typescript"
-                    ]
-                  },
-                  {
-                    "facts": {
-                      "total": 0,
-                      "unit": "nodes"
-                    },
-                    "family": "client_calls",
-                    "label": "best_effort",
-                    "languages": []
-                  },
-                  {
-                    "facts": {
-                      "total": 0,
-                      "unit": "nodes"
-                    },
-                    "family": "ipc_commands",
-                    "label": "best_effort",
-                    "languages": []
-                  },
-                  {
-                    "facts": {
-                      "total": 0,
-                      "unit": "nodes"
-                    },
-                    "family": "ipc_calls",
-                    "label": "best_effort",
-                    "languages": []
-                  },
-                  {
-                    "facts": {
-                      "total": 0,
-                      "unit": "nodes"
-                    },
-                    "family": "server_actions",
-                    "label": "best_effort",
-                    "languages": []
-                  },
-                  {
-                    "facts": {
-                      "total": 0,
-                      "unit": "nodes"
-                    },
-                    "family": "action_calls",
-                    "label": "best_effort",
-                    "languages": []
-                  },
-                  {
-                    "facts": {
-                      "total": 0,
-                      "unit": "nodes"
-                    },
-                    "family": "cli_commands",
-                    "label": "best_effort",
-                    "languages": []
-                  },
-                  {
-                    "facts": {
-                      "total": 0,
-                      "unit": "nodes"
-                    },
-                    "family": "mcp_tools",
-                    "label": "best_effort",
-                    "languages": []
-                  },
-                  {
-                    "facts": {
-                      "total": 0,
-                      "unit": "edges"
-                    },
-                    "family": "code_calls",
-                    "label": "best_effort",
-                    "languages": []
-                  },
-                  {
-                    "facts": {
-                      "total": 3,
-                      "unit": "links"
-                    },
-                    "family": "cross_repository_links",
-                    "label": "best_effort",
-                    "languages": [
-                      "typescript"
-                    ]
-                  }
+              "facts": {
+                "best_effort": [
+                  "routes",
+                  "cross_repository_links"
                 ],
-                "label": "best_effort",
-                "row": "D",
-                "scope": "everything else"
+                "precise": [
+                  "Drizzle models",
+                  "Code-to-table links"
+                ]
               },
               "files": {
-                "languages": [
-                  {
-                    "by_label": {
-                      "best_effort": 2
-                    },
-                    "language": "json",
-                    "reported_by_label": null,
-                    "total": 2
-                  },
-                  {
-                    "by_label": {
-                      "precise": 4
-                    },
-                    "language": "typescript",
-                    "reported_by_label": null,
-                    "total": 4
-                  }
-                ],
-                "reported_by": null,
-                "total": 6
-              },
-              "rules": [
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "tables"
-                  },
-                  "id": "PL-F1",
-                  "kind": "family",
-                  "label": "precise",
-                  "languages": [],
-                  "reason": null,
-                  "scope": "SQL migration schema, sqlx sets, postgres dialect"
-                },
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "tables"
-                  },
-                  "id": "PL-F2",
-                  "kind": "family",
-                  "label": "precise",
-                  "languages": [],
-                  "reason": null,
-                  "scope": "SQLModel / SQLAlchemy models"
-                },
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "tables"
-                  },
-                  "id": "PL-F3",
-                  "kind": "family",
-                  "label": "precise",
-                  "languages": [],
-                  "reason": null,
-                  "scope": "Prisma models"
-                },
-                {
-                  "facts": {
-                    "total": 1,
-                    "unit": "tables"
-                  },
-                  "id": "PL-F4",
-                  "kind": "family",
-                  "label": "precise",
-                  "languages": [
-                    "typescript"
-                  ],
-                  "reason": null,
-                  "scope": "Drizzle models"
-                },
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "tables"
-                  },
-                  "id": "PL-F5",
-                  "kind": "family",
-                  "label": "precise",
-                  "languages": [],
-                  "reason": null,
-                  "scope": "Sequelize models"
-                },
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "tables"
-                  },
-                  "id": "PL-F6",
-                  "kind": "family",
-                  "label": "precise",
-                  "languages": [],
-                  "reason": null,
-                  "scope": "Diesel models"
-                },
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "tables"
-                  },
-                  "id": "PL-F7",
-                  "kind": "family",
-                  "label": "precise",
-                  "languages": [],
-                  "reason": null,
-                  "scope": "GORM models"
-                },
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "tables"
-                  },
-                  "id": "PL-F8",
-                  "kind": "family",
-                  "label": "precise",
-                  "languages": [],
-                  "reason": null,
-                  "scope": "TypeORM models"
-                },
-                {
-                  "facts": {
-                    "total": 2,
-                    "unit": "edges"
-                  },
-                  "id": "PL-F9",
-                  "kind": "family",
-                  "label": "precise",
-                  "languages": [
-                    "typescript"
-                  ],
-                  "reason": null,
-                  "scope": "Code-to-table links"
-                },
-                {
-                  "facts": {
-                    "total": 0,
-                    "unit": "nodes"
-                  },
-                  "id": "PL-F10",
-                  "kind": "family",
-                  "label": "precise",
-                  "languages": [],
-                  "reason": null,
-                  "scope": "Go HTTP routes"
-                },
-                {
-                  "facts": null,
-                  "id": "PL-L1",
-                  "kind": "file",
-                  "label": "precise",
-                  "languages": [
-                    "go"
-                  ],
-                  "reason": null,
-                  "scope": "Go structure"
-                },
-                {
-                  "facts": null,
-                  "id": "PL-L2",
-                  "kind": "file",
-                  "label": "precise",
-                  "languages": [
-                    "python"
-                  ],
-                  "reason": null,
-                  "scope": "Python structure"
-                },
-                {
-                  "facts": null,
-                  "id": "PL-L3",
-                  "kind": "file",
-                  "label": "precise",
-                  "languages": [
-                    "typescript",
-                    "tsx",
-                    "javascript"
-                  ],
-                  "reason": null,
-                  "scope": "TypeScript, TSX, JavaScript structure"
-                },
-                {
-                  "facts": null,
-                  "id": "PL-L4",
-                  "kind": "file",
-                  "label": "precise",
-                  "languages": [
-                    "rust"
-                  ],
-                  "reason": null,
-                  "scope": "Rust structure"
-                }
-              ],
-              "run": {
-                "built_in": true,
-                "extractor_matches": true,
-                "refusal": null
+                "best_effort": 2,
+                "precise": 4
               }
             },
             "project": {
               "across": [],
               "assumptions": [
-                "matched across project repositories; base URL not proven"
+                "matched across project repositories; base URL not proven; VITE_API holds no path"
               ],
               "link_pass": {
                 "pass": 1,
@@ -3121,21 +2602,12 @@
               "project": "users"
             },
             "schema": {
-              "failed_sets": 0,
               "found": "sets",
               "model_groups": 1,
-              "refused_sources": [],
-              "scan_gaps": 0,
-              "sets": 0,
-              "sets_without_records": 0,
               "sources_read": [
                 "migrations",
                 "models"
-              ],
-              "test_only_sets": 0,
-              "unknown_reason": null,
-              "unread_tools": [],
-              "unreadable_manifests": 0
+              ]
             }
           },
           "tool": "overview",
@@ -3150,16 +2622,6 @@
                 "items": [
                   {
                     "component": ".",
-                    "packages": 3,
-                    "protocol": {
-                      "rows": [
-                        "APD"
-                      ],
-                      "source": "unknown: not modelled",
-                      "state": "unknown",
-                      "value": "protocol ?"
-                    },
-                    "row": "CE6",
                     "text": "imports 3 external packages"
                   }
                 ],
@@ -3213,11 +2675,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -3230,11 +2692,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -3242,7 +2704,7 @@
             ],
             "reused": true,
             "state": "fresh",
-            "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -3301,7 +2763,7 @@
             {
               "id": "TA-V3b",
               "row": "MC-23",
-              "text": "Drizzle receiver: A Drizzle database or transaction receiver is what its name says."
+              "text": "Drizzle receiver: This object is a Drizzle database or transaction, judging by the calls made on it."
             }
           ],
           "bounds": [],
@@ -3328,11 +2790,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -3345,11 +2807,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-70",
+                  "extractor_current": "extractors-71",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-70"
+                  "indexer_version": "extractors-71"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -3357,7 +2819,7 @@
             ],
             "reused": true,
             "state": "fresh",
-            "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "completeness:complete": "every column and constraint of the table is read",
@@ -3684,7 +3146,7 @@
           "listChanged": true
         }
       },
-      "instructions": "Graphvein answers questions about this codebase from a stored index: routes and their handlers, the callers of a route or function, what a change or a node reaches, tables and the code that reads or writes them, and unresolved calls. Every answer carries the index freshness, its labels, unknowns, assumptions and the caps that bound it (an empty result with a bound cap means unknown beyond the cap, not none). Absence of a result is never proof of absence. For such questions about this repository, search for and use Graphvein's tools before reading files. Answers come in layers, each with its own selector; a fact answer names in omitted what another layer holds.\n- Facts: the default; a step that is not a fact says \"may\" and names what it rests on.\n- Inferred CLI commands and MCP tools, and inferred details of fact ones: endpoints with tier=inferred or tier=all; each names its assumptions and evidence band. Verify one with source.",
+      "instructions": "Graphvein answers questions about this codebase from a stored index: routes and their handlers, callers, what a change reaches, tables and the code that uses them, unresolved calls. Search for and use its tools before reading files. Start with names and links; a target is a name, an identity, 'METHOD /path', a file or file:line. Use search_text for settings, topics, SQL and messages, and to check that a list is complete: its matches are text, not facts. Every answer states its freshness, unknowns, assumptions and caps. An empty result never proves absence. Answers come in layers, each with its own selector; a fact answer names in omitted what another layer holds.\n- Facts: the default; a step that is not a fact says \"may\" and names what it rests on.\n- Inferred CLI commands and MCP tools, and inferred details of fact ones: endpoints with tier=inferred or tier=all; each names its assumptions and evidence band. Verify one with source.",
       "protocolVersion": "2025-06-18",
       "serverInfo": {
         "name": "graphvein",
@@ -4034,7 +3496,7 @@
           "openWorldHint": false,
           "readOnlyHint": true
         },
-        "description": "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead'. CLI commands and MCP tools come in tiers: fact (default) holds by the code alone, inferred only under named assumptions, each naming what to verify (assumption texts, evidence band); a fact answer counts what it leaves out in omitted.",
+        "description": "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead': the row's uncalled verdict says whether calls that could not be followed may reach it (filter: uncalled). CLI commands and MCP tools come in tiers: fact (default) holds by the code alone, inferred only under named assumptions, each naming what to verify (assumption texts, evidence band); a fact answer counts what it leaves out in omitted.",
         "inputSchema": {
           "additionalProperties": false,
           "properties": {
@@ -4066,12 +3528,20 @@
               "description": "production (default; documentation examples left out and counted), with_documentation (production with them), test, documentation (only them) or all",
               "type": "string"
             },
+            "service": {
+              "description": "keep the rows of one service of a repository of several (the summary's services lists the keys); folder:* keeps the rows whose service is not known",
+              "type": "string"
+            },
             "tier": {
               "description": "cli and mcp only: fact (default: records that hold by the audited forms alone), inferred (records that hold only under the named assumptions, each with its assumption texts) or all (both, each row marked)",
               "type": "string"
             },
             "transport": {
               "description": "http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
+              "type": "string"
+            },
+            "uncalled": {
+              "description": "http only: keep the routes without a linked caller: any, or one verdict: possible_callers (calls that could not be followed may reach it), clients_not_read, address_not_known, not_checked, no_caller (none among the client calls Graphvein reads; no verdict proves that nothing calls the route)",
               "type": "string"
             }
           },
@@ -4113,7 +3583,7 @@
               "type": "string"
             },
             "file": {
-              "description": "exact repository-relative file",
+              "description": "only nodes in this repository-relative file; a folder ending in / keeps everything below it",
               "type": "string"
             },
             "kind": {
@@ -4288,8 +3758,12 @@
               "description": "next_cursor of a previous page",
               "type": "string"
             },
+            "detail": {
+              "description": "compact (default: a short line per component and link) or full (every field of the architecture, schema and precision views)",
+              "type": "string"
+            },
             "limit": {
-              "description": "components per page (default 50, at most 500)",
+              "description": "components per page (default: as many as fit a short answer, at most 50; at most 500)",
               "type": "integer"
             },
             "repository": {
@@ -4330,6 +3804,79 @@
           "type": "object"
         },
         "title": "Repository overview"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Which lines hold this text? For what has no stored name (settings, topics, SQL, messages, comments) and to check that a list from another tool is complete. A text or regular expression in the indexed files, each match with file, line and the stored function or route around it, whose id the other tools take. A text match is not a fact about the code. Credentials are shown as * and never found.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "case_sensitive": {
+              "description": "tell upper and lower case apart (default: no)",
+              "type": "boolean"
+            },
+            "context": {
+              "description": "lines shown before and after each match (default 0, at most 5)",
+              "type": "integer"
+            },
+            "cursor": {
+              "description": "next_cursor of a previous page",
+              "type": "string"
+            },
+            "limit": {
+              "description": "matching lines per page (default 30, at most 500)",
+              "type": "integer"
+            },
+            "path": {
+              "description": "search only this file or folder, or the files a pattern matches: *.sql, web/**/*.ts",
+              "type": "string"
+            },
+            "regexp": {
+              "description": "read text as a regular expression (Go syntax, one line at a time; no look-around)",
+              "type": "boolean"
+            },
+            "repository": {
+              "description": "project mode: search only this member (default: every member)",
+              "type": "string"
+            },
+            "scope": {
+              "description": "production (default), test, documentation, generated (lock files, minified and generated code) or all; what a scope leaves out is counted",
+              "type": "string"
+            },
+            "text": {
+              "description": "the text to find on one line, for example a setting, a topic, an error message or a piece of SQL; an expression with regexp",
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "type": "object"
+        },
+        "name": "search_text",
+        "outputSchema": {
+          "required": [
+            "tool",
+            "envelope",
+            "freshness",
+            "request",
+            "summary",
+            "results",
+            "unknowns",
+            "assumptions",
+            "bounds",
+            "page",
+            "labels",
+            "omitted"
+          ],
+          "type": "object"
+        },
+        "title": "Search the text of the files"
       },
       {
         "annotations": {
@@ -4563,12 +4110,16 @@
               "description": "next_cursor of a previous page",
               "type": "string"
             },
+            "detail": {
+              "description": "compact (default: a short line per call and endpoint) or full (every stored fact)",
+              "type": "string"
+            },
             "file": {
               "description": "keep only the calls in this repository-relative file, and the endpoints without a stored caller declared in it; a folder ending in / keeps everything below it",
               "type": "string"
             },
             "limit": {
-              "description": "entries per page (default 50, at most 500)",
+              "description": "entries per page (default: as many as fit a short answer, at most 50; at most 500)",
               "type": "integer"
             },
             "repository": {
@@ -4626,7 +4177,7 @@
           {
             "id": "project_link",
             "row": "MC-18",
-            "text": "matched across project repositories; base URL not proven"
+            "text": "matched across project repositories; base URL not proven; VITE_API holds no path"
           }
         ],
         "bounds": [
@@ -4665,11 +4216,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "repository": "frontend",
               "state": "fresh"
@@ -4682,11 +4233,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "repository": "backend",
               "state": "fresh"
@@ -4756,10 +4307,10 @@
         "results": [
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "called by",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "confidence_rule": "weakest_edge",
             "distance": 1,
             "end_line": 4,
@@ -4775,8 +4326,8 @@
             "stale": true,
             "via": [
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "edge": "calls_route",
                 "file": "src/api.ts",
                 "line": 4,
@@ -4796,10 +4347,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "called by",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "confidence_rule": "weakest_edge",
             "distance": 2,
             "end_line": 5,
@@ -4815,8 +4366,8 @@
             "stale": true,
             "via": [
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "edge": "calls_route",
                 "file": "src/api.ts",
                 "line": 4,
@@ -4911,11 +4462,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "repository": "frontend",
               "state": "fresh"
@@ -4928,11 +4479,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "repository": "backend",
               "state": "fresh"
@@ -4940,7 +4491,7 @@
           ],
           "reused": true,
           "state": "fresh",
-          "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -4969,7 +4520,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-70"
+              "version": "extractors-71"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [],
@@ -5188,7 +4739,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-70"
+              "version": "extractors-71"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [],
@@ -5262,11 +4813,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "repository": "frontend",
               "state": "fresh"
@@ -5279,11 +4830,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "repository": "backend",
               "state": "fresh"
@@ -5291,7 +4842,7 @@
           ],
           "reused": true,
           "state": "fresh",
-          "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "change:body_changed": "the item's code changed (content hash), its compared fields did not",
@@ -5418,7 +4969,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-70"
+              "version": "extractors-71"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [],
@@ -5649,7 +5200,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-70"
+              "version": "extractors-71"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [],
@@ -5697,6 +5248,11 @@
             "id": "project_link",
             "row": "MC-18",
             "text": "matched across project repositories; base URL not proven"
+          },
+          {
+            "id": "project_link",
+            "row": "MC-18",
+            "text": "matched across project repositories; base URL not proven; VITE_API holds no path"
           }
         ],
         "bounds": [],
@@ -5726,11 +5282,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "repository": "frontend",
               "state": "fresh"
@@ -5743,11 +5299,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "repository": "backend",
               "state": "fresh"
@@ -5755,7 +5311,7 @@
           ],
           "reused": true,
           "state": "fresh",
-          "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "claim:depends on": "every edge of the path to the target is a stored fact",
@@ -5902,10 +5458,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "may depend on",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "confidence_rule": "weakest_edge",
             "distance": 2,
             "kind": "client_call",
@@ -5931,8 +5487,8 @@
                 "via": null
               },
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "file": "src/api.ts",
                 "kind": "calls_route",
                 "line": 4,
@@ -5954,10 +5510,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "may depend on",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "confidence_rule": "weakest_edge",
             "distance": 3,
             "kind": "function",
@@ -5983,8 +5539,8 @@
                 "via": null
               },
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "file": "src/api.ts",
                 "kind": "calls_route",
                 "line": 4,
@@ -6020,10 +5576,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "may depend on",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "confidence_rule": "weakest_edge",
             "distance": 4,
             "kind": "function",
@@ -6049,8 +5605,8 @@
                 "via": null
               },
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "file": "src/api.ts",
                 "kind": "calls_route",
                 "line": 4,
@@ -6208,11 +5764,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "repository": "frontend",
               "state": "fresh"
@@ -6225,11 +5781,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "repository": "backend",
               "state": "fresh"
@@ -6237,7 +5793,7 @@
           ],
           "reused": true,
           "state": "fresh",
-          "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -6320,11 +5876,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "repository": "frontend",
               "state": "fresh"
@@ -6337,11 +5893,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "repository": "backend",
               "state": "fresh"
@@ -6349,7 +5905,7 @@
           ],
           "reused": true,
           "state": "fresh",
-          "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",

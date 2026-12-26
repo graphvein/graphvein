@@ -1,0 +1,12 @@
+{
+  "name": "@ws/fixed",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "tsdown"
+  },
+  "devDependencies": {
+    "tsdown": "~0.22.2"
+  }
+}

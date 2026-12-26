@@ -462,7 +462,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:caller/src/services.rs#planted",
-      "target": "client_call:caller/src/services.rs#planted.GET%20%22https%3A%2F%2F%7Bredacted%7D%40api.example.net%2Fprivate%22",
+      "target": "client_call:caller/src/services.rs#planted.GET%20%22https%3A%2F%2Fapi.example.net%2Fprivate%22",
       "type": "edge"
     },
     {
@@ -648,6 +648,7 @@
           }
         ],
         "service_identity": {
+          "address": "payments:9000",
           "reason": "host_not_a_service",
           "row": "SI-6"
         },
@@ -1293,6 +1294,7 @@
         "method": "GET",
         "paths": [
           {
+            "base_join": "url",
             "candidate_count": 0,
             "candidates": [],
             "conditional": false,
@@ -1358,16 +1360,16 @@
         },
         "status": "unplaced",
         "unplaced_reason": "placeholder_host",
-        "url_expression": "\"https://{redacted}@api.example.net/private\"",
+        "url_expression": "\"https://api.example.net/private\"",
         "wrapper": null
       },
       "content_hash": "sha256:b19fd40ec16e2b786b738ba1d18a81387675b84b224d03a53233c71b81f8fbd1",
       "file": "caller/src/services.rs",
-      "identity": "client_call:caller/src/services.rs#planted.GET%20%22https%3A%2F%2F%7Bredacted%7D%40api.example.net%2Fprivate%22",
+      "identity": "client_call:caller/src/services.rs#planted.GET%20%22https%3A%2F%2Fapi.example.net%2Fprivate%22",
       "kind": "client_call",
       "level": 4,
-      "name": "GET \"https://{redacted}@api.example.net/private\"",
-      "qualified_name": "planted.GET \"https://{redacted}@api.example.net/private\"",
+      "name": "GET \"https://api.example.net/private\"",
+      "qualified_name": "planted.GET \"https://api.example.net/private\"",
       "span": {
         "end_column": 83,
         "end_line": 29,

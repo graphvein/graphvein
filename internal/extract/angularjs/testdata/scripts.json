@@ -1,0 +1,267 @@
+[
+ {
+  "name": "one script",
+  "scripts": {
+   "app.js": "angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });"
+  },
+  "html": "",
+  "claims": [
+   "GET /api/orders/list"
+  ]
+ },
+ {
+  "name": "a variable two scripts share",
+  "scripts": {
+   "app.js": "angular.module('shop', []); var url = '/api/orders/list'; angular.module('shop').controller('C', function ($http) { $http.get(url); });",
+   "b.js": "var url = '/api/users/list'; angular.module('shop').controller('D', function ($http) { $http.get(url); });"
+  },
+  "html": "",
+  "claims": []
+ },
+ {
+  "name": "a variable another script writes",
+  "scripts": {
+   "app.js": "angular.module('shop', []); var base = '/api/orders'; angular.module('shop').controller('C', function ($http) { $http.get(base + '/list'); });",
+   "b.js": "window.base = '/api/users';"
+  },
+  "html": "",
+  "claims": []
+ },
+ {
+  "name": "a constant of a script",
+  "scripts": {
+   "app.js": "angular.module('shop', []); const url = '/api/orders/list'; angular.module('shop').controller('C', function ($http) { $http.get(url); });",
+   "b.js": "window.url = '/api/users/list';"
+  },
+  "html": "",
+  "claims": [
+   "GET /api/orders/list"
+  ]
+ },
+ {
+  "name": "wrapped scripts with one name",
+  "scripts": {
+   "app.js": "angular.module('shop', []); (function () { var url = '/api/orders/list'; angular.module('shop').controller('C', function ($http) { $http.get(url); }); })();",
+   "b.js": "(function () { var url = '/api/users/list'; angular.module('shop').controller('D', function ($http) { $http.get(url); }); })();"
+  },
+  "html": "",
+  "claims": [
+   "GET /api/orders/list",
+   "GET /api/users/list"
+  ]
+ },
+ {
+  "name": "$http.get replaced",
+  "scripts": {
+   "app.js": "angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });",
+   "b.js": "angular.module('shop').run(function ($http) { var g = $http.get; $http.get = function (u, c) { return g('/api/users/other', c); }; });"
+  },
+  "html": "",
+  "claims": []
+ },
+ {
+  "name": "$http.get replaced, minified",
+  "scripts": {
+   "app.js": "angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });",
+   "b.js": "angular.module('shop').run(['$http', function (e) { var g = e.get; e.get = function (u) { return g('/api/users/other'); }; }]);"
+  },
+  "html": "",
+  "claims": []
+ },
+ {
+  "name": "$http.get replaced inline",
+  "scripts": {
+   "app.js": "angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });"
+  },
+  "html": "<script>angular.module('shop').run(function ($http) { var g = $http.get; $http.get = function (u, c) { return g('/api/users/other', c); }; });</script>",
+  "claims": []
+ },
+ {
+  "name": "$http.get replaced inline, minified",
+  "scripts": {
+   "app.js": "angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });"
+  },
+  "html": "<script>angular.module('shop').run(['$http', function (e) { var g = e.get; e.get = function (u) { return g('/api/users/other'); }; }]);</script>",
+  "claims": []
+ },
+ {
+  "name": "$http extended",
+  "scripts": {
+   "app.js": "angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });",
+   "b.js": "angular.module('shop').run(function ($http) { var g = $http.get; angular.extend($http, {get: function () { return g('/api/users/other'); }}); });"
+  },
+  "html": "",
+  "claims": []
+ },
+ {
+  "name": "defaults of $http",
+  "scripts": {
+   "app.js": "angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });",
+   "b.js": "angular.module('shop').run(function ($http) { $http.defaults.headers.common['X-Shop'] = '1'; });"
+  },
+  "html": "",
+  "claims": [
+   "GET /api/orders/list"
+  ]
+ },
+ {
+  "name": "a controller twice",
+  "scripts": {
+   "app.js": "angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });",
+   "b.js": "angular.module('shop').controller('C', function ($http) { $http.get('/api/users/list'); });"
+  },
+  "html": "",
+  "claims": []
+ },
+ {
+  "name": "a controller twice in one file",
+  "scripts": {
+   "app.js": "angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });\nangular.module('shop').controller('C', function ($http) { $http.get('/api/users/list'); });"
+  },
+  "html": "",
+  "claims": []
+ },
+ {
+  "name": "a controller twice, held module",
+  "scripts": {
+   "app.js": "var app = angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });",
+   "b.js": "app.controller('C', function ($http) { $http.get('/api/users/list'); });"
+  },
+  "html": "",
+  "claims": []
+ },
+ {
+  "name": "a controller twice, inline",
+  "scripts": {
+   "app.js": "angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });"
+  },
+  "html": "<script>angular.module('shop').controller('C', function ($http) { $http.get('/api/users/list'); });</script>",
+  "claims": []
+ },
+ {
+  "name": "a controller twice, object",
+  "scripts": {
+   "app.js": "angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });",
+   "b.js": "angular.module('shop').controller({C: function ($http) { $http.get('/api/users/list'); }});"
+  },
+  "html": "",
+  "claims": []
+ },
+ {
+  "name": "a factory replaced by a service",
+  "scripts": {
+   "app.js": "angular.module('shop', []);angular.module('shop').factory('S', function ($http) { $http.get('/api/orders/list'); return {}; });",
+   "b.js": "angular.module('shop').service('S', function ($http) { $http.get('/api/users/list'); return {}; });"
+  },
+  "html": "",
+  "claims": []
+ },
+ {
+  "name": "a factory replaced by a value",
+  "scripts": {
+   "app.js": "angular.module('shop', []);angular.module('shop').factory('S', function ($http) { $http.get('/api/orders/list'); return {}; });",
+   "b.js": "angular.module('shop').value('S', {});"
+  },
+  "html": "",
+  "claims": []
+ },
+ {
+  "name": "a controller and a service of one name",
+  "scripts": {
+   "app.js": "angular.module('shop', []);angular.module('shop').factory('S', function ($http) { $http.get('/api/orders/list'); return {}; });",
+   "b.js": "angular.module('shop').controller('S', function ($http) { $http.get('/api/users/list'); });"
+  },
+  "html": "",
+  "claims": [
+   "GET /api/orders/list",
+   "GET /api/users/list"
+  ]
+ },
+ {
+  "name": "a directive twice",
+  "scripts": {
+   "app.js": "angular.module('shop', []);angular.module('shop').directive('shopList', function ($http) { $http.get('/api/orders/list'); return {}; });",
+   "b.js": "angular.module('shop').directive('shopList', function ($http) { $http.get('/api/users/list'); return {}; });"
+  },
+  "html": "",
+  "claims": [
+   "GET /api/orders/list",
+   "GET /api/users/list"
+  ]
+ },
+ {
+  "name": "two run functions",
+  "scripts": {
+   "app.js": "angular.module('shop', []);angular.module('shop').run(function ($http) { $http.get('/api/orders/list'); });",
+   "b.js": "angular.module('shop').run(function ($http) { $http.get('/api/users/list'); });"
+  },
+  "html": "",
+  "claims": [
+   "GET /api/orders/list",
+   "GET /api/users/list"
+  ]
+ },
+ {
+  "name": "undefined as a parameter",
+  "scripts": {
+   "app.js": "(function (window, angular, undefined) { angular.module('shop', ['shop.lib']).controller('C', function ($http) { $http.get('/api/orders/list'); }); })(window, window.angular);",
+   "b.js": "(function (angular, undefined) { angular.module('shop.lib', ['ng']); })(angular);"
+  },
+  "html": "",
+  "claims": [
+   "GET /api/orders/list"
+  ]
+ },
+ {
+  "name": "a module held by another script",
+  "scripts": {
+   "app.js": "var app = angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });",
+   "b.js": "app.controller('D', function ($http) { $http.get('/api/users/list'); });"
+  },
+  "html": "",
+  "claims": [
+   "GET /api/orders/list"
+  ]
+ },
+ {
+  "name": "an inline script",
+  "scripts": {
+   "app.js": "angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });"
+  },
+  "html": "<script>angular.module('shop').controller('D', function ($http) { $http.get('/api/users/list'); });</script>",
+  "claims": [
+   "GET /api/orders/list"
+  ]
+ },
+ {
+  "name": "a script old browsers run",
+  "scripts": {
+   "app.js": "angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });"
+  },
+  "html": "<script nomodule src=\"/js/old.js\"></script><script nomodule>angular.module('shop').controller('C', function ($http) { $http.get('/api/users/list'); });</script>",
+  "claims": [
+   "GET /api/orders/list"
+  ]
+ },
+ {
+  "name": "a script in a template",
+  "scripts": {
+   "app.js": "angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });"
+  },
+  "html": "<template><script src=\"/js/none.js\"></script><p ng-app=\"other\"></p></template>",
+  "claims": [
+   "GET /api/orders/list"
+  ]
+ },
+ {
+  "name": "jQuery's own base element",
+  "scripts": {
+   "app.js": "angular.module('shop', []);\nangular.module('shop').controller('C', function ($http) { $http.get('/api/orders/list'); });",
+   "jquery-3.6.0.min.js": "/*! jQuery v3.6.0 | (c) OpenJS Foundation and other contributors | jquery.org/license */\nwindow.jQueryParse = function () { var d = document.implementation.createHTMLDocument(''), b = d.createElement('base'); b.href = document.location.href; d.head.appendChild(b); }; jQueryParse();"
+  },
+  "html": "",
+  "claims": [
+   "GET /api/orders/list"
+  ]
+ }
+]

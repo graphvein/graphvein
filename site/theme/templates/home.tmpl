@@ -1,61 +1,138 @@
 {{define "home"}}{{template "top" .}}{{with .Home}}
-<main id="main">
+<main id="main" class="home">
 <section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow">{{.Eyebrow}}</p>
       <h1 id="lead">{{.Lead}}</h1>
       <p class="sub">{{.Sublead}}</p>
       <p class="cta-row"><a class="btn btn-primary" id="cta-primary" href="/download/">{{if $.Public}}Download{{else}}Build from source{{end}}</a><a class="btn btn-ghost" href="/docs/">Read the docs</a></p>
+      <p class="run">Then {{range $i, $r := .Install.Run}}{{if $i}} and {{end}}<code>{{$r}}</code>{{end}}</p>
+      <p class="meta">{{.Meta}}</p>
     </div>
-    {{nocheck}}{{if .Hero.Note}}<div class="hero-media">{{end}}<figure class="shot framed{{if .HeroVideo}} hero-clip{{end}}">
-      {{- /* The hero loads at once (no lazy loading) with high priority; the
-             variant of the other theme is hidden by the style sheet. A hero
-             clip shows its poster, and site.js adds the video's sources
-             (WebM, then MP4) only when the reader has not asked for reduced
-             motion, Save-Data is off and the connection is not slow. */}}
-      {{- if .HeroVideo}}
-      <picture>{{if .Hero.SrcSet}}<source type="image/webp" srcset="{{.Hero.SrcSet}}" sizes="(min-width: 1240px) 690px, (min-width: 1100px) 56vw, 100vw">{{end}}<img src="{{.Hero.Src}}" width="{{.Hero.Width}}" height="{{.Hero.Height}}" alt="{{.Hero.Alt}}" fetchpriority="high"></picture>
-      <video class="hero-video" width="{{.Hero.Width}}" height="{{.Hero.Height}}" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-webm="{{.HeroVideo.WebM}}" data-mp4="{{.HeroVideo.MP4}}" hidden></video>
-      {{- else if .Hero.DarkSrc}}
-      <picture class="shot-dark">{{if .Hero.DarkSrcSet}}<source type="image/webp" srcset="{{.Hero.DarkSrcSet}}" sizes="(min-width: 1240px) 690px, (min-width: 1100px) 56vw, 100vw">{{end}}<img src="{{.Hero.DarkSrc}}" width="{{.Hero.Width}}" height="{{.Hero.Height}}" alt="{{.Hero.Alt}}" fetchpriority="high"></picture>
-      <picture class="shot-light">{{if .Hero.SrcSet}}<source type="image/webp" srcset="{{.Hero.SrcSet}}" sizes="(min-width: 1240px) 690px, (min-width: 1100px) 56vw, 100vw">{{end}}<img src="{{.Hero.Src}}" width="{{.Hero.Width}}" height="{{.Hero.Height}}" alt="{{.Hero.Alt}}" fetchpriority="high"></picture>
-      {{- else}}
-      <picture>{{if .Hero.SrcSet}}<source type="image/webp" srcset="{{.Hero.SrcSet}}" sizes="(min-width: 1240px) 690px, (min-width: 1100px) 56vw, 100vw">{{end}}<img src="{{.Hero.Src}}" width="{{.Hero.Width}}" height="{{.Hero.Height}}" alt="{{.Hero.Alt}}" fetchpriority="high"></picture>
-      {{- end}}
-      <figcaption>{{.Hero.Caption}}</figcaption>
-    </figure>{{with .Hero.Note}}
-    <p class="shot-note hero-note">{{.}}</p></div>{{end}}{{endcheck}}
+    {{with .Trace}}{{template "trace" $.Home}}{{end}}
   </div>
 </section>
 
-<section class="band numbers" aria-labelledby="h-num">
+{{with .Proof}}<section class="proof" aria-labelledby="h-proof">
   <div class="wrap">
-    <h2 id="h-num" class="vh">{{.CardsTitle}}</h2>
-    <div class="evgrid">
-    {{- range .Cards}}
-      <article class="ev">
-        <p class="big">{{.Big}}{{if .Baseline}} <span class="base">{{.Baseline}}</span>{{end}}</p>
-        <p class="nlabel">{{.Label}}</p>
-        {{- if .Text}}<p class="ntext">{{.Text}}</p>{{end}}
-        <p class="nsrc"><a href="{{.Href}}">{{.Link}} →</a></p>
-      </article>
-    {{- end}}
+    <div>
+      <h2 id="h-proof">{{.Title}}</h2>
+      <p class="q">{{.Text}} {{with .Source}}<a href="{{.Href}}"{{if .Name}} aria-label="{{.Name}}"{{end}}>{{.Link}}</a>{{end}}</p>
     </div>
+    <ul class="duel">
+    {{- $of := .Of}}
+    {{- range $i, $s := .Sides}}
+      {{- if $i}}
+      <li class="arr" aria-hidden="true">→</li>
+      {{- end}}
+      <li{{if $i}} class="w"{{end}}><strong>{{.Number}}</strong> <span>{{.Label}}</span> <small>{{$of}}</small></li>
+    {{- end}}
+    </ul>
   </div>
 </section>
 
-{{with .Map}}<section class="wrap answers" id="answers" aria-labelledby="h-ans">
-  <h2 id="h-ans">{{.Title}}</h2>
-  <p class="lede">{{.Intro}}</p>
-  {{- /* Groups of one or two cards take half a row, so two such groups
+{{end}}{{with .Map}}<section class="s" id="answers" aria-labelledby="h-ans"><div class="wrap">
+  <h2 id="h-ans">{{.Ask}}</h2>
+  <div class="pics">
+  {{- range .Groups}}
+    <article class="pic">
+      {{- with .Shot}}
+      {{nocheck}}<div class="closeup">{{template "same" .}}{{with .Note}}<p class="shot-note">{{.}}</p>{{end}}</div>{{endcheck}}
+      {{- end}}
+      <div class="in"><h3>{{.Title}}</h3><ul>{{range .Cards}}<li><a href="{{.Href}}">{{.Question}}</a></li>{{end}}{{range .More}}<li><a href="{{.Href}}">{{.Text}}</a></li>{{end}}</ul></div>
+    </article>
+  {{- end}}
+  </div>
+  <p class="links"><a href="/features/">{{if .Tour}}See it in a short tour{{else}}All features{{end}} →</a></p>
+</div></section>
+
+{{end}}{{with .Found}}{{if .Bars}}<section class="s" aria-labelledby="h-found"><div class="wrap res-grid">
+  <div class="res-copy">
+    <h2 id="h-found">{{.Title}}</h2>
+    <p class="lead2">{{.Text}}</p>
+  </div>
+  <div>
+    <ul class="hbars">
+    {{- range .Bars}}
+      <li><span><b>{{.Name}}</b> <small>{{.What}}</small></span> <strong>{{.Number}}</strong><span class="fbar" aria-hidden="true"><i class="{{.Class}}"></i></span></li>
+    {{- end}}
+    </ul>
+    <p class="hbars-foot">{{template "icon" "precision"}}<span>{{.Checked}}{{with .Source}} <a href="{{.Href}}"{{if .Name}} aria-label="{{.Name}}"{{end}}>{{.Link}} →</a>{{end}}</span></p>
+  </div>
+</div></section>
+{{else}}<section class="s" aria-labelledby="h-found"><div class="wrap checked">
+  {{template "icon" "precision"}}
+  <h2 id="h-found">{{.Title}}</h2>
+  <div><p>{{.Text}}</p>
+  {{with .Source}}<p class="nsrc"><a href="{{.Href}}"{{if .Name}} aria-label="{{.Name}}"{{end}}>{{.Link}} →</a></p>{{end}}</div>
+</div></section>
+{{end}}
+{{end}}{{with .Compare}}{{template "compare-home" .}}
+
+{{end}}{{with .Stack}}<section class="s" aria-labelledby="h-stack"><div class="wrap">
+  <h2 id="h-stack">{{.Title}}</h2>
+  <ul class="stack">{{range .Items}}<li><b>{{.Name}}</b> <span>{{.Reads}}</span></li>{{end}}</ul>
+  <p class="links"><a href="{{.More.Href}}">{{.More.Text}} →</a></p>
+</div></section>
+
+{{end}}{{with .Sure}}<section class="s" aria-labelledby="h-sure"><div class="wrap">
+  <h2 id="h-sure">{{.Title}}</h2>
+  <ul class="sure">{{range .Items}}<li><span class="chip chip-{{.Kind}}">{{.Label}}</span><p>{{.Text}}</p></li>{{end}}</ul>
+  <p class="links">{{range .Links}}<a href="{{.Href}}">{{.Text}} →</a> {{end}}</p>
+</div></section>
+
+{{end}}<section class="s last" aria-labelledby="h-start"><div class="wrap"><div class="startbox">
+  <div>
+    <h2 id="h-start">{{.Start.Title}}</h2>
+    <p>{{.Start.Text}}</p>
+    <p class="cta-row"><a class="btn btn-primary" href="/download/">{{if $.Public}}Download{{else}}Build from source{{end}}</a><a class="btn btn-ghost" href="/docs/">Read the docs</a></p>
+    <p class="fine">{{.Start.Fine}} <a href="{{.Start.More.Href}}">{{.Start.More.Text}}</a></p>
+  </div>
+  <pre class="term"><code>{{range .Install.Run}}<span class="p">$</span> {{.}}
+{{end}}<span class="c"># {{.Install.ServeNote}}</span></code></pre>
+</div></div></section>
+</main>
+{{end}}{{template "bottom" .}}{{end}}
+
+{{/* trace is the picture of the first screen, drawn as text, and the first
+     frame of the hero clip: site.js plays the variant of the page's theme
+     and width over it, with a button to pause. Without the script, or with
+     reduced motion, a slow connection or Save-Data, the picture stays. */}}
+{{define "trace"}}{{nocheck}}<div class="clip"><figure class="trace">
+      <figcaption><span><b>{{.Trace.Title}}</b>{{.Trace.Rest}}</span></figcaption>
+      <ol>
+      {{- range .Trace.Stops}}
+        <li class="stop{{if .Verb}} route{{end}}"><span class="k">{{.Kind}}</span>
+        {{- if .Tables}}<div class="tables">{{range .Tables}}<div class="box"><b>{{.Name}}</b> <small class="rw">{{.Use}}</small></div>{{end}}</div>
+        {{- else}}<div class="box"><b>{{if .Verb}}<span class="verb">{{.Verb}}</span> {{end}}{{.Name}}</b>{{if .At}} <small>{{.At}}</small>{{end}}</div>{{end}}
+        {{- if .Mark}}<span class="mark">{{.Mark}}</span>{{end}}</li>
+      {{- end}}
+      </ol>
+    </figure>
+    {{- if .Clip}}<video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" hidden{{range .Clip}} data-{{.Name}}-webm="{{.WebM}}" data-{{.Name}}-mp4="{{.MP4}}"{{end}}></video><button type="button" class="clip-btn" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="i-pause" fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="i-play" fill="currentColor" d="M4.5 2.5v11l9-5.5z"/></svg><span class="vh">Pause the clip</span></button>{{end}}
+    {{- with .ClipNote}}<p class="shot-note hero-note">{{.}}</p>{{end}}</div>{{endcheck}}{{end}}
+
+{{/* same is a close-up in the page's own theme, not linked: it reads as a
+     part of the page. */}}
+{{define "same"}}{{if .DarkSrc}}<span class="on-light">{{template "pic" (pic .Src .SrcSet .)}}</span><span class="on-dark">{{template "pic" (pic .DarkSrc .DarkSrcSet .)}}</span>{{else}}{{template "pic" (pic .Src .SrcSet .)}}{{end}}{{end}}
+
+{{define "features"}}{{template "top" .}}{{with .Map}}
+<main id="main" class="wrap fmap">
+<h1>{{.Title}}</h1>
+<p class="flead">{{.Intro}}</p>
+{{with .Tour}}<figure class="tour">
+  <h2>{{.Title}}</h2>
+  {{nocheck}}<video controls playsinline preload="none" poster="{{.Poster.Src}}" width="{{.Poster.Width}}" height="{{.Poster.Height}}" aria-label="{{.Alt}}"><source src="{{.WebM}}" type="video/webm"><source src="{{.MP4}}" type="video/mp4"></video>
+  <figcaption>{{.Caption}}{{with .Note}}<span class="shot-note">{{.}}</span>{{end}}</figcaption>{{endcheck}}
+</figure>
+{{end}}  {{- /* Groups of one or two cards take half a row, so two such groups
          sit side by side, each under its own header; a wider gap between
          the halves keeps the pairs apart, and the cards of a full group
          keep that gap too, so all cards align to one grid. */}}
   <div class="agroups">
   {{- range .Groups}}
   <div class="agroup n{{len .Cards}}">
-    <h3 class="agroup-t">{{.Title}}</h3>
+    <h2 class="agroup-t">{{.Title}}</h2>
     <div class="acards">
     {{- range .Cards}}
       <a class="acard" href="{{.Href}}"><span class="aicon">{{template "icon" .Icon}}</span><span class="atext"><span class="alabel">{{.Label}}{{if .New}} <span class="badge-new">New</span>{{end}}</span><span class="aq">{{.Question}}</span>{{if .Detail}}<span class="ad">{{.Detail}}</span>{{end}}</span></a>
@@ -64,13 +141,14 @@
   </div>
   {{- end}}
   </div>
-</section>{{end}}
+</main>
+{{end}}{{template "bottom" .}}{{end}}
 
-{{with .Reads}}{{if .Languages}}<section class="wrap reads-sec" aria-labelledby="h-reads">
-  {{- $cols := .Columns}}
-    <div class="reads">
-      <h3 class="reads-t" id="h-reads">{{.Title}}</h3>
-      <table class="rmatrix" aria-labelledby="h-reads">
+{{/* reads is the table of /status/: languages as rows, kinds of fact as
+     columns. */}}
+{{define "reads"}}{{with .Reads}}{{if .Languages}}{{$cols := .Columns}}<div class="reads">
+      <h2 id="what-it-reads">{{.Title}}</h2>
+      <table class="rmatrix" aria-labelledby="what-it-reads">
         <thead><tr><th scope="col"><span class="vh">Language</span></th>{{range .Columns}}<th scope="col">{{.}}</th>{{end}}</tr></thead>
         <tbody>
         {{- range .Languages}}
@@ -80,54 +158,8 @@
         {{- end}}
         </tbody>
       </table>
-      <p class="reads-n">{{.Note}} <a href="{{.Page}}">{{.Link}}</a></p>
-    </div>
-</section>{{end}}{{end}}
-
-<section class="wrap split" aria-labelledby="h-qs">
-  <div><h2 id="h-qs">Quick start</h2>{{if $.Public}}
-<p>Download the archive for your system from <a href="{{$.Repo}}/releases/latest">the latest release</a> and <a href="/download/#check-the-download">check it</a>. Or install with Go, without the download warnings:</p>
-{{nocheck}}<pre class="code"><code>go install github.com/{{$.RepoSlug}}/cmd/graphvein@latest</code></pre>{{endcheck}}{{end}}{{template "install" .Install}}</div>
-  <div>
-    {{template "term" .Terminal}}
-  </div>
-</section>
-
-<section class="wrap" aria-labelledby="h-status">
-  <h2 id="h-status">Status</h2>
-  <p class="lede">{{.StatusShort}} <a href="/status/">Full status and measured evidence →</a></p>
-</section>
-
-<section class="wrap two" aria-label="How Graphvein decides and how it is verified">
-  <div>
-    <h2 id="h-dec">How Graphvein decides</h2>
-    <ul class="short">{{range .DecidesShort}}<li><a href="{{.Href}}">{{.Text}}</a></li>{{end}}</ul>
-    <p class="nsrc"><a href="/how-graphvein-decides/">How Graphvein decides →</a></p>
-  </div>
-  <div>
-    <h2 id="h-ver">How it is verified</h2>
-    <ul class="short">{{range .VerifiedShort}}<li><a href="{{.Href}}">{{.Text}}</a></li>{{end}}</ul>
-    <p class="nsrc"><a href="/how-it-is-verified/">How it is verified →</a></p>
-  </div>
-</section>
-{{- if .Gallery}}
-
-<section class="wrap" aria-labelledby="h-gal">
-  <h2 id="h-gal">{{.GalleryTitle}}</h2>
-  {{nocheck}}<div class="gallery">
-  {{- range .Gallery}}
-    <figure class="shot">{{template "zoom" .}}<figcaption>{{.Caption}}{{with .Note}}<span class="shot-note">{{.}}</span>{{end}}</figcaption></figure>
-  {{- end}}
-  </div>{{endcheck}}
-</section>
-{{- end}}
-
-{{if .Coming}}<section class="wrap coming-wrap" aria-labelledby="h-next">
-  <h2 id="h-next">Coming next</h2>
-  <ul class="coming">{{range .Coming}}<li>{{.}}</li>{{end}}</ul>
-</section>{{end}}
-</main>
-{{end}}{{template "bottom" .}}{{end}}
+      <p class="reads-n">{{.Note}}</p>
+    </div>{{end}}{{end}}{{end}}
 
 {{/* zoom is a screenshot linked to its whole image, which site.js opens
      in the lightbox. With a dark twin both variants are written; the

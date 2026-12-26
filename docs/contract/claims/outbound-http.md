@@ -1,6 +1,6 @@
 # Claim contract: outbound HTTP calls between services
 
-**Status:** proposed (ADR 0107, Proposed), with the developer's decisions
+**Status:** in force (ADR 0107, accepted, delegated review, 2026-12-21), with the developer's decisions
 of 2026-12-13. Recorded in the T119 task record (internal), which holds
 the census of public repositories the rows rest on.
 
@@ -46,7 +46,9 @@ takes the TypeScript and JavaScript calls row OB-TS5 proves server-side,
 reads their bases by OB-A and OB-E5, and decides them with the same
 identity layer and endpoint linker (the Node.js clients of rows OB-TS1 to
 OB-TS4 are recognised by the client call reader, `internal/extract/clients`);
-browser code keeps the client call rows. The gateway rows SI-G1 to SI-G3 and SI-G5 are implemented by
+browser code keeps the client call rows, except the AngularJS `$http`
+calls of a page (row SI-P1, `internal/extract/angularjs`,
+[docs/extract/angularjs-http.md](../../extract/angularjs-http.md)). The gateway rows SI-G1 to SI-G3 and SI-G5 are implemented by
 the gateway readers (`internal/extract/gateway`: nginx, Traefik and Envoy,
 each checked against an outside run of the real gateway on the audits'
 cases, with no disagreement, and Kubernetes Ingress) and the identity
@@ -110,7 +112,8 @@ environment read, or an expression Graphvein does not read. The rules:
   client library, a file that registers server routes, a `'use server'`
   module) is decided as a Python or Go call: its base is placed by the SI
   rows, it is matched only against its endpoint's routes, and in a project
-  it takes PL-R14 to PL-R16 and PL-L8, never PL-L1. Every other TypeScript
+  it takes PL-R14 to PL-R16 and PL-L8, never PL-L1. A page's AngularJS
+  `$http` call (row SI-P1) takes the same rows. Every other TypeScript
   call (browser code, and code whose side is not proven) keeps the client
   call rows, PL-L1 included. The audit of the corpora behind this rule is
   in the T119 task record (internal).
@@ -145,8 +148,8 @@ not known). Added attributes:
 | `authority_host` | OB-A5 | a literal host of a composed authority |
 | `authority_host_env` | OB-A5 | the environment variable that gives the host |
 | `authority_port` | OB-A5 | a literal port of a composed authority |
-| `service_identity` | SI | `{row, identity, endpoint, assumes, assumption_texts, source, source_local}` after the identity pass (`source`: the file and line of the value used; `assumption_texts`: the filled texts of `assumes`, naming services, hosts and files only; `source_local`: a local file the repository does not commit), `{row, reason, gateway, gateway_form}` for an unplaced call (`gateway` and `gateway_form`, the routing form or the gateway's own answer that stops the hop, for SI-G4); a call linked through a gateway (SI-G1 to SI-G3) adds `gateway` (the first gateway service), `gateway_route` (its route: file, line and route) and `gateway_path` (the path the endpoint receives) |
-| `unplaced_reason` | SI-G4, SI-11, SI-6 | the reason of status `unplaced` |
+| `service_identity` | SI | `{row, identity, endpoint, assumes, assumption_texts, source, source_local}` after the identity pass (`source`: the file and line of the value used; `assumption_texts`: the filled texts of `assumes`, naming services, hosts and files only; `source_local`: a local file the repository does not commit), `{row, reason, gateway, gateway_form, address, address_path, address_from}` for an unplaced call (`gateway` and `gateway_form`, the routing form or the gateway's own answer that stops the hop, for SI-G4; `address`, the host and port the call goes to when both are read and the host is no placeholder, a loopback host written `localhost`; `address_path`, the path sent there when a gateway or the base changes it; `address_from`, the gateway that sends the request there: its Compose file, or `kubernetes:<namespace>` for an Ingress); a call SI-D5 links has `address` too, and `endpoints` when the service has several folders; a call linked through a gateway (SI-G1 to SI-G3) adds `gateway` (the first gateway service), `gateway_route` (its route: file, line and route) and `gateway_path` (the path the endpoint receives) |
+| `unplaced_reason` | SI-G4, SI-P1, SI-11, SI-6 | the reason of status `unplaced` |
 | `external_host` | SI-E1, SI-E2 | the public host of status `external` |
 | `suggested_target` | SI-6 | the one project route the path matches, for the Help kind (not a link) |
 | `branch` | OB-A4, OB-GO2, OB-GO4, OB-RS5 (branch rule) | `{line, arm, arms}` on a path entry: the alternative is arm `arm` of the `arms` arms of the exhaustive `if`/`else` or `switch` at `line` that picks the call's URL or request; a placed or external alternative names SI-V19 ("may call: one of `arms`") |
@@ -158,7 +161,7 @@ not known). Added attributes:
 | `declared_service` | SI-D3 | the `clients.service_bases` value of the declared base: `compose:<service>`, `kubernetes:<namespace>/<name>` or `member:<repository>` |
 | `declared_request_helper` | declarations | the declared request helper (`clients.request_helpers`) a call's URL is read through: on the helper's own request (status `wrapper`) and on each call it makes, with `request_helper_call_sites` on the helper's own request |
 | `server_side` | OB-TS5 | the evidence that a TypeScript or JavaScript call runs in Node.js: `node_library`, `route_file`, `use_server` or `import_graph` |
-| `base_join` | OB-TS1, OB-TS2, OB-TS6 | on a path entry whose base option is not literal: the library's join of that base with the path (`got.prefixUrl`, `ky.prefix` and `request.baseUrl`: one slash; `ky.baseUrl`: a rooted path replaces the base's path) |
+| `base_join` | OB-A11 | on a path entry whose base is not literal: how the client joins the path to it. One slash: `got.prefixUrl`, `ky.prefix`, `request.baseUrl`, `axios.baseURL`, `httpx`, `net/url` (`url.JoinPath`), `httputil` (a reverse proxy's target). The path replaces the base's: `ky.baseUrl`, `urllib.parse.urljoin`, `url` (`Url::join`). Absent: text put side by side |
 
 A call whose URL is a name bound in the arms of one if chain or literal
 match (row OB-A9) has one path entry per arm (`conditional: true`, its own
@@ -198,6 +201,7 @@ What a URL argument means, in every language.
 | OB-A8 | v1 | `urllib.parse.urljoin(base, ref)` with `ref` a literal (or a name bound once to one) and `base` a literal or an OB-E read | `url:urljoin` | a literal base: CPython's join (checked by the urljoin oracle); an environment base and a reference starting with one `/`: as OB-A4 with the base's path replaced by the reference | another reference with an environment base, a query or fragment: OB-A6 |
 | OB-A9 | v1 | a name the URL reads that is bound only by one assignment in each of several arms of one `if`/`elif`/`else` chain or of one `match` whose cases are literal patterns or `_` (developer decision 2026-12-13) | `url:branches` | one alternative per arm, each read as its own URL ("may call: one of N"); a placed and linked arm is inferred under SI-V19 at that set's evidence band, with the arm's identity assumptions | an arm whose value is not read stays unplaced or dynamic on its own |
 | OB-A10 | v1 | the path the client sends (the TS-O and RS-O raw request lines, and the T119 wire checks of Go net/http 1.27 and Python requests 2.34, httpx 0.28, aiohttp 3.14 and urllib): every client keeps `//` in the path as written; fetch, undici, node-fetch, axios, got, ky, requests, httpx, aiohttp and reqwest remove `.` and `..` segments before sending, Go net/http, urllib, ureq and hyper send them as written | `path:dots_resolved`, `path:dots_sent`, `path:double_slash` | the path template is the path sent: dot segments removed for a library that removes them (only when no parameter comes before them and no `..` climbs above the template's first segment), `//` kept; a path still holding `//` or a dot segment (also percent-encoded) is never matched against routes, also not as a suggested target: `unplaced`, reason `path_double_slash` or `path_dot_segment`, listed on Couldn't read (the server's own handling of `//` and dots decides the route, and the index does not read it) | - |
+| OB-A11 | v1 | the path sent for a base read from configuration (its own path `B`) and a call path `P` that starts with `/`, checked by what the real clients send (`testdata/base-joins.jsonl`) | `base_join:text`, `base_join:got.prefixUrl`, `base_join:ky.prefix`, `base_join:request.baseUrl`, `base_join:axios.baseURL`, `base_join:httpx`, `base_join:net/url`, `base_join:httputil`, `base_join:ky.baseUrl`, `base_join:urllib.parse.urljoin`, `base_join:url` | text side by side (concatenation, f-string, `format`, `fmt.Sprintf`, `format!`, template literal; no attribute): `B` + `P`, so a `B` ending in `/` sends `//` and row OB-A10 leaves the call `unplaced`; the first seven libraries (attribute `base_join`): one slash between the two; the last three: `P` replaces `B` | a base whose value is not read: the rows as before, no statement about its slash; a value declared in `graphvein.yaml` (`clients.env_bases`) is read without its final slash; a gateway that receives `//` or a dot segment is not followed (`gateway_not_read`, rows NG-9, EV-U, TR-U) |
 
 Configuration objects (`pydantic` `BaseSettings` fields, Flask
 `app.config`, Go flags and struct fields) are not read: their calls are
@@ -370,13 +374,15 @@ links nothing).
 |---|---|---|---|---|---|---|---|
 | SI-D | v1 | the call's base key (`base_env`, else the base expression, else its literal origin) is listed in graphvein.yaml's `clients.external_bases` and no SI row below places the call (it would be SI-6) | `identity:declared_external` | the external system the key names, declared by you: status `external`, `external_host` the key's host (an origin key) or the key itself, a `calls_external` edge to the `external_system` record of that host (the SI-E1 record of the same host) or of the key (`declared_base` set), `declared_base` on the call, assumption `user_declared_external_base` | declaration | - | - |
 | SI-D2 | v1 | the call's base key is listed in graphvein.yaml's `clients.example_bases` (and not in `clients.external_bases`) and no SI row below places the call | `identity:declared_example` | a documentation example of the repository itself, declared by you: SI-7's in-repository rules for the same form, `declared_base` on the call, every link naming `user_declared_example_base` (confidence the lower of the matcher's and 0.9) | matcher tier | - | - |
-| SI-D3 | v1 | the call's base key is listed in graphvein.yaml's `clients.service_bases` (and in neither `clients.external_bases` nor `clients.example_bases`) and no SI row below places the call | `identity:declared_service`, `reason:declared_member` | the project's own service declared by you: for `compose:<s>` the one folder the Compose service `s` builds from (in any Compose project of the repository; several folders: SI-6 `identity_ambiguous`), for `kubernetes:<ns>/<name>` the folder the Service's workload image joins to as for SI-16; the call is linked by PL-L8 inside the repository to that folder's routes; for `member:<repository>` the call stays `unplaced` with reason `declared_member` and the project pass links it to that member's routes (PL-L9); `declared_base` and `declared_service` on the call, every link naming `user_declared_service_base` (0.9 at most) | declaration | - | a service the files do not hold: SI-6 `host_not_a_service`; a service without a folder: SI-6 `service_folder_unknown` |
+| SI-D3 | v1 | the call's base key is listed in graphvein.yaml's `clients.service_bases` (and in neither `clients.external_bases` nor `clients.example_bases`) and no SI row below places the call | `identity:declared_service`, `reason:declared_member` | the project's own service declared by you: for `compose:<s>` the one folder the Compose service `s` builds from (in any Compose project of the repository; several folders: SI-6 `identity_ambiguous`), for `kubernetes:<ns>/<name>` the folder the Service's workload image joins to as for SI-16; the call is linked by PL-L8 inside the repository to that folder's routes; for a service whose folder only `services.folders` names, and for `named:<name>` (a free name given there), that folder, under `user_declared_service_folder`; for `member:<repository>` the call stays `unplaced` with reason `declared_member` and the project pass links it to that member's routes (PL-L9); `declared_base` and `declared_service` on the call, every link naming `user_declared_service_base` (0.9 at most) | declaration | user_declared_service_folder when `services.folders` gives the service's folder | a service the files do not hold: SI-6 `host_not_a_service`; a service without a folder: SI-6 `service_folder_unknown` |
 | SI-D4 | v1 | the call's whole base expression (row OB-A4 or OB-A7, not a composed authority) is a `clients.env_bases` declaration whose used value is an http(s) URL with a host (no user information, query or fragment), no base key declaration of SI-D to SI-D3 names the call, and no SI row below places it | `identity:declared_value` | the value's host and port placed as a literal origin of the caller's file is by the rows below (Compose and Kubernetes names, a gateway hop, SI-14 and SI-15 for a local host, an external host), the value's path joined before the call's path; a placed call is linked by PL-L8 only to that endpoint's routes, never by its path alone; an external host is an `external_system` record with an inferred `calls_external` edge; `declared_env_base` on the call, every record naming `user_declared_env_base` first, then the sets of the row that placed the host (0.9 at most). A value without a host (a path) places no server-side call: the call keeps its own row and reason, with `declared_env_base` naming the declaration (Help: "declared but not placed") | declaration | `user_declared_env_base` and the placing row's sets | a host the rows below leave unplaced: the call stays `unplaced` with that row's reason (for example `local_port_not_unique`, `localhost_in_container`) |
-| SI-G1 | v1 | the host, identified by a later SI row, names an nginx gateway service whose configuration the audited nginx rules read (the files its Dockerfile copies and its Compose bind mounts put under `/etc/nginx`, the image's own `nginx.conf` and `conf.d/default.conf` where nothing replaces them, `include` resolved, `templates/*.template` rendered by the image's template step): `server` selection by port and Host (exact, wildcard, regular expression, default server), `location` selection in nginx's matching order (exact `=`, the trailing-slash redirect, longest prefix, `^~`), and `proxy_pass` to a literal host or an `upstream` group with or without a URI part (the replaced prefix) | `gateway:nginx` | the service the matched location passes to, placed by SI-1 on the gateway's Compose files, with the path nginx sends it | evidence band | SI-V9 (SI-V20 when the configuration is rendered from a template, SI-V19 when an if or a switch over literal cases picks the URL; and the sets of the row that identified the gateway and of the upstream's placement) | a form the audit does not read in the selected server or location (`rewrite`, `if`, server-level `return`, regular expression or predicate locations, nested locations, variables in `proxy_pass`, a replaced URI holding `//`, `include` of a file not read, a path that is not normalised, a custom entrypoint or command, a mount outside the repository), an upstream group of several services, a route nginx answers itself (static files, `return`, the 301 redirect, 404): SI-G4 with the form named |
+| SI-D5 | v1 | the host and port the call goes to are an address of a `services.folders` entry of graphvein.yaml, compared as host and port only: a literal origin (OB-A1, OB-A3), the value or the default the rows below read for a variable, or the upstream of a gateway's matched route (SI-G1, SI-G2, SI-G3, SI-G5); no address without a port (an `http` base without one is port 80, `https` 443); no other row places the call on a service, and no declaration of SI-D to SI-D4 answers the call's base | `identity:declared_address` | the folders of the declared service, less the folders of other services inside them (rows RS-11 and RS-16 of [route services](route-services.md)); the call is linked by PL-L8 to their routes, by method and path; the attribute `address` names the address, `address_from` the gateway that sends the request there; the public host of a call that would be SI-E1 or SI-E2 only when a deployment file of the repository names that host. Which calls go there follows from who sends them: section "Who an address reaches" | evidence band | user_declared_service_address (SI-V3 for a default, SI-V4 for a Compose value, SI-V5 for a Kubernetes value, SI-V8 when the value comes from `.env`, SI-V10 for a local file, SI-V11 for an env file, SI-V13 for a template, SI-V14 for a Dockerfile value, SI-V15 for a bare Kubernetes Service name, SI-V16 for `<SVC>_SERVICE_HOST`, SI-V19 when an if or a switch over literal cases picks the URL) | an address of another service whose folder is known (Compose, Kubernetes, or declared by you), a host that is the name of another entry, of a gateway, a port the file of the host's service leaves out (section "Who an address reaches"), a port of this machine that belongs to another service, a placeholder host, a public host no deployment file names, a declared folder whose service is not known (RS-13), a value whose host is not kept (`names_no_service`), a Kubernetes value that names no Service of the manifests: the call keeps the row and reason it has without the declaration |
+| SI-G1 | v1 | the host, identified by a later SI row, names an nginx gateway service whose configuration the audited nginx rules read (the files its Dockerfile copies and its Compose bind mounts put under `/etc/nginx`, the image's own `nginx.conf` and `conf.d/default.conf` where nothing replaces them, `include` resolved, `templates/*.template` rendered by the image's template step, or prepared by an entrypoint script of the closed forms EP of `docs/extract/service-identity.md`): `server` selection by port and Host (exact, wildcard, regular expression, default server), `location` selection in nginx's matching order (exact `=`, the trailing-slash redirect, longest prefix, `^~`), and `proxy_pass` to a literal host or an `upstream` group with or without a URI part (the replaced prefix) | `gateway:nginx` | the service the matched location passes to, placed by SI-1 on the gateway's Compose files, with the path nginx sends it | evidence band | SI-V9 (SI-V20 when the configuration is rendered from a template, SI-V22 when the location runs a login check, SI-V19 when an if or a switch over literal cases picks the URL; and the sets of the row that identified the gateway and of the upstream's placement) | a form the audit does not read in the selected server or location (`rewrite`, `if`, server-level `return`, regular expression or predicate locations, nested locations, variables in `proxy_pass`, a replaced URI holding `//`, `include` of a file not read, a path that is not normalised, a custom entrypoint or command, a mount outside the repository, a config, secret or tmpfs mount over `/etc/nginx`, `volumes_from`), a directive beside `proxy_pass` or around it that may answer, refuse or change the request (NG-18: `return`, `deny`, `limit_except`, `try_files`, `internal`, `proxy_method`, `proxy_cache` and any outside the closed list), a login check of another form than NG-19 (a variable in it, `satisfy any`, an `auth_request` path no location answers), an upstream group of several services, a route nginx answers itself (static files, `return`, the 301 redirect, 404): SI-G4 with the form named |
 | SI-G2 | v1 | as SI-G1 for a Traefik gateway, through the routers of the Docker provider (container labels of the Compose services, after Compose interpolation; `deploy.labels` only with the Swarm provider) and of the file provider (YAML files the gateway mounts) as the static configuration in its command enables them: `Path`, `PathPrefix`, `Host` rules with `&&`, `\|\|` and parentheses, priorities (rule length or the `priority` label), entry points by port, the `stripPrefix`, `addPrefix` and `replacePath` middlewares in order, services with a `loadbalancer.server.port` label or one server URL | `gateway:traefik` | the service of the matched router, with the path after its middlewares | evidence band | SI-V9 (SI-V20 when the configuration is rendered from a template, SI-V19 when an if or a switch over literal cases picks the URL; and the sets of the row that identified the gateway and of the upstream's placement) | a rule matcher, negation, middleware, provider or service form the audit does not read (`PathRegexp`, `HostRegexp`, `Header`, `Method`, `!`, `ruleSyntax`, `stripPrefixRegex`, `replacePathRegex`, a service port the labels do not give, another provider, TCP routers, a static configuration file), a router of equal priority, a redirect middleware (it answers): SI-G4 with the form named |
 | SI-G3 | v1 | as SI-G1 for an Envoy gateway with a static bootstrap configuration (the file its command loads, copied or mounted, or rendered by an `envsubst` step of its Dockerfile entrypoint from values of its Compose environment): the listener on the call's port, virtual host by domain order, the first route whose `prefix`, `path` or `path_separated_prefix` match (with `case_sensitive`) takes the path, `prefix_rewrite`, and a static cluster's endpoint addresses | `gateway:envoy` | the service of the matched cluster, with the rewritten path | evidence band | SI-V9 (SI-V20 when the configuration is rendered from a template, SI-V19 when an if or a switch over literal cases picks the URL; and the sets of the row that identified the gateway and of the upstream's placement) | dynamic configuration (xDS, RDS, file-based `dynamic_resources`), an HTTP filter that can reroute, several filter chains, a match or rewrite the audit does not read (`safe_regex`, header and query conditions, `regex_rewrite`, `cluster_header`, `weighted_clusters`, a rewrite to `//`), a cluster with an endpoint not read, a redirect or direct response (it answers): SI-G4 with the form named |
 | SI-G5 | v1 | a literal origin host (no Compose service, no Kubernetes Service) that the host rule of a Kubernetes Ingress (`networking.k8s.io/v1`) of the plain manifests names (an exact name, or `*.d` for one more label): the call reaches the cluster's Ingress controller on the scheme's port; the paths of every Ingress naming the host by the API's own matching (`Exact`, `Prefix` element by element with a trailing slash ignored, the longest path first, `Exact` before `Prefix` for the same path), whatever the controller. No outside oracle (the controller image could not be pulled): the fixture is the examples table of the Kubernetes Ingress page; the hop stays inferred | `gateway:ingress` | the backend Service (`service.name`, `port.number`), placed as a literal Service host of the Ingress's namespace (SI-16: selector, workload, image, folder), with the path unchanged | evidence band | SI-V9 (SI-V19 when an if or a switch over literal cases picks the URL; and the sets of the upstream's placement) | `pathType: ImplementationSpecific`, a controller annotation that can rewrite, redirect or split (`nginx.ingress.kubernetes.io/rewrite-target`, regex, snippets, canary, Traefik middlewares, ALB actions: no controller is audited), an Ingress with only a `defaultBackend`, a path that no rule matches (the default backend is not followed), a named port or resource backend, Ingress objects of different classes, another port, an API version other than v1, Helm templates (SI-11): SI-G4 with the form named |
 | SI-G4 | v1 | the host names a gateway service (image nginx, envoy, traefik, haproxy, caddy or httpd, or an official image of those) or a host rule of a Kubernetes Ingress whose routing no audited form of SI-G1 to SI-G3 reads | `reason:gateway_not_read` | none: `unplaced`, listed on Couldn't read as "gateway: this routing form is not read", naming the gateway and the form (`service_identity.gateway_form`); haproxy and caddy, which no audit reads, always | - | - | - |
+| SI-P1 | v1 | a path-absolute request of a page (the AngularJS `$http` calls of `docs/extract/angularjs-http.md`) whose script and page exactly one Compose nginx service serves as committed and publishes (rows NG-S and EP of `docs/extract/service-identity.md`) | `identity:page_gateway`, `reason:page_server_not_read`, `reason:page_requests_changed` | that gateway service, followed by SI-G1 with the request's path | evidence band | SI-V21 | no page and server proven, several servers, or another gateway in front of the page's: `page_server_not_read`; code of the page that can change its requests: `page_requests_changed`; a route SI-G1 does not read: SI-G4 |
 | SI-1 | v1 | a literal origin host `H` (not loopback), and in the Compose files that apply to the caller exactly one service named `H` with a service folder | `identity:compose_host` | that endpoint | evidence band | SI-V1 (SI-V2 when the service declares no container port, SI-V7 when its folder is its Dockerfile's, SI-V8 when the port or the Dockerfile path comes from `.env`, SI-V19 when an if or a switch over literal cases picks the URL) | a Compose project of those files whose service folders hold the caller's file in several services: SI-6 `caller_not_in_one_service`; projects that disagree: SI-6 `identity_ambiguous`; a URL port that is not one of the service's declared container ports: SI-6 `port_mismatch`; a service without a folder: SI-6 `service_folder_unknown` |
 | SI-2 | v1 | the caller's file lies in exactly one service folder, and an environment read `X` (the whole base or the host) is set to a literal by that service's Compose `environment`, whose host names a service as in SI-1 | `identity:compose_environment` | that endpoint | evidence band | SI-V1, SI-V4 (SI-V2 when the service declares no container port, SI-V7 when its folder is its Dockerfile's, SI-V8 when the port or the Dockerfile path comes from `.env`, SI-V19 when an if or a switch over literal cases picks the URL) | the caller's file in no service folder or in several: SI-6 `caller_not_in_one_service`; a value withheld: SI-6 `value_withheld` |
 | SI-8 | v1 | as SI-2, the value a bare key, or an interpolation, resolved from the Compose folder's `.env` (compose-go lookup semantics, oracle) | `identity:compose_dotenv` | that endpoint | evidence band | SI-V1, SI-V4, SI-V8 (SI-V2 when the service declares no container port, SI-V7 when its folder is its Dockerfile's, SI-V19 when an if or a switch over literal cases picks the URL) | a key the `.env` file does not define, or an interpolation default that applies only when the shell sets nothing: SI-6 `dotenv_key_undefined` |
@@ -386,15 +392,63 @@ links nothing).
 | SI-12 | v1 | the caller's file lies in exactly one service folder, the files read leave `X` unknown because a required env file (or `.env`) is absent, and the one template of that file (`<file>.example`, `.sample`, `.template`, `.dist`) gives `X` a value naming a service as in SI-1 | `identity:env_example` | that endpoint | evidence band | SI-V1, SI-V13 (SI-V2 when the service declares no container port, SI-V7 when its folder is its Dockerfile's, SI-V8 when the value, the port or the Dockerfile path comes from `.env`, SI-V19 when an if or a switch over literal cases picks the URL) | the template and the code default name different services: SI-6 `identity_ambiguous`; no template sets `X`: SI-6 `env_value_not_found` |
 | SI-3 | v1 | the caller's file lies in exactly one service folder, an environment read `X` has a literal default naming a service as in SI-1, and no Compose `environment`, `env_file`, `.env`, Dockerfile `ENV` or template value of the caller's service sets `X` | `identity:env_default` | that endpoint | evidence band | SI-V1, SI-V3 (SI-V2 when the service declares no container port, SI-V7 when its folder is its Dockerfile's, SI-V8 when the port or the Dockerfile path comes from `.env`, SI-V19 when an if or a switch over literal cases picks the URL) | a loopback default (`localhost`, `127.0.0.1`, `0.0.0.0`, `[::1]`): SI-6 `loopback_host`; a required env file of the service unread: SI-6 `env_value_not_found` |
 | SI-5 | v1 | Kubernetes plain manifests: an environment read `X` set by the caller's workload (`env` `value` literal with `$(VAR)` references, `valueFrom.configMapKeyRef` or `envFrom` to a ConfigMap `data` literal; every variant of the workload that sets `X` agrees), or `<SVC>_SERVICE_HOST` the workload does not set, to a host naming a Service of the caller's namespace (a bare name, or `S.ns`, `S.ns.svc`, `S.ns.svc.<domain>`) whose `selector` matches exactly one workload whose image builds from a service folder; the caller's workload is the one whose image builds from a folder holding the caller's file; an image builds from the folder of the one Compose service that builds it and names it with its `image` | `identity:kubernetes` | that endpoint | evidence band | SI-V5, SI-V17 (SI-V15 for a bare Service name, SI-V16 for `<SVC>_SERVICE_HOST`, SI-V7 when the folder is a Dockerfile's, SI-V8 when the Compose image or Dockerfile path of the join comes from `.env`, SI-V19 when an if or a switch over literal cases picks the URL) | a Service matching several workloads, variants that disagree: SI-6 `identity_ambiguous`; a Service without a selector, or whose workload's image no Compose service builds: SI-6 `service_folder_unknown`; a URL port that is not one of the Service's ports: SI-6 `port_mismatch`; Secrets: SI-6 `value_withheld`; `envFrom` a Secret, a ConfigMap the repository does not define, Kustomize overlays: SI-6 `env_value_not_found` |
-| SI-16 | v1 | a literal origin host naming a Kubernetes Service (no Compose service of the files that apply has that name): a bare name in the caller's namespace (the namespace of the workloads that run the caller's file, else the one namespace with a Service of that name), or `S.ns`, `S.ns.svc`, `S.ns.svc.<domain>`; the Service, port, selector and image join as in SI-5 | `identity:kubernetes_host` | that endpoint | evidence band | SI-V17 (SI-V15 for a bare Service name, SI-V7 when the folder is a Dockerfile's, SI-V8 when the Compose image or Dockerfile path of the join comes from `.env`, SI-V19 when an if or a switch over literal cases picks the URL) | as SI-5 (`identity_ambiguous`, `service_folder_unknown`, `port_mismatch`); a caller run by several workloads: SI-6 `caller_not_in_one_service` |
+| SI-16 | v1 | a literal origin host naming a Kubernetes Service (no Compose service of the files that apply has that name): a bare name in the caller's namespace (the namespace of the workloads that run the caller's file, else the one namespace with a Service of that name), or `S.ns`, `S.ns.svc`, `S.ns.svc.<domain>`, also as the value a Compose service gives a variable or as a code default; the Service, port, selector and image join as in SI-5 | `identity:kubernetes_host` | that endpoint | evidence band | SI-V17 (SI-V15 for a bare Service name, SI-V7 when the folder is a Dockerfile's, SI-V8 when the Compose image, the Dockerfile path of the join or the value comes from `.env`, SI-V3 for a default, SI-V4 for a Compose value, SI-V10 for a local file, SI-V11 for an env file, SI-V13 for a template, SI-V14 for a Dockerfile value, SI-V19 when an if or a switch over literal cases picks the URL) | as SI-5 (`identity_ambiguous`, `service_folder_unknown`, `port_mismatch`); a caller run by several workloads: SI-6 `caller_not_in_one_service`; `S.ns` when the manifest of a Service `S` writes no namespace: SI-6 `identity_ambiguous`, never an external system |
 | SI-11 | v1 | as SI-5, the manifests rendered from a Helm chart's templates with the chart's committed `values.yaml`, where every template expression on the path from the value to the Service evaluates by the audited Helm functions | `identity:helm`, `reason:helm_not_evaluable` | that endpoint | evidence band | SI-V5, EA-7 | a template expression that does not evaluate (unaudited functions, `lookup`, values from outside the chart): `unplaced`, reason `helm_not_evaluable` |
 | SI-4 | v1 | a `consumes` entry of the caller's member or scope that covers the call through `bases` (matching `base_env` or the base expression) or `origins`, including an entry "declared by you" through a suggested target | `identity:declared` | the declared provider, as PL-L2 to PL-L4 | matcher tier | the declaration (as today) | - |
-| SI-7 | v1 | a call in a documentation folder (a path segment `docs` or `docs_src`, or a versioned documentation copy, row VD-1) whose base is OB-A4, or OB-A1 or OB-A3 with a host that is no public host, with no earlier identity (a public host is SI-E1) | `identity:documentation` | the repository itself, by today's in-repository rules for the same form (origin tier 0.7, suffix tier 0.6, the UP rows, VD-L1); never across repositories | matcher tier | the in-repository rules' own (VD-L1 for a versioned copy) | - |
-| SI-14 | v1 | a loopback host (literal, or the code default of an environment read no deployment value sets) and the caller's file in the folder of one Compose service without `network_mode: host`: the call stays in the caller's container; the URL port is a container port the service declares or the port of a listener of its folder (`service_listener`) | `identity:local_self` | the caller's own service | evidence band | SI-V1, SI-V18 (SI-V3 for a default, SI-V7 when its folder is its Dockerfile's, SI-V8 when the Dockerfile path comes from `.env`, SI-V19 when an if or a switch over literal cases picks the URL) | another port: SI-6 `localhost_in_container`; the file in several service folders: SI-6 `caller_not_in_one_service` |
-| SI-15 | v1 | a local host (literal, or a code default) outside the case of SI-14: the caller on a machine with no container (VM, bare metal, a development machine), or `host.docker.internal`, a private address, a `.local` or `.lan` name from anywhere; exactly one service listens on the URL port of that machine: a Compose published port, a port of a `network_mode: host` service, or a `service_listener` of a folder no container builds (reading rows LP of [service-identity.md](../../extract/service-identity.md)) | `identity:local_listener` | the listening service's folder | evidence band | SI-V18 (SI-V3 for a default, SI-V19 when an if or a switch over literal cases picks the URL) | several services or none: SI-6 `local_port_not_unique`, with the candidate services as preset choices for the Help kind (`service_identity.candidates`); never public or external |
-| SI-E1 | v1 | a literal origin whose host is a public host and names no service, gateway or Kubernetes Service of the files that apply | `identity:external_literal` | the external system of that host: node `external_system`, edge `calls_external`, call status `external` | fact | - (SI-V19 when an if or a switch over literal cases picks the URL: the edge is then inferred at that set's band) | - |
-| SI-E2 | v1 | a variable base whose value (from the evidence of SI-2, SI-8 to SI-10, SI-13, SI-12, SI-3, SI-5 or SI-11), or whose literal default when no deployment file decides, is a URL or host whose host is a public host naming no project service | `identity:external_resolved` | as SI-E1, the edge inferred | evidence band | SI-V12 (SI-V8, SI-V10, SI-V11 or SI-V13 when the value comes from `.env`, a local file, an env file or a template, SI-V19 when an if or a switch over literal cases picks the URL) | - |
+| SI-7 | v1 | a call in a documentation folder (a path segment `docs` or `docs_src`, or a versioned documentation copy, row VD-1) whose base is OB-A4, or OB-A1 or OB-A3 with a host that is no public host, with no earlier identity (a public host is SI-E1) | `identity:documentation` | the repository itself, by today's in-repository rules for the same form (origin tier 0.7, suffix tier 0.6, the UP rows, VD-L1; an environment base is left out only as rows AB-1 and AB-3 of docs/extract/clients.md say: under `AB-V1` at its band, and not when the code's own default has a path); never across repositories | matcher tier | the in-repository rules' own (AB-V1, VD-L1 for a versioned copy) | - |
+| SI-14 | v1 | a loopback host (literal, or the code default of an environment read no deployment value sets) and the caller's file in the folder of one Compose service without `network_mode: host`: the call stays in the caller's container; the URL port is a container port the service declares or the port of a listener of its folder (`service_listener`) | `identity:local_self` | the caller's own service | evidence band | SI-V1, SI-V18 (SI-V3 for a default, SI-V7 when its folder is its Dockerfile's, SI-V8 when the Dockerfile path comes from `.env`, SI-V10 or SI-V11 for a default an env file beside the code repeats, SI-V19 when an if or a switch over literal cases picks the URL) | another port: SI-6 `localhost_in_container`; the file in several service folders: SI-6 `caller_not_in_one_service` |
+| SI-15 | v1 | a local host (literal, or a code default) outside the case of SI-14: the caller on a machine with no container (VM, bare metal, a development machine; no workload or bind mounting container runs it), or a container engine's name for its machine (`host.docker.internal`, `gateway.docker.internal`, `kubernetes.docker.internal`, `host.containers.internal`), a private address, a `.local` or `.lan` name from anywhere; exactly one service listens on the URL port of that machine: a Compose published port, a port of a `network_mode: host` service, or a `service_listener` of a folder no container builds (reading rows LP of [service-identity.md](../../extract/service-identity.md)) | `identity:local_listener` | the listening service's folder | evidence band | SI-V18 (SI-V3 for a default, or for a default that a setting repeats SI-V4 for a Compose value, SI-V8 when it comes from `.env`, SI-V10 for a local file, SI-V11 for an env file, SI-V13 for a template, SI-V14 for a Dockerfile value, SI-V19 when an if or a switch over literal cases picks the URL) | several services or none: SI-6 `local_port_not_unique`, with the candidate services as preset choices for the Help kind (`service_identity.candidates`); never public or external |
+| SI-E1 | v1 | a literal origin whose host is a public host and names no service, gateway or Kubernetes Service of the files that apply (`S.ns` of a Service `S` whose manifest writes no namespace included) | `identity:external_literal` | the external system of that host: node `external_system`, edge `calls_external`, call status `external` | fact | - (SI-V19 when an if or a switch over literal cases picks the URL: the edge is then inferred at that set's band) | - |
+| SI-E2 | v1 | a variable base whose value (from the evidence of SI-2, SI-8 to SI-10, SI-13, SI-12, SI-3, SI-5 or SI-11), or whose literal default when nothing sets the variable (section "When a code default is used"), is a URL or host whose host is a public host naming no project service | `identity:external_resolved` | as SI-E1, the edge inferred | evidence band | SI-V12 (SI-V8, SI-V10, SI-V11 or SI-V13 when the value comes from `.env`, a local file, an env file or a template, SI-V19 when an if or a switch over literal cases picks the URL) | - |
 | SI-6 | v1 | anything else: the base is not resolved (a configuration object, a parameter, a host that is no public host and names no service, a placeholder or reserved documentation host (`placeholder_host`), an environment variable with no value found) | `reason:identity_ambiguous`, `reason:host_not_a_service`, `reason:service_folder_unknown`, `reason:loopback_host`, `reason:localhost_in_container`, `reason:local_port_not_unique`, `reason:placeholder_host`, `reason:url_from_parameter`, `reason:library_not_read`, `reason:caller_not_in_one_service`, `reason:env_value_not_found`, `reason:dotenv_key_undefined`, `reason:env_example_only`, `reason:port_mismatch`, `reason:value_withheld`, `reason:base_not_read`, `reason:request_passed_to_helper`, `reason:client_not_read`, `reason:relative_url_without_base`, `reason:path_double_slash`, `reason:path_dot_segment` | none: `unplaced` with the reason, listed on Couldn't read; if the path matches exactly one route in the project, that route is the call's `suggested_target` | - | - | - |
+
+**When a code default is used.** `process.env.U || "http://user:8080"` names
+`user:8080` only where nothing sets `U`. A caller in the folder of a Compose
+service or of a workload's image has that service's environment (SI-3, SI-5),
+then the env files beside its code: `.env`, `.env.local` and `.env.<mode>` (no
+example, sample or template) of the nearest folder that has one, up to the
+service's folder, without those its `.dockerignore` leaves out. For any other
+caller (rows SI-15, SI-16, SI-E2 and SI-D5) everything that may run it is
+asked: a Compose service without a known folder (its env file's template too),
+a container whose image nothing here builds, the `ENV` of its application
+folder's Dockerfile, the env files up to that folder (`folder_environment`), a
+Helm chart that names the variable (SI-11; not one in another application's
+folder), and a deployment that has the caller's folder's name and an
+environment that is not fully read. None sets it: the default applies, under
+SI-V3. All of them give the default's host, port and path: it applies, and the
+assumption names the first of them (SI-V4, SI-V5, SI-V8, SI-V10, SI-V11,
+SI-V13, SI-V14) instead of SI-V3. One gives another value or is not read: the
+call stays unplaced, also when the default names a public host.
+
+**Who an address reaches** (row SI-D5).
+
+- A Compose name is read in the project of the caller. A project whose
+  service of this name has other code, or states ports without this one, is
+  left out; so is a caller of no known project while one project's service of
+  this name has other code. An address reaches only the folders its entries
+  name, never a folder a Compose file adds.
+- A bare name of a `kubernetes:<namespace>/<name>` entry reaches callers whose
+  workload runs in that namespace. A caller whose workload is not known is
+  reached unless a Service of this name in another namespace runs another
+  image, or one that is not known.
+- A port is refused when every deployment file that has the host states ports
+  and none is this one.
+- `localhost`, `127.0.0.0/8`, `[::1]` and `0.0.0.0` are one host, written
+  `localhost`. It means the machine the calling code runs on, so a call from
+  code that runs in a container is left out: a file in the folder of a Compose
+  service without `network_mode: host`, or in a folder declared as a Compose
+  or Kubernetes service; a file a Kubernetes workload runs; a file under a
+  bind mount. Such a container is one machine with the service only when it
+  mounts both, alone in its project, and its `working_dir` is not inside one
+  application of the mount. So are a test, and a
+  file whose own service listens on the port.
+- `host.docker.internal`, `gateway.docker.internal`,
+  `kubernetes.docker.internal` and `host.containers.internal` mean the machine
+  from inside a container too: no container caller is left out.
+- A port of this machine belongs to the services that publish it, the
+  `network_mode: host` services that declare it and the listeners of folders
+  no container builds. Only others have it: the address is refused. So it is
+  when the service publishes other ports only. SI-14 and SI-15 decide first.
 
 With two endpoints serving the same path, the endpoint comes from this
 table first, so a call's candidates are only that endpoint's routes.
@@ -409,12 +463,31 @@ counts by the evidence band rule; a set starts unchecked, and an
 adjudication changes only the counts. Adjudicated so far: 9 SI-5 links
 of one public repository, each naming SI-V5, SI-V15 and SI-V17, all
 right ("limited evidence: checked on 9 claims", the Wilson lower bound
-0.70 capped at 0.6); every other set is unchecked.
+0.70 capped at 0.6); and SI-D5's `user_declared_service_address`, limited
+evidence too: 9 declared addresses in 2 public projects, whose 58 links are
+all right and count as the 9 addresses they rest on. That holds for a link
+that rests on the address alone, because the call spells it; beside any other
+assumption the link has that one's band. No gateway, Kubernetes or env file
+value was among them. Every other set is unchecked.
 
 | row | set | adjudicated | wrong | band | confidence |
 |---|---|---|---|---|---|
+| SI-D3 | user_declared_service_folder | 0 | 0 | unchecked | 0.30 |
+| SI-D5 | user_declared_service_address | 9 | 0 | limited | 0.60 |
+| SI-D5 | SI-V3 | 0 | 0 | unchecked | 0.30 |
+| SI-D5 | SI-V4 | 0 | 0 | unchecked | 0.30 |
+| SI-D5 | SI-V5 | 0 | 0 | unchecked | 0.30 |
+| SI-D5 | SI-V8 | 0 | 0 | unchecked | 0.30 |
+| SI-D5 | SI-V10 | 0 | 0 | unchecked | 0.30 |
+| SI-D5 | SI-V11 | 0 | 0 | unchecked | 0.30 |
+| SI-D5 | SI-V13 | 0 | 0 | unchecked | 0.30 |
+| SI-D5 | SI-V14 | 0 | 0 | unchecked | 0.30 |
+| SI-D5 | SI-V15 | 0 | 0 | unchecked | 0.30 |
+| SI-D5 | SI-V16 | 0 | 0 | unchecked | 0.30 |
+| SI-D5 | SI-V19 | 0 | 0 | unchecked | 0.30 |
 | SI-G1 | SI-V9 | 0 | 0 | unchecked | 0.30 |
 | SI-G1 | SI-V20 | 0 | 0 | unchecked | 0.30 |
+| SI-G1 | SI-V22 | 0 | 0 | unchecked | 0.30 |
 | SI-G1 | SI-V19 | 0 | 0 | unchecked | 0.30 |
 | SI-G2 | SI-V9 | 0 | 0 | unchecked | 0.30 |
 | SI-G2 | SI-V20 | 0 | 0 | unchecked | 0.30 |
@@ -424,6 +497,7 @@ right ("limited evidence: checked on 9 claims", the Wilson lower bound
 | SI-G3 | SI-V19 | 0 | 0 | unchecked | 0.30 |
 | SI-G5 | SI-V9 | 0 | 0 | unchecked | 0.30 |
 | SI-G5 | SI-V19 | 0 | 0 | unchecked | 0.30 |
+| SI-P1 | SI-V21 | 0 | 0 | unchecked | 0.30 |
 | SI-1 | SI-V1 | 0 | 0 | unchecked | 0.30 |
 | SI-1 | SI-V2 | 0 | 0 | unchecked | 0.30 |
 | SI-1 | SI-V7 | 0 | 0 | unchecked | 0.30 |
@@ -482,6 +556,12 @@ right ("limited evidence: checked on 9 claims", the Wilson lower bound
 | SI-16 | SI-V15 | 0 | 0 | unchecked | 0.30 |
 | SI-16 | SI-V7 | 0 | 0 | unchecked | 0.30 |
 | SI-16 | SI-V8 | 0 | 0 | unchecked | 0.30 |
+| SI-16 | SI-V3 | 0 | 0 | unchecked | 0.30 |
+| SI-16 | SI-V4 | 0 | 0 | unchecked | 0.30 |
+| SI-16 | SI-V10 | 0 | 0 | unchecked | 0.30 |
+| SI-16 | SI-V11 | 0 | 0 | unchecked | 0.30 |
+| SI-16 | SI-V13 | 0 | 0 | unchecked | 0.30 |
+| SI-16 | SI-V14 | 0 | 0 | unchecked | 0.30 |
 | SI-16 | SI-V19 | 0 | 0 | unchecked | 0.30 |
 | SI-11 | SI-V5 | 0 | 0 | unchecked | 0.30 |
 | SI-11 | EA-7 | 0 | 0 | unchecked | 0.30 |
@@ -490,9 +570,17 @@ right ("limited evidence: checked on 9 claims", the Wilson lower bound
 | SI-14 | SI-V3 | 0 | 0 | unchecked | 0.30 |
 | SI-14 | SI-V7 | 0 | 0 | unchecked | 0.30 |
 | SI-14 | SI-V8 | 0 | 0 | unchecked | 0.30 |
+| SI-14 | SI-V10 | 0 | 0 | unchecked | 0.30 |
+| SI-14 | SI-V11 | 0 | 0 | unchecked | 0.30 |
 | SI-14 | SI-V19 | 0 | 0 | unchecked | 0.30 |
 | SI-15 | SI-V18 | 0 | 0 | unchecked | 0.30 |
 | SI-15 | SI-V3 | 0 | 0 | unchecked | 0.30 |
+| SI-15 | SI-V4 | 0 | 0 | unchecked | 0.30 |
+| SI-15 | SI-V8 | 0 | 0 | unchecked | 0.30 |
+| SI-15 | SI-V10 | 0 | 0 | unchecked | 0.30 |
+| SI-15 | SI-V11 | 0 | 0 | unchecked | 0.30 |
+| SI-15 | SI-V13 | 0 | 0 | unchecked | 0.30 |
+| SI-15 | SI-V14 | 0 | 0 | unchecked | 0.30 |
 | SI-15 | SI-V19 | 0 | 0 | unchecked | 0.30 |
 | SI-E1 | SI-V19 | 0 | 0 | unchecked | 0.30 |
 | SI-E2 | SI-V12 | 0 | 0 | unchecked | 0.30 |
@@ -508,11 +596,13 @@ right ("limited evidence: checked on 9 claims", the Wilson lower bound
 | reason | row | meaning |
 |---|---|---|
 | `gateway_not_read` | SI-G4 | the base names a gateway whose routing form is not read |
+| `page_server_not_read` | SI-P1 | the server the browser loaded the calling page from is not proven, or several serve it |
+| `page_requests_changed` | SI-P1 | code of the page can change the URL of its requests, or its module or injection does not work as read |
 | `identity_ambiguous` | SI-6 | the host names services built from different folders, or a Service matching several Deployments |
 | `host_not_a_service` | SI-6 | the host is no public host and names no service, gateway or Kubernetes Service of the files that apply (a literal host naming a Kubernetes Service is row SI-16) |
 | `service_folder_unknown` | SI-6 | the host names a service whose code folder is not known: a Compose service without a build folder, a Kubernetes Service without a selector or whose workload's image no Compose service builds |
 | `loopback_host` | SI-6 | a deployment value (Compose `environment`, an env file, a Kubernetes `env`) names a loopback host: not read yet |
-| `localhost_in_container` | SI-6 | localhost inside a Compose container on a port its service does not listen on |
+| `localhost_in_container` | SI-6 | localhost inside a Compose container on a port its service does not listen on, or called by code that a Kubernetes workload or a container with a bind mount runs |
 | `local_port_not_unique` | SI-6 | a local host on a port several services, or none, listen on: the candidates are the Help kind's preset choices |
 | `placeholder_host` | SI-6 | the host is a placeholder or reserved documentation name (`example.com`, `example.net`, `example.org` and their subdomains, a name under `.test`, `.example` or `.invalid`, RFC 2606 and RFC 6761; an address of the documentation blocks, RFC 5737 and RFC 3849) in code outside documentation folders: the Help question asks whether it stands in for a project service, an external service, or is an example |
 | `url_from_parameter` | SI-6 | the whole URL is a parameter of the enclosing function (a request passed to a helper; `url_parameter` names the parameter and the function): the Help kind asks which service its callers name |
@@ -528,7 +618,7 @@ right ("limited evidence: checked on 9 claims", the Wilson lower bound
 | `request_passed_to_helper` | SI-6 | a request the code builds and passes to a function or method of the module (attribute `helper`) instead of sending it: the helper may send it; the Help question asks whether it is a client wrapper |
 | `client_not_read` | SI-6 | a request sent by a receiver no row proves an HTTP client (attribute `client_expression`: an oauth2 client, an interface); the Help question asks which client it is |
 | `relative_url_without_base` | SI-6 | a server-side TypeScript call with a relative URL and no base: Node.js clients refuse it (TF-02, TA-13, TG-09, TK-10, TN-02), so it reaches no server; when its path matches one route, that route is the suggested target |
-| `path_double_slash` | SI-6 | (row OB-A10) the path the client sends holds `//` (kept as written by every client read): which route receives it depends on the server's slash handling, which is not read; never matched, no suggested target |
+| `path_double_slash` | SI-6 | (row OB-A10) the path the client sends holds `//` (kept as written by every client read): which route receives it depends on the server's slash handling, which is not read ([ADR 0123](../../adr/0123-paths-with-double-slashes-and-dot-segments.md) lists what each framework does); never matched, no suggested target; for a leading `//` to an Express or FastAPI route, row CR-45 of [the couldn't-read contract](couldnt-read.md) names the route it misses |
 | `path_dot_segment` | SI-6 | (row OB-A10) the path the client sends holds a `.` or `..` segment (the client sends it as written, or it follows a parameter, or it climbs into a base path, or it is percent-encoded): never matched, no suggested target |
 | `declared_member` | SI-D3 | declared by you a call to another project member (`clients.service_bases` `member:<repository>`): not placed in its own repository; the project pass links it to that member's routes (PL-L9) |
 
@@ -545,7 +635,13 @@ SI-V12 are proposed, derived from the approved texts. SI-V20 (a gateway
 configuration rendered from a template) and SI-V1's `<subject>` are
 approved (developer decision 2026-12-14): `<subject>` is "this call" for
 a call's own placement and "gateway `<g>`'s request" when SI-V1 places a
-gateway hop's upstream (rows SI-G1 to SI-G3). The code keeps them in one table
+gateway hop's upstream (rows SI-G1 to SI-G3). SI-V21 (the server of a
+browser page, row SI-P1) is approved (developer decision 2026-12-22), SI-V22 (the login
+check of an nginx location, row SI-G1) on 2026-12-23.
+`user_declared_service_address` (row SI-D5) and
+`user_declared_service_folder` (row SI-D3) are proposed; their values are
+shown without quotes. The
+code keeps them in one table
 (`outbound.Assumptions`). A placeholder `<name>` is filled with the call's
 values (SI-V4's `<value>` with the resolved service or host, never the raw
 value); an assumption with a placeholder that has no value is not shown,
@@ -574,6 +670,10 @@ same id.
 | SI-V18 | v1 | `port <p> on <host> is served by service <s>, which listens on it per <source>, and no other program on that machine uses it` |
 | SI-V19 | v1 | `the branch at <file:line> that picks <target> runs on some executions` |
 | SI-V20 | v1 | `the template <template> is rendered with <values> before gateway <g> starts` |
+| SI-V21 | v1 | `the browser loads <page> from gateway <g>, which serves it from <folder>, and no script outside this repository changes the page's requests` |
+| SI-V22 | v1 | `the request passes the login check that <config file:line> sets for gateway <g>` |
+| user_declared_service_address | v1 | `<address> is the address of <s>, as you declared in graphvein.yaml` |
+| user_declared_service_folder | v1 | `the code in <folder>/ runs as the service <s>, as you declared in graphvein.yaml` |
 
 ### Project link rows
 
@@ -662,11 +762,21 @@ and every path segment SEC-3 or SEC-4 holds become `{redacted}`
 (`https://hooks.example.net/services/T0/B0/{redacted}`). Any other value is
 tried against SEC-2, SEC-3, SEC-5 and SEC-4 in that order and withheld
 whole when one applies. The masked value is the only one stored and shown
-(store, API, MCP, copy as text, exports). URL text written in code (a
-call's URL expression, a literal URL) is masked the same way
-(`outbound.MaskURLText`: user information and token or high-entropy path
-pieces). A path holding `{redacted}` is never matched to a route and never
-gives a suggested target.
+(store, API, MCP, copy as text, exports).
+
+URL text written in code (a call's URL expression, a literal URL) follows
+ADR 0122: its user information is dropped and the literal value of a secret
+or random-looking query or fragment parameter becomes `{redacted}`
+(`outbound.MaskURLText`), also where the code joins, formats or chooses the
+literals; a path segment SEC-3 holds, or SEC-4 holds and that is not made of
+words, becomes `{redacted}` in the records once every
+link is made, unless it stands in a route of the repository. In the address
+of an environment value, and where a record repeats it, so does a segment of
+16 to 19 characters of `[A-Za-z0-9_-]` with a letter and a digit that is
+neither hexadecimal nor made of words. A link is
+decided by the segment as written. A stored `{redacted}` segment that is
+matched again (project links) takes a route parameter and no literal
+segment.
 
 | id | test | outcome |
 |---|---|---|
@@ -694,11 +804,23 @@ gives a suggested target.
   in-repository rules.
 - **`clients.service_bases`**: base keys the user declared one of the
   project's own services (`{base, service}`, the service `compose:<s>`,
-  `kubernetes:<ns>/<name>` or `member:<repository>`). A call whose base
+  `kubernetes:<ns>/<name>`, `named:<name>` for a free name of
+  `services.folders`, or `member:<repository>`). A call whose base
   key is listed and that no SI row places is placed on that service (row
   SI-D3) and linked to its folder's routes, or, for a member, linked by
   the project pass (PL-L9). The Go, Python, Rust and TypeScript server-side
   passes apply it, and SI-D, as the Go and Python passes do.
+- **`services.folders`** with `addresses` (ADR 0121, written by "Name this
+  service"): the hosts and ports at which other code reaches the service
+  whose code the folder holds (row SI-D5). It places a call only by the
+  host and port the call goes to, never by its path, and only where nothing
+  else places it: an answer above for the call's own base wins. An address
+  is `host:port`; a user name, a password, a path, a query or a scheme is
+  never read into the file. An address the row refuses is not used and is
+  reported by the diagnostic `declared_address_not_used`. Without an
+  address and without a `named:` or folder-less service in
+  `clients.service_bases`, `services.folders` stays outside the index
+  inputs and links nothing.
 - **`clients.env_bases`** (ADR 0108, written by the environment base kind):
   the value a base expression holds. For a server-side call it is a
   statement about the host and port the call reaches (row SI-D4, T123): a
@@ -832,6 +954,13 @@ expression router, a redirect, static files).
 
 ## Known gaps
 
+- Row SI-D5 reads the addresses of the repository's own graphvein.yaml for
+  its own calls: an address declared in one member of a project links no
+  call of another member.
+- A host that is one word is kept from a deployment value only when it names
+  a service or, under a key that names an address (SEC-7), a folder of the
+  repository with a Dockerfile or package manifest. A call that gets
+  another name that way keeps its reason and is not offered as an address.
 - Kubernetes Secrets and Kustomize overlays (patches are not applied),
   Helm templates (none evaluates yet: no Helm audit) and gateway forms
   outside the audits are not read (haproxy, Caddy, Kong and other

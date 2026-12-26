@@ -2016,15 +2016,18 @@
         ],
         "pattern": "/t013b/any",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -2032,8 +2035,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -2050,12 +2053,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "one",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -2063,7 +2077,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:e54ad451be1c7e13be7d4340ca40ab7d33f7c7e40fc323334526ce01e06e3a95",
@@ -2097,15 +2111,18 @@
         ],
         "pattern": "/t013b/a/multi",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -2113,8 +2130,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -2131,12 +2148,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "one",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -2144,7 +2172,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:509a3d7dc5946d98b8a4f8c7a7677673535c5b7f223c99e154f75e3f56337be6",
@@ -2178,15 +2206,18 @@
         ],
         "pattern": "/t013b/absolute",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -2194,8 +2225,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -2212,12 +2243,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "one",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -2225,7 +2267,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:83f50186762a5feb3771d4047cc82dbfcf01b138ddaabff78ea8e38f10087ec7",
@@ -2259,15 +2301,18 @@
         ],
         "pattern": "/t013b/b/multi",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -2275,8 +2320,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -2293,12 +2338,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "two",
+                    "line": 4
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -2306,7 +2362,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:110785b174ac39860e37aba6aed77161c9e671c9ad4c55cd1f40e6d3c442bccb",
@@ -2344,15 +2400,18 @@
         ],
         "pattern": "/t013b/duplicate",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -2360,8 +2419,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -2378,12 +2437,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "one",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -2391,7 +2461,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:c3854e5a7dd25e9dbee8ea089ce493ae675b0f8882cdcc1a870abdfa6cb680cf",
@@ -2442,15 +2512,18 @@
         ],
         "pattern": "/t013b/duplicate",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler. Code that runs before it may still read some.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler. Code that runs before it may still read some.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -2458,8 +2531,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler. Code that runs before it may still read some.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -2476,12 +2549,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler. Code that runs before it may still read some.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "one",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -2489,7 +2573,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:c3854e5a7dd25e9dbee8ea089ce493ae675b0f8882cdcc1a870abdfa6cb680cf",
@@ -2523,15 +2607,18 @@
         ],
         "pattern": "/t013b/get-only",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -2539,8 +2626,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -2557,12 +2644,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "one",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -2570,7 +2668,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:8058035b0aa824c9eaab0a87196ccaffe7ba71a48da5686b4db2fd7e3633edeb",
@@ -2604,15 +2702,18 @@
         ],
         "pattern": "/t013b/head",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -2620,8 +2721,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -2638,12 +2739,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "one",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -2651,7 +2763,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:bfd9395dfae6ad33d805fb98ac9251f5d61e351c4c5b58cf6914170a4cf4409f",
@@ -2685,15 +2797,18 @@
         ],
         "pattern": "/t013b/literal/fixed",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -2701,8 +2816,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -2719,12 +2834,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "one",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -2732,7 +2858,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:0d712f5eb730bcd674887fd77f076884ca9b5db2a2a5ebe73bbfa2fdd804335c",
@@ -2767,15 +2893,18 @@
         ],
         "pattern": "/t013b/optional/:id?",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -2783,11 +2912,17 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
+            "gaps": [
+              {
+                "cause": "other",
+                "text": "A part of the path is optional, so some parameters may be missing"
+              }
+            ],
             "items": [
               {
                 "access": "declared",
@@ -2806,17 +2941,27 @@
                 }
               }
             ],
-            "reason": "an optional segment: some parameters are absent on some paths",
             "state": "partial"
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "one",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -2824,7 +2969,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:4237fa40a6c5bb71fa01e3e7e70543f6a66589ffd744417a87191ac9d96b51c5",
@@ -2858,15 +3003,18 @@
         ],
         "pattern": "/t013b/overridden",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -2874,8 +3022,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -2892,12 +3040,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "one",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -2905,7 +3064,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:430536126508ee20556eac7033e11ba3d207c5b8dc35a64f8b1027fe7e32e9f2",
@@ -2939,15 +3098,18 @@
         ],
         "pattern": "/t013b/param/:id",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -2955,8 +3117,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -2990,12 +3152,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "one",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -3003,7 +3176,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:ea41b0a972cb92efd9d4fa87dba624f143b5f5fc92907daa6795e31bc2a5f8f1",
@@ -3037,15 +3210,18 @@
         ],
         "pattern": "/t013b/relative",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -3053,8 +3229,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -3071,12 +3247,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "one",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -3084,7 +3271,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:f99990d6449c074b0a0839813ba76b416caf76f2428d051c5f1f4e8ea1184a0d",
@@ -3118,15 +3305,18 @@
         ],
         "pattern": "/t013b/repaired",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -3134,8 +3324,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -3152,12 +3342,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "one",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -3165,7 +3366,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:07a36ab08438c5f9b66349a42c88db378d4299951078cec9e5b56dca9e11e697",
@@ -3212,15 +3413,18 @@
         ],
         "pattern": "/t013b/specific/:id",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler. Code that runs before it may still read some.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler. Code that runs before it may still read some.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -3228,8 +3432,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler. Code that runs before it may still read some.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -3263,12 +3467,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler. Code that runs before it may still read some.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "two",
+                    "line": 4
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -3276,7 +3491,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:7723d5021be3aa87e5e6375bbc5dc580ff99239e815f6695d028eb35baa995f9",
@@ -3310,15 +3525,18 @@
         ],
         "pattern": "/t013b/specific/fixed",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -3326,8 +3544,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -3344,12 +3562,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "one",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -3357,7 +3586,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:f3d290a627753a08f801ade9644d93e9d28b76010a2efbbbb64d4c8ef603be63",
@@ -3391,15 +3620,18 @@
         ],
         "pattern": "/t013b/tie",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -3407,8 +3639,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -3425,12 +3657,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "one",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -3438,7 +3681,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:609230d4578fc3e541b9041b0d8c031ecc7c55a9b980a4eb9fbc23781bb11f50",
@@ -3485,15 +3728,18 @@
         ],
         "pattern": "/t013b/tie",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler. Code that runs before it may still read some.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler. Code that runs before it may still read some.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -3501,8 +3747,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler. Code that runs before it may still read some.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -3519,12 +3765,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler. Code that runs before it may still read some.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "two",
+                    "line": 4
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -3532,7 +3789,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:31fff17fac628f006c2e05d3be5205689448e8bc2795989b3c8aa28fa97c7c69",
@@ -3566,15 +3823,18 @@
         ],
         "pattern": "/t013b/wild/*",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -3582,23 +3842,39 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
+            "gaps": [
+              {
+                "cause": "other",
+                "text": "The part an unnamed wildcard matches (req.params[0]) isn't listed"
+              }
+            ],
             "items": [],
-            "reason": "an unnamed wildcard (req.params[0]) is not an item",
             "state": "not_read"
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "routes.ts",
+                    "function": "one",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -3606,7 +3882,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:20df9b7fa790302014df69e9973e0f6ac6d1b0ba808d8b43e658807495690fa0",
@@ -3642,15 +3918,18 @@
         "pattern": "/t013b/only-test",
         "scope": "test",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -3658,8 +3937,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -3676,12 +3955,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "tests/routes.ts",
+                    "function": "testOnly",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -3689,7 +3979,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:77edbc1bf4f110e9ffb5d0220bde9ad0517c9025d90581af0efe5d934f165ce4",
@@ -3725,15 +4015,18 @@
         "pattern": "/t013b/test-spec",
         "scope": "test",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -3741,8 +4034,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -3759,12 +4052,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "tests/routes.ts",
+                    "function": "testOnly",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -3772,7 +4076,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:350b54aa9b908245d1ba42909ac41f6842285e830796a95a34469760e1a2d986",

@@ -5,7 +5,7 @@
       "counts": {
         "client_calls": 0,
         "client_wrapper_calls": 0,
-        "files": 9,
+        "files": 13,
         "ipc_calls": 0,
         "ipc_commands": 0,
         "ipc_wrapper_calls": 0,
@@ -415,6 +415,126 @@
         "test_files": 0,
         "wrapper_calls": 0
       },
+      "directory": "jvm-gradle/ledger",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "jvm-gradle/ledger",
+      "kinds": [
+        "package"
+      ],
+      "manifests": [
+        {
+          "ecosystem": "gradle",
+          "file": "jvm-gradle/ledger/build.gradle",
+          "name": "ledger",
+          "package": "package:jvm-gradle/ledger/build.gradle#ledger",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "ledger",
+      "reason": null,
+      "rows": [
+        "CKD",
+        "CV3"
+      ],
+      "state": "read",
+      "visibility": "folded"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 1,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "jvm-gradle/tools/report",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "jvm-gradle/tools/report",
+      "kinds": [
+        "package"
+      ],
+      "manifests": [
+        {
+          "ecosystem": "gradle",
+          "file": "jvm-gradle/tools/report/build.gradle.kts",
+          "name": "report",
+          "package": "package:jvm-gradle/tools/report/build.gradle.kts#report",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "report",
+      "reason": null,
+      "rows": [
+        "CKD",
+        "CV3"
+      ],
+      "state": "read",
+      "visibility": "folded"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 2,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "jvm/orders",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "jvm/orders",
+      "kinds": [
+        "package"
+      ],
+      "manifests": [
+        {
+          "ecosystem": "maven",
+          "file": "jvm/orders/pom.xml",
+          "name": "com.example.shop:orders",
+          "package": "package:jvm/orders/pom.xml#com.example.shop%3Aorders",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "com.example.shop:orders",
+      "reason": null,
+      "rows": [
+        "CKD",
+        "CV3"
+      ],
+      "state": "read",
+      "visibility": "folded"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 2,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
       "directory": "legacy",
       "frameworks": [],
       "hidden_by": null,
@@ -708,12 +828,15 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-70"
+      "version": "extractors-71"
     }
   },
   "libraries": {
     "components": [
       "crates/core",
+      "jvm-gradle/ledger",
+      "jvm-gradle/tools/report",
+      "jvm/orders",
       "legacy",
       "legacy2",
       "shared"
@@ -732,6 +855,24 @@
           "counts": {
             "middleware auth (as written); documented: bearerAuth": 1,
             "no route middleware (as written); documented: none": 2
+          },
+          "middleware": {
+            "calls": 3,
+            "documented": [
+              "bearerAuth",
+              "none"
+            ],
+            "earlier": 0,
+            "items": [
+              {
+                "calls": 1,
+                "login": false,
+                "name": "auth"
+              }
+            ],
+            "none": 0,
+            "unknown": 0,
+            "unread": 0
           },
           "rows": [
             "AA1",

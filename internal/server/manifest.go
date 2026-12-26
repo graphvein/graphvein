@@ -571,7 +571,7 @@ func (h manifestHandler) post(w http.ResponseWriter, r *http.Request) error {
 		}
 	}
 	write := func() error {
-		if err := config.WriteFileAtomic(pr.manifestFile(), next); err != nil {
+		if err := saveConfig(pr.manifestFile(), next); err != nil {
 			return err
 		}
 		out.Applied = true

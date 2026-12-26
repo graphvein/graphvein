@@ -20,7 +20,7 @@
   <div class="hwrap">
     <a class="brand" href="/"><img src="/assets/logo.svg" width="28" height="28" alt=""><span>Graphvein</span></a>
     <nav class="nav" aria-label="Main">
-      <a href="/#answers">Features</a>
+      <a href="/features/">Features</a>
       <a href="/docs/">Docs</a>
       <a href="/docs/evidence/">Evidence</a>
       <a href="/docs/known-gaps/">Known gaps</a>
@@ -34,113 +34,82 @@
   </div>
 </header>
 
-<main id="main">
+<main id="main" class="home">
 <section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow">Fixture · Apache 2.0</p>
       <h1 id="lead">Which calls hit this route?</h1>
       <p class="sub">The fixture links calls to routes.</p>
       <p class="cta-row"><a class="btn btn-primary" id="cta-primary" href="/download/">Build from source</a><a class="btn btn-ghost" href="/docs/">Read the docs</a></p>
+      <p class="run">Then <code>graphvein index</code> and <code>graphvein serve .</code></p>
+      <p class="meta">Fixture · Apache 2.0</p>
     </div>
-    <!--nocheck--><figure class="shot framed">
-      <picture class="shot-dark"><source type="image/webp" srcset="/media/hero-dark-8w.webp 8w" sizes="(min-width: 1240px) 690px, (min-width: 1100px) 56vw, 100vw"><img src="/media/hero-dark.png" width="8" height="5" alt="A purple rectangle standing in for a screenshot." fetchpriority="high"></picture>
-      <picture class="shot-light"><source type="image/webp" srcset="/media/hero-8w.webp 8w" sizes="(min-width: 1240px) 690px, (min-width: 1100px) 56vw, 100vw"><img src="/media/hero.png" width="8" height="5" alt="A purple rectangle standing in for a screenshot." fetchpriority="high"></picture>
-      <figcaption>Stand-in screenshot 1.</figcaption>
-    </figure><!--/nocheck-->
+    <!--nocheck--><div class="clip"><figure class="trace">
+      <figcaption><span><b>One route</b>, drawn</span></figcaption>
+      <ol>
+        <li class="stop"><span class="k">Call</span><div class="box"><b>load</b> <small>page.ts:4</small></div><span class="mark">Inferred</span></li>
+        <li class="stop route"><span class="k">Route</span><div class="box"><b><span class="verb">GET</span> /x</b></div></li>
+        <li class="stop"><span class="k">Tables</span><div class="tables"><div class="box"><b>one</b> <small class="rw">may read</small></div></div></li>
+      </ol>
+    </figure></div><!--/nocheck-->
   </div>
 </section>
 
-<section class="band numbers" aria-labelledby="h-num">
+<section class="proof" aria-labelledby="h-proof">
   <div class="wrap">
-    <h2 id="h-num" class="vh">Measured</h2>
-    <div class="evgrid">
-      <article class="ev">
-        <p class="big">9 of 9</p>
-        <p class="nlabel">links correct</p>
-        <p class="nsrc"><a href="/docs/evidence/link-precision/">Link precision →</a></p>
-      </article>
+    <div>
+      <h2 id="h-proof">Right more often</h2>
+      <p class="q">One set of questions. <a href="/docs/evidence/link-precision/" aria-label="How we measured the points">How we measured</a></p>
     </div>
+    <ul class="duel">
+      <li><strong>9 of 9</strong> <span>without</span> <small>points</small></li>
+      <li class="arr" aria-hidden="true">→</li>
+      <li class="w"><strong>1.0</strong> <span>with</span> <small>points</small></li>
+    </ul>
   </div>
 </section>
 
-<section class="wrap answers" id="answers" aria-labelledby="h-ans">
-  <h2 id="h-ans">What it answers</h2>
-  <p class="lede">Start from a question.</p>
-  <div class="agroups">
-  <div class="agroup n1">
-    <h3 class="agroup-t">Understand</h3>
-    <div class="acards">
-      <a class="acard" href="/features/callers/"><span class="aicon"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 12h7M4 17h10"/><path d="M15 10l4 4-4 4"/></svg></span><span class="atext"><span class="alabel">Callers <span class="badge-new">New</span></span><span class="aq">Which calls hit this route?</span><span class="ad">Linked at 1.0.</span></span></a>
-    </div>
+<section class="s" id="answers" aria-labelledby="h-ans"><div class="wrap">
+  <h2 id="h-ans">What you can ask it</h2>
+  <div class="pics">
+    <article class="pic">
+      <!--nocheck--><div class="closeup"><span class="on-light"><picture><source type="image/webp" srcset="/media/hero-crop-4w.webp 4w" sizes="(min-width: 1240px) 900px, (min-width: 900px) 70vw, 100vw"><img src="/media/hero-crop.png" width="4" height="3" alt="A purple rectangle standing in for a screenshot." loading="lazy" decoding="async"></picture></span><span class="on-dark"><picture><source type="image/webp" srcset="/media/hero-dark-crop-4w.webp 4w" sizes="(min-width: 1240px) 900px, (min-width: 900px) 70vw, 100vw"><img src="/media/hero-dark-crop.png" width="4" height="3" alt="A purple rectangle standing in for a screenshot." loading="lazy" decoding="async"></picture></span></div><!--/nocheck-->
+      <div class="in"><h3>Understand</h3><ul><li><a href="/features/callers/">Which calls hit this route?</a></li></ul></div>
+    </article>
   </div>
-  </div>
-</section>
+  <p class="links"><a href="/features/">All features →</a></p>
+</div></section>
 
-<section class="wrap reads-sec" aria-labelledby="h-reads">
-    <div class="reads">
-      <h3 class="reads-t" id="h-reads">What it reads</h3>
-      <table class="rmatrix" aria-labelledby="h-reads">
-        <thead><tr><th scope="col"><span class="vh">Language</span></th><th scope="col">Routes</th><th scope="col">Schema</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Go</th><td data-label="Routes">net/http</td><td data-label="Schema" class="rnone"><span aria-label="none">—</span></td></tr>
-          <tr><th scope="row">Dart</th><td class="rspan" colspan="2">Structure only</td></tr>
-        </tbody>
-      </table>
-      <p class="reads-n">Structure only. <a href="/status/">Status →</a></p>
-    </div>
-</section>
+<section class="s" aria-labelledby="h-found"><div class="wrap checked">
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+  <h2 id="h-found">9 of 9 links checked</h2>
+  <div><p>Calls linked: 9%.</p>
+  <p class="nsrc"><a href="/docs/evidence/link-precision/#headline">Link precision →</a></p></div>
+</div></section>
 
-<section class="wrap split" aria-labelledby="h-qs">
-  <div><h2 id="h-qs">Quick start</h2>
-<p><strong>No release yet.</strong> Build from source.</p>
-<p class="muted">The source is published later.</p>
-<pre class="code"><code>bash build.sh   <span class="c"># writes bin/tool</span>
-</code></pre>
-<p>Then:</p>
-<pre class="code"><code>graphvein index
-graphvein serve .   <span class="c"># web UI</span>
-</code></pre>
-<p class="muted">Only Go is needed.</p>
-</div>
+<section class="s" aria-labelledby="h-stack"><div class="wrap">
+  <h2 id="h-stack">Your stack?</h2>
+  <ul class="stack"><li><b>Go</b> <span>net/http</span></li></ul>
+  <p class="links"><a href="/status/">Everything →</a></p>
+</div></section>
+
+<section class="s" aria-labelledby="h-sure"><div class="wrap">
+  <h2 id="h-sure">Labels</h2>
+  <ul class="sure"><li><span class="chip chip-fact">Fact</span><p>Read from the code.</p></li></ul>
+  <p class="links"><a href="/how-graphvein-decides/">How it decides →</a> </p>
+</div></section>
+
+<section class="s last" aria-labelledby="h-start"><div class="wrap"><div class="startbox">
   <div>
-    <!--nocheck--><pre class="term" aria-label="Terminal output of tool index"><code><span class="p">$</span> tool index
-Files: 3; nodes: 12</code></pre>
-    <p class="term-note">Output 2 of the tool.</p><!--/nocheck-->
+    <h2 id="h-start">Try it</h2>
+    <p>Two commands.</p>
+    <p class="cta-row"><a class="btn btn-primary" href="/download/">Build from source</a><a class="btn btn-ghost" href="/docs/">Read the docs</a></p>
+    <p class="fine">Preview. <a href="/status/">Status</a></p>
   </div>
-</section>
-
-<section class="wrap" aria-labelledby="h-status">
-  <h2 id="h-status">Status</h2>
-  <p class="lede">Pre-release. <a href="/status/">Full status and measured evidence →</a></p>
-</section>
-
-<section class="wrap two" aria-label="How Graphvein decides and how it is verified">
-  <div>
-    <h2 id="h-dec">How Graphvein decides</h2>
-    <ul class="short"><li><a href="/how-graphvein-decides/">Fact 1.0: read from the code.</a></li></ul>
-    <p class="nsrc"><a href="/how-graphvein-decides/">How Graphvein decides →</a></p>
-  </div>
-  <div>
-    <h2 id="h-ver">How it is verified</h2>
-    <ul class="short"><li><a href="/docs/adr/">Decisions recorded as ADRs.</a></li><li><a href="/how-it-is-verified/">Golden fixtures.</a></li></ul>
-    <p class="nsrc"><a href="/how-it-is-verified/">How it is verified →</a></p>
-  </div>
-</section>
-
-<section class="wrap" aria-labelledby="h-gal">
-  <h2 id="h-gal">More</h2>
-  <!--nocheck--><div class="gallery">
-    <figure class="shot">
-        <a class="zoom shot-dark" href="/media/hero-dark.png" data-preview="/media/hero-dark-8w.webp" title="Open the full screenshot"><picture><source type="image/webp" srcset="/media/hero-dark-8w.webp 8w" sizes="(min-width: 1240px) 900px, (min-width: 900px) 70vw, 100vw"><img src="/media/hero-dark.png" width="8" height="5" alt="A purple rectangle standing in for a screenshot." loading="lazy" decoding="async"></picture></a>
-        <a class="zoom shot-light" href="/media/hero.png" data-preview="/media/hero-8w.webp" title="Open the full screenshot"><picture><source type="image/webp" srcset="/media/hero-8w.webp 8w" sizes="(min-width: 1240px) 900px, (min-width: 900px) 70vw, 100vw"><img src="/media/hero.png" width="8" height="5" alt="A purple rectangle standing in for a screenshot." loading="lazy" decoding="async"></picture></a><figcaption>Stand-in screenshot 1.</figcaption></figure>
-  </div><!--/nocheck-->
-</section>
-
-<section class="wrap coming-wrap" aria-labelledby="h-next">
-  <h2 id="h-next">Coming next</h2>
-  <ul class="coming"><li>Release binaries.</li></ul>
-</section>
+  <pre class="term"><code><span class="p">$</span> graphvein index
+<span class="p">$</span> graphvein serve .
+<span class="c"># web UI</span></code></pre>
+</div></div></section>
 </main>
 <footer class="site-footer">
   <div class="fwrap">

@@ -54,6 +54,8 @@ describe("endpointText", () => {
   });
 
   it("marks a pattern without any path as path not known, or shadowed", () => {
+    // A path only a test mounts is not the route's, also when stored first.
+    expect(endpointText(detail({ method: "GET", pattern: "/rules", paths: [{ template: "/rules", scope: "test" }, { template: "/api/rules" }] }))).toBe("GET /api/rules");
     expect(endpointText(detail({ method: "GET", pattern: "/rules", paths: [] }))).toBe("GET /rules (path not known)");
     // owncast (JX-R2 A2): a catch-all on the root router whose path is
     // withheld is mounted; the fact never says "not mounted".

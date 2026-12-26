@@ -35,6 +35,7 @@ if [ "${1:-}" = --method ]; then
   echo '{}'
   exit 0
 fi
+printf '%s\n' "$*" > "$MOCK_DIR/query.txt"
 cat "$MOCK_DIR/alerts.tsv"
 EOF
 chmod +x "$t/bin/gh"
@@ -78,7 +79,14 @@ echo '[{"rule": "x", "path": "y", "reason": "not a reason", "comment": "c"}]' > 
 if bash "$src/codeql-triage.sh" dismiss "$t/bad.json" > "$t/out.txt" 2>&1; then fail "bad reason accepted"; fi
 [ ! -e "$t/calls.txt" ] || fail "bad list: a PATCH was sent"
 
+# The alerts of a pull request instead of the default branch's.
+bash "$src/codeql-triage.sh" list "$t/list.json" > "$t/out.txt" 2>&1 || fail "list mode exited non-zero"
+grep -q 'pr=' "$t/query.txt" && fail "a pull request without PULL_REQUEST"
+PULL_REQUEST=58 bash "$src/codeql-triage.sh" list "$t/list.json" > "$t/out.txt" 2>&1 || fail "PULL_REQUEST refused"
+grep -qF 'per_page=100&pr=58' "$t/query.txt" || fail "the pull request's alerts are not asked for"
+
 # Usage errors.
+if PULL_REQUEST='58&x' bash "$src/codeql-triage.sh" list "$t/list.json" > "$t/out.txt" 2>&1; then fail "bad PULL_REQUEST accepted"; fi
 if bash "$src/codeql-triage.sh" frobnicate "$t/list.json" > "$t/out.txt" 2>&1; then fail "bad mode accepted"; fi
 
 # The committed list is well formed and names files that exist.

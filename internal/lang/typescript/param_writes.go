@@ -308,10 +308,12 @@ func RefuseRecoveredParameters(r *facts.RouteFacts) {
 			}
 			// Row FI-15: a missing token may hide a write of the `let`.
 			v.Unwritten = false
-			if v.Helper != nil {
-				for i := range v.Helper.Parameters {
-					if v.Helper.Parameters[i].Name != "" {
-						v.Helper.Parameters[i].Written = true
+			for _, h := range v.Helpers() {
+				// Row UB-3 needs every write seen.
+				h.Destructuring = nil
+				for i := range h.Parameters {
+					if h.Parameters[i].Name != "" {
+						h.Parameters[i].Written = true
 					}
 				}
 			}
@@ -323,6 +325,9 @@ func RefuseRecoveredParameters(r *facts.RouteFacts) {
 			if parameters[i].Name != "" {
 				parameters[i].Written = true
 				marked = true
+			}
+			if p := parameters[i].Pattern; p != nil {
+				p.Written = true
 			}
 		}
 		if marked {

@@ -1,0 +1,15 @@
+# Nothing here builds the image, so the workload may run the caller.
+none shop/server.js:3 env_value_not_found
+-- shop.yaml --
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: shop}
+spec:
+  selector: {matchLabels: {app: shop}}
+  template:
+    metadata: {labels: {app: shop}}
+    spec:
+      containers:
+        - name: shop
+          image: ex/shop
+          env: [{name: U, value: "http://billing:9090"}]

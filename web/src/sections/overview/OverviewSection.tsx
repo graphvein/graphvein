@@ -423,7 +423,15 @@ export const ENTRY_CALLERS = "Invoked from outside the repository (shell, MCP cl
  * when there are none (T104 EF). */
 function EntryNumbers({ entries }: { entries: EntrySummary[] }) {
   const found = entries.filter((t) => t.fact_count > 0 || t.inferred_count > 0);
-  if (found.length === 0) return null;
+  // Row EF-129: commands or tools the code registers and Graphvein does not
+  // read are said, so their absence above is no "none".
+  const notRead = entries.filter((t) => t.registrations_not_read !== null);
+  const missing = notRead.map((t) => (
+    <p key={t.transport} className="m-0 text-muted-foreground [overflow-wrap:anywhere]" data-testid={`overview-entry-not-read-${t.transport}`}>
+      {t.registrations_not_read}.
+    </p>
+  ));
+  if (found.length === 0) return missing.length === 0 ? null : <div className="grid gap-1">{missing}</div>;
   return (
     <div className="grid gap-1" data-testid="overview-entry-points">
       {found.map((t) => (
@@ -431,6 +439,7 @@ function EntryNumbers({ entries }: { entries: EntrySummary[] }) {
           {entryLine(t)}
         </p>
       ))}
+      {missing}
       <p className="m-0 text-muted-foreground">{ENTRY_CALLERS}</p>
     </div>
   );
@@ -608,6 +617,8 @@ export function unreadLines(c: UnreadCounts): { value: number; text: string }[] 
   if (notRead !== null) out.push({ value: notRead, text: `${notRead === 1 ? "file" : "files"} not read${syntax !== null ? ` · ${formatCount(syntax)} read with syntax errors` : ""}` });
   const noFact = v("files_without_facts");
   if (noFact !== null) out.push({ value: noFact, text: `${noFact === 1 ? "file" : "files"} with no fact stored` });
+  const entries = v("files_registrations_not_read");
+  if (entries !== null && entries > 0) out.push({ value: entries, text: `${entries === 1 ? "file" : "files"} with commands or MCP tools found, but not read` });
   const dynamic = v("dynamic_calls");
   const wrapper = v("wrapper_calls");
   if (dynamic !== null && wrapper !== null && dynamic + wrapper > 0) {

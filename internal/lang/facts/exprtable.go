@@ -312,9 +312,26 @@ func sortedKeys(v reflect.Value) []reflect.Value {
 	return keys
 }
 
-// decodeExprTable builds the table's expressions, each once.
+// decodeExprTable builds the table's expressions, each once. The facts keep
+// copies of the entries they name and share what those point to, so the
+// table itself is garbage once they are resolved: only the entries that are
+// some expression's Object are allocated to stay (objects), because a
+// pointer into the table would keep all of it.
 func decodeExprTable(entries []exprEntry, source string, at int) ([]RouteExpr, error) {
 	table := make([]RouteExpr, len(entries))
+	objects := make([]*RouteExpr, len(entries))
+	// Kinds and names repeat all over a file; each is kept once.
+	strs := map[string]string{}
+	intern := func(s string) string {
+		if s == "" {
+			return ""
+		}
+		if v, ok := strs[s]; ok {
+			return v
+		}
+		strs[s] = s
+		return s
+	}
 	for i, w := range entries {
 		// ref resolves a reference of entry i, which must name an earlier entry.
 		ref := func(r int) (RouteExpr, error) {
@@ -337,7 +354,7 @@ func decodeExprTable(entries []exprEntry, source string, at int) ([]RouteExpr, e
 			}
 			return out, nil
 		}
-		e := RouteExpr{Kind: w.Kind, Name: w.Name, Offset: w.Offset, Text: w.Text}
+		e := RouteExpr{Kind: intern(w.Kind), Name: intern(w.Name), Offset: w.Offset, Text: w.Text}
 		x := RouteExprExtra{Operator: w.Operator, Keys: w.Keys, Invalid: w.Invalid, Spread: w.Spread, Query: w.Query, Span: w.Span}
 		if w.TextLen > 0 {
 			start := w.Offset - at
@@ -350,7 +367,11 @@ func decodeExprTable(entries []exprEntry, source string, at int) ([]RouteExpr, e
 			if _, err := ref(w.Object); err != nil {
 				return nil, err
 			}
-			e.Object = &table[w.Object-1]
+			if objects[w.Object-1] == nil {
+				object := table[w.Object-1]
+				objects[w.Object-1] = &object
+			}
+			e.Object = objects[w.Object-1]
 		}
 		var err error
 		if e.Args, err = list(w.Args); err != nil {
@@ -369,7 +390,7 @@ func decodeExprTable(entries []exprEntry, source string, at int) ([]RouteExpr, e
 				if err != nil {
 					return nil, err
 				}
-				x.Keywords[j] = RouteKeyword{Name: k.Name, Value: v}
+				x.Keywords[j] = RouteKeyword{Name: intern(k.Name), Value: v}
 			}
 		}
 		if len(w.Properties) > 0 {
@@ -379,7 +400,7 @@ func decodeExprTable(entries []exprEntry, source string, at int) ([]RouteExpr, e
 				if err != nil {
 					return nil, err
 				}
-				x.Properties[k] = v
+				x.Properties[intern(k)] = v
 			}
 		}
 		if !x.empty() {
@@ -422,6 +443,13 @@ func resolveRefs(v reflect.Value, table []RouteExpr) error {
 			}
 		}
 	case reflect.Slice, reflect.Array:
+		if t.Kind() == reflect.Slice && v.Cap() > v.Len() {
+			// The JSON decoder grows a slice by doubling; these stay in
+			// memory for the whole run, so the unused rest is dropped.
+			exact := reflect.MakeSlice(t, v.Len(), v.Len())
+			reflect.Copy(exact, v)
+			v.Set(exact)
+		}
 		for i := range v.Len() {
 			if err := resolveRefs(v.Index(i), table); err != nil {
 				return err

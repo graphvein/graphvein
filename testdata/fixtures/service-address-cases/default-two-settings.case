@@ -1,0 +1,14 @@
+# One of two gives another value.
+none shop/server.js:3 env_value_not_found
+-- compose.yml --
+services:
+  shop:
+    image: ex/shop
+    environment: {USER_URL: "http://user:8080"}
+-- shop/.env --
+USER_URL=http://user:9090
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});

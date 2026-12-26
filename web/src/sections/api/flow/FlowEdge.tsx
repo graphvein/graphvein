@@ -7,6 +7,7 @@
 import { BaseEdge, EdgeLabelRenderer, type Edge, type EdgeProps } from "@xyflow/react";
 import type { ReactNode } from "react";
 
+import { DECLARED_DASH } from "@/components/DeclaredLink";
 import { cn } from "@/lib/utils";
 import { useFlowActions } from "@/sections/api/flow/context";
 import type { GraphEdge } from "@/sections/api/flow/graph";
@@ -105,7 +106,7 @@ export function FlowLine({ id, data }: EdgeProps<RouteEdge>) {
         <path d={path} fill="none" stroke={`hsl(var(--brand) / ${selected ? ".55" : ".22"})`} strokeWidth={st.width + (selected ? 5 : 7)} strokeLinecap="round" />
       )}
       <g opacity={line.dim ? 0.18 : 1} data-flow-line={id} data-tier={line.tier} data-dim={line.dim ? "true" : undefined}>
-        <BaseEdge id={id} path={path} interactionWidth={14} style={{ stroke: color, strokeWidth: st.width, strokeDasharray: st.dash ?? undefined }} />
+        <BaseEdge id={id} path={path} interactionWidth={14} style={{ stroke: color, strokeWidth: st.width, strokeDasharray: line.declared === true ? DECLARED_DASH : (st.dash ?? undefined) }} />
         {head}
       </g>
       {label !== null && line.label !== null && (

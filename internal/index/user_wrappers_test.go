@@ -94,10 +94,14 @@ func TestUserWrappers(t *testing.T) {
 	}
 	// Refused or unused declarations: no declared call. proven links as
 	// the source proves it, without the assumption.
-	for _, key := range []string{"web/calls.ts:29", "web/calls.ts:30", "web/forward.ts:8"} {
+	for _, key := range []string{"web/calls.ts:29", "web/forward.ts:8"} {
 		if s, ok := got[key]; ok {
 			t.Errorf("%s invokes a function no declaration admits: %+v", key, s)
 		}
+	}
+	// shaped is read from the source (row HP-1), not by its declaration.
+	if got := got["web/calls.ts:30"]; got.status != "linked" || got.declared {
+		t.Errorf("web/calls.ts:30 gives its path to a function with a pattern: %+v", got)
 	}
 	// T093: a declared method is read as the fetch method evaluator reads
 	// one (rows UD-M3, UD-M4 with CP-1): an exported or escaped object, a

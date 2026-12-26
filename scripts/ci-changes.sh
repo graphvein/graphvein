@@ -94,9 +94,11 @@ case "$event" in
         web=true
       fi
     fi
-    # Site-only changes on main skip the Windows leg (ADR 0091).
+    # Site-only changes on main skip the Windows leg (ADR 0091). grep reads
+    # the whole list from a here-string: with `| grep -q`, grep may close the
+    # pipe first and pipefail turns the writer's SIGPIPE into "only site/".
     if [[ "$public" != true && "$event" == 'push' && "$ref" == 'refs/heads/main' && -n "$base" ]]; then
-      if code=$(git diff --name-only "$base" HEAD -- . ':(exclude)docs' ':(exclude,glob)**/*.md') && [[ -n "$code" ]] && ! printf '%s\n' "$code" | grep -qv '^site/'; then
+      if code=$(git diff --name-only "$base" HEAD -- . ':(exclude)docs' ':(exclude,glob)**/*.md') && [[ -n "$code" ]] && ! grep -v '^site/' <<<"$code" >/dev/null; then
         windows=false
         echo 'Only site/ changed outside docs; skipping the Windows leg.'
       fi

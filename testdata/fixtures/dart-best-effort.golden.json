@@ -1,6 +1,13 @@
 {
   "diagnostics": [
     {
+      "code": "client_not_read",
+      "file": "lib/app.dart",
+      "message": "HTTP client code found and not read: a Dart HTTP client",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_import",
       "file": "lib/app.dart",
       "message": "import 'src/missing.dart' does not name a scanned file",
@@ -2995,6 +3002,18 @@
     },
     {
       "attributes": {
+        "clients_not_read": [
+          {
+            "client": "dart",
+            "sites": [
+              {
+                "line": 9,
+                "method": null,
+                "path": null
+              }
+            ]
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,

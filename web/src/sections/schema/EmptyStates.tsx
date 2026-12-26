@@ -296,7 +296,7 @@ export function NoneFound({ summary }: { summary: SchemaSummary }) {
           {unread.map((t, i) => (
             <li key={i}>
               {unreadWhat(t)}
-              {t.files !== null && <> ({t.files} {t.files === 1 ? "file" : "files"})</>}: not read yet.
+              {t.files !== null && <> ({t.files} {t.files === 1 ? "file" : "files"})</>}: {t.reason !== undefined ? <>not read: {t.reason}.</> : "not read yet."}
             </li>
           ))}
         </ul>
@@ -309,10 +309,13 @@ export function NoneFound({ summary }: { summary: SchemaSummary }) {
               SQL migration sets: sqlx <span className={MONO}>migrations/</span> in a Cargo package that depends on <span className={MONO}>sqlx</span>, and Supabase{" "}
               <span className={MONO}>supabase/migrations</span> beside <span className={MONO}>supabase/config.toml</span>
             </li>
+            <li>
+              Alembic revisions under the script directory an <span className={MONO}>alembic.ini</span> names
+            </li>
             {models && (
               <>
                 <li>
-                  Python: SQLModel classes with <span className={MONO}>table=True</span>
+                  Python: SQLModel classes with <span className={MONO}>table=True</span>, SQLAlchemy models and tables
                 </li>
                 <li>TypeScript: Prisma schemas, Drizzle schemas, Sequelize v6 models, TypeORM entities, Supabase generated types</li>
                 <li>
@@ -326,8 +329,8 @@ export function NoneFound({ summary }: { summary: SchemaSummary }) {
           <b className="font-semibold">Not read yet</b>
           <ul className="mt-1.5 mb-0 grid gap-1 pl-5">
             {!models && <li>ORM models: this index was built before Graphvein read them</li>}
-            <li>Migrations of Alembic, Prisma Migrate, drizzle-kit, Sequelize, TypeORM and Diesel, and GORM v1 models (listed above when found)</li>
-            {models && <li>SQLAlchemy declarative classes that are not SQLModel, Django models</li>}
+            <li>Migrations of Prisma Migrate, drizzle-kit, Sequelize, TypeORM and Diesel, and GORM v1 models (listed above when found)</li>
+            {models && <li>Django models</li>}
             <li>
               Other tools: Flyway, golang-migrate, knex, Rails, plain <span className={MONO}>schema.sql</span>
             </li>

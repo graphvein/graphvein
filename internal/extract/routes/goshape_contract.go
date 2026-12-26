@@ -51,5 +51,6 @@ var goShapeRows = []goShapeRow{
 	{"SH-G36", "generated servers", []string{"oapi:generated"}},
 	{"SH-G37", "section states", []string{"state:partial", "security:not_read"}},
 	{"SH-G38", "chain records", []string{"follow:one-per-route"}},
+	{"SH-G39", "middleware that is one repository function", []string{"middleware:function", "middleware:method-value", "middleware:literal"}},
 	{"D", "anything no row covers", nil},
 }

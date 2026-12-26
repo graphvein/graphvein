@@ -43,7 +43,7 @@ function loadClaims(file) {
     for (const line of text.split('\n')) {
       if (!line.trim()) continue;
       const r = JSON.parse(line);
-      if (r.type === 'node' && r.kind === 'route') add(r.identity, r.attributes && r.attributes.shape);
+      if (r.type === 'node' && r.kind === 'route') add(r.identity, r.attributes && (r.attributes.shape_full || r.attributes.shape));
     }
   } else {
     for (const r of JSON.parse(text).routes) add(r.identity, r.shape);

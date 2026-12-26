@@ -152,53 +152,87 @@
   });
 })();
 
-// 3. Hero clip. The home hero shows its poster image at once; this adds
-// the clip's sources (WebM first, then MP4) and plays it over the poster
-// only when the reader has not asked for reduced motion, the browser does
-// not ask to save data, and the connection is not slow (2g or 3g). A clip
-// that fails to load leaves the poster. Without this script, or when any
-// of these says no, the poster is all that loads.
+// 3. Hero clip. The first screen shows the clip's first frame as part of
+// the page. When the page has loaded, this plays the clip over it, in the
+// page's theme and for its width (data-light-webm, data-darknarrow-mp4 and
+// so on; WebM first, then MP4), unless the reader asked for reduced motion,
+// the browser asks to save data, or the connection is slow (2g or 3g). A
+// button pauses it. A clip that fails to load leaves the picture.
 (function () {
+  function query(q) { return window.matchMedia ? window.matchMedia(q) : { matches: false }; }
+  var reduced = query('(prefers-reduced-motion: reduce)');
+  var dark = query('(prefers-color-scheme: dark)');
+  var narrow = query('(max-width: 760px)');
+
   function allowed() {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    if (reduced.matches) return false;
     var c = navigator.connection;
-    if (c && (c.saveData || /(^|-)2g$|^3g$/.test(c.effectiveType || ''))) return false;
-    return true;
+    return !(c && (c.saveData || /(^|-)2g$|^3g$/.test(c.effectiveType || '')));
   }
 
   function setup() {
-    var video = document.querySelector('.hero-clip video[data-webm]');
-    if (!video || !allowed()) return;
-    var types = [['data-webm', 'video/webm'], ['data-mp4', 'video/mp4']];
-    for (var i = 0; i < types.length; i++) {
-      var src = video.getAttribute(types[i][0]);
-      if (!/^\/(?!\/)[A-Za-z0-9._\/-]+\.(?:webm|mp4)$/.test(src || '')) continue;
-      var source = document.createElement('source');
-      source.src = src;
-      source.type = types[i][1];
-      video.appendChild(source);
+    var video = document.querySelector('.clip video');
+    if (!video) return;
+    var box = video.parentNode;
+    var button = box.querySelector('.clip-btn');
+    var name = button.querySelector('span');
+    var shown = '';
+    var paused = false;
+
+    function hide() {
+      video.pause();
+      video.hidden = true;
+      button.hidden = true;
+      box.classList.remove('playing');
     }
+
+    function choose() {
+      if (!allowed()) { hide(); shown = ''; return; }
+      var set = document.documentElement.getAttribute('data-theme') || (dark.matches ? 'dark' : 'light');
+      if (narrow.matches) set += 'narrow';
+      if (set === shown) return;
+      shown = set;
+      hide();
+      while (video.firstChild) video.removeChild(video.firstChild);
+      ['webm', 'mp4'].forEach(function (type) {
+        var src = video.getAttribute('data-' + set + '-' + type);
+        if (!/^\/(?!\/)[A-Za-z0-9._\/-]+\.(?:webm|mp4)$/.test(src || '')) return;
+        var source = document.createElement('source');
+        source.src = src;
+        source.type = 'video/' + type;
+        video.appendChild(source);
+      });
+      video.preload = 'auto';
+      video.load();
+      play();
+    }
+
+    function play() {
+      if (paused) { button.hidden = false; return; }
+      var p = video.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+
+    function label() {
+      box.classList.toggle('paused', paused);
+      name.textContent = paused ? 'Play the clip' : 'Pause the clip';
+    }
+
     video.addEventListener('playing', function () {
       video.hidden = false;
-      video.closest('figure').classList.add('playing');
+      button.hidden = false;
+      box.classList.add('playing');
     });
-    video.preload = 'auto';
-    video.load();
-    var p = video.play();
-    if (p && p.catch) p.catch(function () {});
-    // A reader who later asks for reduced motion gets the poster back.
-    if (window.matchMedia) {
-      var q = window.matchMedia('(prefers-reduced-motion: reduce)');
-      var stop = function () {
-        if (!q.matches) return;
-        video.pause();
-        video.hidden = true;
-        video.closest('figure').classList.remove('playing');
-      };
-      if (q.addEventListener) q.addEventListener('change', stop);
-    }
+    button.addEventListener('click', function () {
+      paused = !paused;
+      if (paused) video.pause(); else play();
+      label();
+    });
+    [reduced, dark, narrow].forEach(function (q) { if (q.addEventListener) q.addEventListener('change', choose); });
+    if (window.MutationObserver) new MutationObserver(choose).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    choose();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
-  else setup();
+  if (document.readyState === 'complete') setup();
+  else window.addEventListener('load', setup);
 })();

@@ -34,6 +34,8 @@ import {
   type Signal,
   type Span,
   type Transport,
+  parsePlaceLinks,
+  type PlaceLinks,
 } from "@/api/endpoints";
 
 /** The roles ADR 0045 documents, in its table order. */
@@ -150,6 +152,9 @@ export interface FlowCounts {
 }
 
 export interface FlowResponse {
+  /** The editor links of the places its links' assumptions name; absent or
+   * null when it has none. */
+  places?: PlaceLinks;
   api_version: number;
   repository: string;
   index: IndexRun | null;
@@ -344,6 +349,7 @@ export function parseFlow(value: unknown): FlowResponse {
     scope: str(obj, "scope", p),
     root: strOrNull(obj, "root", p),
     ide: parseIdeStatus(obj.ide, `${p}.ide`),
+    places: parsePlaceLinks(obj, p),
     transport: parseTransport(obj, p),
     endpoint: parseNode(obj.endpoint, `${p}.endpoint`),
     handler: {

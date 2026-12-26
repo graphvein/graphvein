@@ -1,6 +1,7 @@
 package typescript
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -231,10 +232,69 @@ type shapeCollector struct {
 	// nested is the number of nested functions around the walk position:
 	// their return statements are not this function's (T029 SH-N).
 	nested int
+	// changed names the consts bound to an object or a list that the body
+	// may change afterwards: their initializer is not what is sent.
+	changed map[string]bool
+	// caught names the catch clause parameters around the walk position;
+	// tail marks the calls that end the try block they are in.
+	caught map[string]int
+	tail   map[*parse.Node]bool
+	// unused marks the calls that are statements of their own; rejection
+	// the functions given to the catch method of a promise.
+	unused, rejection map[*parse.Node]bool
 	// returnAll keeps every return statement of the function (a route
 	// handler, a server action); otherwise only response-forming returns
 	// are kept unless the function records other events.
 	returnAll bool
+	// writes names the variables the body assigns again (assigned).
+	writes map[string]bool
+}
+
+// assigned names the variables the body, nested functions included, gives
+// another value after their declaration.
+func (c *shapeCollector) assigned(body *parse.Node) map[string]bool {
+	if c.writes != nil {
+		return c.writes
+	}
+	c.writes = map[string]bool{}
+	var target func(n *parse.Node)
+	target = func(n *parse.Node) {
+		n = unparen(n)
+		if n == nil {
+			return
+		}
+		switch n.Kind {
+		case "identifier", "shorthand_property_identifier_pattern":
+			c.writes[n.Text] = true
+		case "pair_pattern":
+			target(n.Fields["value"])
+		case "assignment_pattern", "object_assignment_pattern":
+			target(n.Fields["left"])
+		case "object_pattern", "array_pattern", "rest_pattern":
+			for _, ch := range n.Children {
+				target(ch)
+			}
+		}
+	}
+	var walk func(n *parse.Node)
+	walk = func(n *parse.Node) {
+		if n == nil {
+			return
+		}
+		switch n.Kind {
+		case "assignment_expression", "augmented_assignment_expression":
+			target(n.Fields["left"])
+		case "update_expression":
+			target(n.Fields["argument"])
+		case "for_in_statement":
+			target(n.Fields["left"])
+		}
+		for _, ch := range n.Children {
+			walk(ch)
+		}
+	}
+	walk(body)
+	return c.writes
 }
 
 // shapeHTTPMethods are the export names of App Router route handlers.
@@ -262,22 +322,27 @@ var shapeNavCalls = map[string]bool{"notFound": true, "redirect": true, "permane
 var shapeSessionCalls = map[string]bool{"getServerSession": true}
 
 func shapeFunction(n, parent *parse.Node, useServer bool) (facts.ShapeFunction, bool) {
-	f := facts.ShapeFunction{Offset: int(n.Start), Line: int(n.Row) + 1, EndLine: int(n.EndRow) + 1, EndColumn: int(n.EndColumn)}
-	c := &shapeCollector{returnAll: useServer || shapeHTTPMethods[shapeFunctionName(n, parent)], f: &f, origins: map[string]shapeOrigin{}, consts: map[string]*parse.Node{}, shadow: map[string]int{}, top: map[*parse.Node]bool{}, awaited: map[*parse.Node]bool{}, tests: map[*parse.Node]shapeTest{}, pendingIf: map[*parse.Node][]int{}, stmts: map[*parse.Node]int{}, arms: map[*parse.Node]shapeArm{}}
+	f := facts.ShapeFunction{Offset: int(n.Start), Line: int(n.Row) + 1, Column: int(n.Column), EndLine: int(n.EndRow) + 1, EndColumn: int(n.EndColumn)}
+	c := &shapeCollector{returnAll: useServer || shapeHTTPMethods[shapeFunctionName(n, parent)], f: &f, origins: map[string]shapeOrigin{}, consts: map[string]*parse.Node{}, shadow: map[string]int{}, top: map[*parse.Node]bool{}, awaited: map[*parse.Node]bool{}, tests: map[*parse.Node]shapeTest{}, pendingIf: map[*parse.Node][]int{}, stmts: map[*parse.Node]int{}, arms: map[*parse.Node]shapeArm{}, caught: map[string]int{}, tail: map[*parse.Node]bool{}, unused: map[*parse.Node]bool{}, rejection: map[*parse.Node]bool{}}
 	f.Async = hasToken(n, "async")
 	var items []*parse.Node
 	if p := n.Fields["parameter"]; p != nil {
 		items = []*parse.Node{p}
 	} else if p := n.Fields["parameters"]; p != nil {
 		for _, item := range p.Children {
-			if item.Kind != "comment" {
+			if item.Kind != "comment" && !thisParameter(item) {
 				items = append(items, item)
 			}
 		}
 	}
 	var patterns []int
+	defaults := map[int]*parse.Node{}
 	for i, item := range items {
 		p := shapeParameter(item)
+		if d := parameterDefault(item); d != nil {
+			p.Default = true
+			defaults[i] = d
+		}
 		f.Params = append(f.Params, p)
 		if p.Name != "" {
 			c.origins[p.Name] = shapeOrigin{param: i}
@@ -307,6 +372,16 @@ func shapeFunction(n, parent *parse.Node, useServer bool) (facts.ShapeFunction, 
 			// An arrow function's expression body is its return value.
 			c.addReturn(body, int(body.Row)+1)
 		}
+		for i, p := range f.Params {
+			if p.Rest || p.Name == "" && p.Keys == nil {
+				// A rest or array pattern: what the code does with the
+				// parameters it holds is not followed.
+				c.add(facts.ShapeEvent{Kind: "read", Param: i, Whole: true, Line: int(n.Row) + 1})
+			}
+			// A default runs before the body and may use the parameters
+			// before it.
+			c.walk(defaults[i])
+		}
 		// Parameter patterns: their keys are read, and each local name
 		// is an alias of the key.
 		for _, i := range patterns {
@@ -324,6 +399,9 @@ func shapeFunction(n, parent *parse.Node, useServer bool) (facts.ShapeFunction, 
 		}
 		c.walk(body)
 	}
+	if len(f.Params) < 2 {
+		f.Regions = nil
+	}
 	c.keepReturns()
 	if len(f.Events) > 0 {
 		locals := map[string]bool{}
@@ -337,14 +415,34 @@ func shapeFunction(n, parent *parse.Node, useServer bool) (facts.ShapeFunction, 
 		sort.Strings(f.Locals)
 	}
 	if body != nil {
-		f.ReturnFn = returnedFunction(body, c)
+		if fns := returnedFunctions(body, c); len(fns) == 1 {
+			f.ReturnFn = fns[0]
+			f.Wraps = wrapperOf(n, body, fns[0], &f)
+		} else {
+			f.ReturnFns = fns
+		}
+		if f.ReturnFn == 0 && f.ReturnFns == nil {
+			f.ReturnMembers = returnedMembers(body, c)
+			if f.ReturnMembers == nil && len(f.Params) < 4 {
+				f.ReturnCall = returnedCall(body, c)
+			}
+		}
 	}
-	if len(f.Events) == 0 && f.Returns == nil && f.Decl == nil && f.ReturnFn == 0 {
+	if body != nil {
+		returnedValues(body, c, &f)
+	}
+	if len(f.Events) == 0 && len(f.Gives) == 0 && len(f.GivesFns) == 0 && f.Returns == nil && f.Decl == nil && f.ReturnFn == 0 && f.ReturnFns == nil && f.ReturnMembers == nil && f.ReturnCall == nil {
 		// Async alone is not recorded: a function without events
 		// passes nothing on.
 		return f, false
 	}
 	return f, true
+}
+
+// thisParameter reports TypeScript's `this: T`, which is no parameter at
+// run time.
+func thisParameter(item *parse.Node) bool {
+	return item.Kind == "required_parameter" && item.Fields["pattern"] != nil && item.Fields["pattern"].Kind == "this"
 }
 
 // shapeParameter reads one parameter as written.
@@ -376,6 +474,20 @@ func shapeParameter(item *parse.Node) facts.ShapeParam {
 		p.Open = true
 	}
 	return p
+}
+
+// parameterDefault is a parameter's default value, nil when it has none.
+func parameterDefault(item *parse.Node) *parse.Node {
+	if item.Kind == "required_parameter" || item.Kind == "optional_parameter" {
+		if v := item.Fields["value"]; v != nil {
+			return v
+		}
+		item = item.Fields["pattern"]
+	}
+	if item != nil && item.Kind == "assignment_pattern" {
+		return item.Fields["right"]
+	}
+	return nil
 }
 
 // patternKeys lists the literal keys of an object pattern; open is true
@@ -447,6 +559,13 @@ func bindNames(n *parse.Node, out map[string]bool) {
 	case "pair_pattern":
 		bindNames(n.Fields["value"], out)
 		return
+	case "assignment_pattern", "object_assignment_pattern":
+		// The default value is no binding.
+		bindNames(n.Fields["left"], out)
+		return
+	case "required_parameter", "optional_parameter":
+		bindNames(n.Fields["pattern"], out)
+		return
 	}
 	for _, c := range n.Children {
 		bindNames(c, out)
@@ -503,6 +622,7 @@ func (c *shapeCollector) prepare(body *parse.Node) {
 			}
 		}
 	}
+	c.findChanged(body)
 	// Aliases in source order: `const b = req.body`, `const { body } = req`.
 	for _, d := range decls {
 		name, value := d.Fields["name"], d.Fields["value"]
@@ -525,6 +645,99 @@ func (c *shapeCollector) prepare(body *parse.Node) {
 			}
 		}
 	}
+}
+
+// findChanged marks the consts of the body bound to an object literal or a
+// list that something other than a read or the send itself uses: a write
+// to a member, a method call on it, a pass to a call other than of a
+// response method, console or JSON, or another name for it.
+func (c *shapeCollector) findChanged(body *parse.Node) {
+	any := false
+	for _, v := range c.consts {
+		if u := shapeUnwrap(v); u != nil && (u.Kind == "object" || u.Kind == "array") {
+			any = true
+		}
+	}
+	if !any {
+		return
+	}
+	c.changed = map[string]bool{}
+	root := func(n *parse.Node) string {
+		for n != nil && (n.Kind == "member_expression" || n.Kind == "subscript_expression") {
+			n = shapeUnwrap(n.Fields["object"])
+		}
+		if n != nil && n.Kind == "identifier" {
+			return n.Text
+		}
+		return ""
+	}
+	mark := func(n *parse.Node) {
+		if name := root(shapeUnwrap(n)); name != "" {
+			c.changed[name] = true
+		}
+	}
+	var walk func(n *parse.Node)
+	walk = func(n *parse.Node) {
+		if n == nil {
+			return
+		}
+		switch n.Kind {
+		case "assignment_expression", "augmented_assignment_expression":
+			mark(n.Fields["left"])
+			mark(n.Fields["right"])
+		case "update_expression", "unary_expression":
+			if n.Kind == "update_expression" || strings.HasPrefix(n.Text, "delete") {
+				mark(n.Fields["argument"])
+			}
+		case "variable_declarator":
+			mark(n.Fields["value"])
+		case "pair":
+			mark(n.Fields["value"])
+		case "shorthand_property_identifier":
+			c.changed[n.Text] = true
+		case "array", "return_statement", "yield_expression":
+			for _, ch := range n.Children {
+				mark(ch)
+			}
+		case "arrow_function":
+			mark(n.Fields["body"])
+		case "for_in_statement":
+			mark(n.Fields["right"])
+		case "call_expression", "new_expression":
+			fn := shapeUnwrap(n.Fields["function"])
+			safe := false
+			if fn != nil && fn.Kind == "member_expression" {
+				object := shapeUnwrap(fn.Fields["object"])
+				mark(fn.Fields["object"])
+				prop := text(fn.Fields["property"])
+				safe = prop == "json" || prop == "send" || object != nil && object.Kind == "identifier" && (object.Text == "console" || object.Text == "JSON")
+			}
+			if args := n.Fields["arguments"]; args != nil && !safe {
+				for _, a := range args.Children {
+					mark(a)
+				}
+			}
+		}
+		for _, ch := range n.Children {
+			walk(ch)
+		}
+	}
+	walk(body)
+}
+
+// initializer is the compact form of a const's initializer, nil for an
+// object or a list that the body may change.
+func (c *shapeCollector) initializer(name string) *facts.ShapeExpr {
+	v := c.consts[name]
+	if v == nil {
+		return nil
+	}
+	u := shapeUnwrap(v)
+	if u != nil && (u.Kind == "object" || u.Kind == "array") && c.changed[name] {
+		return nil
+	}
+	e := shapeExpr(u, 0)
+	return &e
 }
 
 // unwrap skips parentheses, await, non-null and type assertions.
@@ -804,6 +1017,7 @@ func (c *shapeCollector) keepReturns() {
 	if len(removed) == 0 {
 		return
 	}
+	c.f.Regions = nil
 	for i := range kept {
 		if kept[i].TestAt == 0 {
 			continue
@@ -834,15 +1048,26 @@ func (c *shapeCollector) add(e facts.ShapeEvent) {
 func (c *shapeCollector) destructure(pattern *parse.Node, o shapeOrigin, line int) {
 	keys, open := patternKeys(pattern)
 	c.add(facts.ShapeEvent{Kind: "keys", Param: o.param, Path: o.path, Keys: keys, Open: open, Line: line})
+	// untracked records a key bound to a name declared more than once:
+	// what the code does with the value is not followed.
+	untracked := func(key string) {
+		c.add(facts.ShapeEvent{Kind: "read", Param: o.param, Path: appendPath(o.path, key), Whole: true, Line: line})
+	}
+	c.defaults(pattern)
 	for _, ch := range pattern.Children {
 		switch ch.Kind {
 		case "shorthand_property_identifier_pattern":
 			if c.count[ch.Text] > 1 {
+				untracked(ch.Text)
 				continue
 			}
 			c.origins[ch.Text] = shapeOrigin{param: o.param, path: appendPath(o.path, ch.Text)}
 		case "object_assignment_pattern":
-			if left := ch.Fields["left"]; left != nil && left.Kind == "shorthand_property_identifier_pattern" && c.count[left.Text] <= 1 {
+			if left := ch.Fields["left"]; left != nil && left.Kind == "shorthand_property_identifier_pattern" {
+				if c.count[left.Text] > 1 {
+					untracked(left.Text)
+					continue
+				}
 				c.origins[left.Text] = shapeOrigin{param: o.param, path: appendPath(o.path, left.Text)}
 			}
 		case "pair_pattern":
@@ -860,12 +1085,141 @@ func (c *shapeCollector) destructure(pattern *parse.Node, o shapeOrigin, line in
 			switch value.Kind {
 			case "identifier":
 				if c.count[value.Text] > 1 {
+					untracked(k)
 					continue
 				}
 				c.origins[value.Text] = shapeOrigin{param: o.param, path: appendPath(o.path, k)}
 			case "object_pattern":
 				c.destructure(value, shapeOrigin{param: o.param, path: appendPath(o.path, k)}, line)
 			}
+		}
+	}
+}
+
+// defaults walks the default values of a pattern's own elements: they run
+// when the pattern is read (a nested object pattern walks its own).
+func (c *shapeCollector) defaults(n *parse.Node) {
+	if n == nil {
+		return
+	}
+	switch n.Kind {
+	case "object_assignment_pattern", "assignment_pattern":
+		c.walk(n.Fields["right"])
+		c.defaults(n.Fields["left"])
+		return
+	}
+	for _, ch := range n.Children {
+		if ch.Kind == "pair_pattern" {
+			ch = ch.Fields["value"]
+			if ch != nil && ch.Kind == "object_pattern" && n.Kind == "object_pattern" {
+				continue
+			}
+			c.defaults(ch)
+			continue
+		}
+		if strings.HasSuffix(ch.Kind, "pattern") {
+			c.defaults(ch)
+		}
+	}
+}
+
+// targets records the parameter paths an assignment target writes: a
+// member (`res.statusCode`), or each one a pattern holds.
+func (c *shapeCollector) targets(n *parse.Node, line int) {
+	n = unparen(n)
+	if n == nil {
+		return
+	}
+	switch n.Kind {
+	case "identifier", "member_expression", "subscript_expression", "shorthand_property_identifier_pattern":
+		if n.Kind == "shorthand_property_identifier_pattern" {
+			if o, ok := c.origins[n.Text]; ok && c.shadow[n.Text] == 0 {
+				c.add(facts.ShapeEvent{Kind: "assign", Param: o.param, Path: o.path, Line: line})
+			}
+			return
+		}
+		if o, whole, ok := c.rootWhole(n); ok {
+			c.add(facts.ShapeEvent{Kind: "assign", Param: o.param, Path: o.path, Whole: whole, Line: line})
+			return
+		}
+		c.walk(n)
+	case "assignment_pattern", "object_assignment_pattern":
+		c.targets(n.Fields["left"], line)
+		c.walk(n.Fields["right"])
+	case "pair_pattern":
+		c.targets(n.Fields["value"], line)
+	case "object_pattern", "array_pattern", "rest_pattern", "array", "object":
+		for _, ch := range n.Children {
+			c.targets(ch, line)
+		}
+	}
+}
+
+// tailCalls marks the calls that end a block: nothing of the block runs
+// after them, so its catch clause does not either once they are made.
+func (c *shapeCollector) tailCalls(n *parse.Node) {
+	if n == nil {
+		return
+	}
+	switch n.Kind {
+	case "statement_block":
+		for i := len(n.Children) - 1; i >= 0; i-- {
+			if n.Children[i].Kind != "comment" {
+				c.tailCalls(n.Children[i])
+				return
+			}
+		}
+	case "if_statement":
+		c.tailCalls(n.Fields["consequence"])
+		c.tailCalls(n.Fields["alternative"])
+	case "else_clause", "expression_statement":
+		c.tailCalls(firstChild(n))
+	case "call_expression":
+		c.tail[n] = true
+	}
+}
+
+// region walks a part of the body as a region (facts.ShapeRegion) and
+// returns its 1-based index, 0 when it records no event.
+func (c *shapeCollector) region(r facts.ShapeRegion, walk func()) int {
+	at := len(c.f.Regions)
+	r.From = len(c.f.Events)
+	c.f.Regions = append(c.f.Regions, r)
+	walk()
+	if len(c.f.Events) == r.From {
+		c.f.Regions = c.f.Regions[:at]
+		return 0
+	}
+	c.f.Regions[at].To = len(c.f.Events)
+	return at + 1
+}
+
+// branches walks a node whose two children first and second exclude each
+// other (an if statement, a ternary), each as a region.
+func (c *shapeCollector) branches(n, first, second *parse.Node) {
+	at := 0
+	test := c.requestTest(n.Fields["condition"], 0)
+	path := c.testsPath(n.Fields["condition"], 0)
+	for _, ch := range n.Children {
+		switch ch {
+		case first:
+			at = c.region(facts.ShapeRegion{Exits: alwaysExits(ch), Test: test, Path: path, Branch: true}, func() { c.walk(ch) })
+			if at == 0 {
+				// An empty consequence: the alternative keeps the test negated.
+				test = negated(test)
+			}
+		case second:
+			body := ch
+			if ch.Kind == "else_clause" {
+				body = firstChild(ch)
+			}
+			r := facts.ShapeRegion{Exits: alwaysExits(body), Else: at, Path: path, Branch: true}
+			if at == 0 {
+				r.Test = test
+			}
+			c.region(r, func() { c.walk(ch) })
+		default:
+			c.walk(ch)
 		}
 	}
 }
@@ -888,32 +1242,108 @@ func (c *shapeCollector) walk(n *parse.Node) {
 	switch n.Kind {
 	case "comment":
 		return
+	case "expression_statement":
+		if u := shapeUnwrap(firstChild(n)); u != nil && u.Kind == "call_expression" {
+			c.unused[u] = true
+		}
 	case "throw_statement":
-		c.add(facts.ShapeEvent{Kind: "throw", Param: -1, Line: line})
+		c.region(facts.ShapeRegion{Exits: true}, func() {
+			c.add(facts.ShapeEvent{Kind: "throw", Param: -1, Line: line})
+			for _, ch := range n.Children {
+				c.walk(ch)
+			}
+		})
+		return
 	case "return_statement":
-		if c.nested == 0 {
+		if u := unparen(firstChild(n)); u != nil && u.Kind == "call_expression" {
+			c.tail[u] = true
+		}
+		c.region(facts.ShapeRegion{Exits: true}, func() {
 			// The returned expression's own uses come first: a value
 			// computed for the return runs before the response is built.
 			for _, ch := range n.Children {
 				c.walk(ch)
 			}
-			c.addReturn(firstChild(n), line)
-			return
-		}
+			if c.nested == 0 {
+				c.addReturn(firstChild(n), line)
+			}
+		})
+		return
+	case "ternary_expression":
+		c.branches(n, n.Fields["consequence"], n.Fields["alternative"])
+		return
 	case "if_statement":
 		// The events before a tested if statement (TestAt).
 		for _, i := range c.pendingIf[n] {
 			c.f.Events[i].TestAt = len(c.f.Events)
 		}
+		c.branches(n, n.Fields["consequence"], n.Fields["alternative"])
+		return
 	case "try_statement":
+		body, handler := n.Fields["body"], n.Fields["handler"]
+		if handler != nil {
+			c.tailCalls(body)
+		}
 		c.try++
-		c.walk(n.Fields["body"])
+		at := c.region(facts.ShapeRegion{Try: true}, func() { c.walk(body) })
 		c.try--
-		c.walk(n.Fields["handler"])
-		c.walk(n.Fields["finalizer"])
+		if handler != nil {
+			names := map[string]bool{}
+			bindNames(handler.Fields["parameter"], names)
+			for name := range names {
+				c.caught[name]++
+			}
+			c.region(facts.ShapeRegion{Catch: at, Exits: alwaysExits(handler.Fields["body"]), Branch: true}, func() { c.walk(handler.Fields["body"]) })
+			for name := range names {
+				c.caught[name]--
+			}
+		}
+		c.region(facts.ShapeRegion{Finally: at}, func() { c.walk(n.Fields["finalizer"]) })
+		return
+	case "for_statement", "while_statement", "do_statement", "for_in_statement":
+		c.region(facts.ShapeRegion{Loop: true}, func() {
+			for _, ch := range n.Children {
+				if n.Kind == "for_in_statement" && ch == n.Fields["left"] {
+					c.targets(ch, line)
+					continue
+				}
+				c.walk(ch)
+			}
+		})
+		return
+	case "binary_expression":
+		// The right side of a logical operator may not run.
+		and := hasToken(n, "&&")
+		if !and && !hasToken(n, "||") && !hasToken(n, "??") {
+			break
+		}
+		c.walk(n.Fields["left"])
+		var test *facts.ShapeTest
+		if and || hasToken(n, "||") {
+			test = c.requestTest(n.Fields["left"], 0)
+			if !and {
+				test = negated(test)
+			}
+		}
+		c.region(facts.ShapeRegion{Test: test, Path: c.testsPath(n.Fields["left"], 0), Branch: true}, func() { c.walk(n.Fields["right"]) })
+		return
+	case "switch_case", "switch_default":
+		c.region(facts.ShapeRegion{Branch: true}, func() {
+			for _, ch := range n.Children {
+				c.walk(ch)
+			}
+		})
+		return
+	case "update_expression":
+		c.targets(n.Fields["argument"], line)
 		return
 	case "variable_declarator":
 		name, value := n.Fields["name"], n.Fields["value"]
+		if name != nil && name.Kind != "identifier" {
+			if _, ok := c.root(value); !ok || name.Kind != "object_pattern" {
+				c.defaults(name)
+			}
+		}
 		if value != nil {
 			if o, ok := c.root(value); ok {
 				if name != nil && name.Kind == "identifier" {
@@ -950,6 +1380,11 @@ func (c *shapeCollector) walk(n *parse.Node) {
 			c.walk(n.Fields["right"])
 			return
 		}
+		if l := unparen(n.Fields["left"]); l != nil && (l.Kind == "object_pattern" || l.Kind == "array_pattern") {
+			c.walk(n.Fields["right"])
+			c.targets(l, line)
+			return
+		}
 	case "call_expression":
 		c.call(n)
 		return
@@ -967,7 +1402,18 @@ func (c *shapeCollector) walk(n *parse.Node) {
 			c.add(facts.ShapeEvent{Kind: "read", Param: o.param, Path: o.path, Whole: true, Line: line})
 			return
 		}
+	case "shorthand_property_identifier":
+		// `{ req }`: the value leaves in an object the walk does not track.
+		if o, ok := c.origins[n.Text]; ok && c.shadow[n.Text] == 0 {
+			c.add(facts.ShapeEvent{Kind: "read", Param: o.param, Path: o.path, Whole: true, Line: line})
+			return
+		}
 	case "identifier", "member_expression", "subscript_expression":
+		if n.Kind == "identifier" && n.Text == "arguments" {
+			// Every parameter may be read through it.
+			c.add(facts.ShapeEvent{Kind: "read", Param: facts.ShapeArguments, Whole: true, Line: line})
+			return
+		}
 		if o, whole, ok := c.rootWhole(n); ok {
 			c.add(facts.ShapeEvent{Kind: "read", Param: o.param, Path: o.path, Whole: whole, Line: line})
 			if n.Kind == "subscript_expression" {
@@ -988,6 +1434,16 @@ func (c *shapeCollector) walk(n *parse.Node) {
 		for name := range names {
 			c.shadow[name]++
 		}
+		if c.rejection[n] {
+			for name := range names {
+				if _, ok := c.origins[name]; ok {
+					continue
+				}
+				c.caught[name]++
+				c.shadow[name]--
+				defer func() { c.caught[name]--; c.shadow[name]++ }()
+			}
+		}
 		c.nested++
 		defer func() {
 			c.nested--
@@ -995,6 +1451,12 @@ func (c *shapeCollector) walk(n *parse.Node) {
 				c.shadow[name]--
 			}
 		}()
+		c.region(facts.ShapeRegion{Fn: true}, func() {
+			for _, ch := range n.Children {
+				c.walk(ch)
+			}
+		})
+		return
 	}
 	for _, ch := range n.Children {
 		c.walk(ch)
@@ -1052,8 +1514,17 @@ func (c *shapeCollector) call(n *parse.Node) {
 		}
 		c.add(facts.ShapeEvent{Kind: "call", Param: -2, Path: []string{fn.Text}, Methods: []facts.ShapeMethod{m}, InTry: c.try > 0, Nested: c.nested > 0, Line: line})
 	}
+	if fn := shapeUnwrap(n.Fields["function"]); fn != nil && fn.Kind == "identifier" && fn.Text == "eval" {
+		// The evaluated code sees every parameter.
+		c.add(facts.ShapeEvent{Kind: "read", Param: facts.ShapeArguments, Whole: true, Line: line})
+	}
 	if fn := shapeUnwrap(n.Fields["function"]); fn != nil && fn.Kind == "identifier" && shapeSessionCalls[fn.Text] && c.shadow[fn.Text] == 0 {
 		c.add(facts.ShapeEvent{Kind: "session", Param: -2, Path: []string{fn.Text}, Nested: c.nested > 0, Line: line})
+	}
+	if fn := shapeUnwrap(n.Fields["function"]); fn != nil && fn.Kind == "member_expression" && text(fn.Fields["property"]) == "catch" && n.Fields["arguments"] != nil {
+		if f := unparen(firstChild(n.Fields["arguments"])); f != nil && shapeFunctionKinds[f.Kind] {
+			c.rejection[f] = true
+		}
 	}
 	// Flatten a method chain on a parameter path: res.status(201).json(v).
 	var methods []facts.ShapeMethod
@@ -1074,10 +1545,7 @@ func (c *shapeCollector) call(n *parse.Node) {
 				m.Args = append(m.Args, shapeExpr(a, 0))
 				var init *facts.ShapeExpr
 				if a.Kind == "identifier" && c.shadow[a.Text] == 0 {
-					if v := c.consts[a.Text]; v != nil {
-						e := shapeExpr(shapeUnwrap(v), 0)
-						init = &e
-					}
+					init = c.initializer(a.Text)
 				}
 				m.Inits = append(m.Inits, init)
 			}
@@ -1089,19 +1557,19 @@ func (c *shapeCollector) call(n *parse.Node) {
 		if callee.Kind != "member_expression" {
 			if o, ok := c.root(callee); ok && len(methods) == 0 {
 				// A call of the parameter itself: next(err).
-				c.add(facts.ShapeEvent{Kind: "call", Param: o.param, Path: o.path, Methods: []facts.ShapeMethod{m}, Line: line})
+				c.add(facts.ShapeEvent{Kind: "call", Param: o.param, Path: o.path, Methods: []facts.ShapeMethod{m}, Tail: c.tail[n], Error: c.errorValue(args), Line: line})
 				for _, a := range argNodes {
 					c.walk(a)
 				}
 				return
 			}
 		}
-		if callee.Kind == "member_expression" {
-			m.Name = text(callee.Fields["property"])
+		if name, ok := methodName(callee); ok {
+			m.Name = name
 			methods = append([]facts.ShapeMethod{m}, methods...)
 			object := shapeUnwrap(callee.Fields["object"])
 			if o, ok := c.root(callee.Fields["object"]); ok {
-				c.add(facts.ShapeEvent{Kind: "call", Param: o.param, Path: o.path, Methods: methods, Line: line})
+				c.add(facts.ShapeEvent{Kind: "call", Param: o.param, Path: o.path, Methods: methods, Tail: c.tail[n], Line: line})
 				for _, a := range argNodes {
 					c.walk(a)
 				}
@@ -1119,6 +1587,34 @@ func (c *shapeCollector) call(n *parse.Node) {
 	calleeExpr := shapeExpr(shapeUnwrap(n.Fields["function"]), 0)
 	c.args(n.Fields["arguments"], &calleeExpr, n, line)
 	c.walk(n.Fields["function"])
+}
+
+// methodName is the method a callee names: `res.status`, or
+// `res['status']`.
+func methodName(callee *parse.Node) (string, bool) {
+	switch callee.Kind {
+	case "member_expression":
+		return text(callee.Fields["property"]), true
+	case "subscript_expression":
+		if i := unparen(callee.Fields["index"]); i != nil && i.Kind == "string" && len(i.Text) >= 2 {
+			return i.Text[1 : len(i.Text)-1], true
+		}
+	}
+	return "", false
+}
+
+// errorValue reports a first argument that is an error for certain: a
+// newly made object, a const bound to one, or the parameter of the catch
+// clause around it.
+func (c *shapeCollector) errorValue(args *parse.Node) bool {
+	if args == nil {
+		return false
+	}
+	a := shapeUnwrap(firstChild(args))
+	if a != nil && a.Kind == "identifier" && c.shadow[a.Text] == 0 && c.consts[a.Text] != nil {
+		a = shapeUnwrap(c.consts[a.Text])
+	}
+	return a != nil && (a.Kind == "new_expression" || a.Kind == "identifier" && c.caught[a.Text] > 0 && c.shadow[a.Text] == 0)
 }
 
 func hasInit(inits []*facts.ShapeExpr) bool {
@@ -1150,7 +1646,7 @@ func (c *shapeCollector) args(args *parse.Node, callee *facts.ShapeExpr, call *p
 		}
 		if o, whole, ok := c.rootWhole(a); ok {
 			c.cast(shapeUnwrap2(a))
-			e := facts.ShapeEvent{Kind: "pass", Param: o.param, Path: o.path, Whole: whole, Callee: callee, Arg: i, Argc: argc, InTry: c.try > 0, Line: line}
+			e := facts.ShapeEvent{Kind: "pass", Param: o.param, Path: o.path, Whole: whole, Callee: callee, Arg: i, Argc: argc, InTry: c.try > 0, Tail: call != nil && c.tail[call], Unused: call != nil && c.unused[call], Line: line}
 			if call != nil && c.top[call] {
 				e.Top, e.Awaited = true, c.awaited[call]
 				if t, ok := c.tests[call]; ok {
@@ -1472,39 +1968,31 @@ func alwaysExits(n *parse.Node) bool {
 	return false
 }
 
-// returnedFunction is the start offset of the one function a factory
+// returnedFunctions are the start offsets of the functions a factory
 // returns: an expression body or a body whose last statement is a return,
 // every return statement of the body (outside nested functions) returning
-// the same inline function or the same const of the body bound to one.
-// It is 0 otherwise.
-func returnedFunction(body *parse.Node, c *shapeCollector) int {
-	fnOf := func(n *parse.Node) int {
-		n = unparen(n)
-		if n == nil {
-			return 0
-		}
-		if n.Kind == "identifier" && c.count[n.Text] == 1 {
-			n = unparen(c.consts[n.Text])
-		}
-		if n != nil && (n.Kind == "arrow_function" || n.Kind == "function_expression") {
-			return int(n.Start)
-		}
-		return 0
-	}
+// an inline function, a const of the body bound to one or a function
+// declared in it. It is nil when one returns anything else.
+func returnedFunctions(body *parse.Node, c *shapeCollector) []int {
+	fnOf := func(n *parse.Node) int { return innerFunction(body, unparen(n), c) }
 	if body.Kind != "statement_block" {
-		return fnOf(body)
+		if at := fnOf(body); at != 0 {
+			return []int{at}
+		}
+		return nil
 	}
 	last := -1
 	for i := len(body.Children) - 1; i >= 0; i-- {
-		if body.Children[i].Kind != "comment" {
+		// Function declarations after the return are hoisted above it.
+		if k := body.Children[i].Kind; k != "comment" && k != "function_declaration" {
 			last = i
 			break
 		}
 	}
 	if last < 0 || body.Children[last].Kind != "return_statement" {
-		return 0
+		return nil
 	}
-	at := 0
+	var list []int
 	ok := true
 	var walk func(n *parse.Node)
 	walk = func(n *parse.Node) {
@@ -1513,11 +2001,13 @@ func returnedFunction(body *parse.Node, c *shapeCollector) int {
 		}
 		if n.Kind == "return_statement" {
 			got := fnOf(firstChild(n))
-			if got == 0 || at != 0 && got != at {
+			if got == 0 {
 				ok = false
 				return
 			}
-			at = got
+			if !slices.Contains(list, got) {
+				list = append(list, got)
+			}
 			return
 		}
 		for _, ch := range n.Children {
@@ -1526,7 +2016,154 @@ func returnedFunction(body *parse.Node, c *shapeCollector) int {
 	}
 	walk(body)
 	if !ok {
-		return 0
+		return nil
 	}
-	return at
+	return list
+}
+
+// innerFunction is the start offset of the function an expression of a
+// function body is: an inline one, or the name of a const or of a
+// function declaration of the body, declared once; 0 for anything else.
+func innerFunction(body, n *parse.Node, c *shapeCollector) int {
+	if n != nil && n.Kind == "identifier" {
+		name, at := n.Text, 0
+		if c.assigned(body)[name] {
+			return 0
+		}
+		if c.count[name] == 1 {
+			n = unparen(c.consts[name])
+		} else if c.count[name] == 0 && body.Kind == "statement_block" {
+			for _, ch := range body.Children {
+				if ch.Kind == "function_declaration" && text(ch.Fields["name"]) == name {
+					if at != 0 {
+						return 0
+					}
+					at = int(ch.Start)
+				}
+			}
+			return at
+		}
+	}
+	if n != nil && (n.Kind == "arrow_function" || n.Kind == "function_expression") {
+		return int(n.Start)
+	}
+	return 0
+}
+
+// returnedMembers are the functions of the object literal a factory
+// returns: an expression body, or a body whose last statement is its only
+// return (outside nested functions).
+func returnedMembers(body *parse.Node, c *shapeCollector) map[string]int {
+	object := onlyReturn(body)
+	if object == nil || object.Kind != "object" {
+		return nil
+	}
+	out := map[string]int{}
+	for _, ch := range object.Children {
+		key, at := "", 0
+		switch ch.Kind {
+		case "comment":
+			continue
+		case "pair":
+			k := ch.Fields["key"]
+			if k == nil || k.Kind != "property_identifier" && k.Kind != "string" {
+				// A computed key may be any of them.
+				out = map[string]int{}
+				continue
+			}
+			key, at = strings.Trim(k.Text, "\"'"), innerFunction(body, unparen(ch.Fields["value"]), c)
+		case "shorthand_property_identifier":
+			key = ch.Text
+			// The name read as an expression.
+			id := *ch
+			id.Kind = "identifier"
+			at = innerFunction(body, &id, c)
+		case "method_definition":
+			if hasToken(ch, "get") || hasToken(ch, "set") {
+				at = 0
+			} else {
+				at = int(ch.Start)
+			}
+			key = text(ch.Fields["name"])
+		default:
+			out = map[string]int{}
+			continue
+		}
+		delete(out, key)
+		if at != 0 {
+			out[key] = at
+		}
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return out
+}
+
+// onlyReturn is the value of a function's only return: an expression body,
+// or the last statement of a body that has no other return outside nested
+// functions; nil when there is none.
+func onlyReturn(body *parse.Node) *parse.Node {
+	if body.Kind != "statement_block" {
+		return shapeUnwrap1Paren(body)
+	}
+	var returns []*parse.Node
+	var walk func(n *parse.Node)
+	walk = func(n *parse.Node) {
+		if n == nil || shapeFunctionKinds[n.Kind] || len(returns) > 1 {
+			return
+		}
+		if n.Kind == "return_statement" {
+			returns = append(returns, n)
+			return
+		}
+		for _, ch := range n.Children {
+			walk(ch)
+		}
+	}
+	walk(body)
+	var last *parse.Node
+	for _, ch := range body.Children {
+		if ch.Kind != "comment" && ch.Kind != "function_declaration" {
+			last = ch
+		}
+	}
+	if len(returns) != 1 || last != returns[0] {
+		return nil
+	}
+	return shapeUnwrap1Paren(firstChild(returns[0]))
+}
+
+// shapeUnwrap1Paren skips parentheses and type assertions, never an await.
+func shapeUnwrap1Paren(n *parse.Node) *parse.Node {
+	if n == nil || hasAwait(n) {
+		return nil
+	}
+	return shapeUnwrap(n)
+}
+
+// returnedCall is the call a factory's only return gives, when what it
+// passes on are names and objects only: a call with another value
+// (`get('/x')`) is no factory of a handler.
+func returnedCall(body *parse.Node, c *shapeCollector) *facts.ShapeExpr {
+	n := onlyReturn(body)
+	if n == nil || n.Kind != "call_expression" {
+		return nil
+	}
+	fn := n.Fields["function"]
+	if fn == nil || fn.Kind != "identifier" || c.count[fn.Text] > 0 || innerFunction(body, fn, c) != 0 {
+		return nil
+	}
+	for _, p := range c.f.Params {
+		if p.Name == fn.Text {
+			return nil
+		}
+	}
+	e := shapeExpr(n, 0)
+	for _, a := range e.Args {
+		if a.Kind != "identifier" && a.Kind != "object" {
+			return nil
+		}
+	}
+	return &e
 }

@@ -1,16 +1,16 @@
 {
   "diagnostics": [
-    "branded/main.go info cli_name_dynamic: the name of the cobra root command at line 13 is not a literal or may be changed",
-    "embedded/embedded.go info cli_name_dynamic: the cobra command at line 13 is used where the rows cannot follow it (a copy, an address, a call the audit does not list); it is not claimed",
-    "fielded/fielded.go info cli_name_dynamic: the name of the cobra root command at line 11 is not a literal or may be changed",
-    "fieldremove/fieldremove.go info cli_name_dynamic: the cobra root command at line 11 is used where the rows cannot follow it (a copy, an address, a call the audit does not list); it is not claimed",
+    "branded/main.go info cli_name_dynamic: the cobra root command at line 13 is not read: branded/main.go line 20 sets Use on a value that may be this command",
+    "embedded/embedded.go info cli_name_dynamic: the cobra command at line 13 is not read: embedded/embedded.go line 14 uses it in a way Graphvein does not follow, such as a copy or its address",
+    "fielded/fielded.go info cli_name_dynamic: the cobra root command at line 11 is not read: fielded/fielded.go line 14 sets Use on a value that may be this command",
+    "fieldremove/fieldremove.go info cli_name_dynamic: the cobra root command at line 11 is not read: fieldremove/fieldremove.go line 14 uses it in a way Graphvein does not follow, such as a copy or its address",
     "internal/broken/broken.go warning entry_registration_error: cobra command \"broken\" is added as its own child (cobra panics); it and its children are not claimed",
     "internal/cli/root.go info cli_child_unproven: a child of cobra command \"tool misc\" at line 39 is not proven",
     "internal/cli/root.go warning cli_command_duplicate: cobra command \"list\" shares a name or alias with another child of \"tool config\"; which one runs is not fixed",
     "internal/cli/root.go warning cli_command_duplicate: cobra command \"ls\" shares a name or alias with another child of \"tool config\"; which one runs is not fixed",
-    "internal/cli/root.go info cli_name_dynamic: the name of the cobra command at line 122 is not a literal or may be changed",
-    "internal/pruned/pruned.go info cli_child_unproven: the children of cobra command \"pruned\" are not claimed: RemoveCommand or ResetCommands may change them",
-    "internal/ungated/main.go info cli_child_unproven: the children of cobra command \"ungated\" are not claimed: RemoveCommand or ResetCommands may change them"
+    "internal/cli/root.go info cli_name_dynamic: the cobra command at line 122 is not read: it has no Use with a plain text name",
+    "internal/pruned/pruned.go info cli_child_unproven: the children of cobra command \"pruned\" are not read: RemoveCommand or ResetCommands is called on it",
+    "internal/ungated/main.go info cli_child_unproven: the children of cobra command \"ungated\" are not read: RemoveCommand or ResetCommands is called on it"
   ],
   "edges": [
     "contains file:internal/admin/admin.go#internal%2Fadmin%2Fadmin.go -\u003e cli_command:internal/admin/admin.go#CLI @13",

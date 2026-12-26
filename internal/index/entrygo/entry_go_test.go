@@ -26,6 +26,12 @@ var (
 	entryGoRecordsAt = entrygo.RecordsAt
 )
 
+// withoutUnread leaves out the notices of registrations found and not read
+// (row EF-19, its own fixture entry-registrations): they depend on the tier.
+func withoutUnread(diags []contract.Diagnostic) []contract.Diagnostic {
+	return slices.DeleteFunc(slices.Clone(diags), func(d contract.Diagnostic) bool { return d.Code == "entry_registrations_unread" })
+}
+
 // entryLines renders records for the golden: one line per node with its
 // attributes, per edge and per diagnostic.
 func entryLines(nodes []contract.Node, edges []contract.Edge, diags []contract.Diagnostic) map[string][]string {
@@ -37,7 +43,7 @@ func entryLines(nodes []contract.Node, edges []contract.Edge, diags []contract.D
 	for _, e := range edges {
 		out["edges"] = append(out["edges"], fmt.Sprintf("%s %s -> %s @%d", e.Kind, e.Source, e.Target, e.Evidence[0].Span.StartLine))
 	}
-	for _, d := range diags {
+	for _, d := range withoutUnread(diags) {
 		out["diagnostics"] = append(out["diagnostics"], fmt.Sprintf("%s %s %s: %s", d.File, d.Severity, d.Code, d.Message))
 	}
 	return out
@@ -70,7 +76,7 @@ func TestEntryGoFixtures(t *testing.T) {
 			func() {
 				defer entry.SetInferredOverride(0.85)()
 				inodes, iedges, idiags := entryGoRecords(t, fixture)
-				if len(idiags) != len(diags) {
+				if idiags, diags := withoutUnread(idiags), withoutUnread(diags); len(idiags) != len(diags) {
 					t.Errorf("%s: the inferred tier has %d diagnostics, the fact tier %d", fixture, len(idiags), len(diags))
 				}
 				lines := entryLines(inodes, iedges, idiags)

@@ -27,6 +27,11 @@ used before they are bound, a failing module and naming conventions set
 after `MetaData()` (rows SA-K1, SA-C5, SA-C6, SA-X1, SC-1, SA-P1; ADR 0110
 Revision 3).
 
+**Revision 4 (2026-12-23):** annotation aliases (SA-M8), one-level helpers
+returning a column (SA-M9), columns with an unread part claimed by name
+(SA-M10, SA-V7), mutable types (SA-C2b), and the type of an annotated
+foreign key (SA-C6; ADR 0110 Revision 4).
+
 Line numbers are from SQLAlchemy 2.0.51 (the design read) unless marked;
 every row was re-checked against 2.0.59 and 2.1.10, and the keyword lists
 the rows name are the audited signatures of those two releases
@@ -38,8 +43,12 @@ cited at 3.1.1.
 Shown with every claim of the group (the kit's `assumptions`).
 
 - **SA-V1 Pins.** The SQLAlchemy version in the lockfile (`uv.lock`,
-  `poetry.lock`, exact pins in `requirements*.txt` or `pyproject.toml`)
-  created the tables. 2.0.x and 2.1.x are read with per-major cells
+  `poetry.lock`, `pdm.lock`, `Pipfile.lock`, exact pins in
+  `requirements*.txt`, `requirements/*.txt`, `pyproject.toml` (Poetry's
+  dependency tables included) or `setup.py`; pip's `--hash` options and line
+  continuations are read) created the tables. Without a pin, a requirement
+  that admits no 2.0 or 2.1 release (`SQLAlchemy<2`) stands for another
+  major; one the reader does not evaluate excludes nothing. 2.0.x and 2.1.x are read with per-major cells
   (`Mapped[float]`: `Float` in 2.0, `Double` in 2.1); 1.4 and older: a
   marker, no claims. A missing or ambiguous pin: `pins: null`, claims kept
   with this assumption shown and the type cells that differ by major
@@ -61,6 +70,13 @@ Shown with every claim of the group (the kit's `assumptions`).
   `Interval`, `LargeBinary`, `DateTime`, `Float`) are claimed per dialect
   for `sqlite` and `postgresql` only; the dialect itself is never
   inferred from the models.
+- **SA-V7 Column named after its attribute.** The call at `<file:line>`,
+  which Graphvein could not fully read, does not give the column another
+  name. Each record that rests on it states it with its own file and line
+  (`assumption_texts`), and is an inferred record (SA-M10), never a fact.
+  Confidence 0.3: the 50 names of one public repository that were read are
+  all correct, but 49 of them come through one settings function, which is too
+  few independent cases for a higher band.
 
 ## Discovery
 
@@ -125,13 +141,17 @@ keeps this table and the code 1:1.
 | SA-M4b | `__mapper_args__` key `polymorphic_load` (with the SA-M4 keys) | no table fact; the class stays complete (oracle case `sa_m4b_polymorphic_load`, both majors) | other keys: SA-M4 | - |
 | SA-M5 | mixins and `__abstract__` declarative classes: a non-mapped base whose members are `mapped_column`/`Column` attributes (copied per subclass) | the mixin's columns on each mapped subclass | a mixin column whose `ForeignKey` names a column object (needs `declared_attr`): SA-P1; unread mixin members, an uncaptured mixin body: partial | - |
 | SA-M6 | `if TYPE_CHECKING:` (resolving to `typing.TYPE_CHECKING`, no `else`) in a class body | adds no member (Python never runs the block); the class stays complete | any other statement: D | - |
-| SA-M7 | a call of a module-level alias `<Name> = functools.partial(<Column or mapped_column>, <keyword>=<literal>, ...)` (`functools.partial` or `from functools import partial`; the constructor as SA-K3 resolves it, `db.Column` included; literals `True`, `False`, `None`, integers, plain strings), in a class body (SA-M1, SA-M2) or a Core `Table` (SC-1) | read as the wrapped constructor with the alias's keywords merged under `functools.partial` (a keyword of the call overrides the alias's; the call's positional arguments follow the constructor) (oracle cases `sa_m7_column_alias`, `sa_m7_core_alias`) | an alias with positional arguments besides the constructor, a keyword whose value is not such a literal (a name would resolve in the alias's module), `*`/`**` unpacking: the column D, the class partial; an alias bound more than once or conditionally, any other alias form (a function returning a column, such as redash's `primary_key(...)` helper): SA-M3's refusal | - |
+| SA-M7 | a call of a module-level alias `<Name> = functools.partial(<Column or mapped_column>, <keyword>=<literal>, ...)` (`functools.partial` or `from functools import partial`; the constructor as SA-K3 resolves it, `db.Column` included; literals `True`, `False`, `None`, integers, plain strings), in a class body (SA-M1, SA-M2) or a Core `Table` (SC-1) | read as the wrapped constructor with the alias's keywords merged under `functools.partial` (a keyword of the call overrides the alias's; the call's positional arguments follow the constructor) (oracle cases `sa_m7_column_alias`, `sa_m7_core_alias`) | an alias with positional arguments besides the constructor, a keyword whose value is not such a literal (a name would resolve in the alias's module), `*`/`**` unpacking: the column D, the class partial; an alias bound more than once or conditionally, any other alias form: SA-M9 or SA-M3's refusal | - |
+| SA-M8 | an annotation alias in `Mapped[<Alias>]`, also under `Optional[...]` or `\| None`: a module-level name bound once, unconditionally, in the module or imported, by an assignment (`X = Annotated[...]`, `X = Optional[...]`, `X = A \| B`, `X = int`, with or without `: TypeAlias`) or a `type X = ...` statement; and `Annotated[T, <metadata>]` with at most one relevant `mapped_column(...)`, aliased or inline | read as the aliased annotation (of `Literal[...]`, another library type's subscript and `NewType("X", T)` only that they are neither optional nor carry a column; a class nested in the class body resolves there; oracle case `sa_m8_closed_annotations`); the first `mapped_column(...)` among the metadata is merged under the class's own call as `Column._merge` does: a type, `nullable`, `index`, `unique` or `server_default` the call writes wins, a primary key flag of either holds, foreign keys are added, its `name=` and `key=` are ignored (oracle cases `sa_m8_annotated_alias`, `sa_m8_type_statement`) | a string among the metadata (SQLAlchemy evaluates it), metadata that is a name, a repository call or another SQLAlchemy call, `Annotated` inside `Annotated`, an alias bound more than once or conditionally, a `type` statement without a pin to 2.0.44 or later: with an explicit `mapped_column(...)` SA-M10, without a value SA-M1's refusal; a name the class body binds to anything but a nested class (the annotation then means that) is treated the same; a default on both sides (2.0 keeps the alias's, 2.1 the call's) and foreign keys on both sides: unknown | SA-V1, SA-V5 |
+| SA-M9 | a call of a repository function: module-level, undecorated, not `async`, bound once, whose only `return` is its last statement and returns a `Column(...)`, `mapped_column(...)` or SA-M7 alias call; in a class body or a Core `Table` | the returned call, resolved in the function's module, with literal arguments (and literal defaults) of the call in place of the parameters; a literal passed through as the name is the column's name (oracle case `sa_m9_helpers`) | an argument that is not a literal, a parameter the body binds again, `*args`, `**kwargs` and a call with unpacking: that part is unread (SA-M10), and a column whose first argument is such a parameter is D (it may be the name); any other function (several returns, a method, a nested helper): SA-M3's refusal | SA-V2 |
+| SA-M10 | a column call (SA-M1, SA-M2, SA-M7, SA-M9, SC-1) with a part the rows do not read: a positional argument that is no type or `ForeignKey(...)`, `**kwargs`, an annotation that may be an alias beside an explicit `mapped_column(...)` (a type of another library is none when the nearest `uv.lock` or `poetry.lock` lists the package named like the import, and neither SQLAlchemy nor SQLModel among all it can install) | the column by name, every fact the call writes itself, and unknown every fact the unread part may set (type, nullability, defaults, foreign keys, index, unique; the constraint set partial). The name is a fact when the call writes it, when the unread part cannot be a string in the type position (a class of the repository, or a call of one whose bases are repository or SQLAlchemy type classes) nor bring `name=`, or when a constraint or index of the table, or a `ForeignKey("<table>.<x>")` of any table of the metadata, names the attribute as a string (under SA-V2 the string names a column of the table; not with `**kwargs`, which can hold both `name=` and `key=`) (oracle case `sa_m10_unread`) | any other attribute name: the column is an inferred record on SA-V7 (confidence 0.3, no claim checked), the column set partial, its edges inferred; a foreign key to such a column is a fact whose target is not (`inferred_facts`); an assumed name another column of the table is written with: D; a literal, a lambda, an unpacked `*args` or an unread parameter as the first argument, and an unread first argument beside a type written elsewhere in the call (it is the name): D; other sources that read a column through this package (Alembic): D as before | SA-V2, SA-V7 |
 | SA-C1 | annotation types without an explicit type: `int`, `str`, `bool`, `float`, `bytes`, `decimal.Decimal`, `datetime.date`/`datetime`/`time`/`timedelta`, `uuid.UUID` (the audited `_type_map`) | `Integer`, `String` (no length), `Boolean`, `Float` (2.0) / `Double` (2.1), `LargeBinary`, `Numeric`, `Date`, `DateTime`, `Time`, `Interval`, `Uuid`, rendered by T1 | a type outside the map and outside SA-K2, `Literal[...]`, a generic (`list[...]`, `dict[...]`), an alias the resolver cannot read, a string annotation it cannot read, `float` without a pin: type unknown | SA-V5 |
 | SA-C2 | explicit type: first non-str positional of `mapped_column`/`Column`, or `type_=`; a T1 class | as T1 | T1 refusals (uppercase SQL types such as `TIMESTAMP`, dialect types such as `JSONB`, `TypeDecorator` subclasses: type unknown) | - |
+| SA-C2b | `<M>.as_mutable(<type>)` in the type position, `<M>` one of `sqlalchemy.ext.mutable`'s `Mutable`, `MutableDict`, `MutableList`, `MutableSet` or a repository class whose bases are those (or builtins) and that does not define `as_mutable` | the type it is given (`as_mutable` returns it; oracle case `sa_c2b_mutable`) | another base, several arguments, an argument that is no type: SA-M10 | - |
 | SA-C3 | nullability: `nullable=` literal, else a `PrimaryKeyConstraint` column (not null), else the annotation (`Optional[X]`, `X \| None`, `Union[X, None]`: nullable), else `not primary_key` | one value when it holds on both dialects; a primary key that is nullable in the metadata (an `Optional` or `nullable=True` primary key, a `nullable=True` column of a `PrimaryKeyConstraint`, a Core `Column(..., primary_key=True, nullable=True)`): per dialect, nullable on sqlite and not null on postgresql (oracle cases `f1_optional_pk`, `sa_c3_dialect_nullable`) | non-literal `nullable`, an unread annotation; a column nullable in the metadata whose primary-key status is not known (the table's primary key open): unknown | SA-V6 |
 | SA-C4 | enum columns: a repository `enum.Enum` subclass annotation, `Enum(<that class>)`, `Enum("<a>", "<b>", name="<str>")` | postgresql: a native enum type named `name=` or the lower-cased class name; sqlite: `VARCHAR(n)`, n the longest literal label; labels and CHECK constraints never claimed | `native_enum=False`, `values_callable=`, `length=`, `create_constraint=`, a non-literal member set, `Literal[...]`: type unknown; a class-based enum on sqlite (its member names are not read): type unknown | SA-V6 |
-| SA-C5 | `primary_key`, `index`, `unique`, `default`, `insert_default`, `server_default`, `onupdate`, `server_onupdate`, `autoincrement`, `comment`, `key` keywords; `doc`, `info`, `use_existing_column`, `sort_order`, `deferred*`, `active_history` and the dataclass keywords (`init`, `repr`, `default_factory`, `kw_only`, `compare`, `hash`, `dataclass_metadata`) | as K2/K4/K5 (`insert_default` as `default`); `key=` (a str literal) is the column's key in `table.c`, which SA-X1, SC-1 and SA-C6 resolve strings through (no fact of its own); `index=True`: an index over the column, its generated name never claimed; `unique=True`: a unique fact over the column, no name; `index`/`unique` false only when the table's constraint set is complete and lists no single-column one; `server_default` per dialect, absent: false, except a primary key with an integer or unknown type or `autoincrement=` on postgresql (SERIAL): unknown | as K2/K4/K5; `default_factory`: default unknown; a `key=` that is not a str literal: the table's constraint strings and the foreign keys that target it unresolved; `quote`, `system`, `insert_sentinel`, dialect keywords: column D | - |
-| SA-C6 | `ForeignKey("<t>.<c>"[, ondelete=, onupdate=])` positional; `ForeignKey(<Class>.<attr>)`, `ForeignKey(<Class>.__table__.c.<col>)` and `ForeignKey(<table>.c.<col>)` resolving to a claimed column of the group | a foreign key (K3's last-dot split for strings); the target column found by key in the target's `table.c` (SQLAlchemy's `_link_to_col_by_colstring`) and claimed by name | as K3; another keyword, an object target that does not resolve, a target that names no key of a read table: the foreign keys unknown; an object target bound after its use: SA-P1 | - |
+| SA-C5 | `primary_key`, `index`, `unique`, `default`, `insert_default`, `server_default`, `onupdate`, `server_onupdate`, `autoincrement`, `comment`, `key` keywords; `doc`, `info`, `use_existing_column`, `sort_order`, `deferred*`, `active_history` and the dataclass keywords (`init`, `repr`, `default_factory`, `kw_only`, `compare`, `hash`, `dataclass_metadata`) | as K2/K4/K5 (`insert_default` as `default`); `key=` (a str literal) is the column's key in `table.c`, which SA-X1, SC-1 and SA-C6 resolve strings through (no fact of its own); `server_default=None` is none; `index=True`: an index over the column, its generated name never claimed; `unique=True`: a unique fact over the column, no name; `index`/`unique` false only when the table's constraint set is complete and lists no single-column one; `server_default` per dialect, absent: false, except a primary key with an integer or unknown type or `autoincrement=` on postgresql (SERIAL): unknown | as K2/K4/K5; `default_factory`: default unknown; a `key=` that is not a str literal: the table's constraint strings and the foreign keys that target it unresolved; `quote`, `system`, `insert_sentinel`, dialect keywords: column D | - |
+| SA-C6 | `ForeignKey("<t>.<c>"[, ondelete=, onupdate=])` positional; `ForeignKey(<Class>.<attr>)`, `ForeignKey(<Class>.__table__.c.<col>)` and `ForeignKey(<table>.c.<col>)` resolving to a claimed column of the group | a foreign key (K3's last-dot split for strings); the target column found by key in the target's `table.c` (SQLAlchemy's `_link_to_col_by_colstring`) and claimed by name; the type of an annotated column that writes none is its target's, not the annotation's (oracle case `sa_c6_annotated_fk`), unknown when the target's is not read | as K3; another keyword, an object target that does not resolve, a target that names no key of a read table: the foreign keys unknown; an object target bound after its use: SA-P1 | - |
 | SA-X1 | `__table_args__` tuple of TA1-TA3 elements, `ForeignKeyConstraint([...], [...][, ondelete=, onupdate=, name=])` and `PrimaryKeyConstraint(...)` with literal column lists; a trailing literal dict (or a dict alone) with only `schema` or `comment` | constraints, their string columns resolved by key in `table.c` (the column name unless `key=` is given, never the attribute name) and claimed by column name; `schema` claimed; names only as written and only without a `naming_convention` (SA-K1) | a string that names no key of a complete column set, a dict or a non-None literal anywhere but the last element, an options key that is neither a `Table()` keyword nor `<dialect>_<argument>`: SA-P1; a dialect argument other than SA-X1b's `postgresql_with`: no table claimed (not audited); a column the string may name not read, a non-literal `key=`: the constraint not claimed (TA-D); an `Index` or `UniqueConstraint` with a `<dialect>_where` keyword (`postgresql_where`, `sqlite_where`, any dialect; a partial index, which holds only for the rows the predicate selects): not claimed, the constraint set partial (oracle case `sa_x1_partial_index`); another `Table()` keyword such as `extend_existing`: TA-D, the column set partial too | - |
 | SA-X1b | the `__table_args__` options key `postgresql_with` | SQLAlchemy 2.1: no fact, the table stays complete (oracle case `sa_x1b_dialect_option`) | 2.0 rejects the key when the class is created (`ArgumentError`, the oracle's import error): SA-P1; unpinned: no table claimed; any other dialect-prefixed key: TA-D | SA-V1 |
 | SA-X2 | post-definition mutation sites (X1 of python-models.md) and DDL hooks | none (completeness only) | as L8: an unresolved production site reaches every production table of every group; an attribute assignment that may rename a table refuses it | - |
@@ -144,6 +164,27 @@ keeps this table and the code 1:1.
 | SA-U1 | `map_imperatively`, classical mappers, `DeferredReflection`, `automap_base()` | none | always: marker "tables defined at run time, not read" | - |
 | SA-P1 | provable import failures: no `__tablename__`/`__table__` and no mapped base with a table, `__table_args__` or a primary key on a single-table subclass, a column name already on the inherited table, a complete column set without a primary key; a constraint or index string that names no column key (`ConstraintColumnNotFoundError`), a `__table_args__` element or options key `Table()` rejects (SA-X1); a name a class statement (decorators, bases, keywords, class-body values, method decorators) or a module-level `Table(...)` call uses before its one module-level binding (`NameError`; a class is bound at the end of its statement; not when a class-body binding, a star import or a builtin of the name exists; annotations are not checked) | `schema_model_import_failure`, no table for the class or call; every other table of the module withdrawn (`schema_model_not_claimed`, SA-P1: the import fails) | - | SA-V2 |
 | D | any other form; a class decorator (the table claimed, its column and constraint sets partial and its primary key open) | nothing; the class or column partial with the reason | always | - |
+
+### Models in Alembic revisions (row SA-R1)
+
+A revision that needs a model defines its own copy, as the table was at that
+revision. A class or Core table written in a revision file is therefore no
+table of today's schema: no table, column, key or table access comes from the
+file, and the info diagnostic `schema_model_in_revision` names the classes with
+a `__tablename__` and the Tables it left out ("This Alembic revision defines
+models for its own use, which are not shown as part of today's schema: OldUser,
+old_links").
+
+A revision file is a Python file that assigns `revision` at module level, below
+a directory the Alembic settings name, whether or not the set's revisions are
+read: `script_location` or `version_locations` in the `[alembic]` section of an
+`alembic.ini` or the `[tool.alembic]` table of a `pyproject.toml`, or
+Flask-Migrate's `migrations/`. A `package:path` location is the path below any
+directory that ends in the package's (`shop:migrations` is
+`src/shop/migrations`). Any other file of the directory (a helper) is read as
+usual, and so is a revision in a directory no settings file names.
+The same files are left out of the SQLModel reader. Fixture:
+`testdata/fixtures/alembic-revision-models`.
 
 ### T1 rendering (oracle-checked)
 
@@ -266,6 +307,19 @@ refusal disabled the same comparison gives 4 disagreements per release
 (each predicate index claimed as a plain unique index on the dialect that
 applies it).
 
+Result (2026-12-23, Revision 4): 43 modules (`sa_m8_annotated_alias`,
+`sa_m8_closed_annotations`,
+`sa_m8_type_statement`, `sa_m9_helpers`, `sa_m10_unread`, `sa_c2b_mutable`,
+`sa_c6_annotated_fk` and the imported `sa_m8_shared` added): zero
+disagreements between the predictions and the catalogs on both majors and
+dialects. `TestSQLAlchemyOracle`: 2,869 facts (2.0.59) and 2,826 (2.1.10),
+zero disagreements; a column whose name rests on SA-V7 is not compared when
+the catalog has no such name (`sa_m10_unread` holds a helper that returns the
+name of its column), and `TestSQLAlchemyAssumedNames` keeps the list of
+those columns. `scripts/oracle/sqlalchemy_random.sh` (never run by CI)
+compares 700 classes with generated columns (32,626 facts) and hand-written
+edge cases with SQLAlchemy's metadata: no wrong fact on either release.
+
 ## Audits
 
 `scripts/oracle/sqlalchemy_audit.py` writes, per release, every keyword of
@@ -313,12 +367,11 @@ versions and SA-P1 majors against both audits.
   unknown.
 - A class decorator runs after the table is made: the table is claimed
   with its column and constraint sets partial and its primary key open.
-- Repository helpers that return columns (redash's
+- A column whose call has a part that is not read (redash's
   `id = primary_key("Org")`, which reads its type from a settings
-  dictionary) and mixins from another file whose body has only methods
-  leave the column set partial. A one-level helper returning a literal
-  `Column(...)` (the shape ADR 0019 reads for other languages) is not
-  read either: no corpus has one.
+  dictionary) is claimed by name only (SA-M10); a repository function
+  outside SA-M9's shape, and a mixin from another file whose body has only
+  methods, leave the column set partial.
 - External mixins and class decorators other than SA-K4's audited list
   (and those on the list at another version) are not read: the classes
   using them keep a partial column set, and a Flask-SQLAlchemy class

@@ -40,7 +40,7 @@
             "claim": "calls this route",
             "edges": [
               {
-                "confidence": 0.9,
+                "confidence": 0.8,
                 "kind": "calls_route",
                 "match": "exact",
                 "provenance": "inferred"
@@ -57,12 +57,12 @@
       {
         "kind": "shape_partial",
         "row": "MC-12",
-        "text": "responses: statuses from exception handlers, middleware and calls not followed are not read"
+        "text": "responses: Errors thrown by called functions and error handlers may add responses"
       },
       {
         "kind": "shape_partial",
         "row": "MC-12",
-        "text": "security: middleware is not read"
+        "text": "security: Code Graphvein didn't read may use other security requirements"
       },
       {
         "kind": "shares_code_lower_bound",
@@ -70,5 +70,11 @@
         "text": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
       }
     ],
-    "assumptions": []
+    "assumptions": [
+      {
+        "id": "AB-V1",
+        "text": "VITE_API_URL holds no path, so /api/v1/items is the whole address",
+        "row": "MC-12"
+      }
+    ]
   }

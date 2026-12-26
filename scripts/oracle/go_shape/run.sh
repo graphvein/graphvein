@@ -4,7 +4,7 @@
 # 1. Graphvein's TestGoShapeExport links the go-shape fixture
 #    (testdata/fixtures/go-shape) and writes the claimed route shapes and
 #    type schemas into OUT (shapes.json, types.json).
-# 2. TestGoShapeTypes and TestGoShapeRoutes (this directory, its own Go
+# 2. TestGoShapeTypes, TestGoShapeRoutes and TestGoShapeMiddleware (this directory, its own Go
 #    module: gin v1.12.0, chi v5.5.0, pinned in go.sum, from the Go module
 #    proxy) compile the fixture and compare with encoding/json and with
 #    real responses of the fixture's routers on 127.0.0.1.
@@ -28,5 +28,5 @@ out=$(cd "$out" && pwd)
 )
 (
 	cd "$here"
-	GRAPHVEIN_GO_SHAPE="$out" go test -run '^TestGoShape(Types|Routes)$' -count=1 -v .
+	GRAPHVEIN_GO_SHAPE="$out" go test -run '^TestGoShape(Types|Routes|Middleware)$' -count=1 -v .
 )

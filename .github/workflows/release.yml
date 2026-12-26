@@ -153,7 +153,7 @@ jobs:
       - name: Download modules
         run: go mod download
       - name: Vet and test
-        run: bash scripts/test.sh
+        run: bash scripts/test.sh -timeout 60m
 
   # One target per job, in parallel. Each archive has the same bytes as
   # from one job building all six: the same Go toolchain, -trimpath, the

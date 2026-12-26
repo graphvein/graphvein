@@ -903,6 +903,136 @@
     ]
   },
   {
+    "identity": "route:chained.js#GET%20%2F%3Aid",
+    "middleware": [],
+    "mounted_middleware_unknown": [
+      {
+        "reason": "not mounted from a proven app: middleware of the routers above is not read"
+      },
+      {
+        "expression": "chainedApp.use(requireAuth).use",
+        "file": "chained.js",
+        "reason": "passed to chainedApp.use(requireAuth).use, which may register middleware",
+        "span": {
+          "end_column": 48,
+          "end_line": 10,
+          "start_column": 0,
+          "start_line": 10
+        }
+      }
+    ],
+    "param_callbacks": [
+      {
+        "file": "chained.js",
+        "name": "loadItem",
+        "span": {
+          "end_column": 27,
+          "end_line": 12,
+          "start_column": 0,
+          "start_line": 12
+        }
+      },
+      {
+        "file": "chained.js",
+        "name": "loadAny",
+        "reason": "conditional registration: the parameter's name is not read",
+        "span": {
+          "end_column": 26,
+          "end_line": 13,
+          "start_column": 0,
+          "start_line": 13
+        }
+      }
+    ],
+    "paths": []
+  },
+  {
+    "identity": "route:chained.js#GET%20%2F%3Aid%2F%3Apart",
+    "middleware": [],
+    "mounted_middleware_unknown": [
+      {
+        "reason": "not mounted from a proven app: middleware of the routers above is not read"
+      },
+      {
+        "expression": "chainedApp.use(requireAuth).use",
+        "file": "chained.js",
+        "reason": "passed to chainedApp.use(requireAuth).use, which may register middleware",
+        "span": {
+          "end_column": 48,
+          "end_line": 10,
+          "start_column": 0,
+          "start_line": 10
+        }
+      }
+    ],
+    "param_callbacks": [
+      {
+        "file": "chained.js",
+        "name": "loadPart",
+        "span": {
+          "end_column": 51,
+          "end_line": 12,
+          "start_column": 0,
+          "start_line": 12
+        }
+      },
+      {
+        "file": "chained.js",
+        "name": "loadItem",
+        "span": {
+          "end_column": 27,
+          "end_line": 12,
+          "start_column": 0,
+          "start_line": 12
+        }
+      },
+      {
+        "file": "chained.js",
+        "name": "loadAny",
+        "reason": "conditional registration: the parameter's name is not read",
+        "span": {
+          "end_column": 26,
+          "end_line": 13,
+          "start_column": 0,
+          "start_line": 13
+        }
+      }
+    ],
+    "paths": []
+  },
+  {
+    "identity": "route:chained.js#GET%20%2Flist",
+    "middleware": [],
+    "mounted_middleware_unknown": [
+      {
+        "reason": "not mounted from a proven app: middleware of the routers above is not read"
+      },
+      {
+        "expression": "(req,res)=\u003e{res.json({});}",
+        "file": "chained.js",
+        "reason": "earlier route handler (req,res)=\u003e{res.json({});} (GET /:id) may run first",
+        "span": {
+          "end_column": 50,
+          "end_line": 14,
+          "start_column": 0,
+          "start_line": 14
+        }
+      },
+      {
+        "expression": "chainedApp.use(requireAuth).use",
+        "file": "chained.js",
+        "reason": "passed to chainedApp.use(requireAuth).use, which may register middleware",
+        "span": {
+          "end_column": 48,
+          "end_line": 10,
+          "start_column": 0,
+          "start_line": 10
+        }
+      }
+    ],
+    "paths": []
+  },
+  {
     "identity": "route:cjs.cjs#GET%20%2Fcjs",
     "middleware": [],
     "mounted_middleware": [
@@ -1590,14 +1720,14 @@
   {
     "identity": "route:libs.js#GET%20%2Fv6",
     "middleware": [
-      "jwtV6({secret:'s',credentialsRequired:options.flag})"
+      "jwtV6({secret:'{redacted}',credentialsRequired:options.flag})"
     ],
     "middleware_declares": [
       {
         "detail": "default export",
         "index": 0,
         "library": "express-jwt",
-        "name": "jwtV6({secret:'s',credentialsRequired:options.flag})",
+        "name": "jwtV6({secret:'{redacted}',credentialsRequired:options.flag})",
         "option": "credentialsRequired",
         "optional": "unknown"
       }

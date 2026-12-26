@@ -23,6 +23,8 @@ func profileCacheHit(file string) {
 	profileReplayed[file] = true
 }
 
+func profilingReplays() bool { return ProfileObserver != nil }
+
 func profileReplayValidation(file string) func() {
 	if ProfileObserver == nil || !profileReplayed[file] {
 		return nil

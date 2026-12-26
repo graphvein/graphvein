@@ -15,7 +15,7 @@ var structureRowID = regexp.MustCompile(`^\|\s*(GS-[A-Z][0-9]+)\s*\|`)
 // TestGoStructureContract keeps the Go structural claim contract 1:1: the
 // row ids of docs/lang/go-structure.md and structureRows in the same order,
 // every default-branch form named in the document, and every row and the
-// default branch D reached by the fixture (each branch reports its row
+// default branch D reached by the fixtures go-structure and go-calls (each branch reports its row
 // through structureTag), with no branch reporting an id outside the table.
 func TestGoStructureContract(t *testing.T) {
 	data, err := os.ReadFile(structureDoc)
@@ -63,6 +63,7 @@ func TestGoStructureContract(t *testing.T) {
 	}
 	defer func() { structureTagHook = nil }()
 	runStructure(t, copyStructureFixture(t))
+	runStructure(t, callsFixture)
 	for _, row := range structureRows {
 		if !reached[row.ID] {
 			t.Errorf("row %s: no fixture case reaches it", row.ID)

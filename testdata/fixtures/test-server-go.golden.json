@@ -1,0 +1,512 @@
+[
+  {
+    "confidence": 0.9,
+    "evidence": [
+      {
+        "file": "web/src/api.ts",
+        "span": {
+          "end_column": 44,
+          "end_line": 5,
+          "start_column": 28,
+          "start_line": 5
+        }
+      }
+    ],
+    "kind": "calls_route",
+    "provenance": "inferred",
+    "source": "client_call:web/src/api.ts#health.GET%20%22%2Fhealth%22",
+    "target": "route:cmd/app/main.go#GET%20%2Fhealth",
+    "type": "edge"
+  },
+  {
+    "confidence": 0.9,
+    "evidence": [
+      {
+        "file": "web/src/api.ts",
+        "span": {
+          "end_column": 44,
+          "end_line": 4,
+          "start_column": 28,
+          "start_line": 4
+        }
+      }
+    ],
+    "kind": "calls_route",
+    "provenance": "inferred",
+    "source": "client_call:web/src/api.ts#orders.GET%20%22%2Forders%22",
+    "target": "route:internal/api/api.go#GET%20%2Forders",
+    "type": "edge"
+  },
+  {
+    "confidence": 0.6,
+    "evidence": [
+      {
+        "file": "web/src/api.ts",
+        "span": {
+          "end_column": 61,
+          "end_line": 6,
+          "start_column": 27,
+          "start_line": 6
+        }
+      }
+    ],
+    "kind": "calls_route",
+    "provenance": "inferred",
+    "source": "client_call:web/src/api.ts#sales.GET%20%22%2Fapi%2Freports%2Fweekly%2Fsales%22",
+    "target": "route:cmd/app/main.go#GET%20%2Freports%2Fweekly%2Fsales",
+    "type": "edge"
+  },
+  {
+    "confidence": 0.9,
+    "evidence": [
+      {
+        "file": "web/src/api.ts",
+        "span": {
+          "end_column": 44,
+          "end_line": 10,
+          "start_column": 28,
+          "start_line": 10
+        }
+      }
+    ],
+    "kind": "calls_route",
+    "provenance": "inferred",
+    "source": "client_call:web/src/api.ts#shared.GET%20%22%2Fshared%22",
+    "target": "route:cmd/app/main.go#GET%20%2Fshared",
+    "type": "edge"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [
+            "route:internal/testutil/held.go#ANY%20%2Fconfigured"
+          ],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "test_only",
+          "template": "/configured"
+        }
+      ],
+      "status": "test_only",
+      "url_expression": "\"/configured\"",
+      "wrapper": null
+    },
+    "content_hash": "sha256:98bd4fef5d1e983c1eae3552ce4d9f91632370f3af0037fe646e9eb8fe733532",
+    "file": "web/src/api.ts",
+    "identity": "client_call:web/src/api.ts#configured.GET%20%22%2Fconfigured%22",
+    "kind": "client_call",
+    "level": 4,
+    "name": "GET \"/configured\"",
+    "qualified_name": "configured.GET \"/configured\"",
+    "span": {
+      "end_column": 52,
+      "end_line": 8,
+      "start_column": 32,
+      "start_line": 8
+    },
+    "type": "node"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [
+            "route:internal/testutil/held.go#ANY%20%2Ffar"
+          ],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "test_only",
+          "template": "/far"
+        }
+      ],
+      "status": "test_only",
+      "url_expression": "\"/far\"",
+      "wrapper": null
+    },
+    "content_hash": "sha256:f4158a126c8c0d8fc6869a20073f9d10b11d62e6564290663c4b4a442f4f23fc",
+    "file": "web/src/api.ts",
+    "identity": "client_call:web/src/api.ts#far.GET%20%22%2Ffar%22",
+    "kind": "client_call",
+    "level": 4,
+    "name": "GET \"/far\"",
+    "qualified_name": "far.GET \"/far\"",
+    "span": {
+      "end_column": 38,
+      "end_line": 11,
+      "start_column": 25,
+      "start_line": 11
+    },
+    "type": "node"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [
+            "route:cmd/app/main.go#GET%20%2Fhealth"
+          ],
+          "conditional": false,
+          "match": "exact",
+          "origin": null,
+          "resolution": "literal",
+          "status": "linked",
+          "template": "/health"
+        }
+      ],
+      "status": "linked",
+      "url_expression": "\"/health\"",
+      "wrapper": null
+    },
+    "content_hash": "sha256:02ab6410b27c722c51b69df7d425a3c54c341302f71216212df44fb925237742",
+    "file": "web/src/api.ts",
+    "identity": "client_call:web/src/api.ts#health.GET%20%22%2Fhealth%22",
+    "kind": "client_call",
+    "level": 4,
+    "name": "GET \"/health\"",
+    "qualified_name": "health.GET \"/health\"",
+    "span": {
+      "end_column": 44,
+      "end_line": 5,
+      "start_column": 28,
+      "start_line": 5
+    },
+    "type": "node"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [
+            "route:internal/testutil/held.go#ANY%20%2Fheld"
+          ],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "test_only",
+          "template": "/held"
+        }
+      ],
+      "status": "test_only",
+      "url_expression": "\"/held\"",
+      "wrapper": null
+    },
+    "content_hash": "sha256:d29b3e214581003bb5d7e63912901cfb791b3a9d5aeb00dd70f0ba513b2cfcce",
+    "file": "web/src/api.ts",
+    "identity": "client_call:web/src/api.ts#held.GET%20%22%2Fheld%22",
+    "kind": "client_call",
+    "level": 4,
+    "name": "GET \"/held\"",
+    "qualified_name": "held.GET \"/held\"",
+    "span": {
+      "end_column": 40,
+      "end_line": 7,
+      "start_column": 26,
+      "start_line": 7
+    },
+    "type": "node"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "unmatched",
+          "template": "/api/invites"
+        }
+      ],
+      "status": "unmatched",
+      "url_expression": "\"/api/invites\"",
+      "wrapper": null
+    },
+    "content_hash": "sha256:4ddfbd47b5a39af79c25361985e04ebb26f23df3260e0316c5a76a3ae25d0763",
+    "file": "web/src/api.ts",
+    "identity": "client_call:web/src/api.ts#invite.GET%20%22%2Fapi%2Finvites%22",
+    "kind": "client_call",
+    "level": 4,
+    "name": "GET \"/api/invites\"",
+    "qualified_name": "invite.GET \"/api/invites\"",
+    "span": {
+      "end_column": 49,
+      "end_line": 1,
+      "start_column": 28,
+      "start_line": 1
+    },
+    "type": "node"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [
+            "route:internal/testutil/held.go#ANY%20%2Fmade"
+          ],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "test_only",
+          "template": "/made"
+        }
+      ],
+      "status": "test_only",
+      "url_expression": "\"/made\"",
+      "wrapper": null
+    },
+    "content_hash": "sha256:df0619b65e692d955768b1f68d820a5f51455c043c1f60eb7acdf362d92358b0",
+    "file": "web/src/api.ts",
+    "identity": "client_call:web/src/api.ts#made.GET%20%22%2Fmade%22",
+    "kind": "client_call",
+    "level": 4,
+    "name": "GET \"/made\"",
+    "qualified_name": "made.GET \"/made\"",
+    "span": {
+      "end_column": 40,
+      "end_line": 9,
+      "start_column": 26,
+      "start_line": 9
+    },
+    "type": "node"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [
+            "route:internal/api/api.go#GET%20%2Forders"
+          ],
+          "conditional": false,
+          "match": "exact",
+          "origin": null,
+          "resolution": "literal",
+          "status": "linked",
+          "template": "/orders"
+        }
+      ],
+      "status": "linked",
+      "url_expression": "\"/orders\"",
+      "wrapper": null
+    },
+    "content_hash": "sha256:5ce72c5f31d2a986052560910f90d0d6b4a70498b8bc5198ada072466e7b1aaf",
+    "file": "web/src/api.ts",
+    "identity": "client_call:web/src/api.ts#orders.GET%20%22%2Forders%22",
+    "kind": "client_call",
+    "level": 4,
+    "name": "GET \"/orders\"",
+    "qualified_name": "orders.GET \"/orders\"",
+    "span": {
+      "end_column": 44,
+      "end_line": 4,
+      "start_column": 28,
+      "start_line": 4
+    },
+    "type": "node"
+  },
+  {
+    "attributes": {
+      "assumes": [
+        "UP-V1"
+      ],
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "assumes": [
+            "UP-V1"
+          ],
+          "candidate_count": 0,
+          "candidates": [
+            "route:cmd/app/main.go#GET%20%2Freports%2Fweekly%2Fsales"
+          ],
+          "conditional": false,
+          "match": "suffix",
+          "origin": null,
+          "resolution": "literal",
+          "route_prefix": "unresolved",
+          "status": "linked",
+          "template": "/api/reports/weekly/sales"
+        }
+      ],
+      "status": "linked",
+      "url_expression": "\"/api/reports/weekly/sales\"",
+      "wrapper": null
+    },
+    "content_hash": "sha256:5b0c93b0092289a232e0f0f6313f07120d40bce8fa592a08960e9b7616b2a169",
+    "file": "web/src/api.ts",
+    "identity": "client_call:web/src/api.ts#sales.GET%20%22%2Fapi%2Freports%2Fweekly%2Fsales%22",
+    "kind": "client_call",
+    "level": 4,
+    "name": "GET \"/api/reports/weekly/sales\"",
+    "qualified_name": "sales.GET \"/api/reports/weekly/sales\"",
+    "span": {
+      "end_column": 61,
+      "end_line": 6,
+      "start_column": 27,
+      "start_line": 6
+    },
+    "type": "node"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [
+            "route:cmd/app/main.go#GET%20%2Fshared"
+          ],
+          "conditional": false,
+          "match": "exact",
+          "origin": null,
+          "resolution": "literal",
+          "status": "linked",
+          "template": "/shared"
+        }
+      ],
+      "status": "linked",
+      "url_expression": "\"/shared\"",
+      "wrapper": null
+    },
+    "content_hash": "sha256:1f80fa9b852960db2cbcaf47eb15112d4d7952aa1aa54174ad25173063412b30",
+    "file": "web/src/api.ts",
+    "identity": "client_call:web/src/api.ts#shared.GET%20%22%2Fshared%22",
+    "kind": "client_call",
+    "level": 4,
+    "name": "GET \"/shared\"",
+    "qualified_name": "shared.GET \"/shared\"",
+    "span": {
+      "end_column": 44,
+      "end_line": 10,
+      "start_column": 28,
+      "start_line": 10
+    },
+    "type": "node"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [
+            "route:internal/testutil/testutil.go#ANY%20%2Funstarted"
+          ],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "test_only",
+          "template": "/unstarted"
+        }
+      ],
+      "status": "test_only",
+      "url_expression": "\"/unstarted\"",
+      "wrapper": null
+    },
+    "content_hash": "sha256:5d10565b8a3a07049b1219ba585ec9971e057876750e3b60e67191b05df91714",
+    "file": "web/src/api.ts",
+    "identity": "client_call:web/src/api.ts#unstarted.GET%20%22%2Funstarted%22",
+    "kind": "client_call",
+    "level": 4,
+    "name": "GET \"/unstarted\"",
+    "qualified_name": "unstarted.GET \"/unstarted\"",
+    "span": {
+      "end_column": 50,
+      "end_line": 3,
+      "start_column": 31,
+      "start_line": 3
+    },
+    "type": "node"
+  },
+  {
+    "attributes": {
+      "base": "none",
+      "library": "fetch",
+      "method": "GET",
+      "paths": [
+        {
+          "candidate_count": 0,
+          "candidates": [
+            "route:internal/testutil/testutil.go#ANY%20%2Fapi%2Fversion"
+          ],
+          "conditional": false,
+          "match": null,
+          "origin": null,
+          "resolution": "literal",
+          "status": "test_only",
+          "template": "/api/version"
+        }
+      ],
+      "status": "test_only",
+      "url_expression": "\"/api/version\"",
+      "wrapper": null
+    },
+    "content_hash": "sha256:3208049b103b577af1aed7a3949d5f1cc38d4b67c4741a23e34babfad4418112",
+    "file": "web/src/api.ts",
+    "identity": "client_call:web/src/api.ts#version.GET%20%22%2Fapi%2Fversion%22",
+    "kind": "client_call",
+    "level": 4,
+    "name": "GET \"/api/version\"",
+    "qualified_name": "version.GET \"/api/version\"",
+    "span": {
+      "end_column": 50,
+      "end_line": 2,
+      "start_column": 29,
+      "start_line": 2
+    },
+    "type": "node"
+  },
+  "route:cmd/app/main.go#GET%20%2Fhealth scope=null paths=[{\"conditional\":false,\"resolution\":\"literal\",\"template\":\"/health\"}]",
+  "route:cmd/app/main.go#GET%20%2Freports%2Fweekly%2Fsales scope=null paths=[]",
+  "route:cmd/app/main.go#GET%20%2Fshared scope=null paths=[{\"conditional\":false,\"resolution\":\"literal\",\"template\":\"/shared\"}]",
+  "route:internal/api/api.go#GET%20%2Forders scope=null paths=[{\"conditional\":false,\"resolution\":\"literal\",\"template\":\"/orders\"}]",
+  "route:internal/testutil/held.go#ANY%20%2Fconfigured scope=null paths=[{\"conditional\":false,\"resolution\":\"literal\",\"scope\":\"test\",\"template\":\"/configured\"}]",
+  "route:internal/testutil/held.go#ANY%20%2Ffar scope=null paths=[{\"conditional\":false,\"resolution\":\"literal\",\"scope\":\"test\",\"template\":\"/far\"}]",
+  "route:internal/testutil/held.go#ANY%20%2Fheld scope=null paths=[{\"conditional\":false,\"resolution\":\"literal\",\"scope\":\"test\",\"template\":\"/held\"}]",
+  "route:internal/testutil/held.go#ANY%20%2Fmade scope=null paths=[{\"conditional\":false,\"resolution\":\"literal\",\"scope\":\"test\",\"template\":\"/made\"}]",
+  "route:internal/testutil/testutil.go#ANY%20%2Fapi%2F scope=null paths=[{\"conditional\":false,\"resolution\":\"literal\",\"scope\":\"test\",\"template\":\"/api/{*}\"}]",
+  "route:internal/testutil/testutil.go#ANY%20%2Fapi%2Fversion scope=null paths=[{\"conditional\":false,\"resolution\":\"literal\",\"scope\":\"test\",\"template\":\"/api/version\"}]",
+  "route:internal/testutil/testutil.go#ANY%20%2Funstarted scope=null paths=[{\"conditional\":false,\"resolution\":\"literal\",\"scope\":\"test\",\"template\":\"/unstarted\"}]"
+]

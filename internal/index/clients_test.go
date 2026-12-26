@@ -6,11 +6,13 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/clients"
 	"github.com/graphvein/graphvein/internal/golden"
 	"github.com/graphvein/graphvein/internal/query"
 )
@@ -98,6 +100,11 @@ func TestClientsGoldenAndConfigReplay(t *testing.T) {
 			if p["match"] == "suffix" {
 				confidence = 0.6
 			}
+			if slices.Contains(clientsAssumes(a), clients.AssumePageRoot) {
+				// Row PB-2: a relative address on a page without a base.
+				confidence = clients.PageRootBand()
+			}
+			confidence = openBaseConfidence(a, confidence)
 			if e.Provenance != "inferred" || e.Confidence != confidence || len(e.Evidence) < 1 || e.Evidence[0].Span != *n.Span {
 				t.Fatal("call evidence", e)
 			}
@@ -242,4 +249,13 @@ func TestClientsGoldenAndConfigReplay(t *testing.T) {
 			t.Fatal("scanned axios package did not shadow external transport", n)
 		}
 	}
+}
+
+func clientsAssumes(attrs map[string]any) []string {
+	var out []string
+	list, _ := attrs["assumes"].([]any)
+	for _, id := range list {
+		out = append(out, fmt.Sprint(id))
+	}
+	return out
 }

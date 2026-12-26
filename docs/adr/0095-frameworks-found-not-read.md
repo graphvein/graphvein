@@ -123,7 +123,7 @@ areas, so its empty `cli` list would read as "none declared".
 
 ## Revision 2 (2026-12-20): Maven, Gradle and Composer; answers that do not cover a framework (T124)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 The v0.4.1 head-to-head asked for the routes and calls of robot-shop's
 shipping (Spring Boot, `pom.xml`) and ratings (Symfony, `composer.json`)
@@ -158,7 +158,7 @@ outbound calls are not in any answer.
 
 ### Review fixes for Revision 2 (2026-12-20, T124)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 An independent review found a Gradle dependency inside a block comment
 opened mid-line claimed as found (finding F5), and build manifests read

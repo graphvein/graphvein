@@ -663,6 +663,26 @@ for (const file of tsFiles) {
   const gEdges = snap.imports.get(file) || [];
   stats.sites_graphvein_edges += gEdges.length;
   const used = new Set();
+  // CommonJS require sites (rows RQ-1..RQ-4, MA-3) are resolved as Node's
+  // loader resolves them, not by the compiler: their edges are compared
+  // with Node's require.resolve by TestCommonJSRequireOracle, and skipped
+  // here. Their evidence span is a statement of the program that calls
+  // require with a string literal.
+  if (!rejected && /\.(c?js)$/.test(file)) {
+    const requireSpans = new Set();
+    const callsRequire = (n) => (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === "require" && n.arguments.length === 1 && ts.isStringLiteral(n.arguments[0])) || ts.forEachChild(n, (c) => (ts.isFunctionLike(c) ? undefined : callsRequire(c) || undefined));
+    for (const st of sf.statements) {
+      if (!callsRequire(st)) continue;
+      const a = locate(starts, offs[st.getStart(sf)]), b = locate(starts, offs[st.end]);
+      requireSpans.add(spanKey({ start_line: a.line, start_column: a.column, end_line: b.line, end_column: b.column }));
+    }
+    gEdges.forEach((e, i) => {
+      if (requireSpans.has(spanKey(e.span))) {
+        used.add(i);
+        stats.require_edges_skipped = (stats.require_edges_skipped || 0) + 1;
+      }
+    });
+  }
   for (const site of rejected ? [] : importSites(sf)) {
     bump("site:" + site.form + (site.ambient ? "(in_ambient_module)" : ""));
     // Not claim sites (O-S3-6, O-S3-7): `import = require()` and sites in
@@ -749,7 +769,13 @@ function expectedOutcome(spec, abs, cfg, mode) {
     if (links.has(path.join(d, "node_modules", pkg))) return { refuse: "workspace_entry_missing" };
     if (d === ROOT || d === path.dirname(d)) break;
   }
-  if (pathsMatched(spec, abs, cfg.options, mode)) return { refuse: "paths_target_missing" };
+  if (pathsMatched(spec, abs, cfg.options, mode)) {
+    // Row TS-I5: the compiler goes on to node_modules. The package is
+    // installed here in memory, so the compiler itself says whether the
+    // import reaches it.
+    if (validPackageName(pkg) && declaredIn(pkg, path.dirname(abs)) && !targetOnDisk(spec, abs, cfg.options, mode) && reachesInstalled(spec, pkg, abs, cfg.options, mode)) return { external: pkg, via: "paths_then_package" };
+    return { refuse: "paths_target_missing" };
+  }
   if (!validPackageName(pkg)) return { refuse: "not_a_package" };
   // Row TS-I5 (S3F): an npm package only when no `paths` key of
   // the governing configuration matched (read from the compiler's own
@@ -768,6 +794,32 @@ function pathsMatched(spec, abs, options, mode) {
   ts.resolveModuleName(spec, abs, { ...options, traceResolution: true }, { ...host, trace: (m) => lines.push(m) }, undefined, undefined, mode);
   const prefix = `Module name '${spec}', matched pattern '`;
   return lines.some((m) => m.startsWith(prefix));
+}
+// reachesInstalled resolves the import with the package put into the root's
+// node_modules in memory.
+function reachesInstalled(spec, pkg, abs, options, mode) {
+  const dir = path.join(ROOT, "node_modules", pkg);
+  const files = new Map([[path.join(dir, "package.json"), JSON.stringify({ name: pkg, version: "1.0.0", types: "index.d.ts" })], [path.join(dir, "index.d.ts"), "export {};"]]);
+  if (spec !== pkg) files.set(path.join(ROOT, "node_modules", spec) + ".d.ts", "export {};");
+  const above = (d) => [...files.keys()].some((f) => f.startsWith(d.replace(/\/$/, "") + "/"));
+  const installed = { ...host, fileExists: (f) => files.has(f) || host.fileExists(f), readFile: (f) => files.get(f) ?? host.readFile(f), directoryExists: (d) => above(d) || host.directoryExists(d) };
+  const r = ts.resolveModuleName(spec, abs, options, installed, undefined, undefined, mode).resolvedModule;
+  return !!r && files.has(r.resolvedFileName);
+}
+// targetOnDisk reports a file or directory the checkout holds, scanned or
+// not, at a target the compiler tried for the matched pattern.
+function targetOnDisk(spec, abs, options, mode) {
+  const lines = [];
+  ts.resolveModuleName(spec, abs, { ...options, traceResolution: true }, { ...host, trace: (m) => lines.push(m) }, undefined, undefined, mode);
+  for (const m of lines) {
+    const tried = m.match(/^Trying substitution '.*', candidate module location: '(.*)'\.$/);
+    if (!tried) continue;
+    const target = path.resolve(options.pathsBasePath ?? options.baseUrl ?? ROOT, tried[1]);
+    if (/\/node_modules\//.test(target)) continue;
+    const parent = path.dirname(target), base = path.basename(target);
+    if (fs.existsSync(parent) && fs.readdirSync(parent).some((f) => f === base || f.startsWith(base + "."))) return true;
+  }
+  return false;
 }
 // declaredIn walks from dir to the checkout root and reports whether a
 // package.json there declares pkg in one of DEP_FIELDS.

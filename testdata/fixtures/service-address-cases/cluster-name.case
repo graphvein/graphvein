@@ -1,0 +1,46 @@
+# A host S.ns of the manifests is no outside system.
+link shop/server.js:3 ledger the environment variable `LEDGER_URL` is unset
+link pay/server.js:3 ledger the environment variable `LEDGER_URL` has the value Compose file `compose.yml` sets for service `pay` (`ledger.money`), naming service `ledger`
+none shop/server.js:4 identity_ambiguous
+none shop/server.js:5 identity_ambiguous
+external shop/server.js:6 other.money
+-- k8s.yaml --
+apiVersion: v1
+kind: Service
+metadata: {name: ledger, namespace: money}
+spec: {selector: {app: ledger}, ports: [{port: 7000}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: stock}
+spec: {selector: {app: stock}, ports: [{port: 7000}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ledger, namespace: money}
+spec:
+  template:
+    metadata: {labels: {app: ledger}}
+    spec: {containers: [{name: ledger, image: ex/ledger}]}
+-- compose.yml --
+services:
+  pay:
+    build: ./pay
+    environment: {LEDGER_URL: "http://ledger.money:7000"}
+  ledger: {build: ./ledger, image: ex/ledger}
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.LEDGER_URL || "http://ledger.money:7000") + "/entries");
+  await fetch((process.env.STOCK_URL || "http://stock.money:7000") + "/entries");
+  await fetch("http://stock.money:7000/entries");
+  await fetch("http://other.money:7000/entries");
+});
+-- pay/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch(process.env.LEDGER_URL + "/entries");
+});
+-- ledger/server.js --
+const express = require("express"); const app = express();
+app.get("/entries", (req, res) => res.json([]));

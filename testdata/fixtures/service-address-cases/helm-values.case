@@ -1,0 +1,20 @@
+# The values file has the variable, the template ranges over them.
+none shop/server.js:3 helm_not_evaluable
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});
+-- deploy/Chart.yaml --
+apiVersion: v2
+name: x
+version: 1.0.0
+-- deploy/values-prod.yaml --
+env:
+  USER_URL: http://billing:9090
+-- deploy/templates/d.yaml --
+env:
+  {{- range $k, $v := .Values.env }}
+  - name: {{ $k }}
+    value: {{ $v }}
+  {{- end }}

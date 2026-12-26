@@ -12,22 +12,40 @@
 // proxy, limits; the same guarded edit), and a value typed for the
 // session.
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { ApiError } from "@/api/client";
+import type { ServiceOwner } from "@/api/services";
+import { DESTINATION_CHANGED, isDestinationChange } from "@/api/tryit";
 import type { EditAnswer, Environment, Environments, Pin, TryItClient } from "@/api/tryit";
 import { useProject } from "@/shell/project";
+import { announceServices } from "@/shell/service";
 import { AddEnvironmentDialog, ProductionDialog, SessionAuthDialog, SettingsDialog, type SettingsPreset } from "@/sections/explorer/tryit/dialogs";
 
-export type AddPrefill = { url: string; name?: string; label?: string; source?: string | null; then?: (environmentId: string) => void };
+export type AddPrefill = { url: string; name?: string; label?: string; source?: string | null; /** The unused entry of base_urls whose address is confirmed for the service. */ from?: { id: string; label: string; auth: { header: string; env: string } | null }; then?: (environmentId: string, envs: Environments | null) => void };
 
 type Dialog =
   | { kind: "add"; prefill: AddPrefill }
   | { kind: "settings"; env: Environment; preset: SettingsPreset | null; then: (() => void) | null }
-  | { kind: "production"; env: Environment; then: (() => void) | null; reason?: string }
-  | { kind: "session-auth"; env: Environment; then: (() => void) | null };
+  | { kind: "production"; env: Environment; then: Then | null; reason?: string }
+  | { kind: "session-auth"; env: Environment; then: Then | null };
+
+/** Then runs after a switch or an edit, with the environments read after
+ * it. It never sends by itself what the page has not shown: it opens the
+ * confirmation of a followed redirect, or says that a login is kept. */
+type Then = (envs: Environments | null) => void;
+
+/** TryItScope is what the page's try-it state is about while the routes
+ * are split by service (ADR 0116): one service (or folder), or with
+ * service null every one of parts. */
+export interface TryItScope {
+  service: ServiceOwner | null;
+  parts: readonly ServiceOwner[];
+}
 
 export interface TryItContextValue {
+  /** Null while the repository's routes are not split by service. */
+  scope: TryItScope | null;
   client: TryItClient;
   envs: Environments | null;
   loadError: string | null;
@@ -39,16 +57,69 @@ export interface TryItContextValue {
    * environment first shows the warning; then runs after the server
    * recorded the switch. ask shows the warning even when the listing
    * says it was acknowledged (the server just said it was not). */
-  select: (env: Environment | null, then?: () => void, ask?: boolean) => void;
+  select: (env: Environment | null, then?: Then, ask?: boolean) => void;
   openAdd: (prefill: AddPrefill) => void;
   openSettings: (env: Environment, preset?: SettingsPreset | null, then?: () => void) => void;
-  openSessionAuth: (env: Environment, then?: () => void) => void;
+  openSessionAuth: (env: Environment, then?: Then) => void;
+  /** A request was refused because the page showed another destination:
+   * reads the services, the documents and the environments again. Nothing
+   * is selected and nothing is sent. */
+  readAgain: () => void;
   clearSessionAuth: (env: Environment) => void;
   /** The last error of a switch or an edit, shown in the bar. */
   notice: string | null;
 }
 
 const TryItContext = createContext<TryItContextValue | null>(null);
+
+// A refused request whose operation is no longer where it was: its panel is
+// gone, so the page says it.
+let refused: { method: string; path: string } | null = null;
+const refusedListeners = new Set<() => void>();
+
+/** noteRefused is called when a panel goes away while it says that nothing
+ * was sent. */
+export function noteRefused(r: typeof refused): void {
+  refused = r;
+  for (const l of refusedListeners) l();
+}
+
+/** DestinationNotice says at the top of the page that a request was not
+ * sent although its panel is gone. */
+export function DestinationNotice() {
+  const r = useSyncExternalStore((l) => {
+    refusedListeners.add(l);
+    return () => {
+      refusedListeners.delete(l);
+    };
+  }, () => refused);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    // jsdom has no scrollIntoView.
+    if (r !== null && el !== null && "scrollIntoView" in el) el.scrollIntoView({ block: "nearest" });
+  }, [r]);
+  if (r === null) return null;
+  return (
+    <div ref={box} role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-dynamic/50 bg-dynamic-soft px-3 py-2 text-[13px]" data-testid="destination-notice">
+      <span>
+        <span className="font-mono">
+          {r.method} {r.path}
+        </span>
+        {" "}wasn&apos;t sent because its service or address has changed. Open it again and check the address.
+      </span>
+      <button
+        type="button"
+        className="rounded underline underline-offset-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        onClick={() => {
+          noteRefused(null);
+        }}
+      >
+        Dismiss
+      </button>
+    </div>
+  );
+}
 
 /** useTryIt is the page's try-it state; null outside the Explorer. */
 export function useTryIt(): TryItContextValue | null {
@@ -74,6 +145,9 @@ export function errorText(err: unknown): string {
 // not show.
 interface ProjectChoice {
   project: string;
+  /** The member it was selected for last: only another member selects it
+   * again, never a page that reads the same member's environments anew. */
+  member: string;
   id: string;
   acknowledged: boolean;
   /** The members and base URLs the production dialog listed. */
@@ -115,7 +189,7 @@ export function pinsOf(env: Environment): Pin[] {
   return env.options.tls?.pins ?? [];
 }
 
-export function TryItProvider({ client, children, reloadKey }: { client: TryItClient; children: ReactNode; reloadKey: string }) {
+export function TryItProvider({ client, children, reloadKey, scope = null, onChanged }: { client: TryItClient; children: ReactNode; reloadKey: string; scope?: TryItScope | null; /** Called after this provider changed the selection, an environment or a typed value: the other providers of the page read theirs again. */ onChanged?: () => void }) {
   const project = useProject();
   const [envs, setEnvs] = useState<Environments | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -137,19 +211,27 @@ export function TryItProvider({ client, children, reloadKey }: { client: TryItCl
     }
   }, [client]);
 
+  // changed tells the page's other providers, then reads the list again.
+  const changed = useCallback(async () => {
+    onChanged?.();
+    return reload();
+  }, [onChanged, reload]);
+
   const send = useCallback(
     async (env: Environment | null, acknowledge: boolean, list: Environments, listed: Record<string, string> | null = null) => {
-      await client.select({ environment: env?.id ?? "", acknowledge_production: acknowledge }, list.token);
+      // An acknowledgement is for the addresses the warning showed (TI-54).
+      const shown = env === null || !acknowledge ? {} : { listed: (env.addresses ?? []).length > 0 ? (env.addresses ?? []).map((a) => ({ id: a.id, base_url: a.baseUrl })) : [{ id: "", base_url: (project !== null ? listed?.[project.repository] : undefined) ?? env.baseUrl }] };
+      await client.select({ environment: env?.id ?? "", acknowledge_production: acknowledge, ...shown }, list.token);
       if (project !== null) {
-        projectChoice = env !== null && env.source === "project" ? { project: project.project.project, id: env.id, acknowledged: acknowledge, listed, manifest: manifestHash(list) } : null;
+        projectChoice = env !== null && env.source === "project" ? { project: project.project.project, member: project.repository, id: env.id, acknowledged: acknowledge, listed, manifest: manifestHash(list) } : null;
       }
-      await reload();
+      return changed();
     },
-    [client, project, reload],
+    [client, project, changed],
   );
 
   const select = useCallback(
-    (env: Environment | null, then?: () => void, ask = false) => {
+    (env: Environment | null, then?: Then, ask = false) => {
       if (envs === null) return;
       setNotice(null);
       if (env !== null && env.production && (ask || !(env.selected && env.acknowledged))) {
@@ -157,8 +239,8 @@ export function TryItProvider({ client, children, reloadKey }: { client: TryItCl
         return;
       }
       send(env, false, envs).then(
-        () => {
-          then?.();
+        (now) => {
+          then?.(now);
         },
         (err: unknown) => {
           setNotice(errorText(err));
@@ -178,7 +260,7 @@ export function TryItProvider({ client, children, reloadKey }: { client: TryItCl
         // Project mode: the member changed (the page remounted); select
         // the project environment the user chose for the other member.
         const c = projectChoice;
-        if (project === null || c === null || c.project !== project.project.project || e.selected !== null) return;
+        if (project === null || c === null || c.project !== project.project.project || c.member === project.repository || e.selected !== null) return;
         const env = e.environments.find((x) => x.id === c.id);
         if (env === undefined || (env.production && !c.acknowledged)) return;
         if (env.production) {
@@ -206,6 +288,7 @@ export function TryItProvider({ client, children, reloadKey }: { client: TryItCl
   const selected = envs?.environments.find((e) => e.selected) ?? null;
 
   const value: TryItContextValue = {
+    scope,
     client,
     envs,
     loadError,
@@ -225,12 +308,16 @@ export function TryItProvider({ client, children, reloadKey }: { client: TryItCl
       if (envs === null) return;
       client.auth({ environment: env.id, clear: true }, envs.token).then(
         async () => {
-          await reload();
+          await changed();
         },
         (err: unknown) => {
           setNotice(errorText(err));
         },
       );
+    },
+    readAgain: () => {
+      announceServices();
+      void changed();
     },
     notice,
   };
@@ -243,7 +330,7 @@ export function TryItProvider({ client, children, reloadKey }: { client: TryItCl
   // identity: the server drops the selection, so it is selected again,
   // through the production warning when it is one.
   const afterOptions = async (env: Environment, then: (() => void) | null) => {
-    const e = await reload();
+    const e = await changed();
     const now = e?.environments.find((x) => x.id === env.id);
     if (e === null || now === undefined) return;
     if (env.selected && !now.selected) {
@@ -269,11 +356,12 @@ export function TryItProvider({ client, children, reloadKey }: { client: TryItCl
             const then = dialog.then;
             close();
             send(dialog.env, true, envs, listed).then(
-              () => {
-                then?.();
+              (now) => {
+                then?.(now);
               },
               (err: unknown) => {
-                setNotice(errorText(err));
+                setNotice(isDestinationChange(err) ? DESTINATION_CHANGED : errorText(err));
+                void changed();
               },
             );
           }}
@@ -281,6 +369,8 @@ export function TryItProvider({ client, children, reloadKey }: { client: TryItCl
       )}
       {dialog?.kind === "add" && envs !== null && (
         <AddEnvironmentDialog
+          service={scope?.service ?? null}
+          shared={scope !== null && scope.service === null}
           envs={envs}
           client={client}
           prefill={dialog.prefill}
@@ -288,17 +378,17 @@ export function TryItProvider({ client, children, reloadKey }: { client: TryItCl
           onApplied={(answer: EditAnswer) => {
             const then = dialog.prefill.then;
             close();
-            void reload().then((e) => {
+            void changed().then((e) => {
               const env = e?.environments.find((x) => x.id === answer.environment);
               if (env === undefined || e === null) return;
               // The new environment is the one the user wants to use.
               if (env.production) {
-                setDialog({ kind: "production", env, then: then !== undefined ? () => { then(env.id); } : null });
+                setDialog({ kind: "production", env, then: then !== undefined ? (now) => { then(env.id, now); } : null });
                 return;
               }
               send(env, false, e).then(
-                () => {
-                  then?.(env.id);
+                (now) => {
+                  then?.(env.id, now);
                 },
                 (err: unknown) => {
                   setNotice(errorText(err));
@@ -327,14 +417,15 @@ export function TryItProvider({ client, children, reloadKey }: { client: TryItCl
       {dialog?.kind === "session-auth" && envs !== null && (
         <SessionAuthDialog
           env={dialog.env}
+          service={scope?.service?.label ?? null}
           client={client}
           token={envs.token}
           onCancel={close}
           onSaved={() => {
             const then = dialog.then;
             close();
-            void reload().then(() => {
-              then?.();
+            void changed().then((now) => {
+              then?.(now);
             });
           }}
         />

@@ -1,0 +1,10 @@
+const express = require('express');
+const rd = (req, res, next) => { if (req.query.s === 'no') return res.status(401).json({ m: 1 }); next(); };
+const app = express();
+const common = express.Router();
+common.use(rd);
+app.use('/c', common);
+const r2 = express.Router();
+r2.get('/sibpath', (req, res) => { res.json({ h: 1 }); });
+app.use('/c', r2);
+module.exports = app;

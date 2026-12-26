@@ -1,0 +1,415 @@
+{
+  "api_version": 0,
+  "callers": [],
+  "callers_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "calls_modelled": true,
+  "endpoint": {
+    "attributes": {
+      "framework": "express",
+      "handler": null,
+      "handler_inline": true,
+      "method": "GET",
+      "middleware": [],
+      "paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/history/{id}"
+        }
+      ],
+      "pattern": "/history/:id",
+      "shape": {
+        "version": 2
+      },
+      "shape_full": {
+        "body": {
+          "items": [],
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
+        },
+        "cookie": {
+          "items": [],
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
+        },
+        "follow": {
+          "chains": [
+            {
+              "at": null,
+              "depth": 0,
+              "section": "query",
+              "start": {
+                "file": "user/server.js",
+                "function": "\u003cinline handler\u003e",
+                "line": 7
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "header",
+              "start": {
+                "file": "user/server.js",
+                "function": "\u003cinline handler\u003e",
+                "line": 7
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "cookie",
+              "start": {
+                "file": "user/server.js",
+                "function": "\u003cinline handler\u003e",
+                "line": 7
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "body",
+              "start": {
+                "file": "user/server.js",
+                "function": "\u003cinline handler\u003e",
+                "line": 7
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "responses",
+              "start": {
+                "file": "user/server.js",
+                "function": "\u003cinline handler\u003e",
+                "line": 7
+              },
+              "steps": [],
+              "stop": "ended"
+            }
+          ],
+          "depth_limit": 6
+        },
+        "header": {
+          "items": [],
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
+        },
+        "models": [],
+        "path": {
+          "evidence": {
+            "chain": [],
+            "confidence": 1,
+            "file": "user/server.js",
+            "kind": "fact",
+            "line": 7,
+            "rule": "SH-E1"
+          },
+          "items": [
+            {
+              "access": "declared",
+              "name": "id",
+              "presence": "required",
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "user/server.js",
+                "kind": "fact",
+                "line": 7,
+                "rule": "SH-E1"
+              },
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "state": "complete"
+        },
+        "query": {
+          "items": [],
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
+        },
+        "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
+          "items": [
+            {
+              "content_type": "application/json",
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "user/server.js",
+                "kind": "read_in_handler",
+                "line": 7,
+                "rule": "SH-E25"
+              },
+              "schema": null,
+              "status": "200"
+            }
+          ],
+          "state": "partial"
+        },
+        "security": {
+          "items": [],
+          "state": "not_read"
+        },
+        "security_schemes": [],
+        "version": 2
+      }
+    },
+    "content_hash": "sha256:e7e7749f506d1296d018a51ece9ffbe1517533a421e9a1eefb479b544b610c8d",
+    "file": "user/server.js",
+    "file_state": "unchanged",
+    "ide": {
+      "column": 1,
+      "exact": true,
+      "line": 7,
+      "link": "vscode://file/{ROOT}/user/server.js:7:1"
+    },
+    "identity": "route:user/server.js#GET%20%2Fhistory%2F%3Aid",
+    "kind": "route",
+    "level": 4,
+    "name": "GET /history/:id",
+    "qualified_name": "GET /history/:id",
+    "span": {
+      "end_column": 51,
+      "end_line": 7,
+      "start_column": 0,
+      "start_line": 7
+    },
+    "type": "node"
+  },
+  "handler": {
+    "edge": null,
+    "expression": null,
+    "node": null,
+    "state": "inline"
+  },
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-71"
+    }
+  },
+  "model_tables": [],
+  "near_misses": [],
+  "near_misses_incomplete": 0,
+  "openapi": {
+    "operations": [],
+    "specs": 0
+  },
+  "precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "repository": "shop",
+  "root": null,
+  "scope": "production",
+  "shape": {
+    "body": {
+      "items": [],
+      "reason": "None used in the handler or the middleware before it.",
+      "state": "none_found"
+    },
+    "cookie": {
+      "items": [],
+      "reason": "None used in the handler or the middleware before it.",
+      "state": "none_found"
+    },
+    "follow": {
+      "chains": [
+        {
+          "at": null,
+          "depth": 0,
+          "section": "query",
+          "start": {
+            "file": "user/server.js",
+            "function": "\u003cinline handler\u003e",
+            "line": 7
+          },
+          "steps": [],
+          "stop": "ended"
+        },
+        {
+          "at": null,
+          "depth": 0,
+          "section": "header",
+          "start": {
+            "file": "user/server.js",
+            "function": "\u003cinline handler\u003e",
+            "line": 7
+          },
+          "steps": [],
+          "stop": "ended"
+        },
+        {
+          "at": null,
+          "depth": 0,
+          "section": "cookie",
+          "start": {
+            "file": "user/server.js",
+            "function": "\u003cinline handler\u003e",
+            "line": 7
+          },
+          "steps": [],
+          "stop": "ended"
+        },
+        {
+          "at": null,
+          "depth": 0,
+          "section": "body",
+          "start": {
+            "file": "user/server.js",
+            "function": "\u003cinline handler\u003e",
+            "line": 7
+          },
+          "steps": [],
+          "stop": "ended"
+        },
+        {
+          "at": null,
+          "depth": 0,
+          "section": "responses",
+          "start": {
+            "file": "user/server.js",
+            "function": "\u003cinline handler\u003e",
+            "line": 7
+          },
+          "steps": [],
+          "stop": "ended"
+        }
+      ],
+      "depth_limit": 6
+    },
+    "header": {
+      "items": [],
+      "reason": "None used in the handler or the middleware before it.",
+      "state": "none_found"
+    },
+    "models": [],
+    "path": {
+      "evidence": {
+        "chain": [],
+        "confidence": 1,
+        "file": "user/server.js",
+        "kind": "fact",
+        "line": 7,
+        "rule": "SH-E1"
+      },
+      "items": [
+        {
+          "access": "declared",
+          "name": "id",
+          "presence": "required",
+          "provenance": {
+            "chain": [],
+            "confidence": 1,
+            "file": "user/server.js",
+            "kind": "fact",
+            "line": 7,
+            "rule": "SH-E1"
+          },
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "state": "complete"
+    },
+    "query": {
+      "items": [],
+      "reason": "None used in the handler or the middleware before it.",
+      "state": "none_found"
+    },
+    "responses": {
+      "gaps": [
+        {
+          "cause": "error_handling",
+          "text": "Errors thrown by called functions and error handlers may add responses"
+        }
+      ],
+      "items": [
+        {
+          "content_type": "application/json",
+          "provenance": {
+            "chain": [],
+            "confidence": 1,
+            "file": "user/server.js",
+            "kind": "read_in_handler",
+            "line": 7,
+            "rule": "SH-E25"
+          },
+          "schema": null,
+          "status": "200"
+        }
+      ],
+      "state": "partial"
+    },
+    "security": {
+      "items": [],
+      "state": "not_read"
+    },
+    "security_schemes": [],
+    "version": 2
+  },
+  "shape_links": {
+    "user/server.js:7": {
+      "column": 1,
+      "exact": true,
+      "line": 7,
+      "link": "vscode://file/{ROOT}/user/server.js:7:1"
+    }
+  },
+  "shares_code": {
+    "capped": false,
+    "depth": 6,
+    "entries": [],
+    "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+  },
+  "transport": "http",
+  "uncalled": {
+    "helper_count": 0,
+    "possible_caller_count": 1,
+    "possible_callers": [
+      {
+        "client": "jQuery ajax",
+        "file": "web/static/app.js",
+        "line": 9,
+        "method": "GET",
+        "path": "/api/user/history/{}",
+        "reason": "client_not_read",
+        "text": "fits this route's path, but its client is not read"
+      }
+    ],
+    "text": "No linked caller found. 1 call could not be followed and may reach it.",
+    "unknown_address_calls": [],
+    "unknown_address_count": 0,
+    "unread_clients": [],
+    "verdict": "possible_callers"
+  }
+}

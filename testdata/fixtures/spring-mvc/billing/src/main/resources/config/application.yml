@@ -1,0 +1,14 @@
+# The Maven placeholder below is not YAML until the build filters it.
+info:
+  version: @project.version@
+server:
+  servlet:
+    context-path: /billing
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+server:
+  servlet:
+    context-path: /local

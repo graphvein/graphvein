@@ -31,7 +31,7 @@ describe("routeShapeViews (T029, OX-40)", () => {
       ["200", "Item"],
       ["404", "body not read"],
     ]);
-    expect(v.responses.status).toEqual({ kind: "partial", reason: "error statuses not read" });
+    expect(v.responses.status).toEqual({ kind: "partial", reason: null, gaps: [{ cause: "other", text: "Error statuses not read", names: [], places: [] }] });
     expect(v.security.items.map((i) => i.name)).toEqual(["HTTPBearer"]);
   });
 
@@ -45,8 +45,8 @@ describe("routeShapeViews (T029, OX-40)", () => {
 
   it("says none only for a stored provably_none state, with its evidence", () => {
     const s = shape();
-    s.body = { state: "provably_none", reason: null, evidence: fact, items: [] };
-    s.cookie = { state: "not_read", reason: null, evidence: null, items: [] };
+    s.body = { state: "provably_none", reason: null, gaps: [], evidence: fact, items: [] };
+    s.cookie = { state: "not_read", reason: null, gaps: [], evidence: null, items: [] };
     const v = routeShapeViews(s, facts);
     expect(v.body.status).toEqual({ kind: "provably_none", evidence: fact });
     expect(v.cookie.status.kind).toBe("not_read");
@@ -64,20 +64,20 @@ describe("routeShapeViews (T029, OX-40)", () => {
 describe("the security-scheme rule (T029, OX-41)", () => {
   it("shows the header an http scheme reads and never says none, proven beside it", () => {
     const s = shape();
-    s.header = { state: "provably_none", reason: null, evidence: fact, items: [] };
+    s.header = { state: "provably_none", reason: null, gaps: [], evidence: fact, items: [] };
     const v = routeShapeViews(s, facts);
     expect(v.header.status).toEqual({ kind: "none_besides_scheme", evidence: fact, schemes: ["HTTPBearer"] });
     expect(v.header.items.map((i) => [i.name, i.readBy])).toEqual([["Authorization", "HTTPBearer"]]);
     // Query and cookies stay "None, proven": the scheme reads a header.
-    s.query = { state: "provably_none", reason: null, evidence: fact, items: [] };
+    s.query = { state: "provably_none", reason: null, gaps: [], evidence: fact, items: [] };
     expect(routeShapeViews(s, facts).query.status.kind).toBe("provably_none");
   });
 
   it("names an API key's location and name from the stored scheme", () => {
     const s = shape();
     s.security_schemes = [{ name: "HTTPBearer", type: "apiKey", scheme: null, bearer_format: null, in: "query", param_name: "api_key", token_url: null, openid_connect_url: null, provenance: fact }];
-    s.query = { state: "provably_none", reason: null, evidence: fact, items: [] };
-    s.header = { state: "provably_none", reason: null, evidence: fact, items: [] };
+    s.query = { state: "provably_none", reason: null, gaps: [], evidence: fact, items: [] };
+    s.header = { state: "provably_none", reason: null, gaps: [], evidence: fact, items: [] };
     const v = routeShapeViews(s, facts);
     expect(v.query.status.kind).toBe("none_besides_scheme");
     expect(v.query.items.map((i) => i.name)).toEqual(["api_key"]);
@@ -87,7 +87,7 @@ describe("the security-scheme rule (T029, OX-41)", () => {
   it("says none besides the scheme in every location when where it reads is not known", () => {
     const s = shape();
     s.security_schemes = [{ ...(s.security_schemes[0] as RouteShape["security_schemes"][number]), type: "unknown", scheme: null }];
-    for (const k of ["header", "query", "cookie"] as const) s[k] = { state: "provably_none", reason: null, evidence: fact, items: [] };
+    for (const k of ["header", "query", "cookie"] as const) s[k] = { state: "provably_none", reason: null, gaps: [], evidence: fact, items: [] };
     const v = routeShapeViews(s, facts);
     for (const k of ["header", "query", "cookie"] as const) {
       expect(v[k].status.kind, k).toBe("none_besides_scheme");

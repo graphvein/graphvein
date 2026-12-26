@@ -370,7 +370,7 @@ func (r *ModuleResolver) exists(p string) bool {
 	}
 	if via {
 		_, ok := r.outputs[real]
-		return ok
+		return ok || r.builtOutput(real) != nil
 	}
 	return false
 }
@@ -384,6 +384,10 @@ func (r *ModuleResolver) realpath(p string) string {
 	if via && !r.isFile(real) {
 		if source, ok := r.outputs[real]; ok {
 			return source
+		}
+		if use := r.builtOutput(real); use != nil {
+			r.foundBuild = use
+			return use.Source
 		}
 	}
 	return real

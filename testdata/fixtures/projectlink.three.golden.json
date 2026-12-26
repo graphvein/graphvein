@@ -1,13 +1,16 @@
 {
   "links": [
     {
-      "assumption": "matched across project repositories; base URL not proven",
+      "assumes": [
+        "AB-V1"
+      ],
+      "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
       "attributes": {
         "match": "exact",
         "row": "PL-L1",
         "template": "/t022/orders"
       },
-      "confidence": 0.9,
+      "confidence": 0.8,
       "evidence": [
         {
           "file": "api.ts",
@@ -35,13 +38,16 @@
       }
     },
     {
-      "assumption": "matched across project repositories; base URL not proven",
+      "assumes": [
+        "AB-V1"
+      ],
+      "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
       "attributes": {
         "match": "exact",
         "row": "PL-L1",
         "template": "/t022/same"
       },
-      "confidence": 0.9,
+      "confidence": 0.8,
       "evidence": [
         {
           "file": "api.ts",

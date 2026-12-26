@@ -164,6 +164,29 @@ func (r *resolver) escapedByImporter(file, name string) bool {
 	return r.importerEscapes[[2]string{file, name}] || r.importerEscapes[[2]string{file, ""}]
 }
 
+// escapedByImporterFor is escapedByImporter for the binding name of file
+// whose value v is read, with row UB-2's narrowing: an object literal
+// whose importers only call its own arrow function members (`O.k(…)`, k
+// a key of v.Builders) has not escaped, since an arrow function has no
+// `this` and cannot write `O` but by name, which its own file would show
+// (URLBinding.Leaked, Mutated).
+func (r *resolver) escapedByImporterFor(file, name string, v *facts.URLBinding) bool {
+	if !r.escapedByImporter(file, name) {
+		return false
+	}
+	key := [2]string{file, name}
+	if len(v.Builders) == 0 || r.importerBeyondCall[key] || r.importerEscapes[[2]string{file, ""}] {
+		return true
+	}
+	for _, m := range r.importerMemberCalls[key] {
+		if v.Builders[m] == nil {
+			return true
+		}
+	}
+	builderTag("UB-2")
+	return false
+}
+
 // aliasedByImporter returns the member paths of the module-level binding
 // name of file that another module may write through an alias or a member
 // call (row CP-8, T094: RouteBinding.ImportAliased resolved).
@@ -179,6 +202,8 @@ func (r *resolver) indexImporters() {
 	}
 	r.importerWrites = map[[2]string]bool{}
 	r.importerEscapes = map[[2]string]bool{}
+	r.importerBeyondCall = map[[2]string]bool{}
+	r.importerMemberCalls = map[[2]string][]string{}
 	r.importerAliases = map[[2]string][]facts.MemberPath{}
 	importers := make([]string, 0, len(r.files))
 	for importer := range r.files {
@@ -213,6 +238,10 @@ func (r *resolver) indexImporters() {
 			}
 			if b.MemberEscaped {
 				r.importerEscapes[key] = true
+				if b.EscapedBeyondCall || target.Namespace {
+					r.importerBeyondCall[key] = true
+				}
+				r.importerMemberCalls[key] = append(r.importerMemberCalls[key], b.MemberCalls...)
 			}
 			for _, p := range b.ImportAliased {
 				if !target.Namespace {
@@ -222,6 +251,7 @@ func (r *resolver) indexImporters() {
 				// A namespace path starts with the export it reads.
 				if len(p) == 0 || p[0].Any {
 					r.importerEscapes[key] = true
+					r.importerBeyondCall[key] = true
 					continue
 				}
 				member := r.modules.ImportBinding(importer, b.Module, b.Export, p[0].Name)

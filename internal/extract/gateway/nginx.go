@@ -70,6 +70,8 @@ type NginxLocation struct {
 	UnreadRow string   `json:"unread_row,omitempty"`
 	Nested    bool     `json:"nested,omitempty"`
 	Vars      []string `json:"vars,omitempty"`
+	// Checks are the login checks a proxied request passes (row NG-19).
+	Checks []NginxCheck `json:"checks,omitempty"`
 }
 
 // NginxProxy is a literal proxy_pass URL.
@@ -213,27 +215,10 @@ func standardInclude(pattern string) bool {
 // image's default.conf port: 80, or 8080 for the unprivileged image).
 func ReadNginx(files map[string]NginxFile, defaultPort string, hidden []string) *Table {
 	t := &Table{Family: Nginx}
-	all := map[string]NginxFile{}
-	for k, v := range files {
-		all[k] = v
-	}
-	shadowed := func(p string) bool {
-		for _, h := range hidden {
-			if p == h || strings.HasPrefix(p, strings.TrimSuffix(h, "/")+"/") {
-				return true
-			}
-		}
-		return false
-	}
-	if _, ok := all[nginxMain]; !ok && !shadowed(nginxMain) {
-		all[nginxMain] = NginxFile{Content: []byte(imageMainContent)}
-	}
+	all := imageFiles(files, defaultPort, hidden)
 	if _, ok := all[nginxMain]; !ok {
 		t.Unread, t.UnreadRow = "no nginx.conf under the mounted /etc/nginx", "NG-U"
 		return t
-	}
-	if _, ok := all[nginxDefaultConf]; !ok && !shadowed(nginxDefaultConf) {
-		all[nginxDefaultConf] = NginxFile{Content: []byte(fmt.Sprintf(imageDefaultFmt, defaultPort))}
 	}
 	r := &ngReader{files: all, cfg: &NginxConfig{Upstreams: map[string][]string{}}, vars: map[string]map[int][]string{}}
 	for _, f := range all {
@@ -261,10 +246,40 @@ func ReadNginx(files map[string]NginxFile, defaultPort string, hidden []string) 
 	return t
 }
 
+// imageFiles are the files nginx may load: files, and the image's own
+// nginx.conf and conf.d/default.conf where nothing replaces or hides them.
+func imageFiles(files map[string]NginxFile, defaultPort string, hidden []string) map[string]NginxFile {
+	all := map[string]NginxFile{}
+	for k, v := range files {
+		all[k] = v
+	}
+	shadowed := func(p string) bool {
+		for _, h := range hidden {
+			if p == h || strings.HasPrefix(p, strings.TrimSuffix(h, "/")+"/") {
+				return true
+			}
+		}
+		return false
+	}
+	if _, ok := all[nginxMain]; !ok && !shadowed(nginxMain) {
+		all[nginxMain] = NginxFile{Content: []byte(imageMainContent)}
+	}
+	if _, ok := all[nginxDefaultConf]; !ok && !shadowed(nginxDefaultConf) {
+		all[nginxDefaultConf] = NginxFile{Content: []byte(fmt.Sprintf(imageDefaultFmt, defaultPort))}
+	}
+	return all
+}
+
 type ngReader struct {
 	files map[string]NginxFile
 	cfg   *NginxConfig
 	vars  map[string]map[int][]string
+	// around names the directive of the enclosing blocks that may keep a
+	// proxied request from its upstream (row NG-18).
+	around string
+	// outer are the server and http blocks around a location, for the
+	// login checks it inherits (row NG-19).
+	outer [][]*ngDirective
 }
 
 func (r *ngReader) cite(d *ngDirective) string {
@@ -334,6 +349,7 @@ func (r *ngReader) expand(ds []*ngDirective, depth int) ([]*ngDirective, error) 
 }
 
 func (r *ngReader) http(ds []*ngDirective) error {
+	stop := r.stops(ds, forwardServer, forwardHTTP)
 	for _, d := range ds {
 		switch d.name {
 		case "upstream":
@@ -349,6 +365,10 @@ func (r *ngReader) http(ds []*ngDirective) error {
 			r.cfg.Upstreams[d.args[0]] = servers
 		case "server":
 			if d.hasBlock {
+				if r.around = stop; stop == "" {
+					r.around = r.stops(d.block, forwardServer)
+				}
+				r.outer = [][]*ngDirective{d.block, ds}
 				r.cfg.Servers = append(r.cfg.Servers, r.server(d))
 			}
 		}
@@ -504,6 +524,16 @@ func (r *ngReader) location(d *ngDirective) NginxLocation {
 			}
 		}
 	}
+	if l.Proxy != nil {
+		stop := r.stops(d.block, forwardLocation)
+		if stop == "" {
+			stop = r.around
+		}
+		if stop != "" {
+			unread(stop, "NG-18")
+		}
+		l.Checks = r.checks(append([][]*ngDirective{d.block}, r.outer...)...)
+	}
 	if l.Proxy != nil && l.URIInRegexOrNamed() {
 		unread("proxy_pass with a URI in a regex or named location at "+l.Config, "NG-12")
 	}
@@ -571,7 +601,7 @@ func (c *NginxConfig) Route(r Request) Result {
 	if s.Unread != "" {
 		return notRead(s.UnreadRow, s.Unread)
 	}
-	return c.location(s, r.Path)
+	return c.checked(s, c.location(s, r.Path))
 }
 
 func defaultPortOf(scheme string) string {
@@ -721,7 +751,7 @@ func (c *NginxConfig) handle(s NginxServer, l NginxLocation, p, row string) Resu
 		}
 		return answered([]string{"NG-17", row}, form, route, l.Config)
 	}
-	out := Result{Kind: Forward, Rows: []string{"NG-17", row}, Route: route, Config: l.Config, Vars: l.Vars}
+	out := Result{Kind: Forward, Rows: []string{"NG-17", row}, Route: route, Config: l.Config, Vars: l.Vars, checks: l.Checks}
 	if l.Proxy.URI == nil {
 		out.Path = p
 		out.Rows = append(out.Rows, "NG-10")

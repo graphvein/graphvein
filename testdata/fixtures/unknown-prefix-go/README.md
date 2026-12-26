@@ -27,8 +27,7 @@ the hop in `unresolved_mounts` (T029 FU-2) and the paths proven below it in
   StripPrefix prefix), `root.Handle(pattern, api)` (UP-2, outer pattern),
   `http.StripPrefix("/{tenant}", api)` (a constant holding template
   syntax: the hop is stored, no entry, UP-2's refusal) and a StripPrefix
-  of a configured prefix at a serving position (no hop is stored there:
-  no entry, row D).
+  of a configured prefix at a serving position (UP-23).
 - `app/mux.go` `TailMux`: `root.Handle(prefix+"/api/",
   http.StripPrefix(prefix, sub))`: the inner mux sees only `/api/...`, so
   `GET /api/items/list` has an entry and `GET /other/thing/one` none

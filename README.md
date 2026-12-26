@@ -1,15 +1,33 @@
 # Graphvein
 
-<p align="center">
-  <img src="docs/images/graphvein-hero.webp" width="900" alt="A 33-second clip of Graphvein on langflow: the Overview, the Architecture map, a route with its frontend callers, the flow from each caller to the handler and what it calls, and what Graphvein couldn't read.">
-</p>
-
 <!-- site:lead -->
 **Trace any route, call or table across your stack.**
-
-Frontend calls behind a route, its handler, the tables it may read or
-write, and what a change reaches.
 <!-- /site:lead -->
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/images/graphvein-hero-still-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/graphvein-hero-still-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/graphvein-hero-dark.webp">
+  <img src="docs/images/graphvein-hero-light.webp" width="860" alt="Sign-up in langflow, from the page to the tables: SignUp, useAddUser, an inferred link of 0.9 to POST /api/v1/users/, its handler add_user, and the tables user and folder. Then the app's views of the same route.">
+</picture>
+
+Claude Code with Opus 5.5 answered **53 of 63** right on its own, **62 of 63** with Graphvein, on two
+projects we test with ([how we measured](docs/evidence/benchmark/results-2026-11-24.md)).
+
+[Download Graphvein](#install), then run it in your repository:
+
+```bash
+graphvein index
+graphvein serve .
+```
+
+- Preview release. Runs on your computer and needs no LLM.
+- Reads TypeScript, JavaScript, Python, Go, Rust, and Spring MVC routes.
+- Use it in the browser, the terminal or your coding agent (MCP).
+
+[What it answers](#what-it-answers) · [Guide](docs/guide/1-start-here.md) · [Evidence](docs/evidence/link-precision.md) · [Known gaps](docs/known-gaps.md) · [Changelog](CHANGELOG.md)
+
+## What it is
 
 Graphvein maps a codebase from its architecture overview down to the
 exact function or line, as a deterministic graph of code facts that runs
@@ -17,7 +35,8 @@ locally and uses no LLM.
 
 - **Routes and their callers, across services.** Frontend calls and the
   outgoing HTTP calls of Go, Python, Rust and Node.js code are linked to
-  the routes they reach, also in another service of the project.
+  the routes they reach, also in another service of the repository or
+  project.
 - **Architecture, schema, commands and tools.** Components and the links
   between them, tables from migrations and ORM models, and the CLI
   commands and MCP tools of Go, TypeScript, Python and Rust programs.
@@ -30,90 +49,80 @@ It opens no network connection except to what you configure yourself,
 such as a team Postgres database or the Try it out environment you select
 ([FAQ](docs/guide/4-faq.md#does-graphvein-need-an-llm-or-send-my-code-anywhere)).
 
-## Quick start
-
-Download the archive for your system from the
-[latest release](https://github.com/graphvein/graphvein/releases/latest)
-(see [Install](#install) to check it), or install with Go:
-
-```bash
-go install github.com/graphvein/graphvein/cmd/graphvein@latest
-```
-
-Then, from the repository you want to read:
-
-```bash
-graphvein index
-graphvein serve .
-```
-
-`graphvein serve` opens the web UI at `http://127.0.0.1:7420/`, on your
-own computer only. `graphvein` with no arguments, or a double-click on
-the binary, opens the web UI where you add a repository.
-
 ## What it answers
 
 Each line links to a page with screenshots on real repositories and what
 the feature does not do.
 
 - **Understand a codebase**
-  - [API callers](https://graphvein.com/features/apis-and-callers/): which calls reach this route, and which calls it could not link; calls in documentation examples are counted apart (new).
-  - [Architecture](https://graphvein.com/features/architecture-and-flows/): the parts and the links between them, the calls between services (new), and a route's path to its tables.
-  - [Schema](https://graphvein.com/features/schema-and-data/): tables from SQL migrations and ORM models, with their assumptions (SQLAlchemy new).
-  - [CLI & MCP](https://graphvein.com/features/cli-and-mcp/): the commands and MCP tools a Go, TypeScript, Python or Rust program exposes (Python and Rust new).
+  - [API callers](https://graphvein.com/features/apis-and-callers/): which calls reach this route, which could not be linked, and which service it belongs to; Spring MVC routes, a filter by service, and what middleware reads and answers (new); paths handed to a function, a hook or a component (new).
+  - [Architecture](https://graphvein.com/features/architecture-and-flows/): the parts and the links between them, the calls between services, and a route's path to its tables; links to a service you name (new).
+  - [Schema](https://graphvein.com/features/schema-and-data/): tables from SQL migrations, Alembic migrations (new) and ORM models, with their assumptions, and the code that uses them (SQLAlchemy queries new).
+  - [CLI & MCP](https://graphvein.com/features/cli-and-mcp/): the commands and MCP tools a Go, TypeScript, Python or Rust program exposes.
 - **Change it safely**
-  - [Change impact](https://graphvein.com/features/change-impact/): what a change may reach across the stack, before it is merged.
+  - [Change impact](https://graphvein.com/features/change-impact/): what a change may reach across the stack, before it is merged; far more callers of Go methods (new).
   - [Across repos](https://graphvein.com/features/projects/): calls in one repository linked to routes in another.
 - **Check the answers, use them from an agent**
   - [Precision](https://graphvein.com/features/precision-and-evidence/): how each answer was found, what it could not read, and the questions that help it read more.
-  - [For agents](https://graphvein.com/features/mcp-server/): a read-only MCP server over the same index.
+  - [For agents](https://graphvein.com/features/mcp-server/): a read-only MCP server over the same index, with a text search that names the function or route around each match (new).
 
 ## Status
 
 <!-- site:status -->
-**Preview release (v0.4.2); contributions welcome** under the contributor licence agreement ([CONTRIBUTING.md](CONTRIBUTING.md)). What works today:
+**Preview release (v0.4.3); contributions welcome** under the contributor licence agreement ([CONTRIBUTING.md](CONTRIBUTING.md)). What works today:
 `graphvein index` builds the index of a repository, and `graphvein serve`
 opens a local web UI on it with the sections Overview (a summary of the
 repository), API (routes and their callers), Changes (what a change reaches), Architecture, Schema, Explorer
 (API documentation and a guarded "Try it out"), Project and What Graphvein
-couldn't read. The API section also lists the CLI commands and MCP
+couldn't read. Where the Compose files of a repository build several
+services that have routes, API, Explorer, Changes and "What Graphvein
+couldn't read" can be filtered by service, and each service has its own
+OpenAPI document. The API section also lists the CLI commands and MCP
 tools a program registers (Go, TypeScript, Python and Rust), and "What
 Graphvein couldn't read" asks the questions whose answers let it read more. Two or more repositories
 can be indexed and served as one project, and `graphvein mcp` is a read-only MCP server over the same index
 for coding agents. The same questions work from the command line, with
-`--json` for scripts: `graphvein callers 'GET /api/items' --json`
+`--json` for scripts: `graphvein callers 'GET /api/items' --json`,
+and `graphvein search` finds a text in the indexed files
 ([queries](docs/cli/queries.md)). Help in the app explains every section and label
 ([guide](docs/guide/1-start-here.md)). What Graphvein does not see or
 model today is listed in [known gaps](docs/known-gaps.md).
 <!-- /site:status -->
 
 <p>
-  <img src="docs/images/api-callers-plain.png" width="49%" alt="The API section of Graphvein on the full-stack FastAPI template: the route GET /api/v1/items/ with its one caller, ItemsService.readItems in frontend/src/client/sdk.gen.ts, labelled 'Exact path match · 0.9'; the route reads 'Fact · 1.0'.">
-  <img src="docs/images/api-callers-technical.png" width="49%" alt="The same view in the technical label style: the caller's label reads 'inferred 0.9 exact' and the route's 'fact 1.0'.">
+  <img src="docs/images/api-callers-plain.png" width="49%" alt="The API section of Graphvein on the full-stack FastAPI template: the route GET /api/v1/items/ with its one caller, ItemsService.readItems in frontend/src/client/sdk.gen.ts, labelled 'Exact path match · 0.8'; the route reads 'Fact · 1.0'.">
+  <img src="docs/images/api-callers-technical.png" width="49%" alt="The same view in the technical label style: the caller's label reads 'inferred 0.8 exact' and the route's 'fact 1.0'.">
 </p>
 
 The same route of the public
 [full-stack FastAPI template](https://github.com/fastapi/full-stack-fastapi-template)
 in the plain label style (left), and in the technical style (right).
-Hovering a label explains it: the number is a fixed rank per match rule,
-not a probability.
+Hovering a label explains it. Higher numbers mean stronger evidence for a
+link. The number isn't a probability.
 
 <!-- site:status-table -->
 | Area | What is read | Measured evidence |
 |---|---|---|
-| Routes and their callers | Routes: Express, FastAPI, Axum, Go `net/http`, chi, gin, echo and gorilla/mux, Next.js App Router and Pages Router API routes, Angular and Tauri commands. Calls: `fetch`, axios, Angular `HttpClient`, hey-api and Orval generated clients and the Supabase JS client, with Next.js `NEXT_PUBLIC_*` path values from committed env files; calls in documentation examples are counted apart from production code ([routes](docs/extract/routes.md), [clients](docs/extract/clients.md), [documentation scope](docs/extract/documentation-scope.md)). Outgoing calls of server code: Go `net/http`, Python `requests`, `httpx`, `aiohttp` and `urllib`, Rust `reqwest`, `ureq` and hyper, and Node.js clients, linked to another service's routes where Compose, environment files, Dockerfiles or Kubernetes manifests prove the service, through nginx, Traefik, Envoy and Ingress gateways; public hosts become external systems ([service identity](docs/extract/service-identity.md)). | Route-to-caller links on three messy open-source repositories (langflow, owncast, seerr): 1,181 of 1,181 links correct in the current state, every link adjudicated, precision 100.0% [Wilson 95%: 99.7%, 100.0%] (the first measurement found 22 false links, 94.6%, since fixed). langflow's 939 links include those of its documentation examples, which the default answers now count apart: of its 1,167 client calls outside tests, 898 are documentation examples and 269 are production calls, 170 of them linked. owncast's admin console calls are now read, with their `NEXT_PUBLIC_API_HOST` base from the committed `web/.env.production`: 68 linked production calls instead of 25, the 43 new links all judged correct. Recall in application code, measured before those calls were read: 98.8% (langflow), 93.5% (seerr) and 92.6% (owncast, of the calls Graphvein then recognised) ([link precision](docs/evidence/link-precision.md#recall-in-application-code)). These figures cover the TypeScript client links and langflow's Python documentation links; the other outgoing calls and the links between services are not adjudicated yet, apart from 9 service links of one public demo ([re-measurement](docs/evidence/link-precision.md#re-measurement-at-extractors-70)). |
+| Routes and their callers | Routes: Express, FastAPI, Axum, Go `net/http`, chi, gin, echo and gorilla/mux, annotated Spring MVC controllers, Next.js App Router and Pages Router API routes, Angular and Tauri commands. Calls: `fetch`, axios, Angular `HttpClient`, AngularJS `$http` calls of a page that nginx serves ([AngularJS](docs/extract/angularjs-http.md)), hey-api and Orval generated clients, the Supabase JS client, API client classes and `useSWR`, with Next.js `NEXT_PUBLIC_*` path values from committed env files; calls in documentation examples are counted apart from production code ([routes](docs/extract/routes.md), [clients](docs/extract/clients.md), [documentation scope](docs/extract/documentation-scope.md)). Outgoing calls of server code: Go `net/http`, Python `requests`, `httpx`, `aiohttp` and `urllib`, Rust `reqwest`, `ureq` and hyper, and Node.js clients, linked to another service's routes where Compose, environment files, Dockerfiles or Kubernetes manifests prove the service, through nginx, Traefik, Envoy and Ingress gateways, or where you name a folder's service and list its address; public hosts become external systems ([service identity](docs/extract/service-identity.md)). | Route-to-caller links on three open-source repositories (langflow, owncast, seerr): 1,412 links checked one by one against the source code, all correct (the first measurement found 22 false links, 94.6%, since fixed). Not every call gets a link: between 87% and 96% in these projects, counted from their source ([counts and reasons](docs/evidence/link-precision.md#how-many-calls-are-linked)). The recall figures published before v0.4.3 left out calls and were too high ([correction](docs/evidence/link-precision.md#correction-of-the-earlier-recall-figures)). Links of outgoing server calls and between services are not checked yet, apart from 9 service links of one public demo ([link precision](docs/evidence/link-precision.md)). |
 | TypeScript and JavaScript call binding | Calls to functions, classes and object members by name, with static dispatch; a call Graphvein cannot bind stays unresolved ([TypeScript resolution](docs/lang/typescript-resolution.md)). | 0 wrong call edges against the language's own scope analysis on 12 corpora: 11 public open-source repositories and Graphvein's own web UI ([call binding](docs/evidence/call-binding.md)). |
-| Schema | SQL migrations, judged under Postgres rules; models of SQLModel, SQLAlchemy (declarative, Core and Flask-SQLAlchemy), Prisma, Drizzle, Sequelize, TypeORM, Diesel and GORM; Supabase generated types; Alembic migrations are found, not read ([schema](docs/extract/schema.md)). | Where an oracle harness exists, facts are compared with the catalog of a real database, and a fact is marked checked only for a form the oracle compared. MySQL, SQL Server and CockroachDB facts are mapped, not checked ([known gaps](docs/known-gaps.md#schema)). |
+| Schema | SQL migrations, judged under Postgres rules; models of SQLModel, SQLAlchemy (declarative, Core and Flask-SQLAlchemy), Prisma, Drizzle, Sequelize, TypeORM, Diesel and GORM; Supabase generated types; Alembic migrations in the forms audited, without assuming a dialect ([schema](docs/extract/schema.md), [Alembic](docs/extract/schema-alembic.md)). Which functions read or write a table: queries of sqlx, SQLModel, SQLAlchemy, Prisma, Drizzle and the Supabase JS client ([table access](docs/extract/table-access.md)). | Where an oracle harness exists, facts are compared with the catalog of a real database, and a fact is marked checked only for a form the oracle compared. MySQL, SQL Server and CockroachDB facts are mapped, not checked ([known gaps](docs/known-gaps.md#schema)). |
 | Project linking | Calls in one repository linked to routes in another, labelled inferred with the assumption they rest on; a call several members could serve stays ambiguous until a `consumes` declaration settles it ([project](docs/cli/project.md)). | No separate measurement yet ([known gaps](docs/known-gaps.md#project-mode)). |
 | CLI commands and MCP tools | Go: cobra (also command tables), the MCP Go SDK and mcp-go, as facts, with handlers and some details inferred under named assumptions ([Go](docs/contract/claims/entry-go.md)). TypeScript and JavaScript: commander, yargs and the MCP TypeScript SDK, inferred only, each with the assumptions it rests on ([TypeScript](docs/contract/claims/entry-typescript.md)). Python: click, Typer, the MCP Python SDK and FastMCP, inferred only ([Python](docs/contract/claims/entry-python.md)). Rust: clap and rmcp, as facts, with some details inferred ([Rust](docs/contract/claims/entry-rust.md)). Callers are not modelled ([entry points](docs/contract/claims/entry-points.md)). | Each inferred detail names the number of claims on real repositories it was checked against: 266 Python and 66 Rust claims read against their source, all correct; no separate precision measurement yet ([known gaps](docs/known-gaps.md)). |
-| MCP server | Read-only tools for routes, callers, call chains, tables, change impact, search and source over the index ([mcp](docs/cli/mcp.md)). | Benchmark of 21 questions, three agents, three repetitions each: correct runs out of 63 rose from 53 to 62 (Claude Code) and from 56 to 61 (opencode) with the MCP server; Codex was at 59 without it and 59 to 61 with it, within run-to-run variation. Round 3: with new server instructions, default Codex called Graphvein's tools in 26 of 63 runs, against 2 of 63 before ([results](docs/evidence/benchmark/results-2026-11-24.md#round-3)). |
+| MCP server | Read-only tools for routes, callers, call chains, tables, change impact, names, text and source over the index ([mcp](docs/cli/mcp.md)). | Benchmark of 21 questions, three agents, three repetitions each: correct runs out of 63 rose from 53 to 62 (Claude Code) and from 56 to 61 (opencode) with the MCP server; Codex was at 59 without it and 59 to 61 with it, within run-to-run variation. Round 3: with new server instructions, default Codex called Graphvein's tools in 26 of 63 runs, against 2 of 63 before ([results](docs/evidence/benchmark/results-2026-11-24.md#round-3)). |
 
 Calls Graphvein cannot link are not hidden: the API section counts them
 as unmatched, dynamic or behind a wrapper, and selecting a count lists the
-calls behind it.
+calls behind it. A route without a linked caller names the calls that may
+still reach it and the client code that was not read; no answer says that
+nothing calls a route ([uncalled routes](docs/contract/claims/uncalled-routes.md)).
 <!-- /site:status-table -->
 
 ## Install
+
+`graphvein serve` opens the web UI at `http://127.0.0.1:7420/`, on your
+own computer only. `graphvein` with no arguments, or a double-click on
+the binary, opens the web UI where you add a repository. To install with
+Go, see [below](#without-warnings-install-with-go).
 
 Each [release](https://github.com/graphvein/graphvein/releases/latest)
 has one archive per system (Windows, macOS and Linux, each for x86-64 and
@@ -128,7 +137,7 @@ they are not code-signed. Download the archive for your system and
 `sha256sum`; on macOS use `shasum -a 256 -c` in its place):
 
 ```bash
-grep graphvein-v0.4.2-linux-amd64.tar.gz SHA256SUMS | sha256sum -c
+grep graphvein-v0.4.3-linux-amd64.tar.gz SHA256SUMS | sha256sum -c
 ```
 
 **Provenance.** Each archive has a build provenance attestation that ties
@@ -136,10 +145,10 @@ it to the workflow run and the commit it was built from. With the
 [GitHub CLI](https://cli.github.com/):
 
 ```bash
-gh attestation verify graphvein-v0.4.2-linux-amd64.tar.gz --repo graphvein/graphvein
+gh attestation verify graphvein-v0.4.3-linux-amd64.tar.gz --repo graphvein/graphvein
 ```
 
-Unpack it (`tar -xzf graphvein-v0.4.2-linux-amd64.tar.gz`; on Windows,
+Unpack it (`tar -xzf graphvein-v0.4.3-linux-amd64.tar.gz`; on Windows,
 Extract All in File Explorer) and put the folder on your `PATH`, or call
 the binary by its path: `graphvein version` prints the version you
 downloaded.
@@ -178,8 +187,10 @@ xattr -d com.apple.quarantine ./graphvein
 or try to run it once, then open **System Settings → Privacy & Security**
 and choose **Open Anyway** next to the message about `graphvein`.
 
-**Without warnings: install with Go.** A binary you build yourself
-carries no download mark, so neither warning appears:
+### Without warnings: install with Go
+
+A binary you build yourself carries no download mark, so neither warning
+appears:
 
 ```bash
 go install github.com/graphvein/graphvein/cmd/graphvein@latest
@@ -188,7 +199,7 @@ go install github.com/graphvein/graphvein/cmd/graphvein@latest
 It needs Go 1.21 or newer, which downloads the Go toolchain the module
 requires when yours is older. The binary goes to `$(go env GOPATH)/bin`
 and `graphvein version` reports the module version you installed (use
-`@v0.4.2` for a given release). To build from a checkout instead, see the
+`@v0.4.3` for a given release). To build from a checkout instead, see the
 next section.
 
 ## Building and running

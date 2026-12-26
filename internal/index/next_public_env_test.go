@@ -46,6 +46,11 @@ func nextEnvExpected() map[string]struct {
 	}
 	dynamic := func(row string) w { return w{clientPrecisionWant{row: row, method: "GET", status: "dynamic"}, ""} }
 	ambiguous := func(row string) w { return w{clientPrecisionWant{row: row, method: "GET", status: "ambiguous"}, ""} }
+	// assumed is an unresolved base whose variable an environment file gives
+	// a path (row AB-2).
+	assumed := func(row string) w {
+		return w{clientPrecisionWant{row, "GET", "linked", route("GET", "/api/items"), clients.OpenPathBand()}, ""}
+	}
 	return map[string]w{
 		// NE-1: the owncast shape (an exported const alias, a template
 		// joined without a slash), GET and POST.
@@ -75,14 +80,14 @@ func nextEnvExpected() map[string]struct {
 		// repository module, or exports a function whose local call
 		// builds it, refuses the app (NE-R1); a phase function of the
 		// read config forms does not (NE-1).
-		"cfgrequire/pages/index.jsx:3": ambiguous("NE-R1"),
-		"cfgspread/pages/index.jsx:3":  ambiguous("NE-R1"),
-		"cfgfunc/pages/index.jsx:3":    ambiguous("NE-R1"),
+		"cfgrequire/pages/index.jsx:3": assumed("NE-R1"),
+		"cfgspread/pages/index.jsx:3":  assumed("NE-R1"),
+		"cfgfunc/pages/index.jsx:3":    assumed("NE-R1"),
 		"cfgphase/pages/index.jsx:3":   linked("NE-1", "GET", "/api/items", "NEXT_PUBLIC_BASE"),
 		// cuc-A2: an env file that is no regular file refuses the app
 		// (NE-R2); cuc-B1: an ignored .env.production is read from the
 		// working tree as a local file (NE-3, NE-V2).
-		"envlink/pages/index.jsx:3":        ambiguous("NE-R2"),
+		"envlink/pages/index.jsx:3":        assumed("NE-R2"),
 		"envuncommitted/pages/index.jsx:3": linked("NE-3", "GET", "/other/items", "NEXT_PUBLIC_BASE"),
 	}
 }

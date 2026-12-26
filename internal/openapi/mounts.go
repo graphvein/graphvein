@@ -2,6 +2,7 @@ package openapi
 
 import (
 	"encoding/json"
+	"slices"
 	"sort"
 	"strings"
 
@@ -26,9 +27,9 @@ const (
 
 // mountInfo is one stored unresolved mount of a route.
 type mountInfo struct {
-	key, registration, reason, hop, file, shadowing, covers string
-	line                                                    int
-	paths                                                   []pathEntry
+	key, registration, reason, hop, setting, replaces, known, file, shadowing, covers string
+	line                                                                              int
+	paths                                                                             []pathEntry
 }
 
 // readMounts reads the route attribute unresolved_mounts.
@@ -40,6 +41,9 @@ func readMounts(v any) []mountInfo {
 		mi.registration, _ = m["registration"].(string)
 		mi.reason, _ = m["reason"].(string)
 		mi.hop, _ = m["hop"].(string)
+		mi.setting, _ = m["setting"].(string)
+		mi.replaces, _ = m["replaces"].(string)
+		mi.known, _ = m["known_part"].(string)
 		mi.file, _ = m["file"].(string)
 		mi.shadowing, _ = m["shadowing"].(string)
 		mi.covers, _ = m["value_covers"].(string)
@@ -75,12 +79,15 @@ func (g *generator) collectMounts(list []*routeInfo) {
 			keysByHash[m.registration][m.key] = true
 			mt := byKey[m.key]
 			if mt == nil {
-				mt = &Mount{Key: m.key, Hop: m.hop, File: m.file, Line: m.line, Reason: m.reason, Registration: m.registration, ShadowingNotChecked: m.shadowing == "not_checked", Examples: []MountExample{}, Covers: m.covers, Above: []string{}, Framework: r.framework}
+				mt = &Mount{Key: m.key, Hop: m.hop, Setting: m.setting, File: m.file, Line: m.line, Reason: m.reason, Registration: m.registration, ShadowingNotChecked: m.shadowing == "not_checked", Examples: []MountExample{}, Covers: m.covers, Above: []string{}, Framework: r.framework}
 				byKey[m.key] = mt
 				examples[m.key] = map[MountExample]bool{}
 				above[m.key] = map[string]bool{}
 			}
 			mt.Routes++
+			if old := (MountReplaced{m.replaces, m.known}); old.Key != "" && !slices.Contains(mt.Replaces, old) {
+				mt.Replaces = append(mt.Replaces, old)
+			}
 			for _, e := range m.paths {
 				if !e.test && e.template != nil {
 					examples[m.key][MountExample{Method: r.method, Above: strings.TrimSuffix(e.above, "/"), Path: withSlash(*e.template, e.trailingSlash)}] = true
@@ -119,6 +126,10 @@ func (g *generator) collectMounts(list []*routeInfo) {
 			mt.Above = append(mt.Above, a)
 		}
 		sort.Strings(mt.Above)
+		sort.Slice(mt.Replaces, func(i, j int) bool {
+			a, b := mt.Replaces[i], mt.Replaces[j]
+			return a.Key < b.Key || a.Key == b.Key && a.KnownPart < b.KnownPart
+		})
 		g.doc.Mounts = append(g.doc.Mounts, *mt)
 	}
 	sort.Slice(g.doc.Mounts, func(i, j int) bool { return g.doc.Mounts[i].Key < g.doc.Mounts[j].Key })
@@ -158,9 +169,7 @@ func (g *generator) mountCandidates(r *routeInfo) []candidate {
 			}
 			seen[key] = true
 			as := append(r.routeAssumptions(), Assumption{ID: SetByYou, From: "graphvein.yaml explorer.path_values", Key: m.key, Value: v.Value, Text: mountAssumption(m, e.above)})
-			for _, id := range e.assumptions {
-				as = append(as, Assumption{ID: id, From: "path_entry"})
-			}
+			as = append(as, e.stated()...)
 			out = append(out, candidate{route: r, key: key, template: template, resolution: SetByYou, conditional: e.conditional, assumptions: as,
 				userKey: m.key, optional: e.optional, mount: true, shadowing: m.shadowing})
 		}

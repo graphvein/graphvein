@@ -51,6 +51,12 @@
     "depth_limit": 4
   },
   "header": {
+    "gaps": [
+      {
+        "cause": "other",
+        "text": "Dependencies may read more headers"
+      }
+    ],
     "items": [
       {
         "access": "read_by_dependency",
@@ -73,7 +79,6 @@
         "schema": null
       }
     ],
-    "reason": "dependencies may read more headers",
     "state": "partial"
   },
   "models": [
@@ -154,11 +159,22 @@
     "state": "complete"
   },
   "query": {
+    "gaps": [
+      {
+        "cause": "other",
+        "text": "Depth cap reached (4)"
+      }
+    ],
     "items": [],
-    "reason": "depth cap reached (4)",
     "state": "partial"
   },
   "responses": {
+    "gaps": [
+      {
+        "cause": "other",
+        "text": "Error statuses not read"
+      }
+    ],
     "items": [
       {
         "content_type": "application/json",
@@ -190,7 +206,6 @@
         "status": "404"
       }
     ],
-    "reason": "error statuses not read",
     "state": "partial"
   },
   "security": {
@@ -242,5 +257,5 @@
       "type": "http"
     }
   ],
-  "version": 1
+  "version": 2
 }

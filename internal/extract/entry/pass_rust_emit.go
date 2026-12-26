@@ -2,6 +2,7 @@ package entry
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
@@ -152,7 +153,8 @@ func (p *rsPass) levelWords(c *rsCmd, noHelp rsFlag) (dup bool, decided bool) {
 			seen[w] = append(seen[w], ch)
 		}
 	}
-	for w, cmds := range seen {
+	for _, w := range slices.Sorted(maps.Keys(seen)) {
+		cmds := seen[w]
 		if len(cmds) < 2 {
 			continue
 		}
@@ -273,6 +275,9 @@ func (p *rsPass) emitCmd(ctx rsEmitCtx, c *rsCmd, parentID string, exist rsSet, 
 	id = p.b.Command(cmd)
 	if id == "" {
 		return
+	}
+	for _, t := range c.types {
+		p.b.Hold(t.f.path, t.f.e.Items[t.i].Span.Contract())
 	}
 	if parentID != "" {
 		p.b.Subcommand(parentID, id, c.file.path, c.span.Contract())

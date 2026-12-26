@@ -7,6 +7,9 @@
 
 import { BaseEdge, EdgeLabelRenderer, type Edge, type EdgeProps } from "@xyflow/react";
 
+import { UserPen } from "lucide-react";
+
+import { DECLARED_DASH, DECLARED_WORDS } from "@/components/DeclaredLink";
 import { formatCount } from "@/lib/count";
 import { useLabelStyle } from "@/hooks/useLabels";
 import type { LabelStyle } from "@/lib/labelChoice";
@@ -15,10 +18,12 @@ import { cn } from "@/lib/utils";
 import { roundedPath } from "@/sections/api/flow/FlowEdge";
 import { useMapActions } from "@/sections/architecture/context";
 import { FAMILY_STROKE, FAMILY_TEXT, Glyph } from "@/sections/architecture/Glyph";
-import type { Box } from "@/sections/architecture/layout";
-import type { MapEdge } from "@/sections/architecture/model";
+import type { MapText } from "@/sections/architecture/large";
+import { chipText, type Box } from "@/sections/architecture/layout";
+import { declaredLine, type MapEdge } from "@/sections/architecture/model";
+import { useDetail } from "@/sections/architecture/useDetail";
 
-export type LineEdge = Edge<{ edge: MapEdge; points: { x: number; y: number }[]; chip: Box | null }, "line">;
+export type LineEdge = Edge<{ edge: MapEdge; points: { x: number; y: number }[]; chip: Box | null; text: MapText | null }, "line">;
 
 function arrow(tip: { x: number; y: number }, prev: { x: number; y: number }, color: string, size = 7) {
   const len = Math.hypot(tip.x - prev.x, tip.y - prev.y) || 1;
@@ -211,11 +216,56 @@ function BandLine({ id, data }: EdgeProps<LineEdge>) {
   );
 }
 
+/** SmallChip is a line's chip on a large map at rest: the protocols and
+ * the count. The cells come back under it while the line is selected, so
+ * nothing moves; zooming in and the inspector show them too. */
+function SmallChip({ edge, text, family, selected }: { edge: MapEdge; text: MapText; family: string | null; selected: boolean }) {
+  const style = useLabelStyle();
+  const tone = family === null ? undefined : FAMILY_TEXT[family]?.split(" ").find((c) => c.startsWith("text-"));
+  return (
+    <>
+      <span className={cn("font-medium", tone)} style={{ fontSize: text.small }} data-map-text="chip">
+        {chipText(edge, (f) => label(style, "linkFamily", { family: f, row: "" }).text)}
+      </span>
+      {selected && (
+        <span className="absolute top-full left-1/2 mt-1 rounded border bg-card p-1" style={{ transform: `translateX(-50%) scale(${String(text.small / 12)})`, transformOrigin: "50% 0" }}>
+          <Glyph cells={edge.cells} family={family} />
+        </span>
+      )}
+    </>
+  );
+}
+
+/** FullChip names the families, the count and the three cells. */
+function FullChip({ edge, family }: { edge: MapEdge; family: string | null }) {
+  const style = useLabelStyle();
+  return (
+    <>
+      {edge.families.map((f) => {
+        const l = label(style, "linkFamily", { family: f, row: edge.links.find((x) => x.family === f)?.row ?? "" });
+        return (
+          <span key={f} className={cn("rounded-[4px] px-1 py-[3px] text-[11px] font-semibold", FAMILY_TEXT[f] ?? "bg-muted")} title={l.title}>
+            {l.text}
+          </span>
+        );
+      })}
+      <span className="tabular-nums">
+        {edge.both ? "⇄ " : ""}
+        {formatCount(edge.count)}
+      </span>
+      <Glyph cells={edge.cells} family={family} />
+      {declaredLine(edge) !== "none" && <UserPen aria-hidden="true" className="size-3.5 flex-none text-dynamic" />}
+    </>
+  );
+}
+
 function BundleLine({ id, data }: EdgeProps<LineEdge>) {
   const a = useMapActions();
   const style = useLabelStyle();
+  const detail = useDetail(data?.text ?? null);
   if (data === undefined) return null;
-  const { edge, chip } = data;
+  const { edge, chip, text } = data;
+  const small = text !== null && detail !== "full";
   const pts = data.points.map((p) => ({ ...p }));
   const dim = a.focus !== null && !a.focus.edges.has(id);
   const selected = a.selectedEdge === id;
@@ -239,25 +289,27 @@ function BundleLine({ id, data }: EdgeProps<LineEdge>) {
     }
   }
   const path = roundedPath(pts);
+  const declared = declaredLine(edge);
   const familyLabels = edge.families.map((f) => label(style, "linkFamily", { family: f, row: edge.links.find((l) => l.family === f)?.row ?? "" }));
-  const name = `${familyLabels.map((l) => l.text).join(" + ")} ${formatCount(edge.count)}${edge.both ? " both ways" : ""}`;
+  const name = `${familyLabels.map((l) => l.text).join(" + ")} ${formatCount(edge.count)}${edge.both ? " both ways" : ""}${declared !== "none" ? `, ${declared === "some" ? "some " : ""}${DECLARED_WORDS}` : ""}`;
   return (
     <>
       {selected && <path d={path} fill="none" stroke="hsl(var(--brand) / .35)" strokeWidth={8} strokeLinecap="round" />}
       <g opacity={dim ? 0.2 : 1} data-arch-line={id} data-dim={dim ? "true" : undefined} data-type={edge.type}>
-        <BaseEdge id={id} path={path} interactionWidth={14} style={{ stroke: color, strokeWidth: 2.2 }} />
+        <BaseEdge id={id} path={path} interactionWidth={14} style={{ stroke: color, strokeWidth: 2.2, strokeDasharray: declared === "all" ? DECLARED_DASH : undefined }} />
         {heads}
       </g>
-      {chip !== null && (
+      {chip !== null && (detail !== "names" || selected) && (
         <EdgeLabelRenderer>
           <button
             type="button"
             className={cn(
               "nodrag nopan absolute top-0 left-0 flex items-center gap-1.5 rounded-full border bg-card px-1.5 text-xs leading-none font-medium whitespace-nowrap shadow-[0_1px_2px_hsl(240_10%_4%/.06)] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              text !== null && "justify-center",
               selected && "border-brand ring-2 ring-brand/40",
               dim && "opacity-35",
             )}
-            style={{ transform: `translate(${String(chip.x)}px, ${String(chip.y)}px)`, height: chip.height, minWidth: chip.width, pointerEvents: "all" }}
+            style={{ transform: `translate(${String(chip.x)}px, ${String(chip.y)}px)`, height: chip.height, minWidth: chip.width, pointerEvents: "all", ...(small && selected ? { zIndex: CHAIN_CHIP_Z } : {}) }}
             aria-pressed={selected}
             aria-label={`Line: ${name}`}
             title={`${name}. Select this line: its cells, sources and evidence`}
@@ -267,16 +319,7 @@ function BundleLine({ id, data }: EdgeProps<LineEdge>) {
               a.selectEdge(id);
             }}
           >
-            {edge.families.map((f, i) => (
-              <span key={f} className={cn("rounded-[4px] px-1 py-[3px] text-[11px] font-semibold", FAMILY_TEXT[f] ?? "bg-muted")} title={familyLabels[i]?.title}>
-                {familyLabels[i]?.text}
-              </span>
-            ))}
-            <span className="tabular-nums">
-              {edge.both ? "⇄ " : ""}
-              {formatCount(edge.count)}
-            </span>
-            <Glyph cells={edge.cells} family={family} />
+            {small ? <SmallChip edge={edge} text={text} family={family} selected={selected} /> : <FullChip edge={edge} family={family} />}
           </button>
         </EdgeLabelRenderer>
       )}

@@ -39,8 +39,20 @@ func dropProjectTables(t *testing.T, db *sql.DB) {
 // rebuild schema version 5 or older.
 func dropRunSettings(t *testing.T, db *sql.DB) {
 	t.Helper()
+	dropMaskedColumns(t, db)
 	if _, err := db.ExecContext(context.Background(), "ALTER TABLE index_runs DROP COLUMN settings"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// dropMaskedColumns removes the columns of migration 0007, so a test can
+// rebuild schema version 6 or older.
+func dropMaskedColumns(t *testing.T, db *sql.DB) {
+	t.Helper()
+	for _, table := range []string{"index_runs", "fact_cache"} {
+		if _, err := db.ExecContext(context.Background(), "ALTER TABLE "+table+" DROP COLUMN credentials_masked"); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
 

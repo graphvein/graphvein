@@ -1,6 +1,10 @@
 package facts
 
-import "github.com/graphvein/graphvein/internal/contract"
+import (
+	"sort"
+
+	"github.com/graphvein/graphvein/internal/contract"
+)
 
 // RouteExpr is detached syntax for conservative route and client resolution.
 //
@@ -241,6 +245,11 @@ type RouteBinding struct {
 	// Express router factory, row EF-1 of docs/extract/routes.md).
 	Generator      bool `json:",omitempty"`
 	Module, Export string
+	// FromCall and FromKey say that the name is the property FromKey of
+	// what the call at offset FromCall returns (`const { list } =
+	// createHandlers(deps)`); the route shapes read them (row SH-E48).
+	FromCall int    `json:",omitempty"`
+	FromKey  string `json:",omitempty"`
 	// MemberWritten marks an import binding (Module set) of the URL
 	// scopes whose member this module writes, assigns through
 	// Object.assign and the like, updates or deletes (row CP-8 of
@@ -257,13 +266,46 @@ type RouteBinding struct {
 	// each path unknown. A namespace import's paths start with the
 	// export's name.
 	ImportAliased []MemberPath `json:",omitempty"`
-	Evaluation    *URLBinding  `json:",omitempty"`
+	// EscapedBeyondCall marks an import binding of the URL scopes with a
+	// MemberEscaped reference other than a member call `O.m(…)`: passed to
+	// a call, stored or aliased (row WO-R2 of docs/extract/clients.md,
+	// "Wrapper objects, URL builders and document bases (T125)"). A member
+	// call alone cannot replace a property of `O`, so a wrapper object
+	// stays readable through it; MemberEscaped itself is unchanged.
+	EscapedBeyondCall bool `json:",omitempty"`
+	// MemberCalls lists, sorted, the property names this module calls as
+	// `O.m(…)` on an import binding (an empty name for a computed member):
+	// row UB-2 of docs/extract/clients.md ("Wrapper objects, URL builders
+	// and document bases (T125)") reads such calls of the exporting
+	// object's own arrow members as no escape.
+	MemberCalls []string `json:",omitempty"`
+	// PlainObject marks the binding of an anonymous `export default`
+	// object literal whose members are only `key: value` pairs with an
+	// identifier or string key and shorthand properties, each key once: no
+	// spread, method, accessor or computed key (row WO-1).
+	PlainObject bool        `json:",omitempty"`
+	Evaluation  *URLBinding `json:",omitempty"`
 	// Pattern is the property a `const` object pattern of one declarator
 	// binds this name to (row DO-1 of docs/extract/clients.md,
 	// "Destructured options wrappers (T125 DO)"): `const { method = 'GET' }
 	// = options || {}`. Evaluation stays nil, so every other reader keeps
 	// treating the name as an opaque pattern binding (row CP-7).
 	Pattern *PatternProperty `json:",omitempty"`
+	// Entry is what a `const` object pattern with a renamed name or a rest
+	// binds this name to, where Pattern is nil. Only the handed path rows
+	// (HP-1) read it.
+	Entry *PatternEntry `json:",omitempty"`
+}
+
+// PatternEntry is a name of `const { a: b = 1, ...rest } = Source`: the
+// property Key or its Default, or with Rest set every entry of Source but
+// those of the keys Taken.
+type PatternEntry struct {
+	Source  RouteExpr
+	Key     string     `json:",omitempty"`
+	Default *RouteExpr `json:",omitempty"`
+	Rest    bool       `json:",omitempty"`
+	Taken   []string   `json:",omitempty"`
 }
 
 // PatternProperty is a name bound by a shorthand element of a `const`
@@ -372,6 +414,21 @@ type URLBinding struct {
 	// loops and nested functions. Writes lists them in source order.
 	Incremental bool       `json:",omitempty"`
 	Writes      []URLWrite `json:",omitempty"`
+	// DocumentBase marks a module-level `let` whose every write is one of
+	// the closed document base forms of row BU-1 (docs/extract/clients.md,
+	// "Wrapper objects, URL builders and document bases (T125)"): the
+	// initializer `''`, an assignment of the `<base href>` attribute with
+	// the `'/'` fallback, and a guarded trailing-slash removal.
+	// DocumentBaseEnd is the end offset of the last write.
+	DocumentBase    bool `json:",omitempty"`
+	DocumentBaseEnd int  `json:",omitempty"`
+	// Builders holds, for a `const` bound to a plain object literal (only
+	// `key: value` pairs with an identifier or string key and shorthand
+	// properties, each key once), the helper of every member whose value
+	// is an arrow function, by key (row UB-2 of docs/extract/clients.md).
+	// An arrow function has no `this` of its own, so calling it as
+	// `O.k(…)` cannot write `O`.
+	Builders map[string]*URLHelper `json:",omitempty"`
 	// Unwritten marks a `let` binding with one identifier declarator and
 	// an initializer, declared as a statement of a block, with no write
 	// site of its name anywhere in that block but its declarator (row
@@ -456,15 +513,49 @@ type URLQueryCall struct {
 
 // URLHelper is bounded executable syntax, not a resolved cross-file result.
 type URLHelper struct {
-	Identity   string
+	Identity string
+	// Owner is the identity of the variable node whose object literal
+	// holds the helper (row UB-2); Identity is then the helper's own key,
+	// which no node carries.
+	Owner      string `json:",omitempty"`
 	Scope      int
 	Eligible   bool
 	BoundConst bool
 	Parameters []ClientParameter
-	Body       []URLStatement
+	// Rest names a last parameter `...rest` that no statement writes (row
+	// SJ-1); Parameters does not list it.
+	Rest string `json:",omitempty"`
+	Body []URLStatement
 	// Query is the row QM-2 proof (nil when the helper is no query-suffix
 	// helper).
 	Query *URLQueryHelper `json:",omitempty"`
+	// Destructuring is the row UB-3 reading of a helper whose parameters
+	// are plain names and simple object patterns (docs/extract/clients.md,
+	// "Wrapper objects, URL builders and document bases (T125)"); nil
+	// otherwise. Such a helper is not Eligible: only row UB-3 reads it.
+	Destructuring *URLDestructuring `json:",omitempty"`
+}
+
+// URLDestructuring holds a helper's positional parameters, each a plain
+// name or an object pattern, and its body (row UB-3). No name is written
+// in the body.
+type URLDestructuring struct {
+	Parameters []URLPatternParameter
+	Body       []URLStatement
+}
+
+// URLPatternParameter is one positional parameter: a plain Name, or the
+// Properties of an object pattern `{key, key = literal, key: name}`.
+type URLPatternParameter struct {
+	Name       string               `json:",omitempty"`
+	Properties []URLPatternProperty `json:",omitempty"`
+}
+
+// URLPatternProperty binds Name to the argument's property Key, or to
+// Default (a literal) when the property is undefined.
+type URLPatternProperty struct {
+	Key, Name string
+	Default   RouteExpr
 }
 
 // URLStatement preserves only the statement forms admitted by URL evaluation.
@@ -493,8 +584,25 @@ type RouteCall struct {
 	Hash    string
 }
 
+// GivenName is a name, or a member of one, given to something that may
+// use it: an argument of a constructor (Kind "new"), an element of a list
+// ("list"), the value of a member assignment ("member"), or a property of
+// an object literal in one of these or bound to a variable ("object").
+type GivenName struct {
+	Kind string
+	// To names what receives it: the constructor, the member, the variable.
+	To    string
+	Value RouteExpr
+	Scope int
+	Span  contract.Span
+}
+
 // RouteFacts is internal extraction metadata invalidated by the extractor version.
 type RouteFacts struct {
+	// GivenAway are the names bound to an import or a call that the file
+	// gives away in another form than a direct argument of a call: the
+	// Express rows look for an app or router among them (DA-E1).
+	GivenAway       []GivenName   `json:",omitempty"`
 	Angular         *AngularFacts `json:",omitempty"`
 	Scopes          []RouteScope
 	Exports         map[string]string
@@ -517,6 +625,12 @@ type RouteFacts struct {
 	// window, self or global. Any of them leaves the name an ordinary
 	// unknown identifier.
 	GlobalDefinitions []string `json:",omitempty"`
+	// EmptyNames are the names some declaration of the file may bind to an
+	// empty value by its own text: a parameter or pattern element with a
+	// default other than a non-empty literal, and a variable declared
+	// without a value or with an empty one (row UB-3 of
+	// docs/extract/clients.md). Names are read without scopes.
+	EmptyNames []string `json:",omitempty"`
 	// GlobalShadows names the globals the fetch init rows read by name
 	// (FormData, URLSearchParams, Blob, File, Headers, Request, JSON,
 	// String) that the file may give another value without a binding of
@@ -535,6 +649,26 @@ type RouteFacts struct {
 	// inserts the import into every module it transforms, so such a name is
 	// the module's export, not an unbound global.
 	AutoImports []AutoImport `json:",omitempty"`
+	// Classes are the file's class declarations with their fields, for the
+	// field rows of docs/extract/clients.md (CF-1 to CF-U).
+	Classes []URLClass `json:",omitempty"`
+	// Rebound are the ranges in which `this` is not the instance of the
+	// class around them: a function with a `this` of its own, a static
+	// member, a method of an object literal, a nested class (whose body then
+	// has its own instance).
+	Rebound [][2]int `json:",omitempty"`
+	// News are the places the file constructs a class of the repository,
+	// for the constructor arguments of client classes (row KC-2 of
+	// docs/extract/clients.md).
+	News []NewSite `json:",omitempty"`
+	// Elements are the JSX elements of components with the attributes that
+	// may hold a request's address, for the handed path rows of
+	// docs/extract/clients.md (HP-3): Expression has the component as
+	// Object and the attributes as the entries of one object in Args.
+	Elements []ClientCall `json:",omitempty"`
+	// PageKeys are the key functions of useSWRInfinite calls that give one
+	// address for every page (row HP-5).
+	PageKeys []PageKey `json:",omitempty"`
 	// CommonJS is what the file exports through `module.exports` and
 	// `exports` (T036): a `require` of the file reads it as an ESM import
 	// reads Exports. Nil when the file writes neither.
@@ -556,14 +690,23 @@ func (r *RouteFacts) SetSource(text string, at int) {
 }
 
 // CommonJSExports is the value a `require` of a file returns, when the file
-// writes it at its top level only (T036, rows CJ-E1..CJ-E4 of
+// writes it at its top level only (T036, rows CJ-E1..CJ-E5 of
 // docs/extract/routes.md): Module is `module.exports = E`, Members the
 // `exports.n = E` and `module.exports.n = E` writes. Unread marks any other
 // write of the exports object; a reader then claims nothing about the file.
+// Mixed marks row CJ-E5: `module.exports = E` (not an object literal)
+// followed by `module.exports.n = E` writes only, so Module is the value
+// and Members are properties written onto it; a reader that cannot rule
+// out a member replacing a property it reads claims nothing.
 type CommonJSExports struct {
 	Module  *RouteExpr           `json:",omitempty"`
 	Members map[string]RouteExpr `json:",omitempty"`
 	Unread  bool                 `json:",omitempty"`
+	Mixed   bool                 `json:",omitempty"`
+	// Settled are the members of an object literal module value with a
+	// spread that are written after its last spread: no spread replaces
+	// them.
+	Settled []string `json:",omitempty"`
 }
 
 // AutoImport is one global binding of a generated auto-import declaration
@@ -571,6 +714,60 @@ type CommonJSExports struct {
 // written, relative to the declaration file).
 type AutoImport struct {
 	Name, Module string
+}
+
+// URLClass is one class declaration as the client URL evaluator reads
+// `this.K` in it: Start and End are byte offsets of the class body, Extends
+// the superclass expression (Kind empty without one), Fields its instance
+// fields and Others the names of its methods, accessors, static members and
+// constructor parameter properties. Assigned marks a class that hands `this` to
+// Object.assign, Object.defineProperty, Object.defineProperties or
+// Reflect.set, which may write any field.
+type URLClass struct {
+	Name       string
+	Extends    RouteExpr
+	Start, End int
+	Fields     []URLField `json:",omitempty"`
+	Others     []string   `json:",omitempty"`
+	Assigned   bool       `json:",omitempty"`
+	// Expression marks a class expression, which is read only as a class
+	// below another; Constructor is the range of the constructor.
+	Expression  bool   `json:",omitempty"`
+	Constructor [2]int `json:",omitzero"`
+	// Methods are the names of the instance methods with one plain
+	// declaration and a body, for the client class rows (KC-1 to KC-U of
+	// docs/extract/clients.md).
+	Methods []string `json:",omitempty"`
+	// Passed marks a class the file uses other than by `new`, `extends`,
+	// `instanceof`, a member read or an export, such as an argument: code
+	// that is not read may construct it.
+	Passed bool `json:",omitempty"`
+}
+
+// NewSite is one `new X(…)` whose X is a name or a member: Scope is its route
+// scope, URLScope the scope its arguments are read in.
+type NewSite struct {
+	Expression RouteExpr
+	Scope      int `json:",omitempty"`
+	URLScope   int `json:",omitempty"`
+}
+
+// URLField is one instance field. Value is its initializer, or the value of
+// the one statement `this.K = V` that is directly in the constructor's body
+// when the field has no initializer (Kind empty when neither is there),
+// read in URL scope Scope; Start and End are the byte offsets of that text.
+// Access is "readonly", "private", "protected" or "" (public). Writes counts
+// the other writes of a member K in the class, of any object.
+type URLField struct {
+	Name       string
+	Value      RouteExpr
+	Scope      int    `json:",omitempty"`
+	Start, End int    `json:",omitempty"`
+	Access     string `json:",omitempty"`
+	Writes     int    `json:",omitempty"`
+	// Constructor marks a value taken from the constructor: a statement
+	// `this.K = V`, or a parameter property, whose Value is the parameter.
+	Constructor bool `json:",omitempty"`
 }
 
 // ClientCall retains call-site syntax for recognition after all files resolve.
@@ -604,6 +801,28 @@ type ClientParameter struct {
 	// on RouteFacts.Parameters and on URLHelper.Parameters, whose query
 	// helper proof (row QM-2) refuses a written path parameter.
 	Written bool `json:",omitempty"`
+	// Pattern is the object pattern a parameter is written as, whose Name
+	// is then empty: nil for any other pattern (rows HP-1 and HP-3).
+	Pattern *ParameterPattern `json:",omitempty"`
+}
+
+// ParameterPattern is a parameter `{ path, method = 'GET', ...rest }`: the
+// name each property is bound to, the name of the rest, and the value of an
+// argument that is not given. Written marks a pattern with a name the
+// function writes.
+type ParameterPattern struct {
+	Properties []URLPatternProperty `json:",omitempty"`
+	Rest       string               `json:",omitempty"`
+	Default    RouteExpr
+	Written    bool `json:",omitempty"`
+}
+
+// PageKey is the key function of a useSWRInfinite call: Offset is where the
+// function starts, Key the address it returns and URLScope the scope it is
+// read in.
+type PageKey struct {
+	Offset, URLScope int
+	Key              RouteExpr
 }
 
 // MemberPath is a path of member keys below a binding's object value
@@ -615,4 +834,23 @@ type MemberPath []MemberKey
 type MemberKey struct {
 	Name string `json:",omitempty"`
 	Any  bool   `json:",omitempty"`
+}
+
+// Helpers returns the binding's helper and the helpers of its object
+// members (row UB-2), in key order, for passes that treat every helper
+// alike (cache compaction, parameter writes).
+func (v *URLBinding) Helpers() []*URLHelper {
+	var out []*URLHelper
+	if v.Helper != nil {
+		out = append(out, v.Helper)
+	}
+	keys := make([]string, 0, len(v.Builders))
+	for k := range v.Builders {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		out = append(out, v.Builders[k])
+	}
+	return out
 }

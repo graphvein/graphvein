@@ -75,3 +75,5 @@ No file uses an ignored name, so no inert names are needed.
 | `malformed/m.go` | D | `..`, `.`, `//`, trailing slash and an external `fmt/../os`: no edge, `malformed_import_path` (A2) |
 | `bind/`, `binduse/u.go` | GS-I1 | `bind/a_gen.go` (`//go:build ignore`, `package main`, its own `F`) sorts before `bind/lib.go`: `bind.F()` and `l.F()` bind to `bind/lib.go#F`, never the generator (B3; `TestGoPackageCallBindings`) |
 | `blockmod/` | GS-M1, GS-I4 | a nested go.mod in the block form `module (`: a module boundary that resolves nothing, so both imports are external (C4) |
+| `calls/scopes.go`, `calls/dep/` | GS-C1, GS-C2, GS-C3 | which declaration of a name is in scope at a call: hidden parameters, type parameters, local types, results and imports claim nothing; `Stated`, `Before`, `After`, `InnerAfter`, `Import` and `Plain` keep their calls |
+| `calls/builds/`, `calls/variants/` | GS-C1, GS-C2, GS-C3 | declarations only Windows has: a call elsewhere claims nothing where a variable, a type, a predeclared function or a promoted method has the name; callers built on Windows only, and `tagged.go`, where nothing else can be meant, keep theirs |

@@ -4,7 +4,7 @@
 
 import type { Caller, EdgeRef, EndpointDetail, PresentedNode } from "@/api/endpoints";
 import type { ProjectLink } from "@/api/project";
-import { NO_PATH_WORDS, PATH_NOT_KNOWN, isFullPathEntry, prefixUnknownPaths, servedPath, shadowedPaths } from "@/lib/routePath";
+import { NO_PATH_WORDS, PATH_NOT_KNOWN, chosenPath, shadowedPaths } from "@/lib/routePath";
 import { confidenceNumber, storedEdge } from "@/lib/labels";
 import { callerName, callExpression } from "@/sections/api/parts";
 import type { WrongFact } from "@/shell/report";
@@ -20,7 +20,7 @@ function edgeText(e: EdgeRef): string {
 }
 
 /** endpointText is the endpoint as the header shows it: method and the
- * first served path; else its unknown-prefix path ("…/api/x", with "…"
+ * path the views show for the route (chosenPath); its unknown-prefix path ("…/api/x", with "…"
  * for the prefix the code does not fix); else the stored pattern, marked
  * "(path not known)" so it is never read as the path, shadowed when the
  * stored attributes prove it, or "(path withheld)" when the server marks
@@ -29,12 +29,8 @@ function edgeText(e: EdgeRef): string {
 export function endpointText(d: EndpointDetail): string {
   const a = d.endpoint.attributes;
   const method = typeof a.method === "string" ? `${a.method} ` : "";
-  const paths = Array.isArray(a.paths) ? a.paths.filter((p): p is Record<string, unknown> => typeof p === "object" && p !== null && isFullPathEntry(p)) : [];
-  const first = paths[0];
-  const served = first !== undefined ? servedPath(first) : null;
-  if (served !== null) return `${method}${served}`.trim();
-  const prefixed = prefixUnknownPaths(a)[0];
-  if (prefixed !== undefined) return `${method}${prefixed.path} (prefix unknown)`.trim();
+  const shown = chosenPath(a, d.scope);
+  if (shown !== null) return `${method}${shown.path}${shown.kind === "prefix" ? " (prefix unknown)" : ""}`.trim();
   const pattern = typeof a.pattern === "string" ? a.pattern : d.endpoint.name;
   if (shadowedPaths(a).length > 0) return `${method}${pattern} (pattern as written, shadowed)`.trim();
   if (d.path_withheld) return `${method}${pattern} (${NO_PATH_WORDS.withheld})`.trim();

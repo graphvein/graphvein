@@ -19,6 +19,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/openapi"
+	"github.com/graphvein/graphvein/internal/routeservice"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -39,7 +40,10 @@ const (
 	maxExplorerEditOps  = 64
 )
 
-// openapiHandler answers GET /api/v0/openapi?format=json|yaml.
+// openapiHandler answers GET /api/v0/openapi?format=json|yaml, for the
+// repository, for one service of it (service=), or with bundle=zip for an
+// archive of one document per service, or bundle=json for the same
+// documents in one answer, from one read (rows OG-50, OG-53..OG-56).
 type openapiHandler struct{ opt Options }
 
 func (h openapiHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -48,10 +52,35 @@ func (h openapiHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err == nil && format != "" && format != openapi.FormatJSON && format != openapi.FormatYAML {
 		err = badRequest("format must be json or yaml")
 	}
-	var data []byte
+	service, named, perr := serviceParam(r.URL.Query())
 	if err == nil {
+		err = perr
+	}
+	bundle, zipped, perr := param(r.URL.Query(), "bundle")
+	if err == nil {
+		err = perr
+	}
+	if err == nil && zipped && bundle != "zip" && bundle != "json" {
+		err = badRequest("bundle must be zip or json")
+	}
+	if err == nil && bundle == "json" && format == openapi.FormatYAML {
+		err = badRequest("bundle=json answers JSON; leave out format")
+	}
+	var data []byte
+	switch {
+	case err != nil:
+	case bundle == "json":
+		data, err = allDocuments(ctx, h.opt, service)
+	case zipped:
+		data, err = bundleDocuments(ctx, h.opt, service, format)
+	default:
 		var doc *openapi.Document
-		if doc, err = generateDocument(ctx, h.opt); err == nil {
+		if named {
+			doc, err = serviceDocument(ctx, h.opt, service)
+		} else {
+			doc, err = generateDocument(ctx, h.opt)
+		}
+		if err == nil {
 			data, err = openapi.Encode(doc, format)
 		}
 	}
@@ -65,6 +94,10 @@ func (h openapiHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		contentType := "application/json; charset=utf-8"
 		if format == openapi.FormatYAML {
 			contentType = "application/yaml; charset=utf-8"
+		}
+		if bundle == "zip" {
+			contentType = "application/zip"
+			w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": openapi.SafeFileName(h.opt.Repository) + "-openapi.zip"}))
 		}
 		w.Header().Set("Content-Type", contentType)
 		w.Header().Set("Cache-Control", "no-store")
@@ -84,18 +117,139 @@ func (h openapiHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // builds the document. The read is repeated once when an index run
 // commits in between, as every API read is (apiHandler.consistent).
 func generateDocument(ctx context.Context, opt Options) (*openapi.Document, error) {
+	var doc *openapi.Document
+	err := readDocumentInput(ctx, opt, false, func(in openapi.Input, _ config.Config, _ []config.ProjectEnvironment) error {
+		doc = openapi.Generate(in)
+		return nil
+	})
+	return doc, err
+}
+
+// serviceDocument builds the document of one service, or of one
+// application folder whose service is not known. The selector for every
+// such folder (folder:*) is accepted when there is one only.
+func serviceDocument(ctx context.Context, opt Options, service string) (*openapi.Document, error) {
+	var doc *openapi.Document
+	err := readDocumentInput(ctx, opt, true, func(in openapi.Input, cfg config.Config, project []config.ProjectEnvironment) error {
+		parts, err := selectParts(in, service)
+		if err != nil {
+			return err
+		}
+		if len(parts) > 1 {
+			return badRequest("the service is not known for the routes of %d folders, each with its own document; name one (%s) or ask for bundle=zip", len(parts), strings.Join(partKeys(parts), ", "))
+		}
+		o := parts[0].Owner
+		in.Servers = openapi.ServiceServers(project, cfg.TryIt.Environments, opt.Repository, o.ID)
+		doc = openapi.GeneratePart(in, o)
+		return nil
+	})
+	return doc, err
+}
+
+// bundleDocuments archives one document per service (all of them, or the
+// ones the selector names).
+func bundleDocuments(ctx context.Context, opt Options, service, format string) ([]byte, error) {
+	var data []byte
+	err := readDocumentInput(ctx, opt, true, func(in openapi.Input, cfg config.Config, project []config.ProjectEnvironment) error {
+		parts, err := selectParts(in, service)
+		if err != nil {
+			return err
+		}
+		files, err := openapi.Files(in, parts, format, func(o routeservice.Owner) []openapi.Server {
+			return openapi.ServiceServers(project, cfg.TryIt.Environments, opt.Repository, o.ID)
+		})
+		if err != nil {
+			return err
+		}
+		data, err = openapi.Zip(files)
+		return err
+	})
+	return data, err
+}
+
+// documentsResponse answers GET /api/v0/openapi?bundle=json.
+type documentsResponse struct {
+	APIVersion int          `json:"api_version"`
+	Repository string       `json:"repository"`
+	Documents  []documentOf `json:"documents"`
+}
+
+type documentOf struct {
+	Service  string          `json:"service"`
+	Document json.RawMessage `json:"document"`
+}
+
+// allDocuments builds every document the selector names from one read of
+// the repository.
+func allDocuments(ctx context.Context, opt Options, service string) ([]byte, error) {
+	out := documentsResponse{Repository: opt.Repository}
+	err := readDocumentInput(ctx, opt, true, func(in openapi.Input, cfg config.Config, project []config.ProjectEnvironment) error {
+		parts, err := selectParts(in, service)
+		if err != nil {
+			return err
+		}
+		out.Documents = make([]documentOf, 0, len(parts))
+		for _, p := range parts {
+			in.Servers = openapi.ServiceServers(project, cfg.TryIt.Environments, opt.Repository, p.ID)
+			data, err := openapi.Encode(openapi.GeneratePart(in, p.Owner), openapi.FormatJSON)
+			if err != nil {
+				return err
+			}
+			out.Documents = append(out.Documents, documentOf{Service: p.Key, Document: data})
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(out)
+}
+
+// selectParts are the parts the selector names, every one for "".
+func selectParts(in openapi.Input, service string) ([]routeservice.Count, error) {
+	parts := openapi.Parts(in)
+	if parts == nil {
+		return nil, tryServices{}.unknownService(service)
+	}
+	if service == "" {
+		return parts, nil
+	}
+	var out []routeservice.Count
+	for _, p := range parts {
+		if routeservice.Selects(service, p.Owner) {
+			out = append(out, p)
+		}
+	}
+	if len(out) == 0 {
+		return nil, tryServices{several: true, owners: parts}.unknownService(service)
+	}
+	return out, nil
+}
+
+func partKeys(parts []routeservice.Count) []string { return tryServices{owners: parts}.keys() }
+
+// readDocumentInput reads what a document is generated from and passes it
+// to use, once more when an index run commits in between. The service map
+// is read only when services is set: the repository's document does not
+// need it.
+func readDocumentInput(ctx context.Context, opt Options, services bool, use func(openapi.Input, config.Config, []config.ProjectEnvironment) error) error {
 	cfg, err := opt.loadConfig()
 	if err != nil {
-		return nil, &apiError{http.StatusConflict, "invalid_config", "graphvein.yaml does not load, so the explorer's path values are unknown: " + err.Error()}
+		return &apiError{http.StatusConflict, "invalid_config", "graphvein.yaml does not load, so the explorer's path values are unknown: " + err.Error()}
 	}
 	for attempt := 0; attempt < 2; attempt++ {
 		before, err := opt.Store.Runs(ctx, opt.Repository)
 		if err != nil {
-			return nil, fmt.Errorf("reading runs: %w", err)
+			return fmt.Errorf("reading runs: %w", err)
 		}
 		in, err := openapi.Read(ctx, opt.Store, opt.Repository, cfg.Explorer.PathValues)
 		if err != nil {
-			return nil, err
+			return err
+		}
+		if services {
+			if in.Services, err = routeservice.Read(ctx, opt.Store, opt.Repository, cfg.ServiceFolders); err != nil {
+				return err
+			}
 		}
 		var projectEnvs []config.ProjectEnvironment
 		if opt.project != nil {
@@ -104,13 +258,13 @@ func generateDocument(ctx context.Context, opt Options) (*openapi.Document, erro
 		in.Servers = openapi.Servers(projectEnvs, cfg.TryIt.Environments, opt.Repository)
 		after, err := opt.Store.Runs(ctx, opt.Repository)
 		if err != nil {
-			return nil, fmt.Errorf("reading runs: %w", err)
+			return fmt.Errorf("reading runs: %w", err)
 		}
 		if sameRuns(before, after) {
-			return openapi.Generate(in), nil
+			return use(in, cfg, projectEnvs)
 		}
 	}
-	return nil, errIndexChanged
+	return errIndexChanged
 }
 
 // openapiMembersHandler answers GET /api/v0/openapi on a project server:
@@ -330,6 +484,9 @@ func (h explorerValuesHandler) post(w http.ResponseWriter, r *http.Request) erro
 
 	explorerEditMu.Lock()
 	defer explorerEditMu.Unlock()
+	if err := editable(h.configFile()); err != nil {
+		return err
+	}
 	data, _, err := h.readConfig()
 	if err != nil {
 		return err
@@ -382,7 +539,7 @@ func (h explorerValuesHandler) post(w http.ResponseWriter, r *http.Request) erro
 	case out.Diff == "":
 		return &apiError{http.StatusBadRequest, "no_change", "the edit changes nothing"}
 	}
-	if err := config.WriteFileAtomic(h.configFile(), next); err != nil {
+	if err := saveConfig(h.configFile(), next); err != nil {
 		return err
 	}
 	out.Applied = true

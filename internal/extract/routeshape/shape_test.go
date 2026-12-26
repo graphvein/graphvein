@@ -126,7 +126,7 @@ func TestFromAttributeRefuses(t *testing.T) {
 	for k, v := range attr {
 		other[k] = v
 	}
-	other["version"] = 2
+	other["version"] = 3
 	for name, value := range map[string]any{"unknown field": unknown, "other version": other, "not an object": []any{}, "invalid": map[string]any{"version": 1}} {
 		if _, err := FromAttribute(value); err == nil {
 			t.Errorf("%s: accepted", name)
@@ -143,7 +143,7 @@ func TestViolations(t *testing.T) {
 		row    string
 		mutate func(s *Shape)
 	}{
-		{"SM-1", func(s *Shape) { s.Version = 2 }},
+		{"SM-1", func(s *Shape) { s.Version = 3 }},
 		{"SM-1", func(s *Shape) { s.Cookie.State = "maybe" }},
 		{"SM-2", func(s *Shape) {
 			s.Cookie.Items = []Param{{Name: "c", Access: Declared, Presence: Optional, Provenance: fact("R", 1)}}
@@ -225,6 +225,19 @@ func TestViolations(t *testing.T) {
 		{"SM-23", func(s *Shape) { s.Follow.Chains[1].Stop = StopDepthCap }},
 		{"SM-27", func(s *Shape) { s.Follow.Chains[1].At = nil }},
 		{"SM-29", func(s *Shape) { s.Follow.Chains[0].Stop = "gave_up" }},
+		{"SM-30", func(s *Shape) { // no middleware named
+			s.Header.Items[0].Provenance.Kind, s.Header.Items[0].Provenance.Chain = ReadInMiddleware, nil
+		}},
+		{"SM-30", func(s *Shape) { s.Header.Items[0].Provenance.Condition = "conditional registration" }},
+		{"SM-12", func(s *Shape) { // a middleware's name is not the handler's
+			s.Header.Items[0].Provenance.Kind, s.Header.Items[0].Access = ReadInMiddleware, ReadByHandler
+		}},
+		{"SM-31", func(s *Shape) { s.Cookie.Section = Section{State: NoneFound} }},
+		{"SM-31", func(s *Shape) { s.Cookie.Section = Section{State: NoneFound, Reason: "none"} }},
+		{"SM-31", func(s *Shape) { s.Header.Section = Section{State: NoneFound, Reason: NoneInHandler} }},
+		{"SM-31", func(s *Shape) {
+			s.Security = SecuritySection{Section: Section{State: NoneFound, Reason: NoneInHandler}}
+		}},
 		{"SM-29", func(s *Shape) { s.Follow.Chains[0].Section = "everything" }},
 	}
 	for i, c := range cases {

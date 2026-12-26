@@ -391,27 +391,30 @@
     "status": "dynamic"
   },
   {
-    "base": "unresolved",
+    "base": "none",
     "file": "frontend.ts",
     "helpers": [
       "function:urls.ts#level1",
       "function:urls.ts#level2",
-      "function:urls.ts#level3"
+      "function:urls.ts#level3",
+      "function:urls.ts#level4"
     ],
     "line": 22,
     "paths": [
       {
         "candidate_count": 0,
-        "candidates": [],
+        "candidates": [
+          "route:backend.ts#GET%20%2Fapi%2Fa"
+        ],
         "conditional": false,
-        "match": null,
+        "match": "exact",
         "origin": null,
         "resolution": "evaluated",
-        "status": "dynamic",
-        "template": null
+        "status": "linked",
+        "template": "/api/a"
       }
     ],
-    "status": "dynamic"
+    "status": "linked"
   },
   {
     "base": "unresolved",

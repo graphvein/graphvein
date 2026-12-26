@@ -32,50 +32,146 @@ type siteConfig struct {
 // the shared page parts. Numbers appear only as {id} placeholders that
 // name an entry of the number registry.
 type homeCopy struct {
-	Lead          string      `json:"lead"`
-	Sublead       string      `json:"sublead"`
-	Eyebrow       string      `json:"eyebrow"`
-	StatusShort   string      `json:"status_short"`
-	DecidesShort  []shortItem `json:"decides_short"`
-	DecidesIntro  string      `json:"decides_intro"`
-	VerifiedShort []shortItem `json:"verified_short"`
-	VerifiedIntro string      `json:"verified_intro"`
-	CardsTitle    string      `json:"cards_title"`
-	Cards         []card      `json:"cards"`
-	Reads         reads       `json:"reads"`
-	Install       install     `json:"install"`
-	Terminal      string      `json:"terminal_note"`
-	Decides       []decision  `json:"decides"`
-	Verified      []verified  `json:"verified"`
-	Gallery       string      `json:"gallery_title"`
-	Coming        []string    `json:"coming"`
-	Footer        string      `json:"footer"`
+	Lead          string     `json:"lead"`
+	Sublead       string     `json:"sublead"`
+	Meta          string     `json:"meta"`
+	Trace         *trace     `json:"trace"`
+	Proof         *proof     `json:"proof"`
+	Found         *found     `json:"found"`
+	Show          show       `json:"show"`
+	Stack         *stack     `json:"stack"`
+	Sure          *sure      `json:"sure"`
+	Start         start      `json:"start"`
+	DecidesIntro  string     `json:"decides_intro"`
+	VerifiedIntro string     `json:"verified_intro"`
+	Reads         reads      `json:"reads"`
+	Install       install    `json:"install"`
+	Decides       []decision `json:"decides"`
+	Verified      []verified `json:"verified"`
+	Footer        string     `json:"footer"`
 }
 
-// card is one measured number under the hero.
-type card struct {
-	Number string `json:"number"` // registry id of the big number
-	// NumberTo, when set, is the registry id of the upper end of a range:
-	// the card shows "{number}–{number_to}", each end checked against its
-	// own quote like any other number.
-	NumberTo string `json:"number_to"`
-	// RangeSep joins the two ends of a range: an en dash by default, an
-	// arrow for a before-and-after pair such as "53 → 62".
-	RangeSep string `json:"range_sep"`
-	Label    string `json:"label"`
-	Text     string `json:"text"`
-	Source   string `json:"source"` // published evidence page (repository path)
-	// Anchor is an optional heading id on the evidence page, for a card
-	// whose number is one section of a longer page; the link check
+// trace is the picture of the first screen: one route of a public
+// repository, from the page that calls it to the tables its handler uses.
+// It is also the first frame of the hero clip, which site/tools/clip.cjs
+// films from the built page, after checking every stop against an index of
+// that repository. Its names and lines are quotes from there, so the
+// number check leaves them out.
+type trace struct {
+	Title string      `json:"title"`
+	Rest  string      `json:"rest"` // behind the title, in a lighter voice
+	Stops []traceStop `json:"stops"`
+}
+
+type traceStop struct {
+	Kind   string       `json:"kind"`
+	Name   string       `json:"name"`
+	Verb   string       `json:"verb"`
+	At     string       `json:"at"`   // file and line
+	Mark   string       `json:"mark"` // on the line to the next stop
+	Tables []traceTable `json:"tables"`
+}
+
+type traceTable struct {
+	Name string `json:"name"`
+	Use  string `json:"use"`
+}
+
+// proof is the one result on the first screen: a set of questions answered
+// by an agent on its own and with Graphvein.
+type proof struct {
+	Title string      `json:"title"`
+	Text  string      `json:"text"`
+	Sides []proofSide `json:"sides"`
+	Of    string      `json:"of"` // under each label, such as "of 63 right"
+	evidence
+}
+
+type proofSide struct {
+	Label  string `json:"label"`
+	Number string `json:"number"` // registry id
+}
+
+// show switches parts of the home page on.
+type show struct {
+	// Bars draws "How much Graphvein finds" as one bar per project, in the
+	// place of the short block on the checked links.
+	Bars bool `json:"bars"`
+	// Chart draws the comparison with other tools once it has results.
+	// Without it the comparison is linked from the evidence page only.
+	Chart bool `json:"chart"`
+	// Tokens adds to the chart what a right answer costs.
+	Tokens bool `json:"tokens"`
+}
+
+// found is the part on how sure and how complete the links are, in two
+// forms: a short block, or one bar per project (show.Bars).
+type found struct {
+	Title string     `json:"title"`
+	Text  string     `json:"text"`
+	Bars  *foundBars `json:"bars"`
+	evidence
+}
+
+type foundBars struct {
+	Title    string     `json:"title"`
+	Text     string     `json:"text"`
+	Checked  string     `json:"checked"`
+	Projects []foundBar `json:"projects"`
+}
+
+type foundBar struct {
+	Name   string `json:"name"`
+	What   string `json:"what"`
+	Number string `json:"number"` // registry id of a whole percentage
+}
+
+// evidence links a result to the page that shows how it was measured.
+type evidence struct {
+	Source string `json:"source"` // published evidence page (repository path)
+	// Anchor is an optional heading id on that page; the link check
 	// verifies it.
 	Anchor string `json:"source_anchor"`
 	Link   string `json:"source_label"`
-	// Baseline is a small note next to the number, such as the value
-	// without the MCP server, so the number reads at a glance.
-	Baseline string `json:"baseline"`
+	// Name says for a screen reader what the link's short text leaves out.
+	Name string `json:"source_name"`
 }
 
-// reads is the "what it reads" matrix under the number cards: one row per
+// stack is the short list of languages and frameworks; the whole table
+// (reads) is on /status/.
+type stack struct {
+	Title string      `json:"title"`
+	Items []stackItem `json:"items"`
+	More  shortItem   `json:"more"`
+}
+
+type stackItem struct {
+	Name  string `json:"name"`
+	Reads string `json:"reads"`
+}
+
+// sure is the part on the labels of an answer.
+type sure struct {
+	Title string      `json:"title"`
+	Items []sureItem  `json:"items"`
+	Links []shortItem `json:"links"`
+}
+
+type sureItem struct {
+	Kind  string `json:"kind"` // fact, inferred or unknown
+	Label string `json:"label"`
+	Text  string `json:"text"`
+}
+
+// start is the box at the end of the home page.
+type start struct {
+	Title string    `json:"title"`
+	Text  string    `json:"text"`
+	Fine  string    `json:"fine"`
+	More  shortItem `json:"more"`
+}
+
+// reads is the "what it reads" matrix of /status/: one row per
 // language, one column per kind of fact (routes, client calls, schema,
 // CLI and MCP), each cell naming the frameworks read, as the README
 // status table lists them. An empty cell shows a dash: nothing of that
@@ -83,8 +179,6 @@ type card struct {
 type reads struct {
 	Title     string     `json:"title"`
 	Note      string     `json:"note"`
-	Link      string     `json:"link"`
-	Page      string     `json:"page"`
 	Columns   []string   `json:"columns"`
 	Languages []language `json:"languages"`
 }
@@ -150,30 +244,48 @@ type number struct {
 	Show  string `json:"show"`
 	File  string `json:"file"`
 	Quote string `json:"quote"`
+	// Pending says what is still missing while the number is not known
+	// (Show and Quote are then empty). The page shows an open place, which
+	// a build for release refuses.
+	Pending string `json:"pending"`
 }
 
 // mediaManifest is site/content/media.json: every image and terminal
 // transcript the site shows, with how it was made.
 type mediaManifest struct {
+	// Hero is the hero clip's first frame as a picture: the source of the
+	// social image. The home page draws the same frame itself (home.json,
+	// trace).
 	Hero string `json:"hero"`
-	// HeroVideo names the clip the home hero plays over its poster (the
-	// screenshot named by Hero), loaded only where the reader's motion,
-	// data and connection settings allow; without it the hero is the
-	// screenshot alone.
-	HeroVideo *heroVideo  `json:"hero_video,omitempty"`
-	Social    string      `json:"social"`
-	Terminal  string      `json:"terminal"`
-	Gallery   []string    `json:"gallery"`
-	Files     []mediaFile `json:"files"`
-	Assets    []asset     `json:"assets"`
+	// HeroVideo lists the hero clip's variants, one per theme and width.
+	// site.js plays the one that fits over the page's own first frame,
+	// where the reader's motion, data and connection settings allow.
+	HeroVideo []heroVideo `json:"hero_video,omitempty"`
+	// Tour is the long clip of the features page.
+	Tour   *tour       `json:"tour,omitempty"`
+	Social string      `json:"social"`
+	Files  []mediaFile `json:"files"`
+	Assets []asset     `json:"assets"`
 }
 
-// heroVideo is the home hero's clip in two encodings, each a file of
-// site/media with a manifest entry of kind video: WebM first, MP4 for
+// heroVideo is one variant of the hero clip in two encodings, each a file
+// of site/media with a manifest entry of kind video: WebM first, MP4 for
 // browsers without WebM.
 type heroVideo struct {
-	WebM string `json:"webm"`
-	MP4  string `json:"mp4"`
+	Theme  string `json:"theme"` // light or dark
+	Narrow bool   `json:"narrow"`
+	WebM   string `json:"webm"`
+	MP4    string `json:"mp4"`
+}
+
+// tour is the long clip in two encodings and its poster (a screenshot
+// entry).
+type tour struct {
+	Title   string `json:"title"`
+	WebM    string `json:"webm"`
+	MP4     string `json:"mp4"`
+	Poster  string `json:"poster"`
+	Caption string `json:"caption"`
 }
 
 // mediaFile is one manifest entry of a screenshot, a transcript, a video
@@ -273,6 +385,9 @@ type content struct {
 	// Stale is content/stale-media.json: the media the build accepts
 	// although they were taken with an older extractor version.
 	Stale staleMedia
+	// Comparison is content/comparison.json, or nil when the site has none
+	// or does not publish it.
+	Comparison *comparison
 }
 
 // staleMedia lists, file by file, the media kept although they were taken
@@ -340,6 +455,11 @@ func loadContent(siteDir string) (*content, error) {
 	} else if !errors.Is(err, fs.ErrNotExist) {
 		return nil, err
 	}
+	comparison, err := loadComparison(siteDir)
+	if err != nil {
+		return nil, err
+	}
+	c.Comparison = comparison
 	c.Config.SiteURL = strings.TrimSuffix(c.Config.SiteURL, "/")
 	return c, nil
 }
@@ -353,6 +473,9 @@ func (c *content) expand(s string) (string, error) {
 		id := m[1 : len(m)-1]
 		for _, n := range c.Numbers {
 			if n.ID == id {
+				if n.Pending != "" {
+					return pendingText(n.Pending)
+				}
 				return n.Show
 			}
 		}

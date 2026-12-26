@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"cmp"
 	"fmt"
 	"regexp"
 	"slices"
@@ -361,6 +362,8 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 		// body runs, so only its own statement context makes it
 		// conditional.
 		helper bool
+		// site is where the registration is added to the object.
+		site entrySite
 	}
 	var registrations []registration
 	var mounts []mount
@@ -436,6 +439,7 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 				// An include or mount in a function body that is no
 				// called helper, or in a conditional class body, is
 				// conditional (T092 Revision 2).
+				written := c.Conditional
 				c.Conditional = c.Conditional || instance.conditional || r.bodyConditional(p, file, c.Scope, instances)
 				if c.Method == "Mount" {
 					r.listShadow(file, syntax, shadows)
@@ -514,21 +518,21 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 				}
 				if c.Method != "mount" && c.Method != "include_router" {
 					if syntax.Decorator || c.Method == "add_api_route" {
-						registrations = append(registrations, registration{file, syntax, o, instance.callFile != ""})
+						registrations = append(registrations, registration{file, syntax, o, instance.callFile != "", helperSite(file, syntax, instance)})
 					}
 					continue
 				}
 				e := syntax.Expression
 				targetExpr, ok := argument(e, "router", 0)
 				prefix := facts.RouteExpr{Kind: "literal"}
-				site := entrySite{file: file, domain: c.Scope, context: instance.context, line: c.Span.StartLine, column: c.Span.StartColumn}
+				site := helperSite(file, syntax, instance)
 				if c.Method == "mount" {
 					prefix, _ = argument(e, "path", 0)
 					targetExpr, ok = argument(e, "app", 1)
 					// Every mount on a read object takes the requests
 					// below its prefix, whatever it mounts.
 					value, _, valid := modules.Prefix(file, c.Scope, prefix)
-					shadows[o.key] = append(shadows[o.key], fastapiShadow{site: site, prefix: value, valid: valid, text: facts.CompactPython(e.Text)})
+					shadows[o.key] = append(shadows[o.key], mountShadow(file, syntax, instance, written, value, valid))
 				} else if v, present := keyword(e, "prefix"); present {
 					prefix = v
 				}
@@ -590,6 +594,30 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 				mountDeps = append(mountDeps, md)
 			}
 		}
+	}
+	// Mounts made two or more helpers deep: only their place in the entry
+	// order is read (fastapiTakenBy).
+	for key, list := range r.nestedInstances(files) {
+		for _, in := range list {
+			for _, syntax := range files[in.file].Python.Routes {
+				if syntax.Call.Method != "mount" || helperKey(in.file, syntax.Call.Scope) != key {
+					continue
+				}
+				r.bindings, r.helperFile, r.helperScope, r.context = in.bindings, in.file, in.scope, in.context
+				o := r.object(in.file, syntax.Call.Scope, syntax.Call.Receiver, map[string]bool{})
+				if o.kind == "" {
+					continue
+				}
+				prefix, _ := argument(syntax.Expression, "path", 0)
+				value, _, valid := modules.Prefix(in.file, syntax.Call.Scope, prefix)
+				shadows[o.key] = append(shadows[o.key], mountShadow(in.file, syntax, in, syntax.Call.Conditional, value, valid))
+			}
+		}
+	}
+	for key := range shadows {
+		slices.SortStableFunc(shadows[key], func(a, b fastapiShadow) int {
+			return cmp.Or(cmp.Compare(a.site.file, b.site.file), cmp.Compare(a.site.line, b.site.line), cmp.Compare(a.site.context, b.site.context))
+		})
 	}
 	r.bindings, r.helperFile, r.context = nil, "", ""
 	// Resolve each router's own prefix once. An unknown prefix blocks every
@@ -817,12 +845,12 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 					registrationPaths = append(registrationPaths, e)
 				}
 			}
-			regSite := entrySite{file: file, domain: c.Scope, line: c.Span.StartLine, column: c.Span.StartColumn}
+			regSite := reg.site
 			shadowed := map[string]string{}
 			for _, base := range registrationPaths {
 				base.Scope = chainScope(base.Scope, registrationScope)
 				raw := base.Template + pattern.Name
-				by, may := fastapiTakenBy(shadows, base.via, regSite, raw)
+				by, held := fastapiTakenBy(shadows, base.via, regSite, raw)
 				if by != "" {
 					// A mount added before this route takes every request
 					// of the path: not stored on this chain.
@@ -831,13 +859,13 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 					}
 					continue
 				}
-				if len(may) > 0 {
-					// RO-V1: an earlier mount whose prefix is not read may
-					// take the path; it is kept, conditional, with the
-					// assumption that it does not.
+				if len(held.ids) > 0 {
+					// RO-V1, RO-V3, RO-V4: a mount that may take the path;
+					// it is kept, conditional, with the assumption that it
+					// does not.
 					base.Conditional = true
-					base.Assumptions = []string{mountAssumption}
-					base.MayAnswerFirst = goUnion(nil, may)
+					base.Assumptions, base.Texts = held.ids, held.texts
+					base.MayAnswerFirst = goUnion(nil, held.mounts)
 				}
 				rawTemplates = append(rawTemplates, raw)
 				base.Template = pythonNormalize(raw)
@@ -885,7 +913,7 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 				responseClass: defaults(reg.object.key, true), responseStatus: defaults(reg.object.key, false)}); problem != nil {
 				diagnostics = append(diagnostics, *problem)
 			} else {
-				attrs[routeshape.AttributeKey] = shape
+				routeshape.Store(attrs, shape)
 				// Model-type uses (row MT-4).
 				routeshape.SetModelUses(attrs, built)
 			}

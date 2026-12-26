@@ -233,7 +233,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/main.py:75)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/main.py",
+                        "function": "code",
+                        "line": 75
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -775,7 +791,27 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/main.py:69); fields the committed spec marks readOnly (not sent in requests) have presence unknown",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/main.py",
+                        "function": "code",
+                        "line": 69
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Fields the committed spec marks readOnly (not sent in requests) have presence unknown"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -1217,7 +1253,27 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/main.py:59); fields the committed spec marks readOnly (not sent in requests) have presence unknown",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/main.py",
+                        "function": "code",
+                        "line": 59
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Fields the committed spec marks readOnly (not sent in requests) have presence unknown"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -1572,7 +1628,27 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/main.py:64); the committed spec's response keys 2XX are not Swagger 2.0 status codes: not stored",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/main.py",
+                        "function": "code",
+                        "line": 64
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "The committed spec's response keys 2XX are not Swagger 2.0 status codes: not stored"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -1917,7 +1993,35 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/main.py:82); spec differs: the code answers 200, which the spec does not document; fields the committed spec marks readOnly (not sent in requests) have presence unknown; fields the committed spec marks writeOnly (not sent in responses) have presence unknown",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/main.py",
+                        "function": "code",
+                        "line": 82
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Spec differs: the code answers 200, which the spec does not document"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Fields the committed spec marks readOnly (not sent in requests) have presence unknown"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Fields the committed spec marks writeOnly (not sent in responses) have presence unknown"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -2329,7 +2433,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/main.py:89)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/main.py",
+                        "function": "code",
+                        "line": 89
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -3027,7 +3147,20 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; spec differs: the code answers 201, which the spec does not document; fields the committed spec marks readOnly (not sent in requests) have presence unknown",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Spec differs: the code answers 201, which the spec does not document"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Fields the committed spec marks readOnly (not sent in requests) have presence unknown"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -3725,7 +3858,27 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/main.py:17); fields the committed spec marks readOnly (not sent in requests) have presence unknown",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/main.py",
+                        "function": "code",
+                        "line": 17
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Fields the committed spec marks readOnly (not sent in requests) have presence unknown"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -3943,7 +4096,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/main.py:30)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/main.py",
+                        "function": "code",
+                        "line": 30
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -4175,12 +4344,41 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/main.py:36)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/main.py",
+                        "function": "code",
+                        "line": 36
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "middleware is not read; spec differs: the spec requires no authentication; the code requires it",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Spec differs: the spec requires no authentication"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "The code requires it"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -4412,12 +4610,33 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/main.py:42)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/main.py",
+                        "function": "code",
+                        "line": 42
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "security": {
-                "reason": "middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -4792,7 +5011,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/main.py:94)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/main.py",
+                        "function": "code",
+                        "line": 94
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -5076,7 +5311,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/main.py:53)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/main.py",
+                        "function": "code",
+                        "line": 53
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -5834,7 +6085,23 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/main.py:48)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/main.py",
+                        "function": "code",
+                        "line": 48
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },

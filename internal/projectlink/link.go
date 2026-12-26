@@ -6,6 +6,7 @@
 package projectlink
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"sort"
@@ -76,6 +77,16 @@ type callPath struct {
 	// an older index.
 	Base           string  `json:"base"`
 	BaseExpression *string `json:"base_expression"`
+	// The base before the address (rows AB-1 to AB-3 of
+	// docs/extract/clients.md).
+	BaseSetting     string `json:"base_setting"`
+	BasePath        string `json:"base_path"`
+	BasePathFile    string `json:"base_path_file"`
+	BasePathRemoved string `json:"base_path_removed"`
+	BaseForm        string `json:"base_form"`
+	BaseNotDropped  bool   `json:"base_not_dropped"`
+	// BaseJoin is how the client joins the path to its base (row OB-A11).
+	BaseJoin string `json:"base_join"`
 }
 
 type callAttributes struct {
@@ -397,7 +408,7 @@ func (p *pass) alternative(m *Member, n contract.Node, a callAttributes, path ca
 // and expression the in-repository linker used for it.
 func callSource(m *Member, n contract.Node, a callAttributes, path callPath, base, expression string) source {
 	s := source{kind: KindCallsRoute, member: m, node: n, template: *path.Template, baseExpression: expression}
-	s.call = clients.CallRequest{Method: *a.Method, Template: *path.Template, Scope: a.Scope, Base: base, OriginUnresolved: path.OriginResolution == "unresolved", TrailingSlash: path.TrailingSlash}
+	s.call = clients.CallRequest{Method: *a.Method, Template: *path.Template, Scope: a.Scope, Base: base, OriginUnresolved: path.OriginResolution == "unresolved", TrailingSlash: path.TrailingSlash, LeftOut: clients.LeftOutBase{Setting: path.BaseSetting, Path: path.BasePath, File: path.BasePathFile, Removed: path.BasePathRemoved, Form: path.BaseForm}, BaseNotDropped: path.BaseNotDropped}
 	if path.Origin != nil {
 		s.call.Origin = *path.Origin
 		s.literalOrigin = strings.ToLower(*path.Origin)
@@ -593,6 +604,9 @@ func match(c candidate, s source) clients.CallResult {
 		// covers admits a literal origin only through an entry whose
 		// origins name it.
 		request.DeclaredOrigin = declared && s.literalOrigin != ""
+		// Row LF-4: a catch-all or root route of a member nothing says the
+		// caller talks to is no candidate.
+		request.UndeclaredServer = c.entry == nil && e.member != s.member
 		r := matcher.Call(request)
 		if r.UnknownPrefix {
 			if !declared {
@@ -734,8 +748,12 @@ func (p *pass) resolve(s source) {
 
 	var possible, testOnly []matched
 	prefixOnly := false
+	var withoutBase []string
 	for _, c := range candidates {
 		r := match(c, s)
+		for _, id := range r.WithoutBase {
+			withoutBase = append(withoutBase, cmp.Or(c.provider.routes[id].Name, id)+" in "+c.provider.member.Repository)
+		}
 		switch r.Status {
 		case "linked", "ambiguous":
 			possible = append(possible, matched{c, r})
@@ -751,7 +769,11 @@ func (p *pass) resolve(s source) {
 		o.Reason = UnknownPrefixReason
 		return
 	case len(possible) == 0 && len(testOnly) == 0:
-		p.record(s.kind, m, s.node, s.template, RowNoCandidate)
+		o := p.record(s.kind, m, s.node, s.template, RowNoCandidate)
+		if len(withoutBase) > 0 {
+			// Row AB-3 of docs/extract/clients.md.
+			o.Reason = WithoutBaseReason(withoutBase, s.baseExpression)
+		}
 		return
 	case len(possible) == 0:
 		listCandidates(p.record(s.kind, m, s.node, s.template, RowTestOnly), testOnly)
@@ -895,8 +917,11 @@ func (p *pass) link(s source, consumerName string, winner matched, id string) {
 	// The matched route path entry's assumptions (GR-V5, RO-V1,
 	// RO-V2) get their own note; the rest are the tier's.
 	var rowAssumes, pathAssumes []string
+	openBase := false
 	for _, id := range assumes {
-		if clients.PathAssumption(id) {
+		if id == clients.AssumeOpenBase {
+			openBase = true
+		} else if clients.PathAssumption(id) {
 			pathAssumes = append(pathAssumes, id)
 		} else {
 			rowAssumes = append(rowAssumes, id)
@@ -910,6 +935,10 @@ func (p *pass) link(s source, consumerName string, winner matched, id string) {
 	}
 	if len(pathAssumes) > 0 {
 		assumption += "; " + PathAssumptionNote(pathAssumes)
+	}
+	if openBase {
+		// Row AB-1: the base before the address is taken to have no path.
+		assumption += "; " + clients.OpenBaseAssumption(s.call.LeftOut).Text
 	}
 	// An origin nothing proves to be the provider's (row LF-1): a call's
 	// unresolved origin, or an operation's servers no consumes entry names.
@@ -931,6 +960,15 @@ func (p *pass) link(s source, consumerName string, winner matched, id string) {
 	if text := clients.VersionedDocsText(s.node.Attributes); text != "" {
 		assumption += "; " + text
 		assumes = append(append([]string(nil), assumes...), clients.AssumeVersionedDocs)
+	}
+	// The page's base address or the build the call's address rests on
+	// (rows PB-1 and IW-5).
+	confidence := winner.result.Confidence
+	addressed, band := clients.AddressAssumptions(s.node.Attributes, s.template)
+	for _, a := range addressed {
+		assumption += "; " + a.Text
+		assumes = append(append([]string(nil), assumes...), a.ID)
+		confidence = min(confidence, band)
 	}
 	target := winner.provider.routes[winner.result.Candidates[0]]
 	o := p.record(s.kind, m, s.node, s.template, id)
@@ -959,7 +997,7 @@ func (p *pass) link(s source, consumerName string, winner matched, id string) {
 		Source:     store.ProjectEndpoint{Repository: m.Repository, Identity: s.node.Identity, Run: m.Run, ContentHash: s.node.ContentHash},
 		Target:     store.ProjectEndpoint{Repository: winner.provider.member.Repository, Identity: target.Identity, Run: winner.provider.member.Run, ContentHash: target.ContentHash},
 		Provenance: "inferred",
-		Confidence: winner.result.Confidence,
+		Confidence: confidence,
 		Evidence:   evidence,
 		Assumption: assumption,
 		Assumes:    assumes,

@@ -5,6 +5,12 @@ The claim contract of change impact (ADR 0056): cross-cutting rules (G), change 
 T019, internal record). `internal/changes` keeps its row and relation tables 1:1 with
 these rows (`TestChangeClaimContract`).
 
+Where the routes are split by service (ADR 0116, rows RS-9 and RS-10 of
+[route services](route-services.md)), `service=` on the summary and the
+items keeps the changes with a side in one service's files, and the
+changes without a file. It selects among the items of the rows below and
+changes none of them.
+
 ## Claim contract
 
 Every change item and impact path names the row that produced it. The
@@ -61,7 +67,7 @@ Change kinds: `added`, `removed`, `changed` (user-level field differs;
 | C20 | (T104 EF) `exposes_cli_command` and `has_subcommand` edges | added, removed | edge presence | G3; group `cli_commands`; a structural edge rule as C16 (context of the C19 item it touches) does not apply: each edge is its own item |
 | C21 | (T104 EF) `mcp_tool` node | added, removed, changed | `name`, `served_names`, `title`, `read_only`, `destructive`, `library`, `handler` (kind), `handler_identity`, and (Revision 10) `tier`, `assumes`, `version_read` and `releases_read`, and `refinement` (as C19) | G3; group `mcp_tools`; its `contains` edge is reported on the item, as for C19; the group is listed under `not_extracted` by the same rule as C19 (MCP tools are read in Go code only) |
 | C22 | (T104 EF) `exposes_tool` edges | added, removed | edge presence | G3; group `mcp_tools` |
-| D | any record whose kind no row lists, or whose payload does not decode | `unclassified` (raw before/after only) | none | never a seed of impact; counted per kind |
+| D | any record whose kind no row lists, or whose payload does not decode | `unclassified` (raw before/after only); a node equal under projection (G2) counts as a move | none | never a seed of impact; counted per kind |
 
 ### Impact relation rows (I)
 

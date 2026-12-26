@@ -38,8 +38,13 @@ type Base struct {
 	Scheme string
 	// Expression is the base expression of any other base (OB-A7).
 	Expression string
-	// Path is the call's path template.
+	// Path is the call's path template, Join how the client joins it to
+	// the base (row OB-A11).
 	Path string
+	Join string
+	// Answered marks a base a declaration of SI-D to SI-D4 answers
+	// (Declarations.Answers): no address of a service places it.
+	Answered bool
 }
 
 // Identity is the identity layer's answer for one call: the attribute
@@ -62,6 +67,18 @@ type Identity struct {
 	Placed bool `json:"-"`
 	// Exclude are the folders of other services nested in Endpoint.
 	Exclude []string `json:"-"`
+	// More are the further folders of a declared service that has several
+	// (row SI-D5).
+	More []string `json:"-"`
+	// Address is the host:port the call goes to, when both are read and it
+	// may stand for one service; AddressPath the path a gateway sends
+	// there ("" without one).
+	Address     string `json:"-"`
+	AddressPath string `json:"-"`
+	// AddressFrom is who sends the request to Address when it is not the
+	// call's own file: the Compose file of a gateway, or
+	// kubernetes:<namespace> of an Ingress.
+	AddressFrom string `json:"-"`
 	// Service is the service the base names (the gateway service for
 	// SI-G4); Host, Port, Scheme and BasePath are the resolved base
 	// (BasePath a path the base URL carries before the call's path).
@@ -92,7 +109,14 @@ type Identity struct {
 // candidates: under the endpoint folder and under none of the folders of
 // the services nested in it.
 func (id Identity) Covers(file string) bool {
-	if !id.Placed || id.Endpoint == "" || !underFolder(file, id.Endpoint) {
+	if !id.Placed || id.Endpoint == "" {
+		return false
+	}
+	in := underFolder(file, id.Endpoint)
+	for _, f := range id.More {
+		in = in || underFolder(file, f)
+	}
+	if !in {
 		return false
 	}
 	for _, x := range id.Exclude {
@@ -101,6 +125,28 @@ func (id Identity) Covers(file string) bool {
 		}
 	}
 	return true
+}
+
+// WithAddress keeps the address the call itself goes to on the answer of a
+// declaration about its base, so that a preview can say which calls the
+// answer decides.
+func (id Identity) WithAddress(call Identity) Identity {
+	if id.Address == "" {
+		id.Address, id.AddressPath, id.AddressFrom = call.Address, call.AddressPath, call.AddressFrom
+	}
+	return id
+}
+
+// KeepAddressPath records the path an unplaced call sends to its address
+// when its base carries a path of its own, as join builds it.
+func (id *Identity) KeepAddressPath(join func(basePath string) string) {
+	if id.Address == "" || id.AddressPath != "" || id.Placed || id.BasePath == "" {
+		return
+	}
+	// A base of "/" alone adds nothing unless it doubles the slash.
+	if path := join(id.BasePath); strings.Trim(id.BasePath, "/") != "" || PathReason(path) != "" {
+		id.AddressPath = path
+	}
 }
 
 func underFolder(file, folder string) bool {

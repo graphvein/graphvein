@@ -20,6 +20,7 @@ import { httpArchitectureClient, type ArchitectureClient, type ArchitectureRespo
 import { ParseFailedNotice } from "@/components/ParseFailedNotice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApiRequest } from "@/hooks/useApiRequest";
+import { useEditor, withEditor } from "@/hooks/useEditor";
 import { depthSourceText, useDepth } from "@/hooks/useDepth";
 import { useLabelStyle } from "@/hooks/useLabels";
 import type { StatusView } from "@/hooks/useStatus";
@@ -29,8 +30,12 @@ import { cn } from "@/lib/utils";
 import { replaceHash, useHash } from "@/router";
 import { compareRuns } from "@/sections/api/ApiSection";
 import { buildChainMap, chainLinkIds, chainNumbersOnCards, chainOrder, chainView, componentChainFocus, flowHash, flowTarget, memberTitle, type ChainOverlay } from "@/sections/architecture/chain";
+import { ChipLinksProvider } from "@/sections/explorer/chipLinks";
 import { ChainPanel, type ChainState } from "@/sections/architecture/ChainPanel";
 import type { ExpandedRows, MapActions } from "@/sections/architecture/context";
+import { isLarge, largeMap, librariesUsed, libraryBand } from "@/sections/architecture/large";
+import { LibrariesLine } from "@/sections/architecture/Legend";
+import { useBandOpen } from "@/sections/architecture/useBandOpen";
 import { Inspector, itemTitle, shortName } from "@/sections/architecture/Inspector";
 import { LinksTab } from "@/sections/architecture/LinksTab";
 import type { LayoutRunner } from "@/sections/architecture/MapView";
@@ -138,7 +143,8 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
   const [reload, setReload] = useState(0);
   const [reloadedFor, setReloadedFor] = useState<string | null>(null);
   const scope = params.show.tests ? "all" : "production";
-  const overview = useApiRequest(JSON.stringify(["architecture", scope, reload]), (signal) => client.overview(scope, { signal }));
+  const { requestEditor } = useEditor();
+  const overview = useApiRequest(JSON.stringify(["architecture", scope, reload, requestEditor ?? null]), (signal) => client.overview(scope, { signal, ...withEditor(requestEditor) }), requestEditor === undefined);
   // The answer of the other scope stays on screen while a toggle loads.
   const [last, setLast] = useState<ArchitectureResponse | null>(null);
   const fresh = overview.state.kind === "ok" ? overview.state.data : null;
@@ -156,7 +162,14 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
 
   // The band's "+ n more libraries" chip opens the rest (not in the hash).
   const [bandAll, setBandAll] = useState(false);
-  const baseModel = useMemo(() => (data === null ? null : buildMap(data, params.show, params.expanded, { bandAll })), [data, params.show, params.expanded, bandAll]);
+  const wholeModel = useMemo(() => (data === null ? null : buildMap(data, params.show, params.expanded, { bandAll })), [data, params.show, params.expanded, bandAll]);
+  // A large map keeps the libraries band closed until the reader opens it,
+  // or a link selects something in it.
+  const [bandChosen, setBandOpen] = useBandOpen();
+  const inBand = params.node?.startsWith("lib:") === true || (params.edge !== null && wholeModel?.edges.find((e) => e.id === params.edge)?.band !== undefined);
+  const bandOpen = bandChosen || inBand;
+  const baseModel = useMemo(() => (wholeModel === null ? null : largeMap(wholeModel, bandOpen)), [wholeModel, bandOpen]);
+  const band = wholeModel !== null && isLarge(wholeModel) ? libraryBand(wholeModel) : null;
   const bandDirs = baseModel?.nodes.some((n) => n.type === "band" && n.band.dirs) ?? false;
 
   // The band's lines light for the card or chip under the pointer, else
@@ -178,8 +191,8 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
   // pending, so the chain is requested once.
   const chainDepth = useDepth("chain", params.depth);
   const depth = chainDepth.depth;
-  const chainKey = params.chain !== null && data !== null && depth !== null ? JSON.stringify(["chain", params.chain, params.dir, depth, scope, reload]) : null;
-  const chainReq = useApiRequest(chainKey, (signal) => client.chain({ id: params.chain ?? "", direction: params.dir, scope, depth: depth ?? BUILT_IN_DEPTH.chain }, { signal }));
+  const chainKey = params.chain !== null && data !== null && depth !== null ? JSON.stringify(["chain", params.chain, params.dir, depth, scope, reload, requestEditor ?? null]) : null;
+  const chainReq = useApiRequest(chainKey, (signal) => client.chain({ id: params.chain ?? "", direction: params.dir, scope, depth: depth ?? BUILT_IN_DEPTH.chain, ...withEditor(requestEditor) }, { signal }));
   const chainData = chainReq.state.kind === "ok" && chainKey !== null ? chainReq.state.data : null;
   const view = useMemo(() => (chainData === null ? null : chainView(chainData)), [chainData]);
   const chainState: ChainState | null =
@@ -216,7 +229,12 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
 
   const focus = useMemo(() => {
     if (model === null) return null;
-    if (chained !== null) return chained.focus;
+    if (chained !== null) {
+      // The external systems the selected card calls stay lit: a chain ends
+      // before them.
+      const own = model.edges.filter((e) => e.hosts !== undefined && e.source === params.node);
+      return { nodes: new Set([...chained.focus.nodes, ...own.flatMap((e) => [e.target, ...(e.hosts ?? [])])]), edges: new Set([...chained.focus.edges, ...own.map((e) => e.id)]) };
+    }
     if (params.item !== null && params.expanded !== null) return focusOf(model, { node: componentNodeId(params.expanded), edge: null });
     return focusOf(model, { node: params.node, edge: params.edge });
   }, [model, chained, params.node, params.edge, params.item, params.expanded]);
@@ -336,6 +354,7 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
   const chainOnly = params.chain !== null && params.node === null && params.edge === null && (params.item === null || params.expanded === null);
   const chainPanel =
     chainState !== null && chainStartName !== null ? (
+      <ChipLinksProvider value={chainData?.places ?? null}>
       <ChainPanel
         state={chainState}
         startName={chainStartName}
@@ -369,6 +388,7 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
           update({ node: null, edge: null, item: null, chain: null, at: null });
         }}
       />
+      </ChipLinksProvider>
     ) : undefined;
   const flowTo = view !== null && view.response.map.open_in_flow ? flowTarget(view, params.at) : null;
 
@@ -376,7 +396,7 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
     data !== null && model !== null ? (
       <Inspector
         data={data}
-        model={model}
+        model={view !== null && !view.componentLevel ? model : (wholeModel ?? model)}
         node={params.node}
         edge={params.edge}
         item={params.item}
@@ -405,6 +425,7 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
     ) : null;
 
   return (
+    <ChipLinksProvider value={data?.places ?? null}>
     <section ref={boxRef} className="-mx-5 -my-4 flex min-h-[560px] min-w-0 flex-1 flex-col overflow-hidden bg-card max-[1400px]:-mx-4 max-[1400px]:-my-3" aria-label="Architecture" data-testid="arch-section" data-layout-ms={layoutMs !== null ? Math.round(layoutMs) : undefined}>
       <header className="flex flex-none flex-wrap items-center gap-x-4 gap-y-2 border-b px-5 py-2.5">
         <Crumbs data={data} params={params} itemName={itemName} />
@@ -503,7 +524,7 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
               </div>
             )}
             <Suspense fallback={<Skeleton className="m-6 h-48 w-96" />}>
-              <MapView model={model} actions={actions} expandedRows={expandedRows.kind === "ok" ? expandedRows.rows.length : null} elk={elk} onLayout={setLayoutMs} />
+              <MapView model={model} actions={actions} expandedRows={expandedRows.kind === "ok" ? expandedRows.rows.length : null} elk={elk} onLayout={setLayoutMs} libraries={band === null ? null : <LibrariesLine libraries={band.libraries} used={librariesUsed(data)} open={bandOpen} onToggle={() => { setBandOpen(!bandOpen); if (inBand) update({ node: null, edge: null }); }} />} />
             </Suspense>
             {narrow && selected && (
               <div className="absolute top-3 right-3 bottom-3 z-[8] w-[min(380px,calc(100%-24px))] overflow-auto rounded-lg border bg-card shadow-lg" data-testid="inspector-overlay">
@@ -521,6 +542,7 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
         </div>
       )}
     </section>
+    </ChipLinksProvider>
   );
 }
 

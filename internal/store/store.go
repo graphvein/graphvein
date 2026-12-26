@@ -13,6 +13,13 @@ import (
 // ErrInvalid identifies a recoverable record error rather than a storage failure.
 var ErrInvalid = errors.New("invalid graph record")
 
+// ErrOlderStore reports a store an earlier version of Graphvein wrote: the
+// next index run upgrades it, and nothing reads it before.
+var ErrOlderStore = errors.New("this index was made by an earlier version: run graphvein index once")
+
+// OlderStoreText is ErrOlderStore as status shows it.
+const OlderStoreText = "This index was made by an earlier version. Run graphvein index once."
+
 // Direction keeps incoming and outgoing neighbour queries unambiguous.
 type Direction string
 
@@ -201,6 +208,11 @@ type Store interface {
 	// SaveFactCache replaces the cached facts of a path. Ingestion drops
 	// the entries of files no longer stored, but never LinkCachePath's.
 	SaveFactCache(context.Context, string, string, string, string, []byte) error
+	// SaveFactCacheRows is SaveFactCache for the rows of one file, in one
+	// transaction, so a file's facts are never stored without the row of its
+	// entry point payload (EntryCachePath). Ingestion drops a payload row
+	// whose file no longer has a row of the same hash and version.
+	SaveFactCacheRows(ctx context.Context, repository, hash, version string, rows []FactCacheRow) error
 	// PromoteFactCache moves the entries of repository listed in entries
 	// (path and content hash) from version from to version to, in one
 	// transaction, leaving their payloads as they are. An entry whose
@@ -287,6 +299,21 @@ type IndexLease interface {
 type FactCacheKey struct {
 	Path, ContentHash string
 }
+
+// FactCacheRow is one row of a file: the fact cache path and the payload.
+type FactCacheRow struct {
+	Path    string
+	Payload []byte
+}
+
+// EntryCachePrefix starts every EntryCachePath. No scanned path starts with
+// "/".
+const EntryCachePrefix = "/entry/"
+
+// EntryCachePath returns the fact cache path of the row that holds file's
+// entry point payload, apart from the file's other facts (ADR 0006
+// Revision 3). The row has the content hash and version of the file's row.
+func EntryCachePath(file string) string { return EntryCachePrefix + file }
 
 // LinkCachePath returns the fact cache path under which a link-time pass's
 // output is kept between index runs (ADR 0006 Revision 1: the entry point

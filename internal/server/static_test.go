@@ -31,7 +31,11 @@ import (
 // allowed (see above): the workspace list, Settings, the Help page (with the guide's
 // text), jump-to and the couldn't-read page, all merged, put the tree at
 // 3,818,988 bytes (the 180 px touch icon is 29,683 of them).
-const maxEmbeddedBytes = 4 << 20
+// T134 (services in the views) raised it to 5 MiB, more than the design
+// allowed, with the developer's approval: the tree it was built on had
+// 4,192,694 bytes, 1,610 under 4 MiB, and the blocks per service, the
+// addresses per service and "Name this service" add 49,724 bytes.
+const maxEmbeddedBytes = 5 << 20
 
 // These tests run against the real embedded tree, so they keep checking
 // the built UI after the placeholder is replaced.

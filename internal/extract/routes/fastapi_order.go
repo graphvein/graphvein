@@ -2,6 +2,7 @@ package routes
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -61,6 +62,40 @@ type fastapiShadow struct {
 	prefix string
 	valid  bool
 	text   string
+	// conditional marks a mount written under a condition (or in a helper
+	// called under one): it may not be made.
+	conditional bool
+	// exits are the bodies on the way to the mount that may have returned
+	// before it: only what the same run of such a body adds afterwards is
+	// sure to come after a made mount.
+	exits []entryCall
+}
+
+// certain reports a mount that is made whenever entry, added after it, is.
+func (sh fastapiShadow) certain(entry entrySite) bool {
+	if sh.conditional {
+		return false
+	}
+	at := entry.at()
+	for _, x := range sh.exits {
+		if !slices.ContainsFunc(at, func(y entryCall) bool {
+			return x.file == y.file && x.domain == y.domain && x.context == y.context
+		}) {
+			return false
+		}
+	}
+	return true
+}
+
+// mountShadow is a mount call's shadow: written says that a condition
+// stands around it.
+func mountShadow(file string, syntax facts.PythonRoute, in helperInstance, written bool, prefix string, valid bool) fastapiShadow {
+	sh := fastapiShadow{site: helperSite(file, syntax, in), prefix: prefix, valid: valid, text: facts.CompactPython(syntax.Expression.Text),
+		conditional: written || in.conditional || in.guarded || syntax.Skip == facts.PythonSkipTry, exits: in.exits}
+	if syntax.Skip == facts.PythonSkipExit {
+		sh.exits = append(slices.Clone(in.exits), entryCall{file, syntax.Call.Scope, in.context, 0})
+	}
+	return sh
 }
 
 // listShadow records a Mount(...) written in the routes= list literal of
@@ -93,14 +128,20 @@ func (r *fastapiResolver) listShadow(file string, syntax facts.PythonRoute, shad
 // fastapiTakenBy names the mount that takes every request of raw (a
 // registration's raw composed template, its chain via, the registration
 // at reg) before the route: a mount on an object of the chain added
-// before the chain's entry on that object (or in an order no rule
-// proves) whose read prefix takes the path. "" when none does. may lists
-// the earlier mounts whose prefix is not read:
-// such a mount may take the path or not, so the path is kept,
-// conditional, with assumption RO-V1 naming them (a mount at a
-// configured URL before the routes is a common layout; dropping every
-// later path for it would lose the whole app).
-func fastapiTakenBy(shadows map[string][]fastapiShadow, via []viaStep, reg entrySite, raw string) (taken string, may []string) {
+// before the chain's entry on that object, whose read prefix takes the
+// path. "" when none does. held names the assumptions the path is kept
+// under otherwise, with what they name:
+//   - RO-V1: an earlier mount whose prefix is not read: it may take the
+//     path or not (a mount at a configured URL before the routes is a
+//     common layout; dropping every later path for it would lose the whole
+//     app);
+//   - RO-V3: a mount whose read prefix takes the path, in an order no rule
+//     proves;
+//   - RO-V4: an earlier mount whose read prefix takes the path, made only
+//     under a condition.
+//
+// The path is then conditional.
+func fastapiTakenBy(shadows map[string][]fastapiShadow, via []viaStep, reg entrySite, raw string) (taken string, held heldPath) {
 	for _, step := range via {
 		entry := reg
 		if step.site != nil {
@@ -114,18 +155,58 @@ func fastapiTakenBy(shadows map[string][]fastapiShadow, via []viaStep, reg entry
 			text := fmt.Sprintf("%s (%s:%d)", sh.text, sh.site.file, sh.site.line)
 			switch {
 			case !sh.valid:
-				may = append(may, text)
+				held.add(mountAssumption, "", text)
 			case starletteMountTakes(step.base+sh.prefix, raw):
-				return text, nil
+				if known && sh.certain(entry) {
+					return text, heldPath{}
+				}
+				at := step.base + sh.prefix
+				if at == "" {
+					at = "/"
+				}
+				if known {
+					held.add(conditionAssumption, fmt.Sprintf("the app runs without the mount at `%s`, which is made only under a condition and would take this path", at), text)
+				} else {
+					held.add(orderAssumption, fmt.Sprintf("this route is added before the mount at `%s`, which would otherwise take its path", at), text)
+				}
 			}
 		}
 	}
-	return "", may
+	return "", held
+}
+
+// heldPath is what a path kept beside a mount that may take it rests on:
+// the assumptions, the text of each that names its mount, and the mounts.
+type heldPath struct {
+	ids, mounts []string
+	texts       map[string]string
+}
+
+func (h *heldPath) add(id, text, mount string) {
+	if !slices.Contains(h.ids, id) {
+		h.ids = append(h.ids, id)
+		if text != "" {
+			if h.texts == nil {
+				h.texts = map[string]string{}
+			}
+			h.texts[id] = text
+		}
+	}
+	h.mounts = append(h.mounts, mount)
 }
 
 // mountAssumption is the assumption a path below an earlier mount whose
 // prefix is not read rests on (row RO-V1): that mount does not take it.
 const mountAssumption = "RO-V1"
+
+// orderAssumption is the assumption a path below a mount added in an
+// order the code does not show rests on (row RO-V3): the route comes
+// first.
+const orderAssumption = "RO-V3"
+
+// conditionAssumption is the assumption a path below an earlier mount made
+// under a condition rests on (row RO-V4): the mount is not made.
+const conditionAssumption = "RO-V4"
 
 // catchAllAssumption is the assumption a later Express path below an
 // earlier mounted app or router with middleware rests on (row RO-V2): its

@@ -7,15 +7,17 @@
 // proves it. "unknown now" is never "removed", "known now" never "added",
 // "not extracted" never zero or "no users".
 
-import type { ChangeItem, ChangeRun, GroupCount, SideInfo } from "@/api/changes";
+import type { ChangeItem, ChangeRun, GroupCount, ImpactPath, SideInfo, TableAccess } from "@/api/changes";
 import type { LabelStyle } from "@/lib/labelChoice";
 import { label, type Label } from "@/lib/labels";
+import type { MarkerHit } from "@/lib/markers";
 import { NO_PATH_TITLE, NO_PATH_WORDS, isFullPathEntry, noPathKind, prefixReasonText, prefixUnknownPaths, servedPath, shadowedPaths, type PrefixUnknownPath } from "@/lib/routePath";
 import { formatShortTime } from "@/lib/time";
+import { namesText } from "@/lib/words";
 
 /** PRINCIPLE is shown under the Changes section. */
 export const PRINCIPLE =
-  "An absence is shown only where the API proves it: unknown now is never “removed”, known now is never “added”, not extracted is never zero or “no users”.";
+  "Something is called removed, added or unused only when both indexes show it. What Graphvein couldn't read is called unknown.";
 
 export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
@@ -76,11 +78,11 @@ export const CHANGE_LABEL: Record<string, string> = {
   removed: "no longer in the index",
   changed: "changed",
   body_changed: "body changed",
-  unknown_now: "unknown now",
-  known_now: "known now",
+  unknown_now: "can't be read any more",
+  known_now: "can be read now",
   link_gained: "link gained",
   link_lost: "link lost",
-  link_unknown_now: "link unknown now",
+  link_unknown_now: "link can't be read any more",
   became_partial: "became partial",
   recovered: "recovered",
   unclassified: "unclassified",
@@ -286,12 +288,15 @@ export function routeTitle(name: string, paths: unknown, prefixed: readonly Pref
   const asWritten = `as written in its file: ${name}`;
   const space0 = name.indexOf(" ");
   const method0 = space0 > 0 ? name.slice(0, space0) : null;
-  const first = prefixed[0];
+  const first = prefixed.find((p) => p.scope !== "test") ?? prefixed[0];
   const fullEntries = Array.isArray(paths) ? paths.filter(isFullPathEntry) : null;
-  if (first !== undefined && (fullEntries === null || fullEntries.map(templateOf).every((e) => e.template === null))) {
+  // A path only a test mounts never stands for a production path whose
+  // prefix is unknown (chosenPath).
+  const production = prefixed.some((p) => p.scope !== "test");
+  if (first !== undefined && (fullEntries === null || fullEntries.map(templateOf).every((e) => e.template === null || (e.test && production)))) {
     const text = method0 !== null ? `${method0} ${first.path}` : first.path;
     const all = prefixed.map((p) => p.path + (p.scope === "test" ? " (test)" : "")).join(", ");
-    return { text, marker: "prefix unknown", more: prefixed.length > 1 ? `1 of ${String(prefixed.length)} paths` : null, title: `${text}\n${asWritten}\n${prefixReasonText(first.reason)}; “…” is not read from code, never a full path\npaths below the unknown prefix: ${all}` };
+    return { text, marker: "prefix unknown", more: prefixed.length > 1 ? `1 of ${String(prefixed.length)} paths` : null, title: `${text}\n${asWritten}\n${prefixReasonText(first.reason, first.text)}; “…” is not read from code, never a full path\npaths below the unknown prefix: ${all}` };
   }
   if (fullEntries === null) {
     return { text: name, marker: "path as written", more: null, title: `${asWritten}; the full path with router prefixes is not known here` };
@@ -326,18 +331,72 @@ export function itemRouteTitle(item: Pick<ChangeItem, "record" | "kind" | "name"
   return routeTitle(item.name, side.fields.paths, prefixUnknownPaths({ paths: side.fields.paths, unresolved_prefix_paths: side.fields.unresolved_prefix_paths }), shadowedPaths(side.fields), side.path_withheld);
 }
 
-/** VERIFICATION_TITLE explains an I8 step's verification (the documented
- * words, T019 Revision 5 R5-4): an oracle compared the form on fixtures;
- * it never checked this repository's database. */
-export const VERIFICATION_TITLE: Record<string, string> = {
-  oracle: "compared by an oracle on fixtures",
-  mapped: "mapped, not verified",
-};
+/** SQL_TOOL names the libraries whose generated SQL is compared; every
+ * other tool of an access is SQL text, which PostgreSQL reads. */
+const SQL_TOOL: Record<string, string> = { sqlmodel: "SQLModel", sqlalchemy: "SQLAlchemy", prisma: "Prisma", drizzle: "Drizzle" };
+const TOOL_NAME: Record<string, string> = { ...SQL_TOOL, sqlx: "sqlx", supabase: "the Supabase client", sql: "SQL text" };
 
-/** verificationTitle is the tooltip of a verification value; one this UI
- * does not know is shown raw and claims nothing. */
-export function verificationTitle(v: string): string {
-  return VERIFICATION_TITLE[v] ?? `verification ${v}: not verified`;
+/** accessCheck is how a table access was checked (verification of
+ * docs/extract/table-access.md): "oracle" when every form of query in it
+ * was compared with what the library or PostgreSQL makes of that form,
+ * never this very query; "mapped" when one of them was not, or not in
+ * every variant. Any other value claims nothing. */
+export function accessCheck(a: TableAccess): MarkerHit {
+  const tools = a.tool.split(",").filter((t) => t !== "");
+  const against = [
+    ...new Set(tools.map((t) => (t === "supabase" ? "the request that the Supabase client builds" : SQL_TOOL[t] !== undefined ? `the SQL that ${SQL_TOOL[t]} produces` : "how PostgreSQL reads it"))),
+  ].join(" and ");
+  const how = a.role === "builds" ? "built here, not run here" : a.role === "executes" ? "run here" : a.role;
+  const query = [namesText(a.operations), tools.length > 0 ? `with ${namesText(tools.map((t) => TOOL_NAME[t] ?? t))}` : ""].filter((x) => x !== "").join(" ");
+  const note = [[query, how].filter((x) => x !== "").join(", "), a.rows.join(" ")].filter((x) => x !== "").join(" · ");
+  if (a.verification === "oracle" && against !== "") {
+    return { kind: "query_checked", text: `Checked: Graphvein compared this kind of query with ${against}. This query itself wasn't run.`, note };
+  }
+  if (a.verification === "mapped") {
+    return { kind: "query_read", text: `Read from the code. Graphvein hasn't compared every query of this kind with ${against === "" ? "the library" : against}.`, note };
+  }
+  return { kind: "unknown", text: "The index doesn't say how this query was checked.", note };
+}
+
+/** columnName is a column's own name, without its table. */
+export function columnName(id: string): string {
+  const name = shortName(id);
+  return name.slice(name.lastIndexOf(".") + 1);
+}
+
+/** directAccess is the table access of a path's own last step: the path
+ * leads to code that uses the table itself. Longer paths through it repeat
+ * the step, on the row of what they reach. */
+export function directAccess(p: ImpactPath): TableAccess | null {
+  return p.steps.at(-1)?.access ?? null;
+}
+
+/** ColumnUseNote is what isn't known about the users of a changed column's
+ * table: how many of the paths it holds for, and what they are. */
+export interface ColumnUseNote {
+  subject: string;
+  pronoun: string;
+  column: string;
+}
+
+/** columnUseNote covers the paths from the changed column straight to code
+ * that uses its table; null when the item is no column or none does. */
+export function columnUseNote(paths: readonly ImpactPath[], changed: string | null): ColumnUseNote | null {
+  if (changed === null || !changed.startsWith("column:")) return null;
+  const users = paths.filter((p) => usesColumnsTable(p, changed));
+  const n = users.length;
+  if (n === 0) return null;
+  const kinds = new Set(users.map((p) => p.kind));
+  const [only] = kinds;
+  const noun = kinds.size === 1 && (only === "function" || only === "method") ? only : "place";
+  const subject = n === 1 ? `1 ${noun} uses` : n === paths.length ? `These ${noun}s use` : `${String(n)} ${noun}s use`;
+  return { subject, pronoun: n === 1 ? "it uses" : "they use", column: columnName(changed) };
+}
+
+/** usesColumnsTable: the path is one step from the changed column to code
+ * that uses its table, which the edges state for the table only. */
+export function usesColumnsTable(p: ImpactPath, changed: string): boolean {
+  return p.seed === changed && p.steps.length === 1 && directAccess(p)?.column_use === "not_extracted";
 }
 
 /** itemFile is the file an item names, head side first. */
@@ -454,11 +513,11 @@ export interface GroupEntry {
 export function groupEntries(groups: readonly GroupCount[], notExtracted: readonly string[]): GroupEntry[] {
   const out: GroupEntry[] = groups.map((g) => {
     const ne = notExtracted.includes(g.group);
-    return { id: g.group, label: groupLabel(g.group), count: ne ? null : g.items, text: ne ? "not extracted" : g.items.toLocaleString("en-US") };
+    return { id: g.group, label: groupLabel(g.group), count: ne ? null : g.items, text: ne ? "not compared" : g.items.toLocaleString("en-US") };
   });
   // A not-extracted group the API lists only there still appears.
   for (const id of notExtracted) {
-    if (!out.some((e) => e.id === id)) out.push({ id, label: groupLabel(id), count: null, text: "not extracted" });
+    if (!out.some((e) => e.id === id)) out.push({ id, label: groupLabel(id), count: null, text: "not compared" });
   }
   return out;
 }
@@ -483,21 +542,21 @@ export function isSeed(item: Pick<ChangeItem, "record" | "row">): boolean {
 
 /** notSeedText says why an item starts no traversal. */
 export function notSeedText(item: Pick<ChangeItem, "record" | "row">): string {
-  if (item.record === "edge") return "An edge item starts no impact traversal; its endpoints' items do.";
-  if (item.row === "C1") return "A file record starts no impact traversal (row C1); the items in the file do.";
-  if (item.row === "C15") return "A knowledge gap is a fact about the runs (row C15); it starts no traversal.";
-  if (item.row === "D") return "An unclassified record is never a seed of impact (row D).";
-  return `Row ${item.row} items start no impact traversal.`;
+  if (item.record === "edge") return "Select an item at either end of this link to see what its change reaches.";
+  if (item.row === "C1") return "Select an item of this file to see what its change reaches.";
+  if (item.row === "C15") return "This says what Graphvein couldn't read, so there is no change to follow.";
+  if (item.row === "D") return "Graphvein can't tell what this change reaches.";
+  return "Graphvein doesn't follow what a change of this kind reaches.";
 }
 
 export function capText(cap: string, depth: number): string {
   switch (cap) {
     case "depth":
-      return `Depth cap reached: nodes beyond depth ${String(depth)} were not traversed.`;
+      return `Places more than ${String(depth)} ${depth === 1 ? "step" : "steps"} away aren't shown.`;
     case "reached_nodes":
-      return "Node cap reached: the traversal stopped at 2,000 reached nodes.";
+      return "This change reaches more than 2,000 places. Graphvein stopped there.";
     case "fan_out":
-      return "Fan-out cap reached: a node had more than 200 dependents; the rest were not followed.";
+      return "More than 200 places depend on one item here. Graphvein followed the first 200.";
     default:
       return `Cap reached: ${cap}`;
   }

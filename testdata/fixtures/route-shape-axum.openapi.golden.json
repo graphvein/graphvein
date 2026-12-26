@@ -20,6 +20,10 @@
           "framework": "axum",
           "handler": null,
           "handler_expression": null,
+          "handler_inline": {
+            "file": "src/lib.rs",
+            "line": 39
+          },
           "line": 39,
           "not_read": [
             "query",
@@ -42,17 +46,32 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "inline closure handler not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Inline closure handler not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "cookie": {
-                "reason": "inline closure handler not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Inline closure handler not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "inline closure handler not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Inline closure handler not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -69,12 +88,22 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "inline closure handler not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Inline closure handler not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "responses": {
-                "reason": "inline closure handler not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Inline closure handler not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -117,7 +146,6 @@
           "handler_expression": null,
           "line": 30,
           "not_read": [
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -316,11 +344,17 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "middleware (layers) is not read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -349,7 +383,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -361,7 +400,7 @@
             "stops": {
               "ended": 1
             },
-            "version": 1
+            "version": 2
           },
           "template": "/v1/deep"
         }
@@ -394,8 +433,6 @@
           "handler_expression": null,
           "line": 28,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -463,12 +500,14 @@
                 "state": "complete"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -495,7 +534,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -505,7 +549,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/echo"
         }
@@ -565,8 +609,6 @@
           "handler_expression": null,
           "line": 35,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -635,12 +677,14 @@
                 "state": "complete"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -667,7 +711,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -677,7 +726,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/events"
         }
@@ -748,8 +797,6 @@
           "handler_expression": null,
           "line": 26,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -798,12 +845,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -830,7 +879,12 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -840,7 +894,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/form"
         }
@@ -890,8 +944,6 @@
           "handler_expression": null,
           "line": 26,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -919,12 +971,14 @@
                 "state": "complete"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -951,7 +1005,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "redirect status of Redirect::to at src/handlers.rs:64 not read; panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Redirect status of Redirect::to at src/handlers.rs:64 not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -961,7 +1024,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/form"
         }
@@ -1001,8 +1064,6 @@
           "handler_expression": null,
           "line": 33,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -1068,12 +1129,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -1100,7 +1163,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1110,7 +1178,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/health"
         }
@@ -1220,8 +1288,6 @@
           "handler_expression": null,
           "line": 22,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -1355,12 +1421,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -1387,7 +1455,12 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1397,7 +1470,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/items"
         }
@@ -1506,7 +1579,6 @@
           "handler_expression": null,
           "line": 22,
           "not_read": [
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -1650,11 +1722,17 @@
                 "state": "complete"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "middleware (layers) is not read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1683,7 +1761,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1695,7 +1778,7 @@
             "stops": {
               "ended": 1
             },
-            "version": 1
+            "version": 2
           },
           "template": "/v1/items"
         }
@@ -1829,11 +1912,29 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The handler reads headers, the Cookie header may be one of them"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "middleware (layers) is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/extract.rs",
+                        "function": "code",
+                        "line": 15
+                      }
+                    ],
+                    "text": "Headers formatted as a whole"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1862,7 +1963,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1914,8 +2020,6 @@
           "handler_expression": null,
           "line": 21,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -2011,12 +2115,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -2043,7 +2149,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2053,7 +2164,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/items/{id}"
         }
@@ -2131,8 +2242,6 @@
           "handler_expression": null,
           "line": 23,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -2198,12 +2307,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -2230,7 +2341,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2240,7 +2356,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/items/{id}/tags/{tag}"
         }
@@ -2367,11 +2483,37 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The handler reads headers, the Cookie header may be one of them"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "headers read by iter at src/handlers.rs:97; call not followed (cycle) at src/helpers.rs:44 (ping); call not followed (external) at src/handlers.rs:101 (std::mem::drop)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/handlers.rs",
+                        "function": "code",
+                        "line": 97
+                      }
+                    ],
+                    "text": "Headers read by iter"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Call not followed (cycle) at src/helpers.rs:44 (ping)"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Call not followed (external) at src/handlers.rs:101 (std::mem::drop)"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2400,7 +2542,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2503,17 +2650,32 @@
             ],
             "sections": {
               "body": {
-                "reason": "extractor Option\u003cJson\u003cNewItem\u003e\u003e (a wrapped extractor) is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Extractor Option\u003cJson\u003cNewItem\u003e\u003e (a wrapped extractor) is not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "extractor Option\u003cJson\u003cNewItem\u003e\u003e (a wrapped extractor) is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Extractor Option\u003cJson\u003cNewItem\u003e\u003e (a wrapped extractor) is not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "extractor Option\u003cJson\u003cNewItem\u003e\u003e (a wrapped extractor) is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Extractor Option\u003cJson\u003cNewItem\u003e\u003e (a wrapped extractor) is not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2530,12 +2692,22 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "extractor Option\u003cJson\u003cNewItem\u003e\u003e (a wrapped extractor) is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Extractor Option\u003cJson\u003cNewItem\u003e\u003e (a wrapped extractor) is not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2616,8 +2788,6 @@
           "handler_expression": null,
           "line": 24,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -2666,12 +2836,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -2698,7 +2870,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2708,7 +2885,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/pair/{a}/{b}"
         }
@@ -2762,8 +2939,6 @@
           "handler_expression": null,
           "line": 42,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -2867,12 +3042,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -2887,12 +3064,22 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler accepts any query parameter (Query\u003cHashMap\u003cString,String\u003e\u003e)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The handler accepts any query parameter (Query\u003cHashMap\u003cString,String\u003e\u003e)"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2902,7 +3089,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/arms"
         }
@@ -2971,8 +3158,6 @@
           "handler_expression": null,
           "line": 62,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -3021,12 +3206,14 @@
                 "state": "complete"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -3053,7 +3240,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3063,7 +3255,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/boxed"
         }
@@ -3130,8 +3322,6 @@
           "handler_expression": null,
           "line": 46,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -3197,12 +3387,14 @@
                 "state": "complete"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -3229,7 +3421,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3239,7 +3436,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/camel"
         }
@@ -3272,8 +3469,6 @@
           "handler_expression": null,
           "line": 45,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -3323,12 +3518,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -3355,7 +3552,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3365,7 +3567,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/cfg-named"
         }
@@ -3398,8 +3600,6 @@
           "handler_expression": null,
           "line": 58,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -3427,12 +3627,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -3459,7 +3661,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "call not followed (unresolved) at src/review.rs:281 (respond); panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Call not followed (unresolved) at src/review.rs:281 (respond)"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3469,7 +3680,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/closure-shadow"
         }
@@ -3551,12 +3762,36 @@
                 "state": "provably_none"
               },
               "cookie": {
-                "reason": "the request value parts is used by .uri at src/review.rs:329",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/review.rs",
+                        "function": "code",
+                        "line": 329
+                      }
+                    ],
+                    "text": "The request value parts is used by .uri"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "the request value parts is used by .uri at src/review.rs:329",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/review.rs",
+                        "function": "code",
+                        "line": 329
+                      }
+                    ],
+                    "text": "The request value parts is used by .uri"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3573,12 +3808,29 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the request value parts is used by .uri at src/review.rs:329",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/review.rs",
+                        "function": "code",
+                        "line": 329
+                      }
+                    ],
+                    "text": "The request value parts is used by .uri"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3653,8 +3905,6 @@
           "handler_expression": null,
           "line": 57,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -3703,12 +3953,14 @@
                 "state": "complete"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -3735,7 +3987,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3745,7 +4002,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/form-head"
         }
@@ -3778,8 +4035,6 @@
           "handler_expression": null,
           "line": 40,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -3864,12 +4119,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -3884,12 +4141,26 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler accepts any query parameter (Query\u003cHashMap\u003cString,String\u003e\u003e)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The handler accepts any query parameter (Query\u003cHashMap\u003cString,String\u003e\u003e)"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "status of error GuardErr::Db at src/review.rs:39 not read; panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Status of error GuardErr::Db at src/review.rs:39 not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3899,7 +4170,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/guard"
         }
@@ -3932,8 +4203,6 @@
           "handler_expression": null,
           "line": 41,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -4018,12 +4287,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -4038,12 +4309,26 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler accepts any query parameter (Query\u003cHashMap\u003cString,String\u003e\u003e)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The handler accepts any query parameter (Query\u003cHashMap\u003cString,String\u003e\u003e)"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "status of error IfErr::Bad at src/review.rs:74 not read; panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Status of error IfErr::Bad at src/review.rs:74 not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -4053,7 +4338,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/if"
         }
@@ -4106,8 +4391,6 @@
           "handler_expression": null,
           "line": 47,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -4156,12 +4439,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -4188,7 +4473,12 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -4198,7 +4488,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/lower"
         }
@@ -4231,8 +4521,6 @@
           "handler_expression": null,
           "line": 55,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -4292,12 +4580,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -4324,7 +4614,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -4334,7 +4629,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/metric"
         }
@@ -4367,8 +4662,6 @@
           "handler_expression": null,
           "line": 43,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -4415,12 +4708,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -4447,7 +4742,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -4457,7 +4757,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/only-err"
         }
@@ -4490,8 +4790,6 @@
           "handler_expression": null,
           "line": 49,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -4550,12 +4848,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -4582,7 +4882,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -4592,7 +4897,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/problem"
         }
@@ -4625,8 +4930,6 @@
           "handler_expression": null,
           "line": 51,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -4704,12 +5007,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -4724,12 +5029,22 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler accepts any query parameter (Query\u003cHashMap\u003cString,String\u003e\u003e)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The handler accepts any query parameter (Query\u003cHashMap\u003cString,String\u003e\u003e)"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -4739,7 +5054,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/problem-dyn"
         }
@@ -4853,8 +5168,6 @@
           "handler_expression": null,
           "line": 48,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -4903,12 +5216,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -4935,7 +5250,12 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -4945,7 +5265,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/q-forms"
         }
@@ -5002,8 +5322,6 @@
           "handler_expression": null,
           "line": 44,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -5053,12 +5371,14 @@
                 "state": "complete"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -5085,7 +5405,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -5095,7 +5420,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/serde-as"
         }
@@ -5128,8 +5453,6 @@
           "handler_expression": null,
           "line": 53,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -5215,12 +5538,14 @@
                 "state": "complete"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -5247,7 +5572,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -5257,7 +5587,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/shadow"
         }
@@ -5320,8 +5650,6 @@
           "handler_expression": null,
           "line": 54,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -5377,12 +5705,14 @@
                 "state": "complete"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -5409,7 +5739,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -5421,7 +5756,7 @@
             "stops": {
               "ended": 1
             },
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/shadow-helper"
         }
@@ -5454,8 +5789,6 @@
           "handler_expression": null,
           "line": 50,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -5514,12 +5847,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -5546,7 +5881,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -5556,7 +5896,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/traced"
         }
@@ -5589,8 +5929,6 @@
           "handler_expression": null,
           "line": 52,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -5659,12 +5997,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -5679,12 +6019,22 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler accepts any query parameter (Query\u003cHashMap\u003cString,String\u003e\u003e)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The handler accepts any query parameter (Query\u003cHashMap\u003cString,String\u003e\u003e)"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -5694,7 +6044,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/r/two-json"
         }
@@ -5776,12 +6126,36 @@
                 "state": "provably_none"
               },
               "cookie": {
-                "reason": "the request value parts is used by extract at src/review.rs:296",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/review.rs",
+                        "function": "code",
+                        "line": 296
+                      }
+                    ],
+                    "text": "The request value parts is used by extract"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "the request value parts is used by extract at src/review.rs:296",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/review.rs",
+                        "function": "code",
+                        "line": 296
+                      }
+                    ],
+                    "text": "The request value parts is used by extract"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -5798,12 +6172,29 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the request value parts is used by extract at src/review.rs:296",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/review.rs",
+                        "function": "code",
+                        "line": 296
+                      }
+                    ],
+                    "text": "The request value parts is used by extract"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -5897,12 +6288,36 @@
                 "state": "provably_none"
               },
               "cookie": {
-                "reason": "the request value parts is used by macro:info at src/review.rs:319",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/review.rs",
+                        "function": "code",
+                        "line": 319
+                      }
+                    ],
+                    "text": "The request value parts is used by macro:info"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "the request value parts is used by macro:info at src/review.rs:319",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/review.rs",
+                        "function": "code",
+                        "line": 319
+                      }
+                    ],
+                    "text": "The request value parts is used by macro:info"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -5919,12 +6334,29 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the request value parts is used by macro:info at src/review.rs:319",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/review.rs",
+                        "function": "code",
+                        "line": 319
+                      }
+                    ],
+                    "text": "The request value parts is used by macro:info"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -6051,17 +6483,32 @@
             ],
             "sections": {
               "body": {
-                "reason": "the handler takes the raw request (Request)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The handler takes the raw request (Request)"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "the handler takes the raw request (Request)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The handler takes the raw request (Request)"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "middleware (layers) is not read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -6078,12 +6525,22 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler takes the raw request (Request)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The handler takes the raw request (Request)"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -6128,8 +6585,6 @@
           "handler_expression": null,
           "line": 32,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -6178,12 +6633,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -6210,7 +6667,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -6220,7 +6682,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/redirect"
         }
@@ -6253,8 +6715,6 @@
           "handler_expression": null,
           "line": 34,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -6307,12 +6767,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -6339,7 +6801,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -6351,7 +6818,7 @@
             "stops": {
               "ended": 1
             },
-            "version": 1
+            "version": 2
           },
           "template": "/v1/render"
         }
@@ -6514,11 +6981,29 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The handler reads headers, the Cookie header may be one of them"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "request value h rebound at src/helpers.rs:56",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/helpers.rs",
+                        "function": "code",
+                        "line": 56
+                      }
+                    ],
+                    "text": "Request value h rebound"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -6535,12 +7020,22 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler accepts any query parameter (Query\u003cHashMap\u003cString,String\u003e\u003e)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The handler accepts any query parameter (Query\u003cHashMap\u003cString,String\u003e\u003e)"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -6605,7 +7100,6 @@
           "handler_expression": null,
           "line": 27,
           "not_read": [
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -6673,11 +7167,17 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "middleware (layers) is not read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -6706,7 +7206,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -6718,7 +7223,7 @@
             "stops": {
               "ended": 1
             },
-            "version": 1
+            "version": 2
           },
           "template": "/v1/whoami"
         }
@@ -6801,8 +7306,6 @@
           "handler_expression": null,
           "line": 36,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -6861,17 +7364,24 @@
             ],
             "sections": {
               "body": {
-                "reason": "the body type has flattened fields",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The body type has flattened fields"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -6898,7 +7408,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -6908,7 +7423,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/v1/wrapped"
         }

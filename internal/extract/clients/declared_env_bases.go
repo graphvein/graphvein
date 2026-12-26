@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/graphvein/graphvein/internal/config"
+	"github.com/graphvein/graphvein/internal/secretclass"
 )
 
 // Declared environment bases (ADR 0108, rows HR-20..HR-23 of
@@ -52,9 +53,14 @@ func applyEnvBase(attrs map[string]any, ev *evaluation, bases map[string]config.
 		return
 	}
 	expression, _ := attrs["base_expression"].(string)
-	b, ok := bases[expression]
+	b, ok := bases[secretclass.StoredText(expression)]
 	if !ok || !envBaseApplicable(b) {
 		return
+	}
+	if own, ok := attrs[EnvBaseUnapplied].(map[string]any); ok {
+		// The declaration says what the base is: no address below a path
+		// the source writes in its place stands (row AB-2).
+		attrs["paths"] = own["paths"]
 	}
 	paths, _ := attrs["paths"].([]map[string]any)
 	for _, p := range paths {
@@ -72,6 +78,9 @@ func applyEnvBase(attrs map[string]any, ev *evaluation, bases map[string]config.
 	// (internal/extract/outboundts), which places a server-side call by
 	// the declared origin's host and port instead (row SI-D4) and removes
 	// this attribute from every call.
+	for _, p := range paths {
+		StripBaseReading(p)
+	}
 	unapplied := map[string]any{"base": attrs["base"], "base_expression": attrs["base_expression"]}
 	var before []map[string]any
 	for _, p := range paths {

@@ -1,0 +1,11 @@
+{
+  "name": "@ws/web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@ws/shared": "*",
+    "@ws/api-client": "*",
+    "@ws/globbed": "*"
+  }
+}

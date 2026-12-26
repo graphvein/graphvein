@@ -46,7 +46,12 @@ type helpServer struct {
 
 func newHelpServer(t *testing.T, write, read store.Store) *helpServer {
 	t.Helper()
-	root := helpRoot(t)
+	return newHelpServerAt(t, helpRoot(t), write, read)
+}
+
+// newHelpServerAt serves the repository at root.
+func newHelpServerAt(t *testing.T, root string, write, read store.Store) *helpServer {
+	t.Helper()
 	indexRoot(t, root, write)
 	hs := &helpServer{explorerServer: &explorerServer{t: t, h: NewHandler(testOptions(root, read), testHosts)}, root: root, write: write}
 	var cfg configResponse

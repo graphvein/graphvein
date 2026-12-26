@@ -85,6 +85,7 @@ class FakeServer {
       selected: this.selected === e.id,
       acknowledged: this.selected === e.id && this.acknowledged,
       remembered: this.selected === e.id && this.granted,
+      destination: { environment: e.id, label: e.label, service: "", base_url: (e.source === "project" && urls !== null ? urls[repository] : (e.base_url ?? base?.base_url)) ?? "", auth_header: "Authorization", auth_source: this.session ? "session" : "env:API_TOKEN", auth_prefix: "", system_proxy: false, pins: "", ca_file: "" },
     }));
     return parseEnvironments(raw);
   }
@@ -331,7 +332,7 @@ describe("Try it out (T029 part B)", () => {
     await choose(PROD.id);
     fireEvent.click(within(await screen.findByTestId("production-dialog")).getByTestId("production-confirm"));
     await waitFor(() => {
-      expect(server.last("select")).toMatchObject({ environment: PROD.id, acknowledge_production: true, token: "tok" });
+      expect(server.last("select")).toMatchObject({ environment: PROD.id, acknowledge_production: true, listed: [{ id: "", base_url: "https://api.example.com" }], token: "tok" });
     });
     await screen.findByTestId("production-marker");
     await waitFor(() => {
@@ -343,23 +344,76 @@ describe("Try it out (T029 part B)", () => {
     expect(screen.queryByRole("textbox", { name: /type/i })).toBeNull();
   });
 
-  it("re-asks for production when the server says it needs the acknowledgement", async () => {
+  it("waits for a new press, and its warning, when the server lost the production acknowledgement", async () => {
     const server = new FakeServer([PROD]);
     server.selected = PROD.id;
     server.acknowledged = true;
     server.onSend = () => {
+      server.acknowledged = false;
       throw new ApiError("http", "production_acknowledgement_required: acknowledge it", 409, "production_acknowledgement_required");
     };
     const panel = await openTryIt(server, "GET /users");
     fireEvent.click(await within(panel).findByTestId("tryit-send"));
-    const error = await within(panel).findByTestId("tryit-error");
-    expect(error.getAttribute("data-code")).toBe("production_acknowledgement_required");
-    server.acknowledged = false;
-    fireEvent.click(within(error).getByText(/Select prod again/));
-    await screen.findByTestId("production-dialog");
+    await waitFor(() => {
+      expect(within(panel).getByTestId("destination-changed").textContent).toBe("Not sent: prod is a production environment. Press Send to review the warning.");
+    });
+    expect(server.names()).not.toContain("select");
+    expect(screen.queryByTestId("production-dialog")).toBeNull();
+    const calls = server.calls.length;
+    fireEvent.click(within(panel).getByTestId("tryit-send"));
+    fireEvent.click(within(await screen.findByTestId("production-dialog")).getByTestId("production-confirm"));
+    await waitFor(() => {
+      expect(server.acknowledged).toBe(true);
+    });
+    // Confirming sends nothing: the next press does.
+    expect(server.calls.slice(calls).map((c) => c.name)).toEqual(["select"]);
   });
 
-  it("offers send without auth or a value for the session when the auth variable is not set", async () => {
+  // S5 of the second safety review: the server sends what the page showed
+  // or nothing, and the page never selects or sends by itself.
+  it("carries what it shows, and on a refusal reads again, shows the new address and waits for a new press", async () => {
+    const server = new FakeServer([{ ...LOCAL, base_url: "http://127.0.0.1:8000" }]);
+    server.selected = LOCAL.id;
+    const panel = await openTryIt(server, "GET /users");
+    await waitFor(() => {
+      expect(within(panel).getByTestId("tryit-env").textContent).toContain("http://127.0.0.1:8000");
+    });
+    const move = server.envs[0];
+    if (move === undefined) throw new Error("no environment");
+    move.base_url = "http://127.0.0.1:9999";
+    server.onPrepare = (req) => {
+      if (req.shown?.base_url !== move.base_url) throw new ApiError("http", "destination_changed: nothing was sent", 409, "destination_changed");
+      return prepared({ method: req.method, confirmationRequired: false, confirmationReasons: [], confirmation: null });
+    };
+    fireEvent.click(within(panel).getByTestId("tryit-send"));
+    expect((await within(panel).findByTestId("destination-changed")).textContent).toBe("Not sent: the address or login for this request has changed. Check them, then press Send again.");
+    await waitFor(() => {
+      expect(within(panel).getByTestId("tryit-env").textContent).toContain("http://127.0.0.1:9999");
+    });
+    expect(server.last("prepare")).toMatchObject({ shown: { environment: LOCAL.id, base_url: "http://127.0.0.1:8000", label: "local", auth_header: "Authorization" } });
+    expect(server.names()).toEqual(["prepare"]);
+    fireEvent.click(within(panel).getByTestId("tryit-send"));
+    await within(panel).findByTestId("tryit-response");
+    expect(server.names()).toEqual(["prepare", "prepare", "send"]);
+    expect(server.last("send")).toMatchObject({ shown: { base_url: "http://127.0.0.1:9999" } });
+  });
+
+  it("does not select an environment the server no longer has selected", async () => {
+    const server = new FakeServer([LOCAL]);
+    server.selected = LOCAL.id;
+    const panel = await openTryIt(server, "GET /users");
+    await within(panel).findByTestId("tryit-env");
+    server.selected = null;
+    server.onPrepare = (req) => prepared({ method: req.method, selected: false, confirmationRequired: false, confirmationReasons: [], confirmation: null });
+    fireEvent.click(within(panel).getByTestId("tryit-send"));
+    await waitFor(() => {
+      expect(within(panel).getByTestId("destination-changed").textContent).toBe("Not sent: the environment has changed. Select it again, then press Send.");
+    });
+    expect(within(panel).queryByTestId("tryit-send")).toBeNull();
+    expect(server.names()).toEqual(["prepare"]);
+  });
+
+  it("offers send without a login or a value for the session when the auth variable is not set", async () => {
     const server = new FakeServer([{ ...LOCAL, auth: { header: "X-Api-Key", env: "API_KEY", env_set: false, prefix: null } }]);
     server.selected = LOCAL.id;
     server.onPrepare = (req) => prepared({ method: req.method, authHeader: null, authSource: null, authMissing: req.send_without_auth === true || server.session ? null : { header: "X-Api-Key", env: "API_KEY" }, sendWithoutAuth: req.send_without_auth === true, confirmationRequired: false, confirmationReasons: [], confirmation: null });
@@ -381,9 +435,14 @@ describe("Try it out (T029 part B)", () => {
     await waitFor(() => {
       expect(server.last("auth")).toMatchObject({ environment: LOCAL.id, value: "s3cret" });
     });
+    // Kept, not sent: the user presses Send with the login the page shows.
+    expect((await within(panel).findByTestId("login-kept")).textContent).toBe("The login is kept for this session. Press Send to use it.");
+    expect(server.names().filter((n) => n === "send")).toHaveLength(1);
+    fireEvent.click(within(panel).getByTestId("tryit-send"));
     await waitFor(() => {
-      expect(server.names().at(-1)).toBe("send");
+      expect(server.names().filter((n) => n === "send")).toHaveLength(2);
     });
+    expect(server.last("send")).toMatchObject({ shown: { auth_source: "session" } });
     expect(document.body.textContent).not.toContain("s3cret");
   });
 
@@ -586,7 +645,7 @@ describe("Try it out (T029 part B)", () => {
     const before = server.calls.length;
     renderProject(server, "express");
     await screen.findByTestId("production-marker");
-    expect(server.calls.slice(before).filter((c) => c.name === "select").map((c) => c.body)).toEqual([{ environment: "project:demo", acknowledge_production: true, token: "tok" }]);
+    expect(server.calls.slice(before).filter((c) => c.name === "select").map((c) => c.body)).toEqual([{ environment: "project:demo", acknowledge_production: true, listed: [{ id: "", base_url: "https://express.example.com" }], token: "tok" }]);
     expect(screen.queryByTestId("production-dialog")).toBeNull();
     window.localStorage.clear();
   });
@@ -637,7 +696,7 @@ describe("Try it out (T029 part B)", () => {
     }
   });
 
-  it("closes an open confirmation when the environment changes, and offers the right action after a refused send", async () => {
+  it("closes an open confirmation when the environment changes, and waits after a refused send", async () => {
     const STAGE: RawEnv = { id: "repository:stage", name: "stage", label: "staging", production: false, base_url: "http://127.0.0.1:9082" };
     const server = new FakeServer([LOCAL, PROD, STAGE]);
     server.selected = LOCAL.id;
@@ -651,9 +710,10 @@ describe("Try it out (T029 part B)", () => {
     expect(within(panel).queryByTestId("tryit-confirm")).toBeNull();
     expect(server.names()).not.toContain("send");
 
-    // A send refused because the selection was lost: select the same
-    // environment again; after a switch: prepare it for the new one.
+    // A send refused because the selection was lost sends nothing, and
+    // the page waits: for the environment, then for a new press.
     server.onSend = () => {
+      server.selected = null;
       throw new ApiError("http", "environment_not_selected: select it first", 409, "environment_not_selected");
     };
     await choose(STAGE.id);
@@ -662,14 +722,16 @@ describe("Try it out (T029 part B)", () => {
     });
     const get = await expandTryIt("GET /users");
     fireEvent.click(await within(get).findByTestId("tryit-send"));
-    expect(await within(get).findByTestId("select-again")).toBeTruthy();
-    expect(within(get).getByTestId("select-again").textContent).toBe("Select stage again");
+    await within(get).findByTestId("destination-changed");
+    const sends = server.names().filter((n) => n === "send").length;
     await choose(LOCAL.id);
-    const switched = await within(get).findByTestId("switched");
-    expect(switched.textContent).toContain("This request was prepared for stage; local is selected now.");
-    fireEvent.click(within(switched).getByTestId("prepare-in-selected"));
     await waitFor(() => {
-      expect(server.last("prepare")).toMatchObject({ environment: LOCAL.id, method: "GET" });
+      expect(server.selected).toBe(LOCAL.id);
+    });
+    expect(server.names().filter((n) => n === "send")).toHaveLength(sends);
+    fireEvent.click(await within(get).findByTestId("tryit-send"));
+    await waitFor(() => {
+      expect(server.last("prepare")).toMatchObject({ environment: LOCAL.id, method: "GET", shown: { environment: LOCAL.id } });
     });
   });
 

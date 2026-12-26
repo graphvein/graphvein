@@ -1,0 +1,14 @@
+openapi: 3.1.0
+info: { title: Shop, version: "1", description: "at https://svc:{{P:openapi-info}}@h.example.net" }
+servers:
+  - url: https://svc:{{P:openapi-server}}@api.example.net/v1?token={{P:openapi-server-query}}
+    description: https://svc:{{P:openapi-server-text}}@h.example.net
+paths:
+  /hooks/{{K:openapi-path}}:
+    get:
+      operationId: hook
+      summary: at https://svc:{{P:openapi-summary}}@h.example.net
+      parameters:
+        - { name: token, in: query, example: "{{P:openapi-example}}", schema: { type: string, default: "{{P:openapi-default}}" } }
+        - { name: url, in: query, schema: { type: string, default: "https://svc:{{P:openapi-default-url}}@h.example.net", enum: ["https://svc:{{P:openapi-enum}}@h.example.net"] } }
+      responses: { "200": { description: "https://svc:{{P:openapi-response}}@h.example.net" } }

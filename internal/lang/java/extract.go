@@ -62,6 +62,7 @@ func extract(file string, source []byte, root *parse.Node, t tracer) facts.Facts
 	out := facts.Facts{Exports: map[string]string{}}
 	if besteffort.Recovered(root) {
 		t.trace("BE-2")
+		out.Java = &facts.JavaFacts{Version: facts.JavaVersion}
 		return besteffort.Refuse(out, RefusedScope(source))
 	}
 	payload := &facts.BestEffortFacts{Version: facts.BestEffortVersion}
@@ -214,6 +215,16 @@ func extract(file string, source []byte, root *parse.Node, t tracer) facts.Facts
 	besteffort.Name(roots)
 	besteffort.Emit(&out, file, source, roots)
 	out.BestEffort = payload
+	identities := map[*parse.Node]string{}
+	var index func(list []*besteffort.Decl)
+	index = func(list []*besteffort.Decl) {
+		for _, d := range list {
+			identities[d.Node] = facts.ID(d.Kind, file, d.Qualified())
+			index(d.Children)
+		}
+	}
+	index(roots)
+	out.Java = springFacts(source, root, identities)
 	return out
 }
 

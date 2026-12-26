@@ -4,12 +4,14 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"slices"
 	"unicode/utf8"
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/outbound"
+	"github.com/graphvein/graphvein/internal/routeservice"
 )
 
 // maxLocalEnv bounds a local env file the identity pass reads.
@@ -38,9 +40,11 @@ func localEnvReader(root string, sources map[string][]byte) func(string) ([]byte
 	}
 }
 
-// outboundDeclarations are graphvein.yaml's answers for server-side calls
-// (ADR 0108): read at link time by the outbound passes.
-func outboundDeclarations(cfg config.Config) outbound.Declarations {
+// OutboundDeclarations are graphvein.yaml's answers for server-side calls
+// (ADR 0108): read at link time by the outbound passes, and by a preview
+// of what they would link. files are the indexed files: a folder without one
+// is no service's (row RS-15).
+func OutboundDeclarations(cfg config.Config, identityNodes []contract.Node, files []string) outbound.Declarations {
 	services := map[string]string{}
 	for _, b := range cfg.Clients.ServiceBases {
 		services[b.Base] = b.Service
@@ -49,7 +53,10 @@ func outboundDeclarations(cfg config.Config) outbound.Declarations {
 	for _, b := range cfg.Clients.EnvBases {
 		values = append(values, outbound.DeclaredValue{Expression: b.Expression, Environment: b.Use, Value: b.UsedValue()})
 	}
-	return outbound.NewDeclarations(cfg.Clients.ExternalBases, cfg.Clients.ExampleBases, cfg.Clients.RequestHelpers).WithServices(services).WithValues(values)
+	return outbound.NewDeclarations(cfg.Clients.ExternalBases, cfg.Clients.ExampleBases, cfg.Clients.RequestHelpers).WithServices(services).WithValues(values).WithTests(cfg.Tests).
+		WithNamed(routeservice.Named(identityNodes, slices.DeleteFunc(config.LinkingServiceFolders(cfg), func(s config.ServiceFolder) bool {
+			return !routeservice.HasFiles(s.Folder, files)
+		})))
 }
 
 // indexedSource returns a file's text from the working tree when it is the

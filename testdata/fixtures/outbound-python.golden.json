@@ -99,13 +99,16 @@
         "method": "GET",
         "paths": [
           {
-            "assumes": [],
+            "assumes": [
+              "AB-V1"
+            ],
+            "base_setting": "APP_URL",
             "candidate_count": 0,
             "candidates": [
               "route:catalog/main.py#GET%20%2Fapi%2Fstock"
             ],
             "conditional": false,
-            "confidence": 0.9,
+            "confidence": 0.8,
             "form": "template_env_base",
             "match": "exact",
             "origin": null,
@@ -129,7 +132,7 @@
       },
       "edges": [
         {
-          "confidence": 0.9,
+          "confidence": 0.8,
           "kind": "calls_route",
           "provenance": "inferred",
           "target": "route:catalog/main.py#GET%20%2Fapi%2Fstock"
@@ -813,6 +816,7 @@
               "SI-V1",
               "SI-V4"
             ],
+            "base_join": "httpx",
             "candidate_count": 0,
             "candidates": [
               "route:catalog/main.py#GET%20%2Fapi%2Fstock"
@@ -1136,6 +1140,7 @@
               "SI-V1",
               "SI-V4"
             ],
+            "base_join": "urllib.parse.urljoin",
             "candidate_count": 0,
             "candidates": [
               "route:catalog/main.py#GET%20%2Fhealth"
@@ -1336,6 +1341,7 @@
             "origin": "http://127.0.0.1:9999",
             "resolution": "evaluated",
             "service_identity": {
+              "address": "localhost:9999",
               "reason": "localhost_in_container",
               "row": "SI-6"
             },
@@ -1345,6 +1351,7 @@
           }
         ],
         "service_identity": {
+          "address": "localhost:9999",
           "reason": "localhost_in_container",
           "row": "SI-6"
         },
@@ -1933,6 +1940,7 @@
             "origin": "http://inventory:8000",
             "resolution": "evaluated",
             "service_identity": {
+              "address": "inventory:8000",
               "reason": "host_not_a_service",
               "row": "SI-6"
             },
@@ -1942,6 +1950,7 @@
           }
         ],
         "service_identity": {
+          "address": "inventory:8000",
           "reason": "host_not_a_service",
           "row": "SI-6"
         },

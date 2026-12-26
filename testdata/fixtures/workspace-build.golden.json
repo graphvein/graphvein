@@ -1,0 +1,2242 @@
+{
+  "diagnostics": [
+    {
+      "code": "ts_structure_unread",
+      "file": "server/index.js",
+      "message": "3 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (workspace_entry_missing=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "server/index.js",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "ts_structure_unread",
+      "file": "web/src/app.ts",
+      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (workspace_entry_missing=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    }
+  ],
+  "edges": [
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "server/index.js",
+          "span": {
+            "end_column": 14,
+            "end_line": 17,
+            "start_column": 2,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "inferred",
+      "source": "function:server/index.js#run",
+      "target": "function:packages/api-client/src/client.ts#getSite",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "server/index.js",
+          "span": {
+            "end_column": 9,
+            "end_line": 16,
+            "start_column": 2,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "inferred",
+      "source": "function:server/index.js#run",
+      "target": "function:packages/fixed/src/entry.ts#paint",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "server/index.js",
+          "span": {
+            "end_column": 10,
+            "end_line": 13,
+            "start_column": 2,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "inferred",
+      "source": "function:server/index.js#run",
+      "target": "function:packages/server-kit/src/helper.ts#helper",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "server/index.js",
+          "span": {
+            "end_column": 12,
+            "end_line": 12,
+            "start_column": 2,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "inferred",
+      "source": "function:server/index.js#run",
+      "target": "function:packages/server-kit/src/index.ts#start",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "server/index.js",
+          "span": {
+            "end_column": 15,
+            "end_line": 14,
+            "start_column": 2,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "inferred",
+      "source": "function:server/index.js#run",
+      "target": "function:packages/server-kit/src/sdk.ts#connect",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "server/index.js",
+          "span": {
+            "end_column": 18,
+            "end_line": 15,
+            "start_column": 2,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "inferred",
+      "source": "function:server/index.js#run",
+      "target": "function:packages/shared/src/index.ts#load",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "web/src/app.ts",
+          "span": {
+            "end_column": 14,
+            "end_line": 9,
+            "start_column": 2,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "inferred",
+      "source": "function:web/src/app.ts#boot",
+      "target": "function:packages/api-client/src/client.ts#getSite",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "web/src/app.ts",
+          "span": {
+            "end_column": 11,
+            "end_line": 7,
+            "start_column": 2,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "inferred",
+      "source": "function:web/src/app.ts#boot",
+      "target": "function:packages/shared/src/index.ts#load",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "web/src/app.ts",
+          "span": {
+            "end_column": 18,
+            "end_line": 8,
+            "start_column": 2,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "inferred",
+      "source": "function:web/src/app.ts#boot",
+      "target": "function:packages/shared/src/query/index.ts#useQuery",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/api-client/src/client.ts",
+          "span": {
+            "end_column": 41,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/api-client/src/client.ts#packages%2Fapi-client%2Fsrc%2Fclient.ts",
+      "target": "function:packages/api-client/src/client.ts#getSite",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/api-client/src/client.ts",
+          "span": {
+            "end_column": 55,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/api-client/src/client.ts#packages%2Fapi-client%2Fsrc%2Fclient.ts",
+      "target": "variable:packages/api-client/src/client.ts#here",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/fixed/src/entry.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/fixed/src/entry.ts#packages%2Ffixed%2Fsrc%2Fentry.ts",
+      "target": "function:packages/fixed/src/entry.ts#paint",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/fixed/src/entry.ts",
+          "span": {
+            "end_column": 49,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/fixed/src/entry.ts#packages%2Ffixed%2Fsrc%2Fentry.ts",
+      "target": "variable:packages/fixed/src/entry.ts#here",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/globbed/src/index.ts",
+          "span": {
+            "end_column": 51,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/globbed/src/index.ts#packages%2Fglobbed%2Fsrc%2Findex.ts",
+      "target": "variable:packages/globbed/src/index.ts#here",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/scripted/src/index.ts",
+          "span": {
+            "end_column": 52,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/scripted/src/index.ts#packages%2Fscripted%2Fsrc%2Findex.ts",
+      "target": "variable:packages/scripted/src/index.ts#here",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/server-kit/src/helper.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/server-kit/src/helper.ts#packages%2Fserver-kit%2Fsrc%2Fhelper.ts",
+      "target": "function:packages/server-kit/src/helper.ts#helper",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/server-kit/src/index.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/server-kit/src/index.ts#packages%2Fserver-kit%2Fsrc%2Findex.ts",
+      "target": "function:packages/server-kit/src/index.ts#main",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/server-kit/src/index.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/server-kit/src/index.ts#packages%2Fserver-kit%2Fsrc%2Findex.ts",
+      "target": "function:packages/server-kit/src/index.ts#start",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/server-kit/src/index.ts",
+          "span": {
+            "end_column": 54,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/server-kit/src/index.ts#packages%2Fserver-kit%2Fsrc%2Findex.ts",
+      "target": "variable:packages/server-kit/src/index.ts#here",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/server-kit/src/sdk.ts",
+          "span": {
+            "end_column": 33,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/server-kit/src/sdk.ts#packages%2Fserver-kit%2Fsrc%2Fsdk.ts",
+      "target": "function:packages/server-kit/src/sdk.ts#connect",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/server-kit/src/sdk.ts",
+          "span": {
+            "end_column": 52,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/server-kit/src/sdk.ts#packages%2Fserver-kit%2Fsrc%2Fsdk.ts",
+      "target": "variable:packages/server-kit/src/sdk.ts#here",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/server-kit/src/worker/run.ts",
+          "span": {
+            "end_column": 59,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/server-kit/src/worker/run.ts#packages%2Fserver-kit%2Fsrc%2Fworker%2Frun.ts",
+      "target": "variable:packages/server-kit/src/worker/run.ts#here",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/shared/src/index.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/shared/src/index.ts#packages%2Fshared%2Fsrc%2Findex.ts",
+      "target": "function:packages/shared/src/index.ts#load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/shared/src/index.ts",
+          "span": {
+            "end_column": 50,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/shared/src/index.ts#packages%2Fshared%2Fsrc%2Findex.ts",
+      "target": "variable:packages/shared/src/index.ts#here",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/shared/src/query/index.ts",
+          "span": {
+            "end_column": 34,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/shared/src/query/index.ts#packages%2Fshared%2Fsrc%2Fquery%2Findex.ts",
+      "target": "function:packages/shared/src/query/index.ts#useQuery",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/shared/src/query/index.ts",
+          "span": {
+            "end_column": 56,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:packages/shared/src/query/index.ts#packages%2Fshared%2Fsrc%2Fquery%2Findex.ts",
+      "target": "variable:packages/shared/src/query/index.ts#here",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "server/index.js",
+          "span": {
+            "end_column": 1,
+            "end_line": 19,
+            "start_column": 0,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:server/index.js#server%2Findex.js",
+      "target": "function:server/index.js#run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/app.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:web/src/app.ts#web%2Fsrc%2Fapp.ts",
+      "target": "function:web/src/app.ts#boot",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/api-client/tsup.config.ts",
+          "span": {
+            "end_column": 36,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:packages/api-client/tsup.config.ts#packages%2Fapi-client%2Ftsup.config.ts",
+      "target": "external:.#npm%3Atsup",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/scripted/patch-dist.mjs",
+          "span": {
+            "end_column": 40,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:packages/scripted/patch-dist.mjs#packages%2Fscripted%2Fpatch-dist.mjs",
+      "target": "external:.#npm%3Anode%3Afs",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/server-kit/src/index.ts",
+          "span": {
+            "end_column": 34,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:packages/server-kit/src/index.ts#packages%2Fserver-kit%2Fsrc%2Findex.ts",
+      "target": "file:packages/server-kit/src/helper.ts#packages%2Fserver-kit%2Fsrc%2Fhelper.ts",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/server-kit/tsdown.config.mjs",
+          "span": {
+            "end_column": 29,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:packages/server-kit/tsdown.config.mjs#packages%2Fserver-kit%2Ftsdown.config.mjs",
+      "target": "external:.#npm%3Anode%3Apath",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/server-kit/tsdown.config.mjs",
+          "span": {
+            "end_column": 38,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:packages/server-kit/tsdown.config.mjs#packages%2Fserver-kit%2Ftsdown.config.mjs",
+      "target": "external:.#npm%3Atsdown",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "packages/shared/tsdown.config.ts",
+          "span": {
+            "end_column": 38,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:packages/shared/tsdown.config.ts#packages%2Fshared%2Ftsdown.config.ts",
+      "target": "external:.#npm%3Atsdown",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "server/index.js",
+          "span": {
+            "end_column": 46,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "inferred",
+      "source": "file:server/index.js#server%2Findex.js",
+      "target": "file:packages/api-client/src/client.ts#packages%2Fapi-client%2Fsrc%2Fclient.ts",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "server/index.js",
+          "span": {
+            "end_column": 39,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "inferred",
+      "source": "file:server/index.js#server%2Findex.js",
+      "target": "file:packages/fixed/src/entry.ts#packages%2Ffixed%2Fsrc%2Fentry.ts",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "server/index.js",
+          "span": {
+            "end_column": 52,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        },
+        {
+          "file": "server/index.js",
+          "span": {
+            "end_column": 47,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "inferred",
+      "source": "file:server/index.js#server%2Findex.js",
+      "target": "file:packages/server-kit/src/index.ts#packages%2Fserver-kit%2Fsrc%2Findex.ts",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "server/index.js",
+          "span": {
+            "end_column": 42,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "inferred",
+      "source": "file:server/index.js#server%2Findex.js",
+      "target": "file:packages/server-kit/src/sdk.ts#packages%2Fserver-kit%2Fsrc%2Fsdk.ts",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "server/index.js",
+          "span": {
+            "end_column": 37,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "inferred",
+      "source": "file:server/index.js#server%2Findex.js",
+      "target": "file:packages/shared/src/index.ts#packages%2Fshared%2Fsrc%2Findex.ts",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "web/src/app.ts",
+          "span": {
+            "end_column": 41,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "inferred",
+      "source": "file:web/src/app.ts#web%2Fsrc%2Fapp.ts",
+      "target": "file:packages/api-client/src/client.ts#packages%2Fapi-client%2Fsrc%2Fclient.ts",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "web/src/app.ts",
+          "span": {
+            "end_column": 34,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "inferred",
+      "source": "file:web/src/app.ts#web%2Fsrc%2Fapp.ts",
+      "target": "file:packages/shared/src/index.ts#packages%2Fshared%2Fsrc%2Findex.ts",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "web/src/app.ts",
+          "span": {
+            "end_column": 42,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "inferred",
+      "source": "file:web/src/app.ts#web%2Fsrc%2Fapp.ts",
+      "target": "file:packages/shared/src/query/index.ts#packages%2Fshared%2Fsrc%2Fquery%2Findex.ts",
+      "type": "edge"
+    }
+  ],
+  "files": null,
+  "nodes": [
+    {
+      "attributes": {
+        "ecosystem": "npm",
+        "name": "node:fs"
+      },
+      "content_hash": "sha256:bb1bee64737906aef19ad467943e877dc7f0eb6f4cd601229a7ddfeb90e328ef",
+      "file": ".",
+      "identity": "external:.#npm%3Anode%3Afs",
+      "kind": "external",
+      "level": 1,
+      "name": "node:fs",
+      "qualified_name": "npm:node:fs",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "ecosystem": "npm",
+        "name": "node:path"
+      },
+      "content_hash": "sha256:1a37739431239e3a2b8ad460fe88a4ea6885bfb0fd46685e7745701746a13ec2",
+      "file": ".",
+      "identity": "external:.#npm%3Anode%3Apath",
+      "kind": "external",
+      "level": 1,
+      "name": "node:path",
+      "qualified_name": "npm:node:path",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "ecosystem": "npm",
+        "name": "tsdown"
+      },
+      "content_hash": "sha256:b6697f81145226fbf2992ba8db2b5ae2e492e6e5e90e08807b93c8eb4e782515",
+      "file": ".",
+      "identity": "external:.#npm%3Atsdown",
+      "kind": "external",
+      "level": 1,
+      "name": "tsdown",
+      "qualified_name": "npm:tsdown",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "ecosystem": "npm",
+        "name": "tsup"
+      },
+      "content_hash": "sha256:227fd42dbcb541347a4c1cb0b0e7cd341611a84593ef9a099329475f9a7d888e",
+      "file": ".",
+      "identity": "external:.#npm%3Atsup",
+      "kind": "external",
+      "level": 1,
+      "name": "tsup",
+      "qualified_name": "npm:tsup",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:f9510e01304378f6e43ed9842547e15723a916bd50931a5096053cdd0608d055",
+      "file": "README.md",
+      "identity": "file:README.md#README.md",
+      "kind": "file",
+      "level": 3,
+      "name": "README.md",
+      "qualified_name": "README.md",
+      "span": {
+        "end_column": 0,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:f0c73fb5b603b646c0fbb6680547a9b96f52ff3ca1fccecf52272cfb1b527215",
+      "file": "package.json",
+      "identity": "file:package.json#package.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:9ae694eb2b997d812b3f68ce9e6ee79bae78317d307b3b60d0ee71d43dc4d2b1",
+      "file": "packages/api-client/package.json",
+      "identity": "file:packages/api-client/package.json#packages%2Fapi-client%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "packages/api-client/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 19,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:0dfa4654d800d295d118d5e4983cc85faf37a938f9e511b3b949aedc9af4f1ac",
+      "file": "packages/api-client/src/client.ts",
+      "identity": "file:packages/api-client/src/client.ts#packages%2Fapi-client%2Fsrc%2Fclient.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "client.ts",
+      "qualified_name": "packages/api-client/src/client.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:1d0fa6173782868e11d635001e49c9ead108ffa17dcc194a650ae56d7c84ac5f",
+      "file": "packages/api-client/tsup.config.ts",
+      "identity": "file:packages/api-client/tsup.config.ts#packages%2Fapi-client%2Ftsup.config.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "tsup.config.ts",
+      "qualified_name": "packages/api-client/tsup.config.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 13,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:bab0e96a11ba15e7d169f45e76e05d316010b1aec8e1343977c286289b0320d6",
+      "file": "packages/fixed/package.json",
+      "identity": "file:packages/fixed/package.json#packages%2Ffixed%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "packages/fixed/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 13,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:022fe8a9a066df5532b4c550369f629309330630186a555ac7d9471515d0a4fc",
+      "file": "packages/fixed/src/entry.ts",
+      "identity": "file:packages/fixed/src/entry.ts#packages%2Ffixed%2Fsrc%2Fentry.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "entry.ts",
+      "qualified_name": "packages/fixed/src/entry.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:11f13097d37d3304bfdc3a48f09f6657b6bd344aa7ee943d6e262f698ceb73ae",
+      "file": "packages/fixed/tsdown.config.mjs",
+      "identity": "file:packages/fixed/tsdown.config.mjs#packages%2Ffixed%2Ftsdown.config.mjs",
+      "kind": "file",
+      "level": 3,
+      "name": "tsdown.config.mjs",
+      "qualified_name": "packages/fixed/tsdown.config.mjs",
+      "span": {
+        "end_column": 0,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:9d1c80502e4e730a3c90b5f2aa0d12b513956afee5af049fa93ed30686eedad9",
+      "file": "packages/globbed/package.json",
+      "identity": "file:packages/globbed/package.json#packages%2Fglobbed%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "packages/globbed/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:74fe3fb939c9f829a83729d872c1872453ffc6c30a2c226eeb40110deaa8a01c",
+      "file": "packages/globbed/src/index.ts",
+      "identity": "file:packages/globbed/src/index.ts#packages%2Fglobbed%2Fsrc%2Findex.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "index.ts",
+      "qualified_name": "packages/globbed/src/index.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:b6524636f41ca449606269999b1f312caafabc28ef192938838d26ad07dfd994",
+      "file": "packages/globbed/tsdown.config.mjs",
+      "identity": "file:packages/globbed/tsdown.config.mjs#packages%2Fglobbed%2Ftsdown.config.mjs",
+      "kind": "file",
+      "level": 3,
+      "name": "tsdown.config.mjs",
+      "qualified_name": "packages/globbed/tsdown.config.mjs",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:0078ff067e8490824fa02e2ab98a94631c2e0e251c31e6fa40d27739fa29365f",
+      "file": "packages/scripted/package.json",
+      "identity": "file:packages/scripted/package.json#packages%2Fscripted%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "packages/scripted/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:2547be76ce85732211111171302836b48b4091c59069ceb817f2002668920547",
+      "file": "packages/scripted/patch-dist.mjs",
+      "identity": "file:packages/scripted/patch-dist.mjs#packages%2Fscripted%2Fpatch-dist.mjs",
+      "kind": "file",
+      "level": 3,
+      "name": "patch-dist.mjs",
+      "qualified_name": "packages/scripted/patch-dist.mjs",
+      "span": {
+        "end_column": 0,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:a197ebaa88962801594f4ede8c2aea006d16e0e7ec127128cf46a1641c17ea18",
+      "file": "packages/scripted/src/index.ts",
+      "identity": "file:packages/scripted/src/index.ts#packages%2Fscripted%2Fsrc%2Findex.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "index.ts",
+      "qualified_name": "packages/scripted/src/index.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:eb1bb140ff71117ff8f4fe04993c2df7e69ca63c7ee387997f011c63cac7049d",
+      "file": "packages/scripted/tsdown.config.mjs",
+      "identity": "file:packages/scripted/tsdown.config.mjs#packages%2Fscripted%2Ftsdown.config.mjs",
+      "kind": "file",
+      "level": 3,
+      "name": "tsdown.config.mjs",
+      "qualified_name": "packages/scripted/tsdown.config.mjs",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:37a4e7c6e8b94e1d40261f87b151983af0c42eedec5ffa4fee1918ff87f5c69a",
+      "file": "packages/server-kit/package.json",
+      "identity": "file:packages/server-kit/package.json#packages%2Fserver-kit%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "packages/server-kit/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 34,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:01fb990139aa1a5781a3b0046375cdc6d40488af2e0169bcc38427abcfbda00a",
+      "file": "packages/server-kit/src/helper.ts",
+      "identity": "file:packages/server-kit/src/helper.ts#packages%2Fserver-kit%2Fsrc%2Fhelper.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "helper.ts",
+      "qualified_name": "packages/server-kit/src/helper.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:2ad3e5ce217c803e3e3c1563c83aca01d45a48661fd5ed430e710cf2c5847045",
+      "file": "packages/server-kit/src/index.ts",
+      "identity": "file:packages/server-kit/src/index.ts#packages%2Fserver-kit%2Fsrc%2Findex.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "index.ts",
+      "qualified_name": "packages/server-kit/src/index.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 9,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:7ef6ce82ae02ac55e20d9e4c4d29d3e4c1646a6b1ce7fc26c0e39bcc292f8128",
+      "file": "packages/server-kit/src/sdk.ts",
+      "identity": "file:packages/server-kit/src/sdk.ts#packages%2Fserver-kit%2Fsrc%2Fsdk.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "sdk.ts",
+      "qualified_name": "packages/server-kit/src/sdk.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:00cb9fc4a7b86e2196d30007e782f6c38db89a61011922493fdba86ec8fe039b",
+      "file": "packages/server-kit/src/worker/run.ts",
+      "identity": "file:packages/server-kit/src/worker/run.ts#packages%2Fserver-kit%2Fsrc%2Fworker%2Frun.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "run.ts",
+      "qualified_name": "packages/server-kit/src/worker/run.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:2d5dad86917131c0b055116c68651ab7fe23b34bcddd64371175807bf1ee1ce6",
+      "file": "packages/server-kit/tsdown.config.mjs",
+      "identity": "file:packages/server-kit/tsdown.config.mjs#packages%2Fserver-kit%2Ftsdown.config.mjs",
+      "kind": "file",
+      "level": 3,
+      "name": "tsdown.config.mjs",
+      "qualified_name": "packages/server-kit/tsdown.config.mjs",
+      "span": {
+        "end_column": 0,
+        "end_line": 18,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:0bebcd86cc04078a8d23c662867dc07ccc7a084de5e75c3ad123e781e4558a15",
+      "file": "packages/shared/package.json",
+      "identity": "file:packages/shared/package.json#packages%2Fshared%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "packages/shared/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 24,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:8bac98e82d40c83ec9cad6bacc4926f06549c686e8e78055492338016a1a629a",
+      "file": "packages/shared/src/index.ts",
+      "identity": "file:packages/shared/src/index.ts#packages%2Fshared%2Fsrc%2Findex.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "index.ts",
+      "qualified_name": "packages/shared/src/index.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:1f9dd010977ac4e9f64e1abe7576cdf72755d7298bc94d6aa4bd68fbda92890c",
+      "file": "packages/shared/src/query/index.ts",
+      "identity": "file:packages/shared/src/query/index.ts#packages%2Fshared%2Fsrc%2Fquery%2Findex.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "index.ts",
+      "qualified_name": "packages/shared/src/query/index.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:f4a8588c603e852900c131145d5cb943524e2348d92ba8892371c8c9c68b1aa2",
+      "file": "packages/shared/tsconfig.build.json",
+      "identity": "file:packages/shared/tsconfig.build.json#packages%2Fshared%2Ftsconfig.build.json",
+      "kind": "file",
+      "level": 3,
+      "name": "tsconfig.build.json",
+      "qualified_name": "packages/shared/tsconfig.build.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:9e29c3f7bbc1a20319be0de88c887dfabd859497983d64df38769bb192627785",
+      "file": "packages/shared/tsdown.config.ts",
+      "identity": "file:packages/shared/tsdown.config.ts#packages%2Fshared%2Ftsdown.config.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "tsdown.config.ts",
+      "qualified_name": "packages/shared/tsdown.config.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 13,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "edge_assumptions": [
+          {
+            "id": "WS-V1",
+            "lines": [
+              5,
+              17
+            ],
+            "text": "the build of package @ws/api-client makes packages/api-client/dist/index.js from packages/api-client/src/client.ts, as packages/api-client/tsup.config.ts:4 says"
+          },
+          {
+            "id": "WS-V1",
+            "lines": [
+              4,
+              16
+            ],
+            "text": "the build of package @ws/fixed makes packages/fixed/dist/main.cjs from packages/fixed/src/entry.ts, as packages/fixed/tsdown.config.mjs:2 says"
+          },
+          {
+            "id": "WS-V1",
+            "lines": [
+              1,
+              6,
+              12,
+              13
+            ],
+            "text": "the build of package @ws/server-kit makes packages/server-kit/dist/index.cjs from packages/server-kit/src/index.ts, as packages/server-kit/tsdown.config.mjs:7 says"
+          },
+          {
+            "id": "WS-V1",
+            "lines": [
+              2,
+              14
+            ],
+            "text": "the build of package @ws/server-kit makes packages/server-kit/dist/sdk.cjs from packages/server-kit/src/sdk.ts, as packages/server-kit/tsdown.config.mjs:8 says"
+          },
+          {
+            "id": "WS-V1",
+            "lines": [
+              3,
+              15
+            ],
+            "text": "the build of package @ws/shared makes packages/shared/dist/index.js from packages/shared/src/index.ts, as packages/shared/tsdown.config.ts:6 says"
+          }
+        ],
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:server/index.js#run",
+            "name": "main",
+            "span": {
+              "end_column": 8,
+              "end_line": 18,
+              "start_column": 2,
+              "start_line": 18
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:f6ff84d194a6a7fe9fbc9422d073035cb040a8d48bb034c009e4895173db53d3",
+      "file": "server/index.js",
+      "identity": "file:server/index.js#server%2Findex.js",
+      "kind": "file",
+      "level": 3,
+      "name": "index.js",
+      "qualified_name": "server/index.js",
+      "span": {
+        "end_column": 0,
+        "end_line": 22,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:a8d14c3a025bb35182af485419dc793bd36733809deb973e053d4a7b6a32201e",
+      "file": "server/package.json",
+      "identity": "file:server/package.json#server%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "server/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:4036ceef9a40a63d1bf815f6f912a4ed6addea5be7e6b28aee3351b8463a6d43",
+      "file": "web/package.json",
+      "identity": "file:web/package.json#web%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "web/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "edge_assumptions": [
+          {
+            "id": "WS-V1",
+            "lines": [
+              3,
+              9
+            ],
+            "text": "the build of package @ws/api-client makes packages/api-client/dist/index.mjs from packages/api-client/src/client.ts, as packages/api-client/tsup.config.ts:4 says"
+          },
+          {
+            "id": "WS-V1",
+            "lines": [
+              1,
+              7
+            ],
+            "text": "the build of package @ws/shared makes packages/shared/dist/index.mjs from packages/shared/src/index.ts, as packages/shared/tsdown.config.ts:6 says"
+          },
+          {
+            "id": "WS-V1",
+            "lines": [
+              2,
+              8
+            ],
+            "text": "the build of package @ws/shared makes packages/shared/dist/query/index.mjs from packages/shared/src/query/index.ts, as packages/shared/tsdown.config.ts:6 says"
+          }
+        ],
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:f3a2ebe60e308e2f9a37a05b4298a099c5641cdab99800283504b25016c8a01d",
+      "file": "web/src/app.ts",
+      "identity": "file:web/src/app.ts#web%2Fsrc%2Fapp.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "app.ts",
+      "qualified_name": "web/src/app.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:b850b82e5f6ffd9313a551a9ee2db1f097cada71e8f06505fe742cf69e8d075a",
+      "file": "web/tsconfig.json",
+      "identity": "file:web/tsconfig.json#web%2Ftsconfig.json",
+      "kind": "file",
+      "level": 3,
+      "name": "tsconfig.json",
+      "qualified_name": "web/tsconfig.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:346b4fa97430bac539d0124e375b0241eae7a74b16434d8c0ca5a749749acf13",
+      "file": "packages/api-client/src/client.ts",
+      "identity": "function:packages/api-client/src/client.ts#getSite",
+      "kind": "function",
+      "level": 4,
+      "name": "getSite",
+      "qualified_name": "getSite",
+      "span": {
+        "end_column": 41,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:7571279db2c77e6ffb999d43a9269e6e9f322c6518471f96a2e14ee64b624448",
+      "file": "packages/fixed/src/entry.ts",
+      "identity": "function:packages/fixed/src/entry.ts#paint",
+      "kind": "function",
+      "level": 4,
+      "name": "paint",
+      "qualified_name": "paint",
+      "span": {
+        "end_column": 1,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:c38fcbdf8ce280dc61bd6368304c5ff6ba41d8545e12805f82055cd6da313d21",
+      "file": "packages/server-kit/src/helper.ts",
+      "identity": "function:packages/server-kit/src/helper.ts#helper",
+      "kind": "function",
+      "level": 4,
+      "name": "helper",
+      "qualified_name": "helper",
+      "span": {
+        "end_column": 1,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "default_export": true,
+        "exported": true
+      },
+      "content_hash": "sha256:62ec955dd0ad607ef2231fa3cb8e3f1e6eaac5aa3132dbcc20720ef6f1a43a39",
+      "file": "packages/server-kit/src/index.ts",
+      "identity": "function:packages/server-kit/src/index.ts#main",
+      "kind": "function",
+      "level": 4,
+      "name": "main",
+      "qualified_name": "main",
+      "span": {
+        "end_column": 1,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:e9b919254c8a8a5e416bb45773296d26645516a90e6c0ec17573f798845b423f",
+      "file": "packages/server-kit/src/index.ts",
+      "identity": "function:packages/server-kit/src/index.ts#start",
+      "kind": "function",
+      "level": 4,
+      "name": "start",
+      "qualified_name": "start",
+      "span": {
+        "end_column": 1,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:d9029da80cb0a7bcd27e1e0955d2350ae7bf060030329b66f58cb017f8002ab8",
+      "file": "packages/server-kit/src/sdk.ts",
+      "identity": "function:packages/server-kit/src/sdk.ts#connect",
+      "kind": "function",
+      "level": 4,
+      "name": "connect",
+      "qualified_name": "connect",
+      "span": {
+        "end_column": 33,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:e7e091336269de42110fa02c85b526350aa3e4978bbbef3869a4521bd313cb35",
+      "file": "packages/shared/src/index.ts",
+      "identity": "function:packages/shared/src/index.ts#load",
+      "kind": "function",
+      "level": 4,
+      "name": "load",
+      "qualified_name": "load",
+      "span": {
+        "end_column": 1,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:36439ad92b29f829af52569a931baa7a81047c12bbab30aa697416810a057f9c",
+      "file": "packages/shared/src/query/index.ts",
+      "identity": "function:packages/shared/src/query/index.ts#useQuery",
+      "kind": "function",
+      "level": 4,
+      "name": "useQuery",
+      "qualified_name": "useQuery",
+      "span": {
+        "end_column": 34,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:2fd22fe7e97d845612ff25becfc0fd63489aec1608c9207c1af233bf2299b17a",
+      "file": "server/index.js",
+      "identity": "function:server/index.js#run",
+      "kind": "function",
+      "level": 4,
+      "name": "run",
+      "qualified_name": "run",
+      "span": {
+        "end_column": 1,
+        "end_line": 19,
+        "start_column": 0,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:59306b66aea755ea4bc0153f1648138ede159c69a4f86313028c01285ef7987e",
+      "file": "web/src/app.ts",
+      "identity": "function:web/src/app.ts#boot",
+      "kind": "function",
+      "level": 4,
+      "name": "boot",
+      "qualified_name": "boot",
+      "span": {
+        "end_column": 1,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [],
+        "directory": ".",
+        "ecosystem": "npm",
+        "name": "workspace-build",
+        "workspaces": [
+          "packages/*",
+          "server",
+          "web"
+        ]
+      },
+      "content_hash": "sha256:f0c73fb5b603b646c0fbb6680547a9b96f52ff3ca1fccecf52272cfb1b527215",
+      "file": "package.json",
+      "identity": "package:package.json#workspace-build",
+      "kind": "package",
+      "level": 2,
+      "name": "workspace-build",
+      "qualified_name": "workspace-build",
+      "span": {
+        "end_column": 0,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "tsup"
+        ],
+        "directory": "packages/api-client",
+        "ecosystem": "npm",
+        "name": "@ws/api-client"
+      },
+      "content_hash": "sha256:9ae694eb2b997d812b3f68ce9e6ee79bae78317d307b3b60d0ee71d43dc4d2b1",
+      "file": "packages/api-client/package.json",
+      "identity": "package:packages/api-client/package.json#%40ws%2Fapi-client",
+      "kind": "package",
+      "level": 2,
+      "name": "@ws/api-client",
+      "qualified_name": "@ws/api-client",
+      "span": {
+        "end_column": 0,
+        "end_line": 19,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "tsdown"
+        ],
+        "directory": "packages/fixed",
+        "ecosystem": "npm",
+        "name": "@ws/fixed"
+      },
+      "content_hash": "sha256:bab0e96a11ba15e7d169f45e76e05d316010b1aec8e1343977c286289b0320d6",
+      "file": "packages/fixed/package.json",
+      "identity": "package:packages/fixed/package.json#%40ws%2Ffixed",
+      "kind": "package",
+      "level": 2,
+      "name": "@ws/fixed",
+      "qualified_name": "@ws/fixed",
+      "span": {
+        "end_column": 0,
+        "end_line": 13,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "tsdown"
+        ],
+        "directory": "packages/globbed",
+        "ecosystem": "npm",
+        "name": "@ws/globbed"
+      },
+      "content_hash": "sha256:9d1c80502e4e730a3c90b5f2aa0d12b513956afee5af049fa93ed30686eedad9",
+      "file": "packages/globbed/package.json",
+      "identity": "package:packages/globbed/package.json#%40ws%2Fglobbed",
+      "kind": "package",
+      "level": 2,
+      "name": "@ws/globbed",
+      "qualified_name": "@ws/globbed",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "tsdown"
+        ],
+        "directory": "packages/scripted",
+        "ecosystem": "npm",
+        "name": "@ws/scripted"
+      },
+      "content_hash": "sha256:0078ff067e8490824fa02e2ab98a94631c2e0e251c31e6fa40d27739fa29365f",
+      "file": "packages/scripted/package.json",
+      "identity": "package:packages/scripted/package.json#%40ws%2Fscripted",
+      "kind": "package",
+      "level": 2,
+      "name": "@ws/scripted",
+      "qualified_name": "@ws/scripted",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "tsdown"
+        ],
+        "directory": "packages/server-kit",
+        "ecosystem": "npm",
+        "name": "@ws/server-kit"
+      },
+      "content_hash": "sha256:37a4e7c6e8b94e1d40261f87b151983af0c42eedec5ffa4fee1918ff87f5c69a",
+      "file": "packages/server-kit/package.json",
+      "identity": "package:packages/server-kit/package.json#%40ws%2Fserver-kit",
+      "kind": "package",
+      "level": 2,
+      "name": "@ws/server-kit",
+      "qualified_name": "@ws/server-kit",
+      "span": {
+        "end_column": 0,
+        "end_line": 34,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "tsdown"
+        ],
+        "directory": "packages/shared",
+        "ecosystem": "npm",
+        "name": "@ws/shared"
+      },
+      "content_hash": "sha256:0bebcd86cc04078a8d23c662867dc07ccc7a084de5e75c3ad123e781e4558a15",
+      "file": "packages/shared/package.json",
+      "identity": "package:packages/shared/package.json#%40ws%2Fshared",
+      "kind": "package",
+      "level": 2,
+      "name": "@ws/shared",
+      "qualified_name": "@ws/shared",
+      "span": {
+        "end_column": 0,
+        "end_line": 24,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "@ws/api-client",
+          "@ws/fixed",
+          "@ws/globbed",
+          "@ws/scripted",
+          "@ws/server-kit",
+          "@ws/shared"
+        ],
+        "directory": "server",
+        "ecosystem": "npm",
+        "name": "@ws/server"
+      },
+      "content_hash": "sha256:a8d14c3a025bb35182af485419dc793bd36733809deb973e053d4a7b6a32201e",
+      "file": "server/package.json",
+      "identity": "package:server/package.json#%40ws%2Fserver",
+      "kind": "package",
+      "level": 2,
+      "name": "@ws/server",
+      "qualified_name": "@ws/server",
+      "span": {
+        "end_column": 0,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "@ws/api-client",
+          "@ws/globbed",
+          "@ws/shared"
+        ],
+        "directory": "web",
+        "ecosystem": "npm",
+        "name": "@ws/web"
+      },
+      "content_hash": "sha256:4036ceef9a40a63d1bf815f6f912a4ed6addea5be7e6b28aee3351b8463a6d43",
+      "file": "web/package.json",
+      "identity": "package:web/package.json#%40ws%2Fweb",
+      "kind": "package",
+      "level": 2,
+      "name": "@ws/web",
+      "qualified_name": "@ws/web",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:4a0c9ba1664d8a17eefcf3addea919d4ee8e647b7b61c49ea17d7718258b03d2",
+      "file": "packages/api-client/src/client.ts",
+      "identity": "variable:packages/api-client/src/client.ts#here",
+      "kind": "variable",
+      "level": 4,
+      "name": "here",
+      "qualified_name": "here",
+      "span": {
+        "end_column": 55,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:ae253c540a9935e6aa32053c94c63560f9ef2d457bd686cb88aa29ed460b75be",
+      "file": "packages/fixed/src/entry.ts",
+      "identity": "variable:packages/fixed/src/entry.ts#here",
+      "kind": "variable",
+      "level": 4,
+      "name": "here",
+      "qualified_name": "here",
+      "span": {
+        "end_column": 49,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:a37aa9a23d46be4dc9055f39c041acd794ed5caf6ddf39cf3b5c4d5a5a0d9fc8",
+      "file": "packages/globbed/src/index.ts",
+      "identity": "variable:packages/globbed/src/index.ts#here",
+      "kind": "variable",
+      "level": 4,
+      "name": "here",
+      "qualified_name": "here",
+      "span": {
+        "end_column": 51,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:6ce3c07848336d63a00c90de4895ec8fe1975584478496405fa3639c5ae2f037",
+      "file": "packages/scripted/src/index.ts",
+      "identity": "variable:packages/scripted/src/index.ts#here",
+      "kind": "variable",
+      "level": 4,
+      "name": "here",
+      "qualified_name": "here",
+      "span": {
+        "end_column": 52,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:bc6b7a332584422cb29f7a0ba9ba49b2f9f271238f4dd5022a47754746b2027e",
+      "file": "packages/server-kit/src/index.ts",
+      "identity": "variable:packages/server-kit/src/index.ts#here",
+      "kind": "variable",
+      "level": 4,
+      "name": "here",
+      "qualified_name": "here",
+      "span": {
+        "end_column": 54,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:e7665525d543880506131bb80acf40c5896a6d5ddc49c024628021349a78490a",
+      "file": "packages/server-kit/src/sdk.ts",
+      "identity": "variable:packages/server-kit/src/sdk.ts#here",
+      "kind": "variable",
+      "level": 4,
+      "name": "here",
+      "qualified_name": "here",
+      "span": {
+        "end_column": 52,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:7db1943b67a415922422542535c60163d4558f89fc6bc7ff20419449f68b7093",
+      "file": "packages/server-kit/src/worker/run.ts",
+      "identity": "variable:packages/server-kit/src/worker/run.ts#here",
+      "kind": "variable",
+      "level": 4,
+      "name": "here",
+      "qualified_name": "here",
+      "span": {
+        "end_column": 59,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:1c67f74e1992d8045701047db8321c1654ee909a552971d9acb1e663a218d803",
+      "file": "packages/shared/src/index.ts",
+      "identity": "variable:packages/shared/src/index.ts#here",
+      "kind": "variable",
+      "level": 4,
+      "name": "here",
+      "qualified_name": "here",
+      "span": {
+        "end_column": 50,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:56663a0cc8747cb4428790df7a7fc4bbfca04b9a028e0199a0d6bbc4083a2f12",
+      "file": "packages/shared/src/query/index.ts",
+      "identity": "variable:packages/shared/src/query/index.ts#here",
+      "kind": "variable",
+      "level": 4,
+      "name": "here",
+      "qualified_name": "here",
+      "span": {
+        "end_column": 56,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    }
+  ]
+}

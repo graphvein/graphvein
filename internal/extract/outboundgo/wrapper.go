@@ -245,7 +245,7 @@ func (l *linker) invocations() {
 			pathText = site.Texts[w.pathPos-1]
 		}
 		urlText := outbound.MaskURLText(w.base + ".JoinPath(" + pathText + ")")
-		e := emitted{library: outbound.LibraryNetHTTP, row: "OB-GO5", method: method, methodText: methodText, url: classify(segs), urlText: urlText,
+		e := emitted{library: outbound.LibraryNetHTTP, row: "OB-GO5", method: method, methodText: methodText, url: joinedURL(classify(segs), ev), urlText: urlText,
 			resolution: resolutionOf(ev), sprintf: ev.sprinted, joined: true, wrapper: w.identity}
 		l.emit(s, site, e)
 	})

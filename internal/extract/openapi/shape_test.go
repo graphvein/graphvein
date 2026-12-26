@@ -94,7 +94,7 @@ paths:
 				t.Fatal(d.Message)
 			}
 		}
-		value, ok := routes[0].Attributes[routeshape.AttributeKey]
+		value, ok := routeshape.Stored(routes[0].Attributes)
 		if depth == 0 {
 			if ok {
 				t.Fatal("depth 0 stored a shape")
@@ -171,7 +171,7 @@ components:
 		t.Errorf("want one cycle diagnostic per entry schema (A, B), got %d: %v", cycles, ds)
 	}
 	for _, r := range routes {
-		s, err := routeshape.FromAttribute(r.Attributes[routeshape.AttributeKey])
+		s, err := routeshape.FromAttribute(storedShape(r))
 		if err != nil {
 			t.Fatal(err)
 		}

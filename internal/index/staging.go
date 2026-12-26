@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"sync"
 
+	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/template"
 	"github.com/graphvein/graphvein/internal/scan"
+	"github.com/graphvein/graphvein/internal/secretmask"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -39,7 +41,58 @@ func stagedVersion(version string) string { return version + "+staged" }
 // stagedEntry is one file's cache entry waiting to be encoded and saved.
 type stagedEntry struct {
 	path, hash string
+	source     []byte
 	value      any
+}
+
+// encodeFacts encodes a file's cache entry with every literal of its source
+// that may be a secret replaced by its position (ADR 0122).
+// secretmask.Restore turns it back with the same source. The entry point
+// payload of a Python file gets a row of its own (store.EntryCachePath),
+// and the file's row only says that there is one (splitPyFacts).
+func encodeFacts(path string, value any, source []byte) ([]store.FactCacheRow, error) {
+	paths := []string{path}
+	var payload *facts.PyEntry
+	if f, ok := value.(facts.Facts); ok && f.Python != nil && f.Python.Entry != nil {
+		payload = f.Python.Entry
+		value = splitFacts{Facts: f, Python: &splitPyFacts{PythonFacts: *f.Python, Entry: true}}
+	}
+	data, err := json.Marshal(value)
+	if err != nil {
+		return nil, err
+	}
+	encoded := [][]byte{data}
+	if payload != nil {
+		if data, err = json.Marshal(payload); err != nil {
+			return nil, err
+		}
+		paths, encoded = append(paths, store.EntryCachePath(path)), append(encoded, data)
+	}
+	if encoded, err = secretmask.Checked(source, encoded...); err != nil {
+		return nil, err
+	}
+	rows := make([]store.FactCacheRow, len(paths))
+	for i := range paths {
+		rows[i] = store.FactCacheRow{Path: paths[i], Payload: encoded[i]}
+	}
+	return rows, nil
+}
+
+// saveFacts encodes a file's cache entry and saves its rows under version.
+func saveFacts(ctx context.Context, s store.Store, repository, path, hash, version string, value any, source []byte) error {
+	rows, err := encodeFacts(path, value, source)
+	if err != nil {
+		return fmt.Errorf("encoding fact cache for %s: %w", path, err)
+	}
+	if len(rows) == 1 {
+		err = s.SaveFactCache(ctx, repository, path, hash, version, rows[0].Payload)
+	} else {
+		err = s.SaveFactCacheRows(ctx, repository, hash, version, rows)
+	}
+	if err != nil {
+		return fmt.Errorf("saving fact cache for %s: %w", path, err)
+	}
+	return nil
 }
 
 // stager encodes and saves staged entries on its own goroutine, so the
@@ -71,20 +124,15 @@ func (st *stager) run() {
 		if st.err != nil {
 			continue
 		}
-		data, err := json.Marshal(e.value)
-		if err != nil {
-			st.err = fmt.Errorf("encoding fact cache for %s: %w", e.path, err)
-			continue
-		}
-		if err := st.store.SaveFactCache(st.ctx, st.repository, e.path, e.hash, st.version, data); err != nil {
-			st.err = fmt.Errorf("staging fact cache for %s: %w", e.path, err)
+		if err := saveFacts(st.ctx, st.store, st.repository, e.path, e.hash, st.version, e.value, e.source); err != nil {
+			st.err = fmt.Errorf("staging: %w", err)
 		}
 	}
 }
 
 // stage queues one file's entry; the caller drops its own reference.
-func (st *stager) stage(path, hash string, value any) {
-	st.queue <- stagedEntry{path: path, hash: hash, value: value}
+func (st *stager) stage(path, hash string, source []byte, value any) {
+	st.queue <- stagedEntry{path: path, hash: hash, source: source, value: value}
 }
 
 // finish waits for every queued entry to be saved and returns the first
@@ -99,14 +147,19 @@ func (st *stager) finish() error {
 // replayed one, leaving its entry point payload undecoded (entryMark):
 // only the entry point passes read it, and entryCache.restore reads it
 // back from the staged row when a pass runs, as it does for a replayed
-// file from its cached row. Nothing else is checked: the entry is what
+// file from its cached row. A Python file's payload is in a row of its own
+// (splitMark), staged and promoted with the file's row and read by pyEntry. Nothing else is checked: the entry is what
 // this run's extraction encoded.
 func decodeStaged(f scan.File, data []byte) (out cacheDecoded) {
 	if len(data) == 0 {
 		out.invalid = fmt.Errorf("the staged facts of %s are missing", f.Record.Path)
 		return out
 	}
-	var err error
+	data, err := secretmask.Restore(data, f.Source)
+	if err != nil {
+		out.invalid = fmt.Errorf("reading the staged facts of %s: %w", f.Record.Path, err)
+		return out
+	}
 	switch {
 	case f.Record.Language == "html":
 		var v template.Facts

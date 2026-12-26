@@ -16,6 +16,8 @@ import (
 type angularBase struct {
 	text, kind string
 	opaque     bool
+	// source is the prefix the one interceptor writes.
+	source *baseSource
 }
 
 func (r *resolver) token(file string, scope int, e expr) typescript.ExportBinding {
@@ -321,6 +323,7 @@ func (r *resolver) setupAngular(sources map[string][]byte, rules testscope.Rules
 			count++
 			base.kind = "unresolved"
 			if proven && !reg.conditional {
+				base.source = &baseSource{file: reg.file, scope: reg.in.URLScope, value: prefix}
 				ev := newEvaluation(r)
 				values := ev.expression(evaluationContext{file: reg.file, scope: reg.in.URLScope}, prefix)
 				if len(values) == 1 && values[0].kind == "string" && allLiteral(values[0].pieces) {

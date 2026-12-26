@@ -1,0 +1,12 @@
+{
+  "name": "web",
+  "proxy": "http://svc:{{P:cra-proxy}}@backend:8000",
+  "bin": {"webtool": "./cli.js"},
+  "scripts": {"start": "API=https://svc:{{P:npm-script}}@api.example.net node src/server.ts", "dev": "vite"},
+  "dependencies": {
+    "@angular/common": "17.0.0", "@angular/core": "17.0.0", "axios": "1.7.0", "commander": "12.0.0", "yargs": "17.7.2",
+    "drizzle-orm": "0.36.0", "express": "4.19.2", "got": "14.0.0", "node-fetch": "3.3.2", "undici": "6.0.0", "pg": "8.0.0",
+    "private-lib": "git+https://svc:{{P:npm-dependency}}@git.example.net/private-lib.git",
+    "sequelize": "6.37.3", "typeorm": "0.3.20", "zod": "3.23.8", "@modelcontextprotocol/sdk": "1.12.0", "react": "18.3.0", "swr": "2.2.5"
+  }
+}

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Encodes a recording made by scripts/hero/record.cjs into the hero clip's
+# Encodes a recording made by scripts/hero/record.cjs into the tour's
 # files, next to the frames:
 #   clip.webm   VP9, 1440 x 900, 30 fps (the website's first source)
 #   clip.mp4    H.264, 1440 x 900, 30 fps (the website's fallback source)
-#   clip.webp   animated WebP, WIDTH px wide (the README image)
+#   clip.webp   animated WebP, WIDTH px wide
 #   poster.png  the first frame, 1440 x 900 (the website's poster), and
 #   poster.webp the same frame as WebP
 #   keys/NN.png one frame per scene, WIDTH px wide (for review)

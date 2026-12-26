@@ -1,0 +1,33 @@
+{
+  "name": "@ws/server-kit",
+  "version": "1.0.0",
+  "main": "dist/index.cjs",
+  "exports": {
+    ".": {
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./sdk": {
+      "require": {
+        "types": "./dist/sdk.d.cts",
+        "default": "./dist/sdk.cjs"
+      }
+    },
+    "./missing": {
+      "require": {
+        "types": "./dist/missing.d.cts",
+        "default": "./dist/missing.cjs"
+      }
+    }
+  },
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "npm run clean && tsdown && npm run copy",
+    "copy": "node -e \"const fs=require('fs');fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('package.json','dist/manifest.json')\""
+  },
+  "devDependencies": {
+    "tsdown": "^0.22.2"
+  }
+}

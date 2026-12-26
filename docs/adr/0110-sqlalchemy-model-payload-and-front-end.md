@@ -1,6 +1,6 @@
 # ADR 0110 - SQLAlchemy declarative and Core models: payload version 3 and front end
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 ## Context
 
@@ -119,7 +119,7 @@ per-major cells (chosen: the audited `_type_map` differs only in
 
 ## Revision 1 (T101): the front end
 
-**Status:** Proposed (the ADR as a whole stays Proposed).
+**Status:** Accepted (delegated review, 2026-12-21)
 
 Building the front end showed three gaps in payload version 3 and settled
 the front end's open choices.
@@ -181,7 +181,7 @@ SQLAlchemy declarative classes, keep their facts (the T101 task record
 
 ## Revision 2 (T101): coverage classes, per-dialect nullability, code-to-table linking
 
-**Status:** Proposed (the ADR as a whole stays Proposed).
+**Status:** Accepted (delegated review, 2026-12-21)
 
 **Context.** The front end left redash's tables without columns
 (`Column = functools.partial(db.Column, nullable=False)` in every model),
@@ -245,7 +245,7 @@ rows SA-K4 and SA-M7 and renames SA-D.
 
 ## Revision 3 (T101): review fixes
 
-**Status:** Proposed (the ADR as a whole stays Proposed).
+**Status:** Accepted (delegated review, 2026-12-21)
 
 **Context.** An independent review of the front end (the T101 task record (internal),
 findings F9-F11, F15, F17-F19) confirmed, with SQLAlchemy 2.0.59 and
@@ -324,3 +324,102 @@ with eager relationships become partial; langflow's SQLModel constraint
 and index names written without `conv(...)` become unknown (its Alembic
 `env.py` assigns the naming convention). Annotation forward references and
 the dialect keywords of `Index(...)` remain known gaps.
+
+## Revision 4 (T101): columns with an unread part, aliases, helpers, legacy queries
+
+**Status:** Proposed
+
+**Context.** Three forms kept real repositories partial. redash builds every
+key with a repository function (`Column(key_type("User"), ...)`,
+`primary_key("User")`, whose type comes from a settings dictionary), so
+those columns, and every constraint that names one, were missing. polar
+writes shared columns as annotation aliases (`ExternalIDColumn =
+Annotated[str | None, mapped_column(...)]`). And code that uses the legacy
+query interface (`session.query(User)`, Flask-SQLAlchemy's `User.query`) had
+no link to its tables. Reading them showed two wrong facts of the earlier
+revisions: an annotation that does not resolve beside an explicit
+`mapped_column(...)` was read as not optional and as setting nothing (an
+`Annotated` alias can set a primary key, an index or a default), and an
+annotated foreign key without a type was given the annotation's type, where
+SQLAlchemy takes the target column's (`Mapped[int]` to a `BigInteger` key is
+`BIGINT`).
+
+**Options considered for a column whose call is partly unread.**
+
+1. Leave it out, as before. Precise, but a reader sees a table without its
+   keys, and a constraint over a proven name is lost.
+2. Claim the attribute's name as the column's name. Wrong when the unread
+   part is a string: `Column(key_type("x"), Integer)` makes a column
+   called what `key_type` returns (SQLAlchemy reads a string in the first
+   position as the name; the oracle case `sa_m10_unread` holds such a
+   helper).
+3. Claim it as a fact where the source proves the name, and as an inferred
+   record where it does not (chosen). The name is proven when the call
+   writes it, when the unread part cannot name the column, or when a
+   constraint or index of the table, or a foreign key string, names the
+   attribute: SQLAlchemy raises an error otherwise (SA-V2).
+
+**Decision.**
+
+- **Payload version 4** (`facts.PythonModelsVersion`): `Aliases` (module-level
+  annotation aliases and PEP 695 `type` statements), `Helpers` (one-return
+  module functions returning a call) and, in `Queries`, chains on
+  `<r>.query(...)` and on a class's `query` attribute, whose unread
+  arguments keep the names they hold. Version 3 entries are a cache miss
+  once.
+- **Row SA-M8.** Aliases are read through; the `mapped_column(...)` of an
+  `Annotated[...]` is merged under the class's own call as SQLAlchemy's
+  `Column._merge` does. Where 2.0 and 2.1 differ (a default on both sides)
+  the fact is unknown. PEP 695 statements need a pin to 2.0.44 or later,
+  the oldest release compared.
+- **Row SA-M9.** A one-return module function returning a column call is
+  read with the call's literal arguments in place of its parameters.
+- **Row SA-M10 and assumption SA-V7.** A column
+  with an unread part is claimed by name, and every fact that part may set
+  is unknown. A name the source does not prove makes the record inferred:
+  `tier: "inferred"`, `assumes: ["SA-V7"]`, confidence 0.3, its `contains`
+  and foreign key edges inferred, the table's column set partial. The kit
+  carries this as `models.Inferred` on a column, for any front end; a fact
+  foreign key to such a column names the assumption in `inferred_facts`.
+- **Row SA-C2b.** `<M>.as_mutable(<type>)` is the type it is given.
+- **SA-C6.** An annotated foreign key without a type takes its target's.
+- **Code-to-table row CT-P6** (ADR 0060). The legacy query interface, with a
+  proven receiver (a session parameter, `db.session`, a name bound to a
+  session factory) or a `db.Model` class's `query`: facts; a receiver only
+  named like a session: inferred under TA-V3c. The table record states
+  `query_attribute` (`default`, `custom` or `unread`) for a class that has
+  Flask-SQLAlchemy's `query` or one set by `query_property()`.
+- **One completeness rule for rows CT-P1, CT-P2 and CT-P6.** A statement is
+  complete only when every link of its chain, every argument and every later
+  use of a name that holds it is on a closed list of forms that add no table;
+  anything else makes the site partial. A list of the forms that do add one
+  was tried first and missed relationship joins, implicit FROM entries,
+  loader options and statements extended through a local name. The payload
+  therefore keeps comparisons, operators and the uses of held statements
+  (literal values without their text).
+- **What a class's load reads.** The table record states the class's
+  relationships (with `local_key` for a many-to-one over one foreign key,
+  which SQLAlchemy compares without a join), `polymorphic_loads`,
+  `property_loads` and its single-table subclasses.
+- **Types of other libraries.** `Mapped[<library type>]` may be an
+  `Annotated` alias with a column of its own. When the lock file shows that
+  the library installs neither SQLAlchemy nor SQLModel it cannot be one, and
+  the call's facts stay facts; otherwise the facts an alias could set are
+  unknown.
+
+**Consequences.** redash's key columns appear, 50 of them as inferred
+records, and its six constraints over such columns are facts. A column read
+by an earlier revision under an annotation that does not resolve loses the
+facts it could not prove. Every Python file with models or queries is parsed
+again once.
+
+**Known gaps (Revision 4).** The name of an unread column is not taken from a
+migration set of the same repository. A foreign key string does not prove a
+name beside `**kwargs`, which can hold both `name=` and `key=`.
+A helper method, a helper calling a helper and a helper with several returns
+are not read. A constraint string proves a name unless a second unread part
+of the same table brings a column with that `key=` while the first is named
+otherwise; no rule looks for that pair. `cls.query` in a mixin or in a class
+with subclasses, and `self.query`, are not linked. A local name bound to
+`aliased(M)` is not followed. The tables of a relationship read from a loaded
+object (`item.owner`) are not linked.

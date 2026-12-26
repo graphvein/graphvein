@@ -74,3 +74,88 @@ func TestRemoveDots(t *testing.T) {
 		}
 	}
 }
+
+// TestServerSlashOracle checks KeepsLeadingSlashes against what the real
+// servers answered (testdata/server-slashes.jsonl: requests sent over a raw
+// socket to synthetic servers, ADR 0123): a listed framework answers 404 to
+// every path that starts with `//`, for GET and POST, in every audited
+// version and router setup, except a route whose first segment is no
+// literal and a middleware that rewrites the URL.
+func TestServerSlashOracle(t *testing.T) {
+	f, err := os.Open("testdata/server-slashes.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	// The setups row CR-45 refuses (a wildcard or path parameter first) or
+	// names in its text (a middleware that removes the slash).
+	excepted := map[string]bool{"star": true, "path": true, "mw": true}
+	checked := map[string]int{}
+	s := bufio.NewScanner(f)
+	for s.Scan() {
+		var c struct {
+			Servers                []string
+			Setup, Path, Get, Post string
+		}
+		if err := json.Unmarshal(s.Bytes(), &c); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.HasPrefix(c.Path, "//") || excepted[c.Setup] {
+			continue
+		}
+		for _, server := range c.Servers {
+			framework, _, _ := strings.Cut(server, " ")
+			if KeepsLeadingSlashes[framework] == "" {
+				continue
+			}
+			checked[framework]++
+			if c.Post != "404" || c.Setup == "" && c.Get != "404" {
+				t.Errorf("%s %s %s: GET %s, POST %s", server, c.Setup, c.Path, c.Get, c.Post)
+			}
+		}
+	}
+	for framework := range KeepsLeadingSlashes {
+		if checked[framework] < 10 {
+			t.Errorf("%s: %d cases", framework, checked[framework])
+		}
+	}
+	for in, want := range map[string]string{"//a": "/a", "/a///b//": "/a/b/", "/a/b": "/a/b"} {
+		if got := SingleSlashes(in); got != want {
+			t.Errorf("SingleSlashes(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// TestBaseJoinOracle checks row OB-A11 against the paths the real clients
+// sent for a base with and without a path and a final slash
+// (testdata/base-joins.jsonl): requests 2.34.2, httpx 0.28.1, urllib,
+// fetch of Node.js 24, axios 1.21.1, got 14.4.7, ky 2.0.0, request 2.88.2,
+// undici 8.14.0, Go net/http 1.27, reqwest 0.12.24. got takes its path
+// without the leading slash, as it requires.
+func TestBaseJoinOracle(t *testing.T) {
+	f, err := os.Open("testdata/base-joins.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	seen := map[string]bool{}
+	s := bufio.NewScanner(f)
+	for s.Scan() {
+		var c struct{ Library, Join, Base, Path, Sent string }
+		if err := json.Unmarshal(s.Bytes(), &c); err != nil {
+			t.Fatal(err)
+		}
+		seen[c.Join] = true
+		if got := JoinPath(c.Base, c.Path, c.Join); got != c.Sent {
+			t.Errorf("%s %q: base %q and path %q give %s, the client sent %s", c.Library, c.Join, c.Base, c.Path, got, c.Sent)
+		}
+	}
+	for _, join := range append([]string{JoinText}, BaseJoins...) {
+		if !seen[join] {
+			t.Errorf("no wire case for %q", join)
+		}
+	}
+	if got := JoinPath("/api/", "", JoinText); got != "" {
+		t.Errorf("a path that is not read gives %q", got)
+	}
+}

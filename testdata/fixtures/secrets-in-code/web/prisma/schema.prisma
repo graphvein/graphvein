@@ -1,0 +1,9 @@
+datasource db {
+  provider = "postgresql"
+  url      = "postgresql://svc:{{P:prisma-url}}@db:5432/app?password={{P:prisma-query}}"
+}
+model Account {
+  id       Int    @id
+  password String @default("{{P:prisma-secret-column}}")
+  callback String @default("https://svc:{{P:prisma-default}}@h.example.net")
+}

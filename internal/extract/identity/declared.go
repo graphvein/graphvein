@@ -13,7 +13,9 @@ import (
 // project of the repository), `kubernetes:<namespace>/<name>` (the
 // Service's workload joined to a folder as row SI-16 joins it) or
 // `member:<repository>` (unplaced here with reason declared_member: the
-// project pass links it to that member). The declaration states the
+// project pass links it to that member). A service whose folder no
+// deployment file gives, and a free name (`named:<name>`), take the folder
+// services.folders gives them, under AssumeDeclaredFolder. The declaration states the
 // identity, never the repository: the placement is inferred at the
 // declaration tier (0.9 at most) and names AssumeDeclaredService.
 func (m *Model) DeclaredService(key, value string) Placement {
@@ -28,7 +30,7 @@ func (m *Model) DeclaredService(key, value string) Placement {
 				continue
 			}
 			if c.folder == "" {
-				return notPlaced(outbound.ReasonServiceFolderUnknown)
+				return m.inNamedFolder(notPlaced(outbound.ReasonServiceFolderUnknown), value, declared)
 			}
 			if found != nil && found.folder != c.folder {
 				return notPlaced(outbound.ReasonIdentityAmbiguous)
@@ -36,7 +38,7 @@ func (m *Model) DeclaredService(key, value string) Placement {
 			found = c
 		}
 		if found == nil {
-			return notPlaced(outbound.ReasonHostNotAService)
+			return m.inNamedFolder(notPlaced(outbound.ReasonHostNotAService), value, declared)
 		}
 		tag(outbound.RowDeclaredService)
 		return Placement{Status: StatusPlaced, Row: outbound.RowDeclaredService, Deployment: DeploymentCompose, Service: name, ComposeFile: found.group,
@@ -55,14 +57,14 @@ func (m *Model) DeclaredService(key, value string) Placement {
 			}
 		}
 		if port == "" {
-			return notPlaced(outbound.ReasonHostNotAService)
+			return m.inNamedFolder(notPlaced(outbound.ReasonHostNotAService), value, declared)
 		}
 		p, found := m.kubernetesTarget(ns, name, port, "http", "", nil, nil, true)
 		if !found || p.Status != StatusPlaced {
 			if !found {
-				return notPlaced(outbound.ReasonHostNotAService)
+				p = notPlaced(outbound.ReasonHostNotAService)
 			}
-			return p
+			return m.inNamedFolder(p, value, declared)
 		}
 		tag(outbound.RowDeclaredService)
 		p.Row, p.Port, p.Scheme, p.Source = outbound.RowDeclaredService, "", "", nil
@@ -71,6 +73,8 @@ func (m *Model) DeclaredService(key, value string) Placement {
 			p.Confidence = outbound.DeclaredConfidence
 		}
 		return p
+	case strings.HasPrefix(value, "named:"):
+		return m.inNamedFolder(notPlaced(outbound.ReasonServiceFolderUnknown), value, declared)
 	case strings.HasPrefix(value, "member:"):
 		tag(outbound.RowDeclaredService)
 		return Placement{Status: StatusUnplaced, Row: outbound.RowDeclaredService, Reason: outbound.ReasonDeclaredMember, Service: strings.TrimPrefix(value, "member:"),
@@ -96,7 +100,7 @@ func (m *Model) DeclaredValue(file string, v outbound.DeclaredValue, path string
 	}
 	p := m.Resolve(Query{File: file, Host: host, Port: port, Scheme: scheme})
 	if p.Row == outbound.RowGatewayNotRead {
-		p = m.Hop(p, JoinPath(basePath, path))
+		p = m.Hop(p, outbound.JoinPath(basePath, path, outbound.JoinText))
 	}
 	if p.Status != StatusPlaced && p.Status != StatusExternal {
 		return p, true
@@ -107,6 +111,10 @@ func (m *Model) DeclaredValue(file string, v outbound.DeclaredValue, path string
 		p.BasePath = basePath
 	}
 	p.Source = nil
+	if len(p.Assumptions) > 0 && p.Assumptions[0].ID == outbound.AssumeDeclaredAddress {
+		// The address was checked on calls that spell it themselves.
+		p.Confidence, p.Band, _ = evidenceBand(outbound.RowDeclaredAddress, "SI-V3")
+	}
 	p.Assumptions = append([]AssumptionRef{{ID: outbound.AssumeDeclaredValue, Text: outbound.DeclaredValueText(v)}}, p.Assumptions...)
 	if p.Confidence > outbound.DeclaredConfidence || p.Confidence == 0 {
 		p.Confidence = outbound.DeclaredConfidence
